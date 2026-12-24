@@ -28,7 +28,7 @@ import {
   type ArtifactGroup,
 } from '$core/maintenance/repository-maintenance';
 import { mayNameRepository, RELEASE_REQUEST_EVENTS } from '$core/projects/release-request-events';
-import { requestTone } from '$core/projects/release-requests';
+import { requestStateLabel, requestTone } from '$core/projects/release-request-states';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import type { RepositoryReleaseRequest } from '$core/release-requests/repository-release-requests.consumes';
@@ -352,7 +352,7 @@ function refused(read: { status(): string; error(): unknown }): boolean {
                       >{{ release.version }}</a
                     >
                     <ui-chip
-                      [label]="(release.state ?? 'unknown').toLowerCase()"
+                      [label]="stateLabel(release.state)"
                       [tone]="tone(release)"
                       [fieldOf]="release"
                       [qitsField]="marks.state"
@@ -535,6 +535,8 @@ export class RepositoryDependentsPage {
   protected currencyTone(currency: Currency): ChipTone {
     return CURRENCY_TONE[currency];
   }
+
+  protected readonly stateLabel = requestStateLabel;
 
   protected tone(release: RepositoryReleaseRequest) {
     return requestTone(release.state);

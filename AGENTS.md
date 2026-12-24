@@ -27,6 +27,10 @@ This file covers the rules that are easy to break.
 - `src/app/core/<domain>/`: state, services and pure functions (stores and their `*.consumes.ts`
   and pact specs, `selected-project.ts`, `work-statuses.ts`, the session guard in `core/auth/`).
 
+A release request's states have one list, `core/projects/release-request-states.ts` (qits-5171): what
+the menu, the chips, the filters and the actions do by a state asks its functions. A new state is one
+entry there; never write another set of states.
+
 ## Live domain events
 
 `core/events/domain-events.ts` (`DomainEvents`) is the app's ONE live connection to qits-events:

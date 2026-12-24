@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { exit, outcomes, QitsEntity, QitsEntityList, QitsExit, QitsField } from '@qits/angular';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
-import { requestTone } from '$core/projects/release-requests';
+import { requestTone } from '$core/projects/release-request-states';
 import { lifecycleSummary, type SummaryPoint } from '$core/release-requests/release-lifecycle';
 import { adhocStanding, isAdhoc } from '$core/workspaces/adhoc';
 import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';

@@ -1,10 +1,12 @@
 import { releaseRequest } from '../../../testing/release-request';
+import { isOpenRequest, RELEASE_REQUEST_STATES } from '$core/projects/release-request-states';
 import type { ReleaseRequest, ReleaseSource } from './release-request.consumes';
 import {
   approvalOutstanding,
   awaitingApproval,
   canMoveSource,
   canPrioritiseSource,
+  canSetDeployHold,
   describeRefusal,
   formatInstant,
   formatRelativeTime,
@@ -64,17 +66,8 @@ function request(overrides: Partial<ReleaseRequest> = {}): ReleaseRequest {
   });
 }
 
-const ALL_STATES = [
-  'PENDING',
-  'READY',
-  'RELEASED',
-  'FINALIZED',
-  'REJECTED',
-  'CONFLICTED',
-  'FAILED',
-  'WITHDRAWN',
-  'OBSOLETE',
-];
+const ALL_STATES = Object.keys(RELEASE_REQUEST_STATES);
+const OPEN_STATES = ALL_STATES.filter((state) => isOpenRequest({ state }));
 
 describe('release request model', () => {
   describe('the approval gate', () => {
@@ -115,13 +108,20 @@ describe('release request model', () => {
 
   describe('isSettled', () => {
     it('counts the states that have stopped moving, a conflict and a rejection among them', () => {
-      for (const state of ['FINALIZED', 'REJECTED', 'CONFLICTED', 'WITHDRAWN', 'OBSOLETE']) {
+      for (const state of [
+        'FINALIZED',
+        'REJECTED',
+        'CONFLICTED',
+        'SOURCE_MISSING',
+        'WITHDRAWN',
+        'OBSOLETE',
+      ]) {
         expect(isSettled(request({ state }))).toBe(true);
       }
     });
 
     it('watches the states the gates and the worker are still working on, released included', () => {
-      for (const state of ['PENDING', 'READY', 'RELEASED']) {
+      for (const state of ['QUEUED', 'PENDING', 'FOLDED', 'READY', 'RELEASED']) {
         expect(isSettled(request({ state }))).toBe(false);
       }
     });
@@ -151,13 +151,19 @@ describe('release request model', () => {
 
   describe('isChangeable', () => {
     it('is everything the service does not refuse with 409: the open states minus released', () => {
-      expect(ALL_STATES.filter((state) => isChangeable(request({ state })))).toEqual([
-        'PENDING',
-        'READY',
-        'REJECTED',
-        'CONFLICTED',
-        'FAILED',
-      ]);
+      expect(ALL_STATES.filter((state) => isChangeable(request({ state })))).toEqual(OPEN_STATES);
+    });
+  });
+
+  describe('canSetDeployHold', () => {
+    it('is every open state, a queued request and one without its branch too (qits-5171)', () => {
+      expect(ALL_STATES.filter((state) => canSetDeployHold(request({ state })))).toEqual(
+        OPEN_STATES,
+      );
+    });
+
+    it('is over once the tag is cut, also when the publish failed after it', () => {
+      expect(canSetDeployHold(request({ state: 'FAILED', version: '2026.101.1' }))).toBe(false);
     });
   });
 
@@ -207,7 +213,7 @@ describe('release request model', () => {
       request({ sources: [source(), one, two, TAG], ...overrides });
 
     it('holds for a named branch of an open, unqueued request that keeps another branch', () => {
-      for (const state of ['PENDING', 'READY', 'FAILED', 'REJECTED', 'CONFLICTED']) {
+      for (const state of OPEN_STATES.filter((open) => open !== 'QUEUED')) {
         expect(canMoveSource(shared({ state }), one)).toBe(true);
       }
     });
@@ -232,7 +238,8 @@ describe('release request model', () => {
       expect(canMoveSource(onTrunk, source(), 'trunk')).toBe(true);
     });
 
-    it('does not hold on a request queued behind another', () => {
+    it('does not hold on a queued request, which may have none after it', () => {
+      expect(canMoveSource(shared({ state: 'QUEUED' }), one)).toBe(false);
       expect(canMoveSource(shared({ queuedBehindQualifiedId: 'qits-ci-rr-1' }), one)).toBe(false);
     });
 

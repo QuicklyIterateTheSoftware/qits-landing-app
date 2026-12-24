@@ -1,14 +1,9 @@
 import { mayBeProject } from '$core/events/project-ref';
 import { payloadField, payloadIds, type WithPayload } from '$core/events/refresh-on';
-import { requestTone, type ReleaseTone } from '$core/projects/release-requests';
+import { isEndedState, isReleasedState, requestTone } from '$core/projects/release-request-states';
+import type { ReleaseTone } from '$core/projects/release-requests';
 import { releaseEventName } from './release-step-events';
 import type { ProjectRelease } from './project-releases.consumes';
-
-/** The states of a request whose release is cut: RELEASED (tagged), FINALIZED (on main). */
-const RELEASED_STATES: ReadonlySet<string> = new Set(['RELEASED', 'FINALIZED']);
-
-/** The states of a request that will not release: refused for good or taken back. */
-const CLOSED_STATES: ReadonlySet<string> = new Set(['WITHDRAWN', 'SUPERSEDED', 'DECLINED']);
 
 /** A day in ms: past it, a live active timestamp is omitted (matches `elapsedSince`). */
 const DAY_MS = 86_400_000;
@@ -122,8 +117,8 @@ export function liveReleaseSeconds(
 /**
  * The release request the Components tile of the project's repository `repoName` shows (qits-3653, qits-4160): its
  * newest (by `createdAt`) request that is still open, else its newest released one (RELEASED or
- * FINALIZED, with a version). A request is open in every state but those two and the closed ones
- * (withdrawn, superseded, declined); a REJECTED request counts as open, as a push brings it back.
+ * FINALIZED, with a version). A request is open in every state but those two and the ended ones
+ * (withdrawn, obsolete); a REJECTED request counts as open, as a push brings it back.
  * None: undefined.
  */
 export function lastRelease(
@@ -133,10 +128,7 @@ export function lastRelease(
   if (!repoName) return undefined;
   const own = requests.filter((request) => request.repoName === repoName);
   const open = newest(
-    own.filter(
-      (request) =>
-        !RELEASED_STATES.has(request.state ?? '') && !CLOSED_STATES.has(request.state ?? ''),
-    ),
+    own.filter((request) => !isReleasedState(request.state) && !isEndedState(request.state)),
   );
   if (open) {
     return {
@@ -146,7 +138,7 @@ export function lastRelease(
     };
   }
   const released = newest(
-    own.filter((request) => !!request.version && RELEASED_STATES.has(request.state ?? '')),
+    own.filter((request) => !!request.version && isReleasedState(request.state)),
   );
   return released
     ? {

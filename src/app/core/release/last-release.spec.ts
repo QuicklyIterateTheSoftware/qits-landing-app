@@ -191,6 +191,7 @@ describe('lastRelease', () => {
 
   it('is none for a repository with no open or released request', () => {
     expect(lastRelease([request({ state: 'WITHDRAWN' })], 'r')).toBeUndefined();
+    expect(lastRelease([request({ state: 'OBSOLETE' })], 'r')).toBeUndefined();
     expect(lastRelease([request()], undefined)).toBeUndefined();
   });
 });

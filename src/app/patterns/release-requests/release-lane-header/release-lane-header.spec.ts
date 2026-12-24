@@ -117,6 +117,13 @@ describe('ReleaseLaneHeader', () => {
       expect(header(queued, 'ticket/qits-13').button('Move to next request')).toBeUndefined();
     });
 
+    it('is offered while a source is missing, never on a queued request (qits-5171)', () => {
+      const offered = (state: string) =>
+        header({ ...frozen, state }, 'ticket/qits-12').button('Move to next request');
+      expect(offered('SOURCE_MISSING')).toBeDefined();
+      expect(offered('QUEUED')).toBeUndefined();
+    });
+
     it('keeps off the repository’s own default branch', () => {
       const view = header(frozen, 'ticket/qits-12', 'ticket/qits-12');
       expect(view.button('Move to next request')).toBeUndefined();

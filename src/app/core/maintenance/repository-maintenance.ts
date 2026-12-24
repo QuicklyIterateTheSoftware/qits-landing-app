@@ -1,5 +1,6 @@
 import type { QitsDomainEvent } from '@qits/angular';
 import { payloadField } from '$core/events/refresh-on';
+import { isReleasedState } from '$core/projects/release-request-states';
 import type { RepositoryReleaseRequest } from '$core/release-requests/repository-release-requests.consumes';
 import { currencyOf, type Currency } from './currency';
 import type { Adopter, PublishedArtifact, RepositoryDependents } from './maintenance.consumes';
@@ -71,8 +72,6 @@ export function namesRepository(event: QitsDomainEvent, name: string): boolean {
 /** How many released versions the Dependents page's Releases section lists. */
 export const RELEASES_SHOWN = 10;
 
-const RELEASED: ReadonlySet<string> = new Set(['RELEASED', 'FINALIZED']);
-
 /**
  * The repository's released versions, newest first as the door answers: its RELEASED and
  * FINALIZED requests that carry a version, at most `limit` of them.
@@ -82,7 +81,7 @@ export function releasedVersions(
   limit = RELEASES_SHOWN,
 ): readonly RepositoryReleaseRequest[] {
   return requests
-    .filter((request) => RELEASED.has(request.state ?? '') && !!request.version)
+    .filter((request) => isReleasedState(request.state) && !!request.version)
     .slice(0, limit);
 }
 

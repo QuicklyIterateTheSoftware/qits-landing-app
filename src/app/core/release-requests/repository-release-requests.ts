@@ -1,9 +1,11 @@
+import { isEndedState, isReleasedState } from '$core/projects/release-request-states';
 import type { RepositoryReleaseRequest } from './repository-release-requests.consumes';
 
 /**
  * A repository's Release requests page's state filter (qits-2506), in `?state=`: all (the
  * default, so past released requests show without a click), the open ones, the released and
- * finalized ones, or the rejected and withdrawn ones.
+ * finalized ones, or the rejected and withdrawn ones. A rejected one is still open, so both show
+ * it; a state the app does not know counts as open.
  */
 export type RequestFilter = 'all' | 'open' | 'released' | 'closed';
 
@@ -29,23 +31,18 @@ export function stateQueryOf(filter: RequestFilter): string | undefined {
   return filter === 'open' ? undefined : 'all';
 }
 
-const RELEASED: ReadonlySet<string> = new Set(['RELEASED', 'FINALIZED']);
-const CLOSED: ReadonlySet<string> = new Set(['REJECTED', 'WITHDRAWN', 'OBSOLETE']);
-const DONE: ReadonlySet<string> = new Set([...RELEASED, ...CLOSED, 'FAILED', 'CONFLICTED']);
-
 /** The requests `filter` keeps of the answer, in its order (the order work runs, qits-3953). */
 export function filterRequests(
   requests: readonly RepositoryReleaseRequest[],
   filter: RequestFilter,
 ): readonly RepositoryReleaseRequest[] {
-  const state = (request: RepositoryReleaseRequest) => request.state ?? '';
   switch (filter) {
     case 'released':
-      return requests.filter((request) => RELEASED.has(state(request)));
+      return requests.filter((request) => isReleasedState(request.state));
     case 'closed':
-      return requests.filter((request) => CLOSED.has(state(request)));
+      return requests.filter(({ state }) => state === 'REJECTED' || isEndedState(state));
     case 'open':
-      return requests.filter((request) => !DONE.has(state(request)));
+      return requests.filter(({ state }) => !isReleasedState(state) && !isEndedState(state));
     default:
       return requests;
   }

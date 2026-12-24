@@ -11,7 +11,8 @@ import type { ProjectReleaseRequests } from '$core/projects/project-release-requ
 import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
 import { isPendingRelease } from '$core/projects/projects.consumes';
 import { SelectedProject } from '$core/projects/selected-project';
-import { releaseRequestRef, requestTitle, requestTone } from '$core/projects/release-requests';
+import { requestTone } from '$core/projects/release-request-states';
+import { releaseRequestRef, requestTitle } from '$core/projects/release-requests';
 import { queueChip } from '$core/release/release-steps';
 import { attentionOf, lifecycleSummary } from '$core/release-requests/release-lifecycle';
 import { LifecycleLine } from '$ui/components/lifecycle-line/lifecycle-line';

@@ -36,9 +36,9 @@ describe('ReleaseWithdraw', () => {
 
   afterEach(() => http.verify());
 
-  function render() {
+  function render(request = listed) {
     const fixture = TestBed.createComponent(ReleaseWithdraw);
-    fixture.componentRef.setInput('request', listed);
+    fixture.componentRef.setInput('request', request);
     const withdrawn = vi.fn();
     fixture.componentInstance.withdrawn.subscribe(withdrawn);
     fixture.detectChanges();
@@ -72,6 +72,15 @@ describe('ReleaseWithdraw', () => {
     fixture.detectChanges();
     expect(element.querySelector('[role="alert"]')?.textContent ?? '').toBe('');
     expect(withdrawn).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['QUEUED', true],
+    ['SOURCE_MISSING', true],
+    ['RELEASED', false],
+  ])('is offered on a %s request: %s', (state, offered) => {
+    const { element } = render({ ...listed, state });
+    expect(element.classList.contains('hidden')).toBe(!offered);
   });
 
   it('says why a withdrawal was refused', async () => {

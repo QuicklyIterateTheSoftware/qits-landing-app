@@ -22,7 +22,8 @@ import { repositoryNamed } from '$core/repositories/repository-named';
 import { mayNameRepository, RELEASE_REQUEST_EVENTS } from '$core/projects/release-request-events';
 import { RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import { queueChip, queueForecastAt } from '$core/release/release-steps';
-import { requestItems, requestTitle, requestTone } from '$core/projects/release-requests';
+import { requestStateLabel, requestTone } from '$core/projects/release-request-states';
+import { requestItems, requestTitle } from '$core/projects/release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import {
@@ -151,7 +152,7 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
                 >
                 <span class="flex flex-wrap items-baseline gap-x-2">
                   <ui-chip
-                    [label]="(request.state ?? 'unknown').toLowerCase()"
+                    [label]="stateLabel(request.state)"
                     [tone]="tone(request)"
                     [fieldOf]="request"
                     [qitsField]="{ derived: ['state'] }"
@@ -374,6 +375,8 @@ export class RepositoryReleaseRequestsPage {
   protected readonly title = requestTitle;
   protected readonly place = queueChip;
   protected readonly forecast = queueForecastAt;
+
+  protected readonly stateLabel = requestStateLabel;
 
   protected tone(request: RepositoryReleaseRequest) {
     return requestTone(request.state);

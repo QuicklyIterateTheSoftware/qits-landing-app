@@ -18,7 +18,7 @@ import {
 /**
  * Whether a release is deployed by hand rather than by itself (qits-2268), and the switch for it
  * (ported from qits-projects-frontend's `release-deploy-hold.ts`, qits-3087). The switch is taken
- * only before the request releases (PENDING, READY, REJECTED, CONFLICTED, `canSetDeployHold`); in
+ * only before the request releases (every open state, `canSetDeployHold`); in
  * any other state it shows what was asked, disabled. An optional reason (qits-2806) is typed beside
  * the switch while it can be taken, sent with it, and read back after the byline ("switched on by
  * dana.weber 2 hours ago — <reason>"). Nothing shows for an answer without `deployHold` (an older
