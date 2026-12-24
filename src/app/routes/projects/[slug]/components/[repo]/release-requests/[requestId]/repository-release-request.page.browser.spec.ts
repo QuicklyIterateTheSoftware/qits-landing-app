@@ -245,11 +245,15 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
       .toMatchScreenshot('commit-open', { kind: 'DATA' });
   });
 
-  it('ask-move-release-source asked: Move to next request asks for the reason', async () => {
-    const { opened, view } = await folded();
+  it('draws the fold’s commits', async () => {
+    const { opened } = await folded();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('commits', { kind: 'DATA' });
+  });
+
+  it('ask-move-release-source asked: Move to next request asks for the reason', async () => {
+    const { opened, view } = await folded();
     const move = view.getByRole('button', { name: 'Move to next request', exact: true }).first();
     (move.element() as HTMLElement).click();
     await commands.parkPointer();

@@ -91,6 +91,12 @@ describe('WorkInProgressPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('epic-boards-data', { kind: 'DATA' });
+  });
+
+  it('opens each shell menu over the boards', async () => {
+    await page.viewport(1040, 3400);
+    const { opened, element } = await shown();
+    await expect.element(element).toMatchTextContent('Started feature');
     await shootShellMenus(opened, 'epic-boards-data');
   });
 

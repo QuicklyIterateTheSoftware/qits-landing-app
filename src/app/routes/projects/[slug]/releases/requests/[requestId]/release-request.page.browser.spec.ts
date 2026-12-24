@@ -253,6 +253,10 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('obsolete', { kind: 'DATA' });
+  });
+
+  it('opens each shell menu over an obsolete request', async () => {
+    const { opened } = await shownBare('obsolete');
     await shootShellMenus(opened, 'obsolete');
   });
 
@@ -635,7 +639,8 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .toMatchScreenshot('refolded-graph', { kind: 'DATA' });
   });
 
-  it('draws a branch merged into another under that one, each with its own commits', async () => {
+  /** The Commits tab of a request with a branch merged into another. */
+  async function nested() {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     const recorded = await goldenMaster(NESTED, 'getProjectReleaseRequest', 'qits-release');
     const { opened, element, read } = await render(recorded.request.qualifiedId, 1140, 'commits');
@@ -656,11 +661,18 @@ describe('ReleaseRequestPage (screenshots)', () => {
     for (const branch of ['ticket/qits-12', 'ticket/qits-13', 'ticket/qits-14']) {
       await expect.element(graph).toMatchTextContent(branch);
     }
+    return { opened, graph };
+  }
+
+  it('draws a branch merged into another under that one, each with its own commits', async () => {
+    const { opened } = await nested();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('nested-branches', { kind: 'DATA' });
+  });
 
-    // The rest of the branch with more commits than a box shows at first.
+  it('opens the rest of a branch with more commits than its box shows at first', async () => {
+    const { opened, graph } = await nested();
     const older = graph.getByRole('button', { name: '1 older commit' });
     await older.click();
     await commands.parkPointer();

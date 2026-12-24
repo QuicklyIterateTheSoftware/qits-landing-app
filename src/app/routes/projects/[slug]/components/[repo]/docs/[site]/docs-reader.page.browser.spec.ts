@@ -274,9 +274,8 @@ describe('DocsReaderPage (screenshots)', () => {
       .toMatchScreenshot('changelog', { kind: 'DATA' });
   });
 
-  it('draws an apidocs site’s OpenAPI document with swagger-ui, without Try it out', async ({
-    skip,
-  }) => {
+  /** An apidocs site's document, drawn by swagger-ui. */
+  async function apidocs(skip: (note?: string) => never) {
     await recordedOrSkip(skip, [[APIDOCS, 'getDocsVersion']]);
     const { site, version } = await bundleOf(APIDOCS);
     const opened = await open(site);
@@ -297,11 +296,12 @@ describe('DocsReaderPage (screenshots)', () => {
       timeout: 10_000,
     });
     expect(opened.page.querySelector('.try-out__btn')).toBeNull();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('apidocs', { kind: 'DATA' });
+    return opened;
+  }
 
-    // An operation opened: its parameters and responses.
+  /** The document with an operation open: its parameters and responses. */
+  async function apidocsOperation(skip: (note?: string) => never) {
+    const opened = await apidocs(skip);
     await page
       .elementLocator(opened.page)
       .getByRole('button', { name: /Lists the things/ })
@@ -309,11 +309,27 @@ describe('DocsReaderPage (screenshots)', () => {
     await commands.parkPointer();
     await vi.waitFor(() => expect(opened.page.textContent).toContain('Responses'));
     await opened.settled();
+    return opened;
+  }
+
+  it('draws an apidocs site’s OpenAPI document with swagger-ui, without Try it out', async ({
+    skip,
+  }) => {
+    const opened = await apidocs(skip);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('apidocs', { kind: 'DATA' });
+  });
+
+  it('opens an operation of an OpenAPI document', async ({ skip }) => {
+    const opened = await apidocsOperation(skip);
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('apidocs-operation', { kind: 'DATA' });
+  });
 
-    // The response's schema, beside its example.
+  it('shows the schema of a response beside its example', async ({ skip }) => {
+    const opened = await apidocsOperation(skip);
     await page.elementLocator(opened.page).getByRole('tab', { name: 'Schema' }).first().click();
     // Its models folded open, too.
     const folded = () => opened.page.querySelector('.model-container [aria-expanded="false"]');

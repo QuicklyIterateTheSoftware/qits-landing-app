@@ -171,13 +171,19 @@ describe('OrchestratorProcessPage (screenshots)', () => {
     await shootShellMenus(opened, 'finished');
   });
 
-  it('open-orchestrator-step opened, closed: a card opens its call, a second press closes it', async () => {
+  /** The finished run with a step's card pressed. */
+  async function stepOpened() {
     const { opened, view } = await render(FINISHED);
     await card(opened, STEP_ID).click();
     await opened.settled();
     expect(url()).toBe(`${PATH}?step=${STEP_ID}`);
     read(STEP).flush(await goldenMaster(FINISHED, 'getProcessRunStep', ORCHESTRATOR));
     await opened.settled();
+    return { opened, view };
+  }
+
+  it('open-orchestrator-step opened: a card opens its call', async () => {
+    const { opened, view } = await stepOpened();
     const detail = view.getByRole('region', { name: /Plan the registry collection/ });
     await expect
       .element(detail)
@@ -195,6 +201,14 @@ describe('OrchestratorProcessPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('step', { kind: 'DATA' });
+    expect(reached()).toEqual(['open-orchestrator-step:opened']);
+  });
+
+  it('open-orchestrator-step closed: a second press closes it', async () => {
+    const { opened, view } = await stepOpened();
+    await expect
+      .element(view.getByRole('region', { name: /Plan the registry collection/ }))
+      .toBeVisible();
     await card(opened, STEP_ID).click();
     await opened.settled();
     expect(url()).toBe(PATH);
@@ -388,7 +402,7 @@ describe('OrchestratorProcessPage (screenshots)', () => {
       .toMatchScreenshot('dry-run-refused', { kind: 'ERROR' });
   });
 
-  it('ask-orchestrator-run asked, withdrawn: Run now asks first, Not now takes it back', async () => {
+  it('ask-orchestrator-run asked: Run now asks first', async () => {
     const { opened, view } = await render(FINISHED);
     await view.getByRole('button', { name: 'Run now', exact: true }).click();
     await opened.settled();
@@ -401,6 +415,13 @@ describe('OrchestratorProcessPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('asked', { kind: 'DATA' });
+    expect(reached()).toEqual(['ask-orchestrator-run:asked']);
+  });
+
+  it('ask-orchestrator-run withdrawn: Not now takes it back', async () => {
+    const { opened, view } = await render(FINISHED);
+    await view.getByRole('button', { name: 'Run now', exact: true }).click();
+    await opened.settled();
     await view.getByRole('button', { name: 'Not now' }).click();
     await opened.settled();
     expect(reached()).toEqual(['ask-orchestrator-run:asked', 'ask-orchestrator-run:withdrawn']);
