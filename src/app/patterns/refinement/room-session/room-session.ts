@@ -294,7 +294,7 @@ export class RoomSession {
     this.busy.set(which);
     this.refusal.set(null);
     try {
-      const params = { path: { id } };
+      const params = { path: { id: `${id}` } };
       if (which === 'start') await this.ensuring.run(params);
       else if (which === 'stop') await this.stopping.run(params);
       else await this.discarding.run(params);

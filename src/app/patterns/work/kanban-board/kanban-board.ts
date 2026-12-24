@@ -111,7 +111,7 @@ export class KanbanBoard {
     );
   }
 
-  protected drop(id: string | undefined): void {
+  protected drop(id: string | null | undefined): void {
     this.rows.update((rows) => rows.filter((row) => row.node.entry.qualifiedId !== id));
   }
 

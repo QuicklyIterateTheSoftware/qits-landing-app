@@ -11,7 +11,7 @@ import { TicketListItem } from './ticket-list-item';
 
 /** A list node for `entry`, as `WorkGraph` builds one: inline, the tree is not under test. */
 const node = (entry: Partial<WorkEntry>, context = false): WorkNode => ({
-  entry: { qualifiedId: 'qits-1', title: 'An item', archetype: 'TICKET', ...entry },
+  entry: { qualifiedId: 'qits-1', title: 'An item', archetype: 'TICKET', ...entry } as WorkEntry,
   children: [],
   context,
   tasks: { verified: 0, total: 0 },

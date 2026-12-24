@@ -24,7 +24,7 @@ const SKETCH = `${IMAGES}/00000000-0000-4000-8000-000000000003`;
   template: `<app-room-sketch [roomId]="1" [images]="images" />`,
 })
 class Host {
-  readonly images = qitsResource(REFINEMENT_ATTACHMENTS, () => ({ path: { id: 1 } }));
+  readonly images = qitsResource(REFINEMENT_ATTACHMENTS, () => ({ path: { id: '1' } }));
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));

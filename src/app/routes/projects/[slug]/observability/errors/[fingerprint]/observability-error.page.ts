@@ -434,11 +434,11 @@ export class ObservabilityErrorPage {
     return { path: { project }, query: { errorIssue } };
   });
 
-  protected readonly ticketsValue = computed(() =>
-    this.tickets.hasValue() ? (this.tickets.value() ?? {}) : {},
+  protected readonly ticketsValue = computed(
+    () => (this.tickets.hasValue() ? this.tickets.value() : undefined) ?? { entities: [] },
   );
 
-  protected readonly ticketRows = computed(() => this.ticketsValue().entities ?? []);
+  protected readonly ticketRows = computed(() => this.ticketsValue().entities);
 
   protected readonly ticketsState = computed((): LoadState => loadState(this.tickets));
 

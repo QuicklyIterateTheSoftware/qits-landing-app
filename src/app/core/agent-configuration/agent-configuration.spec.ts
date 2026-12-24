@@ -6,9 +6,13 @@ const OPERATION = { provider: 'qits-projects-goservice', operationId: 'x', metho
 const refused = (status: number, error?: unknown) => new QitsApiError(status, error, OPERATION);
 
 describe('surfaceSummary', () => {
+  /** The summary of a surface, given what it reads of it. */
+  const summary = (surface: object) =>
+    surfaceSummary(surface as Parameters<typeof surfaceSummary>[0]);
+
   it('names the harness, the model, the permissions and the server count', () => {
     expect(
-      surfaceSummary({
+      summary({
         harness: 'CLAUDE',
         model: 'opus',
         permissionMode: 'SKIP_PERMISSIONS',
@@ -16,9 +20,9 @@ describe('surfaceSummary', () => {
         externalMcpServers: [],
       }),
     ).toBe('Claude Code · opus · skips permissions · 1 MCP server');
-    expect(
-      surfaceSummary({ harness: 'KIMI', model: ' ', permissionMode: 'PROMPT', mcpServers: [] }),
-    ).toBe('Kimi Code · the harness’s default model · asks before acting · 0 MCP servers');
+    expect(summary({ harness: 'KIMI', model: ' ', permissionMode: 'PROMPT', mcpServers: [] })).toBe(
+      'Kimi Code · the harness’s default model · asks before acting · 0 MCP servers',
+    );
   });
 });
 

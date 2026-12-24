@@ -119,7 +119,7 @@ describe('WorkComments', () => {
 
   it("names a person's comment by its author", () => {
     const first = thread()[0];
-    const { element } = render([{ ...first, authorAgentOf: undefined }]);
+    const { element } = render([{ ...first, authorAgentOf: null }]);
     const byline = element.querySelector('li p')!;
     expect(byline.textContent).toContain(first.author);
   });

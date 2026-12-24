@@ -27,7 +27,7 @@ const entry = (title: string, archetype: string, status?: string, parent?: strin
     archetype: archetype as WorkEntry['archetype'],
     status: status as WorkEntry['status'],
     parentQualifiedId: parent && (ids.get(parent) ?? parent),
-  };
+  } as WorkEntry;
 };
 
 /** `node` and its descendants as `title@column` (on the board) or `title`, context marked `~`. */
@@ -76,7 +76,9 @@ describe('WorkGraph', () => {
   });
 
   it('gives a feature or a task without a status its epic’s, and an orphan none', () => {
-    const bare = epic.map((e) => (e.title === 'epic' ? e : { ...e, status: undefined }));
+    const bare = epic.map((e) =>
+      e.title === 'epic' ? e : ({ ...e, status: undefined } as unknown as WorkEntry),
+    );
     const entries = [...bare, entry('lost', 'TASK', undefined, 'gone')];
     const graph = new WorkGraph(entries);
     expect(entries.map((e) => graph.statusOf(e))).toEqual([

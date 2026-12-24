@@ -182,7 +182,7 @@ export class RoomDesigns {
   /** The room's designs, in the browser only. */
   protected readonly designs = qitsResource(
     REFINEMENT_DESIGNS,
-    () => (this.browser ? { path: { id: this.roomId() } } : undefined),
+    () => (this.browser ? { path: { id: `${this.roomId()}` } } : undefined),
     { refreshOn: roomRefresh(['DESIGNS'], () => this.roomId()) },
   );
   protected readonly listState = computed(() => loadState(this.designs));
@@ -202,7 +202,7 @@ export class RoomDesigns {
     REFINEMENT_DESIGN,
     () => {
       const designId = this.openedId();
-      return this.browser && designId ? { path: { id: this.roomId(), designId } } : undefined;
+      return this.browser && designId ? { path: { id: `${this.roomId()}`, designId } } : undefined;
     },
     { refreshOn: roomRefresh(['DESIGNS'], () => this.roomId()) },
   );
@@ -296,7 +296,7 @@ export class RoomDesigns {
     if (!design || !designId) return;
     const done = await this.write('rename', 'rename the design', () =>
       this.updating.run({
-        path: { id: this.roomId(), designId },
+        path: { id: `${this.roomId()}`, designId },
         body: { title: this.newTitle().trim(), html: design.html, version: design.version },
       }),
     );
@@ -314,7 +314,7 @@ export class RoomDesigns {
       return;
     }
     const done = await this.write('delete', 'delete the design', () =>
-      this.deleting.run({ path: { id: this.roomId(), designId } }),
+      this.deleting.run({ path: { id: `${this.roomId()}`, designId } }),
     );
     this.confirmingDelete.set(false);
     if (done) this.openedId.set(null);
@@ -323,7 +323,7 @@ export class RoomDesigns {
   private async sendAdd(): Promise<void> {
     const done = await this.write('add', 'add the design', () =>
       this.adding.run({
-        path: { id: this.roomId() },
+        path: { id: `${this.roomId()}` },
         body: { title: this.addTitle().trim(), html: this.addHtml() },
       }),
     );

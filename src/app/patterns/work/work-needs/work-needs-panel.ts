@@ -148,7 +148,7 @@ export class WorkNeedsPanel {
   }
 
   private refOf(need: NeedView): string {
-    return need.qualifiedId || need.id || '';
+    return need.qualifiedId ?? '';
   }
 
   private open(): void {

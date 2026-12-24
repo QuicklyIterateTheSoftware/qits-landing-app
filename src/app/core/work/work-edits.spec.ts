@@ -11,6 +11,7 @@ import {
   reshapeBody,
   reshapeTargets,
 } from './work-edits';
+import type { ReshapeSource } from './work-edits.consumes';
 
 /** qits-projects' recorded registry ("the archetype registry"). */
 const registry: readonly ArchetypeEntry[] = goldenMaster(
@@ -123,7 +124,7 @@ describe('work edits (qits-3087)', () => {
   });
 
   it('gives a ticket a type when the item has none', () => {
-    const epic = { archetype: 'EPIC', title: 'Faster builds', status: 'REPORTED' } as const;
+    const epic = { archetype: 'EPIC', title: 'Faster builds', status: 'REPORTED' } as ReshapeSource;
     expect(reshapeBody(epic, entry('TICKET'), null).body['ticketType']).toBe('BUG');
   });
 

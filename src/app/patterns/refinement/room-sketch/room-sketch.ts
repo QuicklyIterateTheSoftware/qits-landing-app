@@ -323,7 +323,7 @@ export class RoomSketch {
     this.busy.set(true);
     this.problem.set(null);
     try {
-      await this.deleting.run({ path: { id: this.roomId(), attachmentId: sketch.id } });
+      await this.deleting.run({ path: { id: `${this.roomId()}`, attachmentId: sketch.id } });
       if (this.openedId() === sketch.id) this.openedId.set(null);
       this.images().reload();
     } catch (error) {
@@ -346,11 +346,11 @@ export class RoomSketch {
       };
       if (replacing) {
         await this.replacing.run({
-          path: { id: this.roomId(), attachmentId: replacing },
+          path: { id: `${this.roomId()}`, attachmentId: replacing },
           body,
         });
       } else {
-        await this.adding.run({ path: { id: this.roomId() }, body });
+        await this.adding.run({ path: { id: `${this.roomId()}` }, body });
       }
       this.images().reload();
     } catch (error) {

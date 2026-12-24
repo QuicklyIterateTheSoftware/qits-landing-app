@@ -227,7 +227,7 @@ export class RoomChat {
     REFINEMENT_PROMPT_DRAFT,
     () => {
       const id = this.roomId();
-      return this.browser && id != null ? { path: { id } } : undefined;
+      return this.browser && id != null ? { path: { id: `${id}` } } : undefined;
     },
     { refreshOn: roomRefresh(['DRAFT'], () => this.roomId()) },
   );
@@ -347,7 +347,7 @@ export class RoomChat {
     this.busy.set(true);
     this.problem.set(null);
     try {
-      await this.deleting.run({ path: { id, attachmentId: image.id } });
+      await this.deleting.run({ path: { id: `${id}`, attachmentId: image.id } });
       this.images().reload();
     } catch (error) {
       this.problem.set(`Could not delete the image — ${workWriteRunRefusal(error)}`);
@@ -364,7 +364,7 @@ export class RoomChat {
     try {
       const dataBase64 = base64Of(await readAsDataUrl(file));
       await this.adding.run({
-        path: { id },
+        path: { id: `${id}` },
         body: { label, source: 'PASTE', dataBase64, mimeType: file.type || 'image/png' },
       });
       this.images().reload();
@@ -401,7 +401,7 @@ export class RoomChat {
     if (id == null) return;
     this.save.set('saving');
     try {
-      await this.saving.run({ path: { id }, body: draftBody(this.text()) });
+      await this.saving.run({ path: { id: `${id}` }, body: draftBody(this.text()) });
       if (this.save() === 'saving') this.save.set('clean');
       this.problem.set(null);
     } catch (error) {
@@ -434,7 +434,7 @@ export class RoomChat {
     const id = this.roomId();
     if (id == null) return;
     try {
-      await this.discarding.run({ path: { id } });
+      await this.discarding.run({ path: { id: `${id}` } });
       this.problem.set(null);
     } catch (error) {
       this.problem.set(`${failure} — ${workWriteRunRefusal(error)}`);

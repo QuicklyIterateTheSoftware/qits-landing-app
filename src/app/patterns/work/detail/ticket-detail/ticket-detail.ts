@@ -90,7 +90,7 @@ export class TicketDetail {
   /** A ticket's dossier can be edited (qits-3087); an issue's, which shares this body, cannot. */
   protected readonly dossierEditFor = computed(() => {
     const entry = this.entry();
-    return entry.archetype === 'TICKET' ? entry.qualifiedId : undefined;
+    return entry.archetype === 'TICKET' ? (entry.qualifiedId ?? undefined) : undefined;
   });
 
   /** The "Made from error issue" link: the issue's page (qits-2538). */

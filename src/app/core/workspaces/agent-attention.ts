@@ -67,7 +67,7 @@ export interface ReleaseRequestLike {
 
 /** A work entity of the open project, cut to what a wait's line reads. */
 export interface WorkLike {
-  readonly qualifiedId?: string;
+  readonly qualifiedId?: string | null;
   readonly title?: string;
   readonly status?: string;
 }

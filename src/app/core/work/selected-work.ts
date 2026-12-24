@@ -206,7 +206,7 @@ export class SelectedWork {
           ...work,
           entities: work.entities?.map((e) =>
             e.qualifiedId && priorities.has(e.qualifiedId)
-              ? { ...e, priority: priorities.get(e.qualifiedId) }
+              ? { ...e, priority: priorities.get(e.qualifiedId) ?? 0 }
               : e,
           ),
         },

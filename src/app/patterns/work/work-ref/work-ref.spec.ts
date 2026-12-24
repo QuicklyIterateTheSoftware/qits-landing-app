@@ -6,17 +6,17 @@ import { SelectedWork } from '$core/work/selected-work';
 import type { WorkEntry } from '$core/work/work.consumes';
 import { WorkRef } from './work-ref';
 
-const EPIC: WorkEntry = {
+const EPIC = {
   qualifiedId: 'qits-622',
   title: 'An epic with a long title',
   archetype: 'EPIC',
   status: 'REFINED',
-};
-const TICKET: WorkEntry = {
+} as WorkEntry;
+const TICKET = {
   qualifiedId: 'qits-111',
   title: 'A ticket',
   archetype: 'TICKET',
-};
+} as WorkEntry;
 
 @Component({
   imports: [WorkRef],

@@ -250,7 +250,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
     given(ENSURE_REFINEMENT, ROOM, 'ensure-refinement-session').executeTest(async (server) => {
       const { params } = sent(ROOM, 'ensureRefinementSession');
       const { data } = await at(server.url, () =>
-        ENSURE_REFINEMENT.fetch({ path: { id: Number(params['refinementId']) } }),
+        ENSURE_REFINEMENT.fetch({ path: { id: params['refinementId'] } }),
       );
       expect(data?.refinement?.deskStatus).toBe('QUEUED');
     }));
@@ -259,7 +259,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
     given(STOP_REFINEMENT, ROOM, 'stop-refinement-session').executeTest(async (server) => {
       const { params } = sent(ROOM, 'stopRefinementSession');
       const { data } = await at(server.url, () =>
-        STOP_REFINEMENT.fetch({ path: { id: Number(params['refinementId']) } }),
+        STOP_REFINEMENT.fetch({ path: { id: params['refinementId'] } }),
       );
       expect(data?.refinement?.runtimeStatus).toBe('STOPPED');
     }));
@@ -268,7 +268,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
     given(DISCARD_ROOM, ROOM, 'discard-refinement-room').executeTest(async (server) => {
       const { params } = sent(ROOM, 'discardRefinement');
       const { data } = await at(server.url, () =>
-        DISCARD_ROOM.fetch({ path: { id: Number(params['refinementId']) } }),
+        DISCARD_ROOM.fetch({ path: { id: params['refinementId'] } }),
       );
       expect(data?.success).toBe(true);
     }));
@@ -277,7 +277,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
     given(REFINEMENT_DESIGNS, ROOM, 'show-refinement-designs').executeTest(async (server) => {
       const { params } = sent(ROOM, 'listRefinementDesigns');
       const { data } = await at(server.url, () =>
-        REFINEMENT_DESIGNS.fetch({ path: { id: Number(params['refinementId']) } }),
+        REFINEMENT_DESIGNS.fetch({ path: { id: params['refinementId'] } }),
       );
       expect(data?.designs).toHaveLength(1);
       expect(data?.designs?.[0]?.id).toBe(params['designId']);
@@ -288,7 +288,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
       const { params } = sent(ROOM, 'getRefinementDesign');
       const { data } = await at(server.url, () =>
         REFINEMENT_DESIGN.fetch({
-          path: { id: Number(params['refinementId']), designId: params['designId'] },
+          path: { id: params['refinementId'], designId: params['designId'] },
         }),
       );
       expect(data?.html).toContain('<button');
@@ -300,7 +300,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
       const { params, body } = sent<{ title: string; html: string }>(ROOM, 'addRefinementDesign');
       const { response } = await at(server.url, () =>
         ADD_REFINEMENT_DESIGN.fetch({
-          path: { id: Number(params['refinementId']) },
+          path: { id: params['refinementId'] },
           body: { title: body.title, html: body.html },
         }),
       );
@@ -316,7 +316,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
         );
         const { data } = await at(server.url, () =>
           UPDATE_REFINEMENT_DESIGN.fetch({
-            path: { id: Number(params['refinementId']), designId: params['designId'] },
+            path: { id: params['refinementId'], designId: params['designId'] },
             body: { title: body.title, html: body.html, version: body.version },
           }),
         );
@@ -330,7 +330,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
         const { params } = sent(ROOM, 'deleteRefinementDesign');
         const { response } = await at(server.url, () =>
           DELETE_REFINEMENT_DESIGN.fetch({
-            path: { id: Number(params['refinementId']), designId: params['designId'] },
+            path: { id: params['refinementId'], designId: params['designId'] },
           }),
         );
         expect(response?.status).toBe(204);
@@ -340,7 +340,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
   it('show-refinement-prompt: the saved draft is restored', () =>
     given(REFINEMENT_PROMPT_DRAFT, DRAFT, 'show-refinement-prompt').executeTest(async (server) => {
       const { data } = await at(server.url, () =>
-        REFINEMENT_PROMPT_DRAFT.fetch({ path: { id: roomId(DRAFT) } }),
+        REFINEMENT_PROMPT_DRAFT.fetch({ path: { id: `${roomId(DRAFT)}` } }),
       );
       expect(typeof draftText(data?.draft?.content, data?.draft?.serializedPrompt)).toBe('string');
       expect(data?.draft?.updatedAt).toBeTruthy();
@@ -352,7 +352,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
         const { params, body } = sent<{ content: string }>(ROOM, 'saveRefinementPromptDraft');
         const { data } = await at(server.url, () =>
           SAVE_REFINEMENT_PROMPT_DRAFT.fetch({
-            path: { id: Number(params['refinementId']) },
+            path: { id: params['refinementId'] },
             body: { content: body.content },
           }),
         );
@@ -364,7 +364,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
     it(`${slug}: the draft is thrown away`, () =>
       given(DELETE_REFINEMENT_PROMPT_DRAFT, DRAFT, slug).executeTest(async (server) => {
         const { response } = await at(server.url, () =>
-          DELETE_REFINEMENT_PROMPT_DRAFT.fetch({ path: { id: roomId(DRAFT) } }),
+          DELETE_REFINEMENT_PROMPT_DRAFT.fetch({ path: { id: `${roomId(DRAFT)}` } }),
         );
         expect(response?.status).toBe(204);
       }));
@@ -374,7 +374,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
     given(REFINEMENT_ATTACHMENTS, SKETCH, 'show-refinement-prompt').executeTest(async (server) => {
       const { params } = sent(SKETCH, 'listRefinementPromptAttachments');
       const { data } = await at(server.url, () =>
-        REFINEMENT_ATTACHMENTS.fetch({ path: { id: Number(params['refinementId']) } }),
+        REFINEMENT_ATTACHMENTS.fetch({ path: { id: params['refinementId'] } }),
       );
       expect(data?.attachments).toHaveLength(1);
       expect(data?.attachments?.[0]?.source).toBe('SKETCH');
@@ -389,7 +389,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
       );
       const { response } = await at(server.url, () =>
         ADD_REFINEMENT_ATTACHMENT.fetch({
-          path: { id: Number(params['refinementId']) },
+          path: { id: params['refinementId'] },
           body: { label: body.label, source: body.source, dataBase64: body.dataBase64 },
         }),
       );
@@ -405,7 +405,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
         );
         const { data } = await at(server.url, () =>
           REPLACE_REFINEMENT_ATTACHMENT.fetch({
-            path: { id: Number(params['refinementId']), attachmentId: params['sketchId'] },
+            path: { id: params['refinementId'], attachmentId: params['sketchId'] },
             body: { label: body.label, source: body.source, dataBase64: body.dataBase64 },
           }),
         );
@@ -419,7 +419,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
         const { params } = sent(SKETCH, 'deleteRefinementPromptAttachment');
         const { response } = await at(server.url, () =>
           DELETE_REFINEMENT_ATTACHMENT.fetch({
-            path: { id: Number(params['refinementId']), attachmentId: params['sketchId'] },
+            path: { id: params['refinementId'], attachmentId: params['sketchId'] },
           }),
         );
         expect(response?.status).toBe(204);

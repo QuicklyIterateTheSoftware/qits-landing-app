@@ -489,7 +489,7 @@ export const startAgentRequest = <ThrowOnError extends boolean = false>(options:
 /**
  * What a project's delivery desk may do
  *
- * The settings of front_desk.delivery in the wrapper's project.yml, each with its default when the wrapper declares none.
+ * The settings of front_desk.delivery in the wrapper's project.yml, each with its default when the wrapper declares none. The platform has one delivery desk, that of the project qits, and it serves every project; in any other project the settings are ignored and read as off.
  */
 export const getProjectDeliveryRequest = <ThrowOnError extends boolean = false>(options: Options<GetProjectDeliveryData, ThrowOnError>): HttpRequest<GetProjectDeliveryResponse> => (options?.client ?? client).requestOptions<GetProjectDeliveryResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1611,7 +1611,7 @@ export const startAgentResource = <ThrowOnError extends boolean = false>(options
 /**
  * What a project's delivery desk may do
  *
- * The settings of front_desk.delivery in the wrapper's project.yml, each with its default when the wrapper declares none.
+ * The settings of front_desk.delivery in the wrapper's project.yml, each with its default when the wrapper declares none. The platform has one delivery desk, that of the project qits, and it serves every project; in any other project the settings are ignored and read as off.
  */
 export const getProjectDeliveryResource = <ThrowOnError extends boolean = false>(options: () => Options<GetProjectDeliveryData, ThrowOnError> | undefined) => httpResource<GetProjectDeliveryResponse>(() => {
     const opts = options ? options() : undefined;

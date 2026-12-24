@@ -430,7 +430,7 @@ export class RefinementRoomPage {
     REFINEMENT_ATTACHMENTS,
     () => {
       const id = this.roomId();
-      return this.browser && id != null ? { path: { id } } : undefined;
+      return this.browser && id != null ? { path: { id: `${id}` } } : undefined;
     },
     { refreshOn: roomRefresh(['IMAGES'], () => this.roomId()) },
   );
@@ -570,7 +570,7 @@ export class RefinementRoomPage {
   private async ensure(id: number): Promise<void> {
     this.ensureRefusal.set(null);
     try {
-      await this.ensuring.run({ path: { id } });
+      await this.ensuring.run({ path: { id: `${id}` } });
       this.roomRead.reload();
     } catch (error) {
       this.ensureRefusal.set(workWriteRunRefusal(error));

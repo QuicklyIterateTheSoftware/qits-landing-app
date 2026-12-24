@@ -66,7 +66,7 @@ class FakeSocket implements WebSocketLike {
 })
 class Host {
   readonly room = signal<RefinementRoom>(room());
-  readonly images = qitsResource(REFINEMENT_ATTACHMENTS, () => ({ path: { id: 1 } }));
+  readonly images = qitsResource(REFINEMENT_ATTACHMENTS, () => ({ path: { id: '1' } }));
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));

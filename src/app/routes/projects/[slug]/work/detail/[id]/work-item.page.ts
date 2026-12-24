@@ -375,7 +375,7 @@ export class WorkItemPage {
    * Its qualified id, once the project's work has it: a signal of its own, so a new entry for the
    * same item reads nothing again.
    */
-  private readonly entryRef = computed(() => this.entry()?.qualifiedId);
+  private readonly entryRef = computed(() => this.entry()?.qualifiedId ?? undefined);
 
   /**
    * The item's own reads' staleness: `EntityTransitioned` naming it among its

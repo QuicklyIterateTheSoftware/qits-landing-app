@@ -40,7 +40,7 @@ export class WorkspaceLink {
    * The item's qualified id, e.g. `qits-622`: the agent page's address, and what qits-workspaces
    * names a workspace's item by (qits-4912).
    */
-  readonly qualifiedId = input.required<string | undefined>();
+  readonly qualifiedId = input.required<string | null | undefined>();
   readonly variant = input<TagLinkVariant>('tag');
 
   private readonly workspaces = inject(WorkspaceActivity);

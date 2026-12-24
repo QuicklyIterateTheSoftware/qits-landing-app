@@ -528,11 +528,14 @@ export class AgentSurfacePage {
   );
 
   /** The list's answer, for the marks of what the page derives from it. */
-  protected readonly listAnswer = computed(() => this.list() ?? {});
+  protected readonly listAnswer = computed(
+    () => this.list() ?? { surfaces: [], builtInServers: [] },
+  );
 
   /** The capabilities' answer, for the marks of what the page derives from it. */
   protected readonly capabilityAnswer = computed(
-    () => (this.capabilities.hasValue() ? this.capabilities.value() : undefined) ?? {},
+    () =>
+      (this.capabilities.hasValue() ? this.capabilities.value() : undefined) ?? { harnesses: [] },
   );
 
   /** This page's surface, once the list is read. */
@@ -581,10 +584,12 @@ export class AgentSurfacePage {
    * The external servers to offer: the catalog when it was read, else what the surface attaches,
    * so a catalog outage cannot make a save drop them.
    */
-  protected readonly externalOptions = computed((): readonly McpCatalogEntry[] => {
-    if (this.catalog.hasValue()) return this.catalog.value()?.entries ?? [];
-    return this.configuration()?.externalMcpServers ?? [];
-  });
+  protected readonly externalOptions = computed(
+    (): readonly Pick<McpCatalogEntry, 'key' | 'displayName'>[] => {
+      if (this.catalog.hasValue()) return this.catalog.value()?.entries ?? [];
+      return this.configuration()?.externalMcpServers ?? [];
+    },
+  );
 
   protected readonly saveAction = computed((): Action => ({
     label: this.busy() ? 'Saving…' : 'Save',

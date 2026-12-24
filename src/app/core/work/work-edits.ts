@@ -226,7 +226,7 @@ export interface ParentChoice {
 
 /** An item of the project's work, as Reshape reads it. */
 export interface WorkRow {
-  readonly qualifiedId?: string;
+  readonly qualifiedId?: string | null;
   readonly title?: string;
   readonly archetype?: string;
   readonly status?: string;

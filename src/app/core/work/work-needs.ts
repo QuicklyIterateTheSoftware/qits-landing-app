@@ -8,10 +8,8 @@
 
 /** One need as the reads carry it, cut to what the views show. */
 export interface NeedView {
-  /** The needed item's id, when the read carries it. */
-  readonly id?: string;
   /** The needed item, by qualified id (`qits-1897`). */
-  readonly qualifiedId?: string;
+  readonly qualifiedId?: string | null;
   /** The status it must reach. */
   readonly status?: string;
   /** Where it stands now. */

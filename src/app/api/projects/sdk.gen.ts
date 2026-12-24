@@ -508,7 +508,7 @@ export const startAgent = <ThrowOnError extends boolean = false>(options: Option
 /**
  * What a project's delivery desk may do
  *
- * The settings of front_desk.delivery in the wrapper's project.yml, each with its default when the wrapper declares none.
+ * The settings of front_desk.delivery in the wrapper's project.yml, each with its default when the wrapper declares none. The platform has one delivery desk, that of the project qits, and it serves every project; in any other project the settings are ignored and read as off.
  */
 export const getProjectDelivery = <ThrowOnError extends boolean = false>(options: Options<GetProjectDeliveryData, ThrowOnError>): RequestResult<GetProjectDeliveryResponses, GetProjectDeliveryErrors, ThrowOnError> => (options.client ?? client).get<GetProjectDeliveryResponses, GetProjectDeliveryErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

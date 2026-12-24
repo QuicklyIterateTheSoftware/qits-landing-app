@@ -365,15 +365,17 @@ export class AgentMcpCatalogPage {
   );
 
   protected readonly answer = computed(
-    () => (this.catalog.hasValue() ? this.catalog.value() : undefined) ?? {},
+    () =>
+      (this.catalog.hasValue() ? this.catalog.value() : undefined) ?? {
+        entries: [],
+        reservedKeys: [],
+      },
   );
 
-  protected readonly entries = computed(
-    (): readonly McpCatalogEntry[] => this.answer().entries ?? [],
-  );
+  protected readonly entries = computed((): readonly McpCatalogEntry[] => this.answer().entries);
 
   protected readonly reservedNote = computed(() => {
-    const keys = this.answer().reservedKeys ?? [];
+    const keys = this.answer().reservedKeys;
     if (keys.length === 0) return '';
     return `${keys.join(', ')} ${keys.length === 1 ? 'is' : 'are'} reserved: the platform’s own servers render under ${keys.length === 1 ? 'that name' : 'those names'}.`;
   });
@@ -381,7 +383,7 @@ export class AgentMcpCatalogPage {
   /** The reserved key being typed, if one is. */
   protected readonly reserved = computed(() => {
     const key = this.draft().key.trim().toLowerCase();
-    const reserved = (this.answer().reservedKeys ?? []).some((name) => name.toLowerCase() === key);
+    const reserved = this.answer().reservedKeys.some((name) => name.toLowerCase() === key);
     return key && reserved ? key : null;
   });
 

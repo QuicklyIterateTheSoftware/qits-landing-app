@@ -14,7 +14,7 @@ const entry = (title: string, archetype: string, status?: string, parent?: strin
     archetype: archetype as WorkEntry['archetype'],
     status: status as WorkEntry['status'],
     parentQualifiedId: parent && (ids.get(parent) ?? parent),
-  };
+  } as WorkEntry;
 };
 
 describe('epicBoardRows', () => {
