@@ -23,7 +23,7 @@ const ctx: WaitContext = {
       gates: [{ kind: 'QA', state: 'PASSED' }],
     },
   ],
-  work: [{ id: ITEM_ID, qualifiedId: 'contract-5', title: 'PDF export', status: 'VERIFYING' }],
+  work: [{ qualifiedId: 'contract-5', title: 'PDF export', status: 'VERIFYING' }],
 };
 
 const requestWait: WaitLike = {
@@ -53,7 +53,7 @@ const commentsWait: WaitLike = {
   id: 'w-comments',
   label: 'a comment on contract-5',
   subjectKind: 'COMMENTS',
-  subjectRef: ITEM_ID,
+  subjectRef: 'contract-5',
 };
 const otherWait: WaitLike = { id: 'w-other', label: 'the owner to reply', subjectKind: 'OTHER' };
 
@@ -123,7 +123,8 @@ describe('agent attention', () => {
         state: undefined,
         id: 'contract-5',
       });
-      const unresolved = waitSubject(commentsWait, { slug: 'contract' });
+      // Opened on the item's UUID and not resolved yet: its label names the item.
+      const unresolved = waitSubject({ ...commentsWait, subjectRef: ITEM_ID }, ctx);
       expect(unresolved.text).toBe('a comment on contract-5');
       expect(unresolved.id).toBeNull();
     });

@@ -18,7 +18,7 @@ import {
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import { numericPriority } from '../../../testing/numeric-priority';
 import type { WorkEntry } from './work.consumes';
-import { workRef, type DispatchMode, type WorkStatus } from './moves';
+import { type DispatchMode, type WorkStatus } from './moves';
 import type { DropMove, WorkOutcome } from './work-outcome';
 import { DISPATCH_WORK, PROJECT_WORK } from './project-work.operations';
 import { MOVE_WORK } from './work.operations';
@@ -251,7 +251,7 @@ function movedIn(state: string, operationId: string) {
   const { params, body } = masters.operation(state, operationId);
   const id = params['epicId'] ?? params['ticketId'];
   const qualifiedId = params['qualifiedId'];
-  return { id, qualifiedId, projectId: params['projectId'], body: body as Record<string, string> };
+  return { qualifiedId, projectId: params['projectId'], body: body as Record<string, string> };
 }
 
 /** Runs `call` against the mock server at `url`, in an injection context. */
@@ -279,17 +279,17 @@ async function workOf(url: string, state: string) {
 }
 
 /**
- * `entry`'s move to `target` as `WorkStore`'s `move` sent it: by `workRef`, with `keepalive`, and a
+ * `entry`'s move to `target` as `WorkStore`'s `move` sent it: by qualified id, with `keepalive`, and a
  * drop's `outcome` and `supersededBy` in the body. The answered status.
  */
 async function moveAt(
   url: string,
-  entry: Pick<WorkEntry, 'id' | 'qualifiedId'>,
+  entry: Pick<WorkEntry, 'qualifiedId'>,
   target: WorkStatus,
   extra?: { readonly outcome: WorkOutcome; readonly supersededBy?: string },
 ) {
-  const qualifiedId = workRef(entry);
-  if (!qualifiedId) throw new Error('an entry without a reference');
+  const { qualifiedId } = entry;
+  if (!qualifiedId) throw new Error('an entry without a qualified id');
   const body: DropMove = { target, ...extra };
   const { data, error } = await at(url, () =>
     MOVE_WORK.fetch({ path: { qualifiedId }, body, keepalive: true }),
@@ -411,8 +411,8 @@ describe('qits-landing-app → qits-projects-goservice pact: the project work op
     '%s: the finish button moves %s to DONE',
     (slug, state, archetype) =>
       givenMove(slug, state).executeTest(async (server) => {
-        const { id, qualifiedId } = movedIn(state, 'setWorkStatus');
-        const entry = { id, qualifiedId, archetype, status: 'VERIFIED' } as WorkEntry;
+        const { qualifiedId } = movedIn(state, 'setWorkStatus');
+        const entry = { qualifiedId, archetype, status: 'VERIFIED' } as WorkEntry;
         // A finish is a move to DONE.
         expect(await moveAt(server.url, entry, 'DONE')).toBeTruthy();
       }),
@@ -430,8 +430,8 @@ describe('qits-landing-app → qits-projects-goservice pact: the project work op
       trigger: { kind: 'ui', app: CONSUMER, interaction: 'drop-work-item' },
       consumes: MOVE_WORK.consumes,
     }).executeTest(async (server) => {
-      const { id, qualifiedId } = movedIn(RECORDED_MOVE, 'setWorkStatus');
-      const entry = { id, qualifiedId } as WorkEntry;
+      const { qualifiedId } = movedIn(RECORDED_MOVE, 'setWorkStatus');
+      const entry = { qualifiedId } as WorkEntry;
       const outcome: WorkOutcome = 'WONT_DO';
       expect(await moveAt(server.url, entry, 'DROPPED', { outcome, supersededBy: undefined })).toBe(
         'DROPPED',
@@ -451,10 +451,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the project work op
       consumes: MOVE_WORK.consumes,
     }).executeTest(async (server) => {
       const params = drop.operation(state, 'setWorkStatus').params;
-      const entry = {
-        id: params['improvementTicketId'],
-        qualifiedId: params['qualifiedId'],
-      } as WorkEntry;
+      const entry = { qualifiedId: params['qualifiedId'] } as WorkEntry;
       expect(
         await moveAt(server.url, entry, 'DROPPED', { outcome: 'DUPLICATE', supersededBy }),
       ).toBe('DROPPED');
@@ -469,9 +466,9 @@ describe('qits-landing-app → qits-projects-goservice pact: the project work op
     ['a refined ticket', 'TICKET'],
   ] as const)('schedule-work: Schedule moves %s to READY_FOR_DEV', (state, archetype) =>
     givenMove('schedule-work', state).executeTest(async (server) => {
-      const { id, qualifiedId, body } = movedIn(state, 'setWorkStatus');
+      const { qualifiedId, body } = movedIn(state, 'setWorkStatus');
       expect(body['target']).toBe('READY_FOR_DEV');
-      const entries = [{ id, qualifiedId, archetype, status: 'REFINED' } as WorkEntry];
+      const entries = [{ qualifiedId, archetype, status: 'REFINED' } as WorkEntry];
       // A Schedule is a move per ticked entry, all at once.
       const moved = await Promise.all(
         entries.map((entry) => moveAt(server.url, entry, 'READY_FOR_DEV')),
@@ -487,12 +484,11 @@ describe('qits-landing-app → qits-projects-goservice pact: the project work op
     'an implemented ticket',
   ])('dispatch-work-item: a dispatch press for %s', (state) =>
     givenDispatch(state).executeTest(async (server) => {
-      const { id, qualifiedId, body } = movedIn(state, 'dispatchWork');
-      const ref = workRef({ id, qualifiedId });
-      if (!ref) throw new Error(`${state}: no reference`);
+      const { qualifiedId, body } = movedIn(state, 'dispatchWork');
+      if (!qualifiedId) throw new Error(`${state}: no qualified id`);
       const mode = body['mode'] as DispatchMode;
       const { data, error } = await at(server.url, () =>
-        DISPATCH_WORK.fetch({ path: { qualifiedId: ref }, body: { mode } }),
+        DISPATCH_WORK.fetch({ path: { qualifiedId }, body: { mode } }),
       );
       expect(error).toBeUndefined();
       expect(data && 'dispatch' in data ? data.dispatch?.phase : undefined).toBeTruthy();

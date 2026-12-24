@@ -352,11 +352,11 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                   [class.hidden]="ticketRows().length === 0"
                   [qitsEntityList]="tickets"
                 >
-                  @for (ticket of ticketRows(); track ticket.id) {
+                  @for (ticket of ticketRows(); track ticket.qualifiedId) {
                     <li
                       class="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm"
                       [qitsEntity]="ticket"
-                      entityKey="id"
+                      entityKey="qualifiedId"
                       data-ticket
                     >
                       <a

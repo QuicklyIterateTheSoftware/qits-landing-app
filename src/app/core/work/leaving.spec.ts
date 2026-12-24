@@ -1,16 +1,16 @@
 import { withLeaving } from './leaving';
 import type { WorkNode } from './work-tree';
 
-/** A bare node: only its id matters here. */
+/** A bare node: only its qualified id matters here. */
 const node = (id: string): WorkNode => ({
-  entry: { id, qualifiedId: id, title: id, archetype: 'EPIC' },
+  entry: { qualifiedId: id, title: id, archetype: 'EPIC' },
   children: [],
   context: false,
   tasks: { verified: 0, total: 0 },
 });
 
 const ids = (rows: ReturnType<typeof withLeaving>) =>
-  rows.map((row) => `${row.node.entry.id}${row.leaving ? '…' : ''}`);
+  rows.map((row) => `${row.node.entry.qualifiedId}${row.leaving ? '…' : ''}`);
 
 describe('withLeaving', () => {
   it('draws the tree as it is on first sight', () => {

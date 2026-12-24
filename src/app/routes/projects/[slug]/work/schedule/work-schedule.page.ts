@@ -26,7 +26,6 @@ import { WorkRef } from '$patterns/work/work-ref/work-ref';
 /** One listed item, with what the page shows beside it. */
 interface ScheduleRow {
   readonly entry: WorkEntry;
-  readonly id: string;
   readonly qualifiedId: string;
   /** Its acceptance criteria; undefined until their read starts. */
   readonly criteria: WorkCriteria | undefined;
@@ -93,7 +92,7 @@ const REFINED = 'REFINED';
                 [class]="toSchedule().length ? 'flex' : 'hidden'"
                 [attr.data-qits-source]="marks.source"
               >
-                @for (row of toSchedule(); track row.id) {
+                @for (row of toSchedule(); track row.qualifiedId) {
                   <li
                     class="flex items-start gap-3 rounded-md border border-line bg-surface p-3 text-sm"
                     [attr.data-qits-source]="marks.source"
@@ -102,10 +101,10 @@ const REFINED = 'REFINED';
                     <input
                       type="checkbox"
                       class="mt-0.5 size-4 shrink-0 accent-success"
-                      [checked]="picked().has(row.id)"
+                      [checked]="picked().has(row.qualifiedId)"
                       [disabled]="row.moving"
                       [attr.aria-label]="'Select ' + row.qualifiedId"
-                      (change)="toggle(row.id)"
+                      (change)="toggle(row.qualifiedId)"
                     />
                     <ng-container
                       *ngTemplateOutlet="item; context: { $implicit: row }"
@@ -130,7 +129,7 @@ const REFINED = 'REFINED';
                 [class]="scheduled().length ? 'flex' : 'hidden'"
                 [attr.data-qits-source]="marks.source"
               >
-                @for (row of scheduled(); track row.id) {
+                @for (row of scheduled(); track row.qualifiedId) {
                   <li
                     class="flex items-start gap-3 rounded-md border border-line bg-surface p-3 text-sm"
                     [attr.data-qits-source]="marks.source"
@@ -220,7 +219,7 @@ export class WorkSchedulePage {
 
   private readonly lists = computed(() => this.work.graph().scheduling());
 
-  /** The ids the person ticked in "To schedule". */
+  /** The qualified ids the person ticked in "To schedule". */
   protected readonly picked = signal<ReadonlySet<string>>(new Set());
 
   protected readonly toSchedule = computed(() => this.rows(this.lists().toSchedule));
@@ -229,7 +228,7 @@ export class WorkSchedulePage {
   /** The ticked items that are still to schedule and not moving: what "Schedule" sends. */
   protected readonly chosen = computed(() =>
     this.toSchedule()
-      .filter((row) => this.picked().has(row.id) && !row.moving)
+      .filter((row) => this.picked().has(row.qualifiedId) && !row.moving)
       .map((row) => row.entry),
   );
 
@@ -292,16 +291,15 @@ export class WorkSchedulePage {
     const moving = this.moves.transitioning();
     const refusals = this.moves.refusals();
     return entries.flatMap((entry) => {
-      const { id, qualifiedId } = entry;
-      if (!id || !qualifiedId) return [];
+      const { qualifiedId } = entry;
+      if (!qualifiedId) return [];
       return [
         {
           entry,
-          id,
           qualifiedId,
           criteria: this.criteria.of(qualifiedId),
-          refusal: refusals[id] ?? '',
-          moving: moving[id] === 'running',
+          refusal: refusals[qualifiedId] ?? '',
+          moving: moving[qualifiedId] === 'running',
         },
       ];
     });

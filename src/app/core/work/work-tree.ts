@@ -6,7 +6,7 @@ import { BOARD_COLUMNS } from './work-statuses';
  * The nesting of a project's work (epic › feature › task; tickets stand alone), shared by the
  * board, the backlog, the acceptance list and the archive so that all four group the same way.
  *
- * - **Parent**: an entity's `parent` (epic › feature › task).
+ * - **Parent**: an entity's `parentQualifiedId` (epic › feature › task).
  * - **Phase**: where an entity belongs. Its own status decides: REPORTED is the backlog, REFINED
  *   the schedule (refined, waiting for a person to schedule it), READY_FOR_DEV / IMPLEMENTING /
  *   IMPLEMENTED / VERIFYING the board, VERIFIED the acceptance list, DONE / DROPPED the archive.
@@ -102,10 +102,10 @@ export class WorkGraph {
 
   /** @param entries the project's entities, in qits-projects' tree order */
   constructor(private readonly entries: readonly WorkEntry[]) {
-    for (const entry of entries) if (entry.id) this.byId.set(entry.id, entry);
+    for (const entry of entries) if (entry.qualifiedId) this.byId.set(entry.qualifiedId, entry);
     for (const entry of entries) {
-      if (entry.id && entry.parent && this.byId.has(entry.parent)) {
-        this.link(entry.parent, entry.id);
+      if (entry.qualifiedId && entry.parentQualifiedId && this.byId.has(entry.parentQualifiedId)) {
+        this.link(entry.parentQualifiedId, entry.qualifiedId);
       }
     }
   }
@@ -187,7 +187,7 @@ export class WorkGraph {
         walk(childId);
       }
     };
-    if (entry.id) walk(entry.id);
+    if (entry.qualifiedId) walk(entry.qualifiedId);
     return { verified, total };
   }
 
@@ -211,8 +211,8 @@ export class WorkGraph {
     return this.entries
       .filter(
         (entry) =>
-          entry.id &&
-          !this.parentOf.has(entry.id) &&
+          entry.qualifiedId &&
+          !this.parentOf.has(entry.qualifiedId) &&
           entry.archetype === 'EPIC' &&
           hasEpicBoard(entry),
       )
@@ -245,14 +245,19 @@ export class WorkGraph {
       // (qits-1908), is drawn nowhere. The client no longer names CAMPAIGN (qits-1908 dropped it
       // from the spec), so the guard compares the wire string.
       const archetype: string | undefined = entry.archetype;
-      if (!entry.id || archetype === 'ISSUE' || archetype === 'CAMPAIGN') continue;
+      if (!entry.qualifiedId || archetype === 'ISSUE' || archetype === 'CAMPAIGN') continue;
       if (!matches(entry)) continue;
-      for (let id: string | undefined = entry.id; id; id = this.parentOf.get(id)) {
+      for (let id: string | undefined = entry.qualifiedId; id; id = this.parentOf.get(id)) {
         included.add(id);
       }
     }
     const roots = this.entries
-      .filter((entry) => entry.id && included.has(entry.id) && !this.parentOf.has(entry.id))
+      .filter(
+        (entry) =>
+          entry.qualifiedId &&
+          included.has(entry.qualifiedId) &&
+          !this.parentOf.has(entry.qualifiedId),
+      )
       .sort(byPriority);
     return roots.map((root) => this.node(root, matches, board, included));
   }
@@ -263,7 +268,7 @@ export class WorkGraph {
     board: boolean,
     included: ReadonlySet<string>,
   ): WorkNode {
-    const children = (this.childrenOf.get(entry.id!) ?? [])
+    const children = (this.childrenOf.get(entry.qualifiedId!) ?? [])
       .filter((id) => included.has(id))
       .map((id) => this.byId.get(id)!)
       .sort(byPriority)
@@ -277,7 +282,7 @@ export class WorkGraph {
 
   /** `entry` with every descendant, none of them context. */
   private subtree(entry: WorkEntry): WorkNode {
-    const children = (this.childrenOf.get(entry.id!) ?? [])
+    const children = (this.childrenOf.get(entry.qualifiedId!) ?? [])
       .map((id) => this.byId.get(id)!)
       .sort(byPriority)
       .map((child) => this.subtree(child));
@@ -293,7 +298,7 @@ export class WorkGraph {
   }
 
   private parentEntry(entry: WorkEntry): WorkEntry | undefined {
-    const parent = entry.id ? this.parentOf.get(entry.id) : undefined;
+    const parent = entry.qualifiedId ? this.parentOf.get(entry.qualifiedId) : undefined;
     return parent ? this.byId.get(parent) : undefined;
   }
 
@@ -301,7 +306,9 @@ export class WorkGraph {
   private statusOwner(entry: WorkEntry): WorkEntry | undefined {
     for (let current: WorkEntry | undefined = entry; current;) {
       if (current.status) return current;
-      const parent: string | undefined = current.id ? this.parentOf.get(current.id) : undefined;
+      const parent: string | undefined = current.qualifiedId
+        ? this.parentOf.get(current.qualifiedId)
+        : undefined;
       current = parent ? this.byId.get(parent) : undefined;
     }
     return undefined;
@@ -326,7 +333,9 @@ export function withoutHidden(
 ): readonly WorkEntry[] {
   if (!hidden.size) return entries;
   const parentOf = new Map<string, string>();
-  for (const entry of entries) if (entry.id && entry.parent) parentOf.set(entry.id, entry.parent);
+  for (const entry of entries)
+    if (entry.qualifiedId && entry.parentQualifiedId)
+      parentOf.set(entry.qualifiedId, entry.parentQualifiedId);
   const isHidden = (id: string | undefined): boolean => {
     for (
       let current = id, hops = 0;
@@ -337,7 +346,7 @@ export function withoutHidden(
     }
     return false;
   };
-  return entries.filter((entry) => !entry.id || !isHidden(entry.id));
+  return entries.filter((entry) => !entry.qualifiedId || !isHidden(entry.qualifiedId));
 }
 
 /** The number at the end of a qualified id (`qits-112` → 112), or undefined without one. */
@@ -348,7 +357,7 @@ export function numberOf(entry: WorkEntry): number | undefined {
 
 /**
  * By the number of the qualified id, numerically (`qits-9` before `qits-10`), {@link byPriority}'s tie-break;
- * an entry without one after those with one, by its raw id.
+ * an entry without one comes last. The same number in two projects goes by the whole qualified id.
  */
 export function byNumber(a: WorkEntry, b: WorkEntry): number {
   const x = numberOf(a);
@@ -356,7 +365,7 @@ export function byNumber(a: WorkEntry, b: WorkEntry): number {
   if (x !== undefined && y !== undefined && x !== y) return x - y;
   if (x !== undefined && y === undefined) return -1;
   if (x === undefined && y !== undefined) return 1;
-  return (a.id ?? '').localeCompare(b.id ?? '');
+  return (a.qualifiedId ?? '').localeCompare(b.qualifiedId ?? '');
 }
 
 /**

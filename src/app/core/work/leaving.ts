@@ -14,10 +14,10 @@ export function withLeaving(
   previous: readonly RowState[],
   next: readonly WorkNode[],
 ): readonly RowState[] {
-  const nextIds = new Set(next.map((node) => node.entry.id));
+  const nextIds = new Set(next.map((node) => node.entry.qualifiedId));
   const rows: RowState[] = next.map((node) => ({ node, leaving: false }));
   previous.forEach((row, index) => {
-    if (nextIds.has(row.node.entry.id)) return;
+    if (nextIds.has(row.node.entry.qualifiedId)) return;
     rows.splice(Math.min(index, rows.length), 0, { node: row.node, leaving: true });
   });
   return rows;

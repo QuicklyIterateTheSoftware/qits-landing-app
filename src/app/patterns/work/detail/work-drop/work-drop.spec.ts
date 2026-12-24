@@ -10,7 +10,7 @@ import { WorkDrop } from './work-drop';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const PROJECT_ID = 'project-1';
-const ENTRY = { id: 'e-1', qualifiedId: 'qits-245', archetype: 'TICKET' } as WorkEntry;
+const ENTRY = { qualifiedId: 'qits-245', archetype: 'TICKET' } as WorkEntry;
 
 describe('WorkDrop', () => {
   let http: HttpTestingController;

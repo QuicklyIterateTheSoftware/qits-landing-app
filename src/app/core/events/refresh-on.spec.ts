@@ -162,6 +162,7 @@ describe('payloadIds', () => {
         runId: 'run1',
         agentId: 'a1',
         workId: 'w1',
+        qualifiedId: 'qits-1',
         workQualifiedId: 'contract-1',
         workspaceId: 4151,
         deploymentId: 'd1',
@@ -179,7 +180,7 @@ describe('payloadIds', () => {
       workspaceId: '4151',
       deploymentId: 'd1',
       runnerId: 'x1',
-      workIds: ['w1'],
+      qualifiedIds: ['qits-1'],
       projectIds: ['p1'],
     });
   });
@@ -194,18 +195,18 @@ describe('payloadIds', () => {
       name: 'EntityTransitioned',
       payload: JSON.stringify({
         entities: [
-          { entityId: 'e1', projectId: 'p1' },
-          { entityId: 'e2', projectId: 'p1' },
+          { entityId: 'e1', qualifiedId: 'qits-1', projectId: 'p1' },
+          { entityId: 'e2', qualifiedId: 'qits-12', projectId: 'p1' },
         ],
       }),
     });
-    expect(ids.workIds).toEqual(['e1', 'e2']);
+    expect(ids.qualifiedIds).toEqual(['qits-1', 'qits-12']);
     expect(ids.projectIds).toEqual(['p1']);
     expect(ids.projectId).toBeUndefined();
   });
 
   it('names nothing for a payload that is absent, not JSON, or not an object', () => {
-    const none = { workIds: [], projectIds: [] };
+    const none = { qualifiedIds: [], projectIds: [] };
     expect(payloadIds({})).toMatchObject(none);
     expect(payloadIds({ payload: 'not json' })).toMatchObject(none);
     expect(payloadIds({ payload: '[1]' })).toMatchObject(none);

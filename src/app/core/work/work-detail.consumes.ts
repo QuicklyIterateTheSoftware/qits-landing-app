@@ -30,6 +30,7 @@ import type { Consumed } from '@qits/angular';
  */
 export const GET_WORK = [
   'id',
+  'qualifiedId',
   'archetype',
   'description',
   'ticketType',

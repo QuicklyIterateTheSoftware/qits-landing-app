@@ -51,7 +51,7 @@ export type RefinementRoom = NonNullable<
 /** `PROJECT_REFINEMENTS`: the project's open rooms, for the room's peers. */
 export const LIST_PROJECT_REFINEMENTS = [
   'refinements[].id',
-  'refinements[].entityId',
+  'refinements[].qualifiedId',
   'refinements[].runtimeStatus',
   'refinements[].agentActivity',
 ] as const;

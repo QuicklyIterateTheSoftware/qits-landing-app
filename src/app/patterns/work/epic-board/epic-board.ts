@@ -100,7 +100,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
         [pinned]="false"
         gutter
       >
-        @for (row of rows(); track row.node.entry.id) {
+        @for (row of rows(); track row.node.entry.qualifiedId) {
           <ui-board-row
             class="mb-4"
             solid
@@ -108,7 +108,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
             [attr.data-qits-item]="marks.item(row.node.entry)"
             [idLength]="row.node.entry.qualifiedId?.length ?? 0"
           >
-            @for (card of row.cards; track card.node.entry.id) {
+            @for (card of row.cards; track card.node.entry.qualifiedId) {
               <ui-board-card
                 class="self-start!"
                 [class.opacity-60]="card.done"

@@ -179,13 +179,15 @@ export class SelectedWork {
     });
   }
 
-  /** Writes `status` into the entry with the id `id`, as a move answered it. */
-  put(id: string, status: string): void {
+  /** Writes `status` into the entry with the qualified id `qualifiedId`, as a move answered it. */
+  put(qualifiedId: string, status: string): void {
     this.resource.update(
       (work) =>
         work && {
           ...work,
-          entities: work.entities?.map((e) => (e.id === id ? { ...e, status } : e)),
+          entities: work.entities?.map((e) =>
+            e.qualifiedId === qualifiedId ? { ...e, status } : e,
+          ),
         },
     );
   }

@@ -142,7 +142,7 @@ const notBuiltYet = (): void => undefined;
  *
  * Staleness (qits-1270): `EntityTransitioned` naming the open project → the project's work
  * (`SelectedWork.followTransitions`: the item's status, its children, its actions); naming this
- * item among its `entities[].entityId` → the item's own reads (each resource's `refreshOn`: its
+ * item among its `entities[].qualifiedId` → the item's own reads (each resource's `refreshOn`: its
  * started/implemented times move with its status). `EntityCommented` naming this item as its
  * `entityId` → the same reads, which bring the new comment (qits-1660). A needed item's move is an
  * `EntityTransitioned` naming that item, not this one: the project's work follows it (the badge),
@@ -221,9 +221,8 @@ const notBuiltYet = (): void => undefined;
               <app-work-reshape
                 class="mb-6"
                 [qualifiedId]="id()"
-                [itemId]="entry.id ?? ''"
                 [archetype]="entry.archetype ?? ''"
-                [currentParent]="entry.parent ?? null"
+                [currentParent]="entry.parentQualifiedId ?? null"
                 [registry]="registry()"
                 [rows]="work.entries()"
                 (reshaped)="formDone()"
@@ -372,22 +371,21 @@ export class WorkItemPage {
     this.work.entries().find((e) => e.qualifiedId === this.id()),
   );
 
-  /** The item's id: a signal of its own, so a new entry for the same item reads nothing again. */
-  private readonly entryId = computed(() => this.entry()?.id);
-  /** Its qualified id, once the project's work has it. */
+  /**
+   * Its qualified id, once the project's work has it: a signal of its own, so a new entry for the
+   * same item reads nothing again.
+   */
   private readonly entryRef = computed(() => this.entry()?.qualifiedId);
 
   /**
-   * The item's own reads' staleness: `EntityTransitioned` naming it among its `entities[].entityId`,
-   * or `EntityCommented` naming it as its `entityId` (qits-1660).
+   * The item's own reads' staleness: `EntityTransitioned` naming it among its
+   * `entities[].qualifiedId`, or `EntityCommented` naming it as its `qualifiedId` (qits-1660).
    */
   private readonly itemEvents = {
     names: [...WORK_EVENTS, ...COMMENT_EVENTS],
     when: (event: QitsDomainEvent) => {
-      const id = this.entryId();
-      return (
-        !!id && (payloadIds(event).workIds.includes(id) || payloadField(event, 'entityId') === id)
-      );
+      const ref = this.entryRef();
+      return !!ref && payloadIds(event).qualifiedIds.includes(ref);
     },
   };
 
@@ -471,7 +469,9 @@ export class WorkItemPage {
   /** The title's data marks (qits-2146): the item's title, once the project's work has it. */
   protected readonly titleMarks = computed(() => {
     const entry = this.entry();
-    return entry?.title != null ? valueMarks(WORK_SOURCE, entry, 'id', 'title') : undefined;
+    return entry?.title != null
+      ? valueMarks(WORK_SOURCE, entry, 'qualifiedId', 'title')
+      : undefined;
   });
 
   protected readonly facts = computed(() => {

@@ -763,7 +763,9 @@ describe('WorkItemPage', () => {
     const project = () => goldenMaster('a project exists', 'listProjects').entries[0].project;
 
     /** Sends `entities` as one transition, once the stream is open, and lets the burst settle. */
-    async function transition(entities: readonly object[]) {
+    const transition = (entities: readonly object[]) => send('EntityTransitioned', { entities });
+
+    async function send(name: string, payload: object) {
       // The stream opens a moment after the page subscribes (`REOPEN_DEBOUNCE_MS`).
       await new Promise((resolve) => setTimeout(resolve, REOPEN_DEBOUNCE_MS + 10));
       vi.useFakeTimers();
@@ -771,8 +773,8 @@ describe('WorkItemPage', () => {
       live.forEach((source) =>
         source.push({
           id: 'e1',
-          name: 'EntityTransitioned',
-          payload: JSON.stringify({ entities }),
+          name,
+          payload: JSON.stringify(payload),
         }),
       );
       vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
@@ -797,22 +799,33 @@ describe('WorkItemPage', () => {
 
     it('reads the work and the item again when it names this item', async () => {
       const { entity } = await shown('Reported ticket');
-      await transition([{ entityId: entity.id, projectId: project().id, status: 'REFINED' }]);
+      const { qualifiedId } = entity;
+      await transition([{ qualifiedId, projectId: project().id, status: 'REFINED' }]);
       await answerWork();
+      await answerDetail(WORK, entity.qualifiedId, false);
+      await settle();
+    });
+
+    it('reads the item again after a comment on it, not on one whose id only starts the same', async () => {
+      const { entity } = await shown('Reported ticket');
+      await send('EntityCommented', { qualifiedId: `${entity.qualifiedId}0` });
+      http.expectNone(`/projects/api/work/${entity.qualifiedId}/comments`);
+      await send('EntityCommented', { qualifiedId: entity.qualifiedId });
       await answerDetail(WORK, entity.qualifiedId, false);
       await settle();
     });
 
     it('reads only the work again when it names another item of the project', async () => {
       const { entity } = await shown('Reported ticket');
-      await transition([{ entityId: 'someone-else', projectId: project().id, status: 'DONE' }]);
+      const qualifiedId = `${entity.qualifiedId}0`;
+      await transition([{ qualifiedId, projectId: project().id, status: 'DONE' }]);
       await answerWork();
       http.expectNone(`/projects/api/work/${entity.qualifiedId}/comments`);
     });
 
     it('reads nothing again when it names another project', async () => {
       await shown('Reported ticket');
-      await transition([{ entityId: 'someone-else', projectId: 'another', status: 'DONE' }]);
+      await transition([{ qualifiedId: 'another-1', projectId: 'another', status: 'DONE' }]);
       http.expectNone(`/projects/api/projects/${project().id}/work`);
       http.expectNone((r) => r.url.endsWith('/comments'));
       for (const read of http.match(OPEN_WORKSPACES)) {

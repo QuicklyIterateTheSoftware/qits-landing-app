@@ -90,8 +90,7 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
  *     moves (`WorkMoves`, as on its page; Drop opens `app-work-drop`), after which the page opens
  *     the item (`leave-refinement-room` `item`), and the project's rooms with their agents'
  *     activity (`PROJECT_REFINEMENTS`, this one marked), each opening that room's Chat
- *     (`open-refinement-peer`; by the item's qualified id from the project's work, else by its
- *     entity id, which the room door takes too).
+ *     (`open-refinement-peer`; by the item's qualified id).
  *   - **Session**: `app-room-session` (state, Start, Stop, Discard, the live terminal), then
  *     `app-room-session-tree` (qits-3089: the room's sessions on the desk's daemon, forks nested).
  *   - **Chat**: `app-room-chat` (the conversation, the prompt draft, the images).
@@ -101,13 +100,13 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
  * - The room's images (`REFINEMENT_ATTACHMENTS`) are read here for Chat and Sketch.
  * - A discard leaves the item's page offering Start refining again.
  *
- * Staleness (qits-1270): `EntityTransitioned` naming this item (`entities[].entityId`) → the item's
+ * Staleness (qits-1270): `EntityTransitioned` naming this item (`entities[].qualifiedId`) → the item's
  * read and the room (a move can end it); the project's work follows its own events
  * (`SelectedWork.followTransitions`). The room follows qits-projects' `RefinementRoomChanged`
  * (qits-3088) on the same one stream (`$core/refinement/room-events`), never the room's own
  * `/refinements/{id}/events` stream: by `refinementId`, each read again for its kind. `ROOM`,
  * `SESSION` and `CHAT` read the room (a room of this item opened or discarded elsewhere is matched by
- * the item's ids), so the session's state shows and the chat attaches to the new command; `IMAGES`
+ * the item's qualified id), so the session's state shows and the chat attaches to the new command; `IMAGES`
  * the images; `DRAFT` the Chat tab's draft, `DESIGNS` the Designs tab's list, `SESSION` the session
  * history (each in its pattern); `ROOM` and `SESSION` of any room of the project the peers. The
  * page still reads again right after its own writes, which do not wait for their event. Not ported: the old room's Starting tab (a legacy container room's
@@ -226,12 +225,12 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
                             <a
                               class="font-mono text-xs font-semibold text-accent no-underline hover:underline"
                               [qitsExit]="peering.room"
-                              [exitParams]="{ slug: slug(), id: peerItem(peer) }"
+                              [exitParams]="{ slug: slug(), id: peer.qualifiedId ?? '' }"
                               [exitQueryParams]="{ tab: 'chat' }"
                               [exitCurrent]="peer.id === room.id ? 'page' : null"
                               [fieldOf]="peer"
-                              [qitsField]="{ derived: ['entityId'] }"
-                              >{{ peerItem(peer) }}</a
+                              qitsField="qualifiedId"
+                              >{{ peer.qualifiedId ?? '' }}</a
                             >
                             @if (peer.id === room.id) {
                               <span class="ml-1 text-fg-muted">(this room)</span>
@@ -336,11 +335,16 @@ export class RefinementRoomPage {
   protected readonly slug = computed(() => this.selected.slug() ?? '');
   protected readonly projectId = computed(() => this.selected.project()?.id ?? '');
 
-  /** The item, once the project's work is loaded; the URL names it by qualified id or entity id. */
+  /**
+   * The item, once the project's work is loaded. The URL names it by qualified id; an old address
+   * names it by its UUID, which the room and item doors still take: its own read then says which
+   * item it is.
+   */
   protected readonly entry = computed(
-    () => this.work.entryOf(this.id()) ?? this.work.entries().find((e) => e.id === this.id()),
+    (): WorkEntry | undefined =>
+      this.work.entryOf(this.id()) ?? this.work.entryOf(this.detail()?.qualifiedId),
   );
-  private readonly entryId = computed(() => this.entry()?.id);
+  private readonly entryRef = computed(() => this.entry()?.qualifiedId);
 
   protected readonly title = computed(() => this.entry()?.title ?? this.id());
   protected readonly facts = computed(() => {
@@ -354,8 +358,8 @@ export class RefinementRoomPage {
   private readonly itemEvents = {
     names: WORK_EVENTS,
     when: (event: QitsDomainEvent) => {
-      const id = this.entryId();
-      return !!id && payloadIds(event).workIds.includes(id);
+      const ref = this.entryRef();
+      return !!ref && payloadIds(event).qualifiedIds.includes(ref);
     },
   };
 
@@ -375,10 +379,12 @@ export class RefinementRoomPage {
       names: [...WORK_EVENTS, ...ROOM_EVENTS],
       when: (event: QitsDomainEvent): boolean =>
         event.name === ROOM_EVENTS[0]
-          ? isRoomChange(event, ['ROOM', 'SESSION', 'CHAT'], this.roomId(), [
-              this.entryId(),
-              this.id(),
-            ])
+          ? isRoomChange(
+              event,
+              ['ROOM', 'SESSION', 'CHAT'],
+              this.roomId(),
+              this.entryRef() ?? this.id(),
+            )
           : this.itemEvents.when(event),
     },
   });
@@ -473,8 +479,8 @@ export class RefinementRoomPage {
 
   /** Why the last Status move failed. */
   protected readonly moveRefusal = computed(() => {
-    const id = this.entryId();
-    return id ? (this.workMoves.refusals()[id] ?? null) : null;
+    const ref = this.entryRef();
+    return ref ? (this.workMoves.refusals()[ref] ?? null) : null;
   });
 
   /** The item's Status moves, from the archetype registry, as on its page. */
@@ -517,18 +523,6 @@ export class RefinementRoomPage {
       const id = room.id;
       untracked(() => void this.ensure(id));
     });
-  }
-
-  /**
-   * How a room's item is addressed: its qualified id from the project's work, else its entity id
-   * (the room door takes either).
-   */
-  protected peerItem(peer: PeerRoom): string {
-    return (
-      this.work.entries().find((entry) => entry.id === peer.entityId)?.qualifiedId ??
-      peer.entityId ??
-      ''
-    );
   }
 
   protected peerActivity(peer: PeerRoom): string {

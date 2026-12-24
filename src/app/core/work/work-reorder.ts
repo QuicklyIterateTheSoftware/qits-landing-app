@@ -1,7 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { qitsMutation } from '@qits/angular';
 import { reorderAnchor, type ReorderIndexMove } from '$core/reorder/reorder-anchor';
-import { workRef } from './moves';
 import { SelectedWork } from './selected-work';
 import type { WorkNode } from './work-tree';
 import { reprioritizeParams, workWriteRunRefusal } from './work-writes';
@@ -49,7 +48,7 @@ export class WorkReorders {
 
   /** Sends `move` among `nodes` (the list's drawn items, in order) as an anchor; nothing for none. */
   move(nodes: readonly WorkNode[], move: WorkMove): void {
-    const ids = nodes.map((node) => workRef(node.entry) ?? '');
+    const ids = nodes.map((node) => node.entry.qualifiedId ?? '');
     const moved = ids[move.from];
     const anchor = reorderAnchor(ids, move);
     if (!moved || !anchor || !this.work.projectId() || !Object.values(anchor)[0]) return;

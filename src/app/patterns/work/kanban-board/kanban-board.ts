@@ -67,18 +67,18 @@ export function columnCounts(tree: readonly WorkNode[]): readonly number[] {
       reorderLabel="Board"
       (reordered)="move($event)"
     >
-      @for (row of rows(); track row.node.entry.id) {
+      @for (row of rows(); track row.node.entry.qualifiedId) {
         @if (row.node.entry.archetype === 'EPIC') {
           <app-epic-card
             [node]="row.node"
             [leaving]="row.leaving"
-            (left)="drop(row.node.entry.id)"
+            (left)="drop(row.node.entry.qualifiedId)"
           />
         } @else {
           <app-ticket-card
             [node]="row.node"
             [leaving]="row.leaving"
-            (left)="drop(row.node.entry.id)"
+            (left)="drop(row.node.entry.qualifiedId)"
           />
         }
       }
@@ -112,7 +112,7 @@ export class KanbanBoard {
   }
 
   protected drop(id: string | undefined): void {
-    this.rows.update((rows) => rows.filter((row) => row.node.entry.id !== id));
+    this.rows.update((rows) => rows.filter((row) => row.node.entry.qualifiedId !== id));
   }
 
   /** The columns, each with how many items sit in it. */

@@ -29,12 +29,14 @@ describe('room events', () => {
     expect(isRoomChange(changed('DRAFT'), ['SESSION'], 7)).toBe(false);
   });
 
-  it('matches a room of the item opened or discarded elsewhere by the item’s ids', () => {
-    expect(isRoomChange(changed('ROOM', 9), ['ROOM'], undefined, ['w1'])).toBe(true);
-    expect(isRoomChange(changed('ROOM', 9), ['ROOM'], 7, [undefined, 'qits-3088'])).toBe(true);
-    expect(isRoomChange(changed('ROOM', 9), ['ROOM'], 7, ['w2', 'qits-1'])).toBe(false);
+  it('matches a room of the item opened or discarded elsewhere by the item’s qualified id', () => {
+    expect(isRoomChange(changed('ROOM', 9), ['ROOM'], undefined, 'qits-3088')).toBe(true);
+    expect(isRoomChange(changed('ROOM', 9), ['ROOM'], 7, 'qits-308')).toBe(false);
+    expect(isRoomChange(changed('ROOM', 9), ['ROOM'], 7, undefined)).toBe(false);
+    // Its UUID names nothing here (qits-4931).
+    expect(isRoomChange(changed('ROOM', 9), ['ROOM'], 7, 'w1')).toBe(false);
     // Only a ROOM change is matched by its item: another room's session is not this room's.
-    expect(isRoomChange(changed('SESSION', 9), ['SESSION'], 7, ['w1'])).toBe(false);
+    expect(isRoomChange(changed('SESSION', 9), ['SESSION'], 7, 'qits-3088')).toBe(false);
   });
 
   it('gives a refreshOn that reads the room id when the event arrives', () => {

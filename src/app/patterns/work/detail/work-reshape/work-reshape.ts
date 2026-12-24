@@ -79,14 +79,14 @@ const word = (archetype: string | undefined) => (archetype ?? '').toLowerCase();
           @if (mayBeRoot()) {
             <option value="" [selected]="!parent()">No parent: a root</option>
           }
-          @for (option of parents(); track option.id) {
+          @for (option of parents(); track option.qualifiedId) {
             <option
               [qitsEntity]="option"
-              entityKey="id"
+              entityKey="qualifiedId"
               [fieldOf]="option"
               [qitsField]="{ derived: ['qualifiedId', 'title'] }"
-              [value]="option.id"
-              [selected]="option.id === parent()"
+              [value]="option.qualifiedId"
+              [selected]="option.qualifiedId === parent()"
             >
               {{ option.qualifiedId }} {{ option.title }}
             </option>
@@ -118,11 +118,10 @@ const word = (archetype: string | undefined) => (archetype ?? '').toLowerCase();
 export class WorkReshape {
   private readonly reshaping = qitsMutation(RESHAPE_WORK);
 
+  /** The item, which no parent may be (nor any item under it). */
   readonly qualifiedId = input.required<string>();
-  /** The item's id, which no parent may be (nor any item under it). */
-  readonly itemId = input.required<string>();
   readonly archetype = input.required<string>();
-  /** The item's parent's id now; null for a root. */
+  /** The item's parent's qualified id now; null for a root. */
   readonly currentParent = input<string | null>(null);
   /** The archetype registry, every archetype. */
   readonly registry = input.required<readonly ArchetypeEntry[]>();
@@ -143,15 +142,15 @@ export class WorkReshape {
 
   protected readonly parents = computed(() => {
     const entry = this.targetEntry();
-    return entry ? legalParents(this.rows(), this.registry(), entry, this.itemId()) : [];
+    return entry ? legalParents(this.rows(), this.registry(), entry, this.qualifiedId()) : [];
   });
 
   /** The parent picked: the current one while it may hold the target, else the first that may. */
   protected readonly parent = linkedSignal((): string | null => {
     const parents = this.parents();
     const current = this.currentParent();
-    if (current && parents.some((p) => p.id === current)) return current;
-    return this.mayBeRoot() ? null : (parents[0]?.id ?? null);
+    if (current && parents.some((p) => p.qualifiedId === current)) return current;
+    return this.mayBeRoot() ? null : (parents[0]?.qualifiedId ?? null);
   });
 
   /** The restatement Check built; cleared by any change of the form. */

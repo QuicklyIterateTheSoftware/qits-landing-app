@@ -83,12 +83,13 @@ describe('RefinementRoomPage', () => {
 
   /**
    * Opens the room page at `query`, answering the frame's reads and the item's; `room` is the
-   * room's answer (`null`: the item has none).
+   * room's answer (`null`: the item has none), `at` the item as the address names it.
    */
-  async function opened(room: object, query = '') {
+  async function opened(room: object, query = '', at = ID) {
+    const item = `/projects/api/work/${at}`;
     const harness = await RouterTestingHarness.create();
     const navigated = harness.navigateByUrl(
-      `/projects/${project().slug}/work/detail/${ID}/refinement${query}`,
+      `/projects/${project().slug}/work/detail/${at}/refinement${query}`,
     );
     await settle();
     answer('/projects/api/projects', goldenMaster('a project exists', 'listProjects'));
@@ -99,10 +100,10 @@ describe('RefinementRoomPage', () => {
       '/projects/api/work/archetypes',
       goldenMaster('the archetype registry', 'listWorkArchetypes'),
     );
-    answer(`${ITEM}/refinement`, room);
-    answer(ITEM, goldenMaster(WORK, 'getWork'));
+    answer(`${item}/refinement`, room);
+    answer(item, goldenMaster(WORK, 'getWork'));
     await turn();
-    answer(`${ITEM}/dossier`, goldenMaster(WORK, 'listWorkDossier'));
+    answer(`${item}/dossier`, goldenMaster(WORK, 'listWorkDossier'));
     await turn();
     harness.fixture.detectChanges();
     const element = harness.routeNativeElement as HTMLElement;
@@ -185,15 +186,32 @@ describe('RefinementRoomPage', () => {
     expect(tabs).toEqual(['Item', 'Session', 'Chat', 'Dossier', 'Sketch', 'Designs']);
     expect(element.querySelector('nav a')?.getAttribute('aria-current')).toBe('page');
     expect(element.textContent).toContain('Database runs out of connection slots during deploys');
-    // The project's one room is this one: listed, marked, and linked by its entity id (the
-    // design state's item is not in "a reported ticket"'s work).
+    // The project's one room is this one: listed, marked, and linked by its
+    // item's qualified id.
     const rooms = element.querySelector('section[aria-label=Rooms]')!;
     expect(rooms.textContent).toContain('(this room)');
     expect(rooms.querySelector('a')?.getAttribute('href')).toBe(
-      `/projects/${project().slug}/work/detail/${goldenMaster(ROOM, 'getWorkRefinement').refinement.entityId}/refinement?tab=chat`,
+      `/projects/${project().slug}/work/detail/${goldenMaster(ROOM, 'getWorkRefinement').refinement.qualifiedId}/refinement?tab=chat`,
     );
     // A STARTING room is on its way: entering asks for nothing.
     http.expectNone(`/projects/api/refinements/1/ensure`);
+  });
+
+  it('finds the item of an old address, which names it by its UUID (qits-4931)', async () => {
+    const uuid = goldenMaster(WORK, 'getWork').id;
+    const { element, button, harness } = await opened(
+      goldenMaster(ROOM, 'getWorkRefinement'),
+      '',
+      uuid,
+    );
+    await roomReads();
+    harness.fixture.detectChanges();
+    expect(element.querySelector('h1')?.textContent?.trim()).toBe(
+      goldenMaster(WORK, 'listProjectWork').entities[0].title,
+    );
+    button('Mark refined')!.click();
+    await settle();
+    http.expectOne(`${ITEM}/status`);
   });
 
   it('asks a stopped room’s session for on entry, once', async () => {

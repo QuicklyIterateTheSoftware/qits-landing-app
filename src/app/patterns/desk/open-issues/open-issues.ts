@@ -29,11 +29,11 @@ import {
 import { commentRefusal } from '$core/work/work-detail';
 import { ADD_WORK_COMMENT, MOVE_WORK, OPEN_ISSUES } from '$core/work/work.operations';
 import { type WorkEntry } from '$core/work/work.consumes';
-import { refusalOf, workRef } from '$core/work/moves';
+import { refusalOf } from '$core/work/moves';
 import { IssueDescription } from '$patterns/desk/issue-description/issue-description';
 
 /** An entry of the project's work, as the open issues read it (`OPEN_ISSUES`). */
-type IssueEntry = Pick<WorkEntry, 'id' | 'qualifiedId' | 'title' | 'archetype' | 'status'>;
+type IssueEntry = Pick<WorkEntry, 'qualifiedId' | 'title' | 'archetype' | 'status'>;
 
 /**
  * The project's open issues (qits-1819): what its delivery desk could not resolve on its own, for a
@@ -47,7 +47,7 @@ type IssueEntry = Pick<WorkEntry, 'id' | 'qualifiedId' | 'title' | 'archetype' |
  *
  * It reads the project's work through its own `qitsResource` over `OPEN_ISSUES`, and writes through
  * `qitsMutation`s (`ADD_WORK_COMMENT`, `MOVE_WORK`; qits-2146), in the browser only. Marks
- * (qits-2141): the list is that read, each row an issue by its id, its qualified id and title.
+ * (qits-2141): the list is that read, each row an issue by its qualified id, that id and its title.
  *
  * Staleness (qits-1270): `EntityTransitioned` naming the project among its `entities[].projectId`,
  * or `EntityCreated` naming it as its `projectId` (a new issue, qits-2976) → the project's work
@@ -73,11 +73,11 @@ type IssueEntry = Pick<WorkEntry, 'id' | 'qualifiedId' | 'title' | 'archetype' |
         This project’s issues could not be read.
       </p>
       <ul class="m-0 flex list-none flex-col gap-2 p-0" [qitsEntityList]="work">
-        @for (issue of issues(); track issue.id) {
+        @for (issue of issues(); track issue.qualifiedId) {
           <li
             class="rounded-md border border-line bg-surface px-3 py-2"
             [qitsEntity]="issue"
-            entityKey="id"
+            entityKey="qualifiedId"
           >
             <div class="flex flex-wrap items-baseline gap-2">
               <a
@@ -108,7 +108,7 @@ type IssueEntry = Pick<WorkEntry, 'id' | 'qualifiedId' | 'title' | 'archetype' |
                 class="mr-auto text-xs text-danger"
                 role="alert"
                 [fieldOf]="issue"
-                [qitsField]="{ derived: ['id'] }"
+                [qitsField]="{ derived: ['qualifiedId'] }"
                 >{{ refusalOf(issue) }}</span
               >
               <button
@@ -179,11 +179,11 @@ export class OpenIssues {
 
   /** The issue's qualified id, for its page and its own read. */
   protected ref(issue: IssueEntry): string {
-    return workRef(issue) ?? '';
+    return issue.qualifiedId ?? '';
   }
 
   protected draftOf(issue: IssueEntry): string {
-    return this.drafts()[issue.id ?? ''] ?? '';
+    return this.drafts()[this.ref(issue)] ?? '';
   }
 
   protected setDraft(issue: IssueEntry, event: Event): void {
@@ -191,12 +191,12 @@ export class OpenIssues {
   }
 
   protected refusalOf(issue: IssueEntry): string {
-    return this.refusals()[issue.id ?? ''] ?? '';
+    return this.refusals()[this.ref(issue)] ?? '';
   }
 
   /** Writes the draft on the issue's thread. Answers whether the thread has it. */
   protected async comment(issue: IssueEntry): Promise<boolean> {
-    const ref = workRef(issue);
+    const ref = issue.qualifiedId;
     const text = this.draftOf(issue).trim();
     if (!ref || !text) return false;
     const refusal = await this.commenting
@@ -217,7 +217,7 @@ export class OpenIssues {
   /** Writes the answer, when there is one, then moves the issue to RESOLVED. */
   protected async resolve(issue: IssueEntry): Promise<void> {
     if (this.draftOf(issue).trim() && !(await this.comment(issue))) return;
-    const ref = workRef(issue);
+    const ref = issue.qualifiedId;
     if (!ref) return;
     const refusal = await this.moving
       .run({ path: { qualifiedId: ref }, body: { target: 'RESOLVED' } })
@@ -232,6 +232,6 @@ export class OpenIssues {
   }
 
   private setIn(target: typeof this.drafts, issue: IssueEntry, value: string): void {
-    target.update((all) => ({ ...all, [issue.id ?? '']: value }));
+    target.update((all) => ({ ...all, [this.ref(issue)]: value }));
   }
 }

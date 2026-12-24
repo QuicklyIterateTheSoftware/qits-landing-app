@@ -4,14 +4,18 @@ import { WorkGraph } from './work-tree';
 
 /** Inline entries: the layout is a pure function of the tree. (The pattern's specs use golden masters.) */
 let made = 0;
-const entry = (id: string, archetype: string, status?: string, parent?: string): WorkEntry => ({
-  id,
-  qualifiedId: `qits-${++made}`,
-  title: id,
-  archetype: archetype as WorkEntry['archetype'],
-  status: status as WorkEntry['status'],
-  parent,
-});
+const ids = new Map<string, string>();
+const entry = (title: string, archetype: string, status?: string, parent?: string): WorkEntry => {
+  const qualifiedId = `qits-${++made}`;
+  ids.set(title, qualifiedId);
+  return {
+    qualifiedId,
+    title,
+    archetype: archetype as WorkEntry['archetype'],
+    status: status as WorkEntry['status'],
+    parentQualifiedId: parent && (ids.get(parent) ?? parent),
+  };
+};
 
 describe('epicBoardRows', () => {
   const entries = [
@@ -37,8 +41,8 @@ describe('epicBoardRows', () => {
   const graph = new WorkGraph(entries);
   const rows = epicBoardRows(graph.nodeOf(entries[0]));
   const shape = rows.map((row) => ({
-    row: row.node.entry.id,
-    cards: row.cards.map((c) => `${c.node.entry.id}@${c.column}${c.done ? '~' : ''}`),
+    row: row.node.entry.title,
+    cards: row.cards.map((c) => `${c.node.entry.title}@${c.column}${c.done ? '~' : ''}`),
   }));
 
   it('puts each task in its column, VERIFIED and DONE (muted) in Verified, and leaves REPORTED, REFINED and DROPPED out', () => {

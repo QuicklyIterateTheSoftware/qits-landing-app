@@ -67,7 +67,6 @@ export interface ReleaseRequestLike {
 
 /** A work entity of the open project, cut to what a wait's line reads. */
 export interface WorkLike {
-  readonly id?: string;
   readonly qualifiedId?: string;
   readonly title?: string;
   readonly status?: string;
@@ -137,7 +136,7 @@ export function attentionCount(
 
 /**
  * Whether `entry` is the subject the wait names: by its qualified id (qits-4912), or as the wait was
- * opened on it (`subjectRef`, which may be either id).
+ * opened on it (`subjectRef`, which may be either id; a work item is given without its UUID).
  */
 export function namesSubject(
   wait: WaitLike,

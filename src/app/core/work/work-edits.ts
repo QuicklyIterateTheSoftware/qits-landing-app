@@ -220,19 +220,17 @@ export function reshapeTargets(registry: readonly ArchetypeEntry[]): readonly Ar
 
 /** One item a reshaped item may hang under. */
 export interface ParentChoice {
-  readonly id: string;
   readonly qualifiedId: string;
   readonly title: string;
 }
 
 /** An item of the project's work, as Reshape reads it. */
 export interface WorkRow {
-  readonly id?: string;
   readonly qualifiedId?: string;
   readonly title?: string;
   readonly archetype?: string;
   readonly status?: string;
-  readonly parent?: string | null;
+  readonly parentQualifiedId?: string | null;
 }
 
 /**
@@ -248,7 +246,7 @@ export function legalParents(
 ): readonly ParentChoice[] {
   const depth = new Map(registry.map((entry) => [entry.archetype, entry.depth ?? 0]));
   const targetDepth = target.depth ?? 0;
-  const parentOf = new Map(rows.map((row) => [row.id, row.parent ?? null]));
+  const parentOf = new Map(rows.map((row) => [row.qualifiedId, row.parentQualifiedId ?? null]));
   const under = (id: string | undefined) => {
     for (let at = id ?? null, hops = 0; at && hops < 50; at = parentOf.get(at) ?? null, hops++) {
       if (at === self) return true;
@@ -256,11 +254,11 @@ export function legalParents(
     return false;
   };
   return rows.flatMap((row) => {
-    if (!row.id || !row.archetype || under(row.id)) return [];
+    if (!row.qualifiedId || !row.archetype || under(row.qualifiedId)) return [];
     if (row.status === 'DONE' || row.status === 'DROPPED') return [];
     const rowDepth = depth.get(row.archetype as never);
     if (rowDepth === undefined || rowDepth >= targetDepth) return [];
-    return [{ id: row.id, qualifiedId: row.qualifiedId ?? row.id, title: row.title ?? '' }];
+    return [{ qualifiedId: row.qualifiedId, title: row.title ?? '' }];
   });
 }
 

@@ -240,7 +240,7 @@ describe('WorkReorders', () => {
   /** A list's drawn item for `qualifiedId`. */
   const node = (qualifiedId: string) =>
     ({
-      entry: { id: qualifiedId, qualifiedId, status: 'REPORTED' },
+      entry: { qualifiedId, status: 'REPORTED' },
       children: [],
       context: false,
       tasks: { verified: 0, total: 0 },

@@ -78,16 +78,16 @@ import { Tag } from '$ui/components/tag/tag';
             [class]="items().length ? 'flex' : 'hidden'"
             aria-label="Orphaned work"
           >
-            @for (item of items(); track item.id) {
+            @for (item of items(); track item.qualifiedId) {
               <li
                 class="flex flex-wrap items-baseline gap-x-6 gap-y-1 rounded-md border border-line bg-surface p-3 text-sm"
                 [qitsEntity]="item"
-                entityKey="id"
+                entityKey="qualifiedId"
               >
                 <a
                   class="min-w-56 flex-1 text-fg no-underline wrap-anywhere hover:underline"
                   [qitsExit]="opening.open"
-                  [exitParams]="{ slug: slug(), id: item.qualifiedId ?? item.id ?? '' }"
+                  [exitParams]="{ slug: slug(), id: item.qualifiedId ?? '' }"
                 >
                   <span
                     class="mr-1 font-mono text-xs text-fg-muted"

@@ -2,12 +2,11 @@ import { qitsOperation, type Consumed } from '@qits/angular';
 import { listOrphanedWork, type ListOrphanedWorkResponses } from '../../api/projects';
 
 /**
- * What the Orphaned tab reads of a project's orphaned work: each item's id, qualified id and title
+ * What the Orphaned tab reads of a project's orphaned work: each item's qualified id and title
  * (its link), its status, the name of its old holder, its last change, and since when the holder is
  * gone (null while the platform has not seen it yet).
  */
 export const LIST_ORPHANED_WORK = [
-  'entities[].id',
   'entities[].qualifiedId',
   'entities[].title',
   'entities[].status',

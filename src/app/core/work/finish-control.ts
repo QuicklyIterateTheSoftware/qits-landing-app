@@ -24,7 +24,7 @@ export function finishControl(node: Signal<WorkNode>): FinishControl {
   return {
     shown: computed(() => !node().context && finishable(node().entry)),
     state: computed(() => {
-      const id = node().entry.id;
+      const id = node().entry.qualifiedId;
       return (id && moves.finishing()[id]) || 'idle';
     }),
     finish: () => {

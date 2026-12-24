@@ -131,7 +131,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
           [reorderDisabled]="!reorderable()"
           (reordered)="reorders.move(n.children, $event)"
         >
-          @for (feature of n.children; track feature.entry.id) {
+          @for (feature of n.children; track feature.entry.qualifiedId) {
             <app-feature-list-row
               [node]="feature"
               [reorderable]="reorderable()"

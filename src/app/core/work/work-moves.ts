@@ -1,13 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { DestroyRef, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { qitsMutation } from '@qits/angular';
-import {
-  moveRefusal,
-  workRef,
-  type DispatchMode,
-  type FinishState,
-  type WorkStatus,
-} from './moves';
+import { moveRefusal, type DispatchMode, type FinishState, type WorkStatus } from './moves';
 import { FINISH_DELAY_MS } from './finish-delay';
 import { PendingFinishes } from './pending-finishes';
 import { DISPATCH_WORK } from './project-work.operations';
@@ -59,18 +53,18 @@ export class WorkMoves {
   private readonly moving = qitsMutation(MOVE_WORK);
   private readonly presses = qitsMutation(DISPATCH_WORK);
 
-  /** Each entity's running or failed finish, by entity id. */
+  /** Each entity's running or failed finish, by qualified id. */
   readonly finishing = signal<Readonly<Record<string, FinishState>>>({});
-  /** Each entity's running or failed `transition` (or `drop`), by entity id. */
+  /** Each entity's running or failed `transition` (or `drop`), by qualified id. */
   readonly transitioning = signal<Readonly<Record<string, FinishState>>>({});
-  /** Why each entity's last `transition` failed, by entity id. */
+  /** Why each entity's last `transition` failed, by qualified id. */
   readonly refusals = signal<Readonly<Record<string, string>>>({});
-  /** Each entity's running or failed `dispatch`, by entity id. */
+  /** Each entity's running or failed `dispatch`, by qualified id. */
   readonly dispatching = signal<Readonly<Record<string, FinishState>>>({});
-  /** The phase each entity's last dispatch started, by entity id. */
+  /** The phase each entity's last dispatch started, by qualified id. */
   readonly dispatched = signal<Readonly<Record<string, string>>>({});
 
-  /** The timer of each waiting finish, by entity id. */
+  /** The timer of each waiting finish, by qualified id. */
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor() {
@@ -85,7 +79,7 @@ export class WorkMoves {
 
   /** Moves `entry` to `target` (a Status action); a running move is not repeated. */
   async transition(projectId: string, entry: WorkEntry, target: WorkStatus): Promise<void> {
-    const id = entry.id;
+    const id = entry.qualifiedId;
     if (!id || this.transitioning()[id] === 'running') return;
     setIn(this.transitioning, id, 'running');
     setIn(this.refusals, id, undefined);
@@ -110,7 +104,7 @@ export class WorkMoves {
     outcome: WorkOutcome,
     supersededBy?: string,
   ): Promise<{ readonly status?: WorkStatus; readonly refusal?: string }> {
-    const id = entry.id;
+    const id = entry.qualifiedId;
     if (!id || this.transitioning()[id] === 'running') return {};
     setIn(this.transitioning, id, 'running');
     setIn(this.refusals, id, undefined);
@@ -122,7 +116,7 @@ export class WorkMoves {
 
   /** Moves `entry` to DONE now. */
   async finish(projectId: string, entry: WorkEntry): Promise<void> {
-    const id = entry.id;
+    const id = entry.qualifiedId;
     if (!id || this.finishing()[id] === 'running') return;
     setIn(this.finishing, id, 'running');
     const { status } = await this.move(projectId, entry, 'DONE');
@@ -131,7 +125,7 @@ export class WorkMoves {
 
   /** Hides `entry` and moves it to DONE after {@link FINISH_DELAY_MS}, unless undone first. */
   finishLater(projectId: string, entry: WorkEntry): void {
-    const id = entry.id;
+    const id = entry.qualifiedId;
     const phase = id ? this.pending.all()[id]?.phase : undefined;
     if (!id || phase === 'waiting' || phase === 'sending') return;
     setIn(this.finishing, id, undefined);
@@ -143,15 +137,16 @@ export class WorkMoves {
   }
 
   /** Takes a waiting finish back: the item shows again, and nothing is sent. */
-  undoFinish(entityId: string): void {
-    if (this.pending.all()[entityId]?.phase !== 'waiting') return;
-    this.stopTimer(entityId);
-    this.pending.set(entityId, undefined);
+  undoFinish(qualifiedId: string): void {
+    if (this.pending.all()[qualifiedId]?.phase !== 'waiting') return;
+    this.stopTimer(qualifiedId);
+    this.pending.set(qualifiedId, undefined);
   }
 
   /** Forgets a failed finish. */
-  dismissFinish(entityId: string): void {
-    if (this.pending.all()[entityId]?.phase === 'failed') this.pending.set(entityId, undefined);
+  dismissFinish(qualifiedId: string): void {
+    if (this.pending.all()[qualifiedId]?.phase === 'failed')
+      this.pending.set(qualifiedId, undefined);
   }
 
   /** Sends every waiting finish now. */
@@ -161,34 +156,33 @@ export class WorkMoves {
 
   /** Presses dispatch for `entry`; a running press is not repeated. */
   async dispatch(entry: WorkEntry, mode: DispatchMode): Promise<void> {
-    const id = entry.id;
-    const qualifiedId = workRef(entry);
-    if (!id || !qualifiedId || this.dispatching()[id] === 'running') return;
+    const id = entry.qualifiedId;
+    if (!id || this.dispatching()[id] === 'running') return;
     setIn(this.dispatching, id, 'running');
     const data = await this.presses
-      .run({ path: { qualifiedId }, body: { mode } })
+      .run({ path: { qualifiedId: id }, body: { mode } })
       .catch(() => undefined);
     setIn(this.dispatching, id, data ? undefined : 'error');
     const phase = data && 'dispatch' in data ? data.dispatch?.phase : undefined;
     if (phase) setIn(this.dispatched, id, phase);
   }
 
-  private stopTimer(entityId: string): void {
-    clearTimeout(this.timers.get(entityId));
-    this.timers.delete(entityId);
+  private stopTimer(qualifiedId: string): void {
+    clearTimeout(this.timers.get(qualifiedId));
+    this.timers.delete(qualifiedId);
   }
 
-  /** Sends the waiting finish of `entityId` now. */
-  private async send(entityId: string): Promise<void> {
-    this.stopTimer(entityId);
-    const pending = this.pending.all()[entityId];
+  /** Sends the waiting finish of `qualifiedId` now. */
+  private async send(qualifiedId: string): Promise<void> {
+    this.stopTimer(qualifiedId);
+    const pending = this.pending.all()[qualifiedId];
     if (pending?.phase !== 'waiting') return;
-    this.pending.set(entityId, { ...pending, phase: 'sending' });
+    this.pending.set(qualifiedId, { ...pending, phase: 'sending' });
     await this.finish(pending.projectId, pending.entry);
     // The entry carries DONE before the pending finish goes, so the item never shows again.
     this.pending.set(
-      entityId,
-      this.finishing()[entityId] === 'error' ? { ...pending, phase: 'failed' } : undefined,
+      qualifiedId,
+      this.finishing()[qualifiedId] === 'error' ? { ...pending, phase: 'failed' } : undefined,
     );
   }
 
@@ -203,13 +197,12 @@ export class WorkMoves {
     target: WorkStatus,
     extra?: Pick<DropMove, 'outcome' | 'supersededBy'>,
   ): Promise<{ readonly status?: WorkStatus; readonly refusal?: string }> {
-    const id = entry.id;
-    const qualifiedId = workRef(entry);
-    if (!id || !qualifiedId) return {};
+    const id = entry.qualifiedId;
+    if (!id) return {};
     const body: DropMove = { target, ...extra };
     try {
       // `keepalive`: a finish sent as the page is left must still arrive.
-      const answer = await this.moving.run({ path: { qualifiedId }, body, keepalive: true });
+      const answer = await this.moving.run({ path: { qualifiedId: id }, body, keepalive: true });
       const status = answer?.status;
       if (!status) return { refusal: moveRefusal(undefined) };
       if (this.work.projectId() === projectId) this.work.put(id, status);

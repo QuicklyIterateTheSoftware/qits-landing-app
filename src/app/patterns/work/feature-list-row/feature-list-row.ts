@@ -67,7 +67,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
           [reorderDisabled]="!reorderable()"
           (reordered)="reorders.move(feature.children, $event)"
         >
-          @for (task of feature.children; track task.entry.id) {
+          @for (task of feature.children; track task.entry.qualifiedId) {
             <ui-board-card
               [attr.data-qits-source]="marks.source"
               [attr.data-qits-item]="marks.item(task.entry)"

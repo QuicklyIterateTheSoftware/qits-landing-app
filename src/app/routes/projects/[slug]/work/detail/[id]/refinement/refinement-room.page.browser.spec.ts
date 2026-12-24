@@ -214,12 +214,15 @@ describe('RefinementRoomPage (screenshots)', () => {
 
   it('open-refinement-peer room: a room of the project opens its Chat', async () => {
     const { opened, view } = await shown(ROOM);
-    const entityId = (await goldenMaster(ROOM, 'getWorkRefinement')).refinement.entityId;
-    await view.getByRole('region', { name: 'Rooms' }).getByRole('link', { name: entityId }).click();
+    const { qualifiedId } = (await goldenMaster(ROOM, 'getWorkRefinement')).refinement;
+    await view
+      .getByRole('region', { name: 'Rooms' })
+      .getByRole('link', { name: qualifiedId })
+      .click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-refinement-peer:room']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/work/detail/${entityId}/refinement?tab=chat`,
+      `/projects/${opened.project.slug}/work/detail/${qualifiedId}/refinement?tab=chat`,
     );
   });
 });

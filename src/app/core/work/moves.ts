@@ -32,14 +32,6 @@ export interface PendingFinish {
 }
 
 /**
- * How qits-projects' `/work` doors address an entry: its qualified id (`qits-111`), or its id when
- * it carries none (the doors resolve a UUID too).
- */
-export function workRef(entry: Pick<WorkEntry, 'id' | 'qualifiedId'>): string | undefined {
-  return entry.qualifiedId || entry.id;
-}
-
-/**
  * Why a move failed, for a person to read: the answer's `message`, verbatim, when it carries one
  * (a quality gate's 409: `Ticket <id> cannot move to READY_FOR_DEV: ACCEPTANCE_CRITERIA: …`), else
  * the HTTP status. qits-projects' OpenAPI document gives its error answers no body, so the message

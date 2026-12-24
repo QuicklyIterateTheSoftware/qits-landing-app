@@ -14,7 +14,6 @@ import { testWorkLink } from '../../../../testing/work-link';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const issue = {
-  id: 'i-1',
   qualifiedId: 'qits-7',
   archetype: 'ISSUE',
   status: 'OPEN',
@@ -26,11 +25,11 @@ describe('openIssues', () => {
     expect(
       openIssues([
         issue,
-        { ...issue, id: 'i-2', status: 'RESOLVED' },
-        { ...issue, id: 'i-3', status: 'OBSOLETE' },
-        { ...issue, id: 't-1', archetype: 'TICKET', status: 'REPORTED' },
-      ]).map((entry) => entry.id),
-    ).toEqual(['i-1']);
+        { ...issue, qualifiedId: 'qits-8', status: 'RESOLVED' },
+        { ...issue, qualifiedId: 'qits-9', status: 'OBSOLETE' },
+        { ...issue, qualifiedId: 'qits-10', archetype: 'TICKET', status: 'REPORTED' },
+      ]).map((entry) => entry.qualifiedId),
+    ).toEqual(['qits-7']);
   });
 });
 
@@ -116,7 +115,7 @@ describe('OpenIssues', () => {
 
     const move = http.expectOne('/projects/api/work/qits-7/status');
     expect(move.request.body).toEqual({ target: 'RESOLVED' });
-    move.flush({ id: 'i-1', status: 'RESOLVED' });
+    move.flush({ status: 'RESOLVED' });
     await settle();
     TestBed.tick();
     await settle();

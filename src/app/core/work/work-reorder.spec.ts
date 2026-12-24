@@ -29,7 +29,7 @@ describe('reorderAnchor', () => {
 describe('movable', () => {
   const node = (status: string, context = false) =>
     ({
-      entry: { id: 'x', qualifiedId: 'qits-1', status },
+      entry: { qualifiedId: 'qits-1', status },
       children: [],
       context,
       tasks: { verified: 0, total: 0 },

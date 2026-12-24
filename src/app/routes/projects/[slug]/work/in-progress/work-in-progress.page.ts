@@ -54,7 +54,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
           </section>
           @if (epics()) {
             <div class="hidden flex-col gap-12 md:flex">
-              @for (epic of epicBoards(); track epic.entry.id) {
+              @for (epic of epicBoards(); track epic.entry.qualifiedId) {
                 <app-epic-board [node]="epic" [header]="true" />
               }
               @if (rest().length || !epicBoards().length) {

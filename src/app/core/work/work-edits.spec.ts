@@ -133,18 +133,28 @@ describe('work edits (qits-3087)', () => {
 
   it('lets only an open, shallower item hold a reshaped item, never one under it', () => {
     const rows = [
-      { id: 'e1', qualifiedId: 'qits-1', title: 'Epic', archetype: 'EPIC', status: 'REFINED' },
-      { id: 'e2', qualifiedId: 'qits-2', title: 'Done', archetype: 'EPIC', status: 'DONE' },
-      { id: 'f1', qualifiedId: 'qits-3', title: 'Feature', archetype: 'FEATURE', parent: 'e1' },
-      { id: 'f2', qualifiedId: 'qits-4', title: 'Mine', archetype: 'FEATURE', parent: 'self' },
-      { id: 'self', qualifiedId: 'qits-5', title: 'Self', archetype: 'EPIC' },
+      { qualifiedId: 'qits-1', title: 'Epic', archetype: 'EPIC', status: 'REFINED' },
+      { qualifiedId: 'qits-2', title: 'Done', archetype: 'EPIC', status: 'DONE' },
+      {
+        qualifiedId: 'qits-3',
+        title: 'Feature',
+        archetype: 'FEATURE',
+        parentQualifiedId: 'qits-1',
+      },
+      {
+        qualifiedId: 'qits-4',
+        title: 'Mine',
+        archetype: 'FEATURE',
+        parentQualifiedId: 'qits-12',
+      },
+      { qualifiedId: 'qits-12', title: 'Self', archetype: 'EPIC' },
     ];
-    expect(legalParents(rows, registry, entry('TASK'), 'self').map((p) => p.id)).toEqual([
-      'e1',
-      'f1',
-    ]);
-    expect(legalParents(rows, registry, entry('FEATURE'), 'self').map((p) => p.id)).toEqual(['e1']);
-    expect(legalParents(rows, registry, entry('EPIC'), 'self')).toEqual([]);
+    // qits-1 is another item than qits-12, though its id starts the same.
+    const under = (archetype: string) =>
+      legalParents(rows, registry, entry(archetype), 'qits-12').map((p) => p.qualifiedId);
+    expect(under('TASK')).toEqual(['qits-1', 'qits-3']);
+    expect(under('FEATURE')).toEqual(['qits-1']);
+    expect(under('EPIC')).toEqual([]);
   });
 
   it('rewrites a dossier page with only what changed, always with the version read', () => {

@@ -16,19 +16,18 @@ import type { Consumed } from '@qits/angular';
  * `WorkStore.load(projectId)`: the project's whole planning tree, unfiltered (`listProjectWork`), one
  * request shared by the card and the work section. The card counts entries by status ({@link countsAsWork}); the work
  * section shows each entity as a small card (qualified id, title, archetype), placed by its own status,
- * nested under its `parent` and ranked among its siblings by its `priority` (qits-753; 0 when
+ * nested under its parent (`parentQualifiedId`) and ranked among its siblings by its `priority` (qits-753; 0 when
  * nobody ranked it, qits-2496). Each card says how many of the items the entity needs are not at their
  * status yet (`app-work-needs`, epic qits-1899): `unmetNeeds`, and each need's item (`qualifiedId`),
  * the status it needs and whether it is `met`, for the badge's tooltip. `assigneeType` tells the
  * create form whether the service takes a holder by id (`takesAssigneeId`, qits-5034).
  */
 export const LIST_PROJECT_WORK = [
-  'entities[].id',
   'entities[].qualifiedId',
   'entities[].title',
   'entities[].archetype',
   'entities[].status',
-  'entities[].parent',
+  'entities[].parentQualifiedId',
   'entities[].priority',
   'entities[].assigneeType',
   'entities[].needs[].qualifiedId',
@@ -45,12 +44,11 @@ export const LIST_PROJECT_WORK = [
  * the needs' rows (bound in one state of the work section's only), so the pact is unchanged.
  */
 export const PROJECT_CARD_WORK = [
-  'entities[].id',
   'entities[].qualifiedId',
   'entities[].title',
   'entities[].archetype',
   'entities[].status',
-  'entities[].parent',
+  'entities[].parentQualifiedId',
   'entities[].priority',
   'entities[].unmetNeeds',
 ] as const satisfies readonly (typeof LIST_PROJECT_WORK)[number][];
@@ -67,7 +65,6 @@ export type WorkEntry = NonNullable<
  * the whole of it.
  */
 export const LIST_ERROR_ISSUE_TICKETS = [
-  'entities[].id',
   'entities[].qualifiedId',
   'entities[].title',
   'entities[].status',

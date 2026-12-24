@@ -112,13 +112,13 @@ import { WORK_MARKS } from '$core/work/work-marks';
         [exitParams]="{ slug: s, id: n.entry.qualifiedId ?? '' }"
         >{{ n.entry.qualifiedId }}</a
       >
-      @for (feature of n.children; track feature.entry.id) {
+      @for (feature of n.children; track feature.entry.qualifiedId) {
         <ui-board-row
           [attr.data-qits-source]="marks.source"
           [attr.data-qits-item]="marks.item(feature.entry)"
           [idLength]="feature.entry.qualifiedId?.length ?? 0"
         >
-          @for (task of feature.children; track task.entry.id) {
+          @for (task of feature.children; track task.entry.qualifiedId) {
             <ui-board-card
               [attr.data-qits-source]="marks.source"
               [attr.data-qits-item]="marks.item(task.entry)"

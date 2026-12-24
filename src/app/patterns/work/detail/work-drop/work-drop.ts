@@ -40,7 +40,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
     >
       <p class="m-0 text-sm font-semibold text-fg">
         Drop
-        <span [qitsEntity]="entry()" entityKey="id"
+        <span [qitsEntity]="entry()" entityKey="qualifiedId"
           ><span [fieldOf]="entry()" qitsField="qualifiedId">{{ entry().qualifiedId }}</span></span
         >
         — why is it closed?

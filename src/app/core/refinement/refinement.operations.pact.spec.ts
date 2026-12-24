@@ -223,7 +223,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
         PROJECT_REFINEMENTS.fetch({ path: { projectId: params['projectId'] } }),
       );
       expect(data?.refinements).toHaveLength(1);
-      expect(data?.refinements?.[0]?.entityId).toBe(params['ticketId']);
+      expect(data?.refinements?.[0]?.qualifiedId).toMatch(/-\d+$/);
     }));
 
   it('start-refinement-room: Start refining opens the room', () =>

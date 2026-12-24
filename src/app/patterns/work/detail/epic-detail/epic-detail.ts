@@ -60,7 +60,7 @@ import { WorkDossier } from '$patterns/work/detail/work-dossier/work-dossier';
           uiReorderList
           reorderDisabled
         >
-          @for (feature of features(); track feature.entry.id) {
+          @for (feature of features(); track feature.entry.qualifiedId) {
             <app-feature-list-row [node]="feature" />
           }
         </div>

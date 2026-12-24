@@ -7,14 +7,12 @@ import type { WorkEntry } from '$core/work/work.consumes';
 import { WorkRef } from './work-ref';
 
 const EPIC: WorkEntry = {
-  id: 'e-1',
   qualifiedId: 'qits-622',
   title: 'An epic with a long title',
   archetype: 'EPIC',
   status: 'REFINED',
 };
 const TICKET: WorkEntry = {
-  id: 't-1',
   qualifiedId: 'qits-111',
   title: 'A ticket',
   archetype: 'TICKET',

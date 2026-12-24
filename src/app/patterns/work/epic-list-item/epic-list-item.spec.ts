@@ -11,7 +11,7 @@ import { EpicListItem } from './epic-list-item';
 
 /** A list node for `entry`, as `WorkGraph` builds one: inline, the tree is not under test. */
 const node = (entry: Partial<WorkEntry>, context = false): WorkNode => ({
-  entry: { id: 'e-1', qualifiedId: 'qits-1', title: 'An item', archetype: 'EPIC', ...entry },
+  entry: { qualifiedId: 'qits-1', title: 'An item', archetype: 'EPIC', ...entry },
   children: [],
   context,
   tasks: { verified: 0, total: 0 },
@@ -74,12 +74,15 @@ describe('EpicListItem', () => {
   it('asks for a finish with Undo in the open project on a click', () => {
     const element = render(node({ status: 'VERIFIED' }));
     button(element).click();
-    expect(finishLater).toHaveBeenCalledWith('p-1', expect.objectContaining({ id: 'e-1' }));
+    expect(finishLater).toHaveBeenCalledWith(
+      'p-1',
+      expect.objectContaining({ qualifiedId: 'qits-1' }),
+    );
   });
 
   it('sums up a VERIFIED epic’s verified tasks, and starts expanded', () => {
-    const task = (id: string) => node({ id, qualifiedId: id, archetype: 'TASK' });
-    const feature = { ...node({ id: 'f', qualifiedId: 'qits-2', archetype: 'FEATURE' }) };
+    const task = (id: string) => node({ qualifiedId: id, archetype: 'TASK' });
+    const feature = { ...node({ qualifiedId: 'qits-2', archetype: 'FEATURE' }) };
     // One of its two tasks is VERIFIED; the other is still on the board, in no child here.
     const epic = {
       ...node({ status: 'VERIFIED' }),
@@ -109,7 +112,7 @@ describe('EpicListItem', () => {
   // only the epic itself is dragged, as on the board.
   it('on the board, shows every item’s own status, and the drag handle on the epic only', () => {
     const child = (id: string, archetype: 'FEATURE' | 'TASK', status: string, context = false) =>
-      node({ id, qualifiedId: id, archetype, status }, context);
+      node({ qualifiedId: id, archetype, status }, context);
     const epic = {
       ...node({ status: 'IMPLEMENTING' }),
       children: [
@@ -142,7 +145,7 @@ describe('EpicListItem', () => {
   });
 
   it('in a mixed list, sums up a DONE epic’s verified tasks, and starts collapsed', () => {
-    const task = (id: string) => node({ id, qualifiedId: id, archetype: 'TASK' });
+    const task = (id: string) => node({ qualifiedId: id, archetype: 'TASK' });
     const epic = {
       ...node({ status: 'DONE' }),
       children: [task('qits-3')],

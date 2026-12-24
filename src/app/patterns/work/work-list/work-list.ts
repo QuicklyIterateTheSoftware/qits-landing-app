@@ -65,26 +65,26 @@ import { EmptyText } from '$ui/components/spinner/empty-text';
       [reorderDisabled]="!reorderable()"
       (reordered)="move($event)"
     >
-      @for (row of rows(); track row.node.entry.id) {
+      @for (row of rows(); track row.node.entry.qualifiedId) {
         @if (epicBoards() && row.node.entry.archetype === 'EPIC' && boarded(row.node)) {
           <app-epic-board
             [node]="row.node"
             [leaving]="row.leaving"
-            (left)="drop(row.node.entry.id)"
+            (left)="drop(row.node.entry.qualifiedId)"
           />
         } @else if (row.node.entry.archetype === 'EPIC') {
           <app-epic-list-item
             [node]="row.node"
             [view]="view()"
             [leaving]="row.leaving"
-            (left)="drop(row.node.entry.id)"
+            (left)="drop(row.node.entry.qualifiedId)"
           />
         } @else {
           <app-ticket-list-item
             [node]="row.node"
             [view]="view()"
             [leaving]="row.leaving"
-            (left)="drop(row.node.entry.id)"
+            (left)="drop(row.node.entry.qualifiedId)"
           />
         }
       }
@@ -131,6 +131,6 @@ export class WorkList {
   }
 
   protected drop(id: string | undefined): void {
-    this.rows.update((rows) => rows.filter((row) => row.node.entry.id !== id));
+    this.rows.update((rows) => rows.filter((row) => row.node.entry.qualifiedId !== id));
   }
 }

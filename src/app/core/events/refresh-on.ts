@@ -34,10 +34,10 @@ export interface PayloadIds {
   /** `runnerId`. */
   readonly runnerId?: string;
   /**
-   * Every work item a qits-projects event names, by its entity id: `workId`, and each of `entities[].entityId`
-   * (`EntityTransitioned` moves several at once and names them only there).
+   * Every item a qits-projects event names, by its qualified id: `qualifiedId`, and each of
+   * `entities[].qualifiedId` (`EntityTransitioned` moves several at once and names them only there).
    */
-  readonly workIds: readonly string[];
+  readonly qualifiedIds: readonly string[];
   /** Every project the event names: `projectId`, and each of `entities[].projectId`. */
   readonly projectIds: readonly string[];
 }
@@ -98,7 +98,7 @@ function idsOf(payload: Readonly<Record<string, unknown>>): PayloadIds {
     workspaceId: idOf(payload['workspaceId']),
     deploymentId: idOf(payload['deploymentId']),
     runnerId: idOf(payload['runnerId']),
-    workIds: all(payload['workId'], 'entityId'),
+    qualifiedIds: all(payload['qualifiedId'], 'qualifiedId'),
     projectIds: all(payload['projectId'], 'projectId'),
   };
 }

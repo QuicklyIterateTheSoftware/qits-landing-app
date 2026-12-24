@@ -73,8 +73,8 @@ describe('WorkMoves', () => {
     return { work, moves: TestBed.inject(WorkMoves), pending: TestBed.inject(PendingFinishes) };
   }
 
-  const statusOf = (work: SelectedWork, id: string) =>
-    work.loaded().find((e) => e.id === id)?.status;
+  const statusOf = (work: SelectedWork, qualifiedId: string) =>
+    work.loaded().find((e) => e.qualifiedId === qualifiedId)?.status;
 
   describe('SelectedWork’s read', () => {
     it('requests nothing until the work is wanted', async () => {
@@ -127,7 +127,7 @@ describe('WorkMoves', () => {
     });
 
     it('reads one at a time: reloads during a read wait for it, then read once more together (qits-1684)', async () => {
-      const ticket = { id: 't-1', qualifiedId: 'qits-1', status: 'VERIFIED' } as WorkEntry;
+      const ticket = { qualifiedId: 'qits-1', status: 'VERIFIED' } as WorkEntry;
       const { work } = await loaded([ticket]);
       work.reload();
       TestBed.tick();
@@ -151,19 +151,17 @@ describe('WorkMoves', () => {
       TestBed.tick();
       await settle();
       http.expectNone(WORK);
-      expect(statusOf(work, 't-1')).toBe('DONE');
+      expect(statusOf(work, 'qits-1')).toBe('DONE');
     });
   });
 
   describe('finishing with Undo', () => {
     const ticket = {
-      id: 't-1',
       qualifiedId: 'qits-1',
       archetype: 'TICKET',
       status: 'VERIFIED',
     } as WorkEntry;
     const epic = {
-      id: 'e-1',
       qualifiedId: 'qits-2',
       archetype: 'EPIC',
       status: 'VERIFIED',
@@ -179,9 +177,9 @@ describe('WorkMoves', () => {
     it('hides the item at once and sends the move to DONE after the delay', async () => {
       const { work, moves, pending } = await waiting();
       moves.finishLater(ID, ticket);
-      expect(pending.hidden().has('t-1')).toBe(true);
-      expect(work.entries().map((e) => e.id)).toEqual(['e-1']);
-      expect(pending.all()['t-1']?.phase).toBe('waiting');
+      expect(pending.hidden().has('qits-1')).toBe(true);
+      expect(work.entries().map((e) => e.qualifiedId)).toEqual(['qits-2']);
+      expect(pending.all()['qits-1']?.phase).toBe('waiting');
 
       await vi.advanceTimersByTimeAsync(FINISH_DELAY_MS - 1);
       await drain();
@@ -189,13 +187,13 @@ describe('WorkMoves', () => {
 
       await vi.advanceTimersByTimeAsync(1);
       await drain();
-      expect(pending.all()['t-1']?.phase).toBe('sending');
+      expect(pending.all()['qits-1']?.phase).toBe('sending');
       const request = http.expectOne('/projects/api/work/qits-1/status');
       expect(request.request.body).toEqual({ target: 'DONE' });
       request.flush({ status: 'DONE' });
       await drain();
 
-      expect(statusOf(work, 't-1')).toBe('DONE');
+      expect(statusOf(work, 'qits-1')).toBe('DONE');
       expect(pending.all()).toEqual({});
       expect(pending.hidden().size).toBe(0);
     });
@@ -205,8 +203,8 @@ describe('WorkMoves', () => {
       moves.finishLater(ID, ticket);
       await vi.advanceTimersByTimeAsync(FINISH_DELAY_MS);
       await drain();
-      expect(pending.all()['t-1']?.phase).toBe('sending');
-      expect(pending.hidden().has('t-1')).toBe(true);
+      expect(pending.all()['qits-1']?.phase).toBe('sending');
+      expect(pending.hidden().has('qits-1')).toBe(true);
       http.expectOne('/projects/api/work/qits-1/status');
       // Left open on purpose: the call never answers in this test.
     });
@@ -214,15 +212,15 @@ describe('WorkMoves', () => {
     it('sends nothing after an Undo, and shows the item again', async () => {
       const { work, moves, pending } = await waiting();
       moves.finishLater(ID, ticket);
-      moves.undoFinish('t-1');
+      moves.undoFinish('qits-1');
       expect(pending.hidden().size).toBe(0);
       expect(pending.all()).toEqual({});
 
       await vi.advanceTimersByTimeAsync(FINISH_DELAY_MS * 2);
       await drain();
       http.expectNone('/projects/api/work/qits-1/status');
-      expect(statusOf(work, 't-1')).toBe('VERIFIED');
-      expect(work.entries().map((e) => e.id)).toEqual(['t-1', 'e-1']);
+      expect(statusOf(work, 'qits-1')).toBe('VERIFIED');
+      expect(work.entries().map((e) => e.qualifiedId)).toEqual(['qits-1', 'qits-2']);
     });
 
     it('shows the item again when the move fails, until the failure is dismissed', async () => {
@@ -235,15 +233,15 @@ describe('WorkMoves', () => {
         .flush(null, { status: 409, statusText: 'Conflict' });
       await drain();
 
-      expect(pending.all()['t-1']?.phase).toBe('failed');
+      expect(pending.all()['qits-1']?.phase).toBe('failed');
       expect(pending.hidden().size).toBe(0);
-      expect(moves.finishing()['t-1']).toBe('error');
-      expect(statusOf(work, 't-1')).toBe('VERIFIED');
+      expect(moves.finishing()['qits-1']).toBe('error');
+      expect(statusOf(work, 'qits-1')).toBe('VERIFIED');
 
       // An Undo is too late now; only Dismiss takes the failure away.
-      moves.undoFinish('t-1');
-      expect(pending.all()['t-1']?.phase).toBe('failed');
-      moves.dismissFinish('t-1');
+      moves.undoFinish('qits-1');
+      expect(pending.all()['qits-1']?.phase).toBe('failed');
+      moves.dismissFinish('qits-1');
       expect(pending.all()).toEqual({});
     });
 
@@ -252,19 +250,19 @@ describe('WorkMoves', () => {
       moves.finishLater(ID, ticket);
       await vi.advanceTimersByTimeAsync(2_000);
       moves.finishLater(ID, epic);
-      expect([...pending.hidden()]).toEqual(['t-1', 'e-1']);
+      expect([...pending.hidden()]).toEqual(['qits-1', 'qits-2']);
 
       await vi.advanceTimersByTimeAsync(FINISH_DELAY_MS - 2_000);
       await drain();
       http.expectOne('/projects/api/work/qits-1/status').flush({ status: 'DONE' });
       http.expectNone('/projects/api/work/qits-2/status');
 
-      moves.undoFinish('e-1');
+      moves.undoFinish('qits-2');
       await vi.advanceTimersByTimeAsync(FINISH_DELAY_MS);
       await drain();
       http.expectNone('/projects/api/work/qits-2/status');
-      expect(statusOf(work, 't-1')).toBe('DONE');
-      expect(statusOf(work, 'e-1')).toBe('VERIFIED');
+      expect(statusOf(work, 'qits-1')).toBe('DONE');
+      expect(statusOf(work, 'qits-2')).toBe('VERIFIED');
     });
 
     it('keeps a finished item gone when an older read answers after it (qits-1223)', async () => {
@@ -285,13 +283,13 @@ describe('WorkMoves', () => {
       const stale = http.expectOne(WORK);
       epicMove.flush({ status: 'DONE' });
       await drain();
-      expect(statusOf(work, 'e-1')).toBe('DONE');
+      expect(statusOf(work, 'qits-2')).toBe('DONE');
 
       // The answered move dropped the read on its way: its answer is not believed.
       stale.flush({ entities: [{ ...ticket, status: 'DONE' }, epic] });
       await drain();
-      expect(statusOf(work, 'e-1')).toBe('DONE');
-      expect(statusOf(work, 't-1')).toBe('DONE');
+      expect(statusOf(work, 'qits-2')).toBe('DONE');
+      expect(statusOf(work, 'qits-1')).toBe('DONE');
 
       // A read that started after the finish is believed again.
       work.reload();
@@ -304,8 +302,8 @@ describe('WorkMoves', () => {
         ],
       });
       await drain();
-      expect(statusOf(work, 'e-1')).toBe('DONE');
-      expect(work.loaded().find((e) => e.id === 'e-1')?.title).toBe('Read again');
+      expect(statusOf(work, 'qits-2')).toBe('DONE');
+      expect(work.loaded().find((e) => e.qualifiedId === 'qits-2')?.title).toBe('Read again');
     });
 
     it('asks once for an item already waiting', async () => {
@@ -338,13 +336,11 @@ describe('WorkMoves', () => {
 
   describe('transition', () => {
     const ticket = {
-      id: 't-1',
       qualifiedId: 'qits-1',
       archetype: 'TICKET',
       status: 'REPORTED',
     } as WorkEntry;
     const epic = {
-      id: 'e-1',
       qualifiedId: 'qits-2',
       archetype: 'EPIC',
       status: 'REFINED',
@@ -353,14 +349,14 @@ describe('WorkMoves', () => {
     it('marks a reported ticket refined through the status door', async () => {
       const { work, moves } = await loaded([ticket, epic]);
       const moved = moves.transition(ID, ticket, 'REFINED');
-      expect(moves.transitioning()['t-1']).toBe('running');
+      expect(moves.transitioning()['qits-1']).toBe('running');
       await settle();
       const request = http.expectOne('/projects/api/work/qits-1/status');
       expect(request.request.method).toBe('POST');
       expect(request.request.body).toEqual({ target: 'REFINED' });
       request.flush({ status: 'REFINED' });
       await moved;
-      expect(statusOf(work, 't-1')).toBe('REFINED');
+      expect(statusOf(work, 'qits-1')).toBe('REFINED');
       expect(moves.transitioning()).toEqual({});
     });
 
@@ -372,7 +368,7 @@ describe('WorkMoves', () => {
       expect(request.request.body).toEqual({ target: 'DROPPED' });
       request.flush({ status: 'DROPPED' });
       await moved;
-      expect(statusOf(work, 'e-1')).toBe('DROPPED');
+      expect(statusOf(work, 'qits-2')).toBe('DROPPED');
     });
 
     it('keeps the status and marks the move failed when it is refused', async () => {
@@ -383,10 +379,10 @@ describe('WorkMoves', () => {
         .expectOne('/projects/api/work/qits-1/status')
         .flush(null, { status: 409, statusText: 'Conflict' });
       await moved;
-      expect(statusOf(work, 't-1')).toBe('REPORTED');
-      expect(moves.transitioning()['t-1']).toBe('error');
+      expect(statusOf(work, 'qits-1')).toBe('REPORTED');
+      expect(moves.transitioning()['qits-1']).toBe('error');
       // No message in the answer: the refusal names the HTTP status.
-      expect(moves.refusals()['t-1']).toBe('The move failed (HTTP 409).');
+      expect(moves.refusals()['qits-1']).toBe('The move failed (HTTP 409).');
     });
 
     // A quality gate's refusal, in the service's words (qits-887). Error answers are only a status
@@ -403,8 +399,8 @@ describe('WorkMoves', () => {
         .expectOne('/projects/api/work/qits-2/status')
         .flush({ message: GATE }, { status: 409, statusText: 'Conflict' });
       await refused;
-      expect(moves.refusals()).toEqual({ 'e-1': GATE });
-      expect(statusOf(work, 'e-1')).toBe('REFINED');
+      expect(moves.refusals()).toEqual({ 'qits-2': GATE });
+      expect(statusOf(work, 'qits-2')).toBe('REFINED');
 
       const again = moves.transition(ID, epic, 'READY_FOR_DEV');
       expect(moves.refusals()).toEqual({});
@@ -412,7 +408,7 @@ describe('WorkMoves', () => {
       http.expectOne('/projects/api/work/qits-2/status').flush({ status: 'READY_FOR_DEV' });
       await again;
       expect(moves.refusals()).toEqual({});
-      expect(statusOf(work, 'e-1')).toBe('READY_FOR_DEV');
+      expect(statusOf(work, 'qits-2')).toBe('READY_FOR_DEV');
     });
 
     it('moves several items at once, each on its own', async () => {
@@ -431,10 +427,10 @@ describe('WorkMoves', () => {
       sent[0].flush({ status: 'READY_FOR_DEV' });
       sent[1].flush({ message: GATE }, { status: 409, statusText: 'Conflict' });
       await moved;
-      expect(statusOf(work, 't-1')).toBe('READY_FOR_DEV');
-      expect(statusOf(work, 'e-1')).toBe('REFINED');
-      expect(moves.transitioning()).toEqual({ 'e-1': 'error' });
-      expect(moves.refusals()).toEqual({ 'e-1': GATE });
+      expect(statusOf(work, 'qits-1')).toBe('READY_FOR_DEV');
+      expect(statusOf(work, 'qits-2')).toBe('REFINED');
+      expect(moves.transitioning()).toEqual({ 'qits-2': 'error' });
+      expect(moves.refusals()).toEqual({ 'qits-2': GATE });
     });
 
     it('sends one move while one is running', async () => {
@@ -453,13 +449,13 @@ describe('WorkMoves', () => {
       it('sends the outcome, and no reference for an outcome that forbids one', async () => {
         const { work, moves } = await loaded([ticket, epic]);
         const moved = moves.drop(ID, ticket, 'OBSOLETE');
-        expect(moves.transitioning()['t-1']).toBe('running');
+        expect(moves.transitioning()['qits-1']).toBe('running');
         await settle();
         const request = http.expectOne('/projects/api/work/qits-1/status');
         expect(request.request.body).toEqual({ target: 'DROPPED', outcome: 'OBSOLETE' });
         request.flush({ status: 'DROPPED' });
         expect(await moved).toEqual({ status: 'DROPPED' });
-        expect(statusOf(work, 't-1')).toBe('DROPPED');
+        expect(statusOf(work, 'qits-1')).toBe('DROPPED');
         expect(moves.transitioning()).toEqual({});
       });
 
@@ -489,9 +485,9 @@ describe('WorkMoves', () => {
           );
         const result = await moved;
         expect(result.refusal).toBe('DUPLICATE needs a reference naming what it duplicates');
-        expect(statusOf(work, 't-1')).toBe('REPORTED');
-        expect(moves.transitioning()['t-1']).toBe('error');
-        expect(moves.refusals()['t-1']).toBe(
+        expect(statusOf(work, 'qits-1')).toBe('REPORTED');
+        expect(moves.transitioning()['qits-1']).toBe('error');
+        expect(moves.refusals()['qits-1']).toBe(
           'DUPLICATE needs a reference naming what it duplicates',
         );
       });
@@ -509,7 +505,6 @@ describe('WorkMoves', () => {
 
   describe('dispatch', () => {
     const epic = {
-      id: 'e-1',
       qualifiedId: 'qits-2',
       archetype: 'EPIC',
       status: 'READY_FOR_DEV',
@@ -523,7 +518,7 @@ describe('WorkMoves', () => {
       async (mode, state) => {
         const moves = TestBed.inject(WorkMoves);
         const pressed = moves.dispatch(epic, mode);
-        expect(moves.dispatching()['e-1']).toBe('running');
+        expect(moves.dispatching()['qits-2']).toBe('running');
         await settle();
         const request = http.expectOne('/projects/api/work/qits-2/dispatch');
         expect(request.request.method).toBe('POST');
@@ -532,7 +527,7 @@ describe('WorkMoves', () => {
         request.flush(answer);
         await pressed;
         expect(moves.dispatching()).toEqual({});
-        expect(moves.dispatched()['e-1']).toBe(answer.dispatch.phase);
+        expect(moves.dispatched()['qits-2']).toBe(answer.dispatch.phase);
       },
     );
 
@@ -545,7 +540,7 @@ describe('WorkMoves', () => {
         .expectOne('/projects/api/work/qits-2/dispatch')
         .flush(null, { status: 409, statusText: 'Conflict' });
       await pressed;
-      expect(moves.dispatching()['e-1']).toBe('error');
+      expect(moves.dispatching()['qits-2']).toBe('error');
       expect(moves.dispatched()).toEqual({});
     });
   });

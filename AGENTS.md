@@ -75,8 +75,8 @@ step event naming it, which moves where it runs and what it does there, qits-396
 Components page and the project cards read a project's repositories again after a
 `SCMPublishCommit` to the wrapper's main branch (their resources' `refreshOn`, `movesWrapper`). The work pages read the
 open project's work again after `EntityTransitioned` naming it (`entities[].projectId`), and the work
-item page its own data when the event names the item (`entities[].entityId`), and again after
-`EntityCommented` naming it (`entityId`; qits-1660). `WorkspaceActivity` (the work
+item page its own data when the event names the item (`entities[].qualifiedId`), and again after
+`EntityCommented` naming it (`qualifiedId`; qits-1660). `WorkspaceActivity` (the work
 pages' open workspaces and ACTIVE agents) follows qits-workspaces' agent events (`ACTIVE_AGENT_EVENTS`), not `EntityTransitioned`. The
 Orchestrator process page follows qits-orchestrator's `PROCESS_RUN_EVENTS`
 (`core/orchestrator/process-events.ts`): its runs by `kind`, the shown run by `runId`, the open
@@ -158,7 +158,7 @@ said as it is). Entering a room that neither runs nor is on its way asks for its
 (`ENSURE_REFINEMENT`). Its tabs ride in `?tab=` (`ROOM_TABS`, `switch-refinement-tab`): Item (the
 description, a ticket's impetus, the Status moves through `WorkMoves` and `app-work-drop`, after
 which the item's page opens, and the project's rooms, `PROJECT_REFINEMENTS`, each opening that
-room's Chat, by the item's qualified id or else its entity id), Session (`app-room-session`: state,
+room's Chat, by the item's qualified id; an old address with the item's UUID still opens), Session (`app-room-session`: state,
 desk line, Start, Stop, Discard asking twice, and the session's terminal on the desk's container
 proxy under the room's `deskBase`, `roomSocketUrl`, `TerminalSocket`; then `app-room-session-tree`,
 qits-3089: the room's sessions from the desk's daemon, `ROOM_SESSION_TREE`, qits-workspace-daemon's

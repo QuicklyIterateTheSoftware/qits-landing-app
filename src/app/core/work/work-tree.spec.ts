@@ -12,20 +12,27 @@ import {
  * The tree and its columns, on inline entries: this is a pure function of entries. (The pages'
  * specs use qits-projects' golden masters.)
  */
-/** Each entry's qualified id is numbered in the order the entries are made: the list's order. */
+/**
+ * Each entry's qualified id is numbered in the order the entries are made: the list's order. The
+ * tests name an entry, and a parent, by its title.
+ */
 let made = 0;
-const entry = (id: string, archetype: string, status?: string, parent?: string): WorkEntry => ({
-  id,
-  qualifiedId: `qits-${++made}`,
-  title: id,
-  archetype: archetype as WorkEntry['archetype'],
-  status: status as WorkEntry['status'],
-  parent,
-});
+const ids = new Map<string, string>();
+const entry = (title: string, archetype: string, status?: string, parent?: string): WorkEntry => {
+  const qualifiedId = `qits-${++made}`;
+  ids.set(title, qualifiedId);
+  return {
+    qualifiedId,
+    title,
+    archetype: archetype as WorkEntry['archetype'],
+    status: status as WorkEntry['status'],
+    parentQualifiedId: parent && (ids.get(parent) ?? parent),
+  };
+};
 
-/** `node` and its descendants as `id@column` (on the board) or `id`, context marked `~`. */
+/** `node` and its descendants as `title@column` (on the board) or `title`, context marked `~`. */
 function shape(node: WorkNode): string {
-  const own = `${node.context ? '~' : ''}${node.entry.id}${node.column === undefined ? '' : `@${node.column}`}`;
+  const own = `${node.context ? '~' : ''}${node.entry.title}${node.column === undefined ? '' : `@${node.column}`}`;
   return node.children.length ? `${own}(${node.children.map(shape).join(' ')})` : own;
 }
 
@@ -59,7 +66,7 @@ describe('WorkGraph', () => {
   ];
   const withStatus = (statuses: Record<string, string>) =>
     epic.map((e) =>
-      e.id && statuses[e.id] ? { ...e, status: statuses[e.id] as WorkEntry['status'] } : e,
+      e.title && statuses[e.title] ? { ...e, status: statuses[e.title] as WorkEntry['status'] } : e,
     );
   const withEpic = (status: string) => withStatus({ epic: status });
 
@@ -69,7 +76,7 @@ describe('WorkGraph', () => {
   });
 
   it('gives a feature or a task without a status its epic’s, and an orphan none', () => {
-    const bare = epic.map((e) => (e.id === 'epic' ? e : { ...e, status: undefined }));
+    const bare = epic.map((e) => (e.title === 'epic' ? e : { ...e, status: undefined }));
     const entries = [...bare, entry('lost', 'TASK', undefined, 'gone')];
     const graph = new WorkGraph(entries);
     expect(entries.map((e) => graph.statusOf(e))).toEqual([
@@ -129,8 +136,8 @@ describe('WorkGraph', () => {
       entry('reported', 'EPIC', 'REPORTED'),
     ];
     const { toSchedule, scheduled } = new WorkGraph(entries).scheduling();
-    expect(toSchedule.map((e) => e.id)).toEqual(['refined-epic', 'refined-ticket']);
-    expect(scheduled.map((e) => e.id)).toEqual(['scheduled-ticket', 'scheduled-epic']);
+    expect(toSchedule.map((e) => e.title)).toEqual(['refined-epic', 'refined-ticket']);
+    expect(scheduled.map((e) => e.title)).toEqual(['scheduled-ticket', 'scheduled-epic']);
   });
 
   it('falls a status this map does not know back to the backlog, rather than drawing it nowhere', () => {
@@ -212,17 +219,18 @@ describe('WorkGraph', () => {
     ];
     const graph = new WorkGraph(work);
     const named = ['reported', 'f', 'busy', 'verified', 'done'];
-    const ids = new Set(
-      work.flatMap((each) => (named.includes(each.id ?? '') ? [each.qualifiedId ?? ''] : [])),
+    const wanted = new Set(
+      work.flatMap((each) => (named.includes(each.title ?? '') ? [each.qualifiedId ?? ''] : [])),
     );
-    expect(graph.treeOf(ids, ['backlog', 'schedule']).map(shape)).toEqual([
+    expect(graph.treeOf(wanted, ['backlog', 'schedule']).map(shape)).toEqual([
       'reported',
       '~refined(f)',
     ]);
-    expect(graph.treeOf(ids, ['acceptance', 'archive']).map(shape)).toEqual(['verified', 'done']);
+    expect(graph.treeOf(wanted, ['acceptance', 'archive']).map(shape)).toEqual([
+      'verified',
+      'done',
+    ]);
     expect(graph.treeOf(new Set(), ['backlog'])).toEqual([]);
-    // An entity's own id names nothing here (qits-4912).
-    expect(graph.treeOf(new Set(named), ['backlog', 'schedule'])).toEqual([]);
   });
 
   it('keeps an entity whose parent is not in the list as a root (an orphan)', () => {
@@ -368,15 +376,15 @@ describe('WorkGraph', () => {
 
   describe('order', () => {
     const numbered = (
-      id: string,
+      title: string,
       qualifiedId: string | undefined,
       archetype: string,
       parent?: string,
-    ) =>
-      ({
-        ...entry(id, archetype, parent ? undefined : 'READY_FOR_DEV', parent),
-        qualifiedId,
-      }) as WorkEntry;
+    ) => {
+      const made = entry(title, archetype, parent ? undefined : 'READY_FOR_DEV', parent);
+      if (qualifiedId) ids.set(title, qualifiedId);
+      return { ...made, qualifiedId } as WorkEntry;
+    };
 
     it('sorts by the number of the qualified id, numerically, not lexically', () => {
       const list = [numbered('a', 'qits-10', 'TICKET'), numbered('b', 'qits-9', 'TICKET')];
@@ -406,31 +414,47 @@ describe('WorkGraph', () => {
         numbered('e1', 'qits-1', 'EPIC'),
         numbered('t3', 'qits-3', 'TICKET'),
       ];
-      const ids = (entries: WorkEntry[]) =>
-        new WorkGraph(entries).tree('board').map((node) => node.entry.id);
-      expect(ids(list)).toEqual(['e1', 't2', 't3']);
-      expect(ids(list.filter((e) => e.id !== 't2'))).toEqual(['e1', 't3']);
+      const titles = (entries: WorkEntry[]) =>
+        new WorkGraph(entries).tree('board').map((node) => node.entry.title);
+      expect(titles(list)).toEqual(['e1', 't2', 't3']);
+      expect(titles(list.filter((e) => e.title !== 't2'))).toEqual(['e1', 't3']);
     });
 
-    it('falls back to the raw id, after the numbered ones, without a qualified id', () => {
+    it('puts an entry without a qualified id last, and one number of two projects by its whole id', () => {
       const sorted = [
-        numbered('z', undefined, 'TICKET'),
-        numbered('y', undefined, 'TICKET'),
-        numbered('a', 'qits-2', 'TICKET'),
+        numbered('none', undefined, 'TICKET'),
+        numbered('q2', 'qits-2', 'TICKET'),
+        numbered('m2', 'my-app-2', 'TICKET'),
+        numbered('m1', 'my-app-1', 'TICKET'),
       ].sort(byNumber);
-      expect(sorted.map((e) => e.id)).toEqual(['a', 'y', 'z']);
+      expect(sorted.map((e) => e.title)).toEqual(['m1', 'm2', 'q2', 'none']);
+    });
+
+    it('nests by the whole qualified id: qits-1 is not qits-12, nor my-app-1', () => {
+      const list = [
+        numbered('one', 'qits-1', 'EPIC'),
+        numbered('twelve', 'qits-12', 'EPIC'),
+        numbered('other', 'my-app-1', 'EPIC'),
+        numbered('f', 'qits-20', 'FEATURE', 'twelve'),
+        numbered('g', 'my-app-2', 'FEATURE', 'other'),
+      ];
+      expect(new WorkGraph(list).tree('board').map(shape)).toEqual([
+        'other@0(g@0)',
+        'one@0',
+        'twelve@0(f@0)',
+      ]);
     });
 
     describe('by priority (qits-753)', () => {
       const ranked = (
-        id: string,
+        title: string,
         qualifiedId: string,
         priority: number | null,
         archetype = 'TICKET',
         parent?: string,
-      ) => ({ ...numbered(id, qualifiedId, archetype, parent), priority }) as WorkEntry;
+      ) => ({ ...numbered(title, qualifiedId, archetype, parent), priority }) as WorkEntry;
       const roots = (list: WorkEntry[]) =>
-        new WorkGraph(list).tree('board').map((node) => node.entry.id);
+        new WorkGraph(list).tree('board').map((node) => node.entry.title);
 
       it('puts a higher priority first, whatever the number', () => {
         const list = [ranked('a', 'qits-1', 1), ranked('b', 'qits-2', 5), ranked('c', 'qits-3', 3)];
@@ -445,8 +469,8 @@ describe('WorkGraph', () => {
         ];
         expect(roots(list)).toEqual(['a', 'b', 'c']);
         expect([ranked('x', 'qits-1', null), ranked('y', 'qits-2', 1)].sort(byPriority)).toEqual([
-          expect.objectContaining({ id: 'y' }),
-          expect.objectContaining({ id: 'x' }),
+          expect.objectContaining({ title: 'y' }),
+          expect.objectContaining({ title: 'x' }),
         ]);
       });
 
@@ -474,10 +498,9 @@ describe('WorkGraph', () => {
           't7@0',
           'e1@0(f3@0 f2@0(k5@0 k4@0 k6@0))',
         ]);
-        expect(new WorkGraph(list).nodeOf(list[0]).children.map((node) => node.entry.id)).toEqual([
-          'f3',
-          'f2',
-        ]);
+        expect(
+          new WorkGraph(list).nodeOf(list[0]).children.map((node) => node.entry.title),
+        ).toEqual(['f3', 'f2']);
       });
     });
   });
@@ -494,12 +517,12 @@ describe('withoutHidden', () => {
   ];
 
   it('leaves the pieces of an epic whose finish waits out with it', () => {
-    const kept = withoutHidden(entries, new Set(['epic']));
-    expect(kept.map((e) => e.id)).toEqual(['ticket']);
+    const kept = withoutHidden(entries, new Set([entries[0].qualifiedId!]));
+    expect(kept.map((e) => e.title)).toEqual(['ticket']);
   });
 
   it('never draws a hidden epic’s feature as a root of its own', () => {
-    const graph = new WorkGraph(withoutHidden(entries, new Set(['epic'])));
+    const graph = new WorkGraph(withoutHidden(entries, new Set([entries[0].qualifiedId!])));
     expect(graph.tree('acceptance').map(shape)).toEqual(['ticket']);
     expect(graph.tree('board').map(shape)).toEqual([]);
   });
