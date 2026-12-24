@@ -578,7 +578,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "open-metric-rule",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
           }
         }
       },
@@ -3519,7 +3520,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-metric-rules",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/observability/rules"
           }
         }
       },
