@@ -21,12 +21,11 @@ import {
   qitsResource,
 } from '@qits/angular';
 import { map } from 'rxjs';
-import { joinCommand, LIFETIME, LIFETIMES, MEMORY, memoryOf } from '$core/nodes/node-settings';
+import { LIFETIME, LIFETIMES, MEMORY, memoryOf } from '$core/nodes/node-settings';
 import { NODES_EVENTS } from '$core/nodes/nodes-events';
 import { nodesRefusal, READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
 import type { JoinTokenAnswer } from '$core/nodes/nodes.consumes';
 import { JOIN_TOKEN_CREATE, NODE_LIST } from '$core/nodes/nodes.operations';
-import { PlatformOrigins } from '$core/platform/platform-origins';
 import { utcMinute } from '$core/projects/release-requests';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -42,11 +41,11 @@ const FIELD =
 
 /**
  * Adding a node, at `/nodes/-/add` (qits-5015; `-` is no node's name): choose a target, how long the
- * invite is valid and the agent's memory limit, then run the join command on the machine and give it
- * the token when it asks.
+ * invite is valid and the agent's memory limit, then copy the one line that nodes-control answers and
+ * run it on the machine.
  *
- * The join token is shown once. It is this page's state alone: never stored, never in a URL, a log or
- * a data mark, and gone with Done or on leaving. The command does not carry it either.
+ * The line carries the join token and is shown once. It is this page's state alone: never stored, never
+ * in a URL, a log or a data mark, and gone with Done or on leaving. The app never composes it.
  *
  * The targets are nodes-control's own list, which has every target of qits-system. `?target=` names
  * the one a node's page came from.
@@ -77,27 +76,21 @@ const FIELD =
               <strong class="text-fg">{{ invite.node.target }}</strong> can join once, until
               {{ minute(invite.expiresAt) }}.
             </p>
-            <section aria-labelledby="command-heading">
-              <h2 id="command-heading" class="m-0 mb-1 text-base font-semibold">
-                1. Run this on the machine
+            <section aria-labelledby="line-heading">
+              <h2 id="line-heading" class="m-0 mb-1 text-base font-semibold">
+                Run this on the machine
               </h2>
               <p class="mt-0 mb-2 text-sm text-fg-soft">
-                It installs the agent on Linux, needs root, and asks for the token.
+                It installs the agent on Linux and joins the network. It needs root.
               </p>
-              <app-copy-text [text]="command" label="Copy the command" />
-            </section>
-            <section aria-labelledby="token-heading">
-              <h2 id="token-heading" class="m-0 mb-1 text-base font-semibold">
-                2. Give it this token
-              </h2>
               <p
                 class="mt-0 mb-2 rounded-md border border-warning-line bg-warning-soft px-3 py-2 text-sm text-warning-strong"
                 role="note"
               >
-                The token is shown only now and stored nowhere. If it is lost, make another: that
-                ends this one.
+                The line carries the token, so give it to nobody else. It is shown only now and
+                stored nowhere. If it is lost, make another invite: that ends this one.
               </p>
-              <app-copy-text [text]="invite.token" label="Copy the token" />
+              <app-copy-text [text]="invite.line" label="Copy" data-join-line />
             </section>
             <div class="flex flex-wrap items-start gap-2">
               <ui-action-button [action]="done" />
@@ -207,7 +200,6 @@ export class NodeAddPage {
   protected readonly minute = utcMinute;
   protected readonly value = (event: Event) =>
     (event.target as HTMLInputElement | HTMLSelectElement).value;
-  protected readonly command = joinCommand(inject(PlatformOrigins).api('nodes'));
 
   protected readonly nodes = qitsResource(NODE_LIST, () => (this.browser ? {} : undefined), {
     refreshOn: { names: NODES_EVENTS },
@@ -244,7 +236,7 @@ export class NodeAddPage {
   private readonly creating = qitsMutation(JOIN_TOKEN_CREATE);
   private readonly pending = signal(false);
   protected readonly refusal = signal<string | null>(null);
-  /** The invite just made, with its token, until Done or leaving the page. */
+  /** The invite just made, whose line carries its token, until Done or leaving the page. */
   protected readonly made = signal<JoinTokenAnswer | null>(null);
   /** The node whose invite was just taken back. */
   protected readonly back = signal<string | null>(null);
@@ -293,8 +285,8 @@ export class NodeAddPage {
       const made = await this.creating.run({
         body: { target: this.target(), ttlMinutes: this.lifetime(), memoryLimitMb },
       });
-      if (made?.token) this.made.set(made);
-      else this.refusal.set('The control service of the nodes answered no token.');
+      if (made?.line) this.made.set(made);
+      else this.refusal.set('The control service of the nodes answered no line to run.');
     } catch (error) {
       this.refusal.set(nodesRefusal(error));
     } finally {

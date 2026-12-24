@@ -596,8 +596,9 @@ means "this one calls that one directly" and opens the same dialog as the list's
 reported one. Another address is the CLI's to give. A pressed line marks its entry in the list, where
 Change, Delete, Accept and Dismiss are. The app does not know the caller's roles: a 403 is told in
 words (`nodes-refusals.ts`). An interface, a problem and a name come from machines and are only ever
-interpolated as text. The join token lives in the add page's memory until Done or a navigation: never
-in a URL, a storage, a log or a data mark. Staleness: `NODES_EVENTS`
+interpolated as text. "Add a node" shows one line to copy, the invite's `line` with the join token
+in it, as nodes-control answers it: never compose it here. It lives in the add page's memory until
+Done or a navigation: never in a URL, a storage, a log or a data mark. Staleness: `NODES_EVENTS`
 (`core/nodes/nodes-events.ts`), above all nodes-control's `NodesChanged`, read again everything the
 page shows: one node's change can show at another (a removed one is missing in the others' paths), so
 the payload is not read. The time of the last contact changes without an event and is as old as the

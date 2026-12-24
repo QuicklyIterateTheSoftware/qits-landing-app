@@ -114,8 +114,11 @@ export type SuggestionEntry = Consumed<
 /** The answer of a dismissed suggestion. */
 export const DECIDED_SUGGESTION = ['state'] as const;
 
-/** `JOIN_TOKEN_CREATE`: the join token, answered this once, and the node it is for. */
-export const CREATE_JOIN_TOKEN = ['token', 'expiresAt', 'node.target'] as const;
+/**
+ * `JOIN_TOKEN_CREATE`: the line to run on the machine, with the join token in it, answered this once,
+ * and the node it is for. The service writes the line; the app never composes one.
+ */
+export const CREATE_JOIN_TOKEN = ['line', 'expiresAt', 'node.target'] as const;
 
 /** The join token just made. */
 export type JoinTokenAnswer = Consumed<CreateJoinTokenResponses[201], typeof CREATE_JOIN_TOKEN>;

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptSuggestionData, AcceptSuggestionErrors, AcceptSuggestionResponses, CreateJoinTokenData, CreateJoinTokenErrors, CreateJoinTokenResponses, DeleteDirectConnectionData, DeleteDirectConnectionErrors, DeleteDirectConnectionResponses, DismissSuggestionData, DismissSuggestionErrors, DismissSuggestionResponses, GetAgentPeersData, GetAgentPeersErrors, GetAgentPeersResponses, GetNodeData, GetNodeErrors, GetNodeResponses, JoinData, JoinErrors, JoinResponses, ListAgentPinsData, ListAgentPinsErrors, ListAgentPinsResponses, ListDirectConnectionsData, ListDirectConnectionsErrors, ListDirectConnectionsResponses, ListNamesData, ListNamesErrors, ListNamesResponses, ListNodePathsData, ListNodePathsErrors, ListNodePathsResponses, ListNodesData, ListNodesErrors, ListNodesResponses, ListSuggestionsData, ListSuggestionsErrors, ListSuggestionsResponses, PutAgentReportData, PutAgentReportErrors, PutAgentReportResponses, PutAllowedPortsData, PutAllowedPortsErrors, PutAllowedPortsResponses, PutDirectConnectionData, PutDirectConnectionErrors, PutDirectConnectionResponses, PutMemoryLimitData, PutMemoryLimitErrors, PutMemoryLimitResponses, PutPublicAddressesData, PutPublicAddressesErrors, PutPublicAddressesResponses, RemoveNodeData, RemoveNodeErrors, RemoveNodeResponses, RevokeJoinTokenData, RevokeJoinTokenErrors, RevokeJoinTokenResponses } from './types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionErrors, AcceptSuggestionResponses, AskAgentUpdateData, AskAgentUpdateErrors, AskAgentUpdateResponses, CreateJoinTokenData, CreateJoinTokenErrors, CreateJoinTokenResponses, DeleteDirectConnectionData, DeleteDirectConnectionErrors, DeleteDirectConnectionResponses, DismissSuggestionData, DismissSuggestionErrors, DismissSuggestionResponses, GetAgentPeersData, GetAgentPeersErrors, GetAgentPeersResponses, GetAgentProgramData, GetAgentProgramErrors, GetAgentProgramResponses, GetAgentRolloutData, GetAgentRolloutErrors, GetAgentRolloutResponses, GetJoinScriptData, GetJoinScriptErrors, GetJoinScriptResponses, GetNodeData, GetNodeErrors, GetNodeResponses, JoinData, JoinErrors, JoinResponses, ListAgentPinsData, ListAgentPinsErrors, ListAgentPinsResponses, ListDirectConnectionsData, ListDirectConnectionsErrors, ListDirectConnectionsResponses, ListNamesData, ListNamesErrors, ListNamesResponses, ListNodePathsData, ListNodePathsErrors, ListNodePathsResponses, ListNodesData, ListNodesErrors, ListNodesResponses, ListSuggestionsData, ListSuggestionsErrors, ListSuggestionsResponses, PutAgentReportData, PutAgentReportErrors, PutAgentReportResponses, PutAllowedPortsData, PutAllowedPortsErrors, PutAllowedPortsResponses, PutDirectConnectionData, PutDirectConnectionErrors, PutDirectConnectionResponses, PutMemoryLimitData, PutMemoryLimitErrors, PutMemoryLimitResponses, PutPublicAddressesData, PutPublicAddressesErrors, PutPublicAddressesResponses, RemoveNodeData, RemoveNodeErrors, RemoveNodeResponses, RetryAgentRolloutData, RetryAgentRolloutErrors, RetryAgentRolloutResponses, RevokeJoinTokenData, RevokeJoinTokenErrors, RevokeJoinTokenResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,6 +17,18 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
+
+/**
+ * The newest release of the agent, for a machine that joins
+ */
+export const getAgentProgram = <ThrowOnError extends boolean = false>(options: Options<GetAgentProgramData, ThrowOnError>): RequestResult<GetAgentProgramResponses, GetAgentProgramErrors, ThrowOnError> => (options.client ?? client).get<GetAgentProgramResponses, GetAgentProgramErrors, ThrowOnError>({ url: '/join/nodes-agent/{platform}', ...options });
+
+/**
+ * The script that makes a machine a node. The line that runs it is in the answer of createJoinToken
+ *
+ * It downloads the agent, checks it against its SHA-256, and runs its join.
+ */
+export const getJoinScript = <ThrowOnError extends boolean = false>(options?: Options<GetJoinScriptData, ThrowOnError>): RequestResult<GetJoinScriptResponses, GetJoinScriptErrors, ThrowOnError> => (options?.client ?? client).get<GetJoinScriptResponses, GetJoinScriptErrors, ThrowOnError>({ url: '/join/sh', ...options });
 
 /**
  * Join the network as the target a token was made for
@@ -109,6 +121,45 @@ export const putAllowedPorts = <ThrowOnError extends boolean = false>(options: O
     headers: {
         'Content-Type': 'application/json',
         ...options.headers
+    }
+});
+
+/**
+ * What the runner of a node is to do about the agent there
+ *
+ * The runner of qits-system on the machine asks every 5 minutes. The nodes update one after the other, gateways after the rest and the platform host last. A node that was told to install holds up all others until its agent has reported from the new build: so a failure stops it for all, until a release has another build.
+ */
+export const askAgentUpdate = <ThrowOnError extends boolean = false>(options: Options<AskAgentUpdateData, ThrowOnError>): RequestResult<AskAgentUpdateResponses, AskAgentUpdateErrors, ThrowOnError> => (options.client ?? client).post<AskAgentUpdateResponses, AskAgentUpdateErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/nodes/{node}/agent-update',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * How far the update of the agents is, and what has stopped it
+ */
+export const getAgentRollout = <ThrowOnError extends boolean = false>(options?: Options<GetAgentRolloutData, ThrowOnError>): RequestResult<GetAgentRolloutResponses, GetAgentRolloutErrors, ThrowOnError> => (options?.client ?? client).get<GetAgentRolloutResponses, GetAgentRolloutErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/agent-rollout',
+    ...options
+});
+
+/**
+ * Let the node that has stopped the update try again, or go on without it
+ *
+ * It is told once more to install the same build, and the others still wait for it. With skip they do not: the others update, and the skipped node after them, as soon as its runner asks.
+ */
+export const retryAgentRollout = <ThrowOnError extends boolean = false>(options?: Options<RetryAgentRolloutData, ThrowOnError>): RequestResult<RetryAgentRolloutResponses, RetryAgentRolloutErrors, ThrowOnError> => (options?.client ?? client).post<RetryAgentRolloutResponses, RetryAgentRolloutErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/agent-rollout/retry',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
     }
 });
 

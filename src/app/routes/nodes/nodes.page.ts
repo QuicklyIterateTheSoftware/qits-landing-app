@@ -150,9 +150,9 @@ function titleOf(link: NodeLink): string {
               >
                 <h2 class="mt-0 mb-1 text-base font-semibold">No node has joined yet</h2>
                 <p class="mt-0 mb-3 max-w-[45rem] text-sm text-fg-soft">
-                  To add the first, make an invite for a target and run the join command on that
-                  machine. Then record its public address on its page: that makes it a gateway,
-                  which the next nodes connect through.
+                  To add the first, make an invite for a target and run its line on that machine.
+                  Then record its public address on its page: that makes it a gateway, which the
+                  next nodes connect through.
                 </p>
                 <a
                   class="inline-block rounded-md border border-success bg-success px-3 py-1.5 text-sm text-fg-on-accent no-underline hover:bg-success/90"

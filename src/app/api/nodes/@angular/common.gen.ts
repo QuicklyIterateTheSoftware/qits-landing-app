@@ -4,7 +4,29 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AcceptSuggestionData, AcceptSuggestionResponse, CreateJoinTokenData, CreateJoinTokenResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DismissSuggestionData, DismissSuggestionResponse, GetAgentPeersData, GetAgentPeersResponse, GetNodeData, GetNodeResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListNamesData, ListNamesResponse, ListNodePathsData, ListNodePathsResponse, ListNodesData, ListNodesResponse, ListSuggestionsData, ListSuggestionsResponse, PutAgentReportData, PutAgentReportResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutPublicAddressesData, PutPublicAddressesResponse, RemoveNodeData, RemoveNodeResponse, RevokeJoinTokenData, RevokeJoinTokenResponse } from '../types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionResponse, AskAgentUpdateData, AskAgentUpdateResponse, CreateJoinTokenData, CreateJoinTokenResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DismissSuggestionData, DismissSuggestionResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetJoinScriptData, GetNodeData, GetNodeResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListNamesData, ListNamesResponse, ListNodePathsData, ListNodePathsResponse, ListNodesData, ListNodesResponse, ListSuggestionsData, ListSuggestionsResponse, PutAgentReportData, PutAgentReportResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutPublicAddressesData, PutPublicAddressesResponse, RemoveNodeData, RemoveNodeResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse } from '../types.gen';
+
+/**
+ * The newest release of the agent, for a machine that joins
+ */
+export const getAgentProgramRequest = <ThrowOnError extends boolean = false>(options: Options<GetAgentProgramData, ThrowOnError>): HttpRequest<GetAgentProgramResponse> => (options?.client ?? client).requestOptions<GetAgentProgramResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/join/nodes-agent/{platform}',
+    ...options
+});
+
+/**
+ * The script that makes a machine a node. The line that runs it is in the answer of createJoinToken
+ *
+ * It downloads the agent, checks it against its SHA-256, and runs its join.
+ */
+export const getJoinScriptRequest = <ThrowOnError extends boolean = false>(options?: Options<GetJoinScriptData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/join/sh',
+    ...options
+});
 
 /**
  * Join the network as the target a token was made for
@@ -99,6 +121,40 @@ export const putAllowedPortsRequest = <ThrowOnError extends boolean = false>(opt
     responseStyle: 'data',
     method: 'PUT',
     url: '/nodes/api/nodes/{node}/allowed-ports',
+    ...options
+});
+
+/**
+ * What the runner of a node is to do about the agent there
+ *
+ * The runner of qits-system on the machine asks every 5 minutes. The nodes update one after the other, gateways after the rest and the platform host last. A node that was told to install holds up all others until its agent has reported from the new build: so a failure stops it for all, until a release has another build.
+ */
+export const askAgentUpdateRequest = <ThrowOnError extends boolean = false>(options: Options<AskAgentUpdateData, ThrowOnError>): HttpRequest<AskAgentUpdateResponse> => (options?.client ?? client).requestOptions<AskAgentUpdateResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/nodes/api/nodes/{node}/agent-update',
+    ...options
+});
+
+/**
+ * How far the update of the agents is, and what has stopped it
+ */
+export const getAgentRolloutRequest = <ThrowOnError extends boolean = false>(options?: Options<GetAgentRolloutData, ThrowOnError>): HttpRequest<GetAgentRolloutResponse> => (options?.client ?? client).requestOptions<GetAgentRolloutResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/agent-rollout',
+    ...options
+});
+
+/**
+ * Let the node that has stopped the update try again, or go on without it
+ *
+ * It is told once more to install the same build, and the others still wait for it. With skip they do not: the others update, and the skipped node after them, as soon as its runner asks.
+ */
+export const retryAgentRolloutRequest = <ThrowOnError extends boolean = false>(options?: Options<RetryAgentRolloutData, ThrowOnError>): HttpRequest<RetryAgentRolloutResponse> => (options?.client ?? client).requestOptions<RetryAgentRolloutResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/nodes/api/agent-rollout/retry',
     ...options
 });
 
@@ -225,6 +281,24 @@ export const putAgentReportRequest = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * The newest release of the agent, for a machine that joins
+ */
+export const getAgentProgramResource = <ThrowOnError extends boolean = false>(options: () => Options<GetAgentProgramData, ThrowOnError> | undefined) => httpResource<GetAgentProgramResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getAgentProgramRequest(opts) : undefined;
+});
+
+/**
+ * The script that makes a machine a node. The line that runs it is in the answer of createJoinToken
+ *
+ * It downloads the agent, checks it against its SHA-256, and runs its join.
+ */
+export const getJoinScriptResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetJoinScriptData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getJoinScriptRequest(opts) : undefined;
+});
+
+/**
  * Join the network as the target a token was made for
  *
  * The same token with the same key answers again until it expires. No private key is ever sent.
@@ -300,6 +374,34 @@ export const putPublicAddressesResource = <ThrowOnError extends boolean = false>
 export const putAllowedPortsResource = <ThrowOnError extends boolean = false>(options: () => Options<PutAllowedPortsData, ThrowOnError> | undefined) => httpResource<PutAllowedPortsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? putAllowedPortsRequest(opts) : undefined;
+});
+
+/**
+ * What the runner of a node is to do about the agent there
+ *
+ * The runner of qits-system on the machine asks every 5 minutes. The nodes update one after the other, gateways after the rest and the platform host last. A node that was told to install holds up all others until its agent has reported from the new build: so a failure stops it for all, until a release has another build.
+ */
+export const askAgentUpdateResource = <ThrowOnError extends boolean = false>(options: () => Options<AskAgentUpdateData, ThrowOnError> | undefined) => httpResource<AskAgentUpdateResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? askAgentUpdateRequest(opts) : undefined;
+});
+
+/**
+ * How far the update of the agents is, and what has stopped it
+ */
+export const getAgentRolloutResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetAgentRolloutData, ThrowOnError> | undefined) => httpResource<GetAgentRolloutResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getAgentRolloutRequest(opts) : undefined;
+});
+
+/**
+ * Let the node that has stopped the update try again, or go on without it
+ *
+ * It is told once more to install the same build, and the others still wait for it. With skip they do not: the others update, and the skipped node after them, as soon as its runner asks.
+ */
+export const retryAgentRolloutResource = <ThrowOnError extends boolean = false>(options?: () => Options<RetryAgentRolloutData, ThrowOnError> | undefined) => httpResource<RetryAgentRolloutResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? retryAgentRolloutRequest(opts) : undefined;
 });
 
 /**

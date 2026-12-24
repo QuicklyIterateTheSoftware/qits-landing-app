@@ -1,6 +1,5 @@
 import {
   addressesLine,
-  joinCommand,
   memoryOf,
   parseAddresses,
   parsePorts,
@@ -48,11 +47,5 @@ describe('the Nodes pages’ forms', () => {
     );
     expect(parseAddresses('203.0.113.7')).toHaveProperty('problem');
     expect(parseAddresses('2001:db8::7:27812')).toHaveProperty('problem');
-  });
-
-  it('gives a join command without a token', () => {
-    expect(joinCommand('https://nodes.example.test')).toBe(
-      'curl -fsSL https://nodes.example.test/join/sh | sudo sh',
-    );
   });
 });

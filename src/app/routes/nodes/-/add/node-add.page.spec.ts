@@ -7,7 +7,6 @@ import { of, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../../testing/golden-masters';
-import { DomainPlatformOrigins, PlatformOrigins } from '$core/platform/platform-origins';
 import { NodeAddPage } from './node-add.page';
 
 const NODES = 'nodes, asked by an admin';
@@ -50,7 +49,6 @@ describe('NodeAddPage', () => {
         provideRouter([{ path: '**', children: [] }]),
         provideHeyApiClient(nodesClient),
         { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => events } },
-        { provide: PlatformOrigins, useValue: new DomainPlatformOrigins('qits.example.test') },
         {
           provide: ActivatedRoute,
           useValue: { queryParamMap: of(convertToParamMap(target ? { target } : {})) },
@@ -65,7 +63,8 @@ describe('NodeAddPage', () => {
     await redraw();
   }
 
-  const made = () => nodesGoldenMaster<{ token: string }>(NOT_JOINED, 'createJoinToken');
+  const made = () =>
+    nodesGoldenMaster<{ token: string; line: string }>(NOT_JOINED, 'createJoinToken');
 
   async function invite() {
     await press('Make the invite');
@@ -81,7 +80,7 @@ describe('NodeAddPage', () => {
     expect(alert()?.textContent?.trim()).toBe('Choose a target first.');
   });
 
-  it('sends the target, the lifetime and the memory limit, and shows the token and the command', async () => {
+  it('sends the target, the lifetime and the memory limit, and shows the one line to copy', async () => {
     await open('spare');
     expect(field<HTMLSelectElement>('target').value).toBe('spare');
     const lifetime = field<HTMLSelectElement>('lifetime');
@@ -96,10 +95,7 @@ describe('NodeAddPage', () => {
     post.flush(made(), { status: 201, statusText: 'Created' });
     await redraw();
     const codes = [...element().querySelectorAll('code')].map((code) => code.textContent);
-    expect(codes).toEqual([
-      'curl -fsSL https://nodes.example.test/join/sh | sudo sh',
-      made().token,
-    ]);
+    expect(codes).toEqual([made().line]);
   });
 
   it('keeps the token out of the address, the storage and every attribute, and drops it with Done', async () => {
