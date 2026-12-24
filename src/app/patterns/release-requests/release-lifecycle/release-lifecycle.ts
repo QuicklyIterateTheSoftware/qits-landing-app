@@ -1,7 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { plainText } from '$core/release/ansi';
 import { RouterLink } from '@angular/router';
-import { exit, outcomes, QitsEntity, QitsExit, QitsField, qitsMutation } from '@qits/angular';
+import {
+  exit,
+  outcomes,
+  QitsEntity,
+  QitsExit,
+  QitsField,
+  qitsMutation,
+  type QitsResourceRef,
+} from '@qits/angular';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
 import {
   lifecycleSummary,
@@ -23,7 +31,11 @@ import {
   type EligibilityRead,
 } from '$core/release-requests/approval-requirements';
 import { ApprovalRequirements } from '$patterns/release-requests/approval-requirements/approval-requirements';
-import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
+import type {
+  ReleaseAutomationsAnswer,
+  ReleaseRequest,
+} from '$core/release-requests/release-request.consumes';
+import { automationsOf } from '$core/release-requests/release-pipeline';
 import { describeRefusal } from '$core/release-requests/release-request-model';
 import { RERUN_PHASE } from '$core/release-requests/release-request.operations';
 import {
@@ -78,12 +90,13 @@ const RAIL: Readonly<Record<StepState, string>> = {
  * lists its requirements, one line each, and offers only the decisions the viewer may make
  * (`approvalOffer`, epic qits-1038); while a review thread is unresolved, not Approve (qits-3668). A check that
  * needs a person is marked and ringed; each row has an id (`stepAnchor`), so a link can open the
- * page at it. P1's header carries the automations' cog, P3's and P6's their gates' shield.
+ * page at it. The automations' rows are the page's read of them (`automations`, qits-5158); until it
+ * answers, and when it failed, the step shows the automations gate. P1's header carries the automations' cog, P3's and P6's their gates' shield.
  *
  * Each change is sent through `qitsMutation` (qits-2146; "run again" here, `RERUN_PHASE`, the others
  * in their patterns), and the answered request takes the shown one's place (`OPEN_RELEASE_REQUEST`).
  * Marks (qits-2141): the lifecycle is the request (`qitsEntity` by `id`), every stage, step and
- * check derived from its pipeline, gates, automations, approval and release
+ * check derived from its pipeline, gates, approval and release; the automations are a read of their own
  * (`releaseLifecycle`).
  */
 @Component({
@@ -259,8 +272,14 @@ const RAIL: Readonly<Record<StepState, string>> = {
                   @if (step.kind === 'fold') {
                     <app-release-conflict [request]="request()" />
                   }
-                  @if (step.kind === 'automations' && (request().automations?.length ?? 0) > 0) {
-                    <app-release-automations class="mt-1" [request]="request()" />
+                  @if (step.kind === 'automations' && automationRows()) {
+                    @if (automations(); as read) {
+                      <app-release-automations
+                        class="mt-1"
+                        [request]="request()"
+                        [automations]="read"
+                      />
+                    }
                   }
                   @if (step.kind === 'approval' && requirementLines()?.length) {
                     <app-approval-requirements class="mt-1" [lines]="requirementLines() ?? []" />
@@ -282,6 +301,8 @@ export class ReleaseLifecycle {
   private readonly rerunningPhase = qitsMutation(RERUN_PHASE);
 
   readonly request = input.required<ReleaseRequest>();
+  /** The page's read of the fold's automations. */
+  readonly automations = input<QitsResourceRef<ReleaseAutomationsAnswer> | undefined>(undefined);
   /** The project's slug, for the deployment request's page. */
   readonly slug = input.required<string>();
   /**
@@ -296,11 +317,19 @@ export class ReleaseLifecycle {
   /** Which of Approve and Decline the viewer is offered. */
   protected readonly offer = computed(() => approvalOffer(this.request(), this.eligibility()));
 
-  protected readonly stages = computed(() => releaseLifecycle(this.request()));
+  /** The rows of the fold on show; undefined until they are read, and when that failed. */
+  protected readonly automationRows = computed(() => {
+    const read = this.automations();
+    return automationsOf(this.request(), read?.hasValue() ? read.value() : undefined);
+  });
+
+  protected readonly stages = computed(() =>
+    releaseLifecycle(this.request(), this.automationRows()),
+  );
 
   /** The automations as the cog in P1's header (as in the lightning menu). */
   protected readonly cog = computed(() =>
-    lifecycleSummary(this.request()).find((point) => point.kind === 'cog'),
+    lifecycleSummary(this.request(), this.automationRows()).find((point) => point.kind === 'cog'),
   );
 
   protected readonly shield = shieldOf;
@@ -386,10 +415,8 @@ const MARKS = {
       'state',
       'mergedSha',
       'conflict',
-      'automations',
       'pipeline',
       'qualityGates',
-      'gates',
       'approvalRequired',
       'approvalState',
       'approvalRequirements',

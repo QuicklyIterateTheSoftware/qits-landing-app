@@ -582,21 +582,10 @@ export const INTERACTIONS = {
   /**
    * `release-changes.ts` via `RELEASE_DEPENDENCY_CHANGES` (qits-2913): choosing a manifest the
    * fold's dependency bumps moved shows each moved dependency, its two versions and the upstream
-   * releases in between, with their release requests and tickets, instead of the text diff.
+   * releases in between, instead of the text diff.
    */
   'show-release-request-dependencies':
-    'The Changes tab shows the dependencies a bump moved, with the releases and tickets they bring',
-  /**
-   * `release-dependency-changes.ts`: an upstream release a dependency bump pulls in opens its
-   * release request in that request's project. Navigates only, and names no pact (qits-2913).
-   */
-  'open-dependency-release-request':
-    'An upstream release on the Changes tab opens the release request that made it',
-  /**
-   * `release-dependency-changes.ts`: a ticket an upstream release's changelog names opens its page
-   * in its project. Navigates only, and names no pact (qits-2913).
-   */
-  'open-dependency-ticket': 'A ticket an upstream release names on the Changes tab opens its page',
+    'The Changes tab shows the dependencies a bump moved, with the releases they bring',
   /**
    * `release-dependency-changes.ts`: Show the text diff shows a manifest's diff in place of its
    * dependency changes. The diff is read by the tab, and it names no pact (qits-4848).

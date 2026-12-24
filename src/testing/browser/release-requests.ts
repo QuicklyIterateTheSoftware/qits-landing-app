@@ -1,0 +1,486 @@
+import { recorded } from '@qits/angular/testing/browser';
+import type {
+  ProjectReleaseRequest,
+  ReleaseArtifactsDto,
+  ReleaseAutomationsDto,
+  ReleasePlacementDto,
+  ReleaseQualityGateDto,
+  ReleaseQueueDto,
+  ReleaseRequestCommitsDto,
+  ReleaseRequestDto,
+  ReleaseRequestSourceDto,
+  StartReleaseRequestThreadResponses,
+} from '../../app/api/release';
+import { goldenMaster } from './golden-master';
+
+/**
+ * Release requests for the browser specs, from qits-release's own recordings (qits-5158). A case
+ * qits-release records is that recording as it is. One it does not record (a conflicted request, a
+ * frozen one with the next queued, an obsolete one, …) is a recorded request with the fields that
+ * make the case: {@link over} takes them as `Partial<ReleaseRequestDto>`, so a field the contract
+ * does not have does not compile. Such an answer is registered as a recording of the operation it
+ * answers, in a state the pact uses it in, which is where the route ledger and a freeze's calls name
+ * it.
+ *
+ * Every base is a (state, operation) the committed pact uses (`vitest-browser.config.ts`), so the
+ * provider verifies it. The recorded requests are `csa-rr-<n>` of `contract-suite-app`.
+ */
+
+const FOLDED = 'a folded release request with two branches';
+const APPROVAL = 'a release request waiting for approval by a person';
+const FINALIZED = 'a project with a finalized release request';
+const BUILD_FAILED = 'a mirrored release request whose build failed';
+const BUMP = 'a release request carrying a dependency bump';
+
+/** qits-release's repository name, as `golden-master.ts` names it. */
+const PROVIDER = 'qits-release-service';
+
+const read = <T>(state: string, operationId: string) =>
+  goldenMaster<T>(state, operationId, 'qits-release');
+
+/** The request `operationId` answered in `state`. */
+const requestIn = async (state: string, operationId: string): Promise<ReleaseRequestDto> =>
+  (await read<{ request: ReleaseRequestDto }>(state, operationId)).request;
+
+const over = (
+  request: ReleaseRequestDto,
+  fields: Partial<ReleaseRequestDto>,
+): ReleaseRequestDto => ({ ...request, ...fields });
+
+/** `answer`, registered as a recording of `operationId` in `state`. */
+const register = <T extends object>(state: string, operationId: string, answer: T): T =>
+  recorded(answer, { provider: PROVIDER, state, operationId });
+
+/** The recorded branch source with another `name`; it counts toward the freeze. */
+const branch = (recordedBranch: ReleaseRequestSourceDto, name: string) => ({
+  ...recordedBranch,
+  name,
+  ref: `refs/heads/${name}`,
+});
+
+/** `gates` with `fields` on the one of `kind`. */
+const withGate = (
+  gates: readonly ReleaseQualityGateDto[],
+  kind: string,
+  fields: Partial<ReleaseQualityGateDto>,
+): ReleaseQualityGateDto[] =>
+  gates.map((gate) => (gate.kind === kind ? { ...gate, ...fields } : gate));
+
+/** What `request` waits for, wherever it says so, as qits-release words its `now`. */
+const waiting = (
+  { queue, placement }: ReleaseRequestDto,
+  wait: ReleasePlacementDto['wait'],
+  reason: string,
+  group: ReleaseQueueDto['group'] = 'WAITING',
+): Partial<ReleaseRequestDto> => ({
+  queue: { ...queue, group, reason },
+  placement: { ...placement, wait, detail: reason },
+  now: `${wait}: ${reason}`,
+});
+
+/** Recorded: FOLDED at a fold of `ticket/qits-12` and `ticket/qits-13`. */
+const folded = () => requestIn(FOLDED, 'getProjectReleaseRequest');
+
+/** Recorded: READY, its build passed, approved by a person. */
+const ready = () => requestIn(APPROVAL, 'approveReleaseRequest');
+
+/** Recorded: REJECTED, its build red at step 104. */
+const rejected = () => requestIn(BUILD_FAILED, 'rerunReleasePipelinePhase');
+
+/** Recorded: WITHDRAWN. */
+const withdrawn = () => requestIn(FOLDED, 'withdrawReleaseRequest');
+
+/** Recorded: a project's two requests, one PENDING, one FINALIZED. */
+async function listed(position: 0 | 1): Promise<ReleaseRequestDto> {
+  const operationId = 'listProjectReleaseRequests';
+  const { requests } = await read<{ requests: ReleaseRequestDto[] }>(FINALIZED, operationId);
+  return requests[position];
+}
+const pending = () => listed(0);
+const finalized = () => listed(1);
+
+/** The recorded request with a fold of two branches, its build passed, a person's approval open. */
+async function awaitingApproval(): Promise<ReleaseRequestDto> {
+  const [request, fold] = await Promise.all([ready(), folded()]);
+  const waits = 'Waits for a person to approve.';
+  return over(request, {
+    state: 'FOLDED',
+    detail: waits,
+    sources: fold.sources,
+    mergedSha: fold.mergedSha,
+    featureFreeze: fold.featureFreeze,
+    approvalState: 'WAITING',
+    approvedBy: null,
+    approvedAt: null,
+    approvalNote: null,
+    approvalRequirements: request.approvalRequirements.map((requirement) => ({
+      ...requirement,
+      satisfied: false,
+      satisfiedBy: null,
+    })),
+    qualityGates: withGate(request.qualityGates, 'approval', { state: 'PENDING', detail: waits }),
+    pipeline: request.pipeline && {
+      ...request.pipeline,
+      gates: request.pipeline.gates.map((gate) =>
+        gate.kind === 'APPROVAL' ? { ...gate, state: 'PENDING', detail: waits } : gate,
+      ),
+    },
+    ...waiting(request, 'APPROVAL', `Waits for Approval: ${waits}`),
+  });
+}
+
+/** {@link awaitingApproval}, its deploy held: who and why as recorded. */
+async function deployHeld(): Promise<ReleaseRequestDto> {
+  const [request, held] = await Promise.all([
+    awaitingApproval(),
+    requestIn(FOLDED, 'setReleaseRequestDeployHold'),
+  ]);
+  const { deployHold, deployHoldBy, deployHoldAt, deployHoldReason } = held;
+  return over(request, { deployHold, deployHoldBy, deployHoldAt, deployHoldReason });
+}
+
+/** {@link deployHeld} let go by the same person. */
+const deployLetGo = async () =>
+  over(await deployHeld(), { deployHold: false, deployHoldReason: null });
+
+/** The recorded finalized request while its deploy still runs, released as `version`. */
+async function released(version?: string): Promise<ReleaseRequestDto> {
+  const request = await finalized();
+  return over(request, {
+    state: 'RELEASED',
+    mergedToMainAt: null,
+    version: version ?? request.version,
+    release: request.release && {
+      ...request.release,
+      stage: 'DEPLOYING',
+      version: version ?? request.release.version,
+      tag: version ?? request.release.tag,
+      deployState: 'PENDING',
+      mergedSha: null,
+      mergedAt: null,
+    },
+    qualityGates: withGate(request.qualityGates, 'deployment', { state: 'PENDING' }),
+    pipeline: request.pipeline && {
+      phases: request.pipeline.phases.map((phase) =>
+        phase.phase === 'DEPLOY'
+          ? {
+              ...phase,
+              state: 'RUNNING',
+              runId: '00000000-0000-4000-8000-000000000041',
+              finishedAt: null,
+            }
+          : phase,
+      ),
+      gates: request.pipeline.gates.map((gate) =>
+        gate.kind === 'DEPLOYMENT' ? { ...gate, state: 'PENDING' } : gate,
+      ),
+    },
+    ...waiting(request, 'DEPLOY', 'Released: waits for its deploy and for main to take its tag.'),
+  });
+}
+
+/** The recorded finalized request, superseded by csa-rr-2 while it published (qits-2039). */
+async function obsolete(): Promise<ReleaseRequestDto> {
+  const [request, ended] = await Promise.all([released(), finalized()]);
+  return over(request, {
+    state: 'OBSOLETE',
+    detail:
+      `Superseded by release request csa-rr-2, which folds ${request.version} in and releases ` +
+      'past it',
+    supersededBy: '00000000-0000-4000-8000-000000000012',
+    supersededByQualifiedId: 'csa-rr-2',
+    release: null,
+    qualityGates: withGate(request.qualityGates, 'publish', { state: 'PENDING' }),
+    pipeline: request.pipeline && {
+      phases: request.pipeline.phases.map((phase) =>
+        phase.phase === 'PUBLISH'
+          ? { ...phase, state: 'RUNNING', finishedAt: null }
+          : phase.phase === 'DEPLOY'
+            ? { ...phase, state: 'PENDING', runId: null, startedAt: null }
+            : phase,
+      ),
+      gates: request.pipeline.gates.map((gate) =>
+        gate.kind === 'PUBLISH' ? { ...gate, state: 'PENDING' } : gate,
+      ),
+    },
+    queue: ended.queue,
+    placement: ended.placement,
+    now: ended.now,
+  });
+}
+
+/** The recorded move's answer: `ticket/qits-13` out of csa-rr-1, into csa-rr-2 behind it. */
+const move = () =>
+  read<{ from: ReleaseRequestDto; to: ReleaseRequestDto }>(FOLDED, 'moveReleaseRequestSource');
+
+/** csa-rr-1 with three counted branches, so frozen, and csa-rr-2 queued next (epic qits-1580). */
+async function frozen(): Promise<ReleaseRequestDto> {
+  const { from } = await move();
+  const [main, ticket] = from.sources;
+  return {
+    ...from,
+    sources: [
+      main,
+      ...['ticket/qits-13', 'ticket/qits-12', 'epic/qits-14'].map((name) => branch(ticket, name)),
+    ],
+    featureFreeze: { ...from.featureFreeze, features: 3, frozen: true },
+    sourceMoves: [],
+  };
+}
+
+/** csa-rr-2, queued behind {@link frozen}. */
+async function queued(): Promise<ReleaseRequestDto> {
+  const { to } = await move();
+  return {
+    ...to,
+    sources: [to.sources[0], branch(to.sources[1], 'ticket/qits-15')],
+    sourceMoves: [],
+  };
+}
+
+/** The recorded folded request, its two branches changing one file each their own way. */
+async function conflicted(): Promise<ReleaseRequestDto> {
+  const request = await folded();
+  const detail = 'The sources cannot be folded.';
+  const [, ours, theirs] = request.sources;
+  return over(request, {
+    state: 'CONFLICTED',
+    mergedSha: null,
+    detail,
+    conflict: {
+      target: request.backingBranch,
+      conflicts: [
+        {
+          path: 'src/invoice.txt',
+          head: theirs.ref,
+          headSha: '9e9b62ddc848fa4ee6386e7f4473f7ea96fad6f5',
+          reason: 'content',
+          kind: 'file',
+          base: 'edf350dfabb86b68f03f6d9448036d47924efc0a',
+          ours: '019f0d272475dfef0ace655cc6d8672c8cd9c80c',
+          theirs: '9e9b62ddc848fa4ee6386e7f4473f7ea96fad6f5',
+        },
+        {
+          path: 'README.md',
+          head: ours.ref,
+          headSha: '2c5ca7094579eabffd87e5357f012136e6c692ad',
+          reason: 'content',
+          kind: 'file',
+          base: 'edf350dfabb86b68f03f6d9448036d47924efc0a',
+          ours: null,
+          theirs: '2c5ca7094579eabffd87e5357f012136e6c692ad',
+        },
+      ],
+    },
+    ...waiting(request, 'SOURCES', detail, 'STOPPED'),
+  });
+}
+
+/** Recorded: FOLDED, carrying a dependency bump, its automations waived. */
+const bumped = () => requestIn(BUMP, 'waiveReleaseRequestAutomations');
+
+/** {@link bumped}, held by its failed `CLI tapes`. */
+async function automationFailed(): Promise<ReleaseRequestDto> {
+  const request = await bumped();
+  const detail = 'CLI tapes failed.';
+  return over(request, {
+    detail,
+    qualityGates: withGate(
+      withGate(request.qualityGates, 'automations', { state: 'FAILED', detail }),
+      'ci',
+      { detail: 'Waits for the gates before it.' },
+    ),
+    pipeline: request.pipeline && {
+      ...request.pipeline,
+      gates: request.pipeline.gates.map((gate) =>
+        gate.kind === 'AUTOMATIONS' ? { ...gate, state: 'FAILED', detail } : gate,
+      ),
+    },
+    ...waiting(request, 'GATE', `Waits for Automations: ${detail}`),
+  });
+}
+
+const REQUESTS = {
+  /** FOLDED at a fold of two branches, as recorded. */
+  folded,
+  /** REJECTED by its build, as recorded. */
+  rejected,
+  /** A person must approve it: one open requirement, `manual-review`. */
+  awaitingApproval,
+  /** {@link awaitingApproval}, its deploy held. */
+  deployHeld,
+  /** {@link awaitingApproval}, its deploy no longer held. */
+  deployLetGo,
+  /** RELEASED, its deploy running; it published packages. */
+  released: () => released(),
+  /** {@link released}, an image published beside its packages (qits-2146). */
+  releasedImage: () => released(),
+  /** OBSOLETE, superseded by csa-rr-2. */
+  obsolete,
+  /** csa-rr-1, frozen, with csa-rr-2 queued next. */
+  frozen,
+  /** csa-rr-2, queued behind csa-rr-1. */
+  queued,
+  /** CONFLICTED on two paths. */
+  conflicted,
+  /** Held by a failed automation. */
+  automationFailed,
+} satisfies Record<string, () => Promise<ReleaseRequestDto>>;
+
+/** A release request a browser spec shows. */
+export type ReleaseRequestCase = keyof typeof REQUESTS;
+
+/**
+ * The request `name` as the page's read answers it, or as the answer of the deploy hold's write. It
+ * is registered under that operation, not the one its fields were recorded with, so the ledger says
+ * which call the page made.
+ */
+export async function releaseRequestAnswer(
+  name: ReleaseRequestCase,
+  operationId:
+    'getProjectReleaseRequest' | 'setReleaseRequestDeployHold' = 'getProjectReleaseRequest',
+): Promise<ProjectReleaseRequest> {
+  const [request, { checkout }] = await Promise.all([
+    REQUESTS[name](),
+    read<ProjectReleaseRequest>(FOLDED, 'getProjectReleaseRequest'),
+  ]);
+  return register(FOLDED, operationId, { request, checkout });
+}
+
+/** `request` under a number of its own, for a list. */
+const numbered = (request: ReleaseRequestDto, n: number): ReleaseRequestDto => ({
+  ...request,
+  id: `00000000-0000-4000-8000-${String(100 + n).padStart(12, '0')}`,
+  qualifiedId: `csa-rr-${n}`,
+});
+
+const LISTS = {
+  /** None. qits-release records no project without a request. */
+  none: async () => [],
+  /** PENDING, RELEASED, READY, REJECTED, CONFLICTED, FINALIZED; all but the last are open. */
+  'one in each state': async () =>
+    (
+      await Promise.all([pending(), released(), ready(), rejected(), conflicted(), finalized()])
+    ).map((request, i) => numbered(request, 6 - i)),
+  /** csa-rr-1, frozen, and csa-rr-2, queued behind it. */
+  frozen: async () => Promise.all([frozen(), queued()]),
+  /** csa-rr-2, which a person must approve, and csa-rr-1, READY. */
+  'awaiting approval': async () =>
+    (await Promise.all([awaitingApproval(), ready()])).map((request, i) =>
+      numbered(request, 2 - i),
+    ),
+  /** One whose only branch names no work item, as recorded. */
+  'dependency bump': async () => [await bumped()],
+  /** csa-rr-3 WITHDRAWN, csa-rr-2 RELEASED, csa-rr-1 FINALIZED. */
+  ended: async () =>
+    (await Promise.all([withdrawn(), released('2026.1210.90000'), finalized()])).map((request, i) =>
+      numbered(request, 3 - i),
+    ),
+} satisfies Record<string, () => Promise<ReleaseRequestDto[]>>;
+
+/** A list of release requests a browser spec shows. */
+export type ReleaseRequestList = keyof typeof LISTS;
+
+export const isReleaseRequestList = (name: string): name is ReleaseRequestList =>
+  Object.hasOwn(LISTS, name);
+
+/**
+ * `name` as the answer of `operationId`, a list. The empty one starts from no recording, so it
+ * names no state: the ledger and a freeze's calls leave it out, as they do any unrecorded answer.
+ */
+async function listAnswer(operationId: string, state: string, name: ReleaseRequestList) {
+  const answer = { requests: await LISTS[name]() };
+  return answer.requests.length
+    ? register(state, operationId, answer)
+    : recorded(answer, { provider: PROVIDER, operationId });
+}
+
+/** The answer of a project's list (listProjectReleaseRequests). */
+export const projectReleaseRequests = (name: ReleaseRequestList) =>
+  listAnswer('listProjectReleaseRequests', FINALIZED, name);
+
+/** The answer of a repository's list (listRepositoryReleaseRequests). */
+export const repositoryReleaseRequests = (name: ReleaseRequestList) =>
+  listAnswer('listRepositoryReleaseRequests', FOLDED, name);
+
+/**
+ * The answer that moves `ticket/qits-13` from {@link frozen} to the request queued behind it: the
+ * recorded one, with the branches the frozen request keeps.
+ */
+export async function movedSourceAnswer() {
+  const [{ from, to }, request] = await Promise.all([move(), frozen()]);
+  return register(FOLDED, 'moveReleaseRequestSource', {
+    from: {
+      ...from,
+      sources: request.sources.filter(({ name }) => name !== 'ticket/qits-13'),
+      featureFreeze: { ...from.featureFreeze, features: 2 },
+    },
+    to,
+  });
+}
+
+/** The recorded thread as started on an earlier fold than the request's: the lines may have moved. */
+export async function threadOnEarlierFoldAnswer(): Promise<
+  StartReleaseRequestThreadResponses[201]
+> {
+  const operationId = 'startReleaseRequestThread';
+  const thread = await read<StartReleaseRequestThreadResponses[201]>(FOLDED, operationId);
+  return register(FOLDED, operationId, {
+    ...thread,
+    anchor: thread.anchor && {
+      ...thread.anchor,
+      sha: '0000000000000000000000000000000000000009',
+    },
+  });
+}
+
+/** One artifact of each type a release publishes here. */
+const ARTIFACTS = {
+  docker: 'qits/contract-suite-app',
+  maven: 'eu.wohlben.qits:contract-suite-app',
+  npm: '@contract/suite-app-golden-masters',
+};
+
+/** What the released request published (qits-release records no release with an artifact). */
+export async function releaseArtifactsAnswer(
+  types: readonly (keyof typeof ARTIFACTS)[],
+): Promise<ReleaseArtifactsDto> {
+  const operationId = 'getReleaseRequestArtifacts';
+  const answer = await read<ReleaseArtifactsDto>(FINALIZED, operationId);
+  const version = answer.version ?? '';
+  return register(FINALIZED, operationId, {
+    ...answer,
+    artifacts: types.map((type) => ({ type, name: ARTIFACTS[type], version })),
+  });
+}
+
+/** The commits of a request nothing was folded for ({@link conflicted}). */
+export async function noFoldCommitsAnswer(): Promise<ReleaseRequestCommitsDto> {
+  const operationId = 'listReleaseRequestCommits';
+  const answer = await read<ReleaseRequestCommitsDto>(FOLDED, operationId);
+  return register(FOLDED, operationId, {
+    ...answer,
+    mergedSha: null,
+    commits: [],
+    foldParents: [],
+    detail: 'Nothing has been folded yet',
+  });
+}
+
+/** The recorded failed automation, with the step it stopped at and what that step wrote. */
+export async function failedAutomationAnswer(): Promise<ReleaseAutomationsDto> {
+  const operationId = 'listReleaseRequestAutomations';
+  const answer = await read<ReleaseAutomationsDto>(BUMP, operationId);
+  return register(BUMP, operationId, {
+    ...answer,
+    automations: answer.automations.map((row) => ({
+      ...row,
+      failure: {
+        step: 'record the tapes',
+        image: 'registry.example.test/qits/node-base:2026.1201.90000',
+        exitCode: 1,
+        excerpt: 'help.tape: the recorded screen differs at line 12',
+      },
+    })),
+  });
+}

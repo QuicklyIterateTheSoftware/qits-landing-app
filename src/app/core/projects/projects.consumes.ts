@@ -25,16 +25,15 @@ export const GET_PROJECT = ['project.id', 'project.name', 'project.slug'] as con
  * Requests entry shows the newest one (`updatedAt`). The Release Requests page lists them all, with
  * priority, version, merged commit, who asked, detail and whether a person must approve or nobody
  * is watching. The menu and the page draw each request's lifecycle as a
- * line (`lifecycleSummary`, `attentionOf`): its merge, automations, phases and quality gates.
+ * line (`lifecycleSummary`, `attentionOf`): its merge, phases and quality gates, the automations by
+ * their gate (their rows have a door of their own, which only a request's page reads).
  * qits-projects answers the open requests plus the last few FINALIZED ones; the menu keeps the
  * pending ones ({@link isPendingRelease}). The line counts the sources and the conflicts; each
  * binds one field (`name`, `path`), because a pact cannot bind an element with none. The page
  * also shows the soft feature freeze (epic qits-1580): a frozen request's count (`featureFreeze`)
  * and the request a queued one waits behind (`queuedBehind*`; `queuedNext*` names the other way).
- * qits-1673: what a request carries is its `items` (one per explicit source: the work item its
- * branch names, else the branch's label) and who asked is its `participants`; `summary` and
- * `requester` are no longer read, as qits-projects deprecated them and will drop them. An older
- * answer without `items` or `participants` falls back to the source names (`requestItems`).
+ * What a request carries is its `sources` (`requestItems`, qits-5158), who asked is its
+ * `participants`, and `automatic` says that nobody did.
  * qits-3953: the answer comes in the order the platform runs the work (running, next, waiting,
  * ended), which every reader keeps, and each request's `queue` says where it stands: `running`,
  * `next #2`, `waiting` with its reason, and the predicted finish. qits-3961: `placement` says
@@ -45,18 +44,12 @@ export const LIST_PROJECT_RELEASE_REQUESTS = [
   'requests[].qualifiedId',
   'requests[].repoName',
   'requests[].state',
-  'requests[].gates[].kind',
-  'requests[].gates[].state',
   'requests[].priority',
   'requests[].version',
   'requests[].mergedSha',
   'requests[].participants[]',
-  'requests[].items[].source',
-  'requests[].items[].label',
-  'requests[].items[].workItem.qualifiedId',
-  'requests[].items[].workItem.title',
   'requests[].detail',
-  'requests[].unattended',
+  'requests[].automatic',
   'requests[].approvalRequired',
   'requests[].approvalState',
   'requests[].updatedAt',
@@ -68,10 +61,6 @@ export const LIST_PROJECT_RELEASE_REQUESTS = [
   'requests[].approvedAt',
   'requests[].approvalNote',
   'requests[].releasedSha',
-  'requests[].automations[].kind',
-  'requests[].automations[].label',
-  'requests[].automations[].state',
-  'requests[].automations[].detail',
   'requests[].pipeline.phases[].phase',
   'requests[].pipeline.phases[].state',
   'requests[].pipeline.phases[].runId',
@@ -85,9 +74,7 @@ export const LIST_PROJECT_RELEASE_REQUESTS = [
   'requests[].qualityGates[].position',
   'requests[].qualityGates[].state',
   'requests[].qualityGates[].detail',
-  'requests[].qualityGates[].checks[].name',
-  'requests[].qualityGates[].checks[].state',
-  'requests[].qualityGates[].checks[].detail',
+  'requests[].qualityGates[].checks',
   'requests[].qualityGates[].runId',
   'requests[].featureFreeze.features',
   'requests[].featureFreeze.threshold',
@@ -114,16 +101,6 @@ export const LIST_PROJECT_RELEASE_REQUESTS = [
   'requests[].p95ReleaseSeconds',
   'requests[].timing.elapsedSeconds',
   'requests[].timing.activeStartedAt',
-] as const;
-
-/**
- * The paths of {@link LIST_PROJECT_RELEASE_REQUESTS} the pact never binds, although the app reads
- * them: an item's `workItem` is null where its branch names no work item, and pact cannot match "an
- * object or null" (see `release-requests-pact.ts`).
- */
-export const UNBOUND_RELEASE_REQUESTS = [
-  'requests[].items[].workItem.qualifiedId',
-  'requests[].items[].workItem.title',
 ] as const;
 
 /** One release request, cut to what the menu, the sidebar and the page read. */

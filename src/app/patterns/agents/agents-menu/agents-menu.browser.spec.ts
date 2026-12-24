@@ -16,6 +16,7 @@ import { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { AgentsMenu } from './agents-menu';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { projectReleaseRequests } from '../../../../testing/browser/release-requests';
 
 /**
  * Screenshots of the sidebar's agents menu (epic qits-1681; the top bar's until qits-2792), its agents qits-workspaces' golden
@@ -129,9 +130,7 @@ describe('AgentsMenu (screenshots)', () => {
     const agents = http.expectOne(`/workspaces/api/agents?projectId=${projectId}&state=ACTIVE`);
     http
       .expectOne(`/release/api/projects/${projectId}/release-requests`)
-      .flush(
-        await goldenMaster('a project with no release requests', 'listProjectReleaseRequests'),
-      );
+      .flush(await projectReleaseRequests('none'));
     return { fixture, frame: page.elementLocator(element.parentElement!), agents };
   }
 

@@ -1,9 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { ReleaseRequestDto } from '../app/api/release';
-import {
-  LIST_PROJECT_RELEASE_REQUESTS,
-  UNBOUND_RELEASE_REQUESTS,
-} from '$core/projects/projects.consumes';
+import { LIST_PROJECT_RELEASE_REQUESTS } from '$core/projects/projects.consumes';
 
 /**
  * How the qits-projects pact holds `listProjectReleaseRequests` (qits-1075, qits-1673), as
@@ -41,23 +38,16 @@ const QUALIFIED_ID = '^.+-rr-[0-9]+$';
 const OPEN_ENDED: Rule = { combine: 'AND', matchers: [{ match: 'type', min: 0 }] };
 const TYPE_OR_NULL: Rule = { combine: 'OR', matchers: [{ match: 'type' }, { match: 'null' }] };
 
-/** The paths a pact binds of `consumes`: all but those the store reads unbound (qits-1673). */
-const UNBOUND: ReadonlySet<string> = new Set(UNBOUND_RELEASE_REQUESTS);
-export const bindable = (consumes: readonly string[]) =>
-  consumes.filter((path) => !UNBOUND.has(path));
-
 /**
  * What `listProjectReleaseRequests` asks of the one representative request, path by path (relative
  * to the request), made from `LIST_PROJECT_RELEASE_REQUESTS`: the qualified id by its form, every other field
  * by type or null (most are null on some request: no version before the tag, no conflict, no
- * approver), and every array open-ended (`type`, min 0, no max). Arrays grow as qits-maintenance
- * learns automation kinds and qits-projects gates and phases, so none may be pinned to the length
- * it was recorded with (the trap qits-1075 hit with the archetype flows). `participants[]` and
- * `items[]` (qits-1673) grow with every ask. An item's `workItem` is read but never bound
- * (`UNBOUND_RELEASE_REQUESTS`): it is null where the branch names no work item.
+ * approver), and every array open-ended (`type`, min 0, no max). Arrays grow as qits-release learns
+ * gates and phases, so none may be pinned to the length it was recorded with (the trap qits-1075
+ * hit with the archetype flows). `participants[]` and `sources[]` grow with every ask.
  */
 const REQUEST_RULES: Rules = Object.fromEntries(
-  bindable(LIST_PROJECT_RELEASE_REQUESTS).flatMap((path) => {
+  LIST_PROJECT_RELEASE_REQUESTS.flatMap((path) => {
     const leaf = `$.${path.replace(/^requests\[\]\./, '')}`.replaceAll('[]', '[*]');
     const arrays = [...leaf.matchAll(/\[\*\]/g)].map((m) => leaf.slice(0, m.index));
     const rule: Rule =
@@ -98,18 +88,18 @@ function representative(value: unknown, path: string): unknown {
  * `addGoldenInteraction` pins every array of the `listProjectReleaseRequests` answer to the length
  * qits-projects recorded, and, because the recorded requests differ in which fields are null, turns
  * `requests` into one `arrayContaining` variant per shape, each pinning its own nulls and lengths.
- * That would fail the provider the moment it adds an automation kind or a gate, or fills
- * `automations` on another row. This reshapes `requests` to "contains at least one request shaped
+ * That would fail the provider the moment it adds a gate, or fills
+ * `pipeline` on another row. This reshapes `requests` to "contains at least one request shaped
  * like this one" under {@link REQUEST_RULES}.
  *
- * Why `arrayContaining` and not "every request is like this one": `automations`, `pipeline` and
+ * Why `arrayContaining` and not "every request is like this one": `pipeline` and
  * `conflict` are null on some requests, and pact-jvm cannot match a nullable array or object — an
- * `OR(type, null)` rule is honoured on a leaf but not on `$.requests[*].automations`, where it fails
+ * `OR(type, null)` rule is honoured on a leaf but not on an array of the request (`automations`, which it had then), where it fails
  * both the array and the null (tried against qits-projects-service 2026.1010.101501's
  * ConsumerPactVerificationTest). A request whose arrays or objects are null is therefore left to
  * the store's own `?? []` / null handling, which the plain specs cover.
  *
- * The representative is the first recorded request whose `automations` is filled (else the first),
+ * The representative is the first recorded request with a filled `pipeline` (else the first),
  * shaped by {@link representative}: pact-jvm verifies every element of an open-ended array past the
  * expected ones against element 0, and `OR(type, null)` excuses a null in the answer but not one in
  * the expectation (a recorded `detail: null` fails an answered "Run in flight").
@@ -125,7 +115,7 @@ export function openEndedReleaseRequests(generated: string): void {
     const content = interaction.response.body?.content;
     if (call !== 'listProjectReleaseRequests' || !content?.requests.length) continue;
     const recorded =
-      content.requests.find((request) => request.automations?.length) ?? content.requests[0];
+      content.requests.find((request) => request.pipeline?.gates.length) ?? content.requests[0];
     content.requests = [representative(recorded, '$') as ReleaseRequestDto];
     const rules = (interaction.response.matchingRules.body ??= {});
     for (const key of Object.keys(rules)) if (key.startsWith('$.requests')) delete rules[key];

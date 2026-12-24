@@ -6,6 +6,7 @@ import {
   getReleaseRequestApprovalEligibility,
   getReleaseRequestArtifacts,
   getReleaseRequestBuilds,
+  listReleaseRequestAutomations,
   listReleaseRequestCommits,
   moveReleaseRequestSource,
   overrideReleaseRequestUpstream,
@@ -22,6 +23,7 @@ import {
   GET_APPROVAL_ELIGIBILITY,
   GET_PROJECT_RELEASE_REQUEST,
   GET_RELEASE_ARTIFACTS,
+  LIST_RELEASE_REQUEST_AUTOMATIONS,
   LIST_RELEASE_REQUEST_COMMITS,
   MOVED_RELEASE_REQUEST_SOURCE,
 } from './release-request.consumes';
@@ -44,6 +46,18 @@ export const RELEASE_REQUEST = qitsOperation({
   method: 'GET',
   call: getProjectReleaseRequest,
   consumes: GET_PROJECT_RELEASE_REQUEST,
+});
+
+/**
+ * The automations of the request's current fold (`listReleaseRequestAutomations`, qits-5158), read
+ * by the request's page alone: a list of requests makes no call per row.
+ */
+export const RELEASE_AUTOMATIONS = qitsOperation({
+  provider: 'qits-release-service',
+  operationId: 'listReleaseRequestAutomations',
+  method: 'GET',
+  call: listReleaseRequestAutomations,
+  consumes: LIST_RELEASE_REQUEST_AUTOMATIONS,
 });
 
 /** The commits the request's fold brought in (`listReleaseRequestCommits`): the Commits tab's graph. */

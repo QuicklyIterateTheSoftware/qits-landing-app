@@ -11,6 +11,7 @@ import { loadState } from '$core/resources/load-state';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
 import { releaseGoldenMasters } from '../../../../testing/golden-masters';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
+import { releaseRequest } from '../../../../testing/release-request';
 import { resourceStub } from '../../../../testing/resource-stub';
 import { testWorkLink } from '../../../../testing/work-link';
 import { ReleaseThreadsView } from './release-threads';
@@ -19,7 +20,7 @@ const recorded = releaseGoldenMasters.body<{ threads: ReviewThread[] }>(
   'a release request with a review thread',
   'listReleaseRequestThreads',
 ).threads[0];
-const REQUEST: ReleaseRequest = { qualifiedId: 'qits-rr-1', state: 'PENDING' };
+const REQUEST = releaseRequest({ state: 'PENDING' });
 
 describe('ReleaseThreadsView', () => {
   let scrolled: Element[];

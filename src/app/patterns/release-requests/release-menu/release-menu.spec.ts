@@ -12,6 +12,7 @@ import { provideTestPlatformOrigins } from '../../../../testing/platform-origins
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
 import { goldenMaster, releaseGoldenMasters } from '../../../../testing/golden-masters';
+import { requestsInEveryState } from '../../../../testing/release-request';
 import { Subject } from 'rxjs';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { isPendingRelease, type ReleaseRequestEntry } from '$core/projects/projects.consumes';
@@ -95,10 +96,10 @@ describe('ReleaseMenu', () => {
     await settle();
     http
       .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
-      .flush(goldenMaster('a project with pending release requests', 'listProjectReleaseRequests'));
+      .flush({ requests: requestsInEveryState() });
     await settle();
     fixture.detectChanges();
-    // The recorded REJECTED (a red build) and CONFLICTED requests need a person; with none it
+    // The REJECTED (a red build) and CONFLICTED requests need a person; with none it
     // would count all five pending ones.
     expect(button.textContent?.trim()).toBe('2');
 
@@ -113,10 +114,7 @@ describe('ReleaseMenu', () => {
   it('lists the pending requests in the order answered, each linking to its page there', async () => {
     const { fixture, button, panel } = render();
     await settle();
-    const answer = goldenMaster(
-      'a project with pending release requests',
-      'listProjectReleaseRequests',
-    ) as { requests: ReleaseRequestEntry[] };
+    const answer = { requests: requestsInEveryState() };
     http.expectOne(`/release/api/projects/${recorded.id}/release-requests`).flush(answer);
     await settle();
     button.click();
@@ -176,9 +174,7 @@ describe('ReleaseMenu', () => {
   it('fetches again, once, after a burst of events about the open project', async () => {
     const { fixture } = render();
     await settle();
-    http
-      .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
-      .flush(goldenMaster('a project with no release requests', 'listProjectReleaseRequests'));
+    http.expectOne(`/release/api/projects/${recorded.id}/release-requests`).flush({ requests: [] });
     await settle();
     vi.useFakeTimers();
     const ofThisProject = JSON.stringify({ projectId: recorded.id });
@@ -192,7 +188,7 @@ describe('ReleaseMenu', () => {
     await settle();
     http
       .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
-      .flush(goldenMaster('a project with pending release requests', 'listProjectReleaseRequests'));
+      .flush({ requests: requestsInEveryState() });
     await settle();
     fixture.detectChanges();
     expect(
@@ -203,9 +199,7 @@ describe('ReleaseMenu', () => {
   it('closes on Escape, returning the focus to its button, and on a click outside', async () => {
     const { fixture, button, panel } = render();
     await settle();
-    http
-      .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
-      .flush(goldenMaster('a project with no release requests', 'listProjectReleaseRequests'));
+    http.expectOne(`/release/api/projects/${recorded.id}/release-requests`).flush({ requests: [] });
     button.click();
     fixture.detectChanges();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
@@ -223,9 +217,7 @@ describe('ReleaseMenu', () => {
   it('reads no targets on opening: the panel holds the requests only (qits-4006)', async () => {
     const { fixture, button, panel } = render();
     await settle();
-    http
-      .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
-      .flush(goldenMaster('a project with no release requests', 'listProjectReleaseRequests'));
+    http.expectOne(`/release/api/projects/${recorded.id}/release-requests`).flush({ requests: [] });
     await settle();
     button.click();
     fixture.detectChanges();

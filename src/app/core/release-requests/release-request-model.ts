@@ -1,10 +1,5 @@
 import type { ReleaseTone } from '$core/projects/release-requests';
-import type {
-  ReleaseConflict,
-  ReleaseRequest,
-  ReleaseSource,
-  ReleaseSourceMove,
-} from './release-request.consumes';
+import type { ReleaseRequest, ReleaseSource, ReleaseSourceMove } from './release-request.consumes';
 
 /**
  * Pure rules about one release request, ported from qits-projects-frontend's
@@ -73,19 +68,23 @@ export function canSetDeployHold(request: Pick<ReleaseRequest, 'state'>): boolea
 }
 
 /** A tag has been cut: RELEASED or FINALIZED. */
-export function hasReleased(request: ReleaseRequest): boolean {
+export function hasReleased(request: Pick<ReleaseRequest, 'state'>): boolean {
   return request.state === 'RELEASED' || request.state === 'FINALIZED';
 }
 
 /** A person must still approve or decline the current fold. */
-export function approvalOutstanding(request: ReleaseRequest): boolean {
+export function approvalOutstanding(
+  request: Pick<ReleaseRequest, 'approvalRequired' | 'approvalState'>,
+): boolean {
   if (request.approvalRequired !== true) return false;
   const word = request.approvalState;
   return word !== 'APPROVED' && word !== 'DECLINED';
 }
 
 /** The request waits for a person's approval (it is PENDING and the approval is outstanding). */
-export function awaitingApproval(request: ReleaseRequest): boolean {
+export function awaitingApproval(
+  request: Pick<ReleaseRequest, 'state' | 'approvalRequired' | 'approvalState'>,
+): boolean {
   return (
     (request.state === 'PENDING' || request.state === 'FOLDED') && approvalOutstanding(request)
   );
@@ -95,7 +94,7 @@ export function awaitingApproval(request: ReleaseRequest): boolean {
  * Nothing on the request moves by itself any more. A FAILED request that the service will retry
  * is not settled; one it will not retry is.
  */
-export function isSettled(request: ReleaseRequest): boolean {
+export function isSettled(request: Pick<ReleaseRequest, 'state' | 'retryable'>): boolean {
   if (request.state === 'FAILED') return !request.retryable;
   return SETTLED_STATES.has(request.state ?? '');
 }
@@ -168,13 +167,13 @@ export function sourceMoves(
 }
 
 /** The service's detail sentence, or null when it is blank. */
-export function releaseDetail(request: ReleaseRequest): string | null {
+export function releaseDetail(request: Pick<ReleaseRequest, 'detail'>): string | null {
   const detail = request.detail?.trim();
   return detail ? detail : null;
 }
 
 /** The sources, the named branches first and the automatic ones after. */
-export function releaseSources(request: ReleaseRequest): readonly ReleaseSource[] {
+export function releaseSources(request: Pick<ReleaseRequest, 'sources'>): readonly ReleaseSource[] {
   return [...(request.sources ?? [])].sort(
     (left, right) => Number(!!left.implicit) - Number(!!right.implicit),
   );
@@ -220,9 +219,11 @@ export function sourceMarks(source: ReleaseSource): readonly SourceMark[] {
 }
 
 /** The conflict, or null when the request has none with paths. */
-export function releaseConflict(request: ReleaseRequest): ReleaseConflict | null {
+export function releaseConflict<C extends { readonly conflicts: readonly unknown[] }>(request: {
+  readonly conflict: C | null;
+}): C | null {
   const conflict = request.conflict;
-  return conflict && conflict.conflicts?.length ? conflict : null;
+  return conflict?.conflicts.length ? conflict : null;
 }
 
 /** What a missing value reads as. */

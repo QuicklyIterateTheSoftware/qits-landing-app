@@ -12,7 +12,6 @@ import { addGoldenInteraction, type GoldenMasters } from '@qits/angular/testing'
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import { heldBy, releaseGoldenMasters } from '../../../testing/golden-masters';
 import { foldFolderNote } from './release-builds';
-import { UNBOUND_RELEASE_REQUEST } from './release-request.consumes';
 import {
   APPROVAL_ELIGIBILITY,
   APPROVE_RELEASE,
@@ -20,6 +19,7 @@ import {
   MOVE_SOURCE,
   OVERRIDE_UPSTREAM,
   RELEASE_ARTIFACTS,
+  RELEASE_AUTOMATIONS,
   RELEASE_BUILDS,
   RELEASE_COMMITS,
   RELEASE_REQUEST,
@@ -71,6 +71,7 @@ const RELEASE_OPERATIONS: readonly OwnedOperation[] = [
   'getReleaseRequestApprovalEligibility',
   'getProjectReleaseRequest',
   'listReleaseRequestCommits',
+  'listReleaseRequestAutomations',
   'getReleaseRequestArtifacts',
   'getReleaseRequestBuilds',
   'setReleaseSourcePriority',
@@ -86,18 +87,10 @@ const RELEASE_OPERATIONS: readonly OwnedOperation[] = [
   'relocateReleaseRequest',
 ];
 
-const UNBOUND: ReadonlySet<string> = new Set(
-  ['request', 'from', 'to'].flatMap((key) =>
-    UNBOUND_RELEASE_REQUEST.map((path) => path.replace(/^request\./, `${key}.`)),
-  ),
-);
-const bindable = (consumes: readonly string[]) => consumes.filter((path) => !UNBOUND.has(path));
-
 const GROWING_ARRAYS = [
   'qualityGates',
   'qualityGates[*].checks',
   'participants',
-  'items',
   'sourceMoves',
   'approvalRequirements',
   'sources',
@@ -125,6 +118,10 @@ function openEndedGrowingArrays(pactPath: string): void {
         if (!body[path]) continue;
         body[path] = { combine: 'AND', matchers: [{ match: 'type' }] };
       }
+    }
+    // `listReleaseRequestAutomations`: one row per automation the repository declares.
+    if (body['$.automations']) {
+      body['$.automations'] = { combine: 'AND', matchers: [{ match: 'type' }] };
     }
   }
   writeFileSync(pactPath, `${JSON.stringify(pact, null, 2)}\n`);
@@ -203,7 +200,7 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
       state,
       operationId: op.operationId,
       trigger: { kind: 'ui', app: CONSUMER, interaction: slug },
-      consumes: heldBy(masters, state, op.operationId, bindable(op.consumes)),
+      consumes: heldBy(masters, state, op.operationId, op.consumes),
     });
   };
 
@@ -258,6 +255,16 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
       const { address } = recorded(STATES.folded, 'listReleaseRequestCommits');
       const { data } = await atRelease(server.url, () => RELEASE_COMMITS.fetch(address));
       expect(Array.isArray(data?.commits)).toBe(true);
+    }));
+
+  it('show-release-request: the automations of its fold (qits-5158)', () =>
+    given('show-release-request', STATES.bump, RELEASE_AUTOMATIONS).executeTest(async (server) => {
+      const { address } = recorded(STATES.bump, 'listReleaseRequestAutomations');
+      const { data } = await atRelease(server.url, () => RELEASE_AUTOMATIONS.fetch(address));
+      expect(data?.foldSha).toBeTruthy();
+      expect(data?.automations.map(({ kind, state }) => [kind, state])).toEqual([
+        ['cli-tapes', 'FAILED'],
+      ]);
     }));
 
   it('show-release-request: what it published', () =>

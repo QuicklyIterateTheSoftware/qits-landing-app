@@ -33,16 +33,6 @@ function queryOutOfPath(masters: GoldenMasters): GoldenMasters {
   };
 }
 
-/**
- * What the retired Java qits-projects-service recorded for the operations qits-projects-goservice
- * does not serve: release requests (now qits-release) and repositories (now qits-githost). Copied
- * from its last golden masters (2026.1216.140923) into `src/testing/retired-projects-recordings/`
- * (qits-3398), so the specs that answer with those states keep their answers. No provider verifies
- * these bodies: the app's calls of these operations are pacted with qits-release-service and
- * qits-githost-goservice. A spec moved to those providers' own recordings needs none of this.
- */
-const RETIRED = resolve(process.cwd(), 'src/testing/retired-projects-recordings');
-
 interface RecordedOperation {
   readonly operationId: string;
   readonly method: string;
@@ -103,38 +93,12 @@ function committedMasters(dir: string, owner: string) {
     body: (state, operationId) => JSON.parse(file(state, operationId)),
     text: file,
   };
-  return { index, masters };
+  return masters;
 }
 
-const { index: retired, masters: retiredMasters } = committedMasters(
-  RETIRED,
-  "qits-projects' retired recordings",
-);
-
-/**
- * `masters`, with every operation only the retired recordings hold read from them instead. An
- * operation qits-projects-goservice serves is always its own recording, never the retired one.
- */
-function withRetired(masters: GoldenMasters): GoldenMasters {
-  let ops: Set<string> | undefined;
-  const isRetired = (operationId: string) =>
-    (ops ??= new Set(retired().states.flatMap((s) => s.operations.map((o) => o.operationId)))).has(
-      operationId,
-    );
-  const pick = (operationId: string) => (isRetired(operationId) ? retiredMasters : masters);
-  return {
-    operation: (state, operationId) => pick(operationId).operation(state, operationId),
-    body: (state, operationId) => pick(operationId).body(state, operationId),
-    text: (state, operationId) => pick(operationId).text(state, operationId),
-  };
-}
-
-/**
- * qits-projects' golden masters (epic qits-546), from qits-projects-goservice's npm package, with
- * the retired service's recordings of the operations it no longer serves (above).
- */
+/** qits-projects' golden masters (epic qits-546), from qits-projects-goservice's npm package. */
 export const projectsGoldenMasters = queryOutOfPath(
-  withRetired(goldenMasters('@qits/projects-goservice-golden-masters', 'qits-projects')),
+  goldenMasters('@qits/projects-goservice-golden-masters', 'qits-projects'),
 );
 
 /**

@@ -16,6 +16,7 @@ import {
   goldenMaster,
   maintenanceGoldenMaster,
 } from '../../../../../../../testing/golden-masters';
+import { NEWEST_RELEASE, repositoryHistory } from '../../../../../../../testing/release-request';
 import { DomainEvents } from '$core/events/domain-events';
 import { RepositoryDependentsPage } from './repository-dependents.page';
 
@@ -25,13 +26,12 @@ import { RepositoryDependentsPage } from './repository-dependents.page';
  * qits-maintenance reads are answered with "a repository with pins and bumps" (one published
  * artifact with a behind and a current dependent, a two-level downstream) or "a repository with
  * nothing pinned" (empty), whose answers the page does not check against the name; its releases
- * with qits-projects' "a repository with a release not merged to main" (rr-3 withdrawn, rr-2
- * released, rr-1 finalized) and the newest one's journey with "a release some consumers adopted".
+ * with qits-release's recordings (`repositoryHistory`: rr-3 withdrawn, rr-2 released, rr-1
+ * finalized) and the newest one's journey with "a release some consumers adopted".
  */
 const PINS_AND_BUMPS = 'a repository with pins and bumps';
 const NOTHING_PINNED = 'a repository with nothing pinned';
 const REPOSITORIES = 'a project with repository rows, asked for by its slug';
-const RELEASES = 'a repository with a release not merged to main';
 const ADOPTED = 'a release some consumers adopted';
 const REPO = 'contract-service';
 
@@ -122,13 +122,12 @@ describe('RepositoryDependentsPage', () => {
   /** The page of {@link REPO}, every read answered. */
   async function render(state = PINS_AND_BUMPS) {
     const opened = await open(REPO, state);
-    const requests = goldenMaster(RELEASES, 'listRepositoryReleaseRequests');
     http
       .expectOne(`/release/api/repositories/${repoId(REPO)}/release-requests?state=all`)
-      .flush(requests);
+      .flush({ requests: repositoryHistory() });
     await answered(opened.harness);
     http
-      .expectOne(adoptionUrl('2026.101.100400'))
+      .expectOne(adoptionUrl(NEWEST_RELEASE))
       .flush(maintenanceGoldenMaster(ADOPTED, 'getAdoptionByRelease'));
     await answered(opened.harness);
     return opened;
@@ -180,9 +179,9 @@ describe('RepositoryDependentsPage', () => {
   it('lists the released versions, newest first, each linking its adoption page', async () => {
     const { element } = await render();
     const links = [...element.querySelectorAll<HTMLAnchorElement>('ul[aria-label="Releases"] a')];
-    expect(links.map((a) => text(a))).toEqual(['2026.101.100400', '2026.101.100100']);
+    expect(links.map((a) => text(a))).toEqual([NEWEST_RELEASE, '2026.1209.104500']);
     expect(links[0].getAttribute('href')).toBe(
-      `/projects/${project.slug}/components/${REPO}/adoption/2026.101.100400`,
+      `/projects/${project.slug}/components/${REPO}/adoption/${NEWEST_RELEASE}`,
     );
   });
 
@@ -191,7 +190,7 @@ describe('RepositoryDependentsPage', () => {
     const { adopters } = maintenanceGoldenMaster(ADOPTED, 'getAdoptionByRelease');
     const adopted = adopters.filter((a: { state: string }) => a.state === 'ADOPTED').length;
     expect(text(element, '[data-adoption]')).toBe(
-      `${adopted} of ${adopters.length} downstream carry 2026.101.100400`,
+      `${adopted} of ${adopters.length} downstream carry ${NEWEST_RELEASE}`,
     );
   });
 

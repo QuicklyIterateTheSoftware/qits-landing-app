@@ -57,9 +57,9 @@ export function requestBadge(request: ReleaseRequestEntry): {
 /** States in which a request has stopped and waits for a fix. */
 const STOPPED: ReadonlySet<string> = new Set(['REJECTED', 'CONFLICTED', 'FAILED']);
 
-/** A machine asked for the request, so nobody waits on it, and it has stopped. */
-export function nobodyWatching(request: ReleaseRequestEntry): boolean {
-  return request.unattended === true && STOPPED.has(request.state ?? '');
+/** The platform opened the request by itself, so nobody waits on it, and it has stopped. */
+export function nobodyWatching(request: Pick<ReleaseRequestEntry, 'automatic' | 'state'>): boolean {
+  return request.automatic && STOPPED.has(request.state ?? '');
 }
 
 /**
@@ -184,62 +184,68 @@ export function freezeFact(request: FreezeFields): string | null {
 }
 
 /**
- * What qits-1673 reads of a request to say what it carries and who asked: its `items` (one per
- * explicit non-main source, in source order: the work item the branch names, or null, and the
- * branch's label), its `participants` (everyone who asked, sorted) and, for an older qits-projects
- * that answers neither, its source names. The list's entries and a request's own page both carry
- * these fields; `summary` and `requester`, which they replace, are no longer read.
+ * What a request says of what it carries and who asked: its source branches, `main` among them, and
+ * its `participants` (everyone who asked, sorted). The lists' entries and a request's own page both
+ * carry the sources; a repository's list has no participants.
  */
 export interface AttributionFields {
-  readonly items?: readonly {
-    readonly source?: string;
-    readonly label?: string;
-    readonly workItem?: { readonly qualifiedId?: string; readonly title?: string } | null;
-  }[];
-  readonly participants?: readonly string[];
-  readonly sources?: readonly { readonly name?: string }[];
+  readonly sources: readonly { readonly name: string }[];
 }
 
 /**
- * One thing a request carries, as a row shows it: the work item's qualified id (linked to its page)
- * where the branch names one, and a text (the work item's title, else the branch's label, else
- * the branch).
+ * One thing a request carries, as a row shows it: the text to show, and the work item it links to
+ * where the branch names one.
  */
 export interface RequestItem {
   readonly key: string;
+  /** The work item's qualified id; null for a branch that names none. */
   readonly qualifiedId: string | null;
+  /** The work item's qualified id for its own branch, else the branch. */
   readonly text: string;
 }
 
+/** The branch every request folds onto; a request that carries anything else does not name it. */
+const MAIN = 'main';
+
 /**
- * What `request` carries: one {@link RequestItem} per item. Where the answer has no items (an older
- * qits-projects, or a request with no explicit source), one per source branch, named by the branch.
+ * A work item's branch, as qits-projects and qits-workspaces read one: `ticket/<qualified id>` or
+ * `epic/<qualified id>`, or a second branch of that item, the id followed by `-<name>`.
+ */
+const WORK_BRANCH = /^(?:ticket|epic)\/([A-Za-z][A-Za-z0-9-]*?-[0-9]+)(-.+)?$/;
+
+/**
+ * What `request` carries, from its `sources` (qits-5158): one {@link RequestItem} per source, in
+ * their order, `main` only when it is the only one. A work item's own branch shows and links the
+ * item, a second branch of it shows its own name and links the item too, any other shows its name.
  */
 export function requestItems(request: AttributionFields): readonly RequestItem[] {
-  const items = (request.items ?? []).map((item, index): RequestItem => {
-    const qualifiedId = item.workItem?.qualifiedId || null;
-    const text = (qualifiedId ? item.workItem?.title : undefined) || item.label || item.source;
-    return { key: `${index}:${item.source ?? ''}`, qualifiedId, text: text ?? qualifiedId ?? '' };
+  const names = request.sources.map((source) => source.name).filter(Boolean);
+  const carried = names.filter((name) => name !== MAIN);
+  return (carried.length ? carried : names).map((name, index) => {
+    const [, qualifiedId = null, second] = WORK_BRANCH.exec(name) ?? [];
+    return {
+      key: `${index}:${name}`,
+      qualifiedId,
+      text: qualifiedId && !second ? qualifiedId : name,
+    };
   });
-  if (items.length) return items;
-  return (request.sources ?? []).flatMap((source, index) =>
-    source.name ? [{ key: `${index}:${source.name}`, qualifiedId: null, text: source.name }] : [],
-  );
 }
 
 /**
- * What `request` carries as one line of text, for a title, a tooltip or a label: each item as
- * `<qualified id> <title>` or its label, comma-joined (the source names on an older answer). Empty
- * when it names nothing.
+ * What `request` carries as one line of text, for a title, a tooltip or a label: its
+ * {@link requestItems}, comma-joined. Empty when it names nothing.
  */
 export function requestTitle(request: AttributionFields): string {
   return requestItems(request)
-    .map((item) => (item.qualifiedId ? `${item.qualifiedId} ${item.text}` : item.text))
+    .map((item) => item.text)
     .join(', ');
 }
 
 /** Who asked for `request`: its participants, comma-joined; `none` when it names nobody. */
-export function participantsOf(request: AttributionFields, none = '–'): string {
-  const participants = (request.participants ?? []).filter(Boolean);
+export function participantsOf(
+  request: Pick<ReleaseRequestEntry, 'participants'>,
+  none = '–',
+): string {
+  const participants = request.participants.filter(Boolean);
   return participants.length ? participants.join(', ') : none;
 }

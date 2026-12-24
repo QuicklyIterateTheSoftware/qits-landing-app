@@ -36,10 +36,6 @@ src/testing/browser/freezes
 # line each.
 .baselines
 
-# The retired Java qits-projects-service's recordings of the operations qits-projects-goservice does
-# not serve (qits-3398), copied byte for byte from its last golden masters.
-src/testing/retired-projects-recordings
-
 # The recordings of other projects' services, copied byte for byte (src/testing/foreign/README.md).
 src/testing/foreign/*/golden-masters
 
