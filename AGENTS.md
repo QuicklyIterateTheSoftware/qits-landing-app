@@ -1816,7 +1816,11 @@ spans come from a middleware, fetch spans from the undici diagnostics channels, 
 `console` call is also a log record.
 
 The browser half is `@qits/angular` (`initQitsIntegration()` in `main.ts`). The server serves its
-contract: `GET /api/config.json` (the relay, `telemetry: null` when the server's telemetry is off)
+contract: `GET /api/config.json` (the relay, `telemetry: null` when the server's telemetry is off; it
+also carries `capture`: ingest URL `$QITS_CAPTURE_URL`, else
+`https://workspaces.qits.$QITS_DOMAIN/workspaces/api/capture`, identity from the deployer's
+`qits.repository.id` in `OTEL_RESOURCE_ATTRIBUTES`, `null` otherwise or without a domain, independent of
+`OTEL_SDK_DISABLED`; `app.config.ts` provides `withFeatureCapture()`, qits-5088)
 and `POST /api/otel/v1/{traces,logs}` (the body forwarded unchanged to the receiver, signed with
 the server's bearer). Each rendered page
 carries `<meta name="traceparent">`, so the browser's page load joins the render's trace.

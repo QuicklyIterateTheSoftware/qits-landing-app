@@ -1,4 +1,5 @@
 import {
+  captureTarget,
   configRelay,
   observabilityUrl,
   parseResourceAttributes,
@@ -102,5 +103,66 @@ describe('configRelay', () => {
       },
       capture: null,
     });
+  });
+});
+
+describe('captureTarget', () => {
+  const REPO = 'qits.repository.id=0b6e6c52-8c3a-4a43-9d0f-2f6f8d5d4a11';
+
+  it('is the workspaces edge ingest with the deployer’s identity', () => {
+    expect(
+      captureTarget({
+        QITS_DOMAIN: ' .example.com. ',
+        OTEL_RESOURCE_ATTRIBUTES: `${REPO},service.version=1`,
+      }),
+    ).toEqual({
+      ingestUrl: 'https://workspaces.qits.example.com/workspaces/api/capture',
+      resourceAttributes: {
+        'qits.repository.id': '0b6e6c52-8c3a-4a43-9d0f-2f6f8d5d4a11',
+        'service.version': '1',
+      },
+    });
+  });
+
+  it('lets QITS_CAPTURE_URL win over the domain, used whole', () => {
+    expect(
+      captureTarget({
+        QITS_CAPTURE_URL: ' http://ingest:9/x/capture ',
+        QITS_DOMAIN: 'example.com',
+        OTEL_RESOURCE_ATTRIBUTES: REPO,
+      })?.ingestUrl,
+    ).toBe('http://ingest:9/x/capture');
+  });
+
+  it('is null without a domain or a URL', () => {
+    expect(captureTarget({ OTEL_RESOURCE_ATTRIBUTES: REPO })).toBeNull();
+  });
+
+  it('is null without qits.repository.id', () => {
+    expect(captureTarget({ QITS_DOMAIN: 'example.com' })).toBeNull();
+    expect(
+      captureTarget({ QITS_DOMAIN: 'example.com', OTEL_RESOURCE_ATTRIBUTES: 'a=b' }),
+    ).toBeNull();
+    expect(
+      captureTarget({
+        QITS_DOMAIN: 'example.com',
+        OTEL_RESOURCE_ATTRIBUTES: 'qits.repository.id= ',
+      }),
+    ).toBeNull();
+  });
+
+  it('stays lit under OTEL_SDK_DISABLED=true', () => {
+    expect(
+      captureTarget({
+        QITS_DOMAIN: 'example.com',
+        OTEL_RESOURCE_ATTRIBUTES: REPO,
+        OTEL_SDK_DISABLED: 'true',
+      }),
+    ).not.toBeNull();
+  });
+
+  it('is relayed by configRelay next to a dark telemetry', () => {
+    const capture = captureTarget({ QITS_DOMAIN: 'example.com', OTEL_RESOURCE_ATTRIBUTES: REPO });
+    expect(configRelay(null, capture)).toEqual({ telemetry: null, capture });
   });
 });

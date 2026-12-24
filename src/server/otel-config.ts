@@ -89,15 +89,53 @@ export function telemetryTarget(env: Env): TelemetryTarget | null {
   };
 }
 
+/** qits-workspaces-goservice's capture ingest, `POST /workspaces/api/capture`. */
+export const CAPTURE_INGEST_PATH = '/workspaces/api/capture';
+
+export interface CaptureTarget {
+  /** The whole ingest URL the browser posts to. */
+  readonly ingestUrl: string;
+  /** The identity the ingest requires, `qits.repository.id` among it. */
+  readonly resourceAttributes: Readonly<Record<string, string>>;
+}
+
+/**
+ * Where the browser's capture goes, or `null` when the capture stays off. The ingest is
+ * qits-workspaces-goservice's `POST /workspaces/api/capture`; the browser posts there directly,
+ * with the person's bearer, so this server relays only the address and the identity.
+ *
+ * - The URL is `QITS_CAPTURE_URL` (trimmed, used whole) when set, else the ingest on the edge host
+ *   `https://workspaces.qits.<domain>` (`QITS_DOMAIN`). Without either (a workstation run) there is
+ *   no target: no qits-net fallback, the capture stays dark.
+ * - The identity is `OTEL_RESOURCE_ATTRIBUTES`, where the deployer puts `qits.repository.id=<uuid>`.
+ *   The ingest refuses a capture without it, so without it there is no target either.
+ *
+ * It does not look at `OTEL_SDK_DISABLED`: capture and telemetry are independent sections of the
+ * relay.
+ */
+export function captureTarget(env: Env): CaptureTarget | null {
+  const configured = env['QITS_CAPTURE_URL']?.trim();
+  const domain = env['QITS_DOMAIN']?.trim().replace(/^\.+|\.+$/g, '');
+  const ingestUrl =
+    configured || (domain ? `https://workspaces.qits.${domain}${CAPTURE_INGEST_PATH}` : null);
+  if (!ingestUrl) return null;
+  const resourceAttributes = parseResourceAttributes(env['OTEL_RESOURCE_ATTRIBUTES']);
+  if (!resourceAttributes['qits.repository.id']?.trim()) return null;
+  return { ingestUrl, resourceAttributes };
+}
+
 /**
  * The body of `GET api/config.json`, the relay `@qits/angular` reads. `telemetry: null` keeps the
- * browser library dark. `capture` stays `null`: this app has no capture ingest.
+ * browser library's telemetry dark, `capture: null` its capture button hidden; the two sections are
+ * independent.
  */
-export function configRelay(target: TelemetryTarget | null) {
+export function configRelay(target: TelemetryTarget | null, capture: CaptureTarget | null = null) {
   return {
     telemetry: target
       ? { serviceName: target.serviceName, resourceAttributes: target.resourceAttributes }
       : null,
-    capture: null,
+    capture: capture
+      ? { ingestUrl: capture.ingestUrl, resourceAttributes: capture.resourceAttributes }
+      : null,
   };
 }

@@ -12,7 +12,12 @@ import { idpClient, IdpTokens, NO_AUTH, type AuthHeaders } from './server/idp-to
 import { HEALTH_PATH, IngressConfigError, ingressSetup } from './server/ingress/config';
 import { ingressGate } from './server/ingress/gate';
 import { tlsServer } from './server/ingress/tls';
-import { telemetryTarget, type TelemetryTarget } from './server/otel-config';
+import {
+  captureTarget,
+  telemetryTarget,
+  type CaptureTarget,
+  type TelemetryTarget,
+} from './server/otel-config';
 import { missingAssets } from './server/missing-assets';
 import { noSourceMaps } from './server/no-source-maps';
 import { otelRoutes } from './server/otel-routes';
@@ -102,12 +107,18 @@ app.use(missingAssets());
  */
 let telemetry: TelemetryTarget | null = null;
 let exportHeaders: AuthHeaders = NO_AUTH;
+/**
+ * The capture target (qits-5088) is decided at start too, for the same reason, but apart from
+ * telemetry: `OTEL_SDK_DISABLED=true` leaves it lit. The browser posts to the ingest itself.
+ */
+let capture: CaptureTarget | null = null;
 
 app.use(
   otelRoutes(
     () => telemetry,
     fetch,
     () => exportHeaders,
+    () => capture,
   ),
 );
 
@@ -161,6 +172,7 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
   if (!gate) console.warn('qits-landing: the gate is off (QITS_INGRESS_AUTH_ENABLED=false)');
 
   telemetry = telemetryTarget(process.env);
+  capture = captureTarget(process.env);
   const client = telemetry ? idpClient(process.env) : null;
   const tokens = client ? new IdpTokens(client) : null;
   exportHeaders = tokens?.headers ?? NO_AUTH;

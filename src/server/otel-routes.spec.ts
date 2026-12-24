@@ -2,7 +2,7 @@ import express from 'express';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import { NO_AUTH, type AuthHeaders } from './idp-token';
-import { telemetryTarget, type TelemetryTarget } from './otel-config';
+import { type CaptureTarget, telemetryTarget, type TelemetryTarget } from './otel-config';
 import { otelRoutes } from './otel-routes';
 
 const TARGET = telemetryTarget({ QITS_OBSERVABILITY_URL: 'http://receiver:8080' })!;
@@ -13,10 +13,12 @@ describe('otelRoutes', () => {
   let target: TelemetryTarget | null;
   let upstream: ReturnType<typeof vi.fn>;
   let headers: AuthHeaders;
+  let capture: CaptureTarget | null;
 
   beforeEach(async () => {
     target = TARGET;
     headers = NO_AUTH;
+    capture = null;
     upstream = vi.fn(async () => new Response(new Uint8Array([7]), { status: 200 }));
     const app = express();
     app.use(
@@ -24,6 +26,7 @@ describe('otelRoutes', () => {
         () => target,
         upstream as unknown as typeof fetch,
         () => headers,
+        () => capture,
       ),
     );
     server = await new Promise<Server>((resolve) => {
@@ -51,6 +54,18 @@ describe('otelRoutes', () => {
     expect(await (await fetch(`${base}/api/config.json`)).json()).toEqual({
       telemetry: null,
       capture: null,
+    });
+  });
+
+  it('relays the capture section when there is one, even with telemetry off', async () => {
+    target = null;
+    capture = {
+      ingestUrl: 'https://workspaces.qits.example.com/workspaces/api/capture',
+      resourceAttributes: { 'qits.repository.id': 'r-1' },
+    };
+    expect(await (await fetch(`${base}/api/config.json`)).json()).toEqual({
+      telemetry: null,
+      capture,
     });
   });
 
