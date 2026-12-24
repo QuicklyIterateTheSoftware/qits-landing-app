@@ -10,17 +10,18 @@ import { provideHeyApiClient } from '../../../api/release/client/client.gen';
 import type { ReviewThread, ReviewThreads } from '$core/release-requests/release-threads.consumes';
 import { provideWorkReferences } from '$core/work/work-briefs';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { releaseRequestAnswer } from '../../../../testing/browser/release-requests';
 import { resourceStub } from '../../../../testing/resource-stub';
 import { ReleaseChangesView } from './release-changes';
 
 /**
  * Screenshots of review threads on a file of the Changes tab (qits-3668). The files and the patch
  * are recordings, answered as they are. The threads come in as an input, as the page hands them in:
- * qits-release's recorded thread, moved onto the recorded `README.md`, because no recording holds a
+ * qits-release's recorded thread, moved onto the recorded `package.json`, because no recording holds a
  * thread on the lines of a recorded diff, nor an outdated one.
  */
 
-const PENDING = 'a release request awaiting approval';
+const BUMP = 'a release request carrying a dependency bump';
 const THREADED = 'a release request with a review thread';
 
 describe('ReleaseChangesView (screenshots)', () => {
@@ -32,7 +33,7 @@ describe('ReleaseChangesView (screenshots)', () => {
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { queryParamMap: of(convertToParamMap({ path: 'README.md' })) },
+          useValue: { queryParamMap: of(convertToParamMap({ path: 'package.json' })) },
         },
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -48,20 +49,22 @@ describe('ReleaseChangesView (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  /** README.md's diff in a tab `width` wide, with the recorded thread at each of `anchors`. */
+  /** package.json's diff in a tab `width` wide, with the recorded thread at each of `anchors`. */
   async function render(width: number, anchors: Partial<NonNullable<ReviewThread['anchor']>>[]) {
     await page.viewport(width, 900);
-    const { request } = await goldenMaster(PENDING, 'getReleaseRequest');
+    const { request } = await releaseRequestAnswer('awaitingApproval');
     const recorded: ReviewThreads = await goldenMaster(
       THREADED,
       'listReleaseRequestThreads',
       'qits-release',
     );
-    const thread = recorded.threads![0];
+    const [thread] = recorded.threads ?? [];
+    const recordedAnchor = thread.anchor;
+    if (!recordedAnchor) throw new Error('The recorded thread is on no lines.');
     const threads = anchors.map((anchor, n) => ({
       ...thread,
       id: `${thread.id}-${n}`,
-      anchor: { ...thread.anchor, path: 'README.md', sha: request.mergedSha, ...anchor },
+      anchor: { ...recordedAnchor, path: 'package.json', ...anchor },
     }));
     const fixture = TestBed.createComponent(ReleaseChangesView);
     fixture.componentRef.setInput('request', request);
@@ -76,12 +79,14 @@ describe('ReleaseChangesView (screenshots)', () => {
     await settled();
     const at = (tail: string, query?: Record<string, string>) => releaseUrl(request, tail, query);
     http.expectOne(at('/dependency-changes')).flush(null, { status: 404, statusText: 'Not Found' });
-    http.expectOne(at('/changes')).flush(await goldenMaster(PENDING, 'listReleaseRequestChanges'));
+    http
+      .expectOne(at('/changes'))
+      .flush(await goldenMaster(BUMP, 'listReleaseRequestChanges', 'qits-release'));
     await settled();
     await settled();
     http
-      .expectOne(at('/changes/diff', { path: 'README.md' }))
-      .flush(await goldenMaster(PENDING, 'getReleaseRequestChangeDiff'));
+      .expectOne(at('/changes/diff', { path: 'package.json' }))
+      .flush(await goldenMaster(BUMP, 'getReleaseRequestChangeDiff', 'qits-release'));
     await settled();
     return { frame: page.elementLocator(element), settled };
   }
@@ -94,15 +99,15 @@ describe('ReleaseChangesView (screenshots)', () => {
       const { frame, settled } = await render(width, [{ lineStart: 3, lineEnd: 4 }]);
       await frame.getByRole('button', { name: 'Comment on line 3' }).click();
       await expect
-        .element(frame.getByRole('textbox', { name: 'Comment on README.md:3' }))
+        .element(frame.getByRole('textbox', { name: 'Comment on package.json:3' }))
         .toHaveFocus();
       await frame.getByRole('button', { name: 'Comment on line 4' }).click();
       await commands.parkPointer();
       await settled();
-      const thread = frame.getByRole('article', { name: 'Thread at README.md:3-4' });
+      const thread = frame.getByRole('article', { name: 'Thread at package.json:3-4' });
       await expect.element(thread).toBeVisible();
       await expect
-        .element(frame.getByRole('textbox', { name: 'Comment on README.md:3-4' }))
+        .element(frame.getByRole('textbox', { name: 'Comment on package.json:3-4' }))
         .toBeVisible();
       await expect.element(frame).toMatchScreenshot(`inline-${size}`, { kind: 'DATA' });
     });

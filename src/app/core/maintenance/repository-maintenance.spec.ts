@@ -1,5 +1,5 @@
-import { goldenMaster, maintenanceGoldenMaster } from '../../../testing/golden-masters';
-import type { RepositoryReleaseRequest } from '$core/release-requests/repository-release-requests.consumes';
+import { maintenanceGoldenMaster } from '../../../testing/golden-masters';
+import { NEWEST_RELEASE, repositoryHistory } from '../../../testing/release-request';
 import {
   adoptionSummary,
   artifactGroups,
@@ -35,20 +35,18 @@ describe('a repository’s maintenance helpers', () => {
   });
 
   it('keeps the released and finalized requests with a version, newest first', () => {
-    const { requests } = goldenMaster(
-      'a repository with a release not merged to main',
-      'listRepositoryReleaseRequests',
-    );
-    expect(releasedVersions(requests).map((r) => r.version)).toEqual([
-      '2026.101.100400',
-      '2026.101.100100',
+    // Withdrawn, released, finalized.
+    expect(releasedVersions(repositoryHistory()).map((r) => r.version)).toEqual([
+      NEWEST_RELEASE,
+      '2026.1209.104500',
     ]);
   });
 
   it('lists at most ten releases, and none without a version', () => {
-    const requests: RepositoryReleaseRequest[] = [
-      { state: 'RELEASED' },
-      ...Array.from({ length: 12 }, (_, i) => ({ state: 'FINALIZED', version: `v${i}` })),
+    const [, released, finalized] = repositoryHistory();
+    const requests = [
+      { ...released, version: null },
+      ...Array.from({ length: 12 }, (_, i) => ({ ...finalized, version: `v${i}` })),
     ];
     const kept = releasedVersions(requests);
     expect(kept).toHaveLength(10);

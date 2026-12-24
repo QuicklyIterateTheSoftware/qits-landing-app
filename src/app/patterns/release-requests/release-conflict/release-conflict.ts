@@ -98,7 +98,7 @@ export class ReleaseConflictPanel {
   }
 
   /** A branch and a commit, `main · 1a2b3c4`. */
-  protected pin(ref: string | undefined, sha: string | undefined): string {
+  protected pin(ref: string | null, sha: string | null): string {
     return `${refName(ref)} · ${shortShaOrNone(sha)}`;
   }
 

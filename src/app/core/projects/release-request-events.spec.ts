@@ -2,6 +2,7 @@ import {
   affectsReleaseRequest,
   affectsReleaseRequests,
   changesReleaseRequestList,
+  RELEASE_AUTOMATION_EVENTS,
   RELEASE_REQUEST_EVENTS,
   RELEASE_THREAD_EVENTS,
   mayNameRepository,
@@ -274,5 +275,26 @@ describe('review thread events (qits-3668)', () => {
     expect(RELEASE_THREAD_EVENTS.some((name) => names.includes(name))).toBe(false);
     const other = { name: 'ReleaseRequestChanged', payload: '{"requestId":"r1"}' };
     expect(affectsReleaseRequest(other, request)).toBe(false);
+  });
+});
+
+describe('an automation of a release request (qits-5158)', () => {
+  /** What qits-release publishes, as its `AutomationChanged` words it. */
+  const changed = (releaseRequestQualifiedId?: string) => ({
+    name: RELEASE_AUTOMATION_EVENTS[0],
+    payload: JSON.stringify({
+      releaseRequestId: '00000000-0000-4000-8000-000000000011',
+      releaseRequestQualifiedId,
+      kind: 'cli-tapes',
+      state: 'FAILED',
+    }),
+  });
+
+  it('concerns the request it names, and any while it names none by its qualified id', () => {
+    const request = { qualifiedId: 'csa-rr-1' };
+    expect(RELEASE_AUTOMATION_EVENTS).toEqual(['ReleaseRequestAutomationChanged']);
+    expect(affectsReleaseRequest(changed('csa-rr-1'), request)).toBe(true);
+    expect(affectsReleaseRequest(changed('csa-rr-2'), request)).toBe(false);
+    expect(affectsReleaseRequest(changed(), request)).toBe(true);
   });
 });

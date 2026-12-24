@@ -36,6 +36,14 @@ export const RELEASE_THREAD_EVENTS = [
   'ReleaseRequestThreadResolved',
 ] as const;
 
+/**
+ * An automation of a request's fold moved to a state, or its detail changed (qits-5158). It names
+ * the request as every other event does. Only the request's page follows it, for its automations
+ * and for the gate they answer: no list reads automations, so it is not in
+ * {@link RELEASE_REQUEST_EVENTS}.
+ */
+export const RELEASE_AUTOMATION_EVENTS = ['ReleaseRequestAutomationChanged'] as const;
+
 const THREAD_EVENTS: ReadonlySet<string> = new Set(RELEASE_THREAD_EVENTS);
 
 /** Deployment events name an application, not a project, so they cannot be filtered by project. */
@@ -52,7 +60,7 @@ const DEPLOYMENT_EVENTS = new Set(['DeploymentActive', 'DeploymentFailed', 'Depl
 export function affectsReleaseRequests(
   event: WithPayload,
   project: string,
-  pending: readonly ReleaseRequestEntry[],
+  pending: readonly Pick<ReleaseRequestEntry, 'state'>[],
 ): boolean {
   if (DEPLOYMENT_EVENTS.has(event.name ?? '')) {
     return pending.some((request) => request.state === 'RELEASED');
@@ -151,7 +159,7 @@ export interface ShownReleaseRequest {
 /**
  * Whether `event` may have changed the one release request `request` (a request's page). An event
  * that names a request (every state move and field change, `SCMRelease`, `SoftwareRelease`, a step
- * of the request, a review thread's) counts when it names this one ({@link mayNameRequest}). Of
+ * or an automation of the request, a review thread's) counts when it names this one ({@link mayNameRequest}). Of
  * those that name none:
  * - `SoftwareRelease` (an artifact published, by a publisher that knows no request) counts when it
  *   is of the request's repository, by its name and project (its name alone for an old

@@ -14,9 +14,11 @@ import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { ReleaseMenu } from './release-menu';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { projectReleaseRequests } from '../../../../testing/browser/release-requests';
 
 /**
- * Screenshots of the top bar's release menu, its answers qits-projects' golden masters. The open project is the recorded one ("a project exists"): the URL
+ * Screenshots of the top bar's release menu, its requests from
+ * `release-requests.ts`. The open project is the recorded one ("a project exists"): the URL
  * names its slug, and `SelectedProject` finds it in the recorded project list. The menu is drawn as
  * the shell draws it, handed the shell's release requests (`ProjectReleaseRequests`, qits-2146).
  *
@@ -118,9 +120,7 @@ describe('ReleaseMenu (screenshots)', () => {
 
   it('is a closed lightning button with the pending count', async () => {
     const { fixture, frame, requests } = await render();
-    requests.flush(
-      await goldenMaster('a project with pending release requests', 'listProjectReleaseRequests'),
-    );
+    requests.flush(await projectReleaseRequests('one in each state'));
     await answered(fixture);
     await expect
       .element(page.getByRole('button', { name: 'Release requests' }))
@@ -130,9 +130,7 @@ describe('ReleaseMenu (screenshots)', () => {
 
   it('lists the pending release requests with their lifecycle in a line', async () => {
     const { fixture, frame, requests } = await render();
-    requests.flush(
-      await goldenMaster('a project with pending release requests', 'listProjectReleaseRequests'),
-    );
+    requests.flush(await projectReleaseRequests('one in each state'));
     await answered(fixture);
     await open(fixture);
     http.expectNone(`/release/api/projects/${projectId}/release-requests`);
@@ -143,16 +141,16 @@ describe('ReleaseMenu (screenshots)', () => {
     // service's order (qits-3953).
     await expect.element(panel.getByTitle('Test: failed').first()).toBeVisible();
     await expect
-      .element(panel.getByRole('img', { name: /CI build: failed/ }).first())
+      .element(panel.getByRole('img', { name: /Build: failed/ }).first())
       .toHaveAttribute('data-shield', 'failed');
     expect(
       panel
-        .getByRole('link', { name: /contract-frontend/ })
+        .getByRole('link', { name: /csa-rr-3/ })
         .elements()
-        .some((a) => a.getAttribute('title') === 'Look: CI build'),
+        .some((a) => a.getAttribute('title') === 'Look: Build'),
     ).toBe(true);
     // The finalized request is not pending, so the menu leaves it out.
-    await expect.element(panel).not.toMatchTextContent('contract-service-rr-1');
+    await expect.element(panel).not.toMatchTextContent('csa-rr-1');
     // The requests only: the runners and slots are the nodes menu's (qits-4006).
     await expect.element(panel).not.toMatchTextContent(/runners/);
     await expect.element(frame).toMatchScreenshot('open', { kind: 'DATA' });
@@ -160,9 +158,7 @@ describe('ReleaseMenu (screenshots)', () => {
 
   it('open-menu-release-request request: a request opens its page at the check needing a person', async () => {
     const { fixture, requests } = await render();
-    requests.flush(
-      await goldenMaster('a project with pending release requests', 'listProjectReleaseRequests'),
-    );
+    requests.flush(await projectReleaseRequests('one in each state'));
     await answered(fixture);
     await open(fixture);
     const panel = page.getByRole('region', { name: 'Pending release requests' });
@@ -189,9 +185,7 @@ describe('ReleaseMenu (screenshots)', () => {
 
   it('says so when nothing is pending', async () => {
     const { fixture, frame, requests } = await render();
-    requests.flush(
-      await goldenMaster('a project with no release requests', 'listProjectReleaseRequests'),
-    );
+    requests.flush(await projectReleaseRequests('none'));
     await answered(fixture);
     await open(fixture);
     await expect.element(frame).toMatchTextContent('No pending release requests');

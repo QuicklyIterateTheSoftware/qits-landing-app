@@ -1,4 +1,5 @@
 import { releaseGoldenMasters } from '../../../testing/golden-masters';
+import { answerWithGaps } from '../../../testing/release-request';
 import type { ProjectRelease } from './project-releases.consumes';
 import {
   isLiveTicking,
@@ -9,8 +10,20 @@ import {
   releaseTimingOf,
 } from './last-release';
 
-/** A finalized request of repository `r`, opened at 10:00, whose release took an hour. */
+/** The project qits-release recorded with an open request and a finalized one. */
+const recorded = (operationId = 'listProjectReleaseRequests') =>
+  releaseGoldenMasters.body<{ requests: ProjectRelease[] }>(
+    'a project with a finalized release request',
+    operationId,
+  );
+
+/**
+ * A finalized request of repository `r`, opened at 10:00, whose release took an hour: the recorded
+ * one with those fields.
+ */
 const request = (fields: Partial<ProjectRelease> = {}): ProjectRelease => ({
+  ...recorded().requests.find((entry) => entry.state === 'FINALIZED')!,
+  p95ReleaseSeconds: null,
   repoName: 'r',
   state: 'FINALIZED',
   version: '2026.1209.100000',
@@ -27,7 +40,9 @@ describe('releaseSeconds', () => {
 
   it('has none while the attempt runs', () => {
     expect(releaseSeconds(request({ state: 'RELEASED', releaseSeconds: null }))).toBeUndefined();
-    expect(releaseSeconds(request({ releaseSeconds: undefined }))).toBeUndefined();
+    expect(
+      releaseSeconds(answerWithGaps(request(), { releaseSeconds: undefined })),
+    ).toBeUndefined();
   });
 });
 
@@ -137,7 +152,7 @@ describe('lastRelease', () => {
       request({ version: '1' }),
       request({
         qualifiedId: 'r-rr-2',
-        version: undefined,
+        version: null,
         state: 'PENDING',
         createdAt: '2026-12-10T10:00:00Z',
         releaseSeconds: null,
@@ -181,11 +196,6 @@ describe('lastRelease', () => {
 });
 
 describe('lastRelease of the recorded project', () => {
-  const recorded = (operationId = 'listProjectReleaseRequests') =>
-    releaseGoldenMasters.body('a project with a finalized release request', operationId) as {
-      requests: ProjectRelease[];
-    };
-
   /** The one repository the recording's requests are of. */
   const REPO = recorded().requests[0].repoName;
 

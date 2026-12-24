@@ -11,6 +11,7 @@ import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { projectReleaseRequests } from '../../../../testing/browser/release-requests';
 import type { ProjectStatusAgent } from '$core/workspaces/agents.consumes';
 import { AgentStatus } from './agent-status';
 
@@ -102,9 +103,7 @@ describe('AgentStatus (screenshots)', () => {
     TestBed.tick();
     await settle();
     for (const request of http.match((req) => req.url.endsWith('/release-requests'))) {
-      request.flush(
-        await goldenMaster('a project with no release requests', 'listProjectReleaseRequests'),
-      );
+      request.flush(await projectReleaseRequests('none'));
     }
     await settle();
     await fixture.whenStable();

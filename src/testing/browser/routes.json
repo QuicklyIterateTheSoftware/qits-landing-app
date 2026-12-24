@@ -1304,20 +1304,8 @@
     },
     {
       "provider": "qits-projects-goservice",
-      "state": "a frozen release request with a queued next request",
-      "operationId": "listRepositoryReleaseRequests",
-      "route": "projects/:slug/components/:repo/dependents"
-    },
-    {
-      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
-      "route": "projects/:slug/components/:repo/dependents"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no release requests",
-      "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/dependents"
     },
     {
@@ -1327,8 +1315,8 @@
       "route": "projects/:slug/components/:repo/dependents"
     },
     {
-      "provider": "qits-projects-goservice",
-      "state": "a repository with a release not merged to main",
+      "provider": "qits-release-service",
+      "state": "a folded release request with two branches",
       "operationId": "listRepositoryReleaseRequests",
       "route": "projects/:slug/components/:repo/dependents"
     },
@@ -1792,32 +1780,8 @@
     },
     {
       "provider": "qits-projects-goservice",
-      "state": "a frozen release request with a queued next request",
-      "operationId": "getProjectReleaseRequest",
-      "route": "projects/:slug/components/:repo/release-requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a frozen release request with a queued next request",
-      "operationId": "getReleaseRequest",
-      "route": "projects/:slug/components/:repo/release-requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a frozen release request with a queued next request",
-      "operationId": "moveReleaseRequestSource",
-      "route": "projects/:slug/components/:repo/release-requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
-      "route": "projects/:slug/components/:repo/release-requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no release requests",
-      "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
@@ -1827,45 +1791,39 @@
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
-      "provider": "qits-projects-goservice",
-      "state": "a refolded release request",
-      "operationId": "getReleaseRequest",
-      "route": "projects/:slug/components/:repo/release-requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a refolded release request",
-      "operationId": "listReleaseRequestCommits",
-      "route": "projects/:slug/components/:repo/release-requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a release request awaiting approval",
-      "operationId": "getReleaseRequest",
-      "route": "projects/:slug/components/:repo/release-requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a release request awaiting approval",
-      "operationId": "getReleaseRequestChangeDiff",
-      "route": "projects/:slug/components/:repo/release-requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a release request awaiting approval",
-      "operationId": "listReleaseRequestChanges",
-      "route": "projects/:slug/components/:repo/release-requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a repository with a tagged release whose request went obsolete mid-publish",
+      "provider": "qits-release-service",
+      "state": "a folded release request with two branches",
       "operationId": "getProjectReleaseRequest",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
       "provider": "qits-release-service",
       "state": "a folded release request with two branches",
+      "operationId": "listReleaseRequestCommits",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a folded release request with two branches",
+      "operationId": "moveReleaseRequestSource",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a folded release request with two branches",
       "operationId": "startReleaseRequestThread",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request carrying a dependency bump",
+      "operationId": "getReleaseRequestChangeDiff",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request carrying a dependency bump",
+      "operationId": "listReleaseRequestChanges",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
@@ -1914,20 +1872,8 @@
     },
     {
       "provider": "qits-projects-goservice",
-      "state": "a frozen release request with a queued next request",
-      "operationId": "listRepositoryReleaseRequests",
-      "route": "projects/:slug/components/:repo/release-requests"
-    },
-    {
-      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
-      "route": "projects/:slug/components/:repo/release-requests"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no release requests",
-      "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
@@ -1937,8 +1883,8 @@
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
-      "provider": "qits-projects-goservice",
-      "state": "a repository with a release not merged to main",
+      "provider": "qits-release-service",
+      "state": "a folded release request with two branches",
       "operationId": "listRepositoryReleaseRequests",
       "route": "projects/:slug/components/:repo/release-requests"
     },
@@ -2304,12 +2250,6 @@
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
-      "route": "projects/:slug/deployments/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no release requests",
-      "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
@@ -3786,44 +3726,8 @@
     },
     {
       "provider": "qits-projects-goservice",
-      "state": "a conflicted release request",
-      "operationId": "getReleaseRequest",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a conflicted release request",
-      "operationId": "listReleaseRequestCommits",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a frozen release request with a queued next request",
-      "operationId": "getProjectReleaseRequest",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a frozen release request with a queued next request",
-      "operationId": "getReleaseRequest",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a frozen release request with a queued next request",
-      "operationId": "moveReleaseRequestSource",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no release requests",
-      "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
@@ -3833,135 +3737,33 @@
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-goservice",
-      "state": "a project with release requests in every state",
-      "operationId": "getProjectReleaseRequest",
+      "provider": "qits-release-service",
+      "state": "a finalized release request that kept the preparation of its fold",
+      "operationId": "getReleaseRequestBuilds",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
-      "provider": "qits-projects-goservice",
-      "state": "a refolded release request",
-      "operationId": "getReleaseRequest",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a refolded release request",
-      "operationId": "listReleaseRequestCommits",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a release request awaiting approval",
-      "operationId": "getReleaseRequest",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a release request awaiting approval",
-      "operationId": "getReleaseRequestApprovalEligibility",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a release request awaiting approval",
-      "operationId": "getReleaseRequestChangeDiff",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a release request awaiting approval",
-      "operationId": "listReleaseRequestChanges",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a release request awaiting approval",
-      "operationId": "listReleaseRequestCommits",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a release request awaiting approval",
-      "operationId": "setReleaseRequestDeployHold",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a release request rejected by its build",
-      "operationId": "getReleaseRequest",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a release request rejected by its build",
-      "operationId": "listReleaseRequestCommits",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a release request whose deploy is held",
-      "operationId": "getReleaseRequest",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a release request whose deploy is held",
-      "operationId": "setReleaseRequestDeployHold",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a release request whose fold carries a dependency bump",
-      "operationId": "listReleaseRequestDependencyChanges",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a released release request",
-      "operationId": "getReleaseRequest",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a released release request",
-      "operationId": "getReleaseRequestArtifacts",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a released release request",
-      "operationId": "listReleaseRequestCommits",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a released release request that published an image",
-      "operationId": "getReleaseRequest",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a released release request that published an image",
-      "operationId": "getReleaseRequestArtifacts",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a released release request that published an image",
-      "operationId": "listReleaseRequestCommits",
-      "route": "projects/:slug/releases/requests/:requestId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a repository with a tagged release whose request went obsolete mid-publish",
+      "provider": "qits-release-service",
+      "state": "a folded release request with two branches",
       "operationId": "getProjectReleaseRequest",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
       "provider": "qits-release-service",
-      "state": "a finalized release request that kept the preparation of its fold",
-      "operationId": "getReleaseRequestBuilds",
+      "state": "a folded release request with two branches",
+      "operationId": "listReleaseRequestCommits",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a folded release request with two branches",
+      "operationId": "moveReleaseRequestSource",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a folded release request with two branches",
+      "operationId": "setReleaseRequestDeployHold",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
@@ -3990,14 +3792,20 @@
     },
     {
       "provider": "qits-release-service",
-      "state": "a mirrored release request whose build failed",
-      "operationId": "rerunReleasePipelinePhase",
+      "state": "a project with a finalized release request",
+      "operationId": "getReleaseRequestArtifacts",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
       "provider": "qits-release-service",
       "state": "a release request carrying a dependency bump",
       "operationId": "getReleaseRequestChangeDiff",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request carrying a dependency bump",
+      "operationId": "listReleaseRequestAutomations",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
@@ -4022,6 +3830,12 @@
       "provider": "qits-release-service",
       "state": "a release request named by its readable ids",
       "operationId": "listReleaseRequestThreads",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request waiting for approval by a person",
+      "operationId": "getReleaseRequestApprovalEligibility",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
@@ -4058,20 +3872,8 @@
   "src/app/routes/projects/[slug]/releases/requests/release-requests.page.browser.spec.ts": [
     {
       "provider": "qits-projects-goservice",
-      "state": "a frozen release request with a queued next request",
-      "operationId": "listProjectReleaseRequests",
-      "route": "projects/:slug/releases/requests"
-    },
-    {
-      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
-      "route": "projects/:slug/releases/requests"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no release requests",
-      "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/requests"
     },
     {
@@ -4081,20 +3883,8 @@
       "route": "projects/:slug/releases/requests"
     },
     {
-      "provider": "qits-projects-goservice",
-      "state": "a project with pending release requests",
-      "operationId": "listProjectReleaseRequests",
-      "route": "projects/:slug/releases/requests"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with release requests in every state",
-      "operationId": "listProjectReleaseRequests",
-      "route": "projects/:slug/releases/requests"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a repository with a tagged release whose request went obsolete mid-publish",
+      "provider": "qits-release-service",
+      "state": "a project with a finalized release request",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/requests"
     },

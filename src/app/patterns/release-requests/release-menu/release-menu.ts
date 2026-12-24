@@ -246,13 +246,13 @@ export class ReleaseMenu {
 
 /**
  * The marks of a row's values computed from its request: the title from what it carries
- * (`requestTitle`: its items, else its sources), the lifecycle line from its pipeline, gates and
+ * (`requestTitle`: its sources), the lifecycle line from its pipeline, gates and
  * automations (`lifecycleSummary`).
  */
 const MARKS = {
   /** The badge counts the pending requests, or the ones needing a person (active runs aside). */
   badge: { derived: ['requests'] },
-  title: { derived: ['items', 'sources'] },
-  lifecycle: { derived: ['pipeline', 'qualityGates', 'automations', 'state'] },
+  title: { derived: ['sources'] },
+  lifecycle: { derived: ['pipeline', 'qualityGates', 'state'] },
   place: { derived: ['queue'] },
 } as const;

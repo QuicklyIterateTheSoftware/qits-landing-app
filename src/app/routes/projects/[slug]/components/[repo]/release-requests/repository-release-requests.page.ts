@@ -22,7 +22,7 @@ import { repositoryNamed } from '$core/repositories/repository-named';
 import { mayNameRepository, RELEASE_REQUEST_EVENTS } from '$core/projects/release-request-events';
 import { RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import { queueChip, queueForecastAt } from '$core/release/release-steps';
-import { requestTone } from '$core/projects/release-requests';
+import { requestItems, requestTitle, requestTone } from '$core/projects/release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import {
@@ -55,7 +55,8 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
  * them (qits-3953: running, next, waiting, then ended, newest first; never sorted here), each with
  * its logical id (opening it under the repository, `open-repository-release-request`), state,
  * place in the queue (`running`, `next #2`, `waiting` with its reason, the predicted start and
- * finish), version, approval (who, when), the branches it carries and when it last changed.
+ * finish), version, approval (who, when), the branches it carries (`requestItems`, each work item one
+ * names linked) and when it last changed.
  *
  * Reads, in the browser only: the project's repositories (`PROJECT_REPOSITORY_PAGE`), which
  * say whether they hold the address's repository (an unknown name says so), then its requests by the
@@ -170,11 +171,29 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
                 </span>
                 <span
                   class="min-w-0 truncate text-fg-soft"
-                  [attr.title]="items(request)"
+                  [attr.title]="title(request)"
                   [fieldOf]="request"
-                  [qitsField]="{ derived: ['items'] }"
-                  >{{ items(request) || '—' }}</span
+                  [qitsField]="itemsMark"
+                  data-items
                 >
+                  @for (item of items(request); track item.key) {
+                    @if (!$first) {
+                      <span>, </span>
+                    }
+                    @if (item.qualifiedId) {
+                      <a
+                        class="text-accent no-underline hover:underline"
+                        [qitsExit]="opening.workItem"
+                        [exitParams]="{ slug: slug(), id: item.qualifiedId }"
+                        >{{ item.text }}</a
+                      >
+                    } @else {
+                      <span>{{ item.text }}</span>
+                    }
+                  } @empty {
+                    —
+                  }
+                </span>
                 <span
                   class="text-xs text-fg-muted"
                   [attr.title]="instant(request.approvedAt)"
@@ -208,7 +227,7 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
                   class="md:col-span-5"
                   [request]="request"
                   [fieldOf]="request"
-                  [qitsField]="{ derived: ['state', 'items'] }"
+                  [qitsField]="{ derived: ['state', 'sources'] }"
                   (withdrawn)="requests.reload()"
                 />
               </li>
@@ -261,9 +280,13 @@ export class RepositoryReleaseRequestsPage {
   protected readonly on = 'border-accent-line bg-accent-soft text-accent';
   protected readonly off = 'border-line bg-surface text-fg-soft';
 
-  /** A row: the request, under the repository (qits-2506). */
+  /**
+   * Where a row leads: the request, under the repository (qits-2506), and the work item a branch it
+   * carries names (qits-5158).
+   */
   protected readonly opening = outcomes('open-repository-release-request', {
     request: exit('projects/:slug/components/:repo/release-requests/:requestId'),
+    workItem: exit('projects/:slug/work/detail/:id'),
   });
 
   private readonly projectSlug = computed(() =>
@@ -345,18 +368,15 @@ export class RepositoryReleaseRequestsPage {
     if (this.requests.status() === 'error') this.requests.reload();
   }
 
+  /** What a request carries, from its source branches (qits-5158). */
+  protected readonly items = requestItems;
+  protected readonly itemsMark = { derived: ['sources'] } as const;
+  protected readonly title = requestTitle;
   protected readonly place = queueChip;
   protected readonly forecast = queueForecastAt;
 
   protected tone(request: RepositoryReleaseRequest) {
     return requestTone(request.state);
-  }
-
-  protected items(request: RepositoryReleaseRequest): string {
-    return (request.items ?? [])
-      .map((item) => item.label ?? '')
-      .filter(Boolean)
-      .join(', ');
   }
 
   protected approval(request: RepositoryReleaseRequest): string {

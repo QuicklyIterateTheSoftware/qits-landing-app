@@ -12,8 +12,8 @@ import { provideTestPlatformOrigins } from '../../../../../../../testing/platfor
 
 /**
  * Screenshots of one deployment request's page inside the shell (`openRoute`), at the recorded
- * project's slug (qits-projects' "a project exists"; the frame's release requests are "a project
- * with no release requests", so the merge tile finds no release request of the version).
+ * project's slug (qits-projects' "a project exists"; the frame's release requests are
+ * none, so the merge tile finds no release request of the version).
  *
  * `getDeploymentRequest` is answered from qits-deployments' golden masters: "a deployment request
  * that deployed" (gate met, its deployment ACTIVE) and "a deployment request held for approval"

@@ -3,6 +3,22 @@ import tseslint from 'typescript-eslint';
 import qits from '@qits/angular/eslint';
 import emptyTextWaits from './scripts/eslint/empty-text-waits.mjs';
 
+/**
+ * The answers of `src/testing/browser/release-requests.ts` (qits-5158), beside the golden-master
+ * readers the rule knows by name: qits-release's recordings, some with typed fields changed for a
+ * case it does not record. Only these: a case moves to `goldenMaster(…)` once qits-release records it.
+ */
+const RELEASE_REQUEST_ANSWERS = [
+  'failedAutomationAnswer',
+  'movedSourceAnswer',
+  'noFoldCommitsAnswer',
+  'projectReleaseRequests',
+  'releaseArtifactsAnswer',
+  'releaseRequestAnswer',
+  'repositoryReleaseRequests',
+  'threadOnEarlierFoldAnswer',
+];
+
 export default tseslint.config(
   { ignores: ['dist/', '.angular/', 'src/app/api/', '.baselines/'] },
   { files: ['**/*.ts'], languageOptions: { parser: tseslint.parser } },
@@ -30,7 +46,10 @@ export default tseslint.config(
       // no generated client or pact covers.
       'qits/browser-spec-data-from-golden-masters': [
         'error',
-        { allowTokens: ['ANDROID_APP_FETCH', 'EVENT_SOURCE', 'WEB_SOCKET', 'WIREGUARD_KEYS'] },
+        {
+          allowTokens: ['ANDROID_APP_FETCH', 'EVENT_SOURCE', 'WEB_SOCKET', 'WIREGUARD_KEYS'],
+          goldenMaster: `[gG]olden_?[mM]aster|^(${RELEASE_REQUEST_ANSWERS.join('|')})$`,
+        },
       ],
       // The screenshot specs' app route helper sets every client up, as `app.config.ts` does
       // (qits-1997); it calls none of them.

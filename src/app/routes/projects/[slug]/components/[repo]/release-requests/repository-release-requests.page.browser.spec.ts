@@ -9,24 +9,24 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../../../testing/browser/app-route';
+import {
+  repositoryReleaseRequests,
+  type ReleaseRequestList,
+} from '../../../../../../../testing/browser/release-requests';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
 const REPOSITORIES = 'a project with repository rows, asked for by its slug';
-/** contract-service's whole history: rr-3 withdrawn, rr-2 released, rr-1 finalized. */
-const ALL = 'a repository with a release not merged to main';
-/** contract-service's open requests: rr-2 and rr-1, both pending. */
-const OPEN = 'a frozen release request with a queued next request';
 /** qits-release's requests running, next and waiting (qits-3953). */
 const STEPS = 'a project with steps running, next and waiting';
 const NOW = new Date('2026-01-01T02:00:00Z');
 
 /**
  * Screenshots of a repository's Release requests page (qits-2506): `contract-service` of the
- * githost's "a project with repository rows" (qits-3387), its requests from "a repository with a
- * release not merged to main" (`state=all`, the default and the released and closed filters) and "a
- * frozen release request with a queued next request" (the open ones, no state). The repository's
+ * githost's "a project with repository rows" (qits-3387), its requests from `release-requests.ts`:
+ * `ended` (csa-rr-3 withdrawn, csa-rr-2 released, csa-rr-1 finalized; `state=all`, the default and
+ * the released and closed filters) and `frozen` (the open ones, no state). The repository's
  * id is the recorded listing's, answered by URL. A row opens the request under the repository
- * (`open-repository-release-request`); the sidebar's other entries are followed from here
+ * (`open-repository-release-request`), a work item it carries opens that item's page; the sidebar's other entries are followed from here
  * (`open-sidebar-repository-page`).
  */
 describe('RepositoryReleaseRequestsPage (screenshots)', () => {
@@ -67,9 +67,9 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
     };
   }
 
-  async function render(query = '', state = ALL): Promise<OpenedRoute> {
+  async function render(query = '', list: ReleaseRequestList = 'ended'): Promise<OpenedRoute> {
     const reads = await open(query);
-    reads.requests().flush(await goldenMaster(state, 'listRepositoryReleaseRequests'));
+    reads.requests().flush(await repositoryReleaseRequests(list));
     await reads.opened.settled();
     return reads.opened;
   }
@@ -84,8 +84,8 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
   }
 
   const rows = (opened: OpenedRoute) =>
-    [...opened.page.querySelectorAll('ul[aria-label="Release requests"] li a')].map((a) =>
-      a.textContent?.trim(),
+    [...opened.page.querySelectorAll('ul[aria-label="Release requests"] > li')].map((row) =>
+      row.querySelector('a')?.textContent?.trim(),
     );
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
   const sidebar = () => page.getByRole('navigation', { name: 'qits' });
@@ -96,13 +96,9 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
     expect(request.request.urlWithParams).toContain(
       `?project=${reads.opened.project.slug}&state=all`,
     );
-    request.flush(await goldenMaster(ALL, 'listRepositoryReleaseRequests'));
+    request.flush(await repositoryReleaseRequests('ended'));
     await reads.opened.settled();
-    expect(rows(reads.opened)).toEqual([
-      'contract-service-rr-3',
-      'contract-service-rr-2',
-      'contract-service-rr-1',
-    ]);
+    expect(rows(reads.opened)).toEqual(['csa-rr-3', 'csa-rr-2', 'csa-rr-1']);
     await expect
       .element(sidebar().getByRole('link', { name: 'Release requests' }))
       .toHaveAttribute('aria-current', 'page');
@@ -114,21 +110,21 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
 
   it('narrows to the released ones at ?state=released', async () => {
     const opened = await render('?state=released');
-    expect(rows(opened)).toEqual(['contract-service-rr-2', 'contract-service-rr-1']);
+    expect(rows(opened)).toEqual(['csa-rr-2', 'csa-rr-1']);
   });
 
   it('narrows to the rejected and withdrawn ones at ?state=closed', async () => {
     const opened = await render('?state=closed');
-    expect(rows(opened)).toEqual(['contract-service-rr-3']);
+    expect(rows(opened)).toEqual(['csa-rr-3']);
   });
 
   it('asks for the open ones at ?state=open', async () => {
     const reads = await open('?state=open');
     const request = reads.requests();
     expect(request.request.urlWithParams).not.toContain('state=');
-    request.flush(await goldenMaster(OPEN, 'listRepositoryReleaseRequests'));
+    request.flush(await repositoryReleaseRequests('frozen'));
     await reads.opened.settled();
-    expect(rows(reads.opened)).toEqual(['contract-service-rr-2', 'contract-service-rr-1']);
+    expect(rows(reads.opened)).toEqual(['csa-rr-1', 'csa-rr-2']);
     await expect
       .element(page.elementLocator(reads.opened.frame))
       .toMatchScreenshot('open', { kind: 'DATA' });
@@ -157,7 +153,7 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
 
   // qits-3087: each open row can be called off; the first press asks for a reason and a second.
   it('offers Withdraw on each open request, asking twice', async () => {
-    const opened = await render('?state=open', OPEN);
+    const opened = await render('?state=open', 'frozen');
     const list = page.elementLocator(opened.page).getByRole('list', { name: 'Release requests' });
     expect(opened.page.querySelectorAll('ul[aria-label="Release requests"] button').length).toBe(2);
     await list.getByRole('button', { name: 'Withdraw' }).first().click();
@@ -181,7 +177,7 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
 
   it('says when nothing matches the filter', async () => {
     const reads = await open('?state=open');
-    reads.requests().flush(await goldenMaster(ALL, 'listRepositoryReleaseRequests'));
+    reads.requests().flush(await repositoryReleaseRequests('ended'));
     await reads.opened.settled();
     await expect
       .element(page.elementLocator(reads.opened.page))
@@ -193,14 +189,27 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
 
   it('open-repository-release-request request: a row opens the request under the repository', async () => {
     const opened = await render();
-    await userEvent.click(
-      page.elementLocator(opened.page).getByRole('link', { name: 'contract-service-rr-2' }),
-    );
+    await userEvent.click(page.elementLocator(opened.page).getByRole('link', { name: 'csa-rr-2' }));
     await leftFor(opened);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/components/contract-service/release-requests/contract-service-rr-2`,
+      `/projects/${opened.project.slug}/components/contract-service/release-requests/csa-rr-2`,
     );
     expect(reached()).toEqual(['open-repository-release-request:request']);
+  });
+
+  it('open-repository-release-request workItem: a work item a request carries opens its page', async () => {
+    const reads = await open('?state=open');
+    const answer = await goldenMaster(STEPS, 'listRepositoryReleaseRequests', 'qits-release');
+    reads.requests().flush(answer);
+    await reads.opened.settled();
+    await userEvent.click(
+      page.elementLocator(reads.opened.page).getByRole('link', { name: 'qits-12' }).first(),
+    );
+    await leftFor(reads.opened);
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${reads.opened.project.slug}/work/detail/qits-12`,
+    );
+    expect(reached()).toEqual(['open-repository-release-request:workItem']);
   });
 
   it.each([

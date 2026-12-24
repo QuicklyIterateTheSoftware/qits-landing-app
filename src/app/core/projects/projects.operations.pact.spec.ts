@@ -18,7 +18,7 @@ import {
   releaseGoldenMasters,
 } from '../../../testing/golden-masters';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
-import { bindable, openEndedReleaseRequests } from '../../../testing/release-requests-pact';
+import { openEndedReleaseRequests } from '../../../testing/release-requests-pact';
 import { PROJECT_DETAIL, PROJECT_LIST, PROJECT_RELEASE_REQUESTS } from './projects.operations';
 
 /**
@@ -29,15 +29,7 @@ import { PROJECT_DETAIL, PROJECT_LIST, PROJECT_RELEASE_REQUESTS } from './projec
 const CONSUMER = 'qits-landing-app';
 const PROJECTS_PROVIDER = 'qits-projects-goservice';
 const PROJECTS_COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROJECTS_PROVIDER}.json`);
-const PROJECTS_OPERATIONS: readonly OwnedOperation[] = [
-  'listProjects',
-  'getProject',
-  'listCommitBuilds',
-  {
-    operationId: 'listProjectReleaseRequests',
-    interactions: ['open-release-requests', 'show-project-release-requests'],
-  },
-];
+const PROJECTS_OPERATIONS: readonly OwnedOperation[] = ['listProjects', 'getProject'];
 
 const RELEASE_PROVIDER = 'qits-release-service';
 const RELEASE_COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${RELEASE_PROVIDER}.json`);
@@ -100,7 +92,7 @@ const givenProjects = (
     state,
     operationId: op.operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction },
-    consumes: heldBy(masters, state, op.operationId, bindable(consumes)),
+    consumes: heldBy(masters, state, op.operationId, consumes),
   });
 };
 
@@ -116,7 +108,7 @@ const givenRelease = (
     state,
     operationId: op.operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction },
-    consumes: heldBy(releaseGoldenMasters, state, op.operationId, bindable(consumes)),
+    consumes: heldBy(releaseGoldenMasters, state, op.operationId, consumes),
   });
 };
 

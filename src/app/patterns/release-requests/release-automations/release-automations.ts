@@ -1,9 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { QitsEntity, QitsField, qitsMutation } from '@qits/angular';
+import {
+  QitsEntity,
+  QitsEntityList,
+  QitsField,
+  qitsMutation,
+  type QitsResourceRef,
+} from '@qits/angular';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
 import { requestTitle } from '$core/projects/release-requests';
 import type {
   ReleaseAutomation,
+  ReleaseAutomationsAnswer,
   ReleaseRequest,
 } from '$core/release-requests/release-request.consumes';
 import { describeRefusal, shortShaOrNone } from '$core/release-requests/release-request-model';
@@ -11,6 +18,7 @@ import {
   automationRerunnable,
   automationSentence,
   automationSetAside,
+  automationsOf,
   failureLine,
   movedFold,
 } from '$core/release-requests/release-pipeline';
@@ -30,9 +38,10 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 
 /**
  * A request's automations (qits-978), ported from qits-projects-frontend's `release-automations`:
- * each row's label, state and detail, a link to its CI run, Re-run for a failed, unknown, fresh or
- * deferred one, and for a failed one the step it stopped at with the log's excerpt. Re-run does
- * not look at the request's state: a REJECTED request is where a stale output is regenerated.
+ * each row's label, state and detail, Re-run for a failed, unknown, fresh or deferred one, and for a
+ * failed one the step it stopped at with the log's excerpt. The rows are the page's read of them
+ * (`RELEASE_AUTOMATIONS`, qits-5158), of the fold on show alone (`automationsOf`). Re-run does not
+ * look at the request's state: a REJECTED request is where a stale output is regenerated.
  *
  * An automation that does not apply to this repository (`NOT_APPLICABLE`) is greyed, with the
  * service's reason. So is one QA checks instead of a run before it (`DEFERRED`, "checked by QA",
@@ -42,8 +51,8 @@ import { ActionButton } from '$ui/components/action-button/action-button';
  * fold on show (`qits:admin` only). A 403 hides it for the rest of the visit. A 409 that names
  * another fold says the fold moved.
  *
- * Re-run answers 202 and no request: the row moves on the next refresh (a domain event), and the
- * row says what happens next. A 409 is "one is already running".
+ * Re-run answers 202 and no request: the rows are read again, as after a waiver, and the row says
+ * what happens next. A 409 is "one is already running".
  */
 /** What a re-run the service took says: the output comes back as a commit, and QA follows. */
 export const ASKED =
@@ -52,13 +61,13 @@ export const ASKED =
 @Component({
   selector: 'app-release-automations',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, QitsEntity, QitsField],
+  imports: [ActionButton, QitsEntity, QitsEntityList, QitsField],
   host: { class: 'block' },
   template: `
     @if (rows().length === 0) {
       <span class="text-sm text-fg-soft">— nothing applies to this repository</span>
     } @else {
-      <ul class="m-0 flex list-none flex-col gap-1 p-0">
+      <ul class="m-0 flex list-none flex-col gap-1 p-0" [qitsEntityList]="automations()">
         @for (row of rows(); track row.kind) {
           <li
             [qitsEntity]="row"
@@ -87,7 +96,7 @@ export const ASKED =
                   [qitsField]="{ derived: ['kind'] }"
                 />
               }
-              @if (messages()[row.kind ?? '']; as message) {
+              @if (messages()[row.kind]; as message) {
                 <span
                   class="text-xs text-fg-soft"
                   [fieldOf]="row"
@@ -162,8 +171,13 @@ export class ReleaseAutomations {
   private readonly waiver = qitsMutation(WAIVE_AUTOMATIONS);
 
   readonly request = input.required<ReleaseRequest>();
+  /** The page's read of the automations. */
+  readonly automations = input.required<QitsResourceRef<ReleaseAutomationsAnswer>>();
 
-  protected readonly rows = computed(() => this.request().automations ?? []);
+  protected readonly rows = computed(() => {
+    const read = this.automations();
+    return automationsOf(this.request(), read.hasValue() ? read.value() : undefined) ?? [];
+  });
   protected readonly fold = computed(() => shortShaOrNone(this.request().mergedSha));
   /** What the request carries, naming it in the reason's label (qits-1673). */
   protected readonly title = computed(() => requestTitle(this.request()));
@@ -191,7 +205,7 @@ export class ReleaseAutomations {
   }
 
   private async rerun(row: ReleaseAutomation): Promise<void> {
-    const kind = row.kind ?? '';
+    const kind = row.kind;
     const request = this.request();
     this.rerunning.set(kind);
     this.setMessage(kind, null);
@@ -202,6 +216,7 @@ export class ReleaseAutomations {
     this.rerunning.set(null);
     if (outcome.status >= 200 && outcome.status < 300) {
       this.setMessage(kind, ASKED);
+      this.automations().reload();
       return;
     }
     this.setMessage(
@@ -271,6 +286,7 @@ export class ReleaseAutomations {
       this.waiving.set(false);
       this.reason.set('');
       this.open?.put(outcome.request);
+      this.automations().reload();
       return;
     }
     if (outcome.status === 403) this.admin.set(false);

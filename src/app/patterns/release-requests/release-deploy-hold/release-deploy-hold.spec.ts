@@ -5,18 +5,25 @@ import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
-import { goldenMaster } from '../../../../testing/golden-masters';
+import { releaseGoldenMasters } from '../../../../testing/golden-masters';
+import { answerWithGaps, recordedRequest } from '../../../../testing/release-request';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
 import { bylineOf, ReleaseDeployHold } from './release-deploy-hold';
 
-const AWAITING = 'a release request awaiting approval';
-const HELD = 'a release request whose deploy is held';
+/** The recorded switch: a-person held the deploy of the FOLDED request, saying why. */
+const switched = () =>
+  releaseGoldenMasters.body<{ request: ReleaseRequest }>(
+    'a folded release request with two branches',
+    'setReleaseRequestDeployHold',
+  );
 
 /** A pending request nobody held yet. */
-const pending: ReleaseRequest = goldenMaster(AWAITING, 'getReleaseRequest').request;
-/** A pending request whose deploy dana.weber held, saying why. */
-const held: ReleaseRequest = goldenMaster(HELD, 'getReleaseRequest').request;
+const pending = recordedRequest('a release request named by its readable ids');
+/** The same request once its deploy is held. */
+const held = switched().request;
+/** The held request let go, which qits-release does not record. */
+const released = { request: { ...held, deployHold: false, deployHoldReason: null } };
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -64,10 +71,10 @@ describe('ReleaseDeployHold', () => {
     const { box, element } = render(held);
     expect(box.checked).toBe(true);
     expect(element.querySelector('[data-deploy-hold-byline]')?.textContent).toContain(
-      'switched on by dana.weber',
+      'switched on by a-person',
     );
     expect(element.querySelector('[data-deploy-hold-byline]')?.textContent).toContain(
-      held.deployHoldReason ?? '',
+      'Hold it for the maintenance window.',
     );
   });
 
@@ -84,8 +91,7 @@ describe('ReleaseDeployHold', () => {
       hold: true,
       reason: 'Waiting for a person to try the export first.',
     });
-    const answer = goldenMaster(AWAITING, 'setReleaseRequestDeployHold');
-    call.flush(answer);
+    call.flush(switched());
     await settle();
     fixture.detectChanges();
     expect(open.put).toHaveBeenCalledWith(expect.objectContaining({ deployHold: true }));
@@ -98,9 +104,9 @@ describe('ReleaseDeployHold', () => {
     await settle();
     const call = http.expectOne(holdUrl(held));
     expect(call.request.body).toEqual({ hold: false });
-    call.flush(goldenMaster(HELD, 'setReleaseRequestDeployHold'));
+    call.flush(released);
     await settle();
-    expect(open.put).toHaveBeenCalled();
+    expect(open.put).toHaveBeenCalledWith(expect.objectContaining({ deployHold: false }));
   });
 
   it('says why a switch was refused and puts the box back', async () => {
@@ -119,20 +125,19 @@ describe('ReleaseDeployHold', () => {
   });
 
   it('shows the switch disabled once the request released', () => {
-    const released: ReleaseRequest = goldenMaster(
-      'a released release request',
-      'getReleaseRequest',
-    ).request;
-    const { box, reason } = render(released);
+    const { box, reason } = render(
+      recordedRequest('a released request whose deploy is held for a ticket'),
+    );
     expect(box.disabled).toBe(true);
     expect(reason).toBeNull();
   });
 
   it('shows nothing for an answer without a hold', () => {
-    // Derived from the pending recording: an older qits-projects, which answers no `deployHold`.
-    const { element } = render({ ...pending, deployHold: undefined });
+    // Derived from the pending recording: an older service, which answers no `deployHold`.
+    const older = answerWithGaps(pending, { deployHold: undefined });
+    const { element } = render(older);
     expect(element.classList.contains('hidden')).toBe(true);
-    expect(bylineOf({ ...pending, deployHold: undefined })).toBe('');
+    expect(bylineOf(older)).toBe('');
   });
 
   it('writes the byline of a hold switched off', () => {
@@ -140,6 +145,8 @@ describe('ReleaseDeployHold', () => {
       bylineOf({
         deployHold: false,
         deployHoldBy: 'dev',
+        deployHoldAt: null,
+        deployHoldReason: null,
       }),
     ).toBe('switched off by dev');
   });
