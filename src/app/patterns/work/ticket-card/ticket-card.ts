@@ -60,12 +60,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
           />
         </div>
       }
-      <app-workspace-link
-        card-corner
-        variant="corner"
-        [workId]="n.entry.id"
-        [qualifiedId]="n.entry.qualifiedId"
-      />
+      <app-workspace-link card-corner variant="corner" [qualifiedId]="n.entry.qualifiedId" />
       <ui-drag-handle
         card-action
         data-qits-derived="qualifiedId"

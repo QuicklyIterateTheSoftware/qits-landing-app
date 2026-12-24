@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdoptProjectRepositoryData, AdoptProjectRepositoryErrors, AdoptProjectRepositoryResponses, ArchiveRepositoryData, ArchiveRepositoryErrors, ArchiveRepositoryResponses, BackupResetRepositoryData, BackupResetRepositoryErrors, BackupResetRepositoryResponses, BackupSyncProjectRepositoriesData, BackupSyncProjectRepositoriesErrors, BackupSyncProjectRepositoriesResponses, BackupSyncRepositoryData, BackupSyncRepositoryErrors, BackupSyncRepositoryResponses, CollectTagsData, CollectTagsErrors, CollectTagsResponses, CommitFilesData, CommitFilesErrors, CommitFilesResponses, ContainsCommitData, ContainsCommitErrors, ContainsCommitResponses, CreateProjectRepositoryData, CreateProjectRepositoryErrors, CreateProjectRepositoryResponses, CreateProjectWrapperRepositoryData, CreateProjectWrapperRepositoryErrors, CreateProjectWrapperRepositoryResponses, CreateRepositoryData, CreateRepositoryErrors, CreateRepositoryResponses, CreateTagData, CreateTagErrors, CreateTagResponses, DeleteBranchData, DeleteBranchErrors, DeleteBranchResponses, DeleteProjectRepositoriesData, DeleteProjectRepositoriesErrors, DeleteProjectRepositoriesResponses, DeleteProjectRepositoryData, DeleteProjectRepositoryErrors, DeleteProjectRepositoryResponses, DeleteRepositoryBranchData, DeleteRepositoryBranchErrors, DeleteRepositoryBranchResponses, DeleteRepositoryData, DeleteRepositoryErrors, DeleteRepositoryRecordData, DeleteRepositoryRecordErrors, DeleteRepositoryRecordResponses, DeleteRepositoryResponses, DescribeRepositoryData, DescribeRepositoryErrors, DescribeRepositoryResponses, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryErrors, EnsureAgentConfigRepositoryResponses, GetBlobByIdData, GetBlobByIdErrors, GetBlobByIdResponses, GetBlobData, GetBlobErrors, GetBlobResponses, GetBranchData, GetBranchErrors, GetBranchResponses, GetCommitFileDiffData, GetCommitFileDiffErrors, GetCommitFileDiffResponses, GetLocData, GetLocErrors, GetLocResponses, GetRawData, GetRawErrors, GetRawResponses, GetRepositoryData, GetRepositoryFileData, GetRepositoryFileResponses, GetRepositoryFollowData, GetRepositoryFollowErrors, GetRepositoryFollowResponses, GetRepositoryNamesData, GetRepositoryNamesErrors, GetRepositoryNamesResponses, GetRepositoryRecordData, GetRepositoryRecordErrors, GetRepositoryRecordResponses, GetRepositoryResponses, GetRepositorySyncStatusData, GetRepositorySyncStatusErrors, GetRepositorySyncStatusResponses, GetRepositoryTreeData, GetRepositoryTreeResponses, GetRootTreeByIdData, GetRootTreeByIdErrors, GetRootTreeByIdResponses, GetRootTreeData, GetRootTreeErrors, GetRootTreeResponses, GetSubmoduleChangesData, GetSubmoduleChangesErrors, GetSubmoduleChangesResponses, GetSubmoduleFileDiffData, GetSubmoduleFileDiffErrors, GetSubmoduleFileDiffResponses, GetTreeByIdData, GetTreeByIdErrors, GetTreeByIdResponses, GetTreeData, GetTreeErrors, GetTreeResponses, ListBranchCommitsData, ListBranchCommitsErrors, ListBranchCommitsResponses, ListCommitChangesData, ListCommitChangesErrors, ListCommitChangesResponses, ListGitRepositoriesData, ListGitRepositoriesResponses, ListLocData, ListLocResponses, ListProjectRepositoryRecordsData, ListProjectRepositoryRecordsErrors, ListProjectRepositoryRecordsResponses, ListRepositoriesData, ListRepositoriesResponses, ListRepositoryBackupResetsData, ListRepositoryBackupResetsErrors, ListRepositoryBackupResetsResponses, ListRepositoryBranchesData, ListRepositoryBranchesErrors, ListRepositoryBranchesResponses, ListRepositoryRecordsData, ListRepositoryRecordsErrors, ListRepositoryRecordsResponses, ListTagsData, ListTagsResponses, MeasureCommitSubjectsData, MeasureCommitSubjectsErrors, MeasureCommitSubjectsResponses, MergeBranchesData, MergeBranchesErrors, MergeBranchesResponses, PutRepositoryNamesData, PutRepositoryNamesErrors, PutRepositoryNamesResponses, PutRepositoryRecordData, PutRepositoryRecordErrors, PutRepositoryRecordResponses, ReconcileProjectRepositoriesData, ReconcileProjectRepositoriesErrors, ReconcileProjectRepositoriesResponses, RenameProjectRepositoryData, RenameProjectRepositoryErrors, RenameProjectRepositoryResponses, ResolveRepositoryRecordNameData, ResolveRepositoryRecordNameErrors, ResolveRepositoryRecordNameResponses, SetProjectRepositoryMainBranchData, SetProjectRepositoryMainBranchErrors, SetProjectRepositoryMainBranchResponses, SetRepositoryShortSlugData, SetRepositoryShortSlugErrors, SetRepositoryShortSlugResponses, UnarchiveRepositoryData, UnarchiveRepositoryErrors, UnarchiveRepositoryResponses } from './types.gen';
+import type { AdoptProjectRepositoryData, AdoptProjectRepositoryErrors, AdoptProjectRepositoryResponses, ArchiveRepositoryData, ArchiveRepositoryErrors, ArchiveRepositoryResponses, BackupResetRepositoryData, BackupResetRepositoryErrors, BackupResetRepositoryResponses, BackupSyncProjectRepositoriesData, BackupSyncProjectRepositoriesErrors, BackupSyncProjectRepositoriesResponses, BackupSyncRepositoryData, BackupSyncRepositoryErrors, BackupSyncRepositoryResponses, CollectTagsData, CollectTagsErrors, CollectTagsResponses, CommitFilesData, CommitFilesErrors, CommitFilesResponses, ContainsCommitData, ContainsCommitErrors, ContainsCommitResponses, CreateProjectRepositoryData, CreateProjectRepositoryErrors, CreateProjectRepositoryResponses, CreateProjectWrapperRepositoryData, CreateProjectWrapperRepositoryErrors, CreateProjectWrapperRepositoryResponses, CreateRepositoryData, CreateRepositoryErrors, CreateRepositoryResponses, CreateTagData, CreateTagErrors, CreateTagResponses, DeleteBranchData, DeleteBranchErrors, DeleteBranchResponses, DeleteProjectRepositoriesData, DeleteProjectRepositoriesErrors, DeleteProjectRepositoriesResponses, DeleteProjectRepositoryData, DeleteProjectRepositoryErrors, DeleteProjectRepositoryResponses, DeleteRepositoryBranchData, DeleteRepositoryBranchErrors, DeleteRepositoryBranchResponses, DeleteRepositoryData, DeleteRepositoryErrors, DeleteRepositoryRecordData, DeleteRepositoryRecordErrors, DeleteRepositoryRecordResponses, DeleteRepositoryResponses, DescribeRepositoryData, DescribeRepositoryErrors, DescribeRepositoryResponses, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryErrors, EnsureAgentConfigRepositoryResponses, FindIntroductionsData, FindIntroductionsErrors, FindIntroductionsResponses, GetBlobByIdData, GetBlobByIdErrors, GetBlobByIdResponses, GetBlobData, GetBlobErrors, GetBlobResponses, GetBranchData, GetBranchErrors, GetBranchResponses, GetCommitFileDiffData, GetCommitFileDiffErrors, GetCommitFileDiffResponses, GetLocData, GetLocErrors, GetLocResponses, GetRawData, GetRawErrors, GetRawResponses, GetRepositoryData, GetRepositoryErrors, GetRepositoryFileData, GetRepositoryFileErrors, GetRepositoryFileResponses, GetRepositoryNamesData, GetRepositoryNamesErrors, GetRepositoryNamesResponses, GetRepositoryRecordData, GetRepositoryRecordErrors, GetRepositoryRecordResponses, GetRepositoryResponses, GetRepositorySyncStatusData, GetRepositorySyncStatusErrors, GetRepositorySyncStatusResponses, GetRepositoryTreeData, GetRepositoryTreeErrors, GetRepositoryTreeResponses, GetRootTreeByIdData, GetRootTreeByIdErrors, GetRootTreeByIdResponses, GetRootTreeData, GetRootTreeErrors, GetRootTreeResponses, GetSubmoduleChangesData, GetSubmoduleChangesErrors, GetSubmoduleChangesResponses, GetSubmoduleFileDiffData, GetSubmoduleFileDiffErrors, GetSubmoduleFileDiffResponses, GetTreeByIdData, GetTreeByIdErrors, GetTreeByIdResponses, GetTreeData, GetTreeErrors, GetTreeResponses, ListBranchCommitsData, ListBranchCommitsErrors, ListBranchCommitsResponses, ListCommitChangesData, ListCommitChangesErrors, ListCommitChangesResponses, ListGitRepositoriesData, ListGitRepositoriesErrors, ListGitRepositoriesResponses, ListLocData, ListLocErrors, ListLocResponses, ListProjectRepositoryRecordsData, ListProjectRepositoryRecordsErrors, ListProjectRepositoryRecordsResponses, ListRepositoriesData, ListRepositoriesResponses, ListRepositoryBackupResetsData, ListRepositoryBackupResetsErrors, ListRepositoryBackupResetsResponses, ListRepositoryBranchesData, ListRepositoryBranchesErrors, ListRepositoryBranchesResponses, ListRepositoryRecordsData, ListRepositoryRecordsErrors, ListRepositoryRecordsResponses, ListTagsData, ListTagsErrors, ListTagsResponses, MeasureCommitSubjectsData, MeasureCommitSubjectsErrors, MeasureCommitSubjectsResponses, MergeBranchesData, MergeBranchesErrors, MergeBranchesResponses, PutRepositoryNamesData, PutRepositoryNamesErrors, PutRepositoryNamesResponses, PutRepositoryRecordData, PutRepositoryRecordErrors, PutRepositoryRecordResponses, ReconcileProjectRepositoriesData, ReconcileProjectRepositoriesErrors, ReconcileProjectRepositoriesResponses, RenameProjectRepositoryData, RenameProjectRepositoryErrors, RenameProjectRepositoryResponses, RepositoryExistsData, RepositoryExistsErrors, RepositoryExistsResponses, ResolveRepositoryRecordNameData, ResolveRepositoryRecordNameErrors, ResolveRepositoryRecordNameResponses, RestoreProjectRepositoryData, RestoreProjectRepositoryErrors, RestoreProjectRepositoryResponses, SetProjectRepositoryMainBranchData, SetProjectRepositoryMainBranchErrors, SetProjectRepositoryMainBranchResponses, SetRepositoryShortSlugData, SetRepositoryShortSlugErrors, SetRepositoryShortSlugResponses, UnarchiveRepositoryData, UnarchiveRepositoryErrors, UnarchiveRepositoryResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -21,22 +21,44 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * Every repository this host serves, by storage id, sorted
  */
-export const listGitRepositories = <ThrowOnError extends boolean = false>(options?: Options<ListGitRepositoriesData, ThrowOnError>): RequestResult<ListGitRepositoriesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListGitRepositoriesResponses, unknown, ThrowOnError>({ url: '/git', ...options });
+export const listGitRepositories = <ThrowOnError extends boolean = false>(options?: Options<ListGitRepositoriesData, ThrowOnError>): RequestResult<ListGitRepositoriesResponses, ListGitRepositoriesErrors, ThrowOnError> => (options?.client ?? client).get<ListGitRepositoriesResponses, ListGitRepositoriesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/git',
+    ...options
+});
 
 /**
  * Delete the repository
  */
-export const deleteRepository = <ThrowOnError extends boolean = false>(options: Options<DeleteRepositoryData, ThrowOnError>): RequestResult<DeleteRepositoryResponses, DeleteRepositoryErrors, ThrowOnError> => (options.client ?? client).delete<DeleteRepositoryResponses, DeleteRepositoryErrors, ThrowOnError>({ url: '/git/{repoId}', ...options });
+export const deleteRepository = <ThrowOnError extends boolean = false>(options: Options<DeleteRepositoryData, ThrowOnError>): RequestResult<DeleteRepositoryResponses, DeleteRepositoryErrors, ThrowOnError> => (options.client ?? client).delete<DeleteRepositoryResponses, DeleteRepositoryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/git/{repoId}',
+    ...options
+});
 
 /**
  * The repository's id and default branch
  */
-export const describeRepository = <ThrowOnError extends boolean = false>(options: Options<DescribeRepositoryData, ThrowOnError>): RequestResult<DescribeRepositoryResponses, DescribeRepositoryErrors, ThrowOnError> => (options.client ?? client).get<DescribeRepositoryResponses, DescribeRepositoryErrors, ThrowOnError>({ url: '/git/{repoId}', ...options });
+export const describeRepository = <ThrowOnError extends boolean = false>(options: Options<DescribeRepositoryData, ThrowOnError>): RequestResult<DescribeRepositoryResponses, DescribeRepositoryErrors, ThrowOnError> => (options.client ?? client).get<DescribeRepositoryResponses, DescribeRepositoryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/git/{repoId}',
+    ...options
+});
+
+/**
+ * Whether the repository exists
+ */
+export const repositoryExists = <ThrowOnError extends boolean = false>(options: Options<RepositoryExistsData, ThrowOnError>): RequestResult<RepositoryExistsResponses, RepositoryExistsErrors, ThrowOnError> => (options.client ?? client).head<RepositoryExistsResponses, RepositoryExistsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/git/{repoId}',
+    ...options
+});
 
 /**
  * Create the repository, idempotently
  */
 export const createRepository = <ThrowOnError extends boolean = false>(options: Options<CreateRepositoryData, ThrowOnError>): RequestResult<CreateRepositoryResponses, CreateRepositoryErrors, ThrowOnError> => (options.client ?? client).put<CreateRepositoryResponses, CreateRepositoryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
     url: '/git/{repoId}',
     ...options,
     headers: {
@@ -48,12 +70,17 @@ export const createRepository = <ThrowOnError extends boolean = false>(options: 
 /**
  * The name set this host holds for the repository
  */
-export const getRepositoryNames = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryNamesData, ThrowOnError>): RequestResult<GetRepositoryNamesResponses, GetRepositoryNamesErrors, ThrowOnError> => (options.client ?? client).get<GetRepositoryNamesResponses, GetRepositoryNamesErrors, ThrowOnError>({ url: '/git/{repoId}/names', ...options });
+export const getRepositoryNames = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryNamesData, ThrowOnError>): RequestResult<GetRepositoryNamesResponses, GetRepositoryNamesErrors, ThrowOnError> => (options.client ?? client).get<GetRepositoryNamesResponses, GetRepositoryNamesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/git/{repoId}/names',
+    ...options
+});
 
 /**
  * State the repository's whole name set at a revision
  */
 export const putRepositoryNames = <ThrowOnError extends boolean = false>(options: Options<PutRepositoryNamesData, ThrowOnError>): RequestResult<PutRepositoryNamesResponses, PutRepositoryNamesErrors, ThrowOnError> => (options.client ?? client).put<PutRepositoryNamesResponses, PutRepositoryNamesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
     url: '/git/{repoId}/names',
     ...options,
     headers: {
@@ -65,39 +92,67 @@ export const putRepositoryNames = <ThrowOnError extends boolean = false>(options
 /**
  * The root directory's entries at a revision
  */
-export const getRootTree = <ThrowOnError extends boolean = false>(options: Options<GetRootTreeData, ThrowOnError>): RequestResult<GetRootTreeResponses, GetRootTreeErrors, ThrowOnError> => (options.client ?? client).get<GetRootTreeResponses, GetRootTreeErrors, ThrowOnError>({ url: '/git/{projectId}/{repoName}/tree/{rev}', ...options });
+export const getRootTree = <ThrowOnError extends boolean = false>(options: Options<GetRootTreeData, ThrowOnError>): RequestResult<GetRootTreeResponses, GetRootTreeErrors, ThrowOnError> => (options.client ?? client).get<GetRootTreeResponses, GetRootTreeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/git/{projectId}/{repoName}/tree/{rev}',
+    ...options
+});
 
 /**
  * A directory's entries at a revision
  */
-export const getTree = <ThrowOnError extends boolean = false>(options: Options<GetTreeData, ThrowOnError>): RequestResult<GetTreeResponses, GetTreeErrors, ThrowOnError> => (options.client ?? client).get<GetTreeResponses, GetTreeErrors, ThrowOnError>({ url: '/git/{projectId}/{repoName}/tree/{rev}/{path}', ...options });
+export const getTree = <ThrowOnError extends boolean = false>(options: Options<GetTreeData, ThrowOnError>): RequestResult<GetTreeResponses, GetTreeErrors, ThrowOnError> => (options.client ?? client).get<GetTreeResponses, GetTreeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/git/{projectId}/{repoName}/tree/{rev}/{path}',
+    ...options
+});
 
 /**
  * A file's raw bytes at a revision
  */
-export const getBlob = <ThrowOnError extends boolean = false>(options: Options<GetBlobData, ThrowOnError>): RequestResult<GetBlobResponses, GetBlobErrors, ThrowOnError> => (options.client ?? client).get<GetBlobResponses, GetBlobErrors, ThrowOnError>({ url: '/git/{projectId}/{repoName}/blob/{rev}/{path}', ...options });
+export const getBlob = <ThrowOnError extends boolean = false>(options: Options<GetBlobData, ThrowOnError>): RequestResult<GetBlobResponses, GetBlobErrors, ThrowOnError> => (options.client ?? client).get<GetBlobResponses, GetBlobErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/git/{projectId}/{repoName}/blob/{rev}/{path}',
+    ...options
+});
 
 /**
  * getRootTree, addressed by storage id
  */
-export const getRootTreeById = <ThrowOnError extends boolean = false>(options: Options<GetRootTreeByIdData, ThrowOnError>): RequestResult<GetRootTreeByIdResponses, GetRootTreeByIdErrors, ThrowOnError> => (options.client ?? client).get<GetRootTreeByIdResponses, GetRootTreeByIdErrors, ThrowOnError>({ url: '/git/{repoId}/tree/{rev}', ...options });
+export const getRootTreeById = <ThrowOnError extends boolean = false>(options: Options<GetRootTreeByIdData, ThrowOnError>): RequestResult<GetRootTreeByIdResponses, GetRootTreeByIdErrors, ThrowOnError> => (options.client ?? client).get<GetRootTreeByIdResponses, GetRootTreeByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/git/{repoId}/tree/{rev}',
+    ...options
+});
 
 /**
  * getTree, addressed by storage id
  */
-export const getTreeById = <ThrowOnError extends boolean = false>(options: Options<GetTreeByIdData, ThrowOnError>): RequestResult<GetTreeByIdResponses, GetTreeByIdErrors, ThrowOnError> => (options.client ?? client).get<GetTreeByIdResponses, GetTreeByIdErrors, ThrowOnError>({ url: '/git/{repoId}/tree/{rev}/{path}', ...options });
+export const getTreeById = <ThrowOnError extends boolean = false>(options: Options<GetTreeByIdData, ThrowOnError>): RequestResult<GetTreeByIdResponses, GetTreeByIdErrors, ThrowOnError> => (options.client ?? client).get<GetTreeByIdResponses, GetTreeByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/git/{repoId}/tree/{rev}/{path}',
+    ...options
+});
 
 /**
  * getBlob, addressed by storage id
  */
-export const getBlobById = <ThrowOnError extends boolean = false>(options: Options<GetBlobByIdData, ThrowOnError>): RequestResult<GetBlobByIdResponses, GetBlobByIdErrors, ThrowOnError> => (options.client ?? client).get<GetBlobByIdResponses, GetBlobByIdErrors, ThrowOnError>({ url: '/git/{repoId}/blob/{rev}/{path}', ...options });
+export const getBlobById = <ThrowOnError extends boolean = false>(options: Options<GetBlobByIdData, ThrowOnError>): RequestResult<GetBlobByIdResponses, GetBlobByIdErrors, ThrowOnError> => (options.client ?? client).get<GetBlobByIdResponses, GetBlobByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/git/{repoId}/blob/{rev}/{path}',
+    ...options
+});
 
 /**
  * Lines of code of every repository's default branch
  *
- * One row per repository this host holds, or per named repositoryId it holds. COUNTED rows carry the default branch's numbers; STALE rows carry the newest stored numbers of an older commit while the tip is counted; PENDING rows were never counted; EMPTY rows have no commit yet. This call queues every tip that is not counted.
+ * One row per repository this host holds, or per asked repository it holds; what it does not hold is left out. COUNTED rows carry the default branch's numbers; STALE rows carry the newest stored numbers of an older commit while the tip is counted; PENDING rows were never counted; EMPTY rows have no commit yet; UNREADABLE rows are repositories whose directory cannot be read now, with the newest stored numbers if there are any. This call queues every tip that is not counted.
  */
-export const listLoc = <ThrowOnError extends boolean = false>(options?: Options<ListLocData, ThrowOnError>): RequestResult<ListLocResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListLocResponses, unknown, ThrowOnError>({ url: '/githost/api/loc', ...options });
+export const listLoc = <ThrowOnError extends boolean = false>(options?: Options<ListLocData, ThrowOnError>): RequestResult<ListLocResponses, ListLocErrors, ThrowOnError> => (options?.client ?? client).get<ListLocResponses, ListLocErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/githost/api/loc',
+    ...options
+});
 
 /**
  * Delete every repository of a project
@@ -180,6 +235,21 @@ export const createProjectWrapperRepository = <ThrowOnError extends boolean = fa
 });
 
 /**
+ * Restore a deleted repository from its backup twin into the archive
+ *
+ * Fetches every branch and tag of the repository's backup twin into a new bare with a fresh id (an import: no receive hook, no commit-subject check, no SCMPublish event), its main the twin's HEAD branch, and writes its row archived as archived_<name>, archivedAt now. The twin is renamed to archived_<name> (skipped when it already is) and RepositoryArchived is published, as an archive does. No wrapper entry, no release request. The twin is read with the backup's own credential, or through the project's egress route. Idempotent: a row already at archived_<name> answers 200 as it stands.
+ */
+export const restoreProjectRepository = <ThrowOnError extends boolean = false>(options: Options<RestoreProjectRepositoryData, ThrowOnError>): RequestResult<RestoreProjectRepositoryResponses, RestoreProjectRepositoryErrors, ThrowOnError> => (options.client ?? client).post<RestoreProjectRepositoryResponses, RestoreProjectRepositoryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/githost/api/projects/{project}/repositories/restore',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Bring the project's repository rows in line with its wrapper
  *
  * Rows are adopted for declared repositories whose bare this project's names index names; each declared row takes its component, its backup url and the archetype and archived flag of its .config/qits/repository.yml; rows no entry declares are reported UNDECLARED. Project configuration is not touched.
@@ -193,7 +263,7 @@ export const reconcileProjectRepositories = <ThrowOnError extends boolean = fals
 /**
  * The repository row a project-scoped name addresses
  *
- * A .git suffix on the name is dropped. repositoryId is the storage id qits-projects' resolveRepositoryName answers.
+ * repository.name is the name the row has; the asked one can be another of its names.
  */
 export const resolveRepositoryRecordName = <ThrowOnError extends boolean = false>(options: Options<ResolveRepositoryRecordNameData, ThrowOnError>): RequestResult<ResolveRepositoryRecordNameResponses, ResolveRepositoryRecordNameErrors, ThrowOnError> => (options.client ?? client).get<ResolveRepositoryRecordNameResponses, ResolveRepositoryRecordNameErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -209,7 +279,7 @@ export const listRepositories = <ThrowOnError extends boolean = false>(options?:
 /**
  * Delete a repository
  *
- * Removes the row, its names and its bare. A repository the wrapper still declares is refused (still-declared) unless removeFromWrapper=true, which first takes its entry and gitlink out of the wrapper in one commit. The wrapper repository itself is refused.
+ * Removes the row, its names and its bare, and only of a repository nobody needs to read again: an archived one, or one with no history (no ref at all, or no bare). A repository that is not archived and holds any ref is refused (archive-first) before anything is written: retire it with archive, which keeps it readable as archived_<name>. A repository the wrapper still declares is refused (still-declared) unless removeFromWrapper=true, which first takes its entry and gitlink out of the wrapper in one commit. The wrapper repository itself is refused.
  */
 export const deleteProjectRepository = <ThrowOnError extends boolean = false>(options: Options<DeleteProjectRepositoryData, ThrowOnError>): RequestResult<DeleteProjectRepositoryResponses, DeleteProjectRepositoryErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProjectRepositoryResponses, DeleteProjectRepositoryErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -220,7 +290,11 @@ export const deleteProjectRepository = <ThrowOnError extends boolean = false>(op
 /**
  * The repository's default branch and branches
  */
-export const getRepository = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryData, ThrowOnError>): RequestResult<GetRepositoryResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetRepositoryResponses, unknown, ThrowOnError>({ url: '/githost/api/repositories/{repoId}', ...options });
+export const getRepository = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryData, ThrowOnError>): RequestResult<GetRepositoryResponses, GetRepositoryErrors, ThrowOnError> => (options.client ?? client).get<GetRepositoryResponses, GetRepositoryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/githost/api/repositories/{repoId}',
+    ...options
+});
 
 /**
  * Rename a repository
@@ -251,7 +325,7 @@ export const deleteRepositoryBranch = <ThrowOnError extends boolean = false>(opt
 /**
  * The branches, each with how far it is ahead of and behind the main branch
  *
- * Sorted by name. parent is the main branch (the repository row's, else HEAD's), null for the main branch itself; ahead and behind are null when there is nothing to count against. canCleanup is true when the branch can go with no loss: not the main branch, nothing ahead of it, and qits-workspaces lets it go (no active agent's wrapper branch, no unsaved work in a workspace on it, no workspace forking from it). Until this host can ask qits-workspaces, canCleanup is false.
+ * Sorted by name. sha is the commit the branch stands at. parent is the main branch (the repository row's, else HEAD's), null for the main branch itself; ahead and behind are null when there is nothing to count against. canCleanup is true when the branch can go with no loss: not the main branch, nothing ahead of it, and qits-workspaces lets it go (no active agent's wrapper branch, no unsaved work in a workspace on it, no workspace forking from it). Until this host can ask qits-workspaces, canCleanup is false.
  */
 export const listRepositoryBranches = <ThrowOnError extends boolean = false>(options: Options<ListRepositoryBranchesData, ThrowOnError>): RequestResult<ListRepositoryBranchesResponses, ListRepositoryBranchesErrors, ThrowOnError> => (options.client ?? client).get<ListRepositoryBranchesResponses, ListRepositoryBranchesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -289,6 +363,17 @@ export const measureCommitSubjects = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * Which commit added each API operation to a pact file
+ *
+ * Reads the pact v4 file at path as of rev: each interaction's comments.references.qits-call.operationId is an operation. For each asked operation (every one the file records when none is asked), names the newest commit of the file's simplified history whose version records it while no parent's does, with the work items its subject names. An asked operation the file does not record is absent; one whose introduction lies past the walk's cap of 300 commits is untraced (qits-3721).
+ */
+export const findIntroductions = <ThrowOnError extends boolean = false>(options: Options<FindIntroductionsData, ThrowOnError>): RequestResult<FindIntroductionsResponses, FindIntroductionsErrors, ThrowOnError> => (options.client ?? client).get<FindIntroductionsResponses, FindIntroductionsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/githost/api/repositories/{repoId}/introductions',
+    ...options
+});
+
+/**
  * The commits on a branch that are not on its parent, newest first
  *
  * parent..branch. At most limit commits; truncated says more were there.
@@ -317,7 +402,7 @@ export const commitFiles = <ThrowOnError extends boolean = false>(options: Optio
 /**
  * The files a commit changed against its base
  *
- * Renames are found (-M). At most 2000 files; truncated says more were there and total counts them all.
+ * Renames are found (-M). At most 2000 files from offset; truncated says more follow and total counts them all.
  */
 export const listCommitChanges = <ThrowOnError extends boolean = false>(options: Options<ListCommitChangesData, ThrowOnError>): RequestResult<ListCommitChangesResponses, ListCommitChangesErrors, ThrowOnError> => (options.client ?? client).get<ListCommitChangesResponses, ListCommitChangesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -370,12 +455,20 @@ export const containsCommit = <ThrowOnError extends boolean = false>(options: Op
 /**
  * One file's content at a revision, as text
  */
-export const getRepositoryFile = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryFileData, ThrowOnError>): RequestResult<GetRepositoryFileResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetRepositoryFileResponses, unknown, ThrowOnError>({ url: '/githost/api/repositories/{repoId}/file', ...options });
+export const getRepositoryFile = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryFileData, ThrowOnError>): RequestResult<GetRepositoryFileResponses, GetRepositoryFileErrors, ThrowOnError> => (options.client ?? client).get<GetRepositoryFileResponses, GetRepositoryFileErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/githost/api/repositories/{repoId}/file',
+    ...options
+});
 
 /**
  * Lines of code of one repository at one commit (default: the default branch)
  */
-export const getLoc = <ThrowOnError extends boolean = false>(options: Options<GetLocData, ThrowOnError>): RequestResult<GetLocResponses, GetLocErrors, ThrowOnError> => (options.client ?? client).get<GetLocResponses, GetLocErrors, ThrowOnError>({ url: '/githost/api/repositories/{repoId}/loc', ...options });
+export const getLoc = <ThrowOnError extends boolean = false>(options: Options<GetLocData, ThrowOnError>): RequestResult<GetLocResponses, GetLocErrors, ThrowOnError> => (options.client ?? client).get<GetLocResponses, GetLocErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/githost/api/repositories/{repoId}/loc',
+    ...options
+});
 
 /**
  * Set the branch that is the repository's main
@@ -408,12 +501,20 @@ export const mergeBranches = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * One file's raw bytes at one revision (default: the default branch); raster images inline, anything else an attachment
  */
-export const getRaw = <ThrowOnError extends boolean = false>(options: Options<GetRawData, ThrowOnError>): RequestResult<GetRawResponses, GetRawErrors, ThrowOnError> => (options.client ?? client).get<GetRawResponses, GetRawErrors, ThrowOnError>({ url: '/githost/api/repositories/{repoId}/raw', ...options });
+export const getRaw = <ThrowOnError extends boolean = false>(options: Options<GetRawData, ThrowOnError>): RequestResult<GetRawResponses, GetRawErrors, ThrowOnError> => (options.client ?? client).get<GetRawResponses, GetRawErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/githost/api/repositories/{repoId}/raw',
+    ...options
+});
 
 /**
  * The tags, newest first
  */
-export const listTags = <ThrowOnError extends boolean = false>(options: Options<ListTagsData, ThrowOnError>): RequestResult<ListTagsResponses, unknown, ThrowOnError> => (options.client ?? client).get<ListTagsResponses, unknown, ThrowOnError>({ url: '/githost/api/repositories/{repoId}/tags', ...options });
+export const listTags = <ThrowOnError extends boolean = false>(options: Options<ListTagsData, ThrowOnError>): RequestResult<ListTagsResponses, ListTagsErrors, ThrowOnError> => (options.client ?? client).get<ListTagsResponses, ListTagsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/githost/api/repositories/{repoId}/tags',
+    ...options
+});
 
 /**
  * Create an annotated tag
@@ -431,7 +532,11 @@ export const createTag = <ThrowOnError extends boolean = false>(options: Options
 /**
  * Every file path at a revision
  */
-export const getRepositoryTree = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryTreeData, ThrowOnError>): RequestResult<GetRepositoryTreeResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetRepositoryTreeResponses, unknown, ThrowOnError>({ url: '/githost/api/repositories/{repoId}/tree', ...options });
+export const getRepositoryTree = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryTreeData, ThrowOnError>): RequestResult<GetRepositoryTreeResponses, GetRepositoryTreeErrors, ThrowOnError> => (options.client ?? client).get<GetRepositoryTreeResponses, GetRepositoryTreeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/githost/api/repositories/{repoId}/tree',
+    ...options
+});
 
 /**
  * Back this repository up to its backup twin now
@@ -458,7 +563,7 @@ export const backupSyncProjectRepositories = <ThrowOnError extends boolean = fal
 /**
  * Reset this repository's backup twin whose main the backup cannot push to
  *
- * Reads the twin's main and pushes ours onto it, atomically and under the repository's backup lock. A twin with no main, at ours or behind ours is fast-forwarded (FAST_FORWARD, no force). A twin whose main shares no commit with ours has its main force-updated under a lease on the sha read, tags without force (UNRELATED_RESET). A twin ahead of ours or diverged from a common base is refused and nothing is pushed. Only a person (a person's qits CLI token holding qits:admin or qits:admin-agent), the project's own delivery desk (recorded under its subject) or qits:system. Other bearers answer 403.
+ * Reads the twin's main and pushes ours onto it, atomically and under the repository's backup lock. A twin with no main, at ours or behind ours is fast-forwarded (FAST_FORWARD, no force). A twin whose main shares no commit with ours has its main force-updated under a lease on the sha read, tags without force (UNRELATED_RESET). A twin ahead of ours or diverged from a common base is refused and nothing is pushed. Only a person (a person's qits CLI token holding qits:admin or qits:admin-agent), the platform's delivery desk (recorded under its subject) or qits:system. Other bearers answer 403.
  */
 export const backupResetRepository = <ThrowOnError extends boolean = false>(options: Options<BackupResetRepositoryData, ThrowOnError>): RequestResult<BackupResetRepositoryResponses, BackupResetRepositoryErrors, ThrowOnError> => (options.client ?? client).post<BackupResetRepositoryResponses, BackupResetRepositoryErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -493,20 +598,24 @@ export const getRepositorySyncStatus = <ThrowOnError extends boolean = false>(op
 });
 
 /**
- * Archive a repository through its release request
+ * Archive a repository in the catalog
  *
- * Asks for repository.archived: true in the repository's .config/qits/repository.yml; an absent file is created. Never a push to main: reads .config/qits/repository.yml at main; when it already says what was asked the answer is 200 with outcome unchanged and nothing is opened. Otherwise the file is edited as text, comments and every other key kept, and refused with 422 (ARCHIVE_EDIT_REFUSED, nothing written) when the result would change anything but repository.archived or the file cannot be edited safely. The branch archive/<name> is created at main or fast-forwarded to it (a branch that diverged from main is a 409), the edit committed onto it as chore(platform): archive <name>, and the branch asked onto the repository's release request: 202 with outcome requested. The delivery desk acts in its own project only.
+ * Runs all safety pre-checks (active deployments, open release requests, live pact/artifact-pin dependents, target name availability) before mutating anything. Optionally purges published artifacts when purge=true, renames any GitHub backup twin to archived_<name>, atomically sets archived=true and archivedAt and renames the repository to archived_<name> in the catalog, opens a wrapper release request on archive/<oldName> when the wrapper still declares the submodule, and publishes RepositoryArchived and RepositoryRenamed. Idempotent (outcome unchanged) when already archived and purge is false. The platform's delivery desk acts in every project, any other in its own only.
  */
 export const archiveRepository = <ThrowOnError extends boolean = false>(options: Options<ArchiveRepositoryData, ThrowOnError>): RequestResult<ArchiveRepositoryResponses, ArchiveRepositoryErrors, ThrowOnError> => (options.client ?? client).post<ArchiveRepositoryResponses, ArchiveRepositoryErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/githost/api/repositories/{repoId}/archive',
-    ...options
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**
- * Unarchive a repository through its release request
+ * Unarchive a repository in the catalog
  *
- * Asks for repository.archived to be removed from the repository's .config/qits/repository.yml; a file that is absent or does not say archived: true is already unarchived. Never a push to main: reads .config/qits/repository.yml at main; when it already says what was asked the answer is 200 with outcome unchanged and nothing is opened. Otherwise the file is edited as text, comments and every other key kept, and refused with 422 (ARCHIVE_EDIT_REFUSED, nothing written) when the result would change anything but repository.archived or the file cannot be edited safely. The branch unarchive/<name> is created at main or fast-forwarded to it (a branch that diverged from main is a 409), the edit committed onto it as chore(platform): unarchive <name>, and the branch asked onto the repository's release request: 202 with outcome requested. The delivery desk acts in its own project only.
+ * Restores an archived repository by stripping the archived_ prefix, renaming any GitHub backup twin back, atomically clearing archived and archivedAt and restoring the name in the catalog, and publishing RepositoryUnarchived and RepositoryRenamed. Does not modify the project wrapper and cannot restore purged packages. Idempotent (outcome unchanged) when the repository is not archived. The platform's delivery desk acts in every project, any other in its own only.
  */
 export const unarchiveRepository = <ThrowOnError extends boolean = false>(options: Options<UnarchiveRepositoryData, ThrowOnError>): RequestResult<UnarchiveRepositoryResponses, UnarchiveRepositoryErrors, ThrowOnError> => (options.client ?? client).post<UnarchiveRepositoryResponses, UnarchiveRepositoryErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -517,7 +626,7 @@ export const unarchiveRepository = <ThrowOnError extends boolean = false>(option
 /**
  * Decommission release tags no pin, gitlink or release in flight keeps
  *
- * Judges every repository's release tags (YYYY.MMDD.HHMMSS; every other tag is kept) and, unless a dry run, deletes the ones nothing keeps: on this host and on the repository's backup twin. Kept: the newest of each repository (5 by default), any version the five pin sources name, any tag whose commit a kept tree pins as a gitlink (followed across repositories until nothing new turns up), any release not merged into its repository's main yet, and any younger than a day (an unknown age is young). A tag only the twin holds is kept only when pinned, pinned as a gitlink or in flight. A repository or gitlink that cannot be read sweeps nothing anywhere. Only tag refs are deleted, never objects. dryRun is true unless the body says false. While the follow of qits-projects runs, only a dry run answers.
+ * Judges every repository's release tags (YYYY.MMDD.HHMMSS; every other tag is kept) and, unless a dry run, deletes the ones nothing keeps: on this host and on the repository's backup twin. Kept: the newest of each repository (5 by default), any version the five pin sources name, any tag whose commit a kept tree pins as a gitlink (followed across repositories until nothing new turns up), any release not merged into its repository's main yet, and any younger than a day (an unknown age is young). A tag only the twin holds is kept only when pinned, pinned as a gitlink or in flight. A repository or gitlink that cannot be read sweeps nothing anywhere. Only tag refs are deleted, never objects. dryRun is true unless the body says false.
  */
 export const collectTags = <ThrowOnError extends boolean = false>(options: Options<CollectTagsData, ThrowOnError>): RequestResult<CollectTagsResponses, CollectTagsErrors, ThrowOnError> => (options.client ?? client).post<CollectTagsResponses, CollectTagsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -588,15 +697,4 @@ export const setRepositoryShortSlug = <ThrowOnError extends boolean = false>(opt
         'Content-Type': 'application/json',
         ...options.headers
     }
-});
-
-/**
- * The state of the follow of qits-projects' repository rows
- *
- * Whether the follow runs, and when its last reconcile went through, with what it did. Temporary: it goes at the cutover (qits-3388).
- */
-export const getRepositoryFollow = <ThrowOnError extends boolean = false>(options?: Options<GetRepositoryFollowData, ThrowOnError>): RequestResult<GetRepositoryFollowResponses, GetRepositoryFollowErrors, ThrowOnError> => (options?.client ?? client).get<GetRepositoryFollowResponses, GetRepositoryFollowErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/githost/api/repository-follow',
-    ...options
 });

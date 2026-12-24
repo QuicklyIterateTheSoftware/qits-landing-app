@@ -880,11 +880,13 @@ describe('ShellLayout (screenshots)', () => {
     await userEvent.click(field);
     await settle();
     const repositories = await goldenMaster(
-      'a project with a wrapper repository',
+      'a project with a wrapper repository, asked for by its slug',
       'listProjectRepositoryRecords',
       'qits-githost',
     );
-    http.expectOne(`/githost/api/projects/${rendered.project.id}/repositories`).flush(repositories);
+    http
+      .expectOne(`/githost/api/projects/${rendered.project.slug}/repositories`)
+      .flush(repositories);
     await settle();
     rendered.fixture.detectChanges();
     const entries = (repositories as { entries?: { repository?: { name?: string } }[] }).entries;

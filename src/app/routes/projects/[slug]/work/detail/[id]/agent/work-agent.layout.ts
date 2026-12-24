@@ -21,8 +21,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * Where a work item's agent used to live, `/projects/<slug>/work/detail/<qualified id>/agent` and
  * its tabs (`…/agent/chat`, `/files`, `/terminal`), now that an agent's page is addressed by the
  * agent (`/projects/<slug>/agents/<agent id>`, epic qits-1681). It finds the item's ACTIVE agent
- * (its own `qitsResource` over `ITEM_AGENTS`, qits-2146: `listAgents?workId=` by the item's id
- * from `SelectedWork`) and goes to that agent's page on
+ * (its own `qitsResource` over `ITEM_AGENTS`, qits-2146: `listAgents?workId=&state=ACTIVE` by the
+ * item's qualified id, once `SelectedWork` has the item) and goes to that agent's page on
  * the same tab, or to the item's page when it has none; either way replacing the old address in
  * the history, so Back skips it. The work item pages' Workspace links still lead here: they know
  * the item, not its agent.
@@ -71,15 +71,15 @@ export class WorkAgentLayout {
     ? (this.route.snapshot.firstChild?.paramMap.get('tab') ?? undefined)
     : undefined;
 
-  /** The item's id (qits-projects' entity id), once the project's work is loaded. */
+  /** The item's qualified id, once the loaded project's work has the item. */
   private readonly workId = computed(
-    () => this.work.entries().find((e) => e.qualifiedId === this.qualifiedId)?.id,
+    () => this.work.entries().find((e) => e.qualifiedId === this.qualifiedId)?.qualifiedId,
   );
 
-  /** The item's agents, in the browser only, once its id is known. */
+  /** The item's ACTIVE agents, in the browser only, once the work has the item. */
   private readonly itemAgents = qitsResource(ITEM_AGENTS, () => {
     const workId = this.workId();
-    return this.browser && workId ? { query: { workId } } : undefined;
+    return this.browser && workId ? { query: { workId, state: 'ACTIVE' as const } } : undefined;
   });
 
   /**

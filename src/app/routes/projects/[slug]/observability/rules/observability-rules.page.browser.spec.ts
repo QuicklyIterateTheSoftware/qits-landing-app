@@ -33,7 +33,7 @@ describe('ObservabilityRulesPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  const RULES_STATE = 'metric rules of a deployed repository';
+  const RULES_STATE = 'metric rules of a project asked for by its slug';
   const RULES = '/observability/api/rules';
   const OBS = 'qits-observability';
 

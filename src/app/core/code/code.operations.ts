@@ -18,7 +18,7 @@ import {
  * qits-githost's browse reads, for the Code page (`components/<repo>/code`) and the orphaned
  * repositories page (`setup/orphaned-repositories`), qits-3051. `code.operations.pact.spec.ts`
  * binds each with the same provider, operationId and `consumes`. A repository is addressed by its
- * storage id, which is qits-projects' repository id.
+ * name, with its project's slug as `project` (`githostAddress`, qits-4946).
  */
 
 /** The repository's default branch and branches. */

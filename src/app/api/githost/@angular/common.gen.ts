@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AdoptProjectRepositoryData, AdoptProjectRepositoryResponse, ArchiveRepositoryData, ArchiveRepositoryResponse, BackupResetRepositoryData, BackupResetRepositoryResponse, BackupSyncProjectRepositoriesData, BackupSyncProjectRepositoriesResponse, BackupSyncRepositoryData, BackupSyncRepositoryResponse, CollectTagsData, CollectTagsResponse, CommitFilesData, ContainsCommitData, CreateProjectRepositoryData, CreateProjectRepositoryResponse, CreateProjectWrapperRepositoryData, CreateProjectWrapperRepositoryResponse, CreateRepositoryData, CreateRepositoryResponse, CreateTagData, DeleteBranchData, DeleteProjectRepositoriesData, DeleteProjectRepositoriesResponse, DeleteProjectRepositoryData, DeleteProjectRepositoryResponse, DeleteRepositoryBranchData, DeleteRepositoryBranchResponse, DeleteRepositoryData, DeleteRepositoryRecordData, DeleteRepositoryRecordResponse, DeleteRepositoryResponse, DescribeRepositoryData, DescribeRepositoryResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, GetBlobByIdData, GetBlobByIdResponse, GetBlobData, GetBlobResponse, GetBranchData, GetCommitFileDiffData, GetCommitFileDiffResponse, GetLocData, GetLocResponse, GetRawData, GetRepositoryData, GetRepositoryFileData, GetRepositoryFollowData, GetRepositoryFollowResponse, GetRepositoryNamesData, GetRepositoryNamesResponse, GetRepositoryRecordData, GetRepositoryRecordResponse, GetRepositorySyncStatusData, GetRepositorySyncStatusResponse, GetRepositoryTreeData, GetRootTreeByIdData, GetRootTreeByIdResponse, GetRootTreeData, GetRootTreeResponse, GetSubmoduleChangesData, GetSubmoduleChangesResponse, GetSubmoduleFileDiffData, GetSubmoduleFileDiffResponse, GetTreeByIdData, GetTreeByIdResponse, GetTreeData, GetTreeResponse, ListBranchCommitsData, ListBranchCommitsResponse, ListCommitChangesData, ListCommitChangesResponse, ListGitRepositoriesData, ListGitRepositoriesResponse, ListLocData, ListLocResponse, ListProjectRepositoryRecordsData, ListProjectRepositoryRecordsResponse, ListRepositoriesData, ListRepositoriesResponse, ListRepositoryBackupResetsData, ListRepositoryBackupResetsResponse, ListRepositoryBranchesData, ListRepositoryBranchesResponse, ListRepositoryRecordsData, ListRepositoryRecordsResponse, ListTagsData, MeasureCommitSubjectsData, MeasureCommitSubjectsResponse, MergeBranchesData, PutRepositoryNamesData, PutRepositoryNamesResponse, PutRepositoryRecordData, PutRepositoryRecordResponse, ReconcileProjectRepositoriesData, ReconcileProjectRepositoriesResponse, RenameProjectRepositoryData, RenameProjectRepositoryResponse, ResolveRepositoryRecordNameData, ResolveRepositoryRecordNameResponse, SetProjectRepositoryMainBranchData, SetProjectRepositoryMainBranchResponse, SetRepositoryShortSlugData, SetRepositoryShortSlugResponse, UnarchiveRepositoryData, UnarchiveRepositoryResponse } from '../types.gen';
+import type { AdoptProjectRepositoryData, AdoptProjectRepositoryResponse, ArchiveRepositoryData, ArchiveRepositoryResponse, BackupResetRepositoryData, BackupResetRepositoryResponse, BackupSyncProjectRepositoriesData, BackupSyncProjectRepositoriesResponse, BackupSyncRepositoryData, BackupSyncRepositoryResponse, CollectTagsData, CollectTagsResponse, CommitFilesData, CommitFilesResponse, ContainsCommitData, ContainsCommitResponse, CreateProjectRepositoryData, CreateProjectRepositoryResponse, CreateProjectWrapperRepositoryData, CreateProjectWrapperRepositoryResponse, CreateRepositoryData, CreateRepositoryResponse, CreateTagData, CreateTagResponse, DeleteBranchData, DeleteBranchResponse, DeleteProjectRepositoriesData, DeleteProjectRepositoriesResponse, DeleteProjectRepositoryData, DeleteProjectRepositoryResponse, DeleteRepositoryBranchData, DeleteRepositoryBranchResponse, DeleteRepositoryData, DeleteRepositoryRecordData, DeleteRepositoryRecordResponse, DeleteRepositoryResponse, DescribeRepositoryData, DescribeRepositoryResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, FindIntroductionsData, FindIntroductionsResponse, GetBlobByIdData, GetBlobByIdResponse, GetBlobData, GetBlobResponse, GetBranchData, GetBranchResponse, GetCommitFileDiffData, GetCommitFileDiffResponse, GetLocData, GetLocResponse, GetRawData, GetRepositoryData, GetRepositoryFileData, GetRepositoryFileResponse, GetRepositoryNamesData, GetRepositoryNamesResponse, GetRepositoryRecordData, GetRepositoryRecordResponse, GetRepositoryResponse, GetRepositorySyncStatusData, GetRepositorySyncStatusResponse, GetRepositoryTreeData, GetRepositoryTreeResponse, GetRootTreeByIdData, GetRootTreeByIdResponse, GetRootTreeData, GetRootTreeResponse, GetSubmoduleChangesData, GetSubmoduleChangesResponse, GetSubmoduleFileDiffData, GetSubmoduleFileDiffResponse, GetTreeByIdData, GetTreeByIdResponse, GetTreeData, GetTreeResponse, ListBranchCommitsData, ListBranchCommitsResponse, ListCommitChangesData, ListCommitChangesResponse, ListGitRepositoriesData, ListGitRepositoriesResponse, ListLocData, ListLocResponse, ListProjectRepositoryRecordsData, ListProjectRepositoryRecordsResponse, ListRepositoriesData, ListRepositoriesResponse, ListRepositoryBackupResetsData, ListRepositoryBackupResetsResponse, ListRepositoryBranchesData, ListRepositoryBranchesResponse, ListRepositoryRecordsData, ListRepositoryRecordsResponse, ListTagsData, ListTagsResponse, MeasureCommitSubjectsData, MeasureCommitSubjectsResponse, MergeBranchesData, MergeBranchesResponse, PutRepositoryNamesData, PutRepositoryNamesResponse, PutRepositoryRecordData, PutRepositoryRecordResponse, ReconcileProjectRepositoriesData, ReconcileProjectRepositoriesResponse, RenameProjectRepositoryData, RenameProjectRepositoryResponse, RepositoryExistsData, ResolveRepositoryRecordNameData, ResolveRepositoryRecordNameResponse, RestoreProjectRepositoryData, RestoreProjectRepositoryResponse, SetProjectRepositoryMainBranchData, SetProjectRepositoryMainBranchResponse, SetRepositoryShortSlugData, SetRepositoryShortSlugResponse, UnarchiveRepositoryData, UnarchiveRepositoryResponse } from '../types.gen';
 
 /**
  * Every repository this host serves, by storage id, sorted
@@ -32,6 +32,16 @@ export const deleteRepositoryRequest = <ThrowOnError extends boolean = false>(op
 export const describeRepositoryRequest = <ThrowOnError extends boolean = false>(options: Options<DescribeRepositoryData, ThrowOnError>): HttpRequest<DescribeRepositoryResponse> => (options?.client ?? client).requestOptions<DescribeRepositoryResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
+    url: '/git/{repoId}',
+    ...options
+});
+
+/**
+ * Whether the repository exists
+ */
+export const repositoryExistsRequest = <ThrowOnError extends boolean = false>(options: Options<RepositoryExistsData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'HEAD',
     url: '/git/{repoId}',
     ...options
 });
@@ -129,7 +139,7 @@ export const getBlobByIdRequest = <ThrowOnError extends boolean = false>(options
 /**
  * Lines of code of every repository's default branch
  *
- * One row per repository this host holds, or per named repositoryId it holds. COUNTED rows carry the default branch's numbers; STALE rows carry the newest stored numbers of an older commit while the tip is counted; PENDING rows were never counted; EMPTY rows have no commit yet. This call queues every tip that is not counted.
+ * One row per repository this host holds, or per asked repository it holds; what it does not hold is left out. COUNTED rows carry the default branch's numbers; STALE rows carry the newest stored numbers of an older commit while the tip is counted; PENDING rows were never counted; EMPTY rows have no commit yet; UNREADABLE rows are repositories whose directory cannot be read now, with the newest stored numbers if there are any. This call queues every tip that is not counted.
  */
 export const listLocRequest = <ThrowOnError extends boolean = false>(options?: Options<ListLocData, ThrowOnError>): HttpRequest<ListLocResponse> => (options?.client ?? client).requestOptions<ListLocResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -209,6 +219,18 @@ export const createProjectWrapperRepositoryRequest = <ThrowOnError extends boole
 });
 
 /**
+ * Restore a deleted repository from its backup twin into the archive
+ *
+ * Fetches every branch and tag of the repository's backup twin into a new bare with a fresh id (an import: no receive hook, no commit-subject check, no SCMPublish event), its main the twin's HEAD branch, and writes its row archived as archived_<name>, archivedAt now. The twin is renamed to archived_<name> (skipped when it already is) and RepositoryArchived is published, as an archive does. No wrapper entry, no release request. The twin is read with the backup's own credential, or through the project's egress route. Idempotent: a row already at archived_<name> answers 200 as it stands.
+ */
+export const restoreProjectRepositoryRequest = <ThrowOnError extends boolean = false>(options: Options<RestoreProjectRepositoryData, ThrowOnError>): HttpRequest<RestoreProjectRepositoryResponse> => (options?.client ?? client).requestOptions<RestoreProjectRepositoryResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/githost/api/projects/{project}/repositories/restore',
+    ...options
+});
+
+/**
  * Bring the project's repository rows in line with its wrapper
  *
  * Rows are adopted for declared repositories whose bare this project's names index names; each declared row takes its component, its backup url and the archetype and archived flag of its .config/qits/repository.yml; rows no entry declares are reported UNDECLARED. Project configuration is not touched.
@@ -223,7 +245,7 @@ export const reconcileProjectRepositoriesRequest = <ThrowOnError extends boolean
 /**
  * The repository row a project-scoped name addresses
  *
- * A .git suffix on the name is dropped. repositoryId is the storage id qits-projects' resolveRepositoryName answers.
+ * repository.name is the name the row has; the asked one can be another of its names.
  */
 export const resolveRepositoryRecordNameRequest = <ThrowOnError extends boolean = false>(options: Options<ResolveRepositoryRecordNameData, ThrowOnError>): HttpRequest<ResolveRepositoryRecordNameResponse> => (options?.client ?? client).requestOptions<ResolveRepositoryRecordNameResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -245,7 +267,7 @@ export const listRepositoriesRequest = <ThrowOnError extends boolean = false>(op
 /**
  * Delete a repository
  *
- * Removes the row, its names and its bare. A repository the wrapper still declares is refused (still-declared) unless removeFromWrapper=true, which first takes its entry and gitlink out of the wrapper in one commit. The wrapper repository itself is refused.
+ * Removes the row, its names and its bare, and only of a repository nobody needs to read again: an archived one, or one with no history (no ref at all, or no bare). A repository that is not archived and holds any ref is refused (archive-first) before anything is written: retire it with archive, which keeps it readable as archived_<name>. A repository the wrapper still declares is refused (still-declared) unless removeFromWrapper=true, which first takes its entry and gitlink out of the wrapper in one commit. The wrapper repository itself is refused.
  */
 export const deleteProjectRepositoryRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteProjectRepositoryData, ThrowOnError>): HttpRequest<DeleteProjectRepositoryResponse> => (options?.client ?? client).requestOptions<DeleteProjectRepositoryResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -257,7 +279,7 @@ export const deleteProjectRepositoryRequest = <ThrowOnError extends boolean = fa
 /**
  * The repository's default branch and branches
  */
-export const getRepositoryRequest = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const getRepositoryRequest = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryData, ThrowOnError>): HttpRequest<GetRepositoryResponse> => (options?.client ?? client).requestOptions<GetRepositoryResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/githost/api/repositories/{repoId}',
@@ -291,7 +313,7 @@ export const deleteRepositoryBranchRequest = <ThrowOnError extends boolean = fal
 /**
  * The branches, each with how far it is ahead of and behind the main branch
  *
- * Sorted by name. parent is the main branch (the repository row's, else HEAD's), null for the main branch itself; ahead and behind are null when there is nothing to count against. canCleanup is true when the branch can go with no loss: not the main branch, nothing ahead of it, and qits-workspaces lets it go (no active agent's wrapper branch, no unsaved work in a workspace on it, no workspace forking from it). Until this host can ask qits-workspaces, canCleanup is false.
+ * Sorted by name. sha is the commit the branch stands at. parent is the main branch (the repository row's, else HEAD's), null for the main branch itself; ahead and behind are null when there is nothing to count against. canCleanup is true when the branch can go with no loss: not the main branch, nothing ahead of it, and qits-workspaces lets it go (no active agent's wrapper branch, no unsaved work in a workspace on it, no workspace forking from it). Until this host can ask qits-workspaces, canCleanup is false.
  */
 export const listRepositoryBranchesRequest = <ThrowOnError extends boolean = false>(options: Options<ListRepositoryBranchesData, ThrowOnError>): HttpRequest<ListRepositoryBranchesResponse> => (options?.client ?? client).requestOptions<ListRepositoryBranchesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -303,7 +325,7 @@ export const listRepositoryBranchesRequest = <ThrowOnError extends boolean = fal
 /**
  * Delete a branch
  */
-export const deleteBranchRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteBranchData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const deleteBranchRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteBranchData, ThrowOnError>): HttpRequest<DeleteBranchResponse> => (options?.client ?? client).requestOptions<DeleteBranchResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'DELETE',
     url: '/githost/api/repositories/{repoId}/branches/{name}',
@@ -313,7 +335,7 @@ export const deleteBranchRequest = <ThrowOnError extends boolean = false>(option
 /**
  * Where one branch stands
  */
-export const getBranchRequest = <ThrowOnError extends boolean = false>(options: Options<GetBranchData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const getBranchRequest = <ThrowOnError extends boolean = false>(options: Options<GetBranchData, ThrowOnError>): HttpRequest<GetBranchResponse> => (options?.client ?? client).requestOptions<GetBranchResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/githost/api/repositories/{repoId}/branches/{name}',
@@ -329,6 +351,18 @@ export const measureCommitSubjectsRequest = <ThrowOnError extends boolean = fals
     responseStyle: 'data',
     method: 'GET',
     url: '/githost/api/repositories/{repoId}/commit-subjects',
+    ...options
+});
+
+/**
+ * Which commit added each API operation to a pact file
+ *
+ * Reads the pact v4 file at path as of rev: each interaction's comments.references.qits-call.operationId is an operation. For each asked operation (every one the file records when none is asked), names the newest commit of the file's simplified history whose version records it while no parent's does, with the work items its subject names. An asked operation the file does not record is absent; one whose introduction lies past the walk's cap of 300 commits is untraced (qits-3721).
+ */
+export const findIntroductionsRequest = <ThrowOnError extends boolean = false>(options: Options<FindIntroductionsData, ThrowOnError>): HttpRequest<FindIntroductionsResponse> => (options?.client ?? client).requestOptions<FindIntroductionsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/githost/api/repositories/{repoId}/introductions',
     ...options
 });
 
@@ -349,7 +383,7 @@ export const listBranchCommitsRequest = <ThrowOnError extends boolean = false>(o
  *
  * One commit with one parent, written only while the ref stands at expectedOld, which every commit sends. A tree equal to the parent's writes nothing and answers outcome unchanged.
  */
-export const commitFilesRequest = <ThrowOnError extends boolean = false>(options: Options<CommitFilesData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const commitFilesRequest = <ThrowOnError extends boolean = false>(options: Options<CommitFilesData, ThrowOnError>): HttpRequest<CommitFilesResponse> => (options?.client ?? client).requestOptions<CommitFilesResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/githost/api/repositories/{repoId}/commits',
@@ -359,7 +393,7 @@ export const commitFilesRequest = <ThrowOnError extends boolean = false>(options
 /**
  * The files a commit changed against its base
  *
- * Renames are found (-M). At most 2000 files; truncated says more were there and total counts them all.
+ * Renames are found (-M). At most 2000 files from offset; truncated says more follow and total counts them all.
  */
 export const listCommitChangesRequest = <ThrowOnError extends boolean = false>(options: Options<ListCommitChangesData, ThrowOnError>): HttpRequest<ListCommitChangesResponse> => (options?.client ?? client).requestOptions<ListCommitChangesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -407,7 +441,7 @@ export const getSubmoduleFileDiffRequest = <ThrowOnError extends boolean = false
 /**
  * Whether one commit is an ancestor of another
  */
-export const containsCommitRequest = <ThrowOnError extends boolean = false>(options: Options<ContainsCommitData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const containsCommitRequest = <ThrowOnError extends boolean = false>(options: Options<ContainsCommitData, ThrowOnError>): HttpRequest<ContainsCommitResponse> => (options?.client ?? client).requestOptions<ContainsCommitResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/githost/api/repositories/{repoId}/contains',
@@ -417,7 +451,7 @@ export const containsCommitRequest = <ThrowOnError extends boolean = false>(opti
 /**
  * One file's content at a revision, as text
  */
-export const getRepositoryFileRequest = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryFileData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const getRepositoryFileRequest = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryFileData, ThrowOnError>): HttpRequest<GetRepositoryFileResponse> => (options?.client ?? client).requestOptions<GetRepositoryFileResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/githost/api/repositories/{repoId}/file',
@@ -449,7 +483,7 @@ export const setProjectRepositoryMainBranchRequest = <ThrowOnError extends boole
  *
  * One fold, written only while the target stands at expectedTargetSha, which every merge sends: the target's full 40-hex sha, or 40 zeros for a target that must not exist yet.
  */
-export const mergeBranchesRequest = <ThrowOnError extends boolean = false>(options: Options<MergeBranchesData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const mergeBranchesRequest = <ThrowOnError extends boolean = false>(options: Options<MergeBranchesData, ThrowOnError>): HttpRequest<MergeBranchesResponse> => (options?.client ?? client).requestOptions<MergeBranchesResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/githost/api/repositories/{repoId}/merges',
@@ -469,7 +503,7 @@ export const getRawRequest = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * The tags, newest first
  */
-export const listTagsRequest = <ThrowOnError extends boolean = false>(options: Options<ListTagsData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const listTagsRequest = <ThrowOnError extends boolean = false>(options: Options<ListTagsData, ThrowOnError>): HttpRequest<ListTagsResponse> => (options?.client ?? client).requestOptions<ListTagsResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/githost/api/repositories/{repoId}/tags',
@@ -479,7 +513,7 @@ export const listTagsRequest = <ThrowOnError extends boolean = false>(options: O
 /**
  * Create an annotated tag
  */
-export const createTagRequest = <ThrowOnError extends boolean = false>(options: Options<CreateTagData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const createTagRequest = <ThrowOnError extends boolean = false>(options: Options<CreateTagData, ThrowOnError>): HttpRequest<CreateTagResponse> => (options?.client ?? client).requestOptions<CreateTagResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/githost/api/repositories/{repoId}/tags',
@@ -489,7 +523,7 @@ export const createTagRequest = <ThrowOnError extends boolean = false>(options: 
 /**
  * Every file path at a revision
  */
-export const getRepositoryTreeRequest = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryTreeData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const getRepositoryTreeRequest = <ThrowOnError extends boolean = false>(options: Options<GetRepositoryTreeData, ThrowOnError>): HttpRequest<GetRepositoryTreeResponse> => (options?.client ?? client).requestOptions<GetRepositoryTreeResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/githost/api/repositories/{repoId}/tree',
@@ -523,7 +557,7 @@ export const backupSyncProjectRepositoriesRequest = <ThrowOnError extends boolea
 /**
  * Reset this repository's backup twin whose main the backup cannot push to
  *
- * Reads the twin's main and pushes ours onto it, atomically and under the repository's backup lock. A twin with no main, at ours or behind ours is fast-forwarded (FAST_FORWARD, no force). A twin whose main shares no commit with ours has its main force-updated under a lease on the sha read, tags without force (UNRELATED_RESET). A twin ahead of ours or diverged from a common base is refused and nothing is pushed. Only a person (a person's qits CLI token holding qits:admin or qits:admin-agent), the project's own delivery desk (recorded under its subject) or qits:system. Other bearers answer 403.
+ * Reads the twin's main and pushes ours onto it, atomically and under the repository's backup lock. A twin with no main, at ours or behind ours is fast-forwarded (FAST_FORWARD, no force). A twin whose main shares no commit with ours has its main force-updated under a lease on the sha read, tags without force (UNRELATED_RESET). A twin ahead of ours or diverged from a common base is refused and nothing is pushed. Only a person (a person's qits CLI token holding qits:admin or qits:admin-agent), the platform's delivery desk (recorded under its subject) or qits:system. Other bearers answer 403.
  */
 export const backupResetRepositoryRequest = <ThrowOnError extends boolean = false>(options: Options<BackupResetRepositoryData, ThrowOnError>): HttpRequest<BackupResetRepositoryResponse> => (options?.client ?? client).requestOptions<BackupResetRepositoryResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -557,9 +591,9 @@ export const getRepositorySyncStatusRequest = <ThrowOnError extends boolean = fa
 });
 
 /**
- * Archive a repository through its release request
+ * Archive a repository in the catalog
  *
- * Asks for repository.archived: true in the repository's .config/qits/repository.yml; an absent file is created. Never a push to main: reads .config/qits/repository.yml at main; when it already says what was asked the answer is 200 with outcome unchanged and nothing is opened. Otherwise the file is edited as text, comments and every other key kept, and refused with 422 (ARCHIVE_EDIT_REFUSED, nothing written) when the result would change anything but repository.archived or the file cannot be edited safely. The branch archive/<name> is created at main or fast-forwarded to it (a branch that diverged from main is a 409), the edit committed onto it as chore(platform): archive <name>, and the branch asked onto the repository's release request: 202 with outcome requested. The delivery desk acts in its own project only.
+ * Runs all safety pre-checks (active deployments, open release requests, live pact/artifact-pin dependents, target name availability) before mutating anything. Optionally purges published artifacts when purge=true, renames any GitHub backup twin to archived_<name>, atomically sets archived=true and archivedAt and renames the repository to archived_<name> in the catalog, opens a wrapper release request on archive/<oldName> when the wrapper still declares the submodule, and publishes RepositoryArchived and RepositoryRenamed. Idempotent (outcome unchanged) when already archived and purge is false. The platform's delivery desk acts in every project, any other in its own only.
  */
 export const archiveRepositoryRequest = <ThrowOnError extends boolean = false>(options: Options<ArchiveRepositoryData, ThrowOnError>): HttpRequest<ArchiveRepositoryResponse> => (options?.client ?? client).requestOptions<ArchiveRepositoryResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -569,9 +603,9 @@ export const archiveRepositoryRequest = <ThrowOnError extends boolean = false>(o
 });
 
 /**
- * Unarchive a repository through its release request
+ * Unarchive a repository in the catalog
  *
- * Asks for repository.archived to be removed from the repository's .config/qits/repository.yml; a file that is absent or does not say archived: true is already unarchived. Never a push to main: reads .config/qits/repository.yml at main; when it already says what was asked the answer is 200 with outcome unchanged and nothing is opened. Otherwise the file is edited as text, comments and every other key kept, and refused with 422 (ARCHIVE_EDIT_REFUSED, nothing written) when the result would change anything but repository.archived or the file cannot be edited safely. The branch unarchive/<name> is created at main or fast-forwarded to it (a branch that diverged from main is a 409), the edit committed onto it as chore(platform): unarchive <name>, and the branch asked onto the repository's release request: 202 with outcome requested. The delivery desk acts in its own project only.
+ * Restores an archived repository by stripping the archived_ prefix, renaming any GitHub backup twin back, atomically clearing archived and archivedAt and restoring the name in the catalog, and publishing RepositoryUnarchived and RepositoryRenamed. Does not modify the project wrapper and cannot restore purged packages. Idempotent (outcome unchanged) when the repository is not archived. The platform's delivery desk acts in every project, any other in its own only.
  */
 export const unarchiveRepositoryRequest = <ThrowOnError extends boolean = false>(options: Options<UnarchiveRepositoryData, ThrowOnError>): HttpRequest<UnarchiveRepositoryResponse> => (options?.client ?? client).requestOptions<UnarchiveRepositoryResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -583,7 +617,7 @@ export const unarchiveRepositoryRequest = <ThrowOnError extends boolean = false>
 /**
  * Decommission release tags no pin, gitlink or release in flight keeps
  *
- * Judges every repository's release tags (YYYY.MMDD.HHMMSS; every other tag is kept) and, unless a dry run, deletes the ones nothing keeps: on this host and on the repository's backup twin. Kept: the newest of each repository (5 by default), any version the five pin sources name, any tag whose commit a kept tree pins as a gitlink (followed across repositories until nothing new turns up), any release not merged into its repository's main yet, and any younger than a day (an unknown age is young). A tag only the twin holds is kept only when pinned, pinned as a gitlink or in flight. A repository or gitlink that cannot be read sweeps nothing anywhere. Only tag refs are deleted, never objects. dryRun is true unless the body says false. While the follow of qits-projects runs, only a dry run answers.
+ * Judges every repository's release tags (YYYY.MMDD.HHMMSS; every other tag is kept) and, unless a dry run, deletes the ones nothing keeps: on this host and on the repository's backup twin. Kept: the newest of each repository (5 by default), any version the five pin sources name, any tag whose commit a kept tree pins as a gitlink (followed across repositories until nothing new turns up), any release not merged into its repository's main yet, and any younger than a day (an unknown age is young). A tag only the twin holds is kept only when pinned, pinned as a gitlink or in flight. A repository or gitlink that cannot be read sweeps nothing anywhere. Only tag refs are deleted, never objects. dryRun is true unless the body says false.
  */
 export const collectTagsRequest = <ThrowOnError extends boolean = false>(options: Options<CollectTagsData, ThrowOnError>): HttpRequest<CollectTagsResponse> => (options?.client ?? client).requestOptions<CollectTagsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -651,18 +685,6 @@ export const setRepositoryShortSlugRequest = <ThrowOnError extends boolean = fal
 });
 
 /**
- * The state of the follow of qits-projects' repository rows
- *
- * Whether the follow runs, and when its last reconcile went through, with what it did. Temporary: it goes at the cutover (qits-3388).
- */
-export const getRepositoryFollowRequest = <ThrowOnError extends boolean = false>(options?: Options<GetRepositoryFollowData, ThrowOnError>): HttpRequest<GetRepositoryFollowResponse> => (options?.client ?? client).requestOptions<GetRepositoryFollowResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/githost/api/repository-follow',
-    ...options
-});
-
-/**
  * Every repository this host serves, by storage id, sorted
  */
 export const listGitRepositoriesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListGitRepositoriesData, ThrowOnError> | undefined) => httpResource<ListGitRepositoriesResponse>(() => {
@@ -684,6 +706,14 @@ export const deleteRepositoryResource = <ThrowOnError extends boolean = false>(o
 export const describeRepositoryResource = <ThrowOnError extends boolean = false>(options: () => Options<DescribeRepositoryData, ThrowOnError> | undefined) => httpResource<DescribeRepositoryResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? describeRepositoryRequest(opts) : undefined;
+});
+
+/**
+ * Whether the repository exists
+ */
+export const repositoryExistsResource = <ThrowOnError extends boolean = false>(options: () => Options<RepositoryExistsData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? repositoryExistsRequest(opts) : undefined;
 });
 
 /**
@@ -761,7 +791,7 @@ export const getBlobByIdResource = <ThrowOnError extends boolean = false>(option
 /**
  * Lines of code of every repository's default branch
  *
- * One row per repository this host holds, or per named repositoryId it holds. COUNTED rows carry the default branch's numbers; STALE rows carry the newest stored numbers of an older commit while the tip is counted; PENDING rows were never counted; EMPTY rows have no commit yet. This call queues every tip that is not counted.
+ * One row per repository this host holds, or per asked repository it holds; what it does not hold is left out. COUNTED rows carry the default branch's numbers; STALE rows carry the newest stored numbers of an older commit while the tip is counted; PENDING rows were never counted; EMPTY rows have no commit yet; UNREADABLE rows are repositories whose directory cannot be read now, with the newest stored numbers if there are any. This call queues every tip that is not counted.
  */
 export const listLocResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListLocData, ThrowOnError> | undefined) => httpResource<ListLocResponse>(() => {
     const opts = options ? options() : undefined;
@@ -827,6 +857,16 @@ export const createProjectWrapperRepositoryResource = <ThrowOnError extends bool
 });
 
 /**
+ * Restore a deleted repository from its backup twin into the archive
+ *
+ * Fetches every branch and tag of the repository's backup twin into a new bare with a fresh id (an import: no receive hook, no commit-subject check, no SCMPublish event), its main the twin's HEAD branch, and writes its row archived as archived_<name>, archivedAt now. The twin is renamed to archived_<name> (skipped when it already is) and RepositoryArchived is published, as an archive does. No wrapper entry, no release request. The twin is read with the backup's own credential, or through the project's egress route. Idempotent: a row already at archived_<name> answers 200 as it stands.
+ */
+export const restoreProjectRepositoryResource = <ThrowOnError extends boolean = false>(options: () => Options<RestoreProjectRepositoryData, ThrowOnError> | undefined) => httpResource<RestoreProjectRepositoryResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? restoreProjectRepositoryRequest(opts) : undefined;
+});
+
+/**
  * Bring the project's repository rows in line with its wrapper
  *
  * Rows are adopted for declared repositories whose bare this project's names index names; each declared row takes its component, its backup url and the archetype and archived flag of its .config/qits/repository.yml; rows no entry declares are reported UNDECLARED. Project configuration is not touched.
@@ -839,7 +879,7 @@ export const reconcileProjectRepositoriesResource = <ThrowOnError extends boolea
 /**
  * The repository row a project-scoped name addresses
  *
- * A .git suffix on the name is dropped. repositoryId is the storage id qits-projects' resolveRepositoryName answers.
+ * repository.name is the name the row has; the asked one can be another of its names.
  */
 export const resolveRepositoryRecordNameResource = <ThrowOnError extends boolean = false>(options: () => Options<ResolveRepositoryRecordNameData, ThrowOnError> | undefined) => httpResource<ResolveRepositoryRecordNameResponse>(() => {
     const opts = options ? options() : undefined;
@@ -857,7 +897,7 @@ export const listRepositoriesResource = <ThrowOnError extends boolean = false>(o
 /**
  * Delete a repository
  *
- * Removes the row, its names and its bare. A repository the wrapper still declares is refused (still-declared) unless removeFromWrapper=true, which first takes its entry and gitlink out of the wrapper in one commit. The wrapper repository itself is refused.
+ * Removes the row, its names and its bare, and only of a repository nobody needs to read again: an archived one, or one with no history (no ref at all, or no bare). A repository that is not archived and holds any ref is refused (archive-first) before anything is written: retire it with archive, which keeps it readable as archived_<name>. A repository the wrapper still declares is refused (still-declared) unless removeFromWrapper=true, which first takes its entry and gitlink out of the wrapper in one commit. The wrapper repository itself is refused.
  */
 export const deleteProjectRepositoryResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteProjectRepositoryData, ThrowOnError> | undefined) => httpResource<DeleteProjectRepositoryResponse>(() => {
     const opts = options ? options() : undefined;
@@ -867,7 +907,7 @@ export const deleteProjectRepositoryResource = <ThrowOnError extends boolean = f
 /**
  * The repository's default branch and branches
  */
-export const getRepositoryResource = <ThrowOnError extends boolean = false>(options: () => Options<GetRepositoryData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const getRepositoryResource = <ThrowOnError extends boolean = false>(options: () => Options<GetRepositoryData, ThrowOnError> | undefined) => httpResource<GetRepositoryResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getRepositoryRequest(opts) : undefined;
 });
@@ -895,7 +935,7 @@ export const deleteRepositoryBranchResource = <ThrowOnError extends boolean = fa
 /**
  * The branches, each with how far it is ahead of and behind the main branch
  *
- * Sorted by name. parent is the main branch (the repository row's, else HEAD's), null for the main branch itself; ahead and behind are null when there is nothing to count against. canCleanup is true when the branch can go with no loss: not the main branch, nothing ahead of it, and qits-workspaces lets it go (no active agent's wrapper branch, no unsaved work in a workspace on it, no workspace forking from it). Until this host can ask qits-workspaces, canCleanup is false.
+ * Sorted by name. sha is the commit the branch stands at. parent is the main branch (the repository row's, else HEAD's), null for the main branch itself; ahead and behind are null when there is nothing to count against. canCleanup is true when the branch can go with no loss: not the main branch, nothing ahead of it, and qits-workspaces lets it go (no active agent's wrapper branch, no unsaved work in a workspace on it, no workspace forking from it). Until this host can ask qits-workspaces, canCleanup is false.
  */
 export const listRepositoryBranchesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListRepositoryBranchesData, ThrowOnError> | undefined) => httpResource<ListRepositoryBranchesResponse>(() => {
     const opts = options ? options() : undefined;
@@ -905,7 +945,7 @@ export const listRepositoryBranchesResource = <ThrowOnError extends boolean = fa
 /**
  * Delete a branch
  */
-export const deleteBranchResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteBranchData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const deleteBranchResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteBranchData, ThrowOnError> | undefined) => httpResource<DeleteBranchResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? deleteBranchRequest(opts) : undefined;
 });
@@ -913,7 +953,7 @@ export const deleteBranchResource = <ThrowOnError extends boolean = false>(optio
 /**
  * Where one branch stands
  */
-export const getBranchResource = <ThrowOnError extends boolean = false>(options: () => Options<GetBranchData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const getBranchResource = <ThrowOnError extends boolean = false>(options: () => Options<GetBranchData, ThrowOnError> | undefined) => httpResource<GetBranchResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getBranchRequest(opts) : undefined;
 });
@@ -926,6 +966,16 @@ export const getBranchResource = <ThrowOnError extends boolean = false>(options:
 export const measureCommitSubjectsResource = <ThrowOnError extends boolean = false>(options: () => Options<MeasureCommitSubjectsData, ThrowOnError> | undefined) => httpResource<MeasureCommitSubjectsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? measureCommitSubjectsRequest(opts) : undefined;
+});
+
+/**
+ * Which commit added each API operation to a pact file
+ *
+ * Reads the pact v4 file at path as of rev: each interaction's comments.references.qits-call.operationId is an operation. For each asked operation (every one the file records when none is asked), names the newest commit of the file's simplified history whose version records it while no parent's does, with the work items its subject names. An asked operation the file does not record is absent; one whose introduction lies past the walk's cap of 300 commits is untraced (qits-3721).
+ */
+export const findIntroductionsResource = <ThrowOnError extends boolean = false>(options: () => Options<FindIntroductionsData, ThrowOnError> | undefined) => httpResource<FindIntroductionsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? findIntroductionsRequest(opts) : undefined;
 });
 
 /**
@@ -943,7 +993,7 @@ export const listBranchCommitsResource = <ThrowOnError extends boolean = false>(
  *
  * One commit with one parent, written only while the ref stands at expectedOld, which every commit sends. A tree equal to the parent's writes nothing and answers outcome unchanged.
  */
-export const commitFilesResource = <ThrowOnError extends boolean = false>(options: () => Options<CommitFilesData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const commitFilesResource = <ThrowOnError extends boolean = false>(options: () => Options<CommitFilesData, ThrowOnError> | undefined) => httpResource<CommitFilesResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? commitFilesRequest(opts) : undefined;
 });
@@ -951,7 +1001,7 @@ export const commitFilesResource = <ThrowOnError extends boolean = false>(option
 /**
  * The files a commit changed against its base
  *
- * Renames are found (-M). At most 2000 files; truncated says more were there and total counts them all.
+ * Renames are found (-M). At most 2000 files from offset; truncated says more follow and total counts them all.
  */
 export const listCommitChangesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListCommitChangesData, ThrowOnError> | undefined) => httpResource<ListCommitChangesResponse>(() => {
     const opts = options ? options() : undefined;
@@ -991,7 +1041,7 @@ export const getSubmoduleFileDiffResource = <ThrowOnError extends boolean = fals
 /**
  * Whether one commit is an ancestor of another
  */
-export const containsCommitResource = <ThrowOnError extends boolean = false>(options: () => Options<ContainsCommitData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const containsCommitResource = <ThrowOnError extends boolean = false>(options: () => Options<ContainsCommitData, ThrowOnError> | undefined) => httpResource<ContainsCommitResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? containsCommitRequest(opts) : undefined;
 });
@@ -999,7 +1049,7 @@ export const containsCommitResource = <ThrowOnError extends boolean = false>(opt
 /**
  * One file's content at a revision, as text
  */
-export const getRepositoryFileResource = <ThrowOnError extends boolean = false>(options: () => Options<GetRepositoryFileData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const getRepositoryFileResource = <ThrowOnError extends boolean = false>(options: () => Options<GetRepositoryFileData, ThrowOnError> | undefined) => httpResource<GetRepositoryFileResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getRepositoryFileRequest(opts) : undefined;
 });
@@ -1025,7 +1075,7 @@ export const setProjectRepositoryMainBranchResource = <ThrowOnError extends bool
  *
  * One fold, written only while the target stands at expectedTargetSha, which every merge sends: the target's full 40-hex sha, or 40 zeros for a target that must not exist yet.
  */
-export const mergeBranchesResource = <ThrowOnError extends boolean = false>(options: () => Options<MergeBranchesData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const mergeBranchesResource = <ThrowOnError extends boolean = false>(options: () => Options<MergeBranchesData, ThrowOnError> | undefined) => httpResource<MergeBranchesResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? mergeBranchesRequest(opts) : undefined;
 });
@@ -1041,7 +1091,7 @@ export const getRawResource = <ThrowOnError extends boolean = false>(options: ()
 /**
  * The tags, newest first
  */
-export const listTagsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListTagsData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const listTagsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListTagsData, ThrowOnError> | undefined) => httpResource<ListTagsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listTagsRequest(opts) : undefined;
 });
@@ -1049,7 +1099,7 @@ export const listTagsResource = <ThrowOnError extends boolean = false>(options: 
 /**
  * Create an annotated tag
  */
-export const createTagResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateTagData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const createTagResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateTagData, ThrowOnError> | undefined) => httpResource<CreateTagResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? createTagRequest(opts) : undefined;
 });
@@ -1057,7 +1107,7 @@ export const createTagResource = <ThrowOnError extends boolean = false>(options:
 /**
  * Every file path at a revision
  */
-export const getRepositoryTreeResource = <ThrowOnError extends boolean = false>(options: () => Options<GetRepositoryTreeData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const getRepositoryTreeResource = <ThrowOnError extends boolean = false>(options: () => Options<GetRepositoryTreeData, ThrowOnError> | undefined) => httpResource<GetRepositoryTreeResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getRepositoryTreeRequest(opts) : undefined;
 });
@@ -1085,7 +1135,7 @@ export const backupSyncProjectRepositoriesResource = <ThrowOnError extends boole
 /**
  * Reset this repository's backup twin whose main the backup cannot push to
  *
- * Reads the twin's main and pushes ours onto it, atomically and under the repository's backup lock. A twin with no main, at ours or behind ours is fast-forwarded (FAST_FORWARD, no force). A twin whose main shares no commit with ours has its main force-updated under a lease on the sha read, tags without force (UNRELATED_RESET). A twin ahead of ours or diverged from a common base is refused and nothing is pushed. Only a person (a person's qits CLI token holding qits:admin or qits:admin-agent), the project's own delivery desk (recorded under its subject) or qits:system. Other bearers answer 403.
+ * Reads the twin's main and pushes ours onto it, atomically and under the repository's backup lock. A twin with no main, at ours or behind ours is fast-forwarded (FAST_FORWARD, no force). A twin whose main shares no commit with ours has its main force-updated under a lease on the sha read, tags without force (UNRELATED_RESET). A twin ahead of ours or diverged from a common base is refused and nothing is pushed. Only a person (a person's qits CLI token holding qits:admin or qits:admin-agent), the platform's delivery desk (recorded under its subject) or qits:system. Other bearers answer 403.
  */
 export const backupResetRepositoryResource = <ThrowOnError extends boolean = false>(options: () => Options<BackupResetRepositoryData, ThrowOnError> | undefined) => httpResource<BackupResetRepositoryResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1113,9 +1163,9 @@ export const getRepositorySyncStatusResource = <ThrowOnError extends boolean = f
 });
 
 /**
- * Archive a repository through its release request
+ * Archive a repository in the catalog
  *
- * Asks for repository.archived: true in the repository's .config/qits/repository.yml; an absent file is created. Never a push to main: reads .config/qits/repository.yml at main; when it already says what was asked the answer is 200 with outcome unchanged and nothing is opened. Otherwise the file is edited as text, comments and every other key kept, and refused with 422 (ARCHIVE_EDIT_REFUSED, nothing written) when the result would change anything but repository.archived or the file cannot be edited safely. The branch archive/<name> is created at main or fast-forwarded to it (a branch that diverged from main is a 409), the edit committed onto it as chore(platform): archive <name>, and the branch asked onto the repository's release request: 202 with outcome requested. The delivery desk acts in its own project only.
+ * Runs all safety pre-checks (active deployments, open release requests, live pact/artifact-pin dependents, target name availability) before mutating anything. Optionally purges published artifacts when purge=true, renames any GitHub backup twin to archived_<name>, atomically sets archived=true and archivedAt and renames the repository to archived_<name> in the catalog, opens a wrapper release request on archive/<oldName> when the wrapper still declares the submodule, and publishes RepositoryArchived and RepositoryRenamed. Idempotent (outcome unchanged) when already archived and purge is false. The platform's delivery desk acts in every project, any other in its own only.
  */
 export const archiveRepositoryResource = <ThrowOnError extends boolean = false>(options: () => Options<ArchiveRepositoryData, ThrowOnError> | undefined) => httpResource<ArchiveRepositoryResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1123,9 +1173,9 @@ export const archiveRepositoryResource = <ThrowOnError extends boolean = false>(
 });
 
 /**
- * Unarchive a repository through its release request
+ * Unarchive a repository in the catalog
  *
- * Asks for repository.archived to be removed from the repository's .config/qits/repository.yml; a file that is absent or does not say archived: true is already unarchived. Never a push to main: reads .config/qits/repository.yml at main; when it already says what was asked the answer is 200 with outcome unchanged and nothing is opened. Otherwise the file is edited as text, comments and every other key kept, and refused with 422 (ARCHIVE_EDIT_REFUSED, nothing written) when the result would change anything but repository.archived or the file cannot be edited safely. The branch unarchive/<name> is created at main or fast-forwarded to it (a branch that diverged from main is a 409), the edit committed onto it as chore(platform): unarchive <name>, and the branch asked onto the repository's release request: 202 with outcome requested. The delivery desk acts in its own project only.
+ * Restores an archived repository by stripping the archived_ prefix, renaming any GitHub backup twin back, atomically clearing archived and archivedAt and restoring the name in the catalog, and publishing RepositoryUnarchived and RepositoryRenamed. Does not modify the project wrapper and cannot restore purged packages. Idempotent (outcome unchanged) when the repository is not archived. The platform's delivery desk acts in every project, any other in its own only.
  */
 export const unarchiveRepositoryResource = <ThrowOnError extends boolean = false>(options: () => Options<UnarchiveRepositoryData, ThrowOnError> | undefined) => httpResource<UnarchiveRepositoryResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1135,7 +1185,7 @@ export const unarchiveRepositoryResource = <ThrowOnError extends boolean = false
 /**
  * Decommission release tags no pin, gitlink or release in flight keeps
  *
- * Judges every repository's release tags (YYYY.MMDD.HHMMSS; every other tag is kept) and, unless a dry run, deletes the ones nothing keeps: on this host and on the repository's backup twin. Kept: the newest of each repository (5 by default), any version the five pin sources name, any tag whose commit a kept tree pins as a gitlink (followed across repositories until nothing new turns up), any release not merged into its repository's main yet, and any younger than a day (an unknown age is young). A tag only the twin holds is kept only when pinned, pinned as a gitlink or in flight. A repository or gitlink that cannot be read sweeps nothing anywhere. Only tag refs are deleted, never objects. dryRun is true unless the body says false. While the follow of qits-projects runs, only a dry run answers.
+ * Judges every repository's release tags (YYYY.MMDD.HHMMSS; every other tag is kept) and, unless a dry run, deletes the ones nothing keeps: on this host and on the repository's backup twin. Kept: the newest of each repository (5 by default), any version the five pin sources name, any tag whose commit a kept tree pins as a gitlink (followed across repositories until nothing new turns up), any release not merged into its repository's main yet, and any younger than a day (an unknown age is young). A tag only the twin holds is kept only when pinned, pinned as a gitlink or in flight. A repository or gitlink that cannot be read sweeps nothing anywhere. Only tag refs are deleted, never objects. dryRun is true unless the body says false.
  */
 export const collectTagsResource = <ThrowOnError extends boolean = false>(options: () => Options<CollectTagsData, ThrowOnError> | undefined) => httpResource<CollectTagsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1188,14 +1238,4 @@ export const putRepositoryRecordResource = <ThrowOnError extends boolean = false
 export const setRepositoryShortSlugResource = <ThrowOnError extends boolean = false>(options: () => Options<SetRepositoryShortSlugData, ThrowOnError> | undefined) => httpResource<SetRepositoryShortSlugResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? setRepositoryShortSlugRequest(opts) : undefined;
-});
-
-/**
- * The state of the follow of qits-projects' repository rows
- *
- * Whether the follow runs, and when its last reconcile went through, with what it did. Temporary: it goes at the cutover (qits-3388).
- */
-export const getRepositoryFollowResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetRepositoryFollowData, ThrowOnError> | undefined) => httpResource<GetRepositoryFollowResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? getRepositoryFollowRequest(opts) : undefined;
 });

@@ -22,8 +22,8 @@ import {
  * The code pages' history part of qits-landing-app's pact with qits-githost-goservice
  * (`history.operations.ts`; qits-3051, the githost's since qits-3387), in
  * `pacts/qits-landing-app_qits-githost-goservice.json` beside the other parts: a branch's commits,
- * one commit's files and one file's patch (state `a repository with a branch off main`, which
- * records `feature/contract` two commits ahead of `main`), and every repository row of every
+ * one commit's files and one file's patch (state `a repository with a branch off main, asked for
+ * by its name`, which records `feature/contract` two commits ahead of `main`), and every repository row of every
  * project (`a project with a wrapper repository` and `a project with repository rows`). Each test
  * runs the operation's own `fetch` against the pact mock server. A field a state records as null
  * (every file's `submodule` here) is bound by the state that records it (`heldBy`); no state
@@ -34,7 +34,7 @@ const PROVIDER = 'qits-githost-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const STATES = {
-  commits: 'a repository with a branch off main',
+  commits: 'a repository with a branch off main, asked for by its name',
   catalogue: ['a project with a wrapper repository', 'a project with repository rows'],
 } as const;
 
@@ -104,7 +104,10 @@ describe('qits-landing-app → qits-githost-goservice pact: code history', () =>
       const op = masters.operation(STATES.commits, 'listBranchCommits');
       const { branch } = exampleQuery(op);
       const { error, data } = await at(server.url, () =>
-        BRANCH_COMMITS.fetch({ path: { repoId: op.params['repositoryId'] }, query: { branch } }),
+        BRANCH_COMMITS.fetch({
+          path: { repoId: op.params['repoName'] },
+          query: { project: op.params['projectSlug'], branch },
+        }),
       );
       expect(error).toBeUndefined();
       expect(data?.branch).toBe(branch);
@@ -117,7 +120,8 @@ describe('qits-landing-app → qits-githost-goservice pact: code history', () =>
       const { params } = masters.operation(STATES.commits, 'listCommitChanges');
       const { error, data } = await at(server.url, () =>
         COMMIT_CHANGES.fetch({
-          path: { repoId: params['repositoryId'], commitHash: params['commit'] },
+          path: { repoId: params['repoName'], commitHash: params['commit'] },
+          query: { project: params['projectSlug'] },
         }),
       );
       expect(error).toBeUndefined();
@@ -131,8 +135,8 @@ describe('qits-landing-app → qits-githost-goservice pact: code history', () =>
       const { path } = exampleQuery(op);
       const { error, data } = await at(server.url, () =>
         COMMIT_FILE_DIFF.fetch({
-          path: { repoId: op.params['repositoryId'], commitHash: op.params['commit'] },
-          query: { path },
+          path: { repoId: op.params['repoName'], commitHash: op.params['commit'] },
+          query: { project: op.params['projectSlug'], path },
         }),
       );
       expect(error).toBeUndefined();

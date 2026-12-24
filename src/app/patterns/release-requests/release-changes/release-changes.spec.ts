@@ -125,6 +125,7 @@ describe('ReleaseChangesView', () => {
     http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(ReleaseChangesView);
     fixture.componentRef.setInput('request', asked);
+    fixture.componentRef.setInput('repository', { project: 'contract', name: 'contract-service' });
     fixture.componentRef.setInput('threads', read);
     fixture.componentRef.setInput('slug', slug);
     fixture.detectChanges();
@@ -142,16 +143,20 @@ describe('ReleaseChangesView', () => {
     return { fixture, element, step, steps, read, choosePath };
   }
 
-  /** The raw reads in flight, as `repoId@rev#path`. */
-  const rawReads = () =>
-    http
+  /** The raw reads in flight, as `<project>/<name>@rev#path` (`<id>@…` where only the id is known). */
+  const rawReads = async () => {
+    // The generated client asks for the bearer first, which takes one more turn.
+    await settle();
+    return http
       .match((req) => req.url.includes('/githost/api/repositories/'))
       .map((req) => {
         const url = new URL(req.request.urlWithParams, 'http://githost');
-        const repoId = url.pathname.split('/')[4];
-        const read = `${repoId}@${url.searchParams.get('rev')}#${url.searchParams.get('path')}`;
+        const project = url.searchParams.get('project');
+        const repository = (project ? `${project}/` : '') + url.pathname.split('/')[4];
+        const read = `${repository}@${url.searchParams.get('rev')}#${url.searchParams.get('path')}`;
         return { read, req };
       });
+  };
 
   it('shows a fold’s image before and after, read at the base release and the fold', async () => {
     const { element, step } = await render('docs/shot.png');
@@ -159,10 +164,10 @@ describe('ReleaseChangesView', () => {
     http.expectOne(CHANGES).flush(changes);
     await step();
 
-    const reads = rawReads();
+    const reads = await rawReads();
     expect(reads.map((r) => r.read)).toEqual([
-      `${request.repoId}@${changes.base}#docs/shot.png`,
-      `${request.repoId}@${changes.mergedSha}#docs/shot.png`,
+      `contract/contract-service@${changes.base}#docs/shot.png`,
+      `contract/contract-service@${changes.mergedSha}#docs/shot.png`,
     ]);
     http.expectNone(`${CHANGES}/diff?path=docs%2Fshot.png`);
     for (const { req, read } of reads) req.flush(png(read));
@@ -190,7 +195,7 @@ describe('ReleaseChangesView', () => {
     http.expectOne(`${CHANGES}/submodule?path=${encodeURIComponent(gitlink)}`).flush(moved);
     await step();
 
-    const reads = rawReads();
+    const reads = await rawReads();
     expect(reads.map((r) => r.read)).toEqual([
       `${moved.repositoryId}@${moved.oldSha}#docs/logo.png`,
       `${moved.repositoryId}@${moved.newSha}#docs/logo.png`,
@@ -231,10 +236,10 @@ describe('ReleaseChangesView', () => {
     await step();
 
     // The reference itself, at the base release and at the fold, through the raw read.
-    const refs = rawReads();
+    const refs = await rawReads();
     expect(refs.map((r) => r.read)).toEqual([
-      `${request.repoId}@${changes.base}#${BASELINE_REF}`,
-      `${request.repoId}@${changes.mergedSha}#${BASELINE_REF}`,
+      `contract/contract-service@${changes.base}#${BASELINE_REF}`,
+      `contract/contract-service@${changes.mergedSha}#${BASELINE_REF}`,
     ]);
     http.expectNone((req) => req.url.endsWith('/changes/diff'));
     const old = png('old baseline');
@@ -272,9 +277,9 @@ describe('ReleaseChangesView', () => {
     http.expectOne(CHANGES).flush(changes);
     await step();
 
-    const refs = rawReads();
+    const refs = await rawReads();
     expect(refs.map((r) => r.read)).toEqual([
-      `${request.repoId}@${changes.mergedSha}#${BASELINE_REF}`,
+      `contract/contract-service@${changes.mergedSha}#${BASELINE_REF}`,
     ]);
     const now = png('a new baseline');
     refs[0].req.flush(reference(AFTER_DIGEST, now));
@@ -293,7 +298,7 @@ describe('ReleaseChangesView', () => {
     await step();
     const old = png('old baseline');
     const now = png('the new baseline');
-    const refs = rawReads();
+    const refs = await rawReads();
     refs[0].req.flush(reference(BEFORE_DIGEST, old));
     refs[1].req.flush(reference(AFTER_DIGEST, now));
     await steps(4);
@@ -322,7 +327,7 @@ describe('ReleaseChangesView', () => {
       .expectOne(`${CHANGES}/diff?path=${encodeURIComponent(manifest)}`)
       .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
     await step();
-    expect(rawReads()).toEqual([]);
+    expect(await rawReads()).toEqual([]);
     expect(blobReads()).toEqual([]);
     expect(element.querySelector('ui-image-diff')).toBeNull();
     expect(element.querySelector('ui-diff-viewer li')).not.toBeNull();
@@ -384,7 +389,7 @@ describe('ReleaseChangesView', () => {
       .expectOne(`${CHANGES}/diff?path=README.md`)
       .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
     await step();
-    expect(rawReads()).toEqual([]);
+    expect(await rawReads()).toEqual([]);
     expect(element.querySelector('ui-image-diff')).toBeNull();
     expect(element.querySelector('ui-diff-viewer li')).not.toBeNull();
   });
@@ -600,7 +605,7 @@ describe('ReleaseChangesView', () => {
       expect(listed(element)).toEqual(['thread-gone']);
       choosePath('docs/shot.png');
       await step();
-      rawReads();
+      await rawReads();
       expect(listed(element)).toEqual(['thread-shot']);
     });
 

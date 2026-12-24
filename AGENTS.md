@@ -50,7 +50,7 @@ again every 2 s while its card is on the Targets page and the page visible (`app
 `SIGN_IN_POLL_MS`, qits-2351): qits-system publishes no sign-in event, and the flow lasts seconds
 to minutes. A subscriber narrows by
 event name and by the ids the payload names (`payloadIds`: project, repository, request, run, work
-item, agent, slot; `payload` is a JSON string; a project only through `core/events/project-ref.ts`,
+item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project only through `core/events/project-ref.ts`,
 `isProject`/`namesProject`, which take its id or its slug, epic qits-2909, qits-3083), and reads again only what the event can change:
 the one row it names, or the whole list when it can move the list (`changesReleaseRequestList`,
 `releaseRequestRefresh` in `core/projects/release-request-events.ts`). It subscribes with
@@ -320,7 +320,7 @@ project's list (`ProjectActiveAgents`), shows its item (linked), its verbs, a Wo
 the layout provides itself under it, so the agent is one request for the page and its tabs). Redirects:
 `workspaces` → `agents`; an item's old address `work/detail/<id>/agent[/<tab>]` (`WorkAgentLayout`,
 still where the Workspace links on cards and the item page lead, as they know no agent id) finds
-the item's ACTIVE agent (`ITEM_AGENTS`, `listAgents?workId=`) and replaces itself with its page on the same tab,
+the item's ACTIVE agent (`ITEM_AGENTS`, `listAgents?workId=<qualified id>&state=ACTIVE`, qits-4912) and replaces itself with its page on the same tab,
 or with the item. `workspaces/<slot id>` stays, its agents linking `agents/<agent id>`.
 An ad-hoc agent (qits-4758, epic qits-4753; `core/workspaces/adhoc.ts`) is led by a person from a
 terminal, in a workspace on their own machine. Every agent row, the agent page, the agents menu and
@@ -1498,8 +1498,8 @@ what the parent lacks; at most 1000, a cut list says so), and `components/<repo>
 `listCommitChanges`, at most 2000 files, and `getCommitFileDiff`, a patch over 1 MiB not shown;
 each says so). A githost refusal is `{error, detail}`: `githostRefusal`
 (`core/githost/githost-refusal.ts`) says its code in words and the detail after it. The githost reads are `core/code/code.operations.ts`
-(`getRepository`, `listTags`, `getRepositoryTree`, `getRepositoryFile`, by the repository's id, found by
-name in `PROJECT_REPOSITORY_PAGE`). qits-githost's OpenAPI document gives those four answers no
+(`getRepository`, `listTags`, `getRepositoryTree`, `getRepositoryFile`, by the repository's name and the project's slug,
+`githostAddress`, once `PROJECT_REPOSITORY_PAGE` has the name). qits-githost's OpenAPI document gives those four answers no
 schema, so the client types them `unknown` and `code.ts` checks them into `code.consumes.ts`' shapes
 (`asBranches`, `asTags`, `asTree`, `asFile`). A released request's "View the tag in Code" and "The
 released commit" open these pages (`open-release-code`); nothing in this app links
@@ -1865,9 +1865,8 @@ no data a gap, points spaced by order when their instants do not spread, as the 
 its definition, its transitions and its open issue, linking the work item (`open-metric-rule-issue`); a
 404 says no such rule is declared. Both follow `RuleStateChanged` (`RULE_EVENTS`; the list by its
 `projectId`, the rule by its project, `repoName` and `ruleId`) and Refresh. The pact reads `listMetricRules`
-unfiltered, as "metric rules of a deployed repository" records it (the page sends `project`, which the
-recording does not hold), and `getMetricRule` as "metric rules asked for by the names of project and
-repository" (its open issue still by the repository's id: no recording asks for it by name); both, the rule pages' plain specs and
+as "metric rules of a project asked for by its slug" and `getMetricRule` as "metric rules asked for by the names of project and
+repository" and, with its open issue, "a metric rule with an open issue asked for by the names of project and repository"; all, the rule pages' plain specs and
 their screenshots skip themselves until the `@qits/observability-golden-masters` pin records the state.
 `observability/logs`
 (`ObservabilityLogsPage`) reads qits-observability's telemetry buffer through `qitsResource` over
@@ -2234,14 +2233,21 @@ file in a folder of that provider's, and published as a jar the provider verifie
 | qits-release-service         | `core/release/*.operations*.ts`, `core/release-requests/*.operations*.ts`                                                                             | `pacts/qits-landing-app_qits-release-service.json`         | `@qits/release-golden-masters`            |
 | qits-onboarding-goservice    | `core/onboarding/onboarding.operations*.ts`                                                                                                           | `pacts/qits-landing-app_qits-onboarding-goservice.json`    | `@qits/onboarding-golden-masters`         |
 
+The app names a repository to qits-githost as a person does (qits-4946): the project's slug, and the
+name as `{repoId}` with `?project=<slug>` (`githostAddress`, `core/repositories/repository-ref.ts`; its
+`RepositoryRef` is the key of every join, its `sameRepository` the `equal` of every computed one). It
+matches the githost's events by `repoName` and `projectId` (the slug) together, else by `repoId`
+(`namesRepository`). An agent is matched to its item by `entityId`, the item's qualified id (qits-4912);
+one without it (dispatched while qits-projects was away) is matched to no item, and is still shown by its slot.
+
 The githost pact has one interaction per kind of list a card meets, each from its own provider
 state: a repository counted (the card's language table), one counted at an older commit (`STALE`,
 shown like a counted one), one never counted (`PENDING`, left out; "Counting lines…" when nothing
 is counted), one without a commit ("No lines yet"), and a mix of counted and never counted. One the
 git host cannot read (`UNREADABLE`, qits-4766) adds its last count, if any, and every view says so:
-the tile `loc: unreadable`, the language table a line below its rows. No recording holds one yet, so
-its pact interaction and the project card's screenshot skip themselves until the pin records "two
-repositories, one counted and one unreadable". The
+the tile `loc: unreadable`, the language table a line below its rows. A row counts for the repository
+its `projectSlug` and `repository` name (`linesByRepository`, qits-4946), never by the name alone: two
+projects may each have a repository of one name ("two projects with a repository of the same name"). The
 card shows CODE languages only; data (JSON, YAML, …) and docs (Markdown) are left out. The plain and
 screenshot specs cover the same cases from the same golden masters.
 
@@ -2250,8 +2256,8 @@ opened commit shows as the image, before and after (`ui-image-diff`, qits-734), 
 diff: `RawImages` (`core/githost/raw-images.ts`, a root service of `qitsResource`s over `RAW_FILE`,
 qits-2146) reads qits-githost's `getRaw` through the generated client
 as a Blob (so it carries the cookie or the dev bearer), at full commit shas: the fold's `base` and
-`mergedSha`, a pin's two shas in the sibling (`repositoryId`), a commit's `parent` and itself. Its
-pact interaction (`raw-images.operations.pact.spec.ts`, state `a repository with an image on main`)
+`mergedSha`, a pin's two shas in the sibling (by its `repositoryId`: `SubmoduleChangesDto` names its project nowhere), a commit's `parent` and itself. Its
+pact interaction (`raw-images.operations.pact.spec.ts`, state `a repository with an image on main, asked for by its name`)
 binds the status and an `image/png` body, not the bytes. Each githost pact spec owns its
 operations' part of the file (`assertPactPart`).
 

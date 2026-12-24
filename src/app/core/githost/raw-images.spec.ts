@@ -11,8 +11,11 @@ import { rawImageKey, RawImages } from './raw-images';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 /** qits-githost's image state: a 1x1 PNG at `docs/screenshot.png`, its bytes base64 in `body`. */
-const { params } = githostGoldenMasters.operation('a repository with an image on main', 'getRaw');
-const REPO = params['repositoryId'];
+const { params } = githostGoldenMasters.operation(
+  'a repository with an image on main, asked for by its name',
+  'getRaw',
+);
+const REPO = { project: params['projectSlug'], name: params['repoName'] };
 const SHA = params['sha'];
 const PATH = params['path'];
 const PNG = new Blob([Uint8Array.from(atob(params['body']), (c) => c.charCodeAt(0))], {
@@ -46,9 +49,10 @@ describe('RawImages', () => {
     TestBed.tick();
     await settle();
     const request = http.expectOne((req) =>
-      req.urlWithParams.startsWith(`/githost/api/repositories/${REPO}/raw?`),
+      req.urlWithParams.startsWith(`/githost/api/repositories/${REPO.name}/raw?`),
     );
     const query = new URL(request.request.urlWithParams, 'http://githost').searchParams;
+    expect(query.get('project')).toBe(REPO.project);
     expect(query.get('rev')).toBe(SHA);
     expect(query.get('path')).toBe(PATH);
     expect(request.request.responseType).toBe('blob');
@@ -70,7 +74,7 @@ describe('RawImages', () => {
   it('reads an image once per repository, commit and path, keyed by them', async () => {
     const key = store.image(REPO, SHA, PATH);
     TestBed.tick();
-    expect(key).toBe(`${REPO}@${SHA}#${PATH}`);
+    expect(key).toBe(`${REPO.project}/${REPO.name}@${SHA}#${PATH}`);
     expect(rawImageKey(REPO, SHA, PATH)).toBe(key);
     expect(store.read(key)).toEqual({ status: 'loading' });
     (await pending()).flush(PNG);
@@ -79,6 +83,21 @@ describe('RawImages', () => {
     store.image(REPO, SHA, PATH);
     await settle();
     http.expectNone(() => true);
+  });
+
+  it('reads a repository named by its id alone by the id, and holds two projects’ apart', async () => {
+    const byId = store.image(params['repositoryId'], SHA, PATH);
+    TestBed.tick();
+    await settle();
+    http
+      .expectOne(
+        `/githost/api/repositories/${params['repositoryId']}/raw?rev=${SHA}&path=${encodeURIComponent(PATH)}`,
+      )
+      .flush(PNG);
+    expect(await answered(byId)).toEqual({ status: 'loaded', blob: PNG });
+    expect(rawImageKey({ ...REPO, project: 'other' }, SHA, PATH)).not.toBe(
+      rawImageKey(REPO, SHA, PATH),
+    );
   });
 
   it('says a blob past the size cap is too large, with its size', async () => {
@@ -112,7 +131,7 @@ describe('RawImages', () => {
     store.image(REPO, SHA, PATH);
     (await pending()).flush(PNG);
     await answered(rawImageKey(REPO, SHA, PATH));
-    expect(store.side({ repoId: REPO, rev: SHA, path: PATH })).toEqual({
+    expect(store.side({ repository: REPO, rev: SHA, path: PATH })).toEqual({
       status: 'loaded',
       blob: PNG,
     });
@@ -131,7 +150,7 @@ describe('RawImages', () => {
       TestBed.tick();
       await settle();
       const request = http.expectOne((req) =>
-        req.urlWithParams.startsWith(`/githost/api/repositories/${REPO}/raw?`),
+        req.urlWithParams.startsWith(`/githost/api/repositories/${REPO.name}/raw?`),
       );
       const query = new URL(request.request.urlWithParams, 'http://githost').searchParams;
       expect(query.get('rev')).toBe(SHA);
@@ -142,7 +161,7 @@ describe('RawImages', () => {
 
     /** The side once it stops loading (or the last one seen). */
     async function sideOnceSettled() {
-      const read = { repoId: REPO, rev: SHA, path: REF };
+      const read = { repository: REPO, rev: SHA, path: REF };
       for (let i = 0; i < 10; i++) {
         TestBed.tick();
         const side = store.side(read);
@@ -164,7 +183,7 @@ describe('RawImages', () => {
 
     it('reads the reference, then the image it names from the store', async () => {
       store.image(REPO, SHA, REF);
-      expect(store.side({ repoId: REPO, rev: SHA, path: REF })).toEqual({ status: 'loading' });
+      expect(store.side({ repository: REPO, rev: SHA, path: REF })).toEqual({ status: 'loading' });
       (await pendingRef()).flush(refText());
       (await pendingBlob()).flush(PNG);
       expect(await sideOnceSettled()).toEqual({ status: 'loaded', blob: PNG });

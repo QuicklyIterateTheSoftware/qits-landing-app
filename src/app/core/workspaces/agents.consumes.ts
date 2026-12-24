@@ -53,15 +53,14 @@ export type ProjectSlot = NonNullable<
 
 /**
  * `LIST_WRAPPER_AGENTS` (`agents.operations.ts`), the Agents page: every agent (`listAgents`,
- * unfiltered, newest first), of which the page keeps the wrapper's that are not removed — as
- * qits-workspaces-frontend's overview did — to count those each slot hosts (`workspaceRowId`) and
+ * unfiltered, newest first), of which the page keeps those not removed that a
+ * listed slot hosts (`workspaceRowId`) or that work on an item of the project (`entityId`), to count those each slot hosts (`workspaceRowId`) and
  * to follow their lifecycle events (`agentId`). Each with its item, its slot, its run state and
  * what it waits on (qits-1229).
  */
 export const LIST_PROJECT_AGENTS = [
   'agents[].agentId',
   'agents[].workspaceRowId',
-  'agents[].repositoryId',
   'agents[].entityId',
   'agents[].entityTitle',
   'agents[].entityStatus',
@@ -163,8 +162,8 @@ export type AgentActiveProcess = Consumed<
 >;
 
 /**
- * `ITEM_AGENTS`: which of a work item's agents is ACTIVE (`listAgents?workId=`,
- * newest first), so the item's old agent address (`work/detail/<qualified id>/agent[/<tab>]`) can
+ * `ITEM_AGENTS`: a work item's ACTIVE agent (`listAgents?workId=&state=ACTIVE`,
+ * by the item's qualified id), so the item's old agent address (`work/detail/<qualified id>/agent[/<tab>]`) can
  * lead to that agent's page (`agents/<agent id>`).
  */
 export const LIST_ITEM_AGENTS = ['agents[].agentId', 'agents[].state'] as const;
@@ -176,15 +175,12 @@ export type ItemAgent = NonNullable<
 
 /**
  * `AGENT_DETAIL`, an agent's page (`agents/<agent id>`, epic qits-1681): the agent (`getAgent`, in
- * any state), with what it works on (its item, the item's status and block), where (its slot and
- * repository), how it runs and what it waits on. Its open waits and its attention come from the
+ * any state), with what it works on (its item, the item's status and block), where (its slot), how it runs and what it waits on. Its open waits and its attention come from the
  * project's list (`PROJECT_AGENTS`), which the recorded `getAgent` does not carry.
  */
 export const GET_AGENT = [
   'agentId',
   'workspaceRowId',
-  'repositoryId',
-  'workId',
   'entityId',
   'entityTitle',
   'entityStatus',
@@ -227,8 +223,6 @@ export type AgentDetail = Consumed<GetAgentResponses[200], typeof GET_AGENT>;
 export const PROJECT_AGENTS = [
   'agents[].agentId',
   'agents[].workspaceRowId',
-  'agents[].repositoryId',
-  'agents[].workId',
   'agents[].entityId',
   'agents[].entityTitle',
   'agents[].entityStatus',
@@ -246,7 +240,6 @@ export const PROJECT_AGENTS = [
   'agents[].waits[].createdAt',
   'agents[].waits[].subjectKind',
   'agents[].waits[].subjectRef',
-  'agents[].waits[].subjectId',
   'agents[].waits[].subjectQualifiedId',
   'agents[].waits[].targetStates',
   'agents[].waits[].subjectState',

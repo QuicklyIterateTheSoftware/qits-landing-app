@@ -19,7 +19,7 @@ import { RAW_FILE, rawImageParams } from './raw-images.operations';
  * the operation's own `fetch` with the params `RawImages` sends.
  *
  * One interaction: an image's bytes, from qits-githost's state `a repository with an image on
- * main` (a 1x1 PNG at `docs/screenshot.png`). The answer is no JSON, so it binds the status, the
+ * main, asked for by its name` (a 1x1 PNG at `docs/screenshot.png`). The answer is no JSON, so it binds the status, the
  * `Content-Type` and that the body is a PNG (`response`), never the bytes. The recording reads the
  * image at `rev=main`, so the request does too; the app itself always passes a full commit sha.
  */
@@ -27,7 +27,7 @@ const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-githost-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
-const STATE = 'a repository with an image on main';
+const STATE = 'a repository with an image on main, asked for by its name';
 
 let dir = '';
 let pact: PactV4;
@@ -79,7 +79,13 @@ describe('qits-landing-app → qits-githost-service pact: raw images', () => {
     }).executeTest(async (server) => {
       const { rev, path } = exampleQuery(op);
       const { data, error } = await at(server.url, () =>
-        RAW_FILE.fetch(rawImageParams(op.params['repositoryId'], rev, path)),
+        RAW_FILE.fetch(
+          rawImageParams(
+            { project: op.params['projectSlug'], name: op.params['repoName'] },
+            rev,
+            path,
+          ),
+        ),
       );
       expect(error).toBeUndefined();
       const blob = data instanceof Blob ? data : undefined;

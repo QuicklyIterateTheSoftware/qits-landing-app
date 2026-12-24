@@ -86,7 +86,7 @@ const REFOLDED = 'a release request folded again after its release failed';
 const KEPT = 'a finalized release request that kept the preparation of its fold';
 
 /** qits-githost's commits, whose first one's changed files answer an opened commit. */
-const COMMITS = 'a repository with a branch off main';
+const COMMITS = 'a repository with a branch off main, asked for by its name';
 
 /** qits-release's review threads of a request: one open, on lines of `src/app.go` (qits-3668). */
 const THREADED = 'a release request with a review thread';
@@ -169,10 +169,10 @@ describe('ReleaseRequestPage (screenshots)', () => {
         (tab ? `?tab=${tab}` : ''),
     );
     http
-      .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+      .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
       .flush(
         await goldenMaster(
-          'a project with repository rows',
+          'a project with repository rows, asked for by its slug',
           'listProjectRepositoryRecords',
           'qits-githost',
         ),

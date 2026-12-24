@@ -18,7 +18,7 @@ import {
 } from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
 import { ComponentFacts, type RepositoryFacts } from '$core/repositories/component-facts';
-import { needsBackupSignIn, signInRepositoryId } from '$core/repositories/remote-login';
+import { needsBackupSignIn, signInRepository } from '$core/repositories/remote-login';
 import {
   backupOrganisation,
   backupSecretCommand,
@@ -39,6 +39,7 @@ import { TreeFolder } from '$ui/components/tree-folder/tree-folder';
 import { RemoteLoginPanel } from '$patterns/repositories/remote-login-panel/remote-login-panel';
 import { RepositoryCard } from '$patterns/repositories/repository-card/repository-card';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
+import { type RepositoryRef } from '$core/repositories/repository-ref';
 
 /**
  * A project's repositories, at `/projects/<slug>/repositories`, laid out like the wrapper's
@@ -93,7 +94,7 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Components" [actions]="headerActions()">
-        @if ((needsSignIn() || tokenNeeded()) && !terminalRepoId()) {
+        @if ((needsSignIn() || tokenNeeded()) && !terminalRepository()) {
           <div
             class="mb-4 flex flex-col items-start gap-2 rounded-md border border-warning-line bg-warning-soft px-3 py-2.5 text-sm"
             role="alert"
@@ -106,7 +107,7 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
                 Sign in once and every repository’s backup works again: the credentials go to the
                 platform’s shared store.
               </p>
-              @if (signInRepoId()) {
+              @if (signInThrough()) {
                 <ui-action-button [action]="alertSignIn" />
               } @else {
                 <p class="m-0 text-warning-strong">
@@ -118,7 +119,7 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
               <div
                 class="backup-token flex flex-col items-start gap-1.5 text-warning-strong"
                 data-qits-source="qits-githost-goservice#listProjectRepositoryRecords"
-                data-qits-derived="entries.repository.backupUrl entries.repository.lastBackup wrapper.repositoryId"
+                data-qits-derived="entries.repository.backupUrl entries.repository.lastBackup wrapper.repositoryName"
               >
                 <p class="m-0">
                   The project’s GitHub backup token is missing or was rejected. Create a new
@@ -146,12 +147,12 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
             }
           </div>
         }
-        @if (terminalRepoId(); as repositoryId) {
+        @if (terminalRepository(); as repository) {
           <app-remote-login-panel
             class="mb-6"
-            [repositoryId]="repositoryId"
+            [repository]="repository"
             (ended)="signInEnded()"
-            (closed)="terminalRepoId.set(null)"
+            (closed)="terminalRepository.set(null)"
           />
         }
         @if (syncNote(); as note) {
@@ -234,17 +235,17 @@ export class ProjectRepositoriesPage {
   private readonly selected = inject(SelectedProject);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** The open project's id, in the browser only: the read waits for it. */
-  private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+  /** The open project's slug once the project is known, in the browser only: the read waits for it. */
+  private readonly projectSlug = computed(() =>
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   /** The open project's repositories, read again after a commit to its wrapper's main branch. */
   protected readonly repositories = qitsResource(
     PROJECT_REPOSITORIES,
     () => {
-      const projectId = this.projectId();
-      return projectId ? { path: { project: projectId } } : undefined;
+      const project = this.projectSlug();
+      return project ? { path: { project } } : undefined;
     },
     { refreshOn: { names: ['SCMPublishCommit'], when: (event) => this.commitsToWrapper(event) } },
   );
@@ -314,7 +315,7 @@ export class ProjectRepositoriesPage {
   /** The project's backup organisation on GitHub, off the backup urls; null when none names one. */
   protected readonly backupOrg = computed(() => {
     const repositories = this.answer();
-    return backupOrganisation(repositories?.entries ?? [], repositories?.wrapper?.repositoryId);
+    return backupOrganisation(repositories?.entries ?? [], repositories?.wrapper);
   });
 
   /** GitHub's fine-grained token form, prefilled for the backup organisation and this project. */
@@ -327,22 +328,22 @@ export class ProjectRepositoriesPage {
   protected readonly secretCommand = computed(() => backupSecretCommand(this.slug()));
 
   /** The repository the sign-in terminal pushes through; null when none has a backup remote. */
-  protected readonly signInRepoId = computed(() => {
+  protected readonly signInThrough = computed(() => {
     const repositories = this.answer();
-    return signInRepositoryId(repositories?.entries ?? [], repositories?.wrapper?.repositoryId);
+    return signInRepository(repositories?.entries ?? [], repositories?.wrapper);
   });
 
   /**
    * The repository the open terminal pushes through, or null while it is closed. Fixed when it
-   * opens: the re-reads after the session ends can change `signInRepoId`, and a new id would be a
+   * opens: the re-reads after the session ends can change `signInThrough`, and another repository would be a
    * new socket, so a new `git push`.
    */
-  protected readonly terminalRepoId = signal<string | null>(null);
+  protected readonly terminalRepository = signal<RepositoryRef | null>(null);
 
-  /** Opens the sign-in terminal through `signInRepoId`'s repository. */
+  /** Opens the sign-in terminal through `signInThrough`'s repository. */
   private openSignIn(): void {
     this.syncNote.set('');
-    this.terminalRepoId.set(this.signInRepoId());
+    this.terminalRepository.set(this.signInThrough());
   }
 
   /** The sign-in in the alert, which shows while a backup asks for it. */
@@ -378,7 +379,7 @@ export class ProjectRepositoriesPage {
    */
   protected readonly headerActions = computed((): Action[] => [
     this.newRepository,
-    ...(this.signInRepoId() && !this.needsSignIn() && !this.terminalRepoId()
+    ...(this.signInThrough() && !this.needsSignIn() && !this.terminalRepository()
       ? [this.headerSignIn]
       : []),
   ]);
@@ -403,11 +404,11 @@ export class ProjectRepositoriesPage {
    * needed" back into an outcome; if not, the badges come back unchanged.
    */
   protected async signInEnded(): Promise<void> {
-    const projectId = this.selected.project()?.id;
-    if (!projectId) return;
+    const project = this.selected.project()?.slug;
+    if (!project) return;
     this.repositories.reload();
     const scheduled = await this.sync
-      .run({ path: { project: projectId } })
+      .run({ path: { project } })
       .then((answer) => (answer ? (answer.scheduled ?? 0) : null))
       .catch(() => null);
     if (scheduled === null) {

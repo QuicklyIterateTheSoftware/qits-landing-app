@@ -28,27 +28,27 @@ export type SubjectKind =
 export interface WaitLike {
   readonly id?: string;
   readonly label?: string;
-  readonly subjectKind?: SubjectKind;
-  readonly subjectRef?: string;
-  readonly subjectId?: string;
-  readonly subjectQualifiedId?: string;
-  readonly subjectState?: string;
+  readonly subjectKind?: SubjectKind | null;
+  /** The subject as the wait was opened on it: a qualified id, an id, or a step run's id. */
+  readonly subjectRef?: string | null;
+  readonly subjectQualifiedId?: string | null;
+  readonly subjectState?: string | null;
 }
 
 /** What an agent needs a person for, as the listing gives it. */
 export interface AttentionLike {
   readonly code?: AttentionCode;
-  readonly reason?: string;
-  readonly since?: string;
-  readonly waitId?: string;
+  readonly reason?: string | null;
+  readonly since?: string | null;
+  readonly waitId?: string | null;
 }
 
 /** An agent, cut to what these functions read. */
 export interface AttentionAgent {
-  /** The agent's work item, by its qualified id (`<slug>-<n>`). */
-  readonly entityId?: string;
+  /** The agent's work item, by its qualified id (`<slug>-<n>`); null when it is not known. */
+  readonly entityId?: string | null;
   readonly waits?: readonly WaitLike[];
-  readonly attention?: AttentionLike;
+  readonly attention?: AttentionLike | null;
 }
 
 /** A release request's gate, as qits-projects lists it. */
@@ -80,9 +80,9 @@ export interface WaitContext {
    * subject's `kind` and `id` (epic qits-2000).
    */
   readonly slug: string;
-  /** The project's release requests, matched by `subjectId` or `subjectQualifiedId`. */
+  /** The project's release requests, matched by `subjectQualifiedId` or `subjectRef`. */
   readonly releaseRequests?: readonly ReleaseRequestLike[];
-  /** The open project's work, matched by `subjectId` or `subjectQualifiedId`. */
+  /** The open project's work, matched by `subjectQualifiedId` or `subjectRef`. */
   readonly work?: readonly WorkLike[];
 }
 
@@ -135,13 +135,19 @@ export function attentionCount(
   return agents.filter(needsAttention).length;
 }
 
-/** Whether `entry` is the subject the wait names: by its uuid, or by its qualified id. */
-function names(wait: WaitLike, entry: { readonly id?: string; readonly qualifiedId?: string }) {
-  const ids = [wait.subjectId, wait.subjectRef].filter((id): id is string => !!id);
-  const qualified = [wait.subjectQualifiedId, wait.subjectRef].filter((id): id is string => !!id);
+/**
+ * Whether `entry` is the subject the wait names: by its qualified id (qits-4912), or as the wait was
+ * opened on it (`subjectRef`, which may be either id).
+ */
+export function namesSubject(
+  wait: WaitLike,
+  entry: { readonly id?: string; readonly qualifiedId?: string | null },
+): boolean {
+  const { subjectQualifiedId, subjectRef } = wait;
   return (
-    (!!entry.id && ids.includes(entry.id)) ||
-    (!!entry.qualifiedId && qualified.includes(entry.qualifiedId))
+    (!!entry.qualifiedId &&
+      (entry.qualifiedId === subjectQualifiedId || entry.qualifiedId === subjectRef)) ||
+    (!!entry.id && entry.id === subjectRef)
   );
 }
 
@@ -150,12 +156,12 @@ export function waitSubject(wait: WaitLike, ctx: WaitContext): WaitSubject {
   const label = wait.label ?? '';
   switch (wait.subjectKind) {
     case 'RELEASE_REQUEST': {
-      const request = ctx.releaseRequests?.find((r) => names(wait, r));
+      const request = ctx.releaseRequests?.find((r) => namesSubject(wait, r));
       const qualifiedId = request?.qualifiedId ?? wait.subjectQualifiedId;
       return {
         kind: 'RELEASE_REQUEST',
         text: qualifiedId ?? (label || (wait.subjectRef ?? '')),
-        state: request?.state ?? wait.subjectState,
+        state: request?.state ?? wait.subjectState ?? undefined,
         gates: request?.gates ?? [],
         id: qualifiedId ?? null,
       };
@@ -163,26 +169,31 @@ export function waitSubject(wait: WaitLike, ctx: WaitContext): WaitSubject {
     case 'CI_RUN': {
       // A qits-release step run, named by its whole id: a number, which a cut would turn into
       // another step's (qits-4063).
-      const stepRunId = wait.subjectId ?? wait.subjectRef;
+      const stepRunId = wait.subjectRef;
       return {
         kind: 'CI_RUN',
         text: stepRunId ? `Step run ${stepRunId}` : label,
-        state: wait.subjectState,
+        state: wait.subjectState ?? undefined,
         id: stepRunId ?? null,
       };
     }
     case 'WORK_ITEM':
     case 'COMMENTS': {
-      const item = ctx.work?.find((w) => names(wait, w));
+      const item = ctx.work?.find((w) => namesSubject(wait, w));
       const qualifiedId = wait.subjectQualifiedId ?? item?.qualifiedId;
       const itemText = qualifiedId ?? (label || (wait.subjectRef ?? ''));
       const target = { id: qualifiedId ?? null };
       return wait.subjectKind === 'WORK_ITEM'
-        ? { kind: 'WORK_ITEM', text: itemText, state: item?.status ?? wait.subjectState, ...target }
+        ? {
+            kind: 'WORK_ITEM',
+            text: itemText,
+            state: item?.status ?? wait.subjectState ?? undefined,
+            ...target,
+          }
         : {
             kind: 'COMMENTS',
             text: qualifiedId ? `Comments on ${qualifiedId}` : label,
-            state: wait.subjectState,
+            state: wait.subjectState ?? undefined,
             ...target,
           };
     }
@@ -190,7 +201,7 @@ export function waitSubject(wait: WaitLike, ctx: WaitContext): WaitSubject {
       return {
         kind: 'OTHER',
         text: label,
-        state: wait.subjectState,
+        state: wait.subjectState ?? undefined,
         id: null,
       };
   }

@@ -21,10 +21,10 @@ const params = workspacesGoldenMasters.operation(BOUND, 'listOpenWorkspaces').pa
 
 @Component({
   imports: [WorkspaceLink],
-  template: `<app-workspace-link [workId]="workId()" qualifiedId="qits-7" />`,
+  template: `<app-workspace-link [qualifiedId]="qualifiedId()" />`,
 })
 class Host {
-  readonly workId = input<string>();
+  readonly qualifiedId = input<string>();
 }
 
 /** `app-workspace-link` on qits-workspaces' open workspaces of "a project with workspaces …". */
@@ -46,7 +46,7 @@ describe('WorkspaceLink', () => {
 
   afterEach(() => http.verify());
 
-  async function render(workId: string, loaded = true) {
+  async function render(qualifiedId: string, loaded = true) {
     if (loaded) {
       TestBed.inject(WorkspaceActivity).wantOpen();
       TestBed.tick();
@@ -58,29 +58,29 @@ describe('WorkspaceLink', () => {
       TestBed.tick();
     }
     const fixture = TestBed.createComponent(Host);
-    fixture.componentRef.setInput('workId', workId);
+    fixture.componentRef.setInput('qualifiedId', qualifiedId);
     fixture.detectChanges();
     return fixture.nativeElement.querySelector('app-workspace-link') as HTMLElement;
   }
 
   it('links the workspace page of an item with an active workspace', async () => {
-    const link = await render(params['bugTicketId']);
+    const link = await render(params['bugTicketQualifiedId']);
     expect(link.classList.contains('hidden')).toBe(false);
     expect(link.querySelector('a')?.getAttribute('href')).toBe(
-      '/projects/qits/work/detail/qits-7/agent',
+      `/projects/qits/work/detail/${params['bugTicketQualifiedId']}/agent`,
     );
     expect(link.textContent?.trim()).toBe('Workspace');
   });
 
   it('hides itself for an item without one', async () => {
-    const link = await render(params['improvementTicketId']);
+    const link = await render(params['improvementTicketQualifiedId']);
     expect(link.classList.contains('hidden')).toBe(true);
     // Not rendered at all: no trigger a person cannot reach (qits-2225).
     expect(link.querySelector('a')).toBeNull();
   });
 
   it('hides itself until the open workspaces are loaded', async () => {
-    const link = await render(params['bugTicketId'], false);
+    const link = await render(params['bugTicketQualifiedId'], false);
     expect(link.classList.contains('hidden')).toBe(true);
     expect(link.querySelector('a')).toBeNull();
   });

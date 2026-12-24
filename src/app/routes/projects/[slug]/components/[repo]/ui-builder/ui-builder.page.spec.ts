@@ -62,7 +62,7 @@ const ID = '00000000-0000-4000-8000-000000000001';
 const PROJECT_REPOSITORIES = (() => {
   const answer = githostGoldenMaster<{
     entries: { repository: Record<string, unknown> & { id: string; name: string } }[];
-  }>('a project with a wrapper repository', 'listProjectRepositoryRecords');
+  }>('a project with a wrapper repository, asked for by its slug', 'listProjectRepositoryRecords');
   return {
     ...answer,
     entries: answer.entries.map((entry) =>
@@ -301,7 +301,11 @@ describe('UiBuilderPage', () => {
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
         {
           provide: SelectedProject,
-          useValue: { project: signal({ id: ID }), slug: signal(SLUG), url: signal('') },
+          useValue: {
+            project: signal({ id: ID, slug: SLUG }),
+            slug: signal(SLUG),
+            url: signal(''),
+          },
         },
         { provide: ThemePreferenceStore, useValue: { resolved: appScheme.asReadonly() } },
         // The agent dialog's terminal (qits-2157): a socket that opens when a case says so.
@@ -349,7 +353,7 @@ describe('UiBuilderPage', () => {
       .componentInstance as UiBuilderPage;
     harness.detectChanges();
     await settle();
-    http.expectOne(`/githost/api/projects/${ID}/repositories`).flush(PROJECT_REPOSITORIES);
+    http.expectOne(`/githost/api/projects/${SLUG}/repositories`).flush(PROJECT_REPOSITORIES);
     return { harness, page, fixture: harness.fixture };
   }
 

@@ -12,10 +12,10 @@ import {
 } from '../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
-const REPOSITORIES = 'a project with repository rows';
-const BRANCHES = 'a repository with a side branch';
+const REPOSITORIES = 'a project with repository rows, asked for by its slug';
+const BRANCHES = 'a repository with a side branch, asked for by its name';
 /** qits-githost's recording of a side branch's commits (`?branch=feature/contract`). */
-const COMMITS = 'a repository with a branch off main';
+const COMMITS = 'a repository with a branch off main, asked for by its name';
 const BRANCH = 'feature/contract';
 const REPO = 'contract-service';
 
@@ -50,21 +50,18 @@ describe('RepositoryCommitsPage (screenshots)', () => {
       'listProjectRepositoryRecords',
       'qits-githost',
     );
-    const id = repositories.entries.find(
-      (entry: { repository?: { name?: string } }) => entry.repository?.name === REPO,
-    )?.repository?.id;
     const opened = await openRoute(
       (project) =>
         `/projects/${project.slug}/components/${REPO}/commits?branch=${encodeURIComponent(BRANCH)}`,
     );
-    http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${opened.project.slug}/repositories`).flush(repositories);
     await opened.settled();
     http
-      .expectOne(`/githost/api/repositories/${id}`)
+      .expectOne(`/githost/api/repositories/${REPO}?project=${opened.project.slug}`)
       .flush(await goldenMaster(BRANCHES, 'getRepository', 'qits-githost'));
     await opened.settled();
     http
-      .expectOne(under(`/githost/api/repositories/${id}/commits`))
+      .expectOne(under(`/githost/api/repositories/${REPO}/commits`))
       .flush(await goldenMaster(COMMITS, 'listBranchCommits', 'qits-githost'));
     await opened.settled();
     return opened;

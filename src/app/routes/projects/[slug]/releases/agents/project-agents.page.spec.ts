@@ -27,7 +27,9 @@ import { flushProjectWork, readsProjectWork } from '../../../../../../testing/pr
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const SLOTS = 'a project with workspace slots hosting agents';
-const REPOSITORIES = 'a project with a wrapper repository';
+/** The slots of the wrapper `invoices`, asked for by its name and its project's slug (qits-4912). */
+const NAMED = 'an agent named by its work item';
+const REPOSITORIES = 'a project with a wrapper repository, asked for by its slug';
 const SLUG = 'contract-00000001';
 const PROJECT_ID = 'p-1';
 
@@ -56,7 +58,7 @@ describe('ProjectAgentsPage', () => {
         provideTestPlatformOrigins({}, { system: 'https://system.qits.example' }),
         {
           provide: SelectedProject,
-          useValue: { slug: signal(SLUG), project: signal({ id: PROJECT_ID }) },
+          useValue: { slug: signal(SLUG), project: signal({ id: PROJECT_ID, slug: SLUG }) },
         },
         // The app's one stream, faked; the page's resources read it as `app.config.ts` provides it.
         {
@@ -107,7 +109,7 @@ describe('ProjectAgentsPage', () => {
               id: 'w-1',
               label: 'the run to end',
               subjectKind: 'CI_RUN',
-              subjectId: 'run-1234567890',
+              subjectRef: 'run-1234567890',
               subjectState: 'RUNNING',
             },
           ],
@@ -116,12 +118,12 @@ describe('ProjectAgentsPage', () => {
       ],
     });
     const repositories = githostGoldenMaster(REPOSITORIES, 'listProjectRepositoryRecords');
-    http.expectOne(`/githost/api/projects/${PROJECT_ID}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${SLUG}/repositories`).flush(repositories);
     await answered(harness);
-    const wrapper = repositories.wrapper.repositoryId as string;
+    const wrapper = repositories.wrapper.repositoryName as string;
     http
-      .expectOne(`/workspaces/api/workspaces?repositoryId=${wrapper}`)
-      .flush(workspacesGoldenMaster(SLOTS, 'listWorkspaces'));
+      .expectOne(`/workspaces/api/workspaces?repositoryId=${wrapper}&project=${SLUG}`)
+      .flush(workspacesGoldenMaster(NAMED, 'listWorkspaces'));
     http.expectOne('/workspaces/api/agents').flush(workspacesGoldenMaster(SLOTS, 'listAgents'));
     await answered(harness);
 
@@ -161,21 +163,21 @@ describe('ProjectAgentsPage', () => {
     const active = `/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`;
     http.expectOne(active).flush({ agents: [] });
     http
-      .expectOne(`/githost/api/projects/${PROJECT_ID}/repositories`)
+      .expectOne(`/githost/api/projects/${SLUG}/repositories`)
       .flush(null, { status: 500, statusText: 'Server Error' });
     await answered(harness);
 
-    const status = (projectId: string): DomainEvent => ({
+    const status = (projectSlug: string): DomainEvent => ({
       name: 'AgentWaitOpened',
-      payload: JSON.stringify({ projectId, agentId: 'a-9' }),
+      payload: JSON.stringify({ projectId: projectSlug, projectSlug, agentId: 'a-9' }),
     });
     events.next(status('another-project'));
     await new Promise((resolve) => setTimeout(resolve, WORKSPACE_REFRESH_DEBOUNCE_MS + 100));
     await answered(harness);
     http.expectNone(active);
 
-    events.next(status(PROJECT_ID));
-    events.next(status(PROJECT_ID));
+    events.next(status(SLUG));
+    events.next(status(SLUG));
     await new Promise((resolve) => setTimeout(resolve, WORKSPACE_REFRESH_DEBOUNCE_MS + 100));
     await answered(harness);
     http.expectOne(active).flush({ agents: [] });
@@ -189,7 +191,7 @@ describe('ProjectAgentsPage', () => {
       .expectOne(`/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`)
       .flush({ agents: [] });
     http
-      .expectOne(`/githost/api/projects/${PROJECT_ID}/repositories`)
+      .expectOne(`/githost/api/projects/${SLUG}/repositories`)
       .flush(null, { status: 500, statusText: 'Server Error' });
     await answered(harness);
     const element = harness.routeNativeElement as HTMLElement;
@@ -216,7 +218,7 @@ describe('ProjectAgentsPage', () => {
       .expectOne(`/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`)
       .flush({ agents: [agent, { ...agent, agentId: 'a-3', entityId: `${SLUG}-13` }] });
     http
-      .expectOne(`/githost/api/projects/${PROJECT_ID}/repositories`)
+      .expectOne(`/githost/api/projects/${SLUG}/repositories`)
       .flush(null, { status: 500, statusText: 'Server Error' });
     flushProjectWork(http, PROJECT_ID, {
       entities: [
@@ -268,6 +270,53 @@ describe('ProjectAgentsPage', () => {
     expect(row('a-3')?.textContent).toContain('waiting on you');
   });
 
+  it('counts a slot’s agents by the slot: one without a known item, none of another project’s (qits-4912)', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(`/projects/${SLUG}/releases/agents`);
+    await settle();
+    // An agent dispatched while qits-projects was away: its item is not known (`entityId` null).
+    const recorded = workspacesGoldenMaster(NAMED, 'listAgents').agents[0];
+    const nameless = { ...recorded, agentId: 'a-5', entityId: null, entityTitle: null, waits: [] };
+    http
+      .expectOne(`/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`)
+      .flush({ agents: [nameless] });
+    const repositories = githostGoldenMaster(REPOSITORIES, 'listProjectRepositoryRecords');
+    http.expectOne(`/githost/api/projects/${SLUG}/repositories`).flush(repositories);
+    await answered(harness);
+    http
+      .expectOne((r) => r.url.startsWith('/workspaces/api/workspaces'))
+      .flush(workspacesGoldenMaster(NAMED, 'listWorkspaces'));
+    // The other project's wrapper has the same name, and its agent sits in a slot of its own.
+    const other = { ...recorded, agentId: 'b-1', entityId: 'other-9', workspaceRowId: 77 };
+    http.expectOne('/workspaces/api/agents').flush({ agents: [nameless, other] });
+    await answered(harness);
+
+    const element = harness.routeNativeElement as HTMLElement;
+    const row = element.querySelector('li[data-qits-item="agentId=a-5"]');
+    expect(row?.querySelector('a')?.getAttribute('href')).toBe(
+      `/projects/${SLUG}/releases/agents/a-5`,
+    );
+    expect(row?.querySelector('a[href*="/work/detail/"]')).toBeNull();
+    const slot = element.querySelector('li[data-qits-item="id=1"]');
+    expect(slot?.textContent?.replace(/\s+/g, ' ')).toContain('1 agent');
+    expect(slot?.textContent).not.toContain('2 agents');
+
+    // An event about the other project's agent reads nothing again here.
+    events.next({
+      name: 'AgentPlaced',
+      payload: JSON.stringify({
+        agentId: 'b-1',
+        workQualifiedId: 'other-9',
+        workspaceId: '77',
+        repositoryId: 'elsewhere',
+        repoName: repositories.wrapper.repositoryName,
+      }),
+    });
+    await new Promise((resolve) => setTimeout(resolve, WORKSPACE_REFRESH_DEBOUNCE_MS + 100));
+    await answered(harness);
+    http.expectNone('/workspaces/api/agents');
+  });
+
   it('marks an ad-hoc agent and its workspace with their leader (qits-4758), and as admin (qits-5065)', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(`/projects/${SLUG}/releases/agents`);
@@ -278,7 +327,7 @@ describe('ProjectAgentsPage', () => {
       .expectOne(`/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`)
       .flush({ agents: [fox, owl] });
     const repositories = githostGoldenMaster(REPOSITORIES, 'listProjectRepositoryRecords');
-    http.expectOne(`/githost/api/projects/${PROJECT_ID}/repositories`).flush(repositories);
+    http.expectOne(`/githost/api/projects/${SLUG}/repositories`).flush(repositories);
     await answered(harness);
     http
       .expectOne((r) => r.url.startsWith('/workspaces/api/workspaces'))

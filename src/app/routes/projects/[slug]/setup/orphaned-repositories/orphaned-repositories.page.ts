@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID } from '@angular/core';
 import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
+import type { StoredRepositories } from '$core/code/code.consumes';
 import { STORED_REPOSITORIES } from '$core/code/code.operations';
 import { PLATFORM_REPOSITORIES } from '$core/code/history.operations';
 import { loadState } from '$core/resources/load-state';
@@ -156,7 +157,8 @@ export class OrphanedRepositoriesPage {
   );
 
   protected readonly storedAnswer = computed(
-    () => (this.stored.hasValue() ? this.stored.value() : undefined) ?? {},
+    (): Partial<StoredRepositories> =>
+      (this.stored.hasValue() ? this.stored.value() : undefined) ?? {},
   );
 
   /** The stored repositories no project names. */

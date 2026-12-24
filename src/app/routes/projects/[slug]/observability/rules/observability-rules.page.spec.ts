@@ -16,7 +16,7 @@ import { ObservabilityRulesPage } from './observability-rules.page';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-const RULES_STATE = 'metric rules of a deployed repository';
+const RULES_STATE = 'metric rules of a project asked for by its slug';
 const RULES = '/observability/api/rules';
 const PROJECT_ID = 'project-1';
 
@@ -30,7 +30,7 @@ const recorded = (): MetricRules =>
 
 /**
  * The Rules page (qits-3215) on answers no recording holds, each derived from qits-observability's
- * recorded rules ("metric rules of a deployed repository"): the rules out of order (the page lists
+ * recorded rules ("metric rules of a project asked for by its slug"): the rules out of order (the page lists
  * them worst first whatever the answer's order), none (where rules are declared), a WARN rule with
  * an open issue, and a refusal. Skipped until the `@qits/observability-golden-masters` pin records
  * the state.

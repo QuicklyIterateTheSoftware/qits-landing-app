@@ -8,11 +8,12 @@ import type { Consumed } from '@qits/angular';
  */
 
 /**
- * `load()`: per repository, whether it is counted, and its main and test lines per language, with
+ * `load()`: per repository (its name and its project's slug, qits-4946), whether it is counted, and its main and test lines per language, with
  * the language's category (only CODE is shown).
  */
 export const LIST_LOC = [
-  'entries[].repositoryId',
+  'entries[].repository',
+  'entries[].projectSlug',
   'entries[].status',
   'entries[].languages[].language',
   'entries[].languages[].category',

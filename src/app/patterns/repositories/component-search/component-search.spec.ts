@@ -53,7 +53,7 @@ describe('ComponentSearch', () => {
         provideHeyApiClient(githostClient),
         {
           provide: SelectedProject,
-          useValue: { project: signal({ id: 'p1' }), slug: signal('qits') },
+          useValue: { project: signal({ id: 'p1', slug: 'qits' }), slug: signal('qits') },
         },
       ],
     });
@@ -69,7 +69,7 @@ describe('ComponentSearch', () => {
     expect(said()).toBe('Reading the components…');
 
     TestBed.inject(HttpTestingController)
-      .expectOne(() => true)
+      .expectOne('/githost/api/projects/qits/repositories')
       .flush(body, { status, statusText: 'answered' });
     await settle();
     fixture.detectChanges();

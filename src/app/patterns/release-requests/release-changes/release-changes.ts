@@ -79,6 +79,7 @@ import { ChangeList, type ChangeEntry } from '$ui/components/change-list/change-
 import { type DiffRange, DiffViewer, shownNewLines } from '$ui/components/diff-viewer/diff-viewer';
 import { ImageDiff } from '$ui/components/image-diff/image-diff';
 import { Spinner } from '$ui/components/spinner/spinner';
+import { type AskedRepository } from '$core/repositories/repository-ref';
 
 /** A file without threads. */
 const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
@@ -426,6 +427,8 @@ export class ReleaseChangesView {
 
   readonly request = input.required<ReleaseRequest>();
 
+  /** The request's repository, as the githost is asked for an image's bytes (qits-4946). */
+  readonly repository = input.required<AskedRepository>();
   /** The project's slug: the work ids the pin's commit messages name are its (qits-1897). */
   readonly slug = input<string>('');
 
@@ -754,7 +757,7 @@ export class ReleaseChangesView {
     }
     const set = this.answer();
     const file = this.files().find((entry) => entry.path === path);
-    return file ? this.planned(file, this.repoId(), set.base, set.mergedSha) : null;
+    return file ? this.planned(file, this.repository(), set.base, set.mergedSha) : null;
   });
 
   /** The chosen image's sides, as `ui-image-diff` draws them; null when no image is chosen. */
@@ -791,7 +794,7 @@ export class ReleaseChangesView {
         }
         // An image is read as bytes, never as a diff.
         for (const read of [image?.reads.before, image?.reads.after]) {
-          if (read) this.images.image(read.repoId, read.rev, read.path);
+          if (read) this.images.image(read.repository, read.rev, read.path);
         }
       });
     });
@@ -804,11 +807,11 @@ export class ReleaseChangesView {
 
   private planned(
     file: ImageChange,
-    repoId: string | null | undefined,
+    repository: AskedRepository | null | undefined,
     before: string | null | undefined,
     after: string | null | undefined,
   ) {
-    return { changeType: file.changeType, reads: imageReads(file, repoId, before, after) };
+    return { changeType: file.changeType, reads: imageReads(file, repository, before, after) };
   }
 
   /** Takes the next range, unless a comment on the present one is being sent. */

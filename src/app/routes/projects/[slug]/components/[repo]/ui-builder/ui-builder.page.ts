@@ -2177,8 +2177,8 @@ export class UiBuilderPage {
   private readonly repositories = qitsResource(
     PROJECT_REPOSITORIES,
     () => {
-      const projectId = this.browser ? this.selected.project()?.id : undefined;
-      return projectId ? { path: { project: projectId } } : undefined;
+      const project = this.browser ? this.selected.project()?.slug : undefined;
+      return project ? { path: { project } } : undefined;
     },
     { refreshOn: { names: ['SCMPublishCommit'], when: (event) => this.commitsToWrapper(event) } },
   );

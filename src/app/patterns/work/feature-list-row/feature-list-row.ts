@@ -96,7 +96,6 @@ import { WORK_MARKS } from '$core/work/work-marks';
               <app-workspace-link
                 card-corner
                 variant="corner"
-                [workId]="task.entry.id"
                 [qualifiedId]="task.entry.qualifiedId"
               />
               <ui-drag-handle
@@ -122,11 +121,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
       @if (status(feature); as featureStatus) {
         <ui-tag row-footer class="shrink-0" data-qits-derived="status" [label]="featureStatus" />
       }
-      <app-workspace-link
-        row-footer-end
-        [workId]="feature.entry.id"
-        [qualifiedId]="feature.entry.qualifiedId"
-      />
+      <app-workspace-link row-footer-end [qualifiedId]="feature.entry.qualifiedId" />
       <ui-drag-handle
         row-action
         data-qits-derived="qualifiedId"

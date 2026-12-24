@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import type { QitsOperationIdentity } from '@qits/angular';
 import { addGoldenInteraction } from '@qits/angular/testing';
+import type { CreateProjectRepository } from '../../api/githost';
 import { client as githostClient } from '../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../api/githost/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
@@ -18,6 +19,7 @@ import {
   DELETE_REPOSITORY,
   RECONCILE_REPOSITORIES,
 } from './repositories.operations';
+import { githostAddress } from '$core/repositories/repository-ref';
 
 /**
  * The repository writes' part of qits-landing-app's pact with qits-githost-goservice
@@ -28,14 +30,15 @@ import {
  * here when qits-projects stopped serving them (qits-3841).
  *
  * - `sync-backups-after-sign-in` (`BACKUP_SYNC`): the nudge after the backup sign-in, in "a
- *   repository with a backup twin" (one scheduled). No githost recording refuses it, so a refusal
+ *   repository with a backup twin, asked for by its project's slug" (one scheduled). No githost recording refuses it, so a refusal
  *   is the plain specs' (the page reads its status only);
  * - `create-repository` (`CREATE_REPOSITORY`, qits-3054): the new repository page adds a blank
  *   service with a component, in "a project with a wrapper repository", sending the recorded body;
  * - `reconcile-repositories` (`RECONCILE_REPOSITORIES`, qits-3054): Setup's Reconcile from the
- *   wrapper, in the same state (`qits-ci-service` KEPT, `contract-old-service` UNDECLARED);
+ *   wrapper, in that state "asked for by its slug" (`qits-ci-service` KEPT, `contract-old-service` UNDECLARED);
  * - `delete-undeclared-repository` (`DELETE_REPOSITORY`, qits-3087): Setup's Delete of the
- *   repository the wrapper does not name, in the same state, binding the status only;
+ *   repository the wrapper does not name, by its name and the project's slug, in the same state,
+ *   binding the status only;
  * - `sync-backups` (`BACKUP_SYNC`, qits-3087): Setup's Sync backups, in the state the sign-in's
  *   nudge uses.
  *
@@ -57,9 +60,11 @@ const OPERATIONS: readonly OwnedOperation[] = [
 ];
 
 /** One repository with a backup twin: the project's sync schedules one. */
-const TWIN = 'a repository with a backup twin';
+const TWIN = "a repository with a backup twin, asked for by its project's slug";
 /** A wrapper declaring `qits-ci-service`, and `contract-old-service`, which it does not name. */
-const WRAPPER = 'a project with a wrapper repository';
+const WRAPPER = 'a project with a wrapper repository, asked for by its slug';
+/** The same project; the githost records its create under this name alone, by the slug too. */
+const CREATES = 'a project with a wrapper repository';
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-repositories-operations-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -119,7 +124,7 @@ describe('qits-landing-app → qits-githost-goservice pact: the repository opera
 
   const sync = () =>
     BACKUP_SYNC.fetch({
-      path: { project: param(TWIN, 'backupSyncProjectRepositories', 'projectId') },
+      path: { project: param(TWIN, 'backupSyncProjectRepositories', 'projectSlug') },
     });
 
   it('sync-backups-after-sign-in: the store schedules every repository’s backup', () =>
@@ -129,12 +134,12 @@ describe('qits-landing-app → qits-githost-goservice pact: the repository opera
     }));
 
   it('create-repository: a blank service with a component is added to the project', () =>
-    given(CREATE_REPOSITORY, WRAPPER, 'create-repository').executeTest(async (server) => {
-      const operation = masters.operation(WRAPPER, 'createProjectRepository');
+    given(CREATE_REPOSITORY, CREATES, 'create-repository').executeTest(async (server) => {
+      const operation = masters.operation(CREATES, 'createProjectRepository');
       const { data } = await at(server.url, () =>
         CREATE_REPOSITORY.fetch({
           path: { project: operation.params['projectSlug'] },
-          body: operation.body as { name: string; component: string; archetype: string },
+          body: operation.body as CreateProjectRepository,
         }),
       );
       expect(data?.repository?.name).toBe('contract-api');
@@ -144,9 +149,11 @@ describe('qits-landing-app → qits-githost-goservice pact: the repository opera
   it('delete-undeclared-repository: a repository the wrapper does not name is deleted', () =>
     given(DELETE_REPOSITORY, WRAPPER, 'delete-undeclared-repository').executeTest(
       async (server) => {
-        const repoId = param(WRAPPER, 'deleteProjectRepository', 'undeclaredRepositoryId');
+        const { params } = masters.operation(WRAPPER, 'deleteProjectRepository');
         const { response } = await at(server.url, () =>
-          DELETE_REPOSITORY.fetch({ path: { repoId } }),
+          DELETE_REPOSITORY.fetch(
+            githostAddress({ project: params['projectSlug'], name: params['undeclaredRepoName'] }),
+          ),
         );
         expect(response?.status).toBe(200);
       },
@@ -162,7 +169,7 @@ describe('qits-landing-app → qits-githost-goservice pact: the repository opera
     given(RECONCILE_REPOSITORIES, WRAPPER, 'reconcile-repositories').executeTest(async (server) => {
       const { data } = await at(server.url, () =>
         RECONCILE_REPOSITORIES.fetch({
-          path: { project: param(WRAPPER, 'reconcileProjectRepositories', 'projectId') },
+          path: { project: param(WRAPPER, 'reconcileProjectRepositories', 'projectSlug') },
         }),
       );
       expect(data?.entries?.[0]?.outcome).toBe('KEPT');

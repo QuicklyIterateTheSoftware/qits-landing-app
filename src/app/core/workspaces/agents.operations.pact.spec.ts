@@ -32,10 +32,13 @@ import { LEFT_OUT_FIELDS } from './agents.consumes';
  * `pacts/qits-landing-app_qits-workspaces-service.json` beside `workspaces.store.pact.spec.ts`'s
  * and the writes' parts:
  *
- * - "a project with workspace slots hosting agents" (`show-project-workspaces`): the wrapper's
- *   slots — one RUNNING on a target, hosting the bug ticket's and the epic's agents — and every
- *   agent, the improvement ticket's QUEUED one with no slot among them. Moved here from
- *   `agents.store.pact.spec.ts` with `AgentsStore.loadProject`, unchanged;
+ * - "an agent named by its work item" (`show-project-workspaces`, qits-4912): the wrapper's slots,
+ *   asked for by its name and the project's slug — one RUNNING on a target;
+ * - "a project with workspace slots hosting agents" (`show-project-workspaces`): every agent, the
+ *   improvement ticket's QUEUED one with no slot among them. Moved here from
+ *   `agents.store.pact.spec.ts` with `AgentsStore.loadProject`;
+ * - "an agent working on a ticket asked for by its qualified id" (`show-work-item-agent`,
+ *   qits-4912): the item's ACTIVE agent, which its old agent address leads to;
  * - "a project with agents needing attention" (`show-project-agents`): the project's ACTIVE agents
  *   with their open waits and attention, the same request and state as the agents menu's
  *   `agents-menu` interaction, under the page's own trigger;
@@ -58,7 +61,7 @@ import { LEFT_OUT_FIELDS } from './agents.consumes';
  *   qits-1667); and the agent page's start, asked of the agent (`getAgentActiveProcess`): none is
  *   running;
  * - "an agent whose workspace is starting" (`show-work-item-agent`, `show-workspace-slot`): the bug
- *   ticket's ACTIVE agent, which its old agent address leads to, and its slot's page while the slot
+ *   ticket's ACTIVE agent, as the agent pages' specs show it, and its slot's page while the slot
  *   is PROVISIONING and a start is live (the agent page asks nothing of the slot since epic
  *   qits-1667);
  * - "a work item with no workspaces" (qits-2040, `show-work-item-agent`): the improvement ticket's
@@ -85,6 +88,10 @@ const OVERDUE = 'a project with an agent overdue on a release request';
 const SLOT = 'a workspace slot hosting agents';
 const STARTING = 'an agent whose workspace is starting';
 const NO_WORKSPACES = 'a work item with no workspaces';
+/** The wrapper `invoices` of `contract-qits`, its slots asked for by the two names (qits-4912). */
+const NAMED = 'an agent named by its work item';
+/** A ticket's ACTIVE agent, asked for by the ticket's qualified id. */
+const ON_TICKET = 'an agent working on a ticket asked for by its qualified id';
 const AGENT = 'an agent with a saved prompt draft';
 const NO_AGENT = 'no agent with that id';
 const STANDING = 'a running standing agent';
@@ -184,10 +191,11 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
   });
 
   it('show-project-workspaces: the wrapper’s slots', () =>
-    given(LIST_WRAPPER_SLOTS, PROJECT, 'show-project-workspaces').executeTest(async (server) => {
-      const repositoryId = param(PROJECT, 'listWorkspaces', 'repositoryId');
+    given(LIST_WRAPPER_SLOTS, NAMED, 'show-project-workspaces').executeTest(async (server) => {
+      const repositoryId = param(NAMED, 'listWorkspaces', 'repository');
+      const project = param(NAMED, 'listWorkspaces', 'project');
       const { data } = await at(server.url, () =>
-        LIST_WRAPPER_SLOTS.fetch({ query: { repositoryId } }),
+        LIST_WRAPPER_SLOTS.fetch({ query: { repositoryId, project } }),
       );
       const slot = data?.entries?.[0]?.workspace;
       expect(slot?.placement).toBe('TARGET');
@@ -299,6 +307,17 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
       expect(data?.technicalProcessId).toBeNull();
     }));
 
+  it('show-work-item-agent: the item’s ACTIVE agent, by the item’s qualified id', () =>
+    given(ITEM_AGENTS, ON_TICKET, 'show-work-item-agent').executeTest(async (server) => {
+      const workId = param(ON_TICKET, 'listAgents', 'ticketQualifiedId');
+      const { data } = await at(server.url, () =>
+        ITEM_AGENTS.fetch({ query: { workId, state: 'ACTIVE' } }),
+      );
+      expect(data?.agents?.[0]?.state).toBe('ACTIVE');
+    }));
+
+  // The two states below are recorded by the item's own id only. The app asks by the qualified id
+  // (above); their answers are what the agent pages and an item without an agent show.
   it('show-work-item-agent: the item’s agents, one of them ACTIVE', () =>
     given(ITEM_AGENTS, STARTING, 'show-work-item-agent').executeTest(async (server) => {
       const workId = param(STARTING, 'listAgents', 'bugTicketId');

@@ -26,7 +26,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { Stat } from '$ui/components/stat/stat';
 
 /** A repository as the card shows it: the entry's, cut to what `PROJECT_REPOSITORIES` reads. */
-type Repository = NonNullable<RepositoryEntry['repository']>;
+type Repository = Partial<NonNullable<RepositoryEntry['repository']>>;
 
 /** What the card shows before (or without) a repository: nothing. */
 const NO_REPOSITORY: Repository = {};

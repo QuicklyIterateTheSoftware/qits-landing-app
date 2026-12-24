@@ -224,14 +224,17 @@ export class WorkGraph {
   }
 
   /**
-   * The tree of the entities whose id is in `ids` and whose phase is one of `phases`, with their
+   * The tree of the entities whose qualified id is in `qualifiedIds` and whose phase is one of `phases`, with their
    * ancestors as context, in tree order. The In Progress tab draws the work an agent is on before
    * and after the board with it, whatever its status.
    */
-  treeOf(ids: ReadonlySet<string>, phases: readonly Phase[]): readonly WorkNode[] {
+  treeOf(qualifiedIds: ReadonlySet<string>, phases: readonly Phase[]): readonly WorkNode[] {
     const wanted = new Set<Phase | undefined>(phases);
     return this.treeWhere(
-      (entry) => !!entry.id && ids.has(entry.id) && wanted.has(this.phaseOf(entry)),
+      (entry) =>
+        !!entry.qualifiedId &&
+        qualifiedIds.has(entry.qualifiedId) &&
+        wanted.has(this.phaseOf(entry)),
       false,
     );
   }

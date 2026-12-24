@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CancelWaitData, CancelWaitResponse, CaptureWorkData, CaptureWorkResponse, CleanupBranchData, CleanupBranchResponse, ConnectDaemonData, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentData, CreateAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, CreateWaitData, CreateWaitResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, DispatchAgentData, DispatchAgentResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetMeData, GetMeResponse, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListProjectAgentsData, ListProjectAgentsResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListWaitsData, ListWaitsResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, PutProjectAgentsData, PutProjectAgentsResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, StartAdhocAgentData, StartAdhocAgentResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SweepBranchesData, SweepBranchesResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse } from '../types.gen';
+import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CancelWaitData, CancelWaitResponse, CaptureWorkData, CaptureWorkResponse, CleanupBranchData, CleanupBranchResponse, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentData, CreateAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, CreateWaitData, CreateWaitResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, DispatchAgentData, DispatchAgentResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetMeData, GetMeResponse, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListProjectAgentsData, ListProjectAgentsResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListWaitsData, ListWaitsResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, PutProjectAgentsData, PutProjectAgentsResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ReplaceAdhocAgentData, ReplaceAdhocAgentResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, StartAdhocAgentData, StartAdhocAgentResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SweepBranchesData, SweepBranchesResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse, UploadAgentImageData, UploadAgentImageResponse } from '../types.gen';
 
 /**
  * List your ad-hoc agents
@@ -75,6 +75,18 @@ export const stopAdhocAgentRequest = <ThrowOnError extends boolean = false>(opti
     responseStyle: 'data',
     method: 'POST',
     url: '/workspaces/api/adhoc/agents/{id}/stop',
+    ...options
+});
+
+/**
+ * Replace an ad-hoc agent's container
+ *
+ * Replaces the container of the agent's workspace with one of the current image, when its daemon is outdated: the lease ends and a new one, on the current image, waits to be claimed. Every agent of the workspace that runs stays RUNNING, and the new container's daemon starts each again on its session, with what it still had to hear. Refused while any of them is mid-turn. Only a person signed in with the qits CLI, and only for the agents they lead.
+ */
+export const replaceAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<ReplaceAdhocAgentData, ThrowOnError>): HttpRequest<ReplaceAdhocAgentResponse> => (options?.client ?? client).requestOptions<ReplaceAdhocAgentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/adhoc/agents/{id}/replace',
     ...options
 });
 
@@ -779,6 +791,25 @@ export const detectAgentFilesRequest = <ThrowOnError extends boolean = false>(op
 });
 
 /**
+ * Store an image that a person pastes into the agent's terminal
+ *
+ * The daemon of the agent's slot stores the image and answers its path in the container, to
+ * paste into the prompt. Whoever may open the agent's terminal may call it. The body is the
+ * image itself, at most 20 MB (20971520 bytes). Its first bytes say whether it is a PNG or a
+ * JPEG. An agent keeps its 50 newest images, and they go with the agent.
+ *
+ * A daemon from before this operation answers `404` with the message `No such endpoint` and no
+ * `code`. Without an agent, the message is another one or there is a `code`.
+ *
+ */
+export const uploadAgentImageRequest = <ThrowOnError extends boolean = false>(options: Options<UploadAgentImageData, ThrowOnError>): HttpRequest<UploadAgentImageResponse> => (options?.client ?? client).requestOptions<UploadAgentImageResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/agent/{agentId}/images',
+    ...options
+});
+
+/**
  * The agent's worktree
  *
  * The daemon of the agent's slot answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
@@ -851,16 +882,6 @@ export const refineWorkspacePromptRequest = <ThrowOnError extends boolean = fals
 });
 
 /**
- * The control socket of a workspace's daemon (WebSocket)
- */
-export const connectDaemonRequest = <ThrowOnError extends boolean = false>(options: Options<ConnectDaemonData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/workspaces/daemon/{id}',
-    ...options
-});
-
-/**
  * List your ad-hoc agents
  *
  * The live agents the caller leads, newest first, each with its workspace, session and open work items. Only a person signed in with the qits CLI, and only for the agents they lead.
@@ -918,6 +939,16 @@ export const startAdhocAgentResource = <ThrowOnError extends boolean = false>(op
 export const stopAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<StopAdhocAgentData, ThrowOnError> | undefined) => httpResource<StopAdhocAgentResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? stopAdhocAgentRequest(opts) : undefined;
+});
+
+/**
+ * Replace an ad-hoc agent's container
+ *
+ * Replaces the container of the agent's workspace with one of the current image, when its daemon is outdated: the lease ends and a new one, on the current image, waits to be claimed. Every agent of the workspace that runs stays RUNNING, and the new container's daemon starts each again on its session, with what it still had to hear. Refused while any of them is mid-turn. Only a person signed in with the qits CLI, and only for the agents they lead.
+ */
+export const replaceAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<ReplaceAdhocAgentData, ThrowOnError> | undefined) => httpResource<ReplaceAdhocAgentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? replaceAdhocAgentRequest(opts) : undefined;
 });
 
 /**
@@ -1487,6 +1518,23 @@ export const detectAgentFilesResource = <ThrowOnError extends boolean = false>(o
 });
 
 /**
+ * Store an image that a person pastes into the agent's terminal
+ *
+ * The daemon of the agent's slot stores the image and answers its path in the container, to
+ * paste into the prompt. Whoever may open the agent's terminal may call it. The body is the
+ * image itself, at most 20 MB (20971520 bytes). Its first bytes say whether it is a PNG or a
+ * JPEG. An agent keeps its 50 newest images, and they go with the agent.
+ *
+ * A daemon from before this operation answers `404` with the message `No such endpoint` and no
+ * `code`. Without an agent, the message is another one or there is a `code`.
+ *
+ */
+export const uploadAgentImageResource = <ThrowOnError extends boolean = false>(options: () => Options<UploadAgentImageData, ThrowOnError> | undefined) => httpResource<UploadAgentImageResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? uploadAgentImageRequest(opts) : undefined;
+});
+
+/**
  * The agent's worktree
  *
  * The daemon of the agent's slot answers. This service only checks the caller and passes the call on. The operation is copied from the spec of qits-workspace-godaemon.
@@ -1544,12 +1592,4 @@ export const listWorkspaceHarnessesResource = <ThrowOnError extends boolean = fa
 export const refineWorkspacePromptResource = <ThrowOnError extends boolean = false>(options: () => Options<RefineWorkspacePromptData, ThrowOnError> | undefined) => httpResource<RefineWorkspacePromptResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? refineWorkspacePromptRequest(opts) : undefined;
-});
-
-/**
- * The control socket of a workspace's daemon (WebSocket)
- */
-export const connectDaemonResource = <ThrowOnError extends boolean = false>(options: () => Options<ConnectDaemonData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? connectDaemonRequest(opts) : undefined;
 });

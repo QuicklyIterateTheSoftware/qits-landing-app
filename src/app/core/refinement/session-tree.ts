@@ -10,8 +10,8 @@ import type { RoomAgentSessions } from './room-sessions.consumes';
 export interface SessionSubagent {
   readonly agentId: string;
   readonly messageCount?: number;
-  readonly agentType?: string;
-  readonly description?: string;
+  readonly agentType?: string | null;
+  readonly description?: string | null;
   readonly firstTimestamp?: string;
 }
 
@@ -22,7 +22,7 @@ export interface SessionSubagent {
  */
 export interface SessionNode {
   readonly sessionId: string;
-  readonly firstRecordedAt?: string;
+  readonly firstRecordedAt?: string | null;
   readonly forkedFromSessionId?: string;
   readonly messageCount?: number;
   /** The newest command that drove it: the room's `commandId` while it runs this session. */
@@ -135,13 +135,13 @@ export interface SessionRow {
   readonly depth: number;
   /** Which root the row descends from, newest root 0: the lineage's colour. */
   readonly lineage: number;
-  readonly at?: string;
+  readonly at?: string | null;
   readonly messageCount?: number;
   readonly forked: boolean;
   /** The newest command that drove the session (none for a sub-agent). */
   readonly command?: string;
   /** What the agent wrote about a sub-agent, shown as written. */
-  readonly label?: string;
+  readonly label?: string | null;
 }
 
 /**

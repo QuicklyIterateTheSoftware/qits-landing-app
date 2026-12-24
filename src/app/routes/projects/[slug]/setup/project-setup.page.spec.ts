@@ -15,7 +15,7 @@ import { ProjectSetupPage, scheduledSentence } from './project-setup.page';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 /** The wrapper of this state names every repository but `contract-old-service`. */
-const RECORDED = 'a project with a wrapper repository';
+const RECORDED = 'a project with a wrapper repository, asked for by its slug';
 
 /** The recording as it is: `contract-old-service` is the one repository the wrapper does not name. */
 const withUndeclaredRepository = () =>
@@ -37,7 +37,7 @@ describe('ProjectSetupPage', () => {
   let http: HttpTestingController;
   const list = goldenMaster('a project exists', 'listProjects');
   const project = list.entries[0].project;
-  const repositoriesUrl = `/githost/api/projects/${project.id}/repositories`;
+  const repositoriesUrl = `/githost/api/projects/${project.slug}/repositories`;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -110,10 +110,10 @@ describe('ProjectSetupPage', () => {
 
     button('Confirm delete?')!.click();
     await refresh();
-    const undeclaredId = withUndeclaredRepository().entries.find(
-      (entry: { repository: { name: string } }) => entry.repository.name === 'contract-old-service',
-    ).repository.id;
-    const call = http.expectOne(`/githost/api/repositories/${undeclaredId}`);
+    // By the project's slug and the repository's name (qits-4946).
+    const call = http.expectOne(
+      `/githost/api/repositories/contract-old-service?project=${project.slug}`,
+    );
     expect(call.request.method).toBe('DELETE');
     call.flush(githostGoldenMaster(RECORDED, 'deleteProjectRepository'));
     await refresh();
@@ -148,10 +148,10 @@ describe('ProjectSetupPage', () => {
     await refresh();
     button('Sync backups')!.click();
     await refresh();
-    const call = http.expectOne(`/githost/api/projects/${project.id}/repositories/backup-sync`);
+    const call = http.expectOne(`/githost/api/projects/${project.slug}/repositories/backup-sync`);
     expect(call.request.method).toBe('POST');
     const answer = githostGoldenMaster(
-      'a repository with a backup twin',
+      "a repository with a backup twin, asked for by its project's slug",
       'backupSyncProjectRepositories',
     );
     call.flush(answer);

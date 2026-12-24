@@ -200,7 +200,7 @@ describe('WorkGraph', () => {
     expect(new WorkGraph(mixed).tree('backlog').map(shape)).toEqual(['~epic(odd)']);
   });
 
-  it('gives the work with these ids in these phases, with ancestors as context', () => {
+  it('gives the work with these qualified ids in these phases, with ancestors as context', () => {
     const work = [
       entry('reported', 'TICKET', 'REPORTED'),
       entry('refined', 'EPIC', 'REFINED'),
@@ -211,13 +211,18 @@ describe('WorkGraph', () => {
       entry('idle', 'TICKET', 'REPORTED'),
     ];
     const graph = new WorkGraph(work);
-    const ids = new Set(['reported', 'f', 'busy', 'verified', 'done']);
+    const named = ['reported', 'f', 'busy', 'verified', 'done'];
+    const ids = new Set(
+      work.flatMap((each) => (named.includes(each.id ?? '') ? [each.qualifiedId ?? ''] : [])),
+    );
     expect(graph.treeOf(ids, ['backlog', 'schedule']).map(shape)).toEqual([
       'reported',
       '~refined(f)',
     ]);
     expect(graph.treeOf(ids, ['acceptance', 'archive']).map(shape)).toEqual(['verified', 'done']);
     expect(graph.treeOf(new Set(), ['backlog'])).toEqual([]);
+    // An entity's own id names nothing here (qits-4912).
+    expect(graph.treeOf(new Set(named), ['backlog', 'schedule'])).toEqual([]);
   });
 
   it('archives an entity whose parent is not in the list, as its closed parent would (qits-5108)', () => {

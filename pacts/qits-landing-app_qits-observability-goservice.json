@@ -587,10 +587,10 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "a metric rule with an open issue",
+          "name": "a metric rule with an open issue asked for by the names of project and repository",
           "params": {
-            "project": "00000000-0000-4000-8000-0000000000b1",
-            "repositoryId": "00000000-0000-4000-8000-0000000000a1",
+            "project": "contract",
+            "repositoryName": "qits-example-service",
             "ruleId": "latency-p95"
           }
         }
@@ -598,8 +598,14 @@
       "request": {
         "generators": {
           "path": {
-            "expression": "/observability/api/rules/${repositoryId}/${ruleId}",
+            "expression": "/observability/api/rules/${repositoryName}/${ruleId}",
             "type": "ProviderState"
+          },
+          "query": {
+            "project": {
+              "expression": "${project}",
+              "type": "ProviderState"
+            }
           }
         },
         "matchingRules": {
@@ -608,13 +614,29 @@
             "matchers": [
               {
                 "match": "regex",
-                "regex": "^/observability/api/rules/00000000-0000-4000-8000-0000000000a1/latency-p95$"
+                "regex": "^/observability/api/rules/qits-example-service/latency-p95$"
               }
             ]
+          },
+          "query": {
+            "project": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract$"
+                }
+              ]
+            }
           }
         },
         "method": "GET",
-        "path": "/observability/api/rules/00000000-0000-4000-8000-0000000000a1/latency-p95"
+        "path": "/observability/api/rules/qits-example-service/latency-p95",
+        "query": {
+          "project": [
+            "contract"
+          ]
+        }
       },
       "response": {
         "body": {
@@ -3507,17 +3529,41 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "metric rules of a deployed repository",
+          "name": "metric rules of a project asked for by its slug",
           "params": {
-            "project": "00000000-0000-4000-8000-0000000000b1",
-            "repositoryId": "00000000-0000-4000-8000-0000000000a1",
-            "ruleId": "latency-p95"
+            "project": "contract"
           }
         }
       ],
       "request": {
+        "generators": {
+          "query": {
+            "project": {
+              "expression": "${project}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "project": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract$"
+                }
+              ]
+            }
+          }
+        },
         "method": "GET",
-        "path": "/observability/api/rules"
+        "path": "/observability/api/rules",
+        "query": {
+          "project": [
+            "contract"
+          ]
+        }
       },
       "response": {
         "body": {

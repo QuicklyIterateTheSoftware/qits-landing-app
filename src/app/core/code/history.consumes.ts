@@ -44,7 +44,6 @@ const FILE_WITH_PIN = [
   'changeType',
   'oldSha',
   'newSha',
-  'submodule.repositoryId',
   'submodule.name',
   'submodule.oldSha',
   'submodule.newSha',

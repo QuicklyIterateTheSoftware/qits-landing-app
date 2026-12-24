@@ -21,6 +21,7 @@ import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
+import { repositoryRef, sameRepository } from '$core/repositories/repository-ref';
 
 /**
  * One commit, at `/projects/<slug>/components/<repo>/commits/<sha>` (qits-3051, the commit page of
@@ -80,8 +81,8 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
           [class.hidden]="repositoriesState() === 'error' || unknown()"
           [qitsEntityList]="repositories"
         >
-          @if (repoId(); as id) {
-            <app-commit-changes [repoId]="id" [sha]="sha()" />
+          @if (repository(); as named) {
+            <app-commit-changes [repository]="named" [sha]="sha()" />
           }
         </ui-spinner>
       </app-page-layout>
@@ -119,15 +120,15 @@ export class RepositoryCommitPage {
     commit: exit('projects/:slug/components/:repo/code'),
   });
 
-  private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+  private readonly projectSlug = computed(() =>
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   protected readonly repositories = qitsResource(
     PROJECT_REPOSITORY_PAGE,
     () => {
-      const projectId = this.projectId();
-      return projectId ? { path: { project: projectId } } : undefined;
+      const project = this.projectSlug();
+      return project ? { path: { project } } : undefined;
     },
     {
       refreshOn: {
@@ -148,12 +149,17 @@ export class RepositoryCommitPage {
     this.repositories.hasValue() ? this.repositories.value() : undefined,
   );
 
-  /** The repository's id, once found. */
-  protected readonly repoId = computed(
-    () => repositoryNamed(this.repositoryAnswer()?.entries ?? [], this.repo())?.id ?? undefined,
+  /** The repository by its name and the project's slug, once found (qits-4946). */
+  protected readonly repository = computed(
+    () =>
+      repositoryRef(
+        this.projectSlug(),
+        repositoryNamed(this.repositoryAnswer()?.entries ?? [], this.repo())?.name,
+      ),
+    { equal: sameRepository },
   );
 
-  protected readonly unknown = computed(() => !!this.repositoryAnswer() && !this.repoId());
+  protected readonly unknown = computed(() => !!this.repositoryAnswer() && !this.repository());
 
   protected readonly repositoriesState = computed((): LoadState => loadState(this.repositories));
 

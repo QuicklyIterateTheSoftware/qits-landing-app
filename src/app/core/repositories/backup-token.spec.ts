@@ -13,7 +13,7 @@ type LastBackup = NonNullable<NonNullable<RepositoryEntry['repository']>['lastBa
 function entry(
   id: string,
   backupUrl: string | null,
-  lastBackup: LastBackup | null = null,
+  lastBackup: Partial<LastBackup> | null = null,
 ): RepositoryEntry {
   return { repository: { id, name: id, backupUrl, lastBackup } } as RepositoryEntry;
 }
@@ -51,18 +51,24 @@ describe('backupTokenNeeded', () => {
 describe('backupOrganisation', () => {
   it('is the GitHub organisation of the wrapper’s backup url', () => {
     const other = entry('o', 'https://github.com/someone-else/x.git');
-    expect(backupOrganisation([other, WRAPPER], 'w')).toBe('QuicklyIterateTheSoftware');
+    expect(backupOrganisation([other, WRAPPER], { repositoryName: 'w' })).toBe(
+      'QuicklyIterateTheSoftware',
+    );
   });
 
   it('falls back to any absolute github.com backup url', () => {
     expect(
-      backupOrganisation([entry('w', null), entry('a', 'https://github.com/acme/a.git')], 'w'),
+      backupOrganisation([entry('w', null), entry('a', 'https://github.com/acme/a.git')], {
+        repositoryName: 'w',
+      }),
     ).toBe('acme');
   });
 
   it('is null when no backup url is on github.com', () => {
     expect(
-      backupOrganisation([entry('a', '../a.git'), entry('b', 'https://forge.test/x/b.git')], 'a'),
+      backupOrganisation([entry('a', '../a.git'), entry('b', 'https://forge.test/x/b.git')], {
+        repositoryName: 'a',
+      }),
     ).toBeNull();
     expect(githubOrganisation('http://github.com/acme/a.git')).toBeNull();
     expect(githubOrganisation('not a url')).toBeNull();

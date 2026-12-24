@@ -29,15 +29,16 @@ import {
  * it: a repository's branches (`a repository with a side branch`), its tags (`a repository with
  * the release tag`), its tree and one file at `main` (`a repository with files on main`), and
  * every stored repository (`two repositories`; one of them unreadable, once the pin records it).
+ * A repository is asked for by its name and its project's slug (qits-4946).
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-githost-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const STATES = {
-  branches: 'a repository with a side branch',
-  tags: 'a repository with the release tag',
-  files: 'a repository with files on main',
+  branches: 'a repository with a side branch, asked for by its name',
+  tags: 'a repository with the release tag, asked for by its name',
+  files: 'a repository with files on main, asked for by its name',
   stored: 'two repositories',
   /** Recorded from a later qits-githost release on (qits-4766). */
   unreadable: 'two repositories, one unreadable',
@@ -110,7 +111,10 @@ describe('qits-landing-app → qits-githost-service pact: code', () => {
       async (server) => {
         const { params } = masters.operation(STATES.branches, 'getRepository');
         const { error, data } = await at(server.url, () =>
-          REPOSITORY_BRANCHES.fetch({ path: { repoId: params['repositoryId'] } }),
+          REPOSITORY_BRANCHES.fetch({
+            path: { repoId: params['repoName'] },
+            query: { project: params['projectSlug'] },
+          }),
         );
         expect(error).toBeUndefined();
         const branches = asBranches(data);
@@ -123,7 +127,10 @@ describe('qits-landing-app → qits-githost-service pact: code', () => {
     given('show-repository-tags', STATES.tags, REPOSITORY_TAGS).executeTest(async (server) => {
       const { params } = masters.operation(STATES.tags, 'listTags');
       const { error, data } = await at(server.url, () =>
-        REPOSITORY_TAGS.fetch({ path: { repoId: params['repositoryId'] } }),
+        REPOSITORY_TAGS.fetch({
+          path: { repoId: params['repoName'] },
+          query: { project: params['projectSlug'] },
+        }),
       );
       expect(error).toBeUndefined();
       expect(asTags(data).tags?.length).toBeGreaterThan(0);
@@ -134,7 +141,10 @@ describe('qits-landing-app → qits-githost-service pact: code', () => {
       const op = masters.operation(STATES.files, 'getRepositoryTree');
       const { rev } = exampleQuery(op);
       const { error, data } = await at(server.url, () =>
-        REPOSITORY_TREE.fetch({ path: { repoId: op.params['repositoryId'] }, query: { rev } }),
+        REPOSITORY_TREE.fetch({
+          path: { repoId: op.params['repoName'] },
+          query: { project: op.params['projectSlug'], rev },
+        }),
       );
       expect(error).toBeUndefined();
       expect(asTree(data).paths).toHaveLength(5);
@@ -146,8 +156,8 @@ describe('qits-landing-app → qits-githost-service pact: code', () => {
       const { rev, path } = exampleQuery(op);
       const { error, data } = await at(server.url, () =>
         REPOSITORY_FILE.fetch({
-          path: { repoId: op.params['repositoryId'] },
-          query: { rev, path },
+          path: { repoId: op.params['repoName'] },
+          query: { project: op.params['projectSlug'], rev, path },
         }),
       );
       expect(error).toBeUndefined();

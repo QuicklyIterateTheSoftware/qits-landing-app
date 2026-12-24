@@ -17,7 +17,7 @@ const ITEM = 'qits-7';
 const WORK_ID = 'w-7';
 const AGENT_ID = '00000000-0000-4000-8000-0000000000a1';
 
-/** The item's agents as `ITEM_AGENTS` reads them (`listAgents?workId=`), or a failed read. */
+/** The item's agents as `ITEM_AGENTS` reads them (`listAgents?workId=&state=ACTIVE`), or a failed read. */
 type ItemAnswer = { readonly agents: readonly { agentId: string; state: string }[] } | 'error';
 
 /** The item's old agent address leads to its ACTIVE agent's page on the same tab, or to the item. */
@@ -83,7 +83,7 @@ describe('WorkAgentLayout', () => {
     state.set('loaded');
     TestBed.tick();
     await settle();
-    const request = http.expectOne(`/workspaces/api/agents?workId=${WORK_ID}`);
+    const request = http.expectOne(`/workspaces/api/agents?workId=${ITEM}&state=ACTIVE`);
     if (read === 'error') request.flush(null, { status: 503, statusText: 'Unavailable' });
     else request.flush(read);
     await settle();

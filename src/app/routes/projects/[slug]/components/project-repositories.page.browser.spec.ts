@@ -26,8 +26,8 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
  * plain spec does).
  */
 
-const WRAPPER = 'a project with a wrapper repository';
-const ROWS = 'a project with repository rows';
+const WRAPPER = 'a project with a wrapper repository, asked for by its slug';
+const ROWS = 'a project with repository rows, asked for by its slug';
 /** qits-release's last release request of each recorded repository (qits-4011). */
 const RELEASES = 'a project with a finalized release request';
 /**
@@ -124,7 +124,7 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     await answerFacts(opened);
     return {
       opened,
-      request: http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`),
+      request: http.expectOne(`/githost/api/projects/${opened.project.slug}/repositories`),
     };
   }
 

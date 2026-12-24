@@ -13,9 +13,10 @@ import { ACTIVE_AGENT_WORK, OPEN_WORKSPACES } from './workspaces.operations';
  *
  * - `open`, over `OPEN_WORKSPACES` (`listOpenWorkspaces`): the platform's ACTIVE workspaces bound to
  *   a work item. The work layout and the work item page want it (`wantOpen()`); the cards' Workspace
- *   links then ask `hasOpen(workId)` and cost nothing.
+ *   links then ask `hasOpen(qualifiedId)` and cost nothing.
  * - `agents`, over `ACTIVE_AGENT_WORK` (`listAgents?state=ACTIVE`): the In Progress tab shows every
- *   item an agent works on, whatever its status (`wantAgents()`); `agentSet` holds their items' ids.
+ *   item an agent works on, whatever its status (`wantAgents()`); `agentSet` holds their items'
+ *   qualified ids. An item qits-workspaces could not name (null) is in neither set (qits-4912).
  *   A failed read (a visitor whose roles do not reach the door) leaves it empty.
  *
  * A failed read again keeps the last good answer. An item's own workspaces in every state are the
@@ -49,22 +50,22 @@ export class WorkspaceActivity {
   private readonly reloadOpen = owedReload(this.open);
   private readonly reloadAgents = owedReload(this.agents);
 
-  /** The ids of the work items (qits-projects' entity ids) that have an ACTIVE workspace. */
+  /** The qualified ids of the work items that have an ACTIVE workspace. */
   readonly openSet = computed(
     (): ReadonlySet<string> =>
       new Set(
         (this.open.hasValue() ? (this.open.value()?.entries ?? []) : []).flatMap((e) =>
-          e.workspace?.workId ? [e.workspace.workId] : [],
+          e.workspace?.qualifiedId ? [e.workspace.qualifiedId] : [],
         ),
       ),
   );
 
-  /** The ids of the work items (qits-projects' entity ids) an ACTIVE agent works on. */
+  /** The qualified ids of the work items an ACTIVE agent works on. */
   readonly agentSet = computed(
     (): ReadonlySet<string> =>
       new Set(
         (this.agents.hasValue() ? (this.agents.value()?.agents ?? []) : []).flatMap((a) =>
-          a.workId ? [a.workId] : [],
+          a.entityId ? [a.entityId] : [],
         ),
       ),
   );
@@ -81,9 +82,9 @@ export class WorkspaceActivity {
     this.agentsWanted.set(true);
   }
 
-  /** Whether the item with this id has an ACTIVE workspace. */
-  hasOpen(workId: string | undefined): boolean {
-    return !!workId && this.openSet().has(workId);
+  /** Whether the item with this qualified id has an ACTIVE workspace. */
+  hasOpen(qualifiedId: string | null | undefined): boolean {
+    return !!qualifiedId && this.openSet().has(qualifiedId);
   }
 
   /** Keeps the reads made current while `destroy` lives. */

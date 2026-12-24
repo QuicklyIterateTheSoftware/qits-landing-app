@@ -329,8 +329,8 @@ export class DeploymentRequestsByReleasePage {
 
   /** The open project's repositories, for the name of the release's. */
   protected readonly repositories = qitsResource(PROJECT_REPOSITORIES, () => {
-    const projectId = this.projectId();
-    return projectId ? { path: { project: projectId } } : undefined;
+    const project = this.browser ? this.selected.project()?.slug : undefined;
+    return project ? { path: { project } } : undefined;
   });
 
   /** The answer's requests, newest first; none until it answered. */

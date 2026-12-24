@@ -29,9 +29,9 @@ const EVERY_KIND = 'a docs catalog of every kind';
 const STORYBOOK = 'a published docs site';
 const HANDOFFS = 'a docs catalog naming contract repositories';
 /** The githost's project with `qits-ci-service`, `@contracts/qits-ci`'s publisher. */
-const WRAPPER = 'a project with a wrapper repository';
+const WRAPPER = 'a project with a wrapper repository, asked for by its slug';
 /** The githost's project with `contract-frontend`, `@routes/contract-frontend`'s publisher. */
-const FRONTEND = 'a project with a frontend repository';
+const FRONTEND = 'a project with a frontend repository, asked for by its slug';
 
 const DOCS_STORE = '/artifacts/docs/docs';
 
@@ -335,7 +335,7 @@ describe('DocsReaderPage (screenshots)', () => {
       .flush(await goldenMaster(catalog, 'listDocsSites', 'qits-artifacts'));
     if (repositories) {
       http
-        .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+        .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
         .flush(await goldenMaster(repositories, 'listProjectRepositoryRecords', 'qits-githost'));
     }
     await opened.settled();

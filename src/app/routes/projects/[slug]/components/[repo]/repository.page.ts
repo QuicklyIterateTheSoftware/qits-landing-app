@@ -20,6 +20,7 @@ import {
   type QitsDomainEvent,
 } from '@qits/angular';
 import { repositoryNamed } from '$core/repositories/repository-named';
+import { refOf } from '$core/repositories/repository-ref';
 import { LinesOfCode, techStack } from '$core/loc/lines-of-code';
 import { SelectedProject } from '$core/projects/selected-project';
 import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
@@ -37,7 +38,7 @@ import { Tag } from '$ui/components/tag/tag';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 
 /** No repository found (yet). */
-const NO_REPOSITORY: NonNullable<RepositoryEntry['repository']> = {};
+const NO_REPOSITORY: Partial<NonNullable<RepositoryEntry['repository']>> = {};
 
 /**
  * One repository of the open project, at `/projects/<slug>/repositories/<repository name>`
@@ -176,17 +177,17 @@ export class RepositoryPage {
     () => this.selected.slug() ?? this.paramMap().get('slug') ?? '',
   );
 
-  /** The open project's id, in the browser only: the repositories' read waits for it. */
-  private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+  /** The open project's slug once it is known, in the browser only: the read waits for it. */
+  private readonly projectSlug = computed(() =>
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   private readonly loc = inject(LinesOfCode);
 
   /** The repository's largest code languages, once its lines are read. */
   protected readonly stack = computed((): readonly string[] => {
-    const id = this.found()?.id;
-    const lines = id ? this.loc.totals([id]) : undefined;
+    const ref = refOf(this.found());
+    const lines = ref ? this.loc.totals([ref]) : undefined;
     return lines ? techStack(lines) : [];
   });
 
@@ -209,8 +210,8 @@ export class RepositoryPage {
   protected readonly repositories = qitsResource(
     PROJECT_REPOSITORY_PAGE,
     () => {
-      const projectId = this.projectId();
-      return projectId ? { path: { project: projectId } } : undefined;
+      const project = this.projectSlug();
+      return project ? { path: { project } } : undefined;
     },
     {
       refreshOn: {

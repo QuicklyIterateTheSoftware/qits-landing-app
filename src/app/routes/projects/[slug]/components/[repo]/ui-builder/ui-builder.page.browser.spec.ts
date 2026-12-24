@@ -109,10 +109,10 @@ describe('UiBuilderPage (screenshots)', () => {
       (project) => `/projects/${project.slug}/components/${repo}/ui-builder`,
     );
     http
-      .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+      .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
       .flush(
         await goldenMaster(
-          'a project with a wrapper repository',
+          'a project with a wrapper repository, asked for by its slug',
           'listProjectRepositoryRecords',
           'qits-githost',
         ),

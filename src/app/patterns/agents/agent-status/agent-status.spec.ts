@@ -22,7 +22,7 @@ import { AgentStatus } from './agent-status';
   template: `<app-agent-status [agent]="agent()" />`,
 })
 class Host {
-  readonly agent = signal<ProjectStatusAgent>({});
+  readonly agent = signal({} as ProjectStatusAgent);
 }
 
 /** `AgentStatus`'s run state line (epic qits-1667); its waits and attention are the pages' specs'. */
@@ -46,9 +46,9 @@ describe('AgentStatus', () => {
     });
   });
 
-  function render(agent: ProjectStatusAgent) {
+  function render(agent: Partial<ProjectStatusAgent>) {
     const fixture = TestBed.createComponent(Host);
-    fixture.componentInstance.agent.set(agent);
+    fixture.componentInstance.agent.set(agent as ProjectStatusAgent);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }

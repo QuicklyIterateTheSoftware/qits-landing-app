@@ -131,8 +131,8 @@ export class ComponentSearch {
 
   /** The project's repositories, from the first focus on. */
   protected readonly repositories = qitsResource(PROJECT_REPOSITORY_NAMES, () => {
-    const projectId = this.selected.project()?.id;
-    return this.asked() && projectId ? { path: { project: projectId } } : undefined;
+    const project = this.selected.project()?.slug;
+    return this.asked() && project ? { path: { project } } : undefined;
   });
 
   /** What is typed. */

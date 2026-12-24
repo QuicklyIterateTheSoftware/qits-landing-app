@@ -577,7 +577,7 @@ export class ObservabilityMetricsPage {
 
   /** The open project's repositories, once a pie names an application. */
   protected readonly repositories = qitsResource(PROJECT_REPOSITORY_NAMES, () => {
-    const project = this.selected.project()?.id;
+    const project = this.selected.project()?.slug;
     return this.browser && project && this.needsLinks() ? { path: { project } } : undefined;
   });
 

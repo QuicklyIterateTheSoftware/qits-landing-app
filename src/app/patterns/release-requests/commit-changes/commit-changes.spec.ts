@@ -18,11 +18,13 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
  * The githost's recording of a commit (qits-3387): `pom.xml` modified and `src/Feature.java` added
  * against its first parent, which the answer names.
  */
-const STATE = 'a repository with a branch off main';
-const REPO = githostGoldenMasters.operation(STATE, 'listCommitChanges').params['repositoryId'];
+const STATE = 'a repository with a branch off main, asked for by its name';
+const ASKED = githostGoldenMasters.operation(STATE, 'listCommitChanges').params;
+const REPO = ASKED['repoName'];
+const PROJECT = ASKED['projectSlug'];
 const SHA: string = goldenMaster(STATE, 'listCommitChanges').commit;
 const PARENT: string = goldenMaster(STATE, 'listCommitChanges').parent;
-const CHANGES = `/githost/api/repositories/${REPO}/commits/${SHA}/changes`;
+const CHANGES = `/githost/api/repositories/${REPO}/commits/${SHA}/changes?project=${PROJECT}`;
 
 describe('CommitChangesView', () => {
   let http: HttpTestingController;
@@ -52,13 +54,15 @@ describe('CommitChangesView', () => {
 
   async function render(parent?: string) {
     const fixture = TestBed.createComponent(CommitChangesView);
-    fixture.componentRef.setInput('repoId', REPO);
+    fixture.componentRef.setInput('repository', { project: PROJECT, name: REPO });
     fixture.componentRef.setInput('sha', SHA);
     if (parent) fixture.componentRef.setInput('parent', parent);
     fixture.detectChanges();
     await settle();
     const step = async () => {
       fixture.detectChanges();
+      await settle();
+      // The generated client asks for the bearer first, which takes one more turn.
       await settle();
       fixture.detectChanges();
     };
@@ -78,7 +82,7 @@ describe('CommitChangesView', () => {
 
     // An added image has no before: one read, at the commit.
     const read = http.expectOne(
-      `/githost/api/repositories/${REPO}/raw?rev=${SHA}&path=docs%2Fshot.png`,
+      `/githost/api/repositories/${REPO}/raw?project=${PROJECT}&rev=${SHA}&path=docs%2Fshot.png`,
     );
     http.expectNone((req) => req.url.includes('/diff'));
     read.flush(new Blob(['png'], { type: 'image/png' }));
@@ -110,7 +114,9 @@ describe('CommitChangesView', () => {
     await step();
 
     http
-      .expectOne(`/githost/api/repositories/${REPO}/raw?rev=${PARENT}&path=docs%2Fshot.png`)
+      .expectOne(
+        `/githost/api/repositories/${REPO}/raw?project=${PROJECT}&rev=${PARENT}&path=docs%2Fshot.png`,
+      )
       .flush(new Blob(['png'], { type: 'image/png' }));
     await step();
     await step();
@@ -134,7 +140,9 @@ describe('CommitChangesView', () => {
     await step();
 
     http
-      .expectOne(`/githost/api/repositories/${REPO}/raw?rev=${parent}&path=docs%2Fshot.png`)
+      .expectOne(
+        `/githost/api/repositories/${REPO}/raw?project=${PROJECT}&rev=${parent}&path=docs%2Fshot.png`,
+      )
       .flush(new Blob(['png'], { type: 'image/png' }));
     await step();
   });
@@ -145,7 +153,9 @@ describe('CommitChangesView', () => {
     await step();
     await step();
     http
-      .expectOne(`/githost/api/repositories/${REPO}/commits/${SHA}/diff?path=pom.xml`)
+      .expectOne(
+        `/githost/api/repositories/${REPO}/commits/${SHA}/diff?project=${PROJECT}&path=pom.xml`,
+      )
       .flush(goldenMaster(STATE, 'getCommitFileDiff'));
     await step();
     http.expectNone((req) => req.url.includes('/raw'));
@@ -176,7 +186,9 @@ describe('CommitChangesView', () => {
     await step();
     const diff = goldenMaster(STATE, 'getCommitFileDiff');
     http
-      .expectOne(`/githost/api/repositories/${REPO}/commits/${SHA}/diff?path=pom.xml`)
+      .expectOne(
+        `/githost/api/repositories/${REPO}/commits/${SHA}/diff?project=${PROJECT}&path=pom.xml`,
+      )
       .flush({ ...diff, diff: '', truncated: true });
     await step();
     const cut = element.querySelector('[data-truncated]')!;
@@ -211,7 +223,9 @@ describe('CommitChangesView', () => {
     await step();
     await step();
     http
-      .expectOne(`/githost/api/repositories/${REPO}/commits/${SHA}/diff?path=pom.xml`)
+      .expectOne(
+        `/githost/api/repositories/${REPO}/commits/${SHA}/diff?project=${PROJECT}&path=pom.xml`,
+      )
       .flush({ error: 'no-such-repository' }, { status: 404, statusText: 'Not Found' });
     await step();
     expect(element.querySelector('[data-diff-refusal]')?.textContent?.trim()).toBe(
@@ -247,7 +261,7 @@ describe('CommitChangesView', () => {
       const old = new Blob(['old baseline'], { type: 'image/png' });
       http
         .expectOne(
-          `/githost/api/repositories/${REPO}/raw?rev=${parent}&path=${encodeURIComponent(REF)}`,
+          `/githost/api/repositories/${REPO}/raw?project=${PROJECT}&rev=${parent}&path=${encodeURIComponent(REF)}`,
         )
         .flush(new Blob([`sha256:${DIGEST} ${old.size}\n`]));
       http.expectNone((req) => req.url.includes('/diff'));
@@ -277,7 +291,7 @@ describe('CommitChangesView', () => {
       await step();
       http
         .expectOne(
-          `/githost/api/repositories/${REPO}/raw?rev=${parent}&path=${encodeURIComponent(REF)}`,
+          `/githost/api/repositories/${REPO}/raw?project=${PROJECT}&rev=${parent}&path=${encodeURIComponent(REF)}`,
         )
         .flush(new Blob(['version https://git-lfs.github.com/spec/v1\n']));
       await steps(4);

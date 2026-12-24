@@ -24,9 +24,9 @@ import {
  * service's (qits-2146).
  *
  * Staleness (qits-1270): the resource's `refreshOn`, `AGENT_STATUS_EVENTS` about the open project
- * (`aboutProjectAgents`: the five status events by their `projectId`; `AgentNudged` and
- * `ACTIVE_AGENT_EVENTS`, which name no project, by an agent or a repository of the agents already
- * listed) → the agents, debounced 1 s. A wait's request
+ * (`aboutProjectAgents`: the five status events by their `projectSlug`; `AgentNudged` and
+ * the lifecycle events, which name no project, by their item's qualified id, or by an agent or a
+ * slot of the agents already listed) → the agents, debounced 1 s. A wait's request
  * gates follow `RELEASE_REQUEST_EVENTS` through `ProjectReleaseRequests`, an item's status and
  * block `WORK_EVENTS` wherever the work is followed, not this. No timer and no second stream.
  */

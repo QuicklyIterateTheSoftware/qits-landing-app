@@ -11,7 +11,7 @@ import {
 } from '../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 
-const REPOSITORIES = 'a project with repository rows';
+const REPOSITORIES = 'a project with repository rows, asked for by its slug';
 const RELEASED = 'released artifacts, some behind';
 const NOTHING_RELEASED = 'no released artifacts';
 const CATALOG = 'a docs catalog naming contract repositories';
@@ -60,7 +60,7 @@ describe('RepositoryPage (screenshots)', () => {
     return {
       opened,
       repositories: (): TestRequest =>
-        http.expectOne(`/githost/api/projects/${opened.project.id}/repositories`),
+        http.expectOne(`/githost/api/projects/${opened.project.slug}/repositories`),
       artifacts: (): TestRequest => http.expectOne('/maintenance/api/artifacts'),
       catalog: (): TestRequest => http.expectOne('/artifacts/docs/docs'),
       memory: (): TestRequest =>

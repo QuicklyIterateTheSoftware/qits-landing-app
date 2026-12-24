@@ -53,10 +53,10 @@ describe('ProjectSetupPage (screenshots)', () => {
    */
   async function repositoriesAnswered(opened: Awaited<ReturnType<typeof render>>['opened']) {
     http
-      .expectOne(`/githost/api/projects/${opened.project.id}/repositories`)
+      .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
       .flush(
         await goldenMaster(
-          'a project with repository rows',
+          'a project with repository rows, asked for by its slug',
           'listProjectRepositoryRecords',
           'qits-githost',
         ),
@@ -203,7 +203,7 @@ describe('ProjectSetupPage (screenshots)', () => {
     const reconcile = http.expectOne(
       (r) =>
         r.method === 'POST' &&
-        r.url === `/githost/api/projects/${opened.project.id}/repositories/reconcile`,
+        r.url === `/githost/api/projects/${opened.project.slug}/repositories/reconcile`,
     );
     return { opened, reconcile };
   }
@@ -212,7 +212,7 @@ describe('ProjectSetupPage (screenshots)', () => {
     const { opened, reconcile } = await loaded();
     reconcile.flush(
       await goldenMaster(
-        'a project with a wrapper repository',
+        'a project with a wrapper repository, asked for by its slug',
         'reconcileProjectRepositories',
         'qits-githost',
       ),
@@ -264,11 +264,11 @@ describe('ProjectSetupPage (screenshots)', () => {
       .expectOne(
         (r) =>
           r.method === 'POST' &&
-          r.url === `/githost/api/projects/${opened.project.id}/repositories/backup-sync`,
+          r.url === `/githost/api/projects/${opened.project.slug}/repositories/backup-sync`,
       )
       .flush(
         await goldenMaster(
-          'a repository with a backup twin',
+          "a repository with a backup twin, asked for by its project's slug",
           'backupSyncProjectRepositories',
           'qits-githost',
         ),

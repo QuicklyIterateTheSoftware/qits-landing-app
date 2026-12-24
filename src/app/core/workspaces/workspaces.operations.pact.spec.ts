@@ -67,7 +67,9 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
 async function openWorkIds(url: string) {
   const { data, error } = await at(url, () => OPEN_WORKSPACES.fetch({}));
   expect(error).toBeUndefined();
-  return (data?.entries ?? []).flatMap((e) => (e.workspace?.workId ? [e.workspace.workId] : []));
+  return (data?.entries ?? []).flatMap((e) =>
+    e.workspace?.qualifiedId ? [e.workspace.qualifiedId] : [],
+  );
 }
 
 /** An item's workspaces, as the store read them from `WORK_ITEM_WORKSPACES`. */
@@ -167,7 +169,7 @@ describe('qits-landing-app → qits-workspaces-service pact: the work workspace 
       );
       expect(error).toBeUndefined();
       // The mock server answers each id with a value of the recorded shape, not the recorded one.
-      const ids = (data?.agents ?? []).flatMap((a) => (a.workId ? [a.workId] : []));
+      const ids = (data?.agents ?? []).flatMap((a) => (a.entityId ? [a.entityId] : []));
       expect(ids.length).toBe(1);
       expect(ids[0]).toBeTruthy();
     }));

@@ -17,9 +17,8 @@ import {
 import { repositoryNamed } from '$core/repositories/repository-named';
 import { asBranches } from '$core/code/code';
 import { REPOSITORY_BRANCHES } from '$core/code/code.operations';
-import type { BranchCommit } from '$core/code/history.consumes';
+import type { BranchCommit, BranchCommits } from '$core/code/history.consumes';
 import { BRANCH_COMMITS } from '$core/code/history.operations';
-import { payloadIds } from '$core/events/refresh-on';
 import { SelectedProject } from '$core/projects/selected-project';
 import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
@@ -31,6 +30,12 @@ import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 import { githostRefusal } from '$core/githost/githost-refusal';
+import {
+  githostAddress,
+  namesRepository,
+  repositoryRef,
+  sameRepository,
+} from '$core/repositories/repository-ref';
 
 /**
  * A branch's commits, at `/projects/<slug>/components/<repo>/commits?branch=<name>` (qits-3051, the
@@ -263,16 +268,16 @@ export class RepositoryCommitsPage {
     commit: exit('projects/:slug/components/:repo/commits/:sha'),
   });
 
-  private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+  private readonly projectSlug = computed(() =>
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   /** The open project's repositories, where the address's name is found. */
   protected readonly repositories = qitsResource(
     PROJECT_REPOSITORY_PAGE,
     () => {
-      const projectId = this.projectId();
-      return projectId ? { path: { project: projectId } } : undefined;
+      const project = this.projectSlug();
+      return project ? { path: { project } } : undefined;
     },
     {
       refreshOn: {
@@ -292,21 +297,26 @@ export class RepositoryCommitsPage {
     this.repositories.hasValue() ? this.repositories.value() : undefined,
   );
 
-  private readonly repoId = computed(
-    () => repositoryNamed(this.repositoryAnswer()?.entries ?? [], this.repo())?.id ?? undefined,
+  /** The address's repository, once the project's repositories are read. */
+  private readonly found = computed(() =>
+    repositoryNamed(this.repositoryAnswer()?.entries ?? [], this.repo()),
   );
 
-  protected readonly unknown = computed(() => !!this.repositoryAnswer() && !this.repoId());
+  /** How the git host is asked for it: its name and the project's slug (qits-4946). */
+  private readonly address = computed(() => {
+    const ref = this.ref();
+    return ref ? githostAddress(ref) : undefined;
+  });
+  private readonly ref = computed(() => repositoryRef(this.projectSlug(), this.found()?.name), {
+    equal: sameRepository,
+  });
+
+  protected readonly unknown = computed(() => !!this.repositoryAnswer() && !this.found());
 
   /** The branches, read again after a push to the repository. */
-  protected readonly branches = qitsResource(
-    REPOSITORY_BRANCHES,
-    () => {
-      const repoId = this.repoId();
-      return repoId ? { path: { repoId } } : undefined;
-    },
-    { refreshOn: { names: ['SCMPublishCommit'], when: (event) => this.names(event) } },
-  );
+  protected readonly branches = qitsResource(REPOSITORY_BRANCHES, this.address, {
+    refreshOn: { names: ['SCMPublishCommit'], when: (event) => this.names(event) },
+  });
 
   protected readonly described = computed(() =>
     asBranches(this.branches.hasValue() ? this.branches.value() : undefined),
@@ -328,17 +338,18 @@ export class RepositoryCommitsPage {
   protected readonly commits = qitsResource(
     BRANCH_COMMITS,
     () => {
-      const repoId = this.repoId();
+      const address = this.address();
       const branch = this.branch();
-      return repoId && branch && !this.empty()
-        ? { path: { repoId }, query: { branch } }
+      return address && branch && !this.empty()
+        ? { path: address.path, query: { ...address.query, branch } }
         : undefined;
     },
     { refreshOn: { names: ['SCMPublishCommit'], when: (event) => this.names(event) } },
   );
 
   protected readonly log = computed(
-    () => (this.commits.hasValue() ? this.commits.value() : undefined) ?? {},
+    (): Partial<BranchCommits> =>
+      (this.commits.hasValue() ? this.commits.value() : undefined) ?? {},
   );
 
   /** What the list is, said from the answer's own `parent`. */
@@ -418,8 +429,7 @@ export class RepositoryCommitsPage {
   }
 
   private names(event: QitsDomainEvent): boolean {
-    const repoId = this.repoId();
-    return !!repoId && payloadIds(event).repositoryId === repoId;
+    return namesRepository(event, this.found());
   }
 
   /** Whether a commit is to the wrapper's main branch, as the repositories read names them. */

@@ -109,6 +109,11 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
 import { StepLog, type LoggedStep } from '$patterns/release-requests/step-log/step-log';
 import { FailureList } from '$ui/components/failure-list/failure-list';
 import { stepFailures } from '$core/release/step-failures';
+import {
+  type AskedRepository,
+  repositoryRef,
+  sameRepository,
+} from '$core/repositories/repository-ref';
 
 const PRIORITY_TITLE =
   'The highest priority among this request’s branches. Nothing is reordered by it yet.';
@@ -558,7 +563,7 @@ const THREADS_EVENTS: readonly string[] = [
                     </ng-template>
                     <ng-template #changeset let-hash>
                       <app-commit-changes
-                        [repoId]="repoId()"
+                        [repository]="repository()"
                         [sha]="hash"
                         [parent]="firstParent(hash)"
                       />
@@ -577,6 +582,7 @@ const THREADS_EVENTS: readonly string[] = [
                 <app-release-changes
                   class="mt-4"
                   [request]="request"
+                  [repository]="repository()"
                   [slug]="slug()"
                   [threads]="threads"
                 />
@@ -1324,8 +1330,8 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   private readonly repositories = qitsResource(
     PROJECT_REPOSITORIES,
     () => {
-      const projectId = this.projectId();
-      return projectId ? { path: { project: projectId } } : undefined;
+      const project = this.browser ? this.selected.project()?.slug : undefined;
+      return project ? { path: { project } } : undefined;
     },
     {
       refreshOn: {
@@ -1511,16 +1517,33 @@ export class ReleaseRequestView implements OpenReleaseRequest {
    * The request's repository's default branch, which no source move takes away (qits-1665): from
    * the project's repositories, `main` until they are read.
    */
-  protected readonly mainBranch = computed(() => {
-    const entries = this.projectRepositories()?.entries;
-    const repository = entries?.find((entry) => entry.repository?.id === this.repoId())?.repository;
-    return repository?.mainBranch?.trim() || DEFAULT_MAIN_BRANCH;
-  });
+  protected readonly mainBranch = computed(
+    () => this.repositoryRow()?.mainBranch?.trim() || DEFAULT_MAIN_BRANCH,
+  );
+
+  /** The request's repository among the project's: by the id the request has of it. */
+  private readonly repositoryRow = computed(
+    () =>
+      this.projectRepositories()?.entries?.find((entry) => entry.repository?.id === this.repoId())
+        ?.repository,
+  );
+
+  /**
+   * The request's repository as the githost is asked for it (qits-4946): the project's slug and the
+   * name it has now. The request's own `repoName` is the one it had when the request was opened, so
+   * it stands in only until the project's repositories are read, and the id where neither names it.
+   */
+  protected readonly repository = computed(
+    (): AskedRepository =>
+      repositoryRef(this.slug(), this.repositoryRow()?.name || this.row()?.repoName) ??
+      this.repoId(),
+    { equal: sameRepository },
+  );
 
   /** A request of the project's wrapper repository: the project's own estate release. */
   protected readonly wrapper = computed(() => {
-    const wrapperId = this.projectRepositories()?.wrapper?.repositoryId;
-    return !!wrapperId && wrapperId === this.repoId();
+    const name = this.repositoryRow()?.name;
+    return !!name && name === this.projectRepositories()?.wrapper?.repositoryName;
   });
 
   /** The request can still move: its page follows the events. */

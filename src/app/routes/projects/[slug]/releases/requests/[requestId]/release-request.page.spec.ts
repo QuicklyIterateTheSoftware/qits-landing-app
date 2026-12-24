@@ -150,8 +150,13 @@ describe('ReleaseRequestPage', () => {
     };
     await answered();
     http
-      .expectOne(`/githost/api/projects/${project.id}/repositories`)
-      .flush(githostGoldenMaster('a project with repository rows', 'listProjectRepositoryRecords'));
+      .expectOne(`/githost/api/projects/${project.slug}/repositories`)
+      .flush(
+        githostGoldenMaster(
+          'a project with repository rows, asked for by its slug',
+          'listProjectRepositoryRecords',
+        ),
+      );
     await answered();
     return { element: harness.routeNativeElement as HTMLElement, answered };
   }

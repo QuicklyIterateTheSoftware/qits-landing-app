@@ -9,6 +9,7 @@ import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';
 import {
   attentionAction,
   attentionCount,
+  namesSubject,
   needsAttention,
   waitSubject,
   type AttentionAction,
@@ -152,11 +153,11 @@ const MARKS = {
     ],
   },
   subject: {
-    derived: ['subjectKind', 'subjectQualifiedId', 'subjectId', 'subjectRef', 'label'],
+    derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
   },
-  run: { derived: ['subjectKind', 'subjectId', 'subjectRef', 'label'] },
+  run: { derived: ['subjectKind', 'subjectRef', 'label'] },
   subjectState: { derived: ['subjectKind', 'subjectState'] },
-  request: { derived: ['subjectKind', 'subjectId', 'subjectQualifiedId', 'subjectRef'] },
+  request: { derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef'] },
   name: { derived: ['name', 'agentId'] },
   led: { derived: ['adhoc', 'leader', 'host'] },
   prompt: { derived: ['attention.code', 'attention.waitId', 'waits'] },
@@ -657,13 +658,7 @@ export class AgentsMenu {
           const subject = waitSubject(wait, ctx);
           const request =
             wait.subjectKind === 'RELEASE_REQUEST'
-              ? requests.find(
-                  (r) =>
-                    (!!r.id && (r.id === wait.subjectId || r.id === wait.subjectRef)) ||
-                    (!!r.qualifiedId &&
-                      (r.qualifiedId === wait.subjectQualifiedId ||
-                        r.qualifiedId === wait.subjectRef)),
-                )
+              ? requests.find((r) => namesSubject(wait, r))
               : undefined;
           return {
             id: wait.id ?? String(index),

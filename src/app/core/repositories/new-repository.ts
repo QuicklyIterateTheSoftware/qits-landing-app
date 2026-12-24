@@ -1,12 +1,12 @@
 import { QitsApiError } from '@qits/angular';
-import type { RepositoryArchetype } from '../../api/projects';
+import type { CreateProjectRepository } from '../../api/githost';
 
 /** How a repository is added: born blank on the git host, or attached from a clone url. */
 export type CreateMode = 'blank' | 'attach';
 
 /** An archetype a project's component can have, with the name a person reads. */
 export interface RepositoryType {
-  readonly archetype: RepositoryArchetype;
+  readonly archetype: CreatableArchetype;
   readonly label: string;
 }
 
@@ -49,10 +49,13 @@ export function basename(url: string): string {
   );
 }
 
+/** The archetypes the githost creates: every one but PROJECT, the wrapper's. */
+export type CreatableArchetype = NonNullable<CreateProjectRepository['archetype']>;
+
 /** What the form holds. */
 export interface NewRepository {
   readonly mode: CreateMode;
-  readonly archetype: RepositoryArchetype | '';
+  readonly archetype: CreatableArchetype | '';
   readonly name: string;
   readonly url: string;
   readonly component: string;
@@ -99,13 +102,13 @@ export function formProblem(form: NewRepository): string | null {
  * The create's params: the blank repository's name and archetype, and a component only when one
  * is stated. The githost takes the project's id or slug as `project`.
  */
-export function createRepositoryParams(projectId: string, form: NewRepository) {
+export function createRepositoryParams(project: string, form: NewRepository) {
   const component = form.component.trim();
   return {
-    path: { project: projectId },
+    path: { project },
     body: {
       name: form.name.trim(),
-      archetype: form.archetype as RepositoryArchetype,
+      archetype: form.archetype as CreatableArchetype,
       ...(component ? { component } : {}),
     },
   };
