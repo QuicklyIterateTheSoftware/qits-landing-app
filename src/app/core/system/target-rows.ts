@@ -83,12 +83,21 @@ export function loginTone(login: string): ChipTone {
   return 'waiting';
 }
 
-/** A harness's manual sign-in command: `loginCommand` for claude, `kimiLoginCommand` for kimi. */
+/**
+ * A harness's manual sign-in command: `loginCommand` for claude, `kimiLoginCommand` for kimi,
+ * `agyLoginCommand` for agy. Undefined while the service sends none (an older qits-system sends no
+ * `agyLoginCommand` at all).
+ */
 export function loginCommandOf(
-  row: Pick<TargetRow, 'loginCommand' | 'kimiLoginCommand'>,
+  row: Pick<TargetRow, 'loginCommand' | 'kimiLoginCommand' | 'agyLoginCommand'>,
   harness: string,
 ): string | undefined {
-  const command = harness === 'kimi' ? row.kimiLoginCommand : row.loginCommand;
+  const command =
+    harness === 'kimi'
+      ? row.kimiLoginCommand
+      : harness === 'agy'
+        ? row.agyLoginCommand
+        : row.loginCommand;
   return command ?? undefined;
 }
 

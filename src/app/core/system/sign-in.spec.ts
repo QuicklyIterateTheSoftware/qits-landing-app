@@ -22,6 +22,7 @@ describe('target sign-in states (qits-2351)', () => {
   it('names a harness for a button', () => {
     expect(harnessLabel('claude')).toBe('Claude');
     expect(harnessLabel('kimi')).toBe('Kimi');
+    expect(harnessLabel('agy')).toBe('Antigravity');
   });
 
   it('finds the running sign-in a SIGN_IN_RUNNING message names', () => {

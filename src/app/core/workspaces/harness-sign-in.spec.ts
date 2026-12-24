@@ -20,6 +20,25 @@ describe('signedOutHarness', () => {
   it('says nothing for a signed-in harness, or one the report does not hold', () => {
     expect(signedOutHarness(report(SIGNED_IN), 'CLAUDE')).toBeNull();
     expect(signedOutHarness(report(SIGNED_OUT), 'KIMI')).toBeNull();
+    expect(signedOutHarness(report(SIGNED_OUT), 'AGY')).toBeNull();
+  });
+
+  it('names Antigravity when AGY is signed out', () => {
+    const out = signedOutHarness(
+      [
+        {
+          ...report(SIGNED_OUT)[0],
+          harness: 'AGY',
+          authDetail: 'Run agy login.',
+        },
+      ],
+      'AGY',
+    );
+    expect(out?.harness).toBe('AGY');
+    expect(out?.message).toBe(
+      'Nobody has signed Antigravity in on the shared credential volume, so the agent cannot ' +
+        'start. Run agy login.',
+    );
   });
 
   it('takes any harness when the agent’s is not known', () => {

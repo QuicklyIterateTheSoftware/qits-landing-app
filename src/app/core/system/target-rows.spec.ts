@@ -58,6 +58,9 @@ describe('a target’s card lines (qits-2351)', () => {
     const row = { loginCommand: 'docker run claude', kimiLoginCommand: null } as never;
     expect(loginCommandOf(row, 'claude')).toBe('docker run claude');
     expect(loginCommandOf(row, 'kimi')).toBeUndefined();
+    expect(loginCommandOf(row, 'agy')).toBeUndefined();
+    const agy = { loginCommand: 'docker run claude', agyLoginCommand: 'docker run agy' } as never;
+    expect(loginCommandOf(agy, 'agy')).toBe('docker run agy');
   });
 
   it('says the node’s memory only when the runner reported some', () => {
