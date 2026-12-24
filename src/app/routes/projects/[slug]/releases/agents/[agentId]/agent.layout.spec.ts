@@ -240,7 +240,7 @@ describe('AgentLayout', () => {
     http
       .expectOne(`/workspaces/api/agents/${AGENT_ID}`)
       .flush({ ...(workspacesGoldenMaster(AGENT, 'getAgent') as object), ...extra });
-    http.expectOne(`/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`).flush(listed);
+    http.expectOne(`/workspaces/api/agents?projectId=${SLUG}&state=ACTIVE`).flush(listed);
     await answered(harness);
     http
       .expectOne(`/workspaces/api/agents/${AGENT_ID}/active-process`)
