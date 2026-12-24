@@ -407,8 +407,10 @@ describe('Reorder (browser)', () => {
     const scrolled = window.scrollY;
     await frames(5);
     expect(window.scrollY).toBeGreaterThan(scrolled);
-    await frames(120);
-    expect(window.scrollY).toBe(document.documentElement.scrollHeight - window.innerHeight);
+    await expect
+      .poll(() => window.scrollY)
+      .toBe(document.documentElement.scrollHeight - window.innerHeight);
+    await frames(5);
     expect(view.items[29].getBoundingClientRect().bottom).toBe(middle - 1);
     await commands.touch('up', start.x, window.innerHeight - 10);
     expect(view.host.moves).toEqual([{ from: 12, to: 29 }]);
