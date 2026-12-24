@@ -625,7 +625,7 @@ export const streamTechnicalProcessRequest = <ThrowOnError extends boolean = fal
 /**
  * The holder's waits, newest first, optionally of one state
  *
- * The holder is the named agent or project's desk, else the one the caller's token belongs to. The caller needs the rights that the holder's own API asks for.
+ * The holder is the named agent or project's desk, else the one the caller's token belongs to. The caller needs the rights that the holder's own API asks for. A project's long-running agent that names nobody sees the waits it declared as an agent too.
  */
 export const listWaitsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListWaitsData, ThrowOnError>): HttpRequest<ListWaitsResponse> => (options?.client ?? client).requestOptions<ListWaitsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1384,7 +1384,7 @@ export const streamTechnicalProcessResource = <ThrowOnError extends boolean = fa
 /**
  * The holder's waits, newest first, optionally of one state
  *
- * The holder is the named agent or project's desk, else the one the caller's token belongs to. The caller needs the rights that the holder's own API asks for.
+ * The holder is the named agent or project's desk, else the one the caller's token belongs to. The caller needs the rights that the holder's own API asks for. A project's long-running agent that names nobody sees the waits it declared as an agent too.
  */
 export const listWaitsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListWaitsData, ThrowOnError> | undefined) => httpResource<ListWaitsResponse>(() => {
     const opts = options ? options() : undefined;

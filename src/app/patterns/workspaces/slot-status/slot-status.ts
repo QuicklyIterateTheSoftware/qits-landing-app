@@ -11,6 +11,7 @@ import {
 } from '$core/workspaces/agent-labels';
 import { AdhocLead } from '$patterns/workspaces/adhoc-lead/adhoc-lead';
 import { AdminMark, ADMIN_AGENT_HINT } from '$ui/components/admin-mark/admin-mark';
+import { AgentConfigurationWarning } from '$ui/components/agent-configuration-warning/agent-configuration-warning';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 
 /** A container state's chip tone. */
@@ -25,10 +26,11 @@ const RUNTIME_TONES: Readonly<Record<string, ChipTone>> = {
 
 /**
  * A slot's status strip (qits-workspaces-frontend's `status-strip`, read only): the container
- * (its state, where it is placed and why, and its error), the daemon (connected since when and
- * its version; or not connected; or no container to hold one), whether it is made for admin agents
- * (qits-5065), how many agents it hosts, and who leads an ad-hoc one (qits-4758). The verbs (start,
- * stop, recreate) come with the writes.
+ * (its state, where it is placed and why, its error, and a warning when it runs without the agent
+ * configuration, qits-5154), the daemon (connected since when and its version; or not connected; or
+ * no container to hold one), whether it is made for admin agents (qits-5065), how many agents it
+ * hosts, and who leads an ad-hoc one (qits-4758). The verbs (start, stop, recreate) come with the
+ * writes.
  *
  * No longer shows which runner a slot is placed on (epic qits-1481): qits-workspaces-service drops
  * `workspace.runner`, so `placementNote` says only that a slot waits or is offline, with no name.
@@ -41,7 +43,7 @@ const RUNTIME_TONES: Readonly<Record<string, ChipTone>> = {
 @Component({
   selector: 'app-slot-status',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdhocLead, AdminMark, Chip, QitsEntity, QitsField],
+  imports: [AdhocLead, AdminMark, AgentConfigurationWarning, Chip, QitsEntity, QitsField],
   host: { class: 'block' },
   template: `
     <dl
@@ -68,6 +70,13 @@ const RUNTIME_TONES: Readonly<Record<string, ChipTone>> = {
           <span class="text-danger" role="alert" [fieldOf]="slot()" qitsField="runtimeError">{{
             fault
           }}</span>
+        }
+        @if (slot().agentConfigurationError; as reason) {
+          <ui-agent-configuration-warning
+            ><span [fieldOf]="slot()" qitsField="agentConfigurationError">{{
+              reason
+            }}</span></ui-agent-configuration-warning
+          >
         }
       </dd>
 

@@ -339,6 +339,11 @@ An admin agent (`admin`, qits-5065) holds the role `qits:admin-agent`, which giv
 Docker access; only the `qits` CLI starts one. Every agent row, the agent page, the agents menu and
 the workspaces made for admin agents show `ui/components/admin-mark/`. No golden master holds one, so
 no page has a screenshot of it.
+A workspace that runs without the agent configuration (`agentConfigurationError`, qits-5154, on the
+workspace and on its agents) says so, why, and what to do, in its status strip and on the agent page
+(`ui/components/agent-configuration-warning/`). The field is left out when all is well
+(`LEFT_OUT_FIELDS`) and no golden master holds it, so no pact binds it and no page has a screenshot
+of it.
 The Agents page is the pilot of reading through `qitsResource` and of the data marks (qits-2143,
 see "Reading through resources" below): it injects no store, and its staleness is its resources'
 `refreshOn` (the same events and narrowing as below; its doc comment has the mapping).
