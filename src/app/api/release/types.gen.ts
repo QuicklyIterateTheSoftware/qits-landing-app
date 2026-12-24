@@ -5,47 +5,56 @@ export type ClientOptions = {
 };
 
 export type ReleaseThreadsDto = {
-    threads?: Array<ReleaseThreadDto>;
+    threads: Array<ReleaseThreadDto>;
 };
 
 export type ReleaseThreadDto = {
-    id?: string;
-    startedBy?: string;
-    startedAt?: string;
-    resolved?: boolean;
-    resolvedBy?: string | null;
-    resolvedAt?: string | null;
-    anchor?: ReleaseThreadAnchorDto | null;
-    original?: ReleaseThreadAnchorDto | null;
-    unattendedTicket?: string | null;
-    comments?: Array<ReleaseThreadCommentDto>;
+    id: string;
+    startedBy: string;
+    startedAt: string;
+    resolved: boolean;
+    resolvedBy: string | null;
+    resolvedAt: string | null;
+    anchor: ReleaseThreadAnchorDto | null;
+    original: ReleaseThreadOriginalDto | null;
+    unattendedTicket: string | null;
+    comments: Array<ReleaseThreadCommentDto>;
 };
 
 export type ReleaseThreadAnchorDto = {
-    path?: string;
-    lineStart?: number;
-    lineEnd?: number;
-    sha?: string;
-    outdated?: boolean;
+    path: string;
+    lineStart: number;
+    lineEnd: number;
+    sha: string;
+    outdated: boolean;
+};
+
+export type ReleaseThreadOriginalDto = {
+    path: string;
+    lineStart: number;
+    lineEnd: number;
+    sha: string;
 };
 
 export type ReleaseThreadCommentDto = {
-    id?: string;
-    author?: string;
-    body?: string;
-    createdAt?: string;
-    editedAt?: string | null;
-    revision?: number;
-    read?: boolean;
+    id: string;
+    author: string;
+    body: string;
+    createdAt: string;
+    editedAt: string | null;
+    revision: number;
+    read: boolean;
+};
+
+export type StartReleaseThreadAnchor = {
+    path: string;
+    lineStart: number;
+    lineEnd?: number;
 };
 
 export type StartReleaseThread = {
     body: string;
-    anchor?: {
-        path: string;
-        lineStart: number;
-        lineEnd?: number;
-    };
+    anchor?: StartReleaseThreadAnchor | null;
 };
 
 export type ReleaseThreadCommentWrite = {
@@ -56,58 +65,81 @@ export type ReleaseThreadResolve = {
     resolved: boolean;
 };
 
-export type ReleaseCheckoutDto = {
-    volume: {
-        workKey: string;
-        state: 'COMMISSIONING' | 'HELD' | 'RELEASING' | 'RELEASED';
-        targetId?: string | null;
-        /**
-         * That node's name; null when it is not known.
-         */
-        targetName?: string | null;
-        syncedSha?: string | null;
-        attempts: number;
-        detail?: string | null;
-        updatedAt: string;
-    } | null;
-    worktrees: Array<{
-        id: number;
-        kind: 'FOLD' | 'SOURCE' | 'AUTOMATION';
-        name: string;
-        path: string;
-        branch: string;
-        generation: number;
-        wantedSha?: string | null;
-        sha?: string | null;
-        state: 'WAITING' | 'CHECKOUT' | 'DEPENDENCIES' | 'READY' | 'FAILED' | 'LEFT' | 'LENT';
-        detail?: string | null;
-        updatedAt: string;
-    }>;
-};
+export type ReleaseVolumeState = 'COMMISSIONING' | 'HELD' | 'RELEASING' | 'RELEASED';
 
-export type ReleaseAutomationsDto = {
-    requestId: string;
-    requestQualifiedId?: string;
-    foldSha: string | null;
-    automations: Array<{
-        kind: string;
-        label: string;
-        state: string;
-        detail?: string | null;
-        bumpId?: string | null;
-        runIds?: Array<string>;
-        branch?: string | null;
-        resultSha?: string | null;
-        updatedAt: string;
-        failure?: {
-            [key: string]: unknown;
-        } | null;
-        reason?: string | null;
-    }>;
+export type ReleaseVolumeDto = {
+    workKey: string;
+    state: ReleaseVolumeState;
+    /**
+     * The name of the node that holds it; null before one does, and when the name is not known.
+     */
+    targetName: string | null;
+    syncedSha: string | null;
+    attempts: number;
+    detail: string | null;
+    updatedAt: string;
 };
 
 /**
- * Where a release request or a step stands in the order the platform runs work (qits-3953). group: RUNNING (a step of it runs now), NEXT (a step waits at qits-system for a target or release memory, or for its turn on the target), WAITING (it waits for something else: its pipeline's earlier step, the object store, a request ahead of it, approval, a failed step, a conflict), STOPPED (steps only, qits-3973: a step that has not started, whose request does not move by itself — REJECTED, CONFLICTED, SOURCE_MISSING, FAILED or ended — and before which nothing of its pipeline runs or asks for its lease; reason names the request's state and detail. A push folds the request again and makes new steps; a QA rerun or an approval moves it on), FINISHED (ended). The list reads answer in this order: RUNNING, then NEXT in the scheduler's order (qits-system grants release leases by the request's priority, then the run that started first, then the oldest ask: qits-3950, qits-3961), then WAITING, then STOPPED, then FINISHED newest first. position counts from 1 in NEXT across the whole answer, else null. predictedStartAt and predictedFinishAt come from the median duration of the last five good runs of the same step of the same repository; null when there is no such run.
+ * What a worktree of the request is for.
+ */
+export type ReleaseWorktreeKind = 'FOLD' | 'SOURCE' | 'AUTOMATION' | 'RELEASE' | 'RELEASE_COMMIT';
+
+export type ReleaseWorktreeDto = {
+    id: number;
+    kind: ReleaseWorktreeKind;
+    name: string;
+    path: string;
+    branch: string;
+    generation: number;
+    wantedSha: string | null;
+    sha: string | null;
+    state: 'WAITING' | 'CHECKOUT' | 'DEPENDENCIES' | 'BUILD' | 'AUTOMATION' | 'READY' | 'FAILED' | 'LEFT' | 'LENT';
+    detail: string | null;
+    updatedAt: string;
+};
+
+export type ReleaseCheckoutDto = {
+    volume: ReleaseVolumeDto | null;
+    worktrees: Array<ReleaseWorktreeDto>;
+};
+
+export type ReleaseRequestAutomationDto = {
+    kind: string;
+    label: string;
+    state: string;
+    detail: string | null;
+    bumpId: string | null;
+    runIds: Array<string>;
+    branch: string | null;
+    resultSha: string | null;
+    updatedAt: string;
+    failure: ReleaseAutomationFailureDto | null;
+    reason: string | null;
+};
+
+/**
+ * The step that failed.
+ */
+export type ReleaseAutomationFailureDto = {
+    step: string;
+    image: string;
+    exitCode: number | null;
+    excerpt: string;
+    /**
+     * MEMORY when the kernel killed it for its memory; absent otherwise.
+     */
+    reason?: string;
+};
+
+export type ReleaseAutomationsDto = {
+    requestQualifiedId: string;
+    foldSha: string | null;
+    automations: Array<ReleaseRequestAutomationDto>;
+};
+
+/**
+ * Where a release request or a step stands in the order the platform runs work (qits-3953). group: RUNNING (a step of it runs now), NEXT (a step waits at qits-system for a target or release memory, or for its turn on the target), WAITING (it waits for something else: its pipeline's earlier step, the object store, a request ahead of it, approval), STOPPED (it does not move by itself: a request that is REJECTED, CONFLICTED, SOURCE_MISSING or FAILED and not tried again, qits-4976; or a step, qits-3973, that has not started, whose request does not move by itself — REJECTED, CONFLICTED, SOURCE_MISSING, FAILED or ended — and before which nothing of its pipeline runs or asks for its lease; reason names the request's state and detail. A push folds the request again and makes new steps; a QA rerun or an approval moves it on), FINISHED (ended). The list reads answer in this order: RUNNING, then NEXT in the scheduler's order (qits-system grants release leases by the request's priority, then the run that started first, then the oldest ask: qits-3950, qits-3961), then WAITING, then STOPPED, then FINISHED newest first. position counts from 1 in NEXT across the whole answer, else null. predictedStartAt and predictedFinishAt come from the median duration of the last five good runs of the same step of the same repository; null when there is no such run.
  */
 export type ReleaseQueueDto = {
     group: 'RUNNING' | 'NEXT' | 'WAITING' | 'STOPPED' | 'FINISHED';
@@ -132,7 +164,7 @@ export type ReleasePlacementDto = {
     /**
      * Its work volume's state; null while it has none.
      */
-    volume: 'COMMISSIONING' | 'HELD' | 'RELEASING' | 'RELEASED' | null;
+    volume: ReleaseVolumeState | null;
     /**
      * Its live container's lease at qits-system.
      */
@@ -161,18 +193,20 @@ export type ReleasePlacementDto = {
     detail: string | null;
 };
 
+/**
+ * How many steps of each group the filters match; finished counts only the rows answered (limit). stopped (qits-3973) counts the STOPPED steps, which waiting leaves out.
+ */
+export type ReleaseStepCountsDto = {
+    running: number;
+    next: number;
+    waiting: number;
+    stopped: number;
+    finished: number;
+};
+
 export type ReleaseProjectStepRunsDto = {
     steps: Array<ReleaseProjectStepRunDto>;
-    /**
-     * How many steps of each group the filters match; finished counts only the rows answered (limit). stopped (qits-3973) counts the STOPPED steps, which waiting leaves out.
-     */
-    counts: {
-        running: number;
-        next: number;
-        waiting: number;
-        stopped: number;
-        finished: number;
-    };
+    counts: ReleaseStepCountsDto;
 };
 
 export type ReleaseProjectStepRunAnswerDto = {
@@ -200,7 +234,6 @@ export type RelocateReleaseRequest = {
 };
 
 export type ReleaseRequestRelocationDto = {
-    requestId: string;
     qualifiedId: string;
     /**
      * The node that holds the request now
@@ -239,22 +272,33 @@ export type ReleaseProjectStepRunDto = {
     /**
      * That project's slug; null when it is not known.
      */
-    projectSlug?: string | null;
+    projectSlug: string | null;
     repoId: string;
+    /**
+     * The repository's name as its request has it; empty when it had none at the githost.
+     */
     repository: string;
     worktreeId: number;
-    worktreeKind: 'FOLD' | 'SOURCE' | 'AUTOMATION' | 'RELEASE' | 'RELEASE_COMMIT';
+    worktreeKind: ReleaseWorktreeKind;
     /**
      * The worktree's name: the fold or source branch, the automation's kind, the release's version.
      */
     worktree: string;
+    /**
+     * The job the step belongs to (qits-4253), as getReleaseRequestBuilds' jobs[].id; null for a step planned before jobs were.
+     */
+    jobId: number | null;
+    /**
+     * Where the step's job was planned to run, as stored with it: PREPARER, the target's standing preparer, or CONTAINER, the request's own container; null for a step planned before jobs were.
+     */
+    place: ReleaseStepPlace | null;
     generation: number;
     position: number;
     phase: string;
     step: string;
     owner: string;
     sha: string;
-    state: 'QUEUED' | 'STARTING' | 'LEASED' | 'RUNNING' | 'ENDING' | 'SUCCEEDED' | 'FAILED' | 'SKIPPED' | 'SUPERSEDED' | 'OWED';
+    state: ReleaseStepState;
     attempt: number;
     queue: ReleaseQueueDto;
     targetId: string | null;
@@ -284,14 +328,6 @@ export type ReleaseProjectStepRunDto = {
      * The path of the step's log read (getReleaseRequestStepLog).
      */
     logPath: string;
-    /**
-     * The job the step belongs to (qits-4253), as getReleaseRequestBuilds' jobs[].id; null for a step planned before jobs were.
-     */
-    jobId: number | null;
-    /**
-     * Where the step's job was planned to run, as stored with it: PREPARER, the target's standing preparer, or CONTAINER, the request's own container; null for a step planned before jobs were.
-     */
-    place: 'PREPARER' | 'CONTAINER' | null;
 };
 
 export type ReleasePreparersDto = {
@@ -303,7 +339,7 @@ export type ReleasePreparersDto = {
  */
 export type ReleasePreparerDto = {
     /**
-     * The target it runs on, or is pinned to while it waits.
+     * The target it runs on, or is pinned to while it waits; empty while it waits for a target qits-system does not name (gone, or not known just now).
      */
     targetId: string;
     /**
@@ -351,11 +387,10 @@ export type ReleasePreparerCommandDto = {
      */
     stepId: number;
     requestQualifiedId: string;
-    projectId: string;
     /**
-     * That project's slug; null when it is not known.
+     * The project's slug; null when it is not known.
      */
-    projectSlug?: string | null;
+    projectSlug: string | null;
     repository: string;
     phase: string;
     step: string;
@@ -409,8 +444,12 @@ export type ReleaseStepRunsDto = {
     steps: Array<ReleaseStepRunDto>;
 };
 
+export type ReleaseStepState = 'QUEUED' | 'STARTING' | 'LEASED' | 'RUNNING' | 'ENDING' | 'SUCCEEDED' | 'FAILED' | 'SKIPPED' | 'SUPERSEDED' | 'OWED';
+
+export type ReleaseStepPlace = 'PREPARER' | 'CONTAINER';
+
 /**
- * One step run. memoryMb is the release memory its lease asks for (0 for a checkout or dependency step) and targetId the target qits-system placed the lease on; both are null until the step asks for its lease, or is placed.
+ * One step run. memoryMb is the release memory its lease asks for (0 for a checkout or dependency step) and targetName the name of the target qits-system placed the lease on; both are null until the step asks for its lease, or is placed, and the name also when it is not known.
  */
 export type ReleaseStepRunDto = {
     id: number;
@@ -421,29 +460,25 @@ export type ReleaseStepRunDto = {
     step: string;
     owner: string;
     sha: string;
-    state: 'QUEUED' | 'STARTING' | 'LEASED' | 'RUNNING' | 'ENDING' | 'SUCCEEDED' | 'FAILED' | 'SKIPPED' | 'SUPERSEDED' | 'OWED';
+    state: ReleaseStepState;
     attempt: number;
-    leaseId?: string | null;
+    leaseId: string | null;
     /**
      * The job the step belongs to (qits-3601); null for a step planned before jobs were.
      */
-    jobId?: number | null;
-    memoryMb?: number | null;
-    targetId?: string | null;
-    /**
-     * That node's name; null when it is not known.
-     */
-    targetName?: string | null;
-    exitCode?: number | null;
-    oomKilled?: boolean | null;
-    detail?: string | null;
+    jobId: number | null;
+    memoryMb: number | null;
+    targetName: string | null;
+    exitCode: number | null;
+    oomKilled: boolean | null;
+    detail: string | null;
     /**
      * FAILED: what failed, read from its log (qits-4026); empty otherwise, and when the log names no failure.
      */
-    failures?: Array<ReleaseStepFailureDto>;
+    failures: Array<ReleaseStepFailureDto>;
     createdAt: string;
-    startedAt?: string | null;
-    finishedAt?: string | null;
+    startedAt: string | null;
+    finishedAt: string | null;
 };
 
 export type ReleaseCheckoutPipelinesDto = {
@@ -476,7 +511,7 @@ export type ReleaseCheckoutPipelineDto = {
     /**
      * The kind of the worktree this move is of (qits-4009).
      */
-    worktreeKind: 'FOLD' | 'SOURCE' | 'AUTOMATION' | 'RELEASE' | 'RELEASE_COMMIT';
+    worktreeKind: ReleaseWorktreeKind;
     /**
      * The worktree's name: the fold's branch, a source's branch, an automation's kind (cli-tapes), a release's version (qits-4009).
      */
@@ -514,14 +549,14 @@ export type ReleaseFoldBuildDto = {
     /**
      * When the request last landed on this commit; null when the fold's record is gone.
      */
-    foldedAt: string | null;
+    foldedAt: Instant | null;
     /**
      * The fold's build verdict; null when it has none. An earlier fold's open verdict ends SUPERSEDED.
      */
     buildVerdict: ReleaseBuildVerdictDto | null;
     release: ReleaseDto | null;
     /**
-     * QA, PUBLISH and (when the release deploys) DEPLOY at this fold. The current fold's are the request's pipeline phases; an earlier fold's phase that never ran is SKIPPED, one cut short CANCELLED.
+     * QA, PUBLISH and (when the release deploys) DEPLOY at this fold. The current fold's are the request's pipeline phases; an earlier fold's phase that never ran is SKIPPED, one cut short CANCELLED. A DEPLOY phase is also SKIPPED, at any fold, when the release was not deployed on purpose; its detail says why.
      */
     phases: Array<ReleasePhaseDto>;
     /**
@@ -544,7 +579,7 @@ export type ReleaseCheckoutJobDto = {
      */
     position: number;
     name: string;
-    place: 'PREPARER' | 'CONTAINER';
+    place: ReleaseStepPlace;
     /**
      * The worktree whose move the job is of (qits-4251).
      */
@@ -552,7 +587,7 @@ export type ReleaseCheckoutJobDto = {
     /**
      * The worktree's kind.
      */
-    worktreeKind: 'FOLD' | 'SOURCE' | 'AUTOMATION' | 'RELEASE' | 'RELEASE_COMMIT';
+    worktreeKind: ReleaseWorktreeKind;
     /**
      * The worktree's name: the fold's branch, a source's branch, an automation's kind (cli-tapes), a release's version.
      */
@@ -572,7 +607,7 @@ export type ReleaseCheckoutJobDto = {
     /**
      * The worktree's kind when the move was planned.
      */
-    kind: 'FOLD' | 'SOURCE' | 'AUTOMATION' | 'RELEASE' | 'RELEASE_COMMIT';
+    kind: ReleaseWorktreeKind;
     /**
      * When the move was planned.
      */
@@ -587,6 +622,21 @@ export type ReleaseRequestCheckoutDto = ReleaseCheckoutDto & {
     steps: Array<ReleaseStepRunDto>;
 };
 
+/**
+ * What is refused, and a code where the refusal has a name.
+ */
+export type ApiError = {
+    message: string;
+    /**
+     * The refusal's name, where callers tell it from others: NO_SUCH_RELEASE_REQUEST, NO_SUCH_STEP_RUN, GITHOST_UNAVAILABLE, or the signing key's sealing-key-missing, no-signing-key, signing-key-exists, signing-key-differs, confirm-mismatch, invalid-keystore.
+     */
+    code?: string;
+    /**
+     * The code of a refusal the Java services named this way.
+     */
+    error?: string;
+};
+
 export type AddReleaseRequestSource = {
     /**
      * The branch to add.
@@ -599,23 +649,23 @@ export type AddReleaseRequestSource = {
 };
 
 export type ApprovalEligibilityDto = {
-    viewer?: string;
-    heldRoles?: Array<string>;
-    eligibleRequirementIds?: Array<string>;
-    unresolvedThreads?: Array<string>;
+    viewer: string | null;
+    heldRoles: Array<string>;
+    eligibleRequirementIds: Array<string>;
+    unresolvedThreads: Array<string>;
 };
 
 export type ApprovalRequirementDto = {
-    id?: string;
-    reason?: string;
-    admits?: Array<string>;
-    excludesAuthors?: boolean;
+    id: string;
+    reason: string;
+    admits: Array<string>;
+    excludesAuthors: boolean;
     /**
      * What made the requirement, one entry each: the changed paths it covers, or the unresolved review threads. Never null; an empty list when there is nothing to name.
      */
-    detail?: Array<string>;
-    satisfied?: boolean;
-    satisfiedBy?: SatisfiedBy | null;
+    detail: Array<string>;
+    satisfied: boolean;
+    satisfiedBy: SatisfiedBy | null;
 };
 
 export type ApproveReleaseRequest = {
@@ -626,116 +676,122 @@ export type ApproveReleaseRequest = {
     /**
      * Why, in a sentence, for the record.
      */
-    note?: string;
+    note?: string | null;
     kind?: ApprovalKind;
 };
 
 /**
- * What an approval holds for (qits-4032). SHA, the default when absent: the fold mergedSha names only; the request folds again (a join, a dependency bump, an automation commit) and the approval lapses. REQUEST: that fold and every later fold of the same release request, for as long as the service's approval carry policy keeps it (today it always does). Only the approval decision carries: the build, the automations and every other gate run again on each fold. A decline is always SHA.
+ * What an approval holds for (qits-4032). SHA, the default when absent: the fold mergedSha names only; the request folds again (a join, a dependency bump, an automation commit) and the approval lapses. REQUEST: that fold and every later fold of the same release request, for as long as the service's approval carry policy keeps it (today it always does); the requirement config-directory asks again once the changes under .config/qits/ are not the approved ones (qits-5125). Only the approval decision carries: the build, the automations and every other gate run again on each fold. A decline is always SHA.
  */
 export type ApprovalKind = 'SHA' | 'REQUEST';
 
+export type AutomationRun = {
+    /**
+     * The id of the kind's row at the fold.
+     */
+    id: string;
+};
+
 /**
- * Where one branch stands in each repository of its project.
+ * Where one branch stands in each repository of the project asked for, or of every project.
  */
 export type BranchDeliveries = {
     /**
      * The branch asked about
      */
-    branch?: string;
+    branch: string;
     /**
-     * The branch's least advanced step across the repositories of its project it still ships to — PUSHED, JOINED, RELEASED or LIVE — leaving out the agent configuration and withdrawn rows, however `repository` narrowed the deliveries; null when no row counts
+     * The branch's least advanced step across the repositories it still ships to, of the project asked for or of every project — PUSHED, JOINED, RELEASED or LIVE — leaving out the agent configuration and withdrawn rows, however `repository` narrowed the deliveries; null when no row counts
      */
-    everywhere?: string | null;
+    everywhere: string | null;
     /**
      * One row per repository the branch was pushed to or delivered in
      */
-    deliveries?: Array<BranchDelivery>;
+    deliveries: Array<BranchDelivery>;
 };
 
 /**
  * The last delivery step one branch reached in one repository.
  */
 export type BranchDelivery = {
-    projectId?: string;
     /**
-     * That project's slug; null when it is not known.
+     * The project's slug; null when it is not known.
      */
-    projectSlug?: string | null;
-    repoId?: string;
+    projectSlug: string | null;
+    repoId: string;
     /**
-     * The repository's name
+     * The repository's name when the step was written; its id when it had none then.
      */
-    repository?: string;
+    repository: string;
     /**
      * PUSHED, JOINED, MOVED, FAILED, CONFLICTED, WITHDRAWN, RELEASED or LIVE
      */
-    step?: string;
+    step: string;
     /**
      * The request carrying the branch; null on PUSHED
      */
-    requestId?: string | null;
+    requestId: string | null;
     /**
-     * That request's qualified id
+     * That request's qualified id; null exactly when requestId is
      */
-    qualifiedId?: string | null;
+    qualifiedId: string | null;
     /**
      * The request's fold at the step; null before its first fold
      */
-    foldSha?: string | null;
+    foldSha: string | null;
     /**
      * FAILED only: the red CI run or the newest automation run
      */
-    runId?: string | null;
+    runId: string | null;
     /**
      * RELEASED and LIVE: the tag
      */
-    version?: string | null;
+    version: string | null;
     /**
      * When the step was written
      */
-    changedAt?: Instant;
+    changedAt: Instant;
 };
 
 export type CommitDto = {
-    hash?: string;
-    shortHash?: string;
-    author?: string;
-    email?: string;
-    date?: string;
-    message?: string;
-    files?: Array<string>;
-    parents?: Array<string>;
-    fold?: boolean;
+    hash: string;
+    shortHash: string;
+    author: string | null;
+    email: string | null;
+    date: string | null;
+    message: string;
+    files: Array<string>;
+    parents: Array<string>;
+    fold: boolean;
 };
 
 export type CommitFileChangeDto = {
-    path?: string;
-    oldPath?: string | null;
-    changeType?: string;
-    oldMode?: string | null;
-    newMode?: string | null;
-    oldSha?: string | null;
-    newSha?: string | null;
-    submodule?: SubmoduleRefDto | null;
+    path: string;
+    oldPath: string | null;
+    changeType: string;
+    oldMode: string | null;
+    newMode: string | null;
+    oldSha: string | null;
+    newSha: string | null;
+    submodule: SubmoduleRefDto | null;
 };
 
 export type CommitFileDiffDto = {
-    path?: string;
-    changeType?: string;
-    diff?: string;
-    truncated?: boolean;
+    path: string;
+    changeType: string;
+    diff: string;
+    truncated: boolean;
 };
 
 export type ConflictedPath = {
-    path?: string;
-    head?: string;
-    headSha?: string;
-    reason?: string;
-    kind?: string;
-    base?: string;
-    ours?: string;
-    theirs?: string;
+    path: string;
+    head: string;
+    headSha: string;
+    reason: string;
+    kind: string;
+    base: string | null;
+    ours: string | null;
+    theirs: string | null;
 };
 
 export type CreateReleaseRequest = {
@@ -747,6 +803,14 @@ export type CreateReleaseRequest = {
      * LOWEST, LOW, MEDIUM, HIGH, HIGHER or BLOCKING. Left out: MEDIUM.
      */
     priority?: string;
+    /**
+     * The platform opens this by itself and nobody asked for it, such as a memory limit qits-maintenance sets. Only qits:system may set it; anybody else gets 403. A create with changes is always automatic. Left out: false.
+     */
+    automatic?: boolean;
+    /**
+     * The dependency bump qits-maintenance asks for: what it moves, one entry each. Only its maintenance* branches take it.
+     */
+    changes?: Array<ReleaseBumpChange>;
 };
 
 export type DeclineReleaseRequest = {
@@ -757,7 +821,7 @@ export type DeclineReleaseRequest = {
     /**
      * Why, in a sentence, for the record. It becomes the request's detail, the first thing whoever answers the decline reads.
      */
-    note?: string;
+    note?: string | null;
     /**
      * A decline holds for the fold it names only (qits-4032): SHA or absent; REQUEST is a 400.
      */
@@ -765,31 +829,31 @@ export type DeclineReleaseRequest = {
 };
 
 export type FeatureFreezeDto = {
-    features?: number;
-    threshold?: number;
-    frozen?: boolean;
-    source?: string;
+    features: number;
+    threshold: number;
+    frozen: boolean;
+    source: string;
 };
 
 export type FoldParentDto = {
-    sha?: string;
-    role?: string;
-    source?: string | null;
-    ref?: string | null;
+    sha: string;
+    role: string;
+    source: string | null;
+    ref: string | null;
 };
 
 export type FoldSourceDto = {
-    name?: string;
-    kind?: string;
-    ref?: string;
-    tipSha?: string | null;
+    name: string;
+    kind: string;
+    ref: string;
+    tipSha: string | null;
 };
 
 export type Instant = string;
 
 export type MergeConflictDto = {
-    target?: string;
-    conflicts?: Array<ConflictedPath>;
+    target: string;
+    conflicts: Array<ConflictedPath>;
 };
 
 export type MoveReleaseRequestSource = {
@@ -804,8 +868,8 @@ export type MoveReleaseRequestSource = {
 };
 
 export type MoveReleaseRequestSourceResponse = {
-    from?: ReleaseRequestDto;
-    to?: ReleaseRequestDto;
+    from: ReleaseRequestDto;
+    to: ReleaseRequestDto;
 };
 
 export type OverrideReleaseRequestUpstream = {
@@ -816,35 +880,37 @@ export type OverrideReleaseRequestUpstream = {
     /**
      * Why, in a sentence, for the record.
      */
-    note?: string;
+    note?: string | null;
 };
 
 export type PlacementDto = {
-    outcome?: string;
-    queued?: boolean;
-    detail?: string;
+    outcome: string;
+    queued: boolean;
+    detail: string;
 };
 
 /**
  * One release request, as getReleaseRequest answers it.
  */
 export type ProjectReleaseRequest = {
-    request?: ReleaseRequestDto;
-    checkout?: ReleaseRequestCheckoutDto;
+    request: ReleaseRequestDto;
+    checkout: ReleaseRequestCheckoutDto;
 };
 
 export type ReleaseArtifactDto = {
-    type?: string;
-    name?: string;
-    version?: string;
+    type: string;
+    name: string;
+    version: string;
 };
+
+export type ParityStatus = 'unmatched' | 'ignored';
 
 export type ParityEntryDto = {
     provider: string;
     operationId: string;
     madeBy: string;
     lackedBy: string;
-    status: 'unmatched' | 'ignored';
+    status: ParityStatus;
     /**
      * The exclusion's reason for an ignored entry; empty for an unmatched one.
      */
@@ -870,7 +936,7 @@ export type ParityClosedEntryDto = {
     operationId: string;
     madeBy: string;
     lackedBy: string;
-    status: 'unmatched' | 'ignored';
+    status: ParityStatus;
     reason: string;
     pact: string;
     introduction?: ParityIntroductionDto;
@@ -878,39 +944,42 @@ export type ParityClosedEntryDto = {
 };
 
 export type ParityBaselineDto = {
-    version?: string;
-    sha?: string;
-    unmatched?: number;
+    version: string;
+    sha: string;
+    unmatched: number;
 };
 
 export type ParityReportDto = {
-    repository?: string;
-    counterpart?: string;
-    counterpartAt?: string;
+    repository: string;
+    counterpart: string;
+    counterpartAt: string;
+    entries: Array<ParityEntryDto>;
     failures?: Array<string>;
-    entries?: Array<ParityEntryDto>;
-    unmatched?: number;
-    ignored?: number;
-    main?: ParityBaselineDto | null;
-    added?: Array<ParityEntryDto>;
-    closed?: Array<ParityClosedEntryDto>;
+    unmatched: number;
+    ignored: number;
+    main: ParityBaselineDto | null;
+    added: Array<ParityEntryDto>;
+    closed: Array<ParityClosedEntryDto>;
 };
 
 export type ReleaseRequestReportsDto = {
-    sha?: string | null;
-    parity?: ParityReportDto | null;
+    sha: string | null;
+    parity: ParityReportDto | null;
 };
 
 export type RepositoryParityDto = {
-    repoId?: string;
-    repoName?: string | null;
-    version?: string;
-    sha?: string;
-    counterpart?: string;
-    counterpartAt?: string;
-    unmatched?: number;
-    ignored?: number;
-    entries?: Array<ParityEntryViewDto>;
+    repoId: string;
+    /**
+     * The repository's name as the release that wrote the report has it; null when it had none at the githost.
+     */
+    repoName: string | null;
+    version: string;
+    sha: string;
+    counterpart: string;
+    counterpartAt: string;
+    unmatched: number;
+    ignored: number;
+    entries: Array<ParityEntryViewDto>;
 };
 
 /**
@@ -924,9 +993,9 @@ export type ParityEntryViewDto = ParityEntryDto & {
  * An entry's actions by kind, each null until done.
  */
 export type ParityActionsDto = {
-    add?: ParityActionDto | null;
-    remove?: ParityActionDto | null;
-    ignore?: ParityActionDto | null;
+    add: ParityActionDto | null;
+    remove: ParityActionDto | null;
+    ignore: ParityActionDto | null;
 };
 
 /**
@@ -935,13 +1004,16 @@ export type ParityActionsDto = {
 export type ParityActionDto = {
     kind: 'add' | 'remove' | 'ignore';
     state: 'pending' | 'done';
-    ticket?: string | null;
-    repoId?: string | null;
-    branch?: string | null;
-    commit?: string | null;
-    requestId?: string | null;
-    request?: string | null;
-    reason?: string | null;
+    ticket: string | null;
+    repoId: string | null;
+    /**
+     * The name of the repository repoId names, as the request that carries the ignore has it. Null for add and remove, while the state is pending, and when that repository had no name at the githost.
+     */
+    repoName: string | null;
+    branch: string | null;
+    commit: string | null;
+    request: string | null;
+    reason: string | null;
     actor: string;
     at: string;
 };
@@ -985,134 +1057,115 @@ export type ParityIgnoreRequest = {
 };
 
 export type ProjectFlakyTestsDto = {
-    tests?: Array<FlakyTestDto>;
+    tests: Array<FlakyTestDto>;
 };
 
 export type FlakyTestDto = {
-    repoId?: string;
-    repoName?: string | null;
-    name?: string;
-    failures?: number;
-    firstFailedAt?: Instant;
-    lastFailedAt?: Instant;
-    sha?: string;
-    requestId?: string;
-    requestQualifiedId?: string;
-    step?: string;
-    lines?: Array<string>;
-    ticket?: string | null;
+    repoName: string | null;
+    name: string;
+    failures: number;
+    firstFailedAt: string;
+    lastFailedAt: string;
+    sha: string;
+    requestQualifiedId: string;
+    step: string;
+    lines: Array<string>;
+    ticket: string | null;
 };
 
 export type ProjectParityDto = {
-    repositories?: Array<RepositoryParityDto>;
+    repositories: Array<RepositoryParityDto>;
     /**
      * The entries of every repository above in one list.
      */
-    entries?: Array<ParityEntryViewDto>;
+    entries: Array<ParityEntryViewDto>;
 };
 
 export type ReleaseArtifactsDto = {
-    version?: string | null;
-    releasedSha?: string | null;
-    deployable?: boolean;
-    artifacts?: Array<ReleaseArtifactDto>;
-    detail?: string | null;
+    version: string | null;
+    releasedSha: string | null;
+    deployable: boolean;
+    artifacts: Array<ReleaseArtifactDto>;
+    detail: string | null;
 };
 
-export type ReleaseAutomationDto = {
-    kind?: string;
-    label?: string;
-    state?: string;
-    foldSha?: string;
-    runId?: string;
-    branch?: string;
-    detail?: string;
-    updatedAt?: Instant;
-    failure?: ReleaseAutomationFailureDto;
+export type ReleaseBumpChange = {
+    ecosystem: string;
+    manifestPath: string;
+    name: string;
+    from?: string | null;
+    to: string;
+    commitSha?: string | null;
+    upstreamRepository?: string | null;
+    versions?: Array<string>;
+    location?: string;
+    changelog?: ReleaseChangelogDto;
 };
 
-export type ReleaseAutomationFailureDto = {
-    stepIndex?: number;
-    image?: string;
-    exitCode?: number;
-    excerpt?: string;
+/**
+ * The published changelogs a change pulls in.
+ */
+export type ReleaseChangelogDto = {
+    repository: string;
+    versions: Array<string>;
 };
 
 export type ReleaseDependencyChangeDto = {
-    commitSha?: string | null;
-    ecosystem?: string;
-    manifestPath?: string;
-    name?: string;
-    from?: string | null;
-    to?: string;
-    upstreamRepository?: string | null;
-    versions?: Array<ReleaseDependencyVersionDto>;
-};
-
-export type ReleaseDependencyTicketDto = {
-    qualifiedId?: string;
-    title?: string;
-    projectSlug?: string;
-};
-
-export type ReleaseDependencyVersionDto = {
-    version?: string;
-    releaseRequestQualifiedId?: string;
-    releaseRequestProjectSlug?: string;
-    ticketsRead?: boolean;
-    tickets?: Array<ReleaseDependencyTicketDto>;
-};
-
-export type ReleaseGateDto = {
-    kind?: string;
-    state?: string;
-    detail?: string;
+    commitSha: string | null;
+    ecosystem: string;
+    manifestPath: string;
+    name: string;
+    from: string | null;
+    to: string;
+    upstreamRepository: string | null;
+    versions: Array<string>;
+    /**
+     * Where in its manifest the dependency stands; absent when the ask did not say.
+     */
+    location?: string;
+    changelog?: ReleaseChangelogDto;
 };
 
 export type ReleasePhaseDto = {
-    phase?: string;
-    state?: string;
-    runId?: string | null;
-    startedAt?: Instant | null;
-    finishedAt?: Instant | null;
-    detail?: string | null;
+    phase: string;
+    state: string;
+    runId: string | null;
+    startedAt: Instant | null;
+    finishedAt: Instant | null;
+    detail: string | null;
 };
 
 export type ReleasePipelineDto = {
-    phases?: Array<ReleasePhaseDto>;
+    phases: Array<ReleasePhaseDto>;
     /**
      * @deprecated
      */
-    gates?: Array<ReleasePipelineGateDto>;
+    gates: Array<ReleasePipelineGateDto>;
 };
 
 export type ReleasePipelineGateDto = {
-    between?: string;
-    kind?: string;
-    state?: string;
-    detail?: string | null;
-};
-
-export type ReleasePreRunDto = {
-    state?: string;
+    between: string;
+    kind: string;
+    state: string;
+    detail: string | null;
 };
 
 export type ReleaseQualityGateDto = {
-    kind?: string;
-    label?: string;
-    position?: string;
-    state?: string;
-    detail?: string | null;
+    kind: string;
+    label: string;
+    position: string;
+    state: string;
+    detail: string | null;
     /**
      * The names of the checks the gate holds (qits-release answers names, not Java's check objects). The upstream-in-flight gate lists the qualified ids of the upstream release requests that hold it while PENDING, and of those overridden once it PASSED by override, in the order its detail names them; each is the upstreamRequestId its override (POST .../upstream-overrides) takes. Every other gate lists none (qits-3942).
      */
-    checks?: Array<string>;
-    runId?: string | null;
-    link?: string | null;
+    checks: Array<string>;
+    runId: string | null;
+    link: string | null;
     /**
      * What failed in the step that turned the build gate (ci) red, read from its log: the failing tests with their first error lines, or the compiler errors (qits-4026). Empty for every other gate, and when the log names no failure (its detail then ends with the log's last lines).
      */
-    failures?: Array<ReleaseStepFailureDto>;
+    failures: Array<ReleaseStepFailureDto>;
 };
 
 /**
@@ -1134,110 +1187,118 @@ export type ReleaseStepFailureDto = {
 };
 
 export type ReleaseRequestApprovalDto = {
-    id?: string;
-    mergedSha?: string;
-    decision?: string;
-    actor?: string;
-    note?: string | null;
-    decidedAt?: Instant;
-    roles?: Array<string>;
-    kind?: ApprovalKind;
+    id: string;
+    mergedSha: string;
+    decision: string;
+    actor: string;
+    note: string | null;
+    decidedAt: Instant;
+    roles: Array<string>;
+    kind: ApprovalKind;
 };
 
 export type ReleaseRequestChangesDto = {
-    mergedSha?: string | null;
-    base?: string | null;
-    baseTag?: string | null;
-    files?: Array<CommitFileChangeDto>;
-    truncated?: boolean;
-    total?: number;
-    detail?: string | null;
+    mergedSha: string | null;
+    base: string | null;
+    baseTag: string | null;
+    files: Array<CommitFileChangeDto>;
+    truncated: boolean;
+    total: number;
+    detail: string | null;
 };
 
 export type ReleaseRequestCommitsDto = {
-    mergedSha?: string | null;
-    commits?: Array<CommitDto>;
-    detail?: string | null;
-    foldParents?: Array<FoldParentDto>;
-    sources?: Array<FoldSourceDto>;
+    mergedSha: string | null;
+    commits: Array<CommitDto>;
+    detail: string | null;
+    foldParents: Array<FoldParentDto>;
+    sources: Array<FoldSourceDto>;
 };
 
 export type ReleaseRequestDependencyChangesDto = {
-    mergedSha?: string | null;
-    dependencies?: Array<ReleaseDependencyChangeDto>;
-    detail?: string | null;
+    mergedSha: string | null;
+    dependencies: Array<ReleaseDependencyChangeDto>;
+    detail: string | null;
 };
 
 export type ReleaseRequestDto = {
-    id?: string;
-    qualifiedId?: string;
+    id: string;
+    qualifiedId: string;
     /**
-     * The id of the repository's project (new; Java's DTO has none).
+     * The slug of the repository's project; null for an old request that does not have it.
      */
-    projectId?: string;
+    projectSlug: string | null;
+    repoId: string;
     /**
-     * That project's slug; null for an old request that does not have it.
+     * The repository's name at the githost, followed when it is renamed or archived; a deleted repository keeps its last one. Null when it had none.
      */
-    projectSlug?: string | null;
-    repoId?: string;
-    repoName?: string | null;
-    backingBranch?: string;
-    sources?: Array<ReleaseRequestSourceDto>;
-    priority?: string;
-    mergedSha?: string | null;
-    state?: string;
-    unattended?: boolean;
-    detail?: string | null;
-    buildVerdict?: ReleaseBuildVerdictDto | null;
-    approvalRequired?: boolean;
-    approvalState?: string | null;
-    approvedBy?: string | null;
-    approvedAt?: Instant | null;
-    approvalNote?: string | null;
-    approvalRequirements?: Array<ApprovalRequirementDto>;
+    repoName: string | null;
+    backingBranch: string;
+    sources: Array<ReleaseRequestSourceDto>;
+    priority: string;
+    mergedSha: string | null;
+    state: string;
+    detail: string | null;
+    conflict: MergeConflictDto | null;
+    queuedBehind: string | null;
     /**
-     * @deprecated
+     * The qualified id of the request queuedBehind names; null when that is.
      */
-    gates?: Array<ReleaseGateDto>;
-    automations?: Array<ReleaseAutomationDto>;
-    conflict?: MergeConflictDto | null;
-    version?: string | null;
+    queuedBehindQualifiedId: string | null;
+    queuedNext: string | null;
+    /**
+     * The qualified id of the request queuedNext names; null when that is.
+     */
+    queuedNextQualifiedId: string | null;
     supersededBy?: string;
+    /**
+     * The qualified id of the request supersededBy names; left out when that is.
+     */
     supersededByQualifiedId?: string;
-    releasedSha?: string | null;
-    mergedToMainAt?: Instant | null;
-    retryable?: boolean;
-    createdAt?: Instant;
-    updatedAt?: Instant;
-    attemptStartedAt?: Instant;
-    attemptFinishedAt?: Instant | null;
+    featureFreeze: FeatureFreezeDto;
+    participants: Array<string>;
+    /**
+     * Nobody asked for this request: it has a participant, and the platform opened or joined it by itself for every one of them (a dependency bump, a memory limit). False as soon as anybody asks for it or adds a branch to it. qits-deployments does not deploy an automatic release of a retired application.
+     */
+    automatic: boolean;
+    sourceMoves: Array<ReleaseRequestSourceMoveDto>;
+    createdAt: Instant;
+    updatedAt: Instant;
+    attemptStartedAt: Instant;
+    attemptFinishedAt: Instant | null;
     /**
      * The release time of the latest attempt in seconds (qits-3996): from its latest trigger (a fold that landed, a rerun, a retry) until main took the release, or until the attempt ended. Time in the queue for a turn or for room, and time waiting for a person's approval, are left out. Null while the attempt runs.
      */
-    releaseSeconds?: number | null;
+    releaseSeconds: number | null;
     /**
      * The repository's historical p95 release duration in seconds (qits-4160), computed from up to the newest 25 finalized releases using the same non-wait attempt timing as releaseSeconds. Null when the repository has no completed releases yet.
      */
-    p95ReleaseSeconds?: number | null;
-    timing?: ReleaseTimingDto;
-    pipeline?: ReleasePipelineDto | null;
-    qualityGates?: Array<ReleaseQualityGateDto>;
-    preRun?: ReleasePreRunDto;
-    queuedBehind?: string | null;
-    queuedBehindQualifiedId?: string | null;
-    queuedNext?: string | null;
-    queuedNextQualifiedId?: string | null;
-    featureFreeze?: FeatureFreezeDto;
-    participants?: Array<string>;
-    items?: Array<ReleaseRequestItemDto>;
-    sourceMoves?: Array<ReleaseRequestSourceMoveDto>;
-    deployHold?: boolean;
-    deployHoldBy?: string | null;
-    deployHoldAt?: Instant | null;
-    deployHoldReason?: string | null;
-    release?: ReleaseDto | null;
-    queue?: ReleaseQueueDto;
-    placement?: ReleasePlacementDto;
+    p95ReleaseSeconds: number | null;
+    timing: ReleaseTimingDto;
+    qualityGates: Array<ReleaseQualityGateDto>;
+    buildVerdict: ReleaseBuildVerdictDto | null;
+    approvalRequired: boolean;
+    approvalState: string | null;
+    approvedBy: string | null;
+    approvedAt: Instant | null;
+    approvalNote: string | null;
+    approvalRequirements: Array<ApprovalRequirementDto>;
+    version: string | null;
+    releasedSha: string | null;
+    mergedToMainAt: Instant | null;
+    retryable: boolean;
+    deployHold: boolean;
+    deployHoldBy: string | null;
+    deployHoldAt: Instant | null;
+    deployHoldReason: string | null;
+    release: ReleaseDto | null;
+    pipeline: ReleasePipelineDto | null;
+    queue: ReleaseQueueDto;
+    placement: ReleasePlacementDto;
+    /**
+     * What it does or waits for now, in one line: `build/build image`, or `MEMORY on ws-proof: ...`. Null once it ended.
+     */
+    now: string | null;
 };
 
 /**
@@ -1269,24 +1330,27 @@ export type ReleaseDto = {
     mode: string;
     stage: string;
     version: string;
-    goVersion?: string | null;
+    goVersion: string | null;
     tag: string;
     /**
      * The release plan, as the release step wrote it.
      */
     plan: unknown;
     attempts: number;
-    releaseSha?: string | null;
-    taggedAt?: string | null;
-    publishState?: string | null;
-    publishDetail?: string | null;
-    deployState?: string | null;
-    deployDetail?: string | null;
-    mergedSha?: string | null;
-    mergedAt?: string | null;
-    detail?: string | null;
-    createdAt: string;
-    updatedAt: string;
+    releaseSha: string | null;
+    taggedAt: Instant | null;
+    publishState: string | null;
+    publishDetail: string | null;
+    /**
+     * The deployment's verdict: PENDING, PASSED once it went live, FAILED, or SKIPPED when it is not deployed on purpose, as an automatic release of a retired application; deployDetail says why. A SKIPPED release is merged into main and finalized like a PASSED one. Null when the release declares no deployment.
+     */
+    deployState: string | null;
+    deployDetail: string | null;
+    mergedSha: string | null;
+    mergedAt: Instant | null;
+    detail: string | null;
+    createdAt: Instant;
+    updatedAt: Instant;
 };
 
 /**
@@ -1295,130 +1359,119 @@ export type ReleaseDto = {
 export type ReleaseBuildVerdictDto = {
     sha: string;
     state: string;
-    reason?: string | null;
-    stepRunId?: number | null;
-    detail?: string | null;
+    reason: string | null;
+    stepRunId: number | null;
+    detail: string | null;
     /**
      * RED: what failed in the step stepRunId names (qits-4026); empty otherwise.
      */
-    failures?: Array<ReleaseStepFailureDto>;
+    failures: Array<ReleaseStepFailureDto>;
     updatedAt: Instant;
 };
 
-export type ReleaseRequestItemDto = {
-    source?: string;
-    label?: string;
-    workItem?: ReleaseRequestWorkItemDto;
-};
-
 export type ReleaseRequestSourceDto = {
-    kind?: string;
-    name?: string;
-    ref?: string;
-    implicit?: boolean;
-    priority?: string;
-    addedBy?: string;
-    feature?: boolean;
-    explicitJoin?: boolean;
+    kind: string;
+    name: string;
+    ref: string;
+    implicit: boolean;
+    priority: string;
+    addedBy: string | null;
+    feature: boolean;
+    explicitJoin: boolean;
     /**
      * The branch's commit in the last fold that used it (new; Java's DTO has none).
      */
-    headSha?: string | null;
+    headSha: string | null;
 };
 
 export type ReleaseRequestSourceMoveDto = {
-    branch?: string;
-    fromQualifiedId?: string;
-    toQualifiedId?: string;
-    movedBy?: string;
-    reason?: string;
-    movedAt?: Instant;
-};
-
-export type ReleaseRequestWorkItemDto = {
-    qualifiedId?: string;
-    title?: string;
+    branch: string;
+    fromQualifiedId: string;
+    toQualifiedId: string;
+    movedBy: string | null;
+    reason: string;
+    movedAt: Instant;
 };
 
 export type Response12 = {
-    requests?: Array<ReleaseRequestDto>;
+    requests: Array<ReleaseRequestDto>;
 };
 
 export type Response13 = {
-    request?: ReleaseRequestDto;
+    request: ReleaseRequestDto;
 };
 
 export type Response14 = {
-    request?: ReleaseRequestDto;
+    request: ReleaseRequestDto;
 };
 
 export type Response15 = {
-    request?: ReleaseRequestDto;
+    request: ReleaseRequestDto;
 };
 
 export type Response16 = {
-    request?: ReleaseRequestDto;
+    request: ReleaseRequestDto;
 };
 
 export type Response17 = {
-    request?: ReleaseRequestDto;
+    request: ReleaseRequestDto;
 };
 
 export type Response18 = {
-    requests?: Array<ReleaseRequestDto>;
+    requests: Array<ReleaseRequestDto>;
 };
 
 export type Response19 = {
-    request?: ReleaseRequestDto;
-    checkout?: ReleaseRequestCheckoutDto;
+    request: ReleaseRequestDto;
+    checkout: ReleaseRequestCheckoutDto;
 };
 
 export type Response20 = {
-    request?: ReleaseRequestDto;
+    request: ReleaseRequestDto;
 };
 
 export type Response21 = {
-    request?: ReleaseRequestDto;
+    request: ReleaseRequestDto;
     /**
      * Where the branch landed (epic qits-1580, the soft feature freeze). Once the repository's active request holds as many counted sources as the threshold in force, it is frozen. Counted are branches naming a work item (epics, tasks, tickets of any type); main, maintenance* and release* never count. The threshold is the repository's own feature_freeze in .config/qits/release-requests.yml, else the project's release_requests.feature_freeze, else 3, and 0 turns it off. While it is frozen, every branch new to the repository's requests (a feature, a bug fix or a maintenance bump) lands in the one request queued behind it, minted if absent, which folds nothing and runs no gate until the active request has released or been withdrawn. A branch already a source of an unreleased request answers PRESENT where it is. outcome is CREATED, JOINED or PRESENT, queued says the answering request is queued, and detail is one sentence saying where the branch went. When the git host answers that a branch this ask added is not in the repository (qits-2365), detail ends by saying so and what the request does about it: it folds the branch on its push, or rejects it once the missing-source grace is over. The branch is placed all the same.
      */
-    placement?: PlacementDto;
+    placement: PlacementDto;
 };
 
 export type Response22 = {
-    request?: ReleaseRequestDto;
+    request: ReleaseRequestDto;
 };
 
 export type Response23 = {
-    approvals?: Array<ReleaseRequestApprovalDto>;
+    approvals: Array<ReleaseRequestApprovalDto>;
 };
 
 export type Response24 = {
-    eligibility?: ApprovalEligibilityDto;
+    eligibility: ApprovalEligibilityDto;
 };
 
 export type Response25 = {
-    request?: ReleaseRequestDto;
+    request: ReleaseRequestDto;
     /**
      * Where the branch landed (epic qits-1580). An explicit join overrides the soft feature freeze: a request frozen at its threshold admits any branch named onto it here (a feature, a bug fix or a maintenance branch), and the new source carries explicitJoin true, with a detail saying it joined a frozen request explicitly. From RELEASED on no join is accepted: the 409 says the request is released and names the repository's next unreleased request by qualified id, if there is one. When the git host answers that a branch this ask added is not in the repository (qits-2365), detail ends by saying so and what the request does about it: it folds the branch on its push, or rejects it once the missing-source grace is over. The branch is placed all the same.
      */
-    placement?: PlacementDto;
+    placement: PlacementDto;
 };
 
 export type SatisfiedBy = {
-    approver?: string;
-    roles?: Array<string>;
-    at?: Instant;
-    kind?: ApprovalKind;
+    approver: string;
+    roles: Array<string>;
+    at: Instant;
+    kind: ApprovalKind;
     /**
      * The fold the approval was given at: for a REQUEST approval carried from an earlier fold, that fold, not the request's current mergedSha (qits-4032).
      */
-    mergedSha?: string;
+    mergedSha: string;
 };
 
 export type SetReleaseRequestDeployHold = {
     /**
-     * true holds the deploy for a person's approval once the request releases; false (--off) releases the hold, and the request deploys as soon as it releases.
+     * true is a manual deployment: once the request releases, its version deploys only when somebody starts it. false (--off) lifts that, and the request deploys as soon as it releases.
      */
     hold?: boolean;
     /**
@@ -1428,7 +1481,7 @@ export type SetReleaseRequestDeployHold = {
 };
 
 export type SetReleaseRequestDeployHoldResponse = {
-    request?: ReleaseRequestDto;
+    request: ReleaseRequestDto;
 };
 
 export type SetReleaseSourcePriority = {
@@ -1446,17 +1499,17 @@ export type SetReleaseSourcePriority = {
  * The platform's signing key of one kind, never the key itself (qits-4180).
  */
 export type SigningKeyDto = {
-    kind?: 'android';
+    kind: 'android';
     /**
      * The SHA-256 of the key's DER certificate, uppercase hex in pairs joined by colons, as apksigner verify --print-certs and keytool -list print it.
      */
-    certificateSha256?: string;
-    source?: 'generated' | 'imported';
-    createdAt?: Instant;
+    certificateSha256: string;
+    source: 'generated' | 'imported';
+    createdAt: string;
     /**
      * The principal name of the admin who generated or imported it.
      */
-    createdBy?: string;
+    createdBy: string;
 };
 
 export type ImportSigningKey = {
@@ -1481,41 +1534,39 @@ export type SigningKeyExportDto = {
     /**
      * The PKCS#12 keystore, its key under alias.
      */
-    keystore?: string;
+    keystore: string;
     /**
      * The keystore's password, which is also its key's.
      */
-    password?: string;
-    alias?: 'qits-release';
-    certificateSha256?: string;
-};
-
-export type SigningKeyProblem = {
-    message?: string;
-    /**
-     * sealing-key-missing, no-signing-key, signing-key-exists, signing-key-differs, confirm-mismatch or invalid-keystore
-     */
-    code?: string;
+    password: string;
+    alias: 'qits-release';
+    certificateSha256: string;
 };
 
 export type SubmoduleChangesDto = {
-    path?: string;
-    repositoryId?: string | null;
-    name?: string | null;
-    oldSha?: string | null;
-    newSha?: string | null;
-    commits?: Array<CommitDto>;
-    files?: Array<CommitFileChangeDto>;
-    truncated?: boolean;
-    detail?: string | null;
+    path: string;
+    repositoryId: string | null;
+    /**
+     * The submodule's repository in the request's project, by the name the githost has for it. Null when the path names no repository of the project; detail then says why.
+     */
+    repositoryName: string | null;
+    /**
+     * The submodule's name as the fold's .gitmodules has it, whether or not the project has such a repository.
+     */
+    name: string | null;
+    oldSha: string | null;
+    newSha: string | null;
+    commits: Array<CommitDto>;
+    files: Array<CommitFileChangeDto>;
+    truncated: boolean;
+    detail: string | null;
 };
 
 export type SubmoduleRefDto = {
-    repositoryId?: string | null;
-    name?: string | null;
-    oldSha?: string | null;
-    newSha?: string | null;
-    detail?: string | null;
+    name: string | null;
+    oldSha: string | null;
+    newSha: string | null;
+    detail: string | null;
 };
 
 export type WaiveReleaseRequestAutomations = {
@@ -1558,6 +1609,10 @@ export type GetBranchDeliveriesData = {
 
 export type GetBranchDeliveriesErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -1566,10 +1621,20 @@ export type GetBranchDeliveriesErrors = {
      */
     403: unknown;
     /**
-     * Not Implemented
+     * It is not there
      */
-    501: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type GetBranchDeliveriesError = GetBranchDeliveriesErrors[keyof GetBranchDeliveriesErrors];
 
 export type GetBranchDeliveriesResponses = {
     /**
@@ -1599,8 +1664,10 @@ export type GetReleasePreparersErrors = {
     /**
      * PREPARERS_UNAVAILABLE: qits-system could not be read
      */
-    503: unknown;
+    503: ApiError;
 };
+
+export type GetReleasePreparersError = GetReleasePreparersErrors[keyof GetReleasePreparersErrors];
 
 export type GetReleasePreparersResponses = {
     /**
@@ -1644,7 +1711,7 @@ export type ListProjectReleaseStepsErrors = {
     /**
      * A state or limit this API does not know
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
@@ -1653,7 +1720,21 @@ export type ListProjectReleaseStepsErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type ListProjectReleaseStepsError = ListProjectReleaseStepsErrors[keyof ListProjectReleaseStepsErrors];
 
 export type ListProjectReleaseStepsResponses = {
     /**
@@ -1668,7 +1749,7 @@ export type GetProjectReleaseStepData = {
     body?: never;
     path: {
         /**
-         * The project: its slug, name or id.
+         * The project: its slug, name or id, or `-` for any project.
          */
         projectId: string;
         /**
@@ -1692,8 +1773,18 @@ export type GetProjectReleaseStepErrors = {
     /**
      * NO_SUCH_STEP_RUN: no such step run in the project
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type GetProjectReleaseStepError = GetProjectReleaseStepErrors[keyof GetProjectReleaseStepErrors];
 
 export type GetProjectReleaseStepResponses = {
     /**
@@ -1722,7 +1813,7 @@ export type ListProjectReleaseRequestsData = {
          */
         last?: boolean;
         /**
-         * At most this many requests, the first of the list's order. Left out: all.
+         * At most this many requests, the first of the list's order. Left out: all, except that a list of the whole project (no repository) answers at most the 200 newest ended requests (FINALIZED, OBSOLETE, WITHDRAWN), and every open one.
          */
         limit?: number;
         /**
@@ -1735,6 +1826,10 @@ export type ListProjectReleaseRequestsData = {
 
 export type ListProjectReleaseRequestsErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -1742,7 +1837,21 @@ export type ListProjectReleaseRequestsErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type ListProjectReleaseRequestsError = ListProjectReleaseRequestsErrors[keyof ListProjectReleaseRequestsErrors];
 
 export type ListProjectReleaseRequestsResponses = {
     /**
@@ -1774,7 +1883,21 @@ export type ListProjectLastReleasesErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type ListProjectLastReleasesError = ListProjectLastReleasesErrors[keyof ListProjectLastReleasesErrors];
 
 export type ListProjectLastReleasesResponses = {
     /**
@@ -1806,7 +1929,21 @@ export type ListProjectFlakyTestsErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type ListProjectFlakyTestsError = ListProjectFlakyTestsErrors[keyof ListProjectFlakyTestsErrors];
 
 export type ListProjectFlakyTestsResponses = {
     /**
@@ -1840,6 +1977,10 @@ export type GetProjectParityData = {
 
 export type GetProjectParityErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -1847,7 +1988,21 @@ export type GetProjectParityErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type GetProjectParityError = GetProjectParityErrors[keyof GetProjectParityErrors];
 
 export type GetProjectParityResponses = {
     /**
@@ -1874,28 +2029,34 @@ export type FileParityTicketErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent or the desk outside its own project
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project
      */
-    403: unknown;
+    403: ApiError;
     /**
      * Not Found
      */
-    404: unknown;
+    404: ApiError;
     /**
      * Conflict
      */
-    409: unknown;
+    409: ApiError;
     /**
      * Bad Gateway
      */
-    502: unknown;
+    502: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type FileParityTicketError = FileParityTicketErrors[keyof FileParityTicketErrors];
 
 export type FileParityTicketResponses = {
     /**
@@ -1926,7 +2087,7 @@ export type IgnoreParityEntryErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
@@ -1934,24 +2095,26 @@ export type IgnoreParityEntryErrors = {
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ApiError;
     /**
      * Not Found
      */
-    404: unknown;
+    404: ApiError;
     /**
      * Conflict
      */
-    409: unknown;
+    409: ApiError;
     /**
      * Bad Gateway
      */
-    502: unknown;
+    502: ApiError;
     /**
      * Service Unavailable
      */
-    503: unknown;
+    503: ApiError;
 };
+
+export type IgnoreParityEntryError = IgnoreParityEntryErrors[keyof IgnoreParityEntryErrors];
 
 export type IgnoreParityEntryResponses = {
     /**
@@ -1994,8 +2157,18 @@ export type GetProjectReleaseRequestErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the project
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type GetProjectReleaseRequestError = GetProjectReleaseRequestErrors[keyof GetProjectReleaseRequestErrors];
 
 export type GetProjectReleaseRequestResponses = {
     /**
@@ -2029,6 +2202,10 @@ export type ListRepositoryReleaseRequestsData = {
 
 export type ListRepositoryReleaseRequestsErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2036,7 +2213,21 @@ export type ListRepositoryReleaseRequestsErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type ListRepositoryReleaseRequestsError = ListRepositoryReleaseRequestsErrors[keyof ListRepositoryReleaseRequestsErrors];
 
 export type ListRepositoryReleaseRequestsResponses = {
     /**
@@ -2068,20 +2259,30 @@ export type CreateReleaseRequestErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also the delivery desk; an agent outside its own project, or for a branch not in its git_refs
+     * Not Allowed; also the delivery desk; an agent for a branch not in its git_refs, or outside its own project for main
      */
-    403: unknown;
+    403: ApiError;
+    /**
+     * It is not there
+     */
+    404: ApiError;
     /**
      * Conflict
      */
-    409: unknown;
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type CreateReleaseRequestError = CreateReleaseRequestErrors[keyof CreateReleaseRequestErrors];
 
 export type CreateReleaseRequestResponses = {
     /**
@@ -2115,6 +2316,10 @@ export type GetReleaseRequestData = {
 
 export type GetReleaseRequestErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2125,8 +2330,18 @@ export type GetReleaseRequestErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type GetReleaseRequestError = GetReleaseRequestErrors[keyof GetReleaseRequestErrors];
 
 export type GetReleaseRequestResponses = {
     /**
@@ -2160,6 +2375,10 @@ export type GetReleaseRequestApprovalEligibilityData = {
 
 export type GetReleaseRequestApprovalEligibilityErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2170,8 +2389,18 @@ export type GetReleaseRequestApprovalEligibilityErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type GetReleaseRequestApprovalEligibilityError = GetReleaseRequestApprovalEligibilityErrors[keyof GetReleaseRequestApprovalEligibilityErrors];
 
 export type GetReleaseRequestApprovalEligibilityResponses = {
     /**
@@ -2205,6 +2434,10 @@ export type ListReleaseRequestApprovalsData = {
 
 export type ListReleaseRequestApprovalsErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2215,8 +2448,18 @@ export type ListReleaseRequestApprovalsErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type ListReleaseRequestApprovalsError = ListReleaseRequestApprovalsErrors[keyof ListReleaseRequestApprovalsErrors];
 
 export type ListReleaseRequestApprovalsResponses = {
     /**
@@ -2252,16 +2495,30 @@ export type ApproveReleaseRequestErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also a caller that is neither a person's own sign-in, the delivery desk nor a workspace agent; an agent or the desk outside its own project; a caller that meets none of the open requirements
+     * Not Allowed; also a caller that is neither a person's own sign-in, the delivery desk nor a workspace agent; an agent, or a desk that is not the platform's, outside its own project; a caller that meets none of the open requirements
      */
-    403: unknown;
+    403: ApiError;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type ApproveReleaseRequestError = ApproveReleaseRequestErrors[keyof ApproveReleaseRequestErrors];
 
 export type ApproveReleaseRequestResponses = {
     /**
@@ -2295,6 +2552,10 @@ export type GetReleaseRequestArtifactsData = {
 
 export type GetReleaseRequestArtifactsErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2305,8 +2566,18 @@ export type GetReleaseRequestArtifactsErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type GetReleaseRequestArtifactsError = GetReleaseRequestArtifactsErrors[keyof GetReleaseRequestArtifactsErrors];
 
 export type GetReleaseRequestArtifactsResponses = {
     /**
@@ -2340,6 +2611,10 @@ export type GetReleaseRequestReportsData = {
 
 export type GetReleaseRequestReportsErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2350,8 +2625,18 @@ export type GetReleaseRequestReportsErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type GetReleaseRequestReportsError = GetReleaseRequestReportsErrors[keyof GetReleaseRequestReportsErrors];
 
 export type GetReleaseRequestReportsResponses = {
     /**
@@ -2385,6 +2670,10 @@ export type ListReleaseRequestAutomationsData = {
 
 export type ListReleaseRequestAutomationsErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2395,8 +2684,18 @@ export type ListReleaseRequestAutomationsErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type ListReleaseRequestAutomationsError = ListReleaseRequestAutomationsErrors[keyof ListReleaseRequestAutomationsErrors];
 
 export type ListReleaseRequestAutomationsResponses = {
     /**
@@ -2432,16 +2731,30 @@ export type WaiveReleaseRequestAutomationsErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also a caller that is neither a person's own sign-in nor the delivery desk of the request's project
+     * Not Allowed; also a caller that is neither a person's own sign-in nor the platform's delivery desk
      */
-    403: unknown;
+    403: ApiError;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type WaiveReleaseRequestAutomationsError = WaiveReleaseRequestAutomationsErrors[keyof WaiveReleaseRequestAutomationsErrors];
 
 export type WaiveReleaseRequestAutomationsResponses = {
     /**
@@ -2456,7 +2769,7 @@ export type RerunReleaseRequestAutomationData = {
     body?: never;
     path: {
         /**
-         * What to generate, in any case: entity-diagram, entity-exposure, screenshot-baselines, cli-tapes, dependency-bump, estate-pins, golden-recordings-maven or golden-recordings-npm.
+         * What to generate, in any case: entity-diagram, entity-exposure, screenshot-baselines, cli-tapes, dependency-bump, estate-pins, golden-recordings-maven, golden-recordings-npm, pacts-go or openapigen.
          */
         kind: string;
         /**
@@ -2479,22 +2792,38 @@ export type RerunReleaseRequestAutomationData = {
 
 export type RerunReleaseRequestAutomationErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent or the desk outside its own project
+     * Not Allowed; also a desk that is not the platform's, outside its own project; an agent there, when the request carries no branch in its git_refs
      */
-    403: unknown;
+    403: ApiError;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type RerunReleaseRequestAutomationError = RerunReleaseRequestAutomationErrors[keyof RerunReleaseRequestAutomationErrors];
 
 export type RerunReleaseRequestAutomationResponses = {
     /**
      * Accepted
      */
-    202: {
-        id?: string;
-    };
+    202: AutomationRun;
 };
 
 export type RerunReleaseRequestAutomationResponse = RerunReleaseRequestAutomationResponses[keyof RerunReleaseRequestAutomationResponses];
@@ -2522,6 +2851,10 @@ export type ListReleaseRequestChangesData = {
 
 export type ListReleaseRequestChangesErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2532,8 +2865,18 @@ export type ListReleaseRequestChangesErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type ListReleaseRequestChangesError = ListReleaseRequestChangesErrors[keyof ListReleaseRequestChangesErrors];
 
 export type ListReleaseRequestChangesResponses = {
     /**
@@ -2571,6 +2914,10 @@ export type GetReleaseRequestChangeDiffData = {
 
 export type GetReleaseRequestChangeDiffErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2578,7 +2925,21 @@ export type GetReleaseRequestChangeDiffErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type GetReleaseRequestChangeDiffError = GetReleaseRequestChangeDiffErrors[keyof GetReleaseRequestChangeDiffErrors];
 
 export type GetReleaseRequestChangeDiffResponses = {
     /**
@@ -2616,6 +2977,10 @@ export type GetReleaseRequestSubmoduleChangesData = {
 
 export type GetReleaseRequestSubmoduleChangesErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2623,7 +2988,21 @@ export type GetReleaseRequestSubmoduleChangesErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type GetReleaseRequestSubmoduleChangesError = GetReleaseRequestSubmoduleChangesErrors[keyof GetReleaseRequestSubmoduleChangesErrors];
 
 export type GetReleaseRequestSubmoduleChangesResponses = {
     /**
@@ -2657,6 +3036,10 @@ export type GetReleaseRequestCheckoutData = {
 
 export type GetReleaseRequestCheckoutErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2667,8 +3050,18 @@ export type GetReleaseRequestCheckoutErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type GetReleaseRequestCheckoutError = GetReleaseRequestCheckoutErrors[keyof GetReleaseRequestCheckoutErrors];
 
 export type GetReleaseRequestCheckoutResponses = {
     /**
@@ -2702,6 +3095,10 @@ export type GetReleaseRequestPipelinesData = {
 
 export type GetReleaseRequestPipelinesErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2712,8 +3109,18 @@ export type GetReleaseRequestPipelinesErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type GetReleaseRequestPipelinesError = GetReleaseRequestPipelinesErrors[keyof GetReleaseRequestPipelinesErrors];
 
 export type GetReleaseRequestPipelinesResponses = {
     /**
@@ -2747,6 +3154,10 @@ export type GetReleaseRequestBuildsData = {
 
 export type GetReleaseRequestBuildsErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2757,8 +3168,18 @@ export type GetReleaseRequestBuildsErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type GetReleaseRequestBuildsError = GetReleaseRequestBuildsErrors[keyof GetReleaseRequestBuildsErrors];
 
 export type GetReleaseRequestBuildsResponses = {
     /**
@@ -2792,6 +3213,10 @@ export type GetReleaseRequestStepsData = {
 
 export type GetReleaseRequestStepsErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -2802,8 +3227,18 @@ export type GetReleaseRequestStepsErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type GetReleaseRequestStepsError = GetReleaseRequestStepsErrors[keyof GetReleaseRequestStepsErrors];
 
 export type GetReleaseRequestStepsResponses = {
     /**
@@ -2841,26 +3276,32 @@ export type CancelReleaseRequestStepData = {
 
 export type CancelReleaseRequestStepErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent or the desk outside its own project
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project
      */
-    403: unknown;
+    403: ApiError;
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository; NO_SUCH_STEP_RUN: the request has no such step run
      */
-    404: unknown;
+    404: ApiError;
     /**
      * The step ended already, or is a publish step
      */
-    409: unknown;
+    409: ApiError;
     /**
      * The checkout is busy; ask again
      */
-    503: unknown;
+    503: ApiError;
 };
+
+export type CancelReleaseRequestStepError = CancelReleaseRequestStepErrors[keyof CancelReleaseRequestStepErrors];
 
 export type CancelReleaseRequestStepResponses = {
     /**
@@ -2898,22 +3339,32 @@ export type RerunReleaseRequestStepData = {
 
 export type RerunReleaseRequestStepErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent or the desk outside its own project
+     * Not Allowed; also a desk that is not the platform's, outside its own project; an agent there, when the request carries no branch in its git_refs
      */
-    403: unknown;
+    403: ApiError;
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository; NO_SUCH_STEP_RUN: the request has no such step run
      */
-    404: unknown;
+    404: ApiError;
     /**
      * Its pipeline still runs, the step is of an older move, or the request is queued or ended
      */
-    409: unknown;
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type RerunReleaseRequestStepError = RerunReleaseRequestStepErrors[keyof RerunReleaseRequestStepErrors];
 
 export type RerunReleaseRequestStepResponses = {
     /**
@@ -2949,24 +3400,30 @@ export type RelocateReleaseRequestErrors = {
     /**
      * A body that is no JSON, or NO_SUCH_NODE
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent or the desk outside its own project, and force with a node named by a caller that is no person (qits-4022)
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project, and force with a node named by a caller that is no person (qits-4022)
      */
-    403: unknown;
+    403: ApiError;
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
     /**
      * STEP_RUNS, REQUEST_NOT_MOVABLE or NO_ROOM
      */
-    409: unknown;
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type RelocateReleaseRequestError = RelocateReleaseRequestErrors[keyof RelocateReleaseRequestErrors];
 
 export type RelocateReleaseRequestResponses = {
     /**
@@ -3014,7 +3471,7 @@ export type GetReleaseRequestStepLogErrors = {
     /**
      * after is no cursor of the step's log
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
@@ -3026,12 +3483,22 @@ export type GetReleaseRequestStepLogErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository; NO_SUCH_STEP_RUN: the request has no such step run
      */
-    404: unknown;
+    404: ApiError;
     /**
-     * qits-system cannot be read
+     * It cannot be done now, or the name names several
      */
-    503: unknown;
+    409: ApiError;
+    /**
+     * LOG_GONE: the step ended, its log is withheld for good and none was kept
+     */
+    410: ApiError;
+    /**
+     * LOG_UNAVAILABLE: qits-system cannot be read, or withholds the log of a step that still runs; the message says which
+     */
+    503: ApiError;
 };
+
+export type GetReleaseRequestStepLogError = GetReleaseRequestStepLogErrors[keyof GetReleaseRequestStepLogErrors];
 
 export type GetReleaseRequestStepLogResponses = {
     /**
@@ -3073,6 +3540,10 @@ export type GetReleaseRequestSubmoduleChangeDiffData = {
 
 export type GetReleaseRequestSubmoduleChangeDiffErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -3080,7 +3551,21 @@ export type GetReleaseRequestSubmoduleChangeDiffErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type GetReleaseRequestSubmoduleChangeDiffError = GetReleaseRequestSubmoduleChangeDiffErrors[keyof GetReleaseRequestSubmoduleChangeDiffErrors];
 
 export type GetReleaseRequestSubmoduleChangeDiffResponses = {
     /**
@@ -3114,6 +3599,10 @@ export type ListReleaseRequestCommitsData = {
 
 export type ListReleaseRequestCommitsErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -3124,8 +3613,18 @@ export type ListReleaseRequestCommitsErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type ListReleaseRequestCommitsError = ListReleaseRequestCommitsErrors[keyof ListReleaseRequestCommitsErrors];
 
 export type ListReleaseRequestCommitsResponses = {
     /**
@@ -3161,7 +3660,7 @@ export type DeclineReleaseRequestErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
@@ -3169,8 +3668,22 @@ export type DeclineReleaseRequestErrors = {
     /**
      * Not Allowed; also a caller that is neither a person's own sign-in nor a workspace agent; an agent outside its own project; a caller that meets none of the requirements. The delivery desk does not decline
      */
-    403: unknown;
+    403: ApiError;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type DeclineReleaseRequestError = DeclineReleaseRequestErrors[keyof DeclineReleaseRequestErrors];
 
 export type DeclineReleaseRequestResponses = {
     /**
@@ -3204,6 +3717,10 @@ export type ListReleaseRequestDependencyChangesData = {
 
 export type ListReleaseRequestDependencyChangesErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
@@ -3214,8 +3731,18 @@ export type ListReleaseRequestDependencyChangesErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type ListReleaseRequestDependencyChangesError = ListReleaseRequestDependencyChangesErrors[keyof ListReleaseRequestDependencyChangesErrors];
 
 export type ListReleaseRequestDependencyChangesResponses = {
     /**
@@ -3251,20 +3778,30 @@ export type SetReleaseRequestDeployHoldErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent or the desk outside its own project
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project
      */
-    403: unknown;
+    403: ApiError;
+    /**
+     * It is not there
+     */
+    404: ApiError;
     /**
      * Conflict
      */
-    409: unknown;
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type SetReleaseRequestDeployHoldError = SetReleaseRequestDeployHoldErrors[keyof SetReleaseRequestDeployHoldErrors];
 
 export type SetReleaseRequestDeployHoldResponses = {
     /**
@@ -3302,18 +3839,32 @@ export type RerunReleasePipelinePhaseData = {
 
 export type RerunReleasePipelinePhaseErrors = {
     /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent or the desk outside its own project
+     * Not Allowed; also a desk that is not the platform's, outside its own project; an agent there, when the request carries no branch in its git_refs
      */
-    403: unknown;
+    403: ApiError;
+    /**
+     * It is not there
+     */
+    404: ApiError;
     /**
      * Conflict
      */
-    409: unknown;
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type RerunReleasePipelinePhaseError = RerunReleasePipelinePhaseErrors[keyof RerunReleasePipelinePhaseErrors];
 
 export type RerunReleasePipelinePhaseResponses = {
     /**
@@ -3349,24 +3900,30 @@ export type AddReleaseRequestSourceErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also the delivery desk; an agent outside its own project, or for a branch not in its git_refs
+     * Not Allowed; also the delivery desk; an agent for a branch not in its git_refs, or outside its own project for main
      */
-    403: unknown;
+    403: ApiError;
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository; or, without a code, something else the call names
      */
-    404: unknown;
+    404: ApiError;
     /**
      * Conflict
      */
-    409: unknown;
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type AddReleaseRequestSourceError = AddReleaseRequestSourceErrors[keyof AddReleaseRequestSourceErrors];
 
 export type AddReleaseRequestSourceResponses = {
     /**
@@ -3402,16 +3959,30 @@ export type MoveReleaseRequestSourceErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent or the desk outside its own project; an agent for a branch not in its git_refs, unless it is qits:desk-admin
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project; an agent for a branch not in its git_refs, unless it is qits:desk-admin
      */
-    403: unknown;
+    403: ApiError;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type MoveReleaseRequestSourceError = MoveReleaseRequestSourceErrors[keyof MoveReleaseRequestSourceErrors];
 
 export type MoveReleaseRequestSourceResponses = {
     /**
@@ -3447,16 +4018,30 @@ export type SetReleaseSourcePriorityErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent or the desk outside its own project
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project
      */
-    403: unknown;
+    403: ApiError;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type SetReleaseSourcePriorityError = SetReleaseSourcePriorityErrors[keyof SetReleaseSourcePriorityErrors];
 
 export type SetReleaseSourcePriorityResponses = {
     /**
@@ -3496,7 +4081,7 @@ export type ListReleaseRequestThreadsErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
@@ -3508,8 +4093,18 @@ export type ListReleaseRequestThreadsErrors = {
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type ListReleaseRequestThreadsError = ListReleaseRequestThreadsErrors[keyof ListReleaseRequestThreadsErrors];
 
 export type ListReleaseRequestThreadsResponses = {
     /**
@@ -3545,24 +4140,30 @@ export type StartReleaseRequestThreadErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent or the desk outside its own project
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project
      */
-    403: unknown;
+    403: ApiError;
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
     /**
      * Conflict
      */
-    409: unknown;
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type StartReleaseRequestThreadError = StartReleaseRequestThreadErrors[keyof StartReleaseRequestThreadErrors];
 
 export type StartReleaseRequestThreadResponses = {
     /**
@@ -3602,24 +4203,30 @@ export type AddReleaseRequestThreadCommentErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent or the desk outside its own project
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project
      */
-    403: unknown;
+    403: ApiError;
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository; or, without a code, something else the call names
      */
-    404: unknown;
+    404: ApiError;
     /**
      * Conflict
      */
-    409: unknown;
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type AddReleaseRequestThreadCommentError = AddReleaseRequestThreadCommentErrors[keyof AddReleaseRequestThreadCommentErrors];
 
 export type AddReleaseRequestThreadCommentResponses = {
     /**
@@ -3663,20 +4270,30 @@ export type EditReleaseRequestThreadCommentErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also anyone but the comment's author; an agent or the desk outside its own project
+     * Not Allowed; also anyone but the comment's author; an agent, or a desk that is not the platform's, outside its own project
      */
-    403: unknown;
+    403: ApiError;
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository; or, without a code, something else the call names
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type EditReleaseRequestThreadCommentError = EditReleaseRequestThreadCommentErrors[keyof EditReleaseRequestThreadCommentErrors];
 
 export type EditReleaseRequestThreadCommentResponses = {
     /**
@@ -3716,20 +4333,30 @@ export type SetReleaseRequestThreadResolvedErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also anyone but a person, the delivery desk of the request's project or the thread's starter
+     * Not Allowed; also anyone but a person, the platform's delivery desk or the thread's starter
      */
-    403: unknown;
+    403: ApiError;
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository; or, without a code, something else the call names
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type SetReleaseRequestThreadResolvedError = SetReleaseRequestThreadResolvedErrors[keyof SetReleaseRequestThreadResolvedErrors];
 
 export type SetReleaseRequestThreadResolvedResponses = {
     /**
@@ -3765,20 +4392,30 @@ export type OverrideReleaseRequestUpstreamErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also a caller that is neither a person's own sign-in nor the delivery desk of the request's project
+     * Not Allowed; also a caller that is neither a person's own sign-in nor the platform's delivery desk
      */
-    403: unknown;
+    403: ApiError;
+    /**
+     * It is not there
+     */
+    404: ApiError;
     /**
      * Conflict
      */
-    409: unknown;
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type OverrideReleaseRequestUpstreamError = OverrideReleaseRequestUpstreamErrors[keyof OverrideReleaseRequestUpstreamErrors];
 
 export type OverrideReleaseRequestUpstreamResponses = {
     /**
@@ -3790,7 +4427,7 @@ export type OverrideReleaseRequestUpstreamResponses = {
 export type OverrideReleaseRequestUpstreamResponse = OverrideReleaseRequestUpstreamResponses[keyof OverrideReleaseRequestUpstreamResponses];
 
 export type WithdrawReleaseRequestData = {
-    body: WithdrawReleaseRequest;
+    body?: WithdrawReleaseRequest;
     path: {
         /**
          * The repository: its name or id, or - for the repository of the request.
@@ -3814,20 +4451,30 @@ export type WithdrawReleaseRequestErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ApiError;
     /**
      * Not Authorized
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent or the desk outside its own project
+     * Not Allowed; also a desk that is not the platform's, outside its own project; an agent there, unless every branch on the request but main is in its git_refs
      */
-    403: unknown;
+    403: ApiError;
     /**
      * NO_SUCH_RELEASE_REQUEST: no such request in the repository
      */
-    404: unknown;
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
+
+export type WithdrawReleaseRequestError = WithdrawReleaseRequestErrors[keyof WithdrawReleaseRequestErrors];
 
 export type WithdrawReleaseRequestResponses = {
     /**
@@ -3857,7 +4504,11 @@ export type GetSigningKeyErrors = {
     /**
      * no-signing-key: none is stored
      */
-    404: SigningKeyProblem;
+    404: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
 
 export type GetSigningKeyError = GetSigningKeyErrors[keyof GetSigningKeyErrors];
@@ -3890,11 +4541,11 @@ export type CreateSigningKeyErrors = {
     /**
      * signing-key-exists: a key is stored, and is never replaced
      */
-    409: SigningKeyProblem;
+    409: ApiError;
     /**
      * sealing-key-missing
      */
-    503: SigningKeyProblem;
+    503: ApiError;
 };
 
 export type CreateSigningKeyError = CreateSigningKeyErrors[keyof CreateSigningKeyErrors];
@@ -3919,7 +4570,7 @@ export type ImportSigningKeyErrors = {
     /**
      * invalid-keystore, or a body that is no JSON
      */
-    400: SigningKeyProblem;
+    400: ApiError;
     /**
      * Not Authorized
      */
@@ -3931,11 +4582,11 @@ export type ImportSigningKeyErrors = {
     /**
      * signing-key-differs: another key is stored; the message names both fingerprints
      */
-    409: SigningKeyProblem;
+    409: ApiError;
     /**
      * sealing-key-missing
      */
-    503: SigningKeyProblem;
+    503: ApiError;
 };
 
 export type ImportSigningKeyError = ImportSigningKeyErrors[keyof ImportSigningKeyErrors];
@@ -3964,7 +4615,7 @@ export type ExportSigningKeyErrors = {
     /**
      * confirm-mismatch, or a body that is no JSON
      */
-    400: SigningKeyProblem;
+    400: ApiError;
     /**
      * Not Authorized
      */
@@ -3976,11 +4627,11 @@ export type ExportSigningKeyErrors = {
     /**
      * no-signing-key
      */
-    404: SigningKeyProblem;
+    404: ApiError;
     /**
      * sealing-key-missing
      */
-    503: SigningKeyProblem;
+    503: ApiError;
 };
 
 export type ExportSigningKeyError = ExportSigningKeyErrors[keyof ExportSigningKeyErrors];

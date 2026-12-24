@@ -10,7 +10,22 @@ import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { goldenMaster, releaseGoldenMasters } from '../../../../testing/golden-masters';
+import {
+  addedInPinDiff,
+  changedFile,
+  movedPin,
+  readmeDiff,
+  recordedChanges,
+  recordedDependencyChanges,
+  releaseChanges,
+  submoduleChanges,
+} from '../../../../testing/release-changes';
+import { releaseRequest } from '../../../../testing/release-request';
 import { resourceStub } from '../../../../testing/resource-stub';
+import type {
+  ReleaseChanges,
+  ReleaseDependencyChanges,
+} from '$core/release-requests/changes.consumes';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
 import type { ReviewThread, ReviewThreads } from '$core/release-requests/release-threads.consumes';
 import { provideWorkReferences } from '$core/work/work-briefs';
@@ -19,42 +34,58 @@ import { ReleaseChangesView } from './release-changes';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-const STATE = 'a release request awaiting approval';
-const request: ReleaseRequest = goldenMaster(STATE, 'getReleaseRequest').request;
+/** The recorded request, at the fold whose changes are recorded. */
+const request = releaseRequest({ mergedSha: recordedChanges().mergedSha });
 const CHANGES = releaseUrl(request, '/changes');
+/** Where the patch of the fold's file `path` is read. */
+const diffUrl = (path: string) => releaseUrl(request, '/changes/diff', { path });
+/** Where the pin at `path` is expanded. */
+const pinUrl = (path: string) => releaseUrl(request, '/changes/submodule', { path });
 const DEPENDENCIES = releaseUrl(request, '/dependency-changes');
 
-/**
- * What the fold's dependency bumps moved (qits-2913): qits-projects' recording of a fold carrying a
- * bump, at the same request and repository ids as {@link STATE}'s. It moves the external Quarkus BOM
- * in the root `pom.xml` and `contract-javalib` in `service/pom.xml`.
- */
-const BUMP = 'a release request whose fold carries a dependency bump';
+/** The submodule pin the fold moves. */
+const PIN = 'components/contract/contract-service';
 
-/** The recorded fold, its README (MODIFIED) renamed to the root `pom.xml` the bump moves. */
-function foldWithPom() {
-  const changes = goldenMaster(STATE, 'listReleaseRequestChanges');
-  changes.files[0].path = 'pom.xml';
-  return changes;
-}
+/** The recorded fold, changing `first` (its README unless given) and a submodule pin. */
+const fold = (first = changedFile('README.md')): ReleaseChanges =>
+  releaseChanges([first, movedPin(PIN)]);
 
-/** The recorded fold, its README (MODIFIED) renamed to an image. */
-function foldWithImage() {
-  const changes = goldenMaster(STATE, 'listReleaseRequestChanges');
-  changes.files[0].path = 'docs/shot.png';
-  return changes;
-}
+/** The fold changing the root `package.json`, whose bump is recorded. */
+const foldWithManifest = () => fold(changedFile('package.json'));
 
 /**
- * The recorded pin move, its README (MODIFIED) renamed to an image inside the sibling, whose
- * repository has another name than `.gitmodules` gives the submodule: the recording, still
- * qits-projects', is from before `repositoryName`, and qits-release's holds no moved pin.
+ * What the fold's dependency bumps moved (qits-2913): the recorded `@qits/ui-components` in the
+ * root `package.json`, and beside it a dependency of another manifest.
  */
-function pinWithImage(repositoryName: string | null = 'contract-service-renamed') {
-  const moved = { ...goldenMaster(STATE, 'getReleaseRequestSubmoduleChanges'), repositoryName };
-  moved.files[0].path = 'docs/logo.png';
-  return moved;
+function dependencyChanges(): ReleaseDependencyChanges {
+  const recorded = recordedDependencyChanges();
+  const other = {
+    ...recorded.dependencies[0],
+    manifestPath: 'service/pom.xml',
+    name: 'eu.wohlben.qits:contract-javalib',
+  };
+  return { ...recorded, dependencies: [other, ...recorded.dependencies] };
 }
+
+/** The fold changing an image. */
+const foldWithImage = () => fold(changedFile('docs/shot.png'));
+
+/** The moved pin: three files changed in the sibling. */
+const pin = (first = changedFile('README.md')) =>
+  submoduleChanges([
+    first,
+    changedFile('src/export.txt', { changeType: 'ADDED', oldSha: null }),
+    changedFile('src/invoice.txt'),
+  ]);
+
+/**
+ * The moved pin changing an image inside the sibling, whose repository has another name than
+ * `.gitmodules` gives the submodule.
+ */
+const pinWithImage = (repositoryName: string | null = 'contract-service-renamed') => ({
+  ...pin(changedFile('docs/logo.png')),
+  repositoryName,
+});
 
 const png = (name: string) => new Blob([name], { type: 'image/png' });
 
@@ -67,20 +98,17 @@ const BASELINE = 'src/app/x/__screenshots__/x.browser.spec.ts/a-light-chromium-l
 const BASELINE_REF = `.baselines/${BASELINE}.ref`;
 
 /**
- * The recorded fold, its README (MODIFIED) renamed to a baseline reference (qits-3013), changed as
- * `changeType` says (an added one has no old blob, a deleted one no new one).
+ * The fold changing a baseline reference (qits-3013), as `changeType` says (an added one has no
+ * old blob, a deleted one no new one).
  */
-function foldWithBaseline(changeType = 'MODIFIED', path = BASELINE_REF) {
-  const changes = goldenMaster(STATE, 'listReleaseRequestChanges');
-  changes.files[0] = {
-    ...changes.files[0],
-    path,
-    changeType,
-    ...(changeType === 'ADDED' ? { oldSha: null } : {}),
-    ...(changeType === 'DELETED' ? { newSha: null } : {}),
-  };
-  return changes;
-}
+const foldWithBaseline = (changeType = 'MODIFIED', path = BASELINE_REF) =>
+  fold(
+    changedFile(path, {
+      changeType,
+      ...(changeType === 'ADDED' ? { oldSha: null } : {}),
+      ...(changeType === 'DELETED' ? { newSha: null } : {}),
+    }),
+  );
 
 const BEFORE_DIGEST = 'a'.repeat(64);
 const AFTER_DIGEST = 'b'.repeat(64);
@@ -174,7 +202,7 @@ describe('ReleaseChangesView', () => {
       `contract/contract-service@${changes.base}#docs/shot.png`,
       `contract/contract-service@${changes.mergedSha}#docs/shot.png`,
     ]);
-    http.expectNone(`${CHANGES}/diff?path=docs%2Fshot.png`);
+    http.expectNone(diffUrl('docs/shot.png'));
     for (const { req, read } of reads) req.flush(png(read));
     await step();
 
@@ -191,13 +219,13 @@ describe('ReleaseChangesView', () => {
   });
 
   it('shows an image inside a submodule pin, read in the sibling at the two pins', async () => {
-    const gitlink = 'components/contract/contract-service';
+    const gitlink = PIN;
     const { element, step } = await render(`${gitlink}/docs/logo.png`, 'contract');
-    http.expectOne(CHANGES).flush(goldenMaster(STATE, 'listReleaseRequestChanges'));
+    http.expectOne(CHANGES).flush(fold());
     await step();
     await step();
     const moved = pinWithImage();
-    http.expectOne(`${CHANGES}/submodule?path=${encodeURIComponent(gitlink)}`).flush(moved);
+    http.expectOne(pinUrl(gitlink)).flush(moved);
     await step();
 
     const reads = await rawReads();
@@ -218,14 +246,12 @@ describe('ReleaseChangesView', () => {
   });
 
   it('reads no image inside a pin that names no repository, and says none is there', async () => {
-    const gitlink = 'components/contract/contract-service';
+    const gitlink = PIN;
     const { element, step } = await render(`${gitlink}/docs/logo.png`, 'contract');
-    http.expectOne(CHANGES).flush(goldenMaster(STATE, 'listReleaseRequestChanges'));
+    http.expectOne(CHANGES).flush(fold());
     await step();
     await step();
-    http
-      .expectOne(`${CHANGES}/submodule?path=${encodeURIComponent(gitlink)}`)
-      .flush(pinWithImage(null));
+    http.expectOne(pinUrl(gitlink)).flush(pinWithImage(null));
     await step();
     await step();
 
@@ -346,9 +372,7 @@ describe('ReleaseChangesView', () => {
     http.expectOne(CHANGES).flush(foldWithBaseline('MODIFIED', manifest));
     await step();
     await step();
-    http
-      .expectOne(`${CHANGES}/diff?path=${encodeURIComponent(manifest)}`)
-      .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
+    http.expectOne(diffUrl(manifest)).flush(readmeDiff());
     await step();
     expect(await rawReads()).toEqual([]);
     expect(blobReads()).toEqual([]);
@@ -359,18 +383,15 @@ describe('ReleaseChangesView', () => {
   });
 
   it('nests an expanded pin’s files directly after its row, relative to the submodule', async () => {
-    const gitlink = 'components/contract/contract-service';
+    const gitlink = PIN;
     const { element, step } = await render(gitlink);
-    const changes = goldenMaster(STATE, 'listReleaseRequestChanges');
-    changes.files = [
-      ...changes.files,
-      { path: 'zz-notes.md', changeType: 'ADDED', submodule: null },
-    ];
-    http.expectOne(CHANGES).flush(changes);
+    const changes = fold();
+    const added = changedFile('zz-notes.md', { changeType: 'ADDED', oldSha: null });
+    http.expectOne(CHANGES).flush({ ...changes, files: [...changes.files, added] });
     await step();
     await step();
-    const moved = goldenMaster(STATE, 'getReleaseRequestSubmoduleChanges');
-    http.expectOne(`${CHANGES}/submodule?path=${encodeURIComponent(gitlink)}`).flush(moved);
+    const moved = pin();
+    http.expectOne(pinUrl(gitlink)).flush(moved);
     await step();
 
     const rows = [...element.querySelectorAll('ui-change-list li')];
@@ -405,12 +426,10 @@ describe('ReleaseChangesView', () => {
 
   it('keeps the text diff for a file that is no image', async () => {
     const { element, step } = await render('README.md');
-    http.expectOne(CHANGES).flush(goldenMaster(STATE, 'listReleaseRequestChanges'));
+    http.expectOne(CHANGES).flush(fold());
     await step();
     await step();
-    http
-      .expectOne(`${CHANGES}/diff?path=README.md`)
-      .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
+    http.expectOne(diffUrl('README.md')).flush(readmeDiff());
     await step();
     expect(await rawReads()).toEqual([]);
     expect(element.querySelector('ui-image-diff')).toBeNull();
@@ -422,16 +441,15 @@ describe('ReleaseChangesView', () => {
     const briefs = goldenMaster(BRIEFS, 'listProjectWorkBriefs');
     const ticket = briefs.briefs[0];
     const slug = ticket.qualifiedId.replace(/-\d+$/, '');
-    const gitlink = 'components/contract/contract-service';
+    const gitlink = PIN;
     const { element, step } = await render(gitlink, slug);
-    http.expectOne(CHANGES).flush(goldenMaster(STATE, 'listReleaseRequestChanges'));
+    http.expectOne(CHANGES).flush(fold());
     await step();
     await step();
-    // The recorded pin move, its newest commit's message naming the briefs recording's ticket
-    // (the recorded messages name no work item).
-    const moved = goldenMaster(STATE, 'getReleaseRequestSubmoduleChanges');
-    moved.commits[0].message = `feat(${ticket.qualifiedId}): ${moved.commits[0].message}`;
-    http.expectOne(`${CHANGES}/submodule?path=${encodeURIComponent(gitlink)}`).flush(moved);
+    // The pin move, its newest commit's message naming the briefs recording's ticket.
+    const moved = pin();
+    moved.commits[0].message = `feat(${ticket.qualifiedId}): Round totals half to even`;
+    http.expectOne(pinUrl(gitlink)).flush(moved);
     await step();
 
     // The briefs of one render go out together, a microtask after it, through the generated client.
@@ -458,28 +476,26 @@ describe('ReleaseChangesView', () => {
   });
 
   it('shows a manifest’s dependency changes instead of its diff, with the diff a press away', async () => {
-    const { element, step } = await render('pom.xml');
-    http.expectOne(CHANGES).flush(foldWithPom());
-    http.expectOne(DEPENDENCIES).flush(goldenMaster(BUMP, 'listReleaseRequestDependencyChanges'));
+    const { element, step } = await render('package.json');
+    http.expectOne(CHANGES).flush(foldWithManifest());
+    http.expectOne(DEPENDENCIES).flush(dependencyChanges());
     await step();
     await step();
 
-    http.expectNone(`${CHANGES}/diff?path=pom.xml`);
+    http.expectNone(diffUrl('package.json'));
     expect(element.querySelector('ui-diff-viewer')).toBeNull();
     const view = element.querySelector('app-release-dependency-changes')!;
     expect(view).not.toBeNull();
     const shown = [...view.querySelectorAll('[data-dependency]')];
     expect(shown.map((li) => li.querySelector('span')?.textContent?.trim())).toEqual([
-      'io.quarkus.platform:quarkus-bom',
+      '@qits/ui-components',
     ]);
 
     const button = (name: string) =>
       [...element.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
     button('Show the text diff')!.click();
     await step();
-    http
-      .expectOne(`${CHANGES}/diff?path=pom.xml`)
-      .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
+    http.expectOne(diffUrl('package.json')).flush(readmeDiff());
     await step();
     expect(element.querySelector('app-release-dependency-changes')).toBeNull();
     expect(element.querySelector('ui-diff-viewer li')).not.toBeNull();
@@ -491,33 +507,28 @@ describe('ReleaseChangesView', () => {
   });
 
   it('keeps a manifest’s diff when the dependency changes could not be read', async () => {
-    const { element, step } = await render('pom.xml');
-    http.expectOne(CHANGES).flush(foldWithPom());
+    const { element, step } = await render('package.json');
+    http.expectOne(CHANGES).flush(foldWithManifest());
     http.expectOne(DEPENDENCIES).flush(null, { status: 500, statusText: 'Server Error' });
     await step();
     await step();
-    http
-      .expectOne(`${CHANGES}/diff?path=pom.xml`)
-      .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
+    http.expectOne(diffUrl('package.json')).flush(readmeDiff());
     await step();
     expect(element.querySelector('app-release-dependency-changes')).toBeNull();
     expect(element.querySelector('ui-diff-viewer li')).not.toBeNull();
   });
 
   it('says why a manifest shows no dependency changes above its diff', async () => {
-    const { element, step } = await render('pom.xml');
-    http.expectOne(CHANGES).flush(foldWithPom());
-    // The bump's recording as qits-projects answers when qits-maintenance does not: no
-    // dependencies, and why.
-    const none = goldenMaster(BUMP, 'listReleaseRequestDependencyChanges');
-    none.dependencies = [];
-    none.detail = 'qits-maintenance did not answer: connection refused';
-    http.expectOne(DEPENDENCIES).flush(none);
-    await step();
-    await step();
+    const { element, step } = await render('package.json');
+    http.expectOne(CHANGES).flush(foldWithManifest());
+    // The bump's recording as answered when qits-maintenance does not: no dependencies, and why.
+    const detail = 'qits-maintenance did not answer: connection refused';
     http
-      .expectOne(`${CHANGES}/diff?path=pom.xml`)
-      .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
+      .expectOne(DEPENDENCIES)
+      .flush({ ...recordedDependencyChanges(), dependencies: [], detail });
+    await step();
+    await step();
+    http.expectOne(diffUrl('package.json')).flush(readmeDiff());
     await step();
     expect(element.querySelector('app-release-dependency-changes')).toBeNull();
     expect(element.textContent).toContain('qits-maintenance did not answer: connection refused');
@@ -542,11 +553,9 @@ describe('ReleaseChangesView', () => {
 
     async function readme(threads: ReviewThread[], asked = request) {
       const shown = await render('README.md', '', { threads, asked });
-      http.expectOne(CHANGES).flush(goldenMaster(STATE, 'listReleaseRequestChanges'));
+      http.expectOne(CHANGES).flush(fold());
       await shown.steps(2);
-      http
-        .expectOne(`${CHANGES}/diff?path=README.md`)
-        .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
+      http.expectOne(diffUrl('README.md')).flush(readmeDiff());
       await shown.step();
       // Focus works in the document only.
       document.body.append(shown.element);
@@ -633,31 +642,29 @@ describe('ReleaseChangesView', () => {
     });
 
     it('lists a manifest’s threads beside its dependency changes, and draws them in its diff', async () => {
-      const { element, step } = await render('pom.xml', '', {
-        threads: [thread('pom', { path: 'pom.xml' })],
+      const { element, step } = await render('package.json', '', {
+        threads: [thread('manifest', { path: 'package.json' })],
       });
-      http.expectOne(CHANGES).flush(foldWithPom());
-      http.expectOne(DEPENDENCIES).flush(goldenMaster(BUMP, 'listReleaseRequestDependencyChanges'));
+      http.expectOne(CHANGES).flush(foldWithManifest());
+      http.expectOne(DEPENDENCIES).flush(dependencyChanges());
       await step();
       await step();
       expect(element.querySelector('app-release-dependency-changes')).not.toBeNull();
-      expect(listed(element)).toEqual(['thread-pom']);
+      expect(listed(element)).toEqual(['thread-manifest']);
       [...element.querySelectorAll('button')]
         .find((b) => b.textContent?.trim() === 'Show the text diff')!
         .click();
       await step();
       // Nothing is listed while the patch is read.
       expect(ids(element)).toEqual([]);
-      http
-        .expectOne(`${CHANGES}/diff?path=pom.xml`)
-        .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
+      http.expectOne(diffUrl('package.json')).flush(readmeDiff());
       await step();
       expect(listed(element)).toEqual([]);
-      expect(ids(under(element, 4))).toEqual(['thread-pom']);
+      expect(ids(under(element, 4))).toEqual(['thread-manifest']);
     });
 
     it('shows no threads and no buttons on a pin or inside one', async () => {
-      const gitlink = 'components/contract/contract-service';
+      const gitlink = PIN;
       const path = `${gitlink}/src/export.txt`;
       const { element, step, choosePath } = await render(path, '', {
         threads: [
@@ -665,17 +672,15 @@ describe('ReleaseChangesView', () => {
           thread('pin', { path: gitlink }),
         ],
       });
-      http.expectOne(CHANGES).flush(goldenMaster(STATE, 'listReleaseRequestChanges'));
+      http.expectOne(CHANGES).flush(fold());
       await step();
       await step();
-      http
-        .expectOne(`${CHANGES}/submodule?path=${encodeURIComponent(gitlink)}`)
-        .flush(goldenMaster(STATE, 'getReleaseRequestSubmoduleChanges'));
+      http.expectOne(pinUrl(gitlink)).flush(pin());
       await step();
       await step();
       http
         .expectOne((req) => req.url.includes('/changes/submodule/diff'))
-        .flush(goldenMaster(STATE, 'getReleaseRequestSubmoduleChangeDiff'));
+        .flush(addedInPinDiff('src/export.txt'));
       await step();
       expect(element.querySelector('ui-diff-viewer li')).not.toBeNull();
       expect(element.querySelector('button[data-new-line]')).toBeNull();
@@ -769,12 +774,10 @@ describe('ReleaseChangesView', () => {
       fixture.componentRef.setInput('request', { ...request, mergedSha: OTHER_FOLD });
       await step();
       expect(box()).toBeNull();
-      const changes = goldenMaster(STATE, 'listReleaseRequestChanges');
+      const changes = fold();
       http.expectOne(CHANGES).flush({ ...changes, mergedSha: OTHER_FOLD });
       await steps(2);
-      http
-        .expectOne(`${CHANGES}/diff?path=README.md`)
-        .flush(goldenMaster(STATE, 'getReleaseRequestChangeDiff'));
+      http.expectOne(diffUrl('README.md')).flush(readmeDiff());
       await step();
       expect(chosen()).toEqual([]);
       await press(4);
@@ -815,7 +818,7 @@ describe('ReleaseChangesView', () => {
       await steps(2);
       expect(note(element)).toBe(REFOLDED);
       choosePath('gone.md');
-      changes.flush(goldenMaster(STATE, 'listReleaseRequestChanges'));
+      changes.flush(fold());
       await steps(2);
       expect(note(element)).toBe('');
     });

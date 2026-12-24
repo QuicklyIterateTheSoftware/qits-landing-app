@@ -1,60 +1,72 @@
+import { automation, recordedRequest, releaseRequest } from '../../../testing/release-request';
 import type { ReleaseRequest } from './release-request.consumes';
 import {
   attentionOf,
   hasGenericGates,
+  type LifecycleRequest,
   lifecycleSummary,
   releaseLifecycle,
   stageState,
   stepStateOf,
 } from './release-lifecycle';
 
-// Pure rules, so hand-built requests in the shapes qits-projects answers today.
+// Pure rules, so requests changed by hand from a recorded one, typed as the contract has them.
 
-/** A pending request: QA running, CI and automations pending, one automation requested. */
-const pending: ReleaseRequest = {
-  qualifiedId: 'qits-rr-1',
+type Pipeline = NonNullable<LifecycleRequest['pipeline']>;
+
+const phase = (name: string, state: string, runId: string | null = null) =>
+  ({ phase: name, state, runId, detail: null }) satisfies Pipeline['phases'][number];
+
+const gate = (between: string, kind: string, state: string, detail: string | null = null) =>
+  ({ between, kind, state, detail }) satisfies Pipeline['gates'][number];
+
+const quality = (
+  overrides: Partial<ReleaseRequest['qualityGates'][number]>,
+): ReleaseRequest['qualityGates'][number] => ({
+  ...releaseRequest().qualityGates[0],
+  detail: null,
+  ...overrides,
+});
+
+/** A request whose gates are its pipeline's alone, so they carry no label. */
+const base: LifecycleRequest = releaseRequest({
   state: 'PENDING',
-  backingBranch: 'release/r1',
-  mergedSha: '54ede496bce53bfd36f2ae3877d49e925ed5fe43',
-  sources: [{ name: 'main' }, { name: 'maintenance/dependencies' }],
-  approvalRequired: false,
-  approvalState: 'NOT_REQUIRED',
-  automations: [{ kind: 'entity-diagram', label: 'Entity diagram', state: 'REQUESTED' }],
+  qualityGates: [],
+  pipeline: null,
+});
+
+/** A pending request: QA running, CI and automations pending. */
+const pending: LifecycleRequest = {
+  ...base,
   pipeline: {
-    phases: [{ phase: 'QA', state: 'RUNNING', runId: 'qa-run' }],
+    phases: [phase('QA', 'RUNNING', 'qa-run')],
     gates: [
-      { between: 'QA_PUBLISH', kind: 'CI', state: 'PENDING' },
-      { between: 'QA_PUBLISH', kind: 'AUTOMATIONS', state: 'PENDING' },
-      { between: 'DEPLOY_FINALIZED', kind: 'DEPLOYMENT', state: 'PENDING' },
+      gate('QA_PUBLISH', 'CI', 'PENDING'),
+      gate('PRE_RUN_QA', 'AUTOMATIONS', 'PENDING'),
+      gate('DEPLOY_FINALIZED', 'DEPLOYMENT', 'PENDING'),
     ],
   },
 };
 
 /** A finalized request with no deployment: QA and publish green, the tag on main. */
-const finalized: ReleaseRequest = {
-  qualifiedId: 'qits-rr-2',
+const FINALIZED_PIPELINE: Pipeline = {
+  phases: [phase('QA', 'SUCCESS', 'qa'), phase('PUBLISH', 'SUCCESS', 'pub')],
+  gates: [
+    gate('QA_PUBLISH', 'CI', 'PASSED'),
+    gate('PRE_RUN_QA', 'AUTOMATIONS', 'PASSED'),
+    gate('PUBLISH_DEPLOY', 'PUBLISH', 'PASSED', 'finished green'),
+  ],
+};
+const finalized: LifecycleRequest = {
+  ...base,
   state: 'FINALIZED',
-  backingBranch: 'release/r2',
-  mergedSha: 'aaaaaaa1',
   version: '2026.1009.181430',
   releasedSha: 'bbbbbbb2',
   mergedToMainAt: '2026-10-09T18:19:20Z',
-  approvalRequired: false,
-  approvalState: 'NOT_REQUIRED',
-  pipeline: {
-    phases: [
-      { phase: 'QA', state: 'SUCCESS', runId: 'qa' },
-      { phase: 'PUBLISH', state: 'SUCCESS', runId: 'pub' },
-    ],
-    gates: [
-      { between: 'QA_PUBLISH', kind: 'CI', state: 'PASSED' },
-      { between: 'QA_PUBLISH', kind: 'AUTOMATIONS', state: 'PASSED' },
-      { between: 'PUBLISH_DEPLOY', kind: 'PUBLISH', state: 'PASSED', detail: 'finished green' },
-    ],
-  },
+  pipeline: FINALIZED_PIPELINE,
 };
 
-const labels = (request: ReleaseRequest) =>
+const labels = (request: LifecycleRequest) =>
   releaseLifecycle(request).map((stage) => [stage.label, stage.state]);
 
 describe('release lifecycle', () => {
@@ -87,10 +99,9 @@ describe('release lifecycle', () => {
     const gates = releaseLifecycle(pending)[2].steps;
     expect(gates.map((step) => [step.label, step.word])).toEqual([
       ['Tests passed', 'pending'],
-      ['Automations passed or waived', 'pending'],
       ['Approval', 'not required'],
     ]);
-    expect(gates[2].state).toBe('skipped');
+    expect(gates[1].state).toBe('skipped');
   });
 
   it('asks a person on the approval while a pending request waits for one', () => {
@@ -98,10 +109,7 @@ describe('release lifecycle', () => {
       ...pending,
       approvalRequired: true,
       approvalState: 'WAITING',
-      pipeline: {
-        ...pending.pipeline,
-        gates: [{ between: 'QA_PUBLISH', kind: 'APPROVAL', state: 'PENDING' }],
-      },
+      pipeline: { phases: [], gates: [gate('QA_PUBLISH', 'APPROVAL', 'PENDING')] },
     })[2].steps;
     expect(asked.map((step) => [step.label, step.asks ?? false])).toEqual([['Approval', true]]);
   });
@@ -136,14 +144,11 @@ describe('release lifecycle', () => {
   });
 
   it('shows a skipped deployment as skipped, never as live, with no rerun (qits-5142)', () => {
-    const skipped: ReleaseRequest = {
+    const skipped: LifecycleRequest = {
       ...finalized,
       pipeline: {
-        phases: [...finalized.pipeline!.phases!, { phase: 'DEPLOY', state: 'SKIPPED', runId: 'd' }],
-        gates: [
-          ...finalized.pipeline!.gates!,
-          { between: 'DEPLOY_FINALIZED', kind: 'DEPLOYMENT', state: 'SKIPPED' },
-        ],
+        phases: [...FINALIZED_PIPELINE.phases, phase('DEPLOY', 'SKIPPED', 'd')],
+        gates: [...FINALIZED_PIPELINE.gates, gate('DEPLOY_FINALIZED', 'DEPLOYMENT', 'SKIPPED')],
       },
     };
     const stages = releaseLifecycle(skipped);
@@ -161,13 +166,11 @@ describe('release lifecycle', () => {
     const conflicted = releaseLifecycle({
       ...pending,
       state: 'CONFLICTED',
-      mergedSha: undefined,
-      conflict: { target: 'release/r1', conflicts: [{ path: 'pom.xml' }] },
+      mergedSha: null,
+      conflict: { conflicts: [{ path: 'pom.xml' }] },
       pipeline: {
-        phases: [
-          { phase: 'QA', state: 'FAILED', runId: 'qa' },
-          { phase: 'DEPLOY', state: 'RUNNING', runId: 'deployment-request' },
-        ],
+        phases: [phase('QA', 'FAILED', 'qa'), phase('DEPLOY', 'RUNNING', 'deployment-request')],
+        gates: [],
       },
     });
     expect(conflicted[0].steps[0]).toMatchObject({ state: 'failed', word: 'conflicted' });
@@ -180,7 +183,7 @@ describe('release lifecycle', () => {
 
   it('draws the backend’s generic gate shape as it comes: label, position, sub-checks, run', () => {
     const gates = [
-      {
+      quality({
         kind: 'SECURITY',
         label: 'No known vulnerability',
         position: 'AFTER_QA',
@@ -188,15 +191,12 @@ describe('release lifecycle', () => {
         detail: '1 critical',
         runId: 'scan',
         checks: ['CVE-2026-1'],
-      },
-      { kind: 'SMOKE', label: 'Smoke test', position: 'AFTER_DEPLOY', state: 'PASSED' },
+      }),
+      quality({ kind: 'SMOKE', label: 'Smoke test', position: 'AFTER_DEPLOY', state: 'PASSED' }),
     ];
     expect(hasGenericGates(gates)).toBe(true);
     expect(hasGenericGates([{ kind: 'CI', state: 'PASSED' }])).toBe(false);
-    const stages = releaseLifecycle({
-      ...pending,
-      pipeline: { ...pending.pipeline, gates: gates as never },
-    });
+    const stages = releaseLifecycle({ ...pending, qualityGates: gates });
     expect(stages[2].steps[0]).toMatchObject({
       label: 'No known vulnerability',
       state: 'failed',
@@ -242,24 +242,26 @@ describe('release lifecycle', () => {
 });
 
 describe('lifecycle summary', () => {
-  const line = (request: ReleaseRequest) =>
+  const line = (request: LifecycleRequest) =>
     lifecycleSummary(request).map((point) => [point.kind, point.label, point.shield]);
 
   it('lines up the automations’ cog, Test, the gates’ shield, publish, deployment and its gates', () => {
-    const points = lifecycleSummary({
-      ...pending,
-      automations: [
-        { kind: 'a', label: 'Entity diagram', state: 'FRESH' },
-        { kind: 'b', label: 'Estate pins', state: 'RUNNING', detail: 'pins 2 submodules' },
-        { kind: 'c', label: 'Baselines', state: 'REQUESTED' },
-        {
-          kind: 'd',
-          label: 'Screenshot baselines',
-          state: 'NOT_APPLICABLE',
-          detail: 'no frontend',
-        },
-      ],
-    });
+    const points = lifecycleSummary(pending, [
+      automation({ kind: 'a', label: 'Entity diagram', state: 'FRESH' }),
+      automation({
+        kind: 'b',
+        label: 'Estate pins',
+        state: 'RUNNING',
+        detail: 'pins 2 submodules',
+      }),
+      automation({ kind: 'c', label: 'Baselines', state: 'REQUESTED' }),
+      automation({
+        kind: 'd',
+        label: 'Screenshot baselines',
+        state: 'NOT_APPLICABLE',
+        detail: 'no frontend',
+      }),
+    ]);
     expect(points.map((point) => [point.kind, point.label, point.count])).toEqual([
       ['cog', 'Merge and automations', '2/4 · 1 skipped'],
       ['chip', 'Test', undefined],
@@ -278,13 +280,10 @@ describe('lifecycle summary', () => {
   });
 
   it('counts a deferred automation apart, as checked by QA', () => {
-    const [cog] = lifecycleSummary({
-      ...pending,
-      automations: [
-        { kind: 'a', label: 'Estate pins', state: 'FRESH' },
-        { kind: 'b', label: 'Entity diagram', state: 'DEFERRED' },
-      ],
-    });
+    const [cog] = lifecycleSummary(finalized, [
+      automation({ kind: 'a', label: 'Estate pins', state: 'FRESH' }),
+      automation({ kind: 'b', label: 'Entity diagram', state: 'DEFERRED' }),
+    ]);
     expect([cog.state, cog.count]).toEqual(['passed', undefined]);
     expect(cog.title).toBe(
       'Merge and automations\nMerge: folded\nEstate pins: fresh\n' +
@@ -303,78 +302,167 @@ describe('lifecycle summary', () => {
   });
 
   it('counts the merge alone, or the merge and the automations gate, without automation rows', () => {
-    const merged = lifecycleSummary({
-      qualifiedId: 'qits-rr-7',
-      state: 'PENDING',
-      mergedSha: 'abc',
-    })[0];
+    const [merged] = lifecycleSummary(base);
     expect([merged.state, merged.count]).toEqual(['passed', undefined]);
-    const gated = lifecycleSummary({
-      qualifiedId: 'qits-rr-8',
-      state: 'PENDING',
-      mergedSha: 'abc',
-      gates: [{ kind: 'AUTOMATIONS', state: 'PENDING' }],
-    })[0];
+    // A list's row: the recorded gate says how the automations stand, and why.
+    const [gated] = lifecycleSummary(
+      recordedRequest('a mirrored release request whose automation runs'),
+    );
     expect([gated.state, gated.count]).toEqual(['running', '1/2']);
-    const conflicted = lifecycleSummary({ qualifiedId: 'qits-rr-9', state: 'CONFLICTED' })[0];
+    expect(gated.title).toContain('Automations: pending — Waiting for: screenshot-baselines.');
+    const [conflicted] = lifecycleSummary({ ...base, state: 'CONFLICTED', mergedSha: null });
     expect([conflicted.state, conflicted.attention, conflicted.anchor]).toEqual([
       'failed',
       true,
       'check-fold',
     ]);
   });
+});
 
-  it('reads Test and publish from the gates when the answer has no pipeline', () => {
-    const points = lifecycleSummary({
-      qualifiedId: 'qits-rr-3',
-      state: 'RELEASED',
-      gates: [
-        { kind: 'CI', state: 'PASSED' },
-        { kind: 'PUBLISH', state: 'PENDING' },
+describe('the automations step (qits-5158)', () => {
+  const RUNS = 'a mirrored release request whose automation runs';
+  const step = (...args: Parameters<typeof releaseLifecycle>) => {
+    const { label, state, word, detail, attention = false } = releaseLifecycle(...args)[0].steps[1];
+    expect(label).toBe('Automations');
+    return { state, word, detail, attention };
+  };
+
+  it('shows the gate’s state and detail while the automations are not read', () => {
+    expect(step(recordedRequest(RUNS))).toEqual({
+      state: 'pending',
+      word: 'pending',
+      detail: 'Waiting for: screenshot-baselines.',
+      attention: false,
+    });
+    expect(step(releaseRequest())).toMatchObject({
+      state: 'passed',
+      word: 'passed',
+      detail: 'No automation is owed on this fold.',
+    });
+    // No gate either: nothing says that none apply.
+    expect(step(base)).toMatchObject({ state: 'skipped', word: 'not reported' });
+  });
+
+  it('says none apply only when every row does not apply', () => {
+    const none = automation({ state: 'NOT_APPLICABLE' });
+    expect(step(releaseRequest(), [none, none])).toMatchObject({
+      state: 'skipped',
+      word: 'none apply',
+    });
+    expect(step(releaseRequest(), [none, automation({ state: 'FRESH' })]).word).toBe('');
+    expect(step(releaseRequest(), [none, automation({ state: 'DEFERRED' })]).word).toBe('');
+    expect(step(releaseRequest(), []).word).toBe('passed');
+  });
+
+  it('stands as its rows do, and asks for a person when one failed', () => {
+    const request = recordedRequest(RUNS);
+    const running = automation({ state: 'RUNNING' });
+    expect(step(request, [running])).toMatchObject({ state: 'running', attention: false });
+    expect(step(request, [running, automation()])).toMatchObject({
+      state: 'failed',
+      attention: true,
+    });
+  });
+
+  it('follows the gate past a failed row a person waived', () => {
+    const waived = releaseRequest({
+      qualityGates: [
+        quality({ state: 'PASSED', detail: 'A person waived the automations for this fold.' }),
       ],
     });
-    expect(points.find((point) => point.key === 'qa')?.state).toBe('passed');
-    expect(points.find((point) => point.key === 'publish')?.state).toBe('running');
+    expect(step(waived, [automation()])).toEqual({
+      state: 'passed',
+      word: 'passed',
+      detail: 'A person waived the automations for this fold.',
+      attention: false,
+    });
+    expect(lifecycleSummary(waived, [automation()])[0]).toMatchObject({
+      state: 'passed',
+      attention: false,
+    });
+  });
+
+  it('follows the gate while it holds although every row is done', () => {
+    const failed = releaseRequest({
+      qualityGates: [quality({ state: 'FAILED', detail: 'The automations could not be decided.' })],
+    });
+    expect(step(failed, [automation({ state: 'FRESH' })])).toEqual({
+      state: 'failed',
+      word: 'failed',
+      detail: 'The automations could not be decided.',
+      attention: true,
+    });
+    expect(lifecycleSummary(failed, [automation({ state: 'FRESH' })])[0].state).toBe('failed');
+  });
+
+  it('is the only line about them: the quality gates do not repeat theirs', () => {
+    const [, , gates] = releaseLifecycle(recordedRequest(RUNS), [automation({ state: 'RUNNING' })]);
+    expect(gates.steps.map((entry) => entry.label)).toEqual([
+      'Upstream releases',
+      'Build',
+      'Approval',
+    ]);
+  });
+});
+
+describe('a rejected request (qits-5158)', () => {
+  it('gives the build’s verdict in words, with no check that is no name', () => {
+    const [, , gates] = releaseLifecycle(
+      recordedRequest('a mirrored release request whose build failed'),
+    );
+    const build = gates.steps.find((step) => step.label === 'Build');
+    expect(build).toMatchObject({ state: 'failed', checks: [], attention: true });
+    expect(build?.detail).toContain('build/npm test failed');
   });
 });
 
 describe('attention', () => {
-  const waiting: ReleaseRequest = {
-    qualifiedId: 'qits-rr-5',
-    state: 'PENDING',
-    mergedSha: 'abc',
+  const gates = (ci: string, automations = 'PASSED'): Pipeline => ({
+    phases: [],
+    gates: [
+      gate('QA_PUBLISH', 'CI', ci),
+      gate('PRE_RUN_QA', 'AUTOMATIONS', automations),
+      gate('QA_PUBLISH', 'APPROVAL', 'PENDING', 'Waiting for a person to approve'),
+    ],
+  });
+  const waiting: LifecycleRequest = {
+    ...base,
     approvalRequired: true,
     approvalState: 'WAITING',
-    gates: [
-      { kind: 'CI', state: 'PASSED' },
-      { kind: 'AUTOMATIONS', state: 'PASSED' },
-      { kind: 'APPROVAL', state: 'PENDING', detail: 'Waiting for a person to approve' },
-    ],
+    pipeline: gates('PASSED'),
   };
 
   it('asks for a person on an approval that waits: an amber shield, and Approve', () => {
     expect(attentionOf(waiting)).toEqual([
       {
-        key: 'gate::APPROVAL',
+        key: 'gate:QA_PUBLISH:APPROVAL',
         label: 'Approval',
         action: 'Approve',
-        anchor: 'check-gate-APPROVAL',
+        anchor: 'check-gate-QA_PUBLISH-APPROVAL',
       },
     ]);
-    const gates = lifecycleSummary(waiting).find((point) => point.key === 'gates')!;
-    expect([gates.shield, gates.attention, gates.anchor]).toEqual([
+    const shield = lifecycleSummary(waiting).find((point) => point.key === 'gates')!;
+    expect([shield.shield, shield.attention, shield.anchor]).toEqual([
       'waiting',
       true,
-      'check-gate-APPROVAL',
+      'check-gate-QA_PUBLISH-APPROVAL',
     ]);
-    expect(gates.title).toContain('Approval: waiting — Waiting for a person to approve');
+    expect(shield.title).toContain('Approval: waiting — Waiting for a person to approve');
   });
 
   it('asks to resolve, not to approve, while a review thread is open (qits-3668)', () => {
     const threads = (satisfied: boolean) => ({
       ...waiting,
       approvalRequirements: [
-        { id: 'threads-resolved', satisfied, detail: satisfied ? [] : ['thread a: Why?'] },
+        {
+          id: 'threads-resolved',
+          reason: 'Every review thread is resolved',
+          admits: [],
+          excludesAuthors: false,
+          satisfiedBy: null,
+          satisfied,
+          detail: satisfied ? [] : ['thread a: Why?'],
+        },
       ],
     });
     expect(attentionOf(threads(false)).map((point) => point.action)).toEqual(['Resolve']);
@@ -385,24 +473,25 @@ describe('attention', () => {
     const failed = attentionOf({
       ...waiting,
       approvalRequired: false,
-      gates: [{ kind: 'CI', state: 'FAILED' }],
+      pipeline: gates('FAILED'),
     });
     expect(failed.map((point) => [point.label, point.action, point.anchor])).toEqual([
       ['Tests passed', 'Look', 'failed-tests'],
     ]);
     expect(
-      lifecycleSummary({ ...waiting, gates: [{ kind: 'CI', state: 'FAILED' }] }).find(
-        (p) => p.key === 'gates',
-      )?.shield,
+      lifecycleSummary({ ...waiting, pipeline: gates('FAILED') }).find((p) => p.key === 'gates')
+        ?.shield,
     ).toBe('failed');
-    const automation = attentionOf({
+    const held = attentionOf({
       ...waiting,
       approvalRequired: false,
-      automations: [{ kind: 'pins', label: 'Estate pins', state: 'FAILED' }],
+      pipeline: gates('PASSED', 'FAILED'),
     });
-    expect(automation.map((point) => point.label)).toContain('Automations');
+    expect(held.map((point) => [point.label, point.anchor])).toEqual([
+      ['Automations', 'check-automations'],
+    ]);
     expect(
-      attentionOf({ qualifiedId: 'qits-rr-6', state: 'CONFLICTED' }).map((point) => point.action),
+      attentionOf({ ...base, state: 'CONFLICTED', mergedSha: null }).map((point) => point.action),
     ).toEqual(['Resolve']);
   });
 
@@ -413,37 +502,30 @@ describe('attention', () => {
 });
 
 describe('the upstream-in-flight gate (epic qits-897)', () => {
-  const held: ReleaseRequest = {
+  const held: LifecycleRequest = {
     ...pending,
     qualityGates: [
-      {
+      quality({
         kind: 'upstream-in-flight',
         label: 'Upstream releases',
-        position: 'pre-run-qa',
         state: 'PENDING',
         checks: ['qits-ci-frontend-rr-12', 'qits-ci-daemon-rr-3'],
-      },
-      {
-        kind: 'automations',
-        label: 'Automations',
-        position: 'pre-run-qa',
-        state: 'PENDING',
-        checks: ['Entity diagram'],
-      },
+      }),
+      quality({ kind: 'ci', label: 'Build', state: 'PENDING', checks: ['npm test'] }),
     ],
   };
 
   it('marks the checks of that gate as overridable while it is PENDING, and no other gate’s', () => {
-    const overridable = (request: ReleaseRequest) =>
+    const overridable = (request: LifecycleRequest) =>
       releaseLifecycle(request)
         .flatMap((stage) => stage.steps)
         .flatMap((step) => step.checks)
         .filter((check) => check.overridable)
         .map((check) => check.name);
     expect(overridable(held)).toEqual(['qits-ci-frontend-rr-12', 'qits-ci-daemon-rr-3']);
-    const passed: ReleaseRequest = {
+    const passed: LifecycleRequest = {
       ...held,
-      qualityGates: held.qualityGates?.map((gate) => ({ ...gate, state: 'PASSED' })),
+      qualityGates: held.qualityGates.map((gate) => ({ ...gate, state: 'PASSED' })),
     };
     expect(overridable(passed)).toEqual([]);
   });

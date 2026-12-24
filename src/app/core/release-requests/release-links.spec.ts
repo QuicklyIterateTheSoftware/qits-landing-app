@@ -44,7 +44,7 @@ describe('release links', () => {
       artifactLinks({ type: 'userflows', name: '@userflows/x', version: 'abc' }, 'qits', REPO),
     ).toEqual([{ label: '@userflows/x', path: '/projects/qits/docs/read/@userflows%2Fx/-/abc' }]);
     // No version to read, no reader to open.
-    expect(artifactLinks({ type: 'docs', name: '@guides/x' }, 'qits', REPO)).toEqual([
+    expect(artifactLinks({ type: 'docs', name: '@guides/x', version: '' }, 'qits', REPO)).toEqual([
       { label: '@guides/x' },
     ]);
   });

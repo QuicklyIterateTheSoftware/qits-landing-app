@@ -48,10 +48,8 @@ export const LIST_RELEASE_REQUEST_CHANGES = [
 /**
  * What the dependency bumps in a request's fold moved (qits-2913): per moved pin its manifest (the
  * Changes tab shows them when that file is chosen), name, the two versions and the upstream
- * repository (null for an external dependency), and per upstream release in between its version,
- * its release request with that request's project (null when unknown) and the tickets its
- * changelog names (each with its title and project, null when unknown; `ticketsRead` false when
- * they could not be read). `detail` says why the list is empty.
+ * repository (null for an external dependency), and the versions of the upstream releases in
+ * between, as plain strings. `detail` says why the list is empty.
  */
 export const LIST_RELEASE_REQUEST_DEPENDENCY_CHANGES = [
   'mergedSha',
@@ -60,13 +58,7 @@ export const LIST_RELEASE_REQUEST_DEPENDENCY_CHANGES = [
   'dependencies[].from',
   'dependencies[].to',
   'dependencies[].upstreamRepository',
-  'dependencies[].versions[].version',
-  'dependencies[].versions[].releaseRequestQualifiedId',
-  'dependencies[].versions[].releaseRequestProjectSlug',
-  'dependencies[].versions[].ticketsRead',
-  'dependencies[].versions[].tickets[].qualifiedId',
-  'dependencies[].versions[].tickets[].title',
-  'dependencies[].versions[].tickets[].projectSlug',
+  'dependencies[].versions',
   'detail',
 ] as const;
 
@@ -110,12 +102,8 @@ export type ChangedFile = NonNullable<ReleaseChanges['files']>[number];
 /** A file's patch. */
 export type FileDiff = Consumed<GetReleaseRequestChangeDiffResponses[200], typeof GET_FILE_DIFF>;
 
-/**
- * A submodule pin move, expanded. qits-release answers `repositoryName` since 2026.1224.111832. The
- * types in `src/app/api/release` are from before it and do not have the field: drop the addition
- * here when they are generated again.
- */
+/** A submodule pin move, expanded. */
 export type SubmoduleChanges = Consumed<
-  GetReleaseRequestSubmoduleChangesResponses[200] & { repositoryName?: string | null },
+  GetReleaseRequestSubmoduleChangesResponses[200],
   typeof GET_SUBMODULE_CHANGES
 >;

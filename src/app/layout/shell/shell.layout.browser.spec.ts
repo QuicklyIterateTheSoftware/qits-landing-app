@@ -29,6 +29,10 @@ import { BoardCard } from '$ui/components/board/board-card';
 import { ShellLayout } from './shell.layout';
 import { SidebarOutlet } from './sidebar-outlet';
 import { goldenMaster } from '../../../testing/browser/golden-master';
+import {
+  projectReleaseRequests,
+  type ReleaseRequestList,
+} from '../../../testing/browser/release-requests';
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 import { readsWorkList } from '../../../testing/browser/work-reads';
 
@@ -126,8 +130,8 @@ class PinnedPage {}
  * Screenshots of the layout in a real browser: the wide sidebar, and the narrow burger closed and
  * open, with no project open; and the sidebar of an open project. The open project is qits-projects'
  * recorded one ("a project exists"), named by the URL; its release requests (the lightning menu and
- * the sidebar's Releases entry) are the recorded "a project with no release requests", or
- * "a project with pending release requests" where a case says so. The event stream never connects.
+ * the sidebar's Releases entry) are none, or one in each state where a case says so
+ * (`release-requests.ts`). The event stream never connects.
  * Each top-bar menu, and the sidebar's agents menu (qits-2792), is also opened on a phone and on a
  * wide screen, its reads answered with the golden masters its own browser spec uses, to show where
  * its panel lies. The top bar holds the same five menus at every width (the nodes, bumps,
@@ -371,13 +375,13 @@ describe('ShellLayout (screenshots)', () => {
 
   /**
    * The layout at `path` below the recorded project, which is open; its menus answered, the
-   * release requests from the recorded `requests` state, the agents menu's read refused, and the
+   * release requests the list `requests` names, the agents menu's read refused, and the
    * project's work (`SelectedWork`, the desk icon's open issues, qits-2976) from the recorded
    * `work` state: none by default, so the desk icon shows no badge.
    */
   async function renderProject(
     path: string,
-    requests = 'a project with no release requests',
+    requests: ReleaseRequestList = 'none',
     work = 'a project with no work',
   ) {
     const fixture = TestBed.createComponent(ShellLayout);
@@ -393,7 +397,7 @@ describe('ShellLayout (screenshots)', () => {
     await settle();
     // Read once (qits-2146), by `ProjectReleaseRequests`, for the sidebar, the trail and the
     // lightning menu; the rounds let its read start and settle.
-    const answer = await goldenMaster(requests, 'listProjectReleaseRequests');
+    const answer = await projectReleaseRequests(requests);
     const workAnswer = await goldenMaster(work, 'listProjectWork');
     for (let round = 0; round < 2; round++) {
       for (const read of http.match(`/release/api/projects/${project.id}/release-requests`)) {
@@ -483,7 +487,7 @@ describe('ShellLayout (screenshots)', () => {
   it('shows the newest release request below Releases, with its pages below it', async () => {
     const { fixture, project, layout } = await renderProject(
       '/releases/requests',
-      'a project with pending release requests',
+      'one in each state',
     );
     const navigation = page.getByRole('navigation', { name: 'qits' });
     const entry = navigation.getByRole('link', { name: /^Releases/ });
@@ -491,8 +495,8 @@ describe('ShellLayout (screenshots)', () => {
     await expect
       .element(navigation.getByRole('link', { name: 'Requests', exact: true }))
       .toHaveAttribute('aria-current', 'page');
-    // Recorded: every request changed at the same instant, so the first listed is the newest.
-    await expect.element(entry).toMatchTextContent('contract-service');
+    // Every request changed at the same instant, so the first listed is the newest.
+    await expect.element(entry).toMatchTextContent('contract-suite-app');
     await expect.element(entry).toMatchTextContent('pending');
     const labels = navigation
       .getByRole('link')
@@ -1881,8 +1885,8 @@ describe('ShellLayout (screenshots)', () => {
 
   it('keeps Releases › Requests current on a release request’s page, the trail naming the project only', async () => {
     const { fixture, project, layout } = await renderProject(
-      '/releases/requests/contract-frontend-rr-1',
-      'a project with pending release requests',
+      '/releases/requests/csa-rr-1',
+      'one in each state',
     );
     await expect
       .element(
@@ -1993,7 +1997,7 @@ describe('ShellLayout (screenshots)', () => {
     { path: '/work/detail/qits-112', marked: 'Work', current: 'location' },
     { path: '/ideas', marked: 'Ideas', current: 'location' },
     { path: '/releases/requests', marked: 'Requests', current: 'location' },
-    { path: '/releases/requests/contract-frontend-rr-1', marked: 'Requests', current: 'location' },
+    { path: '/releases/requests/csa-rr-1', marked: 'Requests', current: 'location' },
     { path: '/releases/builds', marked: 'Builds', current: 'location' },
     { path: '/releases/builds/322', marked: 'Builds', current: 'location' },
     { path: '/releases/flaky-tests', marked: 'Flaky tests', current: 'location' },
@@ -2123,8 +2127,8 @@ describe('ShellLayout (screenshots)', () => {
     readonly sidebar?: boolean;
     readonly panel: string;
     readonly shot: string;
-    /** The recorded release requests the project opens with: what the release menu lists. */
-    readonly requests?: string;
+    /** The release requests the project opens with: what the release menu lists. */
+    readonly requests?: ReleaseRequestList;
     /** Answers the reads its opening fires, as its own browser spec does. */
     readonly answer: (projectId: string, projectSlug: string) => Promise<void>;
     /** The open panel's width from 768px up, when not the menus' 320px. */
@@ -2211,7 +2215,7 @@ describe('ShellLayout (screenshots)', () => {
       button: 'Release requests',
       panel: 'Pending release requests',
       shot: 'release',
-      requests: 'a project with pending release requests',
+      requests: 'one in each state',
       answer: async () => undefined,
     },
   ];

@@ -1,4 +1,5 @@
-import type { ReleaseRequest } from './release-request.consumes';
+import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
+import type { ReleaseAutomation, ReleaseRequest } from './release-request.consumes';
 import {
   approvalDecision,
   automationSetAside,
@@ -17,7 +18,34 @@ import { headline, stepFailures, type StepFailure } from '$core/release/step-fai
  * the tag reaching main. Every check is a row of its own, read from the answer as it comes:
  * automations and gates are drawn generically (their own label, state, detail, sub-checks and run),
  * so one the backend adds appears without a change here. Pure; `app-release-lifecycle` draws it.
+ *
+ * The automations' rows are no part of a request (qits-5158): only its page reads them
+ * (`RELEASE_AUTOMATIONS`) and hands them in. Without them, as in every list, the `automations` gate
+ * says how they stand.
  */
+
+/**
+ * What the lifecycle reads of a request: what a list's row carries, so the page's answer has it
+ * too.
+ */
+export type LifecycleRequest = Pick<
+  ReleaseRequestEntry,
+  | 'state'
+  | 'backingBranch'
+  | 'sources'
+  | 'mergedSha'
+  | 'conflict'
+  | 'pipeline'
+  | 'qualityGates'
+  | 'approvalRequired'
+  | 'approvalState'
+  | 'approvedBy'
+  | 'approvedAt'
+  | 'approvalNote'
+  | 'version'
+  | 'releasedSha'
+  | 'mergedToMainAt'
+>;
 
 /** How a stage or a check stands. */
 export type StepState =
@@ -103,7 +131,7 @@ interface GenericGate {
   readonly failures?: readonly Partial<StepFailure>[] | null;
 }
 
-/** Fallback labels for today's gate kinds, while the answer names no label. */
+/** Labels for the pipeline's gate kinds, whose gates name none. */
 const GATE_LABELS: Readonly<Record<string, string>> = {
   CI: 'Tests passed',
   AUTOMATIONS: 'Automations passed or waived',
@@ -155,7 +183,11 @@ const wordOf = (word: string | undefined, fallback = 'pending') =>
 
 /** A stage's state from its steps: failed beats running beats pending; all passed or skipped: passed. */
 export function stageState(steps: readonly Step[]): StepState {
-  const states = steps.map((step) => step.state);
+  return stateOfAll(steps.map((step) => step.state));
+}
+
+/** Several states as one, by {@link stageState}'s rule. */
+function stateOfAll(states: readonly StepState[]): StepState {
   if (states.length === 0) return 'pending';
   for (const state of ['failed', 'cancelled', 'unknown', 'running'] as const) {
     if (states.includes(state)) return state;
@@ -186,22 +218,16 @@ const kindOf = (gate: GenericGate) => (gate.kind ?? '').toUpperCase().replace(/-
 
 /**
  * The gates of the request's current fold: its `qualityGates`, each with a label, a position and
- * its checks. An answer without them: the request's own `gates` (the service evaluates them for
- * `mergedSha`), placed by the pipeline's gates (`between`). A pipeline gate the request's list does
- * not name keeps its own state.
+ * its checks, else the pipeline's gates, placed by `between`.
  */
-export function currentGates(request: ReleaseRequest): readonly GenericGate[] {
-  const quality: readonly GenericGate[] = request.qualityGates ?? [];
-  if (quality.length > 0) return quality;
-  const own: readonly GenericGate[] = request.gates ?? [];
-  const pipeline: readonly GenericGate[] = request.pipeline?.gates ?? [];
-  if (pipeline.length === 0) return own;
-  const byKind = new Map(own.map((gate) => [gate.kind, gate]));
-  return pipeline.map((gate) => {
-    const fresh = byKind.get(gate.kind);
-    return fresh ? { ...gate, state: fresh.state, detail: fresh.detail ?? gate.detail } : gate;
-  });
+export function currentGates(
+  request: Pick<LifecycleRequest, 'qualityGates' | 'pipeline'>,
+): readonly GenericGate[] {
+  return request.qualityGates.length > 0 ? request.qualityGates : (request.pipeline?.gates ?? []);
 }
+
+/** The gate the automations answer, by either of its spellings. */
+const isAutomationsGate = (gate: GenericGate) => kindOf(gate) === 'AUTOMATIONS';
 
 /** Whether the answer's gates carry the generic shape (a label and a position on each). */
 export function hasGenericGates(gates: readonly GenericGate[]): boolean {
@@ -209,7 +235,7 @@ export function hasGenericGates(gates: readonly GenericGate[]): boolean {
 }
 
 /** A gate as a row. */
-function gateStep(request: ReleaseRequest, gate: GenericGate, generic: boolean): Step {
+function gateStep(request: LifecycleRequest, gate: GenericGate, generic: boolean): Step {
   const state = stepStateOf(gate.state);
   const failures = stepFailures(gate.failures);
   const fallback =
@@ -244,9 +270,9 @@ function gateStep(request: ReleaseRequest, gate: GenericGate, generic: boolean):
 }
 
 /** The approval as a row, from the request's approval fields (the gate may not be reported). */
-function approvalStep(request: ReleaseRequest, gate: Step | undefined): Step {
+function approvalStep(request: LifecycleRequest, gate: Step | undefined): Step {
   const word = request.approvalState;
-  const required = request.approvalRequired === true;
+  const required = request.approvalRequired;
   const decided = word === 'APPROVED' || word === 'DECLINED';
   const note = request.approvalNote?.trim();
   const detail = !required
@@ -269,28 +295,8 @@ function approvalStep(request: ReleaseRequest, gate: Step | undefined): Step {
 }
 
 /** A pipeline phase as a row. */
-/** Without a pipeline (an older answer), a phase's state follows its gate. */
-const PHASE_GATES: Readonly<Record<string, string>> = { QA: 'CI', PUBLISH: 'PUBLISH' };
-
-function phaseStep(request: ReleaseRequest, phase: string, label: string): Step {
-  const reported = request.pipeline?.phases?.find((entry) => entry.phase === phase);
-  if (!request.pipeline && PHASE_GATES[phase]) {
-    const gate = request.gates?.find((entry) => entry.kind === PHASE_GATES[phase]);
-    if (gate) {
-      const state = gate.state === 'PENDING' ? 'running' : stepStateOf(gate.state);
-      return {
-        key: `phase:${phase}`,
-        label,
-        state,
-        word: wordOf(gate.state),
-        detail: null,
-        checks: [],
-        runId: null,
-        kind: 'phase',
-        phase,
-      };
-    }
-  }
+function phaseStep(request: LifecycleRequest, phase: string, label: string): Step {
+  const reported = request.pipeline?.phases.find((entry) => entry.phase === phase);
   const word = reported?.state;
   const state = reported ? stepStateOf(word) : 'pending';
   return {
@@ -309,12 +315,11 @@ function phaseStep(request: ReleaseRequest, phase: string, label: string): Step 
 }
 
 /** Whether the request deploys: the pipeline reports a deployment phase or gate. */
-function deploys(request: ReleaseRequest): boolean {
+function deploys(request: LifecycleRequest): boolean {
   const pipeline = request.pipeline;
   return (
-    !!pipeline?.phases?.some((phase) => phase.phase === 'DEPLOY') ||
-    !!pipeline?.gates?.some((gate) => gate.kind === 'DEPLOYMENT') ||
-    !!request.gates?.some((gate) => gate.kind === 'DEPLOYMENT')
+    !!pipeline?.phases.some((phase) => phase.phase === 'DEPLOY') ||
+    !!pipeline?.gates.some((gate) => gate.kind === 'DEPLOYMENT')
   );
 }
 
@@ -330,18 +335,77 @@ const notReported = (key: string, label: string): Step => ({
   kind: 'gate',
 });
 
+const settled = (state: StepState) => state === 'passed' || state === 'skipped';
+
 /**
- * The whole lifecycle of `request`. The fold starts both the QA run and the automations, which run
- * side by side (qits-projects' `ReleaseRequests`: a fold announces the request, which starts QA,
- * and asks qits-maintenance for the automations); the gates then decide in order.
+ * How `rows` count, one state each, and whether the gate they answer decides instead of them: it
+ * passed although a row failed (a person waived the automations for the fold; the failed rows then
+ * count as skipped), or it did not pass although every row is done.
  */
-export function releaseLifecycle(request: ReleaseRequest): readonly Stage[] {
+function standing(
+  rows: readonly ReleaseAutomation[],
+  gate: GenericGate | undefined,
+): { readonly states: readonly StepState[]; readonly gateDecides: boolean } {
+  const states = rows.map((row) => stepStateOf(row.state));
+  if (!gate) return { states, gateDecides: false };
+  if (!settled(stepStateOf(gate.state))) return { states, gateDecides: states.every(settled) };
+  return {
+    states: states.map((state) => (state === 'failed' ? 'skipped' : state)),
+    gateDecides: states.includes('failed'),
+  };
+}
+
+/**
+ * The automations as P1's one row, which their gate has too: P3 does not list that gate again. With
+ * the `rows`, how those stand, "none apply" when every one is `NOT_APPLICABLE`; else, and where the
+ * gate decides ({@link standing}), the gate's state. The gate's sentence is the detail either way.
+ */
+function automationStep(
+  request: LifecycleRequest,
+  rows: readonly ReleaseAutomation[] = [],
+  gate: GenericGate | undefined,
+  generic: boolean,
+): Step {
+  const verdict = gate && gateStep(request, gate, generic);
+  const step = {
+    key: 'automations',
+    label: 'Automations',
+    detail: verdict?.detail ?? null,
+    checks: [],
+    runId: null,
+    kind: 'automations',
+  } as const;
+  const { states, gateDecides } = standing(rows, gate);
+  if (rows.length > 0 && !gateDecides) {
+    const none = rows.every((row) => row.state === 'NOT_APPLICABLE');
+    return {
+      ...step,
+      state: stateOfAll(states),
+      word: none ? 'none apply' : '',
+      attention: states.includes('failed'),
+    };
+  }
+  if (!verdict) return { ...step, state: 'skipped', word: 'not reported' };
+  return { ...step, state: verdict.state, word: verdict.word, attention: verdict.attention };
+}
+
+/**
+ * The whole lifecycle of `request`, with its fold's `automations` where they were read. The fold
+ * starts both the QA run and the automations, which run side by side; the gates then decide in
+ * order.
+ */
+export function releaseLifecycle(
+  request: LifecycleRequest,
+  automations?: readonly ReleaseAutomation[],
+): readonly Stage[] {
   const allGates = currentGates(request);
   const generic = hasGenericGates(allGates);
-  const gateSteps = allGates.map((gate) => ({
-    stage: gateStage(gate),
-    step: gateStep(request, gate, generic),
-  }));
+  const gateSteps = allGates
+    .filter((gate) => !isAutomationsGate(gate))
+    .map((gate) => ({
+      stage: gateStage(gate),
+      step: gateStep(request, gate, generic),
+    }));
 
   // P1: the fold, then the automations.
   const conflict = releaseConflict(request);
@@ -360,32 +424,12 @@ export function releaseLifecycle(request: ReleaseRequest): readonly Stage[] {
     detail: conflict
       ? null
       : request.mergedSha
-        ? `${(request.sources ?? []).length} sources merged onto ${request.backingBranch} at ${shortShaOrNone(request.mergedSha)}`
+        ? `${request.sources.length} sources merged onto ${request.backingBranch} at ${shortShaOrNone(request.mergedSha)}`
         : null,
     checks: [],
     runId: null,
     kind: 'fold',
     attention: conflicted,
-  };
-  const automations = request.automations ?? [];
-  const automationStep: Step = {
-    key: 'automations',
-    label: 'Automations',
-    state:
-      automations.length === 0
-        ? 'skipped'
-        : stageState(
-            automations.map((row) => ({
-              ...notReported('', ''),
-              state: stepStateOf(row.state),
-            })),
-          ),
-    word: automations.length === 0 ? 'none apply' : '',
-    detail: null,
-    checks: [],
-    runId: null,
-    kind: 'automations',
-    attention: automations.some((row) => stepStateOf(row.state) === 'failed'),
   };
 
   // P3: the quality gates before publish; the approval among them, always shown.
@@ -462,7 +506,10 @@ export function releaseLifecycle(request: ReleaseRequest): readonly Stage[] {
     {
       key: 'fold',
       label: 'P1 · Merge & automations',
-      steps: [fold, automationStep],
+      steps: [
+        fold,
+        automationStep(request, automations, allGates.find(isAutomationsGate), generic),
+      ],
       note:
         'The automations run alongside the test run of the same fold. One that commits adds to the ' +
         'request, which folds again and starts a new test run.',
@@ -480,7 +527,6 @@ export function releaseLifecycle(request: ReleaseRequest): readonly Stage[] {
     { key: 'finalized', label: '→ Finalized', steps: [finalized], note: null },
   ];
   const states = stages.map((stage) => stageState(stage.steps));
-  const settled = (state: StepState) => state === 'passed' || state === 'skipped';
   const current = states.findIndex((state) => !settled(state));
   // P1 and P2 run side by side: while either is unsettled, both are where the request is now.
   const alongside = current === 0 || current === 1 ? [0, 1] : [current];
@@ -523,8 +569,6 @@ export type ShieldState = 'passed' | 'failed' | 'waiting' | 'pending';
 /** How the automations look as a cog: all done, one failed, some running, none started. */
 export type AutomationState = 'passed' | 'failed' | 'running' | 'pending';
 
-/** A request's automations as one cog state (see `lifecycleSummary`). */
-
 /** A group of gates as one shield. */
 export function shieldOf(steps: readonly Step[]): ShieldState {
   if (steps.some((step) => step.state === 'failed' || step.state === 'cancelled')) return 'failed';
@@ -541,10 +585,14 @@ export function shieldOf(steps: readonly Step[]): ShieldState {
 /**
  * The lifecycle as a compact line, in its order (the same model as the panel): automations (with
  * how many are done while some run), CI, a shield for the quality gates, publish, deployment (when
- * something deploys), a shield for the deployment gates, finalized.
+ * something deploys), a shield for the deployment gates, finalized. The cog counts the fold's
+ * `automations` where they were read (the request's page), else their gate.
  */
-export function lifecycleSummary(request: ReleaseRequest): readonly SummaryPoint[] {
-  const stages = releaseLifecycle(request);
+export function lifecycleSummary(
+  request: LifecycleRequest,
+  automations?: readonly ReleaseAutomation[],
+): readonly SummaryPoint[] {
+  const stages = releaseLifecycle(request, automations);
   const byKey = new Map(stages.map((stage) => [stage.key, stage]));
   const points: SummaryPoint[] = [];
   const chip = (key: string, label: string, state: StepState, word: string = state) =>
@@ -583,7 +631,7 @@ export function lifecycleSummary(request: ReleaseRequest): readonly SummaryPoint
       anchor: failedTests ? FAILED_TESTS : stepAnchor(first?.key ?? key),
     });
   };
-  points.push(preTestPoint(request, byKey.get('fold')!));
+  points.push(preTestPoint(request, byKey.get('fold')!, automations));
   const qa = byKey.get('qa')!;
   chip('qa', 'Test', qa.state, qa.steps[0]?.word);
   pips('gates');
@@ -616,7 +664,9 @@ export function stepAnchor(key: string): string {
  * What in a request needs a person now, in lifecycle order: an approval to give, a conflict to
  * resolve, a failed gate or automation to rerun or waive. Empty: nothing waits on anybody.
  */
-export function attentionOf(request: ReleaseRequest): readonly AttentionPoint[] {
+export function attentionOf(
+  request: LifecycleRequest & Partial<Pick<ReleaseRequest, 'approvalRequirements'>>,
+): readonly AttentionPoint[] {
   // An open review thread holds every approval back (qits-3668): it is resolved first.
   const approval = unresolvedThreads(request) ? 'Resolve' : 'Approve';
   return releaseLifecycle(request).flatMap((stage) =>
@@ -650,12 +700,16 @@ interface PreTestStep {
 
 /**
  * The phase before the tests (P1) as its steps: the merge of the sources (where an upstream
- * version bump on `maintenance/dependencies` also comes in), then every automation the answer
- * lists, the ones that do not apply (`NOT_APPLICABLE`) or that QA checks instead (`DEFERRED`)
- * with their reason. Without automation rows
- * (an answer that carries none), the automations gate stands for them.
+ * version bump on `maintenance/dependencies` also comes in), then every automation of the fold,
+ * the ones that do not apply (`NOT_APPLICABLE`) or that QA checks instead (`DEFERRED`)
+ * with their reason. Without their rows (a list, or a page that could not read them), the
+ * automations gate stands for them.
  */
-export function preTestSteps(request: ReleaseRequest, fold: Stage): readonly PreTestStep[] {
+function preTestSteps(
+  request: LifecycleRequest,
+  fold: Stage,
+  rows: readonly ReleaseAutomation[] = [],
+): readonly PreTestStep[] {
   const merge = fold.steps.find((step) => step.kind === 'fold');
   const steps: PreTestStep[] = [
     {
@@ -666,31 +720,28 @@ export function preTestSteps(request: ReleaseRequest, fold: Stage): readonly Pre
       notApplicable: false,
     },
   ];
-  const rows = request.automations;
-  if (rows && rows.length > 0) {
-    for (const row of rows) {
-      const deferred = row.state === 'DEFERRED';
-      steps.push({
-        label: row.label ?? row.kind ?? 'automation',
-        state: stepStateOf(row.state),
-        word: deferred ? CHECKED_BY_QA : wordOf(row.state),
-        detail: row.detail?.trim() || (deferred ? CHECKED_BY_QA : null),
-        notApplicable: automationSetAside(row),
-      });
-    }
-  } else {
-    const gate = (request.pipeline?.gates ?? request.gates ?? []).find(
-      (entry) => entry.kind === 'AUTOMATIONS',
-    );
-    if (gate) {
-      steps.push({
-        label: 'Automations',
-        state: stepStateOf(gate.state),
-        word: wordOf(gate.state),
-        detail: null,
-        notApplicable: false,
-      });
-    }
+  const gate = currentGates(request).find(isAutomationsGate);
+  const { states, gateDecides } = standing(rows, gate);
+  rows.forEach((row, index) => {
+    const deferred = row.state === 'DEFERRED';
+    steps.push({
+      label: row.label || row.kind,
+      state: states[index],
+      word: deferred ? CHECKED_BY_QA : wordOf(row.state),
+      detail: row.detail?.trim() || (deferred ? CHECKED_BY_QA : null),
+      notApplicable: automationSetAside(row),
+    });
+  });
+  const gateState = stepStateOf(gate?.state);
+  // A waived row already counts as skipped; a gate still held although its rows are done is a step.
+  if (gate && (rows.length === 0 || (gateDecides && !settled(gateState)))) {
+    steps.push({
+      label: 'Automations',
+      state: gateState,
+      word: wordOf(gate.state),
+      detail: gate.detail?.trim() || null,
+      notApplicable: false,
+    });
   }
   return steps;
 }
@@ -701,8 +752,12 @@ export function preTestSteps(request: ReleaseRequest, fold: Stage): readonly Pre
  * tooltip. Red when the merge conflicted or an automation failed (somebody must act), green when
  * every applicable step is done, blue while some run or some are done, grey before.
  */
-function preTestPoint(request: ReleaseRequest, fold: Stage): SummaryPoint {
-  const steps = preTestSteps(request, fold);
+function preTestPoint(
+  request: LifecycleRequest,
+  fold: Stage,
+  automations: readonly ReleaseAutomation[] | undefined,
+): SummaryPoint {
+  const steps = preTestSteps(request, fold, automations);
   const applicable = steps.filter((step) => !step.notApplicable);
   const skipped = steps.filter((step) => step.notApplicable);
   const done = applicable.filter((step) => step.state === 'passed' || step.state === 'skipped');

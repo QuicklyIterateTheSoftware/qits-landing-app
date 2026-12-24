@@ -9,6 +9,14 @@ import { client as projectsClient } from '../../../../../api/projects/client.gen
 import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../../../../api/release/client.gen';
 import { goldenMaster, releaseGoldenMasters } from '../../../../../../testing/golden-masters';
+import {
+  branchSource,
+  frozenRequest,
+  listedRequest,
+  mainSource,
+  queuedRequest,
+  requestsInEveryState,
+} from '../../../../../../testing/release-request';
 import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
 import { participantsOf, requestItems } from '$core/projects/release-requests';
 import { ReleaseRequestsPage } from './release-requests.page';
@@ -67,22 +75,17 @@ describe('ReleaseRequestsPage', () => {
 
   it('lists every request, finalized ones too, each linking to its own page', async () => {
     const { element, request, answered } = await render();
-    const listed = goldenMaster(
-      'a project with pending release requests',
-      'listProjectReleaseRequests',
-    );
-    request.flush(listed);
+    const requests = requestsInEveryState();
+    request.flush({ requests });
     await answered();
     const rows = element.querySelectorAll('li');
     expect(rows).toHaveLength(6);
     const first = rows[0];
-    const recordedFirst = listed.requests[0];
-    const qualifiedId = recordedFirst.qualifiedId!;
-    expect(qualifiedId).toMatch(/^contract-service-rr-\d+$/);
+    const [recordedFirst] = requests;
+    const { qualifiedId } = recordedFirst;
+    expect(qualifiedId).toMatch(/^csa-rr-\d+$/);
     expect(first.querySelector('a')?.textContent?.trim()).toBe(qualifiedId);
-    // What the row carries and who asked, exactly as the recording implies: qits-projects before
-    // qits-1673 answers neither items nor participants on these rows (and no sources), while
-    // 2026.1028.230057 on answers a participant but still no items here.
+    // What the row carries and who asked, exactly as the recording implies.
     expect(first.textContent).not.toContain('Waiting on its gates');
     expect(first.querySelectorAll('[data-item]')).toHaveLength(requestItems(recordedFirst).length);
     expect(first.querySelector('[data-participants]')?.textContent?.trim()).toBe(
@@ -90,31 +93,31 @@ describe('ReleaseRequestsPage', () => {
     );
     expect(first.textContent).toContain('2026-01-01 00:00 UTC');
     expect(first.querySelector('ui-lifecycle-line [title="Test: pending"]')).not.toBeNull();
-    // Every link of the row opens the request by its logical id.
-    for (const link of Array.from(first.querySelectorAll('a'))) {
+    // Every link of the row but its work item's opens the request by its logical id.
+    const links = Array.from(first.querySelectorAll('a:not([data-work-item])'));
+    expect(links).toHaveLength(1);
+    for (const link of links) {
       expect(link.getAttribute('href')).toBe(
         `/projects/${project.slug}/releases/requests/${qualifiedId}`,
       );
     }
     expect(rows[5].textContent).toContain('finalized');
-    expect(rows[5].textContent).toContain('2026.101.100001');
+    expect(rows[5].textContent).toContain('2026.1209.104500');
     // The CONFLICTED request carries the service's detail; the others hide the line.
-    expect(rows[4].querySelector('p')?.classList.contains('hidden')).toBe(false);
-    expect(rows[0].querySelector('p')?.classList.contains('hidden')).toBe(true);
+    const detail = (row: Element) => Array.from(row.querySelectorAll('p')).at(-1)!;
+    expect(detail(rows[4]).textContent?.trim()).toBe(requests[4].detail);
+    expect(detail(rows[4]).classList.contains('hidden')).toBe(false);
+    expect(detail(rows[0]).classList.contains('hidden')).toBe(true);
     expect(empty(element)?.classList.contains('hidden')).toBe(true);
   });
 
   it('marks a frozen request and links a queued one to the request it waits behind', async () => {
     const { element, request, answered } = await render();
-    // Recorded: rr-2, queued behind rr-1, then rr-1, frozen at 3 of 3 counted branches.
-    const listed = goldenMaster(
-      'a frozen release request with a queued next request',
-      'listProjectReleaseRequests',
-    );
-    request.flush(listed);
+    // rr-2, queued behind rr-1, then rr-1, frozen at 3 of 3 counted branches.
+    const [queued, frozen] = [queuedRequest(), frozenRequest()];
+    request.flush({ requests: [queued, frozen] });
     await answered();
     const rows = Array.from(element.querySelectorAll('li'));
-    const [queued, frozen] = listed.requests;
     const rowOf = (qualifiedId: string) =>
       rows.find((row) =>
         Array.from(row.querySelectorAll('a')).some(
@@ -144,11 +147,7 @@ describe('ReleaseRequestsPage', () => {
     const { element, request, answered } = await render();
     // Derived from the recorded queued request (1 of 3 counted): the same request, no longer
     // queued, as it reads once the request ahead of it has released.
-    const listed = goldenMaster(
-      'a frozen release request with a queued next request',
-      'listProjectReleaseRequests',
-    );
-    const active = { ...listed.requests[0], queuedBehind: null, queuedBehindQualifiedId: null };
+    const active = queuedRequest({ state: 'PENDING', queuedBehindQualifiedId: null });
     request.flush({ requests: [active] });
     await answered();
     const row = element.querySelector('li')!;
@@ -158,24 +157,11 @@ describe('ReleaseRequestsPage', () => {
 
   it('shows what a request carries, each work item linked, and who asked (qits-1673)', async () => {
     const { element, request, answered } = await render();
-    // Derived from the recorded pending request: the items and participants qits-projects answers
-    // from 2026.1028.230057 on, one item naming a work item and one a plain branch.
-    const listed = goldenMaster(
-      'a project with pending release requests',
-      'listProjectReleaseRequests',
-    );
-    const carrying = {
-      ...listed.requests[0],
+    // Derived from the recorded request: a ticket's branch and a plain one beside main.
+    const carrying = listedRequest({
       participants: ['agent@qits', 'dev'],
-      items: [
-        {
-          source: 'ticket/qits-1673',
-          label: 'ticket/qits-1673',
-          workItem: { qualifiedId: 'qits-1673', title: 'Show items and participants' },
-        },
-        { source: 'fix/rounding', label: 'fix/rounding', workItem: null },
-      ],
-    };
+      sources: [mainSource(), branchSource('ticket/qits-1673'), branchSource('fix/rounding')],
+    });
     request.flush({ requests: [carrying] });
     await answered();
     const row = element.querySelector('li')!;
@@ -184,9 +170,7 @@ describe('ReleaseRequestsPage', () => {
     const linked = items[0].querySelector('a[data-work-item]')!;
     expect(linked.textContent?.trim()).toBe('qits-1673');
     expect(linked.getAttribute('href')).toBe(`/projects/${project.slug}/work/detail/qits-1673`);
-    expect(items[0].textContent).toContain('Show items and participants');
-    expect(items[0].textContent).not.toContain('ticket/qits-1673');
-    // An item naming no work item shows its label, linking to the request like the rest.
+    // A branch of no work item shows its name, linking to the request like the rest.
     expect(items[1].querySelector('[data-work-item]')).toBeNull();
     expect(items[1].textContent?.trim()).toBe('fix/rounding');
     expect(items[1].querySelector('a')?.getAttribute('href')).toBe(
@@ -195,21 +179,13 @@ describe('ReleaseRequestsPage', () => {
     expect(row.querySelector('[data-participants]')?.textContent?.trim()).toBe('agent@qits, dev');
   });
 
-  it('names the source branches and nobody on an answer without items or participants', async () => {
+  it('names the source branches and nobody on an answer without participants', async () => {
     const { element, request, answered } = await render();
-    // An explicit fixture for an older qits-projects answer (no items, no participants), with two
-    // source branches set: the row falls back to their names. Built without relying on whether the
-    // recording itself carries items/participants, since 2026.1028.230057 on it does.
-    const listed = goldenMaster(
-      'a project with pending release requests',
-      'listProjectReleaseRequests',
-    );
-    const older = {
-      ...listed.requests[0],
+    // Derived from the recorded request: two plain branches, no participants.
+    const older = listedRequest({
       participants: [],
-      items: [],
-      sources: [{ name: 'feature/export' }, { name: 'fix/rounding' }],
-    };
+      sources: [branchSource('feature/export'), branchSource('fix/rounding')],
+    });
     request.flush({ requests: [older] });
     await answered();
     const row = element.querySelector('li')!;
@@ -224,7 +200,7 @@ describe('ReleaseRequestsPage', () => {
 
   it('says so when the project has no release requests', async () => {
     const { element, request, answered } = await render();
-    request.flush(goldenMaster('a project with no release requests', 'listProjectReleaseRequests'));
+    request.flush({ requests: [] });
     await answered();
     expect(element.querySelectorAll('li')).toHaveLength(0);
     expect(empty(element)?.classList.contains('hidden')).toBe(false);
@@ -241,9 +217,7 @@ describe('ReleaseRequestsPage', () => {
     failure.querySelector('button')!.click();
     await settle();
     const again = http.expectOne(`/release/api/projects/${project.id}/release-requests`);
-    again.flush(
-      goldenMaster('a project with pending release requests', 'listProjectReleaseRequests'),
-    );
+    again.flush({ requests: requestsInEveryState() });
     await answered();
     expect(failure.classList.contains('hidden')).toBe(true);
     expect(element.querySelectorAll('li')).toHaveLength(6);

@@ -9,6 +9,7 @@ import type { ReleaseRequest } from '$core/release-requests/release-request.cons
 import type { AskedAnchor, StartedThread } from '$core/release-requests/release-threads';
 import type { ReviewThread, ReviewThreads } from '$core/release-requests/release-threads.consumes';
 import { releaseGoldenMasters } from '../../../../testing/golden-masters';
+import { releaseRequest } from '../../../../testing/release-request';
 import { resourceStub } from '../../../../testing/resource-stub';
 import { ReleaseThreadStart, threadDraft } from './release-thread-start';
 
@@ -19,12 +20,7 @@ const UNFOLDED = 'a mirrored release request waiting for its volume';
 const { params } = releaseGoldenMasters.operation(FOLDED, 'startReleaseRequestThread');
 const started = () => releaseGoldenMasters.body<ReviewThread>(FOLDED, 'startReleaseRequestThread');
 const ANCHOR: AskedAnchor = { path: 'src/app.go', lineStart: 3, lineEnd: 4 };
-const REQUEST: ReleaseRequest = {
-  qualifiedId: 'csa-rr-1',
-  projectSlug: 'contract',
-  state: 'FOLDED',
-  mergedSha: started().anchor!.sha,
-};
+const REQUEST = releaseRequest({ state: 'FOLDED', mergedSha: started().anchor!.sha });
 const URL = releaseUrl(REQUEST, '/threads');
 
 describe('ReleaseThreadStart', () => {

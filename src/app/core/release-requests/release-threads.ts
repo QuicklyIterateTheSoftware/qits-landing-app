@@ -65,7 +65,8 @@ export function inThreadOrder(threads: readonly ReviewThread[]): readonly Review
 
 /** An anchor as a person reads it: `src/app.go:3-4`, or `src/app.go:3` for one line. */
 export function anchorLabel(
-  anchor: Pick<ReviewAnchor, 'path' | 'lineStart' | 'lineEnd'> | null | undefined,
+  anchor:
+    (Pick<ReviewAnchor, 'path' | 'lineStart'> & { readonly lineEnd?: number }) | null | undefined,
 ): string {
   if (!anchor?.path) return '';
   const { path, lineStart, lineEnd } = anchor;
@@ -80,7 +81,7 @@ export function anchorLabel(
  * requirement names each), because reading the threads marks them read. Undefined for none.
  */
 export function unresolvedThreads(
-  request: Pick<ReleaseRequest, 'approvalRequirements'> | undefined,
+  request: Partial<Pick<ReleaseRequest, 'approvalRequirements'>> | undefined,
 ): number | undefined {
   const requirements = request?.approvalRequirements;
   if (!Array.isArray(requirements)) return undefined;

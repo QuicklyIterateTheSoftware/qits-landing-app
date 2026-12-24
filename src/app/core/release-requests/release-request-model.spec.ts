@@ -1,3 +1,4 @@
+import { releaseRequest } from '../../../testing/release-request';
 import type { ReleaseRequest, ReleaseSource } from './release-request.consumes';
 import {
   approvalOutstanding,
@@ -26,7 +27,17 @@ import {
 // Pure rules, so hand-built requests (ported from qits-projects-frontend's model spec).
 
 function source(overrides: Partial<ReleaseSource> = {}): ReleaseSource {
-  return { kind: 'BRANCH', name: 'main', ref: 'refs/heads/main', implicit: false, ...overrides };
+  return {
+    kind: 'BRANCH',
+    name: 'main',
+    ref: 'refs/heads/main',
+    implicit: false,
+    priority: 'MEDIUM',
+    feature: false,
+    explicitJoin: false,
+    headSha: null,
+    ...overrides,
+  };
 }
 
 const TAG = source({
@@ -37,7 +48,7 @@ const TAG = source({
 });
 
 function request(overrides: Partial<ReleaseRequest> = {}): ReleaseRequest {
-  return {
+  return releaseRequest({
     qualifiedId: 'qits-rr-1',
     projectSlug: 'qits',
     repoName: 'qits-ci',
@@ -50,7 +61,7 @@ function request(overrides: Partial<ReleaseRequest> = {}): ReleaseRequest {
     createdAt: '2026-09-01T13:34:59.888123Z',
     updatedAt: '2026-09-01T13:34:59.888123Z',
     ...overrides,
-  };
+  });
 }
 
 const ALL_STATES = [
@@ -232,8 +243,14 @@ describe('release request model', () => {
 
   describe('sourceMoves', () => {
     it('lists the moves oldest first, and none on an answer without them', () => {
-      const later = { branch: 'ticket/b', movedAt: '2026-10-02T00:00:00Z' };
-      const earlier = { branch: 'ticket/a', movedAt: '2026-10-01T00:00:00Z' };
+      const move = {
+        fromQualifiedId: 'qits-ci-rr-1',
+        toQualifiedId: 'qits-ci-rr-2',
+        movedBy: 'someone',
+        reason: 'not ready',
+      };
+      const later = { ...move, branch: 'ticket/b', movedAt: '2026-10-02T00:00:00Z' };
+      const earlier = { ...move, branch: 'ticket/a', movedAt: '2026-10-01T00:00:00Z' };
       expect(sourceMoves(request({ sourceMoves: [later, earlier] }))).toEqual([earlier, later]);
       expect(sourceMoves(request())).toEqual([]);
     });
@@ -309,6 +326,9 @@ describe('release request model', () => {
           head: 'refs/tags/2026.903.1',
           headSha: '9f1c2b3d4e5f60718293a4b5c6d7e8f901234567',
           reason: 'content',
+          kind: 'CONTENT',
+          ours: null,
+          theirs: null,
         },
       ],
     };

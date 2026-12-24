@@ -26,6 +26,19 @@ import {
   goldenMaster,
   releaseGoldenMasters,
 } from '../../../../../../../testing/golden-masters';
+import {
+  branchSource,
+  frozenRequest,
+  mainSource,
+  manualReview,
+  queuedRequest,
+  recordedMove,
+  requestAwaitingApproval,
+} from '../../../../../../../testing/release-request';
+import type {
+  ApprovalRequirement,
+  ReleaseRequest,
+} from '$core/release-requests/release-request.consumes';
 import { type AttributionFields, requestItems } from '$core/projects/release-requests';
 import { ReleaseRequestPage } from './release-request.page';
 
@@ -51,17 +64,14 @@ const heading = (element: HTMLElement) =>
   );
 
 /**
- * What the head is expected to show for `request`, by the same rule the page draws it with: each
- * {@link requestItems} entry as `<qualified id> <text>` where it names a work item, else its text
- * alone (the source branches on an answer with no items).
+ * What the head is expected to show for `request`, by the same rule the page draws it with: the
+ * text of each {@link requestItems} entry.
  */
 const expectedHeading = (request: AttributionFields) =>
-  requestItems(request).map((item) =>
-    item.qualifiedId ? `${item.qualifiedId} ${item.text}` : item.text,
-  );
+  requestItems(request).map((item) => item.text);
 
 /** The state whose recorded project answers the read of one of its requests. */
-const STATE = 'a project with release requests in every state';
+const STATE = 'a folded release request with two branches';
 
 /** A stand-in for the browser's `EventSource`, so a spec can push frames. */
 class FakeSource implements EventSourceLike {
@@ -86,7 +96,10 @@ describe('ReleaseRequestPage', () => {
   let sources: FakeSource[];
   const projects = goldenMaster('a project exists', 'listProjects');
   const project = projects.entries[0].project;
-  const recorded = goldenMaster(STATE, 'getProjectReleaseRequest');
+  const recorded = releaseGoldenMasters.body<{ request: ReleaseRequestDto }>(
+    STATE,
+    'getProjectReleaseRequest',
+  );
   const request = recorded.request;
 
   beforeEach(() => {
@@ -172,9 +185,7 @@ describe('ReleaseRequestPage', () => {
     read(request.qualifiedId).flush(recorded);
     await answered();
     expect(element.textContent).toContain(request.qualifiedId);
-    // The head names what the recording implies it carries: the source branches where it answers
-    // no items (qits-projects before qits-1673), or its items where it does (2026.1028.230057 on,
-    // which excludes 'main' here, naming only 'bump/contract-service').
+    // The head names what the request carries by its source branches, main left out.
     expect(heading(element)).toEqual(expectedHeading(request));
     expect(notFound(element)?.classList.contains('hidden')).toBe(true);
     expect(failure(element).classList.contains('hidden')).toBe(true);
@@ -391,19 +402,15 @@ describe('ReleaseRequestPage', () => {
       element.querySelector('[data-participants]')?.textContent?.replace(/\s+/g, ' ').trim();
 
     it('names each item, its work item linked, and everyone who asked', async () => {
-      // Derived from the recording: the items and participants qits-projects answers from
-      // 2026.1028.230057 on, one item naming a work item and one a plain branch.
+      // Derived from the recording: a ticket's branch and a plain one beside main, two participants.
       const carrying = {
         request: {
           ...request,
           participants: ['agent@qits', 'dev'],
-          items: [
-            {
-              source: 'ticket/qits-1673',
-              label: 'ticket/qits-1673',
-              workItem: { qualifiedId: 'qits-1673', title: 'Show items and participants' },
-            },
-            { source: 'bump/contract-service', label: 'bump/contract-service', workItem: null },
+          sources: [
+            mainSource(),
+            branchSource('ticket/qits-1673'),
+            branchSource('bump/contract-service'),
           ],
         },
       };
@@ -415,7 +422,6 @@ describe('ReleaseRequestPage', () => {
       const linked = items[0].querySelector('a[data-work-item]')!;
       expect(linked.textContent?.trim()).toBe('qits-1673');
       expect(linked.getAttribute('href')).toBe(`/projects/${project.slug}/work/detail/qits-1673`);
-      expect(items[0].textContent).toContain('Show items and participants');
       expect(items[1].querySelector('[data-work-item]')).toBeNull();
       expect(items[1].textContent?.trim()).toBe('bump/contract-service');
       expect(askedBy(element)).toBe('asked by agent@qits, dev');
@@ -432,9 +438,9 @@ describe('ReleaseRequestPage', () => {
       expect(askedBy(element)).toBe('asked by —');
     });
 
-    it('is a plain "Release request" when it names neither items nor sources', async () => {
-      // Derived from the recording: no items, participants empty, no sources.
-      const bare = { request: { ...request, items: [], participants: [], sources: [] } };
+    it('is a plain "Release request" when it names no sources', async () => {
+      // Derived from the recording: participants empty, no sources.
+      const bare = { request: { ...request, participants: [], sources: [] } };
       const { element, answered } = await render(request.qualifiedId);
       read(request.qualifiedId).flush(bare);
       await answered();
@@ -444,11 +450,10 @@ describe('ReleaseRequestPage', () => {
   });
 
   describe('the soft feature freeze (epic qits-1580)', () => {
-    const FROZEN = 'a frozen release request with a queued next request';
     /** rr-2, queued behind rr-1, as its project answers it by rr-2's logical id. */
-    const queued = goldenMaster(FROZEN, 'getProjectReleaseRequest');
+    const queued = { request: queuedRequest() };
     /** rr-1, frozen at 3 of 3 counted branches with rr-2 queued behind it: the same `{ request }`. */
-    const frozen = goldenMaster(FROZEN, 'getReleaseRequest');
+    const frozen = { request: frozenRequest() };
 
     const link = (element: HTMLElement, text: string) =>
       Array.from(element.querySelectorAll('a')).find((a) => a.textContent?.includes(text));
@@ -492,12 +497,11 @@ describe('ReleaseRequestPage', () => {
     it('says the freeze is off, and which level switched it off', async () => {
       const ref = frozen.request.qualifiedId;
       const { element, answered } = await render(ref);
-      // Derived from the frozen recording: a repository whose own threshold is 0.
+      // A repository whose own threshold is 0.
       read(ref).flush({
-        request: {
-          ...frozen.request,
+        request: frozenRequest({
           featureFreeze: { features: 3, threshold: 0, frozen: false, source: 'REPOSITORY' },
-        },
+        }),
       });
       await answered();
       expect(element.textContent).toContain('feature freeze: off (repository)');
@@ -505,30 +509,12 @@ describe('ReleaseRequestPage', () => {
   });
 
   describe('moved sources (qits-1665)', () => {
-    const FROZEN = 'a frozen release request with a queued next request';
-    const queued = goldenMaster(FROZEN, 'getProjectReleaseRequest');
-    const frozen = goldenMaster(FROZEN, 'getReleaseRequest');
+    /** The recorded move of `ticket/qits-13` out of rr-1 into rr-2, queued behind it. */
+    const { from, to } = recordedMove();
 
     it('lists each move: the branch, from and to linked, who moved it, why and when', async () => {
-      const ref = queued.request.qualifiedId;
-      const { element, answered } = await render(ref);
-      // Derived from the queued recording: the pinned golden masters predate `sourceMoves`, so the
-      // move qits-projects records for this state (rr-1's ticket/contract-12 into rr-2) is added.
-      read(ref).flush({
-        request: {
-          ...queued.request,
-          sourceMoves: [
-            {
-              branch: 'ticket/contract-12',
-              fromQualifiedId: frozen.request.qualifiedId,
-              toQualifiedId: queued.request.qualifiedId,
-              movedBy: 'dev',
-              reason: 'It conflicts with ticket/contract-11.',
-              movedAt: '2026-01-01T00:00:00Z',
-            },
-          ],
-        },
-      });
+      const { element, answered } = await render(to.qualifiedId);
+      read(to.qualifiedId).flush({ request: to });
       await answered();
       const section = element.querySelector('[aria-labelledby="source-moves"]')!;
       const line = section.querySelector('[data-source-move]')!;
@@ -536,62 +522,59 @@ describe('ReleaseRequestPage', () => {
       expect(
         [...line.children].map((part) => part.textContent?.replace(/\s+/g, ' ').trim()),
       ).toEqual([
-        'ticket/contract-12',
-        `${frozen.request.qualifiedId} → ${queued.request.qualifiedId}`,
-        'by dev',
+        'ticket/qits-13',
+        `${from.qualifiedId} → ${to.qualifiedId}`,
+        'by a-person',
         expect.any(String),
-        'It conflicts with ticket/contract-11.',
+        'It waits for its migration to be reviewed.',
       ]);
       expect([...line.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
-        `/projects/${project.slug}/releases/requests/${frozen.request.qualifiedId}`,
-        `/projects/${project.slug}/releases/requests/${queued.request.qualifiedId}`,
+        `/projects/${project.slug}/releases/requests/${from.qualifiedId}`,
+        `/projects/${project.slug}/releases/requests/${to.qualifiedId}`,
       ]);
     });
 
     it('lists nothing on an answer without moves', async () => {
-      const ref = queued.request.qualifiedId;
-      const { element, answered } = await render(ref);
-      read(ref).flush(queued);
+      const { element, answered } = await render(to.qualifiedId);
+      read(to.qualifiedId).flush({ request: queuedRequest() });
       await answered();
       expect(element.querySelector('[aria-labelledby="source-moves"]')).toBeNull();
     });
   });
 
   describe('approval requirements (epic qits-1038)', () => {
-    /** The recorded request awaiting a person's approval, with `approvalRequirements` as given. */
-    const awaiting = (approvalRequirements?: readonly object[]) => {
-      const body = goldenMaster('a release request awaiting approval', 'getReleaseRequest');
-      if (approvalRequirements) body.request.approvalRequirements = approvalRequirements;
-      return { request: { ...body.request, qualifiedId: request.qualifiedId } };
-    };
+    /** The request awaiting a person's approval, with `approvalRequirements` as given. */
+    const awaiting = (approvalRequirements: ApprovalRequirement[] = [manualReview()]) => ({
+      request: requestAwaitingApproval({ approvalRequirements }),
+    });
 
-    const MANUAL_REVIEW = {
-      id: 'manual-review',
+    const MANUAL_REVIEW = manualReview({
       reason: 'The repository asks a person to review every release',
-      admits: ['person'],
-      excludesAuthors: false,
-      detail: [],
-      satisfied: false,
-      satisfiedBy: null,
+    });
+
+    const APPROVED = {
+      approver: 'agent-7',
+      roles: ['agent'],
+      at: '2026-01-01T00:00:00Z',
+      kind: 'SHA' as const,
+      mergedSha: requestAwaitingApproval().mergedSha!,
     };
 
-    const SCREENSHOTS = {
+    const SCREENSHOTS = manualReview({
       id: 'automation:screenshot-baselines',
       reason: 'Screenshot baselines changed',
       admits: ['agent', 'person'],
-      excludesAuthors: false,
       detail: ['src/app/__screenshots__/home.png'],
       satisfied: true,
-      satisfiedBy: { approver: 'agent-7', roles: ['agent'], at: '2026-01-01T00:00:00Z' },
-    };
+      satisfiedBy: APPROVED,
+    });
 
-    const CONTRACT = {
+    const CONTRACT = manualReview({
       id: 'contract:shop',
       reason: 'The published contract changed',
       admits: ['person', 'agent@shop'],
       excludesAuthors: true,
-      satisfied: false,
-    };
+    });
 
     const buttons = (element: HTMLElement) =>
       Array.from(element.querySelectorAll('app-release-approval button')).map((b) =>
@@ -599,14 +582,11 @@ describe('ReleaseRequestPage', () => {
       );
 
     /** The page with `body` read, and the eligibility read it made (if any). */
-    async function shownWith(body: object) {
+    async function shownWith(body: { request: ReleaseRequest }) {
       const page = await render(request.qualifiedId);
       read(request.qualifiedId).flush(body);
       await page.answered();
-      const eligibility = () =>
-        http.match(
-          releaseUrl((body as { request: ReleaseRequestDto }).request, '/approval-eligibility'),
-        );
+      const eligibility = () => http.match(releaseUrl(body.request, '/approval-eligibility'));
       return { ...page, eligibility };
     }
 
@@ -638,15 +618,11 @@ describe('ReleaseRequestPage', () => {
     });
 
     it("draws qits-release's list detail as one line per path, and an empty list as none (qits-3755)", async () => {
-      const CONFIG = {
+      const CONFIG = manualReview({
         id: 'config-directory',
         reason: 'changes .config/qits/, which decides how the repository releases',
-        admits: ['person'],
-        excludesAuthors: false,
         detail: ['.config/qits/release-steps.yml', '.config/qits/release.yml'],
-        satisfied: false,
-        satisfiedBy: null,
-      };
+      });
       const { element, eligibility, answered } = await shownWith(
         awaiting([CONFIG, { ...MANUAL_REVIEW, detail: [] }]),
       );
@@ -712,10 +688,6 @@ describe('ReleaseRequestPage', () => {
     });
 
     it('draws the approval as before, reading no eligibility, without requirements', async () => {
-      // Built with an explicit empty list rather than the bare recording: the recording itself
-      // carries `approvalRequirements` from qits-projects 2026.1022.75745 on, so relying on it
-      // lacking the field would make this test track the pin rather than the "no requirements"
-      // case it means to cover.
       const { element, eligibility } = await shownWith(awaiting([]));
       expect(eligibility()).toHaveLength(0);
       expect(element.querySelector('[data-requirement]')).toBeNull();
@@ -771,12 +743,12 @@ describe('ReleaseRequestPage', () => {
       });
 
       it('names the kind of each approval, and marks one carried from an earlier fold', async () => {
-        const fold = awaiting().request.mergedSha as string;
+        const fold = awaiting().request.mergedSha!;
         const earlier = 'abcdef1234567890abcdef1234567890abcdef12';
-        const satisfied = (id: string, kind: string, mergedSha: string) => ({
+        const satisfied = (id: string, kind: 'SHA' | 'REQUEST', mergedSha: string) => ({
           ...SCREENSHOTS,
           id,
-          satisfiedBy: { ...SCREENSHOTS.satisfiedBy, kind, mergedSha },
+          satisfiedBy: { ...APPROVED, kind, mergedSha },
         });
         const { element, eligibility, answered } = await shownWith(
           awaiting([

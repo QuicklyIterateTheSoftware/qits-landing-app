@@ -1,5 +1,6 @@
 import type {
   GetReleaseRequestArtifactsResponses,
+  ListReleaseRequestAutomationsResponses,
   ListReleaseRequestCommitsResponses,
   GetReleaseRequestResponses,
   GetProjectReleaseRequestResponses,
@@ -16,11 +17,10 @@ import type { Consumed } from '@qits/angular';
 
 /**
  * The request itself, as its page shows it: the head (state, priority, what it carries), the facts,
- * the sources, the conflict, the pipeline with its gates and automations, the approval and the
- * release. qits-1673: what the request carries is its `items` (one per explicit source: the work
- * item the branch names, else the branch's label) and who asked is its `participants`; it no
- * longer reads `summary` or `requester`, which qits-projects deprecated and will drop. An older
- * answer without `items` or `participants` falls back to the source names (`requestItems`).
+ * the sources, the conflict, the pipeline with its gates, the quality gates, the approval and the
+ * release. What the request carries is its `sources` (`requestItems`, qits-5158), who asked is its
+ * `participants`, and `automatic` says that nobody did. Its automations have a door of their own
+ * ({@link LIST_RELEASE_REQUEST_AUTOMATIONS}).
  * Epic qits-1580 (the soft feature freeze): the freeze in force (`featureFreeze`), the request it
  * is queued behind or the one queued behind it (`queuedBehindQualifiedId`, `queuedNextQualifiedId`,
  * null otherwise),
@@ -61,11 +61,7 @@ export const GET_RELEASE_REQUEST = [
   'request.mergedSha',
   'request.state',
   'request.participants[]',
-  'request.items[].source',
-  'request.items[].label',
-  'request.items[].workItem.qualifiedId',
-  'request.items[].workItem.title',
-  'request.unattended',
+  'request.automatic',
   'request.detail',
   'request.approvalRequired',
   'request.approvalState',
@@ -83,21 +79,6 @@ export const GET_RELEASE_REQUEST = [
   'request.approvalRequirements[].satisfiedBy.at',
   'request.approvalRequirements[].satisfiedBy.kind',
   'request.approvalRequirements[].satisfiedBy.mergedSha',
-  'request.gates[].kind',
-  'request.gates[].state',
-  'request.gates[].detail',
-  'request.automations[].kind',
-  'request.automations[].label',
-  'request.automations[].state',
-  'request.automations[].foldSha',
-  'request.automations[].runId',
-  'request.automations[].branch',
-  'request.automations[].detail',
-  'request.automations[].updatedAt',
-  'request.automations[].failure.stepIndex',
-  'request.automations[].failure.image',
-  'request.automations[].failure.exitCode',
-  'request.automations[].failure.excerpt',
   'request.conflict.target',
   'request.conflict.conflicts[].path',
   'request.conflict.conflicts[].head',
@@ -176,21 +157,27 @@ export const GET_RELEASE_REQUEST = [
 ] as const;
 
 /**
- * The paths of {@link GET_RELEASE_REQUEST} the pact never binds, although the page reads them: an
- * item's `workItem` is null where its branch names no work item, and pact cannot match "an object
- * or null" (see `release-requests-pact.ts`), so binding the shape of one recorded item would
- * fail every answer whose item has none. The page treats a missing work item as the label.
- */
-export const UNBOUND_RELEASE_REQUEST = [
-  'request.items[].workItem.qualifiedId',
-  'request.items[].workItem.title',
-] as const;
-
-/**
  * The request read through its project by the reference the page's URL names (its uuid or its
  * logical id): the same fields as {@link GET_RELEASE_REQUEST}.
  */
 export const GET_PROJECT_RELEASE_REQUEST = GET_RELEASE_REQUEST;
+
+/**
+ * The automations of the request's current fold (`foldSha`), one row per kind the service knows,
+ * the ones that do not apply included (qits-5158: the request itself no longer carries them). A
+ * failed one says which step stopped, by its name.
+ */
+export const LIST_RELEASE_REQUEST_AUTOMATIONS = [
+  'foldSha',
+  'automations[].kind',
+  'automations[].label',
+  'automations[].state',
+  'automations[].detail',
+  'automations[].failure.step',
+  'automations[].failure.image',
+  'automations[].failure.exitCode',
+  'automations[].failure.excerpt',
+] as const;
 
 /**
  * The commits the request's fold brought in (`mergedSha^1..mergedSha`), with their parents and
@@ -258,8 +245,14 @@ export type ReleaseSource = NonNullable<ReleaseRequest['sources']>[number];
 /** One move of a source into or out of a request (qits-1665). */
 export type ReleaseSourceMove = NonNullable<ReleaseRequest['sourceMoves']>[number];
 
-/** One automation row of a request. */
-export type ReleaseAutomation = NonNullable<ReleaseRequest['automations']>[number];
+/** The automations answer. */
+export type ReleaseAutomationsAnswer = Consumed<
+  ListReleaseRequestAutomationsResponses[200],
+  typeof LIST_RELEASE_REQUEST_AUTOMATIONS
+>;
+
+/** One automation row of a request's fold. */
+export type ReleaseAutomation = ReleaseAutomationsAnswer['automations'][number];
 
 /** The conflict a request's fold ran into. */
 export type ReleaseConflict = NonNullable<ReleaseRequest['conflict']>;

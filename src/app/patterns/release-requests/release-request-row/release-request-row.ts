@@ -34,15 +34,14 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
  * the open project's list, as `ProjectReleaseRequests` read it, which the page hands each row.
  *
  * It shows the request's state (or "awaiting approval"), its priority, "nobody watching" for a
- * stopped request a machine asked for, its logical id (`<repository>-rr-<n>`; the repository where
- * an older answer has none), what it carries (qits-1673: per item, the work item its branch names,
- * linked to the item's page, and its title, else the branch's label; the source branches on an
- * older answer without items), when it last changed, its version, its merged commit, who asked (its
+ * stopped request the platform opened by itself, its logical id (`<repository>-rr-<n>`; the repository where
+ * an older answer has none), what it carries (`requestItems`: per source branch, the work item it
+ * names, linked to the item's page, else the branch), when it last changed, its version, its merged commit, who asked (its
  * participants, comma-joined, or `–`), the service's detail, and its lifecycle as a line (cog,
  * phase chips, gate shields). The soft feature freeze (epic qits-1580): a frozen request has a
  * `frozen 3/3` chip, a queued one `queued behind <id>` (a link to that request), and an open one
  * that is neither a quiet count of its counted branches (`1/3`). A request that needs a person is
- * ringed, with a link to that check. The logical id and each item's text link to the request's own
+ * ringed, with a link to that check. The logical id and each other branch link to the request's own
  * page, `releases/requests/<logical id>`. Every link is a
  * declared exit (`open-listed-release-request`, epic qits-2000). A request that can still be called
  * off has Withdraw. Beside the state, where the request stands in the platform's order (qits-3953,
@@ -97,9 +96,9 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
           [class.hidden]="watched(row)"
           label="nobody watching"
           tone="waiting"
-          title="A machine asked for this release and it has stopped: it moves again only when somebody pushes a fix"
+          title="The platform opened this release by itself and it has stopped: it moves again only when somebody pushes a fix"
           [fieldOf]="row"
-          [qitsField]="{ derived: ['unattended', 'state'] }"
+          [qitsField]="{ derived: ['automatic', 'state'] }"
         />
         @if (frozen(row); as chip) {
           <ui-chip
@@ -140,19 +139,20 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
             >
               @if (item.qualifiedId) {
                 <a
-                  class="font-mono text-sm whitespace-nowrap text-accent no-underline hover:underline"
+                  class="font-mono text-sm wrap-anywhere text-accent no-underline hover:underline"
                   [qitsExit]="opening.workItem"
                   [exitParams]="{ slug: slug(), id: item.qualifiedId }"
                   data-work-item
-                  >{{ item.qualifiedId }}</a
+                  >{{ item.text }}</a
+                >
+              } @else {
+                <a
+                  class="wrap-anywhere text-fg no-underline hover:underline"
+                  [qitsExit]="opening.request"
+                  [exitParams]="{ slug: slug(), requestId: ref(row) }"
+                  >{{ item.text }}</a
                 >
               }
-              <a
-                class="wrap-anywhere text-fg no-underline hover:underline"
-                [qitsExit]="opening.request"
-                [exitParams]="{ slug: slug(), requestId: ref(row) }"
-                >{{ item.text }}</a
-              >
             </span>
           }
         </span>
@@ -220,7 +220,7 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
         <ui-lifecycle-line
           [points]="summary(row)"
           [fieldOf]="row"
-          [qitsField]="{ derived: ['pipeline', 'qualityGates', 'automations', 'state'] }"
+          [qitsField]="{ derived: ['pipeline', 'qualityGates', 'state'] }"
         />
         @if (first) {
           <a
@@ -229,7 +229,7 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
             [exitParams]="{ slug: slug(), requestId: ref(row) }"
             [exitFragment]="first.anchor"
             [fieldOf]="row"
-            [qitsField]="{ derived: ['pipeline', 'qualityGates', 'automations', 'state'] }"
+            [qitsField]="{ derived: ['pipeline', 'qualityGates', 'state'] }"
           >
             <svg
               viewBox="0 0 24 24"
@@ -307,8 +307,8 @@ export class ReleaseRequestRow {
 
   protected readonly summary = lifecycleSummary;
   protected readonly plain = plainText;
-  /** What a request carries (`requestItems`): its items, else its source branches. */
-  protected readonly itemsMark = { derived: ['items', 'sources'] } as const;
+  /** What a request carries (`requestItems`), from its source branches. */
+  protected readonly itemsMark = { derived: ['sources'] } as const;
   protected readonly badgeOf = requestBadge;
   protected readonly when = utcMinute;
   protected readonly sha = shortSha;
@@ -339,7 +339,7 @@ export class ReleaseRequestRow {
   protected readonly needs = computed(() => attentionOf(this.request()));
 
   /**
-   * Where a row leads (epic qits-2000): the request's page (its name, an item's text), the request
+   * Where a row leads (epic qits-2000): the request's page (its name, a branch it carries), the request
    * it is queued behind, the check that needs a person (the request's page at that check's
    * anchor), and the work item an item names.
    */

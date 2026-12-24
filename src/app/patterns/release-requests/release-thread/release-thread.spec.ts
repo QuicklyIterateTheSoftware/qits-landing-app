@@ -12,6 +12,7 @@ import type { ReviewThread, ReviewThreads } from '$core/release-requests/release
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
 import { releaseGoldenMasters } from '../../../../testing/golden-masters';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
+import { releaseRequest } from '../../../../testing/release-request';
 import { resourceStub } from '../../../../testing/resource-stub';
 import { testWorkLink } from '../../../../testing/work-link';
 import { ReleaseThreadView } from './release-thread';
@@ -21,11 +22,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 const OPEN = 'a release request with a review thread';
 const RESOLVED = 'a release request with a resolved review thread';
 const { params } = releaseGoldenMasters.operation(OPEN, 'listReleaseRequestThreads');
-const REQUEST: ReleaseRequest = {
-  qualifiedId: 'csa-rr-1',
-  projectSlug: 'contract',
-  state: 'PENDING',
-};
+const REQUEST = releaseRequest({ state: 'PENDING' });
 const recorded = () =>
   releaseGoldenMasters.body<{ threads: ReviewThread[] }>(OPEN, 'listReleaseRequestThreads')
     .threads[0];
@@ -125,7 +122,7 @@ describe('ReleaseThreadView', () => {
     const { element, chips, button } = render({
       thread: {
         ...thread,
-        anchor: { ...thread.anchor, outdated: true },
+        anchor: { ...thread.anchor!, outdated: true },
         resolved: true,
         resolvedBy: 'dana',
         resolvedAt: '2026-01-02T03:04:00Z',

@@ -1,5 +1,6 @@
 import type {
   ReleaseAutomation,
+  ReleaseAutomationsAnswer,
   ReleasePipelineGate,
   ReleaseRequest,
 } from './release-request.consumes';
@@ -167,15 +168,40 @@ export function phaseRerunnable(
   return (state ?? 'PENDING') !== 'PENDING' || !!runId;
 }
 
+/** What the sentences about a request's gates read of it; a list's row has it as a page's answer. */
+export type GatedRequest = Pick<
+  ReleaseRequest,
+  'state' | 'approvalRequired' | 'approvalState' | 'approvedBy' | 'approvedAt' | 'approvalNote'
+>;
+
+/** What an automation's row says in words. */
+type WordedAutomation = Pick<ReleaseAutomation, 'label' | 'state'>;
+
+/**
+ * The automations of `request`'s fold: the answer's rows, or undefined while there is no answer,
+ * when it could not be read, when it names no automation, and when it is of another fold than the
+ * one on show.
+ */
+export function automationsOf(
+  request: Pick<ReleaseRequest, 'mergedSha'>,
+  answer: ReleaseAutomationsAnswer | undefined,
+): readonly ReleaseAutomation[] | undefined {
+  if (!answer?.automations.length || answer.foldSha !== request.mergedSha) return undefined;
+  return answer.automations;
+}
+
 /** Who decided the approval, and when: `approved by x, 3h ago` or `declined by x`. */
-export function approvalDecision(request: ReleaseRequest, now = Date.now()): string {
+export function approvalDecision(
+  request: Pick<GatedRequest, 'approvalState' | 'approvedBy' | 'approvedAt'>,
+  now = Date.now(),
+): string {
   const who = request.approvedBy || NONE;
   return request.approvalState === 'DECLINED'
     ? `declined by ${who}`
     : `approved by ${who}, ${formatRelativeTime(request.approvedAt, now)}`;
 }
 
-function automationsSentence(rows: readonly ReleaseAutomation[], tone: GateTone): string | null {
+function automationsSentence(rows: readonly WordedAutomation[], tone: GateTone): string | null {
   if (tone === 'failed') {
     const failed = rows.filter((row) => row.state === 'FAILED').map((row) => row.label ?? '');
     return failed.length > 0
@@ -195,12 +221,13 @@ function automationsSentence(rows: readonly ReleaseAutomation[], tone: GateTone)
   return null;
 }
 
-/** What a pipeline gate says. */
+/** What a pipeline gate says; the automations gate names the `automations` that hold it, if read. */
 export function gateSentence(
-  request: ReleaseRequest,
-  gate: ReleasePipelineGate,
+  request: GatedRequest,
+  gate: { readonly kind?: string; readonly state?: string },
   tone: GateTone,
   now = Date.now(),
+  automations: readonly WordedAutomation[] = [],
 ): string {
   if (gate.kind === 'APPROVAL' && (tone === 'passed' || tone === 'failed')) {
     return `— ${approvalDecision(request, now)}`;
@@ -227,7 +254,7 @@ export function gateSentence(
     case 'APPROVAL':
       return '— waiting for a person';
     case 'AUTOMATIONS': {
-      const sentence = automationsSentence(request.automations ?? [], tone);
+      const sentence = automationsSentence(automations, tone);
       if (sentence) return sentence;
       break;
     }
@@ -257,7 +284,12 @@ export function gateSentence(
       : '— this gate refused the release';
 }
 
-function drawGate(request: ReleaseRequest, gate: ReleasePipelineGate, now: number): DrawnGate {
+function drawGate(
+  request: GatedRequest,
+  gate: ReleasePipelineGate,
+  now: number,
+  automations: readonly WordedAutomation[],
+): DrawnGate {
   const tone = gateToneOf(gate.state);
   const name = GATE_NAMES[gate.kind ?? ''] ?? (gate.kind || 'gate').replace(/_/g, ' ');
   const marked = tone === 'passed' ? `✓ ${name}` : tone === 'failed' ? `✗ ${name}` : name;
@@ -266,18 +298,23 @@ function drawGate(request: ReleaseRequest, gate: ReleasePipelineGate, now: numbe
     key: `${gate.between}:${gate.kind}`,
     name: marked,
     tone,
-    sentence: gateSentence(request, gate, tone, now),
+    sentence: gateSentence(request, gate, tone, now, automations),
     detail: gate.detail?.trim() || null,
     asks: gate.kind === 'APPROVAL' && qaPublish && awaitingApproval(request),
-    automations: gate.kind === 'AUTOMATIONS' && qaPublish && (request.automations?.length ?? 0) > 0,
+    automations: gate.kind === 'AUTOMATIONS' && qaPublish && automations.length > 0,
   };
 }
 
 /**
  * The phases to draw, in order. DEPLOY is drawn only when the pipeline reports it or names a
  * DEPLOYMENT gate; the edge after the last phase (DEPLOY_FINALIZED) hangs under the last one.
+ * `automations` are the fold's, where they were read.
  */
-export function drawPipeline(request: ReleaseRequest, now = Date.now()): readonly DrawnPhase[] {
+export function drawPipeline(
+  request: GatedRequest & Pick<ReleaseRequest, 'pipeline'>,
+  now = Date.now(),
+  automations: readonly WordedAutomation[] = [],
+): readonly DrawnPhase[] {
   const pipeline = request.pipeline;
   const reported = new Map((pipeline?.phases ?? []).map((phase) => [phase.phase, phase]));
   const gates = pipeline?.gates ?? [];
@@ -303,14 +340,14 @@ export function drawPipeline(request: ReleaseRequest, now = Date.now()): readonl
       rerunLabel: entry.rerunLabel,
       gates: gates
         .filter((gate) => edges.has(gate.between ?? ''))
-        .map((gate) => drawGate(request, gate, now)),
+        .map((gate) => drawGate(request, gate, now, automations)),
     };
   });
 }
 
 /** The line after the last phase: FINALIZED, with ✓ once the tag is on main. */
 export function terminalLine(
-  request: ReleaseRequest,
+  request: Pick<ReleaseRequest, 'state' | 'mergedToMainAt'>,
   now = Date.now(),
 ): { readonly name: string; readonly sentence: string } {
   const at = request.mergedToMainAt;
@@ -366,7 +403,7 @@ const AUTOMATION_SETTLED_STATES: ReadonlySet<string> = new Set([
 const AUTOMATION_SET_ASIDE_STATES: ReadonlySet<string> = new Set(['NOT_APPLICABLE', 'DEFERRED']);
 
 /** The automation is no part of the pre-run on this fold. */
-export function automationSetAside(row: ReleaseAutomation): boolean {
+export function automationSetAside(row: Pick<ReleaseAutomation, 'state'>): boolean {
   return AUTOMATION_SET_ASIDE_STATES.has(row.state ?? '');
 }
 
@@ -374,7 +411,7 @@ export function automationSetAside(row: ReleaseAutomation): boolean {
 export const CHECKED_BY_QA = 'checked by QA';
 
 /** The automations gate's name in the plain gates list: ✓ when settled, ✗ when one failed. */
-export function automationsName(rows: readonly ReleaseAutomation[]): string {
+export function automationsName(rows: readonly Pick<ReleaseAutomation, 'state'>[]): string {
   if (rows.length === 0 || rows.every((row) => AUTOMATION_SETTLED_STATES.has(row.state ?? ''))) {
     return '✓ Automations';
   }
@@ -393,12 +430,12 @@ const AUTOMATION_RERUNNABLE_STATES: ReadonlySet<string> = new Set([
 ]);
 
 /** The automation may be run again. */
-export function automationRerunnable(row: ReleaseAutomation): boolean {
+export function automationRerunnable(row: Pick<ReleaseAutomation, 'state'>): boolean {
   return AUTOMATION_RERUNNABLE_STATES.has(row.state ?? '');
 }
 
 /** An automation's state and detail as one sentence. */
-export function automationSentence(row: ReleaseAutomation): string {
+export function automationSentence(row: Pick<ReleaseAutomation, 'state' | 'detail'>): string {
   const word =
     row.state === 'DEFERRED'
       ? CHECKED_BY_QA
@@ -417,11 +454,13 @@ export function automationSentence(row: ReleaseAutomation): string {
   }
 }
 
-/** Where a failed automation stopped: `step 2 · node-base · exit 1`. */
-export function failureLine(failure: NonNullable<ReleaseAutomation['failure']>): string {
-  const image = (failure.image ?? '').trim();
-  const parts = [`step ${failure.stepIndex}`, image.split('/').pop() || image];
-  if (failure.exitCode !== null && failure.exitCode !== undefined) {
+/** Where a failed automation stopped: `step screenshots · node-base:1 · exit 1`. */
+export function failureLine(
+  failure: Pick<NonNullable<ReleaseAutomation['failure']>, 'step' | 'image' | 'exitCode'>,
+): string {
+  const image = failure.image.trim();
+  const parts = [`step ${failure.step}`, image.split('/').pop() || image].filter(Boolean);
+  if (failure.exitCode !== null) {
     parts.push(`exit ${failure.exitCode}`);
   }
   return parts.join(' · ');

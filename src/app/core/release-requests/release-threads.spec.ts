@@ -27,12 +27,22 @@ import type { ReviewAnchor, ReviewThread } from './release-threads.consumes';
 const FOLD = 'f01d000000000000000000000000000000000001';
 const EARLIER = 'f01d000000000000000000000000000000000002';
 
+const comment = (id: string, body = 'Why?'): ReviewThread['comments'][number] => ({
+  id,
+  author: 'dana',
+  body,
+  createdAt: '2026-01-01T00:00:00Z',
+  editedAt: null,
+});
+
 const thread = (id: string, more: Partial<ReviewThread> = {}): ReviewThread => ({
   id,
   startedAt: '2026-01-01T00:00:00Z',
   resolved: false,
+  resolvedBy: null,
+  resolvedAt: null,
   anchor: null,
-  comments: [{ id: `${id}-1`, author: 'dana', body: 'Why?', createdAt: '2026-01-01T00:00:00Z' }],
+  comments: [comment(`${id}-1`)],
   ...more,
 });
 
@@ -59,23 +69,25 @@ describe('review threads', () => {
       'READY',
       'FAILED',
     ] as const) {
-      expect(takesComments({ state })).toBe(true);
+      expect(takesComments({ state, version: null })).toBe(true);
       expect(takesComments({ state, version: '2026.101.1' })).toBe(false);
     }
     for (const state of ['WITHDRAWN', 'FINALIZED', 'OBSOLETE', 'RELEASED'] as const) {
-      expect(takesComments({ state })).toBe(false);
+      expect(takesComments({ state, version: null })).toBe(false);
     }
   });
 
   it('says why a request takes no comments', () => {
-    expect(closedToComments({ state: 'READY' })).toBeNull();
-    expect(closedToComments({ state: 'WITHDRAWN' })).toBe(
+    expect(closedToComments({ state: 'READY', version: null })).toBeNull();
+    expect(closedToComments({ state: 'WITHDRAWN', version: null })).toBe(
       'This request is withdrawn, so it takes no new comments.',
     );
     expect(closedToComments({ state: 'RELEASED', version: '2026.101.1' })).toBe(
       'This request was released as 2026.101.1, so it takes no new comments.',
     );
-    expect(closedToComments({})).toBe('This request is not open, so it takes no new comments.');
+    expect(closedToComments({ state: '', version: null })).toBe(
+      'This request is not open, so it takes no new comments.',
+    );
   });
 
   it('orders the unresolved first, then the resolved, oldest first in each', () => {
@@ -142,14 +154,14 @@ describe('review threads', () => {
     const resolved = withThread(answer, thread('a', { resolved: true }));
     expect(resolved?.threads?.map((t) => t.resolved)).toEqual([true, false]);
 
-    const replied = withThreadComment(answer, 'b', { id: 'b-2', body: 'Because.' });
+    const replied = withThreadComment(answer, 'b', comment('b-2', 'Because.'));
     expect(replied?.threads?.[1].comments?.map((c) => c.id)).toEqual(['b-1', 'b-2']);
-    const edited = withThreadComment(replied, 'b', { id: 'b-1', body: 'Why not?' });
+    const edited = withThreadComment(replied, 'b', comment('b-1', 'Why not?'));
     expect(edited?.threads?.[1].comments?.map((c) => c.body)).toEqual(['Why not?', 'Because.']);
 
-    expect(withThreadComment(answer, 'gone', { id: 'x' })).toBe(answer);
+    expect(withThreadComment(answer, 'gone', comment('x'))).toBe(answer);
     expect(withThread(undefined, thread('a'))).toBeUndefined();
-    expect(withThreadComment(undefined, 'a', { id: 'x' })).toBeUndefined();
+    expect(withThreadComment(undefined, 'a', comment('x'))).toBeUndefined();
   });
 
   it('writes into a read that holds the threads, and makes any other again', () => {
