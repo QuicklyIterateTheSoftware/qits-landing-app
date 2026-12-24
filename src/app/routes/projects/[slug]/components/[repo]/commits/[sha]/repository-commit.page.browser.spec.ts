@@ -49,17 +49,14 @@ describe('RepositoryCommitPage (screenshots)', () => {
       'listProjectRepositoryRecords',
       'qits-githost',
     );
-    const id = repositories.entries.find(
-      (entry: { repository?: { name?: string } }) => entry.repository?.name === REPO,
-    )?.repository?.id;
     const opened = await openRoute(
       (project) => `/projects/${project.slug}/components/${REPO}/commits/${SHA}${query}`,
     );
     http.expectOne(`/githost/api/projects/${opened.project.slug}/repositories`).flush(repositories);
     await opened.settled();
-    const commit = `/githost/api/repositories/${id}/commits/${SHA}`;
+    const commit = `/githost/api/repositories/${REPO}/commits/${SHA}`;
     http
-      .expectOne(`${commit}/changes`)
+      .expectOne(`${commit}/changes?project=${opened.project.slug}`)
       .flush(await goldenMaster(COMMIT, 'listCommitChanges', 'qits-githost'));
     await opened.settled();
     http

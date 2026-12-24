@@ -842,31 +842,31 @@
   "src/app/routes/projects/[slug]/components/[repo]/code/repository-code.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with repository rows",
+      "state": "a project with repository rows, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components/:repo/code"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a repository with a side branch",
+      "state": "a repository with a side branch, asked for by its name",
       "operationId": "getRepository",
       "route": "projects/:slug/components/:repo/code"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a repository with files on main",
+      "state": "a repository with files on main, asked for by its name",
       "operationId": "getRepositoryFile",
       "route": "projects/:slug/components/:repo/code"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a repository with files on main",
+      "state": "a repository with files on main, asked for by its name",
       "operationId": "getRepositoryTree",
       "route": "projects/:slug/components/:repo/code"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a repository with the release tag",
+      "state": "a repository with the release tag, asked for by its name",
       "operationId": "listTags",
       "route": "projects/:slug/components/:repo/code"
     },
@@ -904,19 +904,19 @@
   "src/app/routes/projects/[slug]/components/[repo]/commits/[sha]/repository-commit.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with repository rows",
+      "state": "a project with repository rows, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components/:repo/commits/:sha"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a repository with a branch off main",
+      "state": "a repository with a branch off main, asked for by its name",
       "operationId": "getCommitFileDiff",
       "route": "projects/:slug/components/:repo/commits/:sha"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a repository with a branch off main",
+      "state": "a repository with a branch off main, asked for by its name",
       "operationId": "listCommitChanges",
       "route": "projects/:slug/components/:repo/commits/:sha"
     },
@@ -954,19 +954,19 @@
   "src/app/routes/projects/[slug]/components/[repo]/commits/repository-commits.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with repository rows",
+      "state": "a project with repository rows, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components/:repo/commits"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a repository with a branch off main",
+      "state": "a repository with a branch off main, asked for by its name",
       "operationId": "listBranchCommits",
       "route": "projects/:slug/components/:repo/commits"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a repository with a side branch",
+      "state": "a repository with a side branch, asked for by its name",
       "operationId": "getRepository",
       "route": "projects/:slug/components/:repo/commits"
     },
@@ -1268,7 +1268,7 @@
   "src/app/routes/projects/[slug]/components/[repo]/dependents/repository-dependents.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with repository rows",
+      "state": "a project with repository rows, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components/:repo/dependents"
     },
@@ -1476,13 +1476,13 @@
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with a frontend repository",
+      "state": "a project with a frontend repository, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository",
+      "state": "a project with a wrapper repository, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
@@ -1556,7 +1556,7 @@
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository",
+      "state": "a project with a wrapper repository, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components/:repo/docs"
     },
@@ -1774,19 +1774,19 @@
   "src/app/routes/projects/[slug]/components/[repo]/release-requests/[requestId]/repository-release-request.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with repository rows",
+      "state": "a project with repository rows, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a repository with a branch off main",
+      "state": "a repository with a branch off main, asked for by its name",
       "operationId": "getCommitFileDiff",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a repository with a branch off main",
+      "state": "a repository with a branch off main, asked for by its name",
       "operationId": "listCommitChanges",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
@@ -1908,7 +1908,7 @@
   "src/app/routes/projects/[slug]/components/[repo]/release-requests/repository-release-requests.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with repository rows",
+      "state": "a project with repository rows, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components/:repo/release-requests"
     },
@@ -1970,7 +1970,7 @@
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with repository rows",
+      "state": "a project with repository rows, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components/:repo"
     },
@@ -2098,7 +2098,7 @@
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository",
+      "state": "a project with a wrapper repository, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
@@ -2204,13 +2204,13 @@
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository",
+      "state": "a project with a wrapper repository, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with repository rows",
+      "state": "a project with repository rows, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components"
     },
@@ -2352,7 +2352,7 @@
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with repository rows",
+      "state": "a project with repository rows, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
@@ -3156,13 +3156,13 @@
   "src/app/routes/projects/[slug]/observability/rules/[repositoryId]/[ruleId]/observability-rule.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with repository rows",
+      "state": "a project with repository rows, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/observability/rules"
     },
     {
       "provider": "qits-observability-goservice",
-      "state": "a metric rule with an open issue",
+      "state": "a metric rule with an open issue asked for by the names of project and repository",
       "operationId": "getMetricRule",
       "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
     },
@@ -3174,7 +3174,7 @@
     },
     {
       "provider": "qits-observability-goservice",
-      "state": "metric rules of a deployed repository",
+      "state": "metric rules of a project asked for by its slug",
       "operationId": "listMetricRules",
       "route": "projects/:slug/observability/rules"
     },
@@ -3242,7 +3242,7 @@
   "src/app/routes/projects/[slug]/observability/rules/observability-rules.page.browser.spec.ts": [
     {
       "provider": "qits-observability-goservice",
-      "state": "metric rules of a deployed repository",
+      "state": "metric rules of a project asked for by its slug",
       "operationId": "listMetricRules",
       "route": "projects/:slug/observability/rules"
     },
@@ -3586,7 +3586,7 @@
   "src/app/routes/projects/[slug]/releases/agents/project-agents.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository",
+      "state": "a project with a wrapper repository, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/releases/agents"
     },
@@ -3628,7 +3628,7 @@
     },
     {
       "provider": "qits-workspaces-goservice",
-      "state": "a project with workspace slots hosting agents",
+      "state": "an agent named by its work item",
       "operationId": "listWorkspaces",
       "route": "projects/:slug/releases/agents"
     }
@@ -3768,19 +3768,19 @@
   "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with repository rows",
+      "state": "a project with repository rows, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a repository with a branch off main",
+      "state": "a repository with a branch off main, asked for by its name",
       "operationId": "getCommitFileDiff",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a repository with a branch off main",
+      "state": "a repository with a branch off main, asked for by its name",
       "operationId": "listCommitChanges",
       "route": "projects/:slug/releases/requests/:requestId"
     },
@@ -4126,13 +4126,13 @@
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository",
+      "state": "a project with a wrapper repository, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository",
+      "state": "a project with a wrapper repository, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/setup"
     },
@@ -4226,19 +4226,19 @@
   "src/app/routes/projects/[slug]/setup/project-setup.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository",
+      "state": "a project with a wrapper repository, asked for by its slug",
       "operationId": "reconcileProjectRepositories",
       "route": "projects/:slug/setup"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with repository rows",
+      "state": "a project with repository rows, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/setup"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a repository with a backup twin",
+      "state": "a repository with a backup twin, asked for by its project's slug",
       "operationId": "backupSyncProjectRepositories",
       "route": "projects/:slug/setup"
     },
@@ -5328,13 +5328,13 @@
   "src/app/routes/projects/project-picker.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository",
+      "state": "a project with a wrapper repository, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects"
     },
     {
       "provider": "qits-githost-goservice",
-      "state": "a project with repository rows",
+      "state": "a project with repository rows, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects"
     },

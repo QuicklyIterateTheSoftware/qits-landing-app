@@ -17,14 +17,19 @@ import { goldenMaster } from '../../../../testing/browser/golden-master';
  * Screenshots of the project card in a real browser. qits-projects' and qits-githost's golden
  * masters are the backends' answers, read on the Node side through the `goldenMaster` command.
  *
- * The repositories are qits-githost's "a project with repository rows" (qits-3387). The lines of
- * code are qits-githost's recordings as they are: its listLoc states freeze their repository ids to
- * the ids of qits-projects' "a project with 3 repositories", so the card matches the ones the two
- * rows share (`…0002`, `…0003`) as it matches the live answers.
+ * The repositories are qits-githost's "a project with repository rows" (qits-3387), whose
+ * `contract-service` "a repository with counted lines" counts. The other states of the lines name
+ * the repositories of "a project with a wrapper repository" (`NAMED`), so those cards show that
+ * project's three. Both are recordings as they are: the card matches the lines to its repositories
+ * by the project's slug and the name (qits-4946), as it matches the live answers.
  *
  * The card's name and its two tiles are the declared exits of `open-project-card` (epic qits-2000,
  * qits-4747), shown by `collapsed` and each followed once, to a stub of its page.
  */
+
+/** The state whose repositories the named states of the lines count (qits-4946). */
+const NAMED = 'a project with a wrapper repository, asked for by its slug';
+const ROWS = 'a project with repository rows, asked for by its slug';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -50,7 +55,6 @@ describe('ProjectCard (screenshots)', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
-    // The same frozen projectId as the state "a project with 3 repositories".
     project = (await goldenMaster('a project exists', 'getProject')).project;
   });
 
@@ -103,7 +107,7 @@ describe('ProjectCard (screenshots)', () => {
     work.flush(await goldenMaster(workState, 'listProjectWork'));
     repositories.flush(
       await goldenMaster(
-        'a project with repository rows, asked for by its slug',
+        state === 'a repository with counted lines' ? ROWS : NAMED,
         'listProjectRepositoryRecords',
         'qits-githost',
       ),

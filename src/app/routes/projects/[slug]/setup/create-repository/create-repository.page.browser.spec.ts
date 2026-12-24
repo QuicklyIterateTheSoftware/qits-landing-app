@@ -12,6 +12,8 @@ import {
 import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 
 const COMPONENTS = 'a project with a wrapper repository, asked for by its slug';
+/** qits-githost records a creation in this state only (its request goes by the project's slug). */
+const CREATED = 'a project with a wrapper repository';
 
 /**
  * Screenshots of the new repository form (qits-3054) inside the shell, for the recorded project
@@ -106,7 +108,7 @@ describe('CreateRepositoryPage (screenshots)', () => {
       name: 'contract-service',
       component: 'contract',
     });
-    post.flush(await goldenMaster(COMPONENTS, 'createProjectRepository', 'qits-githost'));
+    post.flush(await goldenMaster(CREATED, 'createProjectRepository', 'qits-githost'));
     await opened.idle();
     http
       .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)

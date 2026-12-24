@@ -44,14 +44,9 @@ describe('RepositoryCodePage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  /** The git host's address of `REPO`, by the id the project's repositories give it. */
-  async function githostBase(repositories: {
-    entries: readonly { repository?: { id?: string; name?: string } }[];
-  }) {
-    const id = repositories.entries.find((entry) => entry.repository?.name === REPO)?.repository
-      ?.id;
-    return `/githost/api/repositories/${id}`;
-  }
+  /** The git host's address of `REPO`, by its name; the project's slug is its `?project=`. */
+  const base = `/githost/api/repositories/${REPO}`;
+  const inProject = (opened: OpenedRoute) => `?project=${opened.project.slug}`;
 
   const under = (url: string) => (request: HttpRequest<unknown>) => request.url.startsWith(url);
 
@@ -63,26 +58,29 @@ describe('RepositoryCodePage (screenshots)', () => {
       'listProjectRepositoryRecords',
       'qits-githost',
     );
-    const base = await githostBase(repositories);
     const opened = await openRoute(
       (project) => `/projects/${project.slug}/components/${repo}/code${query}`,
     );
     http.expectOne(`/githost/api/projects/${opened.project.slug}/repositories`).flush(repositories);
     await opened.settled();
-    return { opened, base };
+    return { opened };
   }
 
   /** The page at `query` with the branches, tags and tree answered. */
-  async function render(query = ''): Promise<{ opened: OpenedRoute; base: string }> {
-    const { opened, base } = await open(query);
-    http.expectOne(base).flush(await goldenMaster(BRANCHES, 'getRepository', 'qits-githost'));
-    http.expectOne(`${base}/tags`).flush(await goldenMaster(TAGS, 'listTags', 'qits-githost'));
+  async function render(query = ''): Promise<{ opened: OpenedRoute }> {
+    const { opened } = await open(query);
+    http
+      .expectOne(`${base}${inProject(opened)}`)
+      .flush(await goldenMaster(BRANCHES, 'getRepository', 'qits-githost'));
+    http
+      .expectOne(`${base}/tags${inProject(opened)}`)
+      .flush(await goldenMaster(TAGS, 'listTags', 'qits-githost'));
     await opened.settled();
     http
       .expectOne(under(`${base}/tree`))
       .flush(await goldenMaster(FILES, 'getRepositoryTree', 'qits-githost'));
     await opened.settled();
-    return { opened, base };
+    return { opened };
   }
 
   /** Lets a navigation finish, answering every read the next page makes with a 404. */
@@ -117,7 +115,7 @@ describe('RepositoryCodePage (screenshots)', () => {
   });
 
   it('shows a file with its marked lines, its directory open', async () => {
-    const { opened, base } = await render(`?path=${encodeURIComponent(FILE)}&lines=1`);
+    const { opened } = await render(`?path=${encodeURIComponent(FILE)}&lines=1`);
     http
       .expectOne(under(`${base}/file`))
       .flush(await goldenMaster(FILES, 'getRepositoryFile', 'qits-githost'));
@@ -132,9 +130,13 @@ describe('RepositoryCodePage (screenshots)', () => {
   });
 
   it('says a rev that does not exist, with a way to the default branch', async () => {
-    const { opened, base } = await open('?branch=gone');
-    http.expectOne(base).flush(await goldenMaster(BRANCHES, 'getRepository', 'qits-githost'));
-    http.expectOne(`${base}/tags`).flush(await goldenMaster(TAGS, 'listTags', 'qits-githost'));
+    const { opened } = await open('?branch=gone');
+    http
+      .expectOne(`${base}${inProject(opened)}`)
+      .flush(await goldenMaster(BRANCHES, 'getRepository', 'qits-githost'));
+    http
+      .expectOne(`${base}/tags${inProject(opened)}`)
+      .flush(await goldenMaster(TAGS, 'listTags', 'qits-githost'));
     await opened.settled();
     http.expectOne(under(`${base}/tree`)).flush(null, { status: 404, statusText: 'Not Found' });
     await opened.settled();
