@@ -129,7 +129,6 @@ describe('AgentDialog (screenshots)', () => {
     const fixture = TestBed.createComponent(AgentDialog);
     const projectId = '00000000-0000-4000-8000-000000000001';
     fixture.componentRef.setInput('projectId', projectId);
-    fixture.componentRef.setInput('slug', 'qits');
     fixture.componentRef.setInput('agent', agent);
     fixture.componentRef.setInput(
       'title',
@@ -169,7 +168,7 @@ describe('AgentDialog (screenshots)', () => {
   /** The socket open, with a few lines of the Claude TUI on it. */
   async function attach(run: () => Promise<void>, command = 'ui-builder-command-1') {
     expect(sockets.map((socket) => socket.url)).toEqual([
-      `wss://projects.test/projects/container/qits/terminal/commands/${command}`,
+      `wss://projects.test/projects/container/00000000-0000-4000-8000-000000000001/terminal/commands/${command}`,
     ]);
     sockets[0].open();
     sockets[0].deliver(

@@ -1750,7 +1750,7 @@ are `HOST_LABELS`, the one place a hostname is composed; a new application gets 
 (and in `CLIENTS` when it has a generated client). Specs provide `provideTestPlatformOrigins`
 (`src/testing/`); the agent daemon's client (`src/app/api/workspace-daemon`, generated from
 qits-workspace-godaemon's document, both path families) is not in `CLIENTS`: qits-workspaces proxies
-`/workspaces/container/{workspaceId}/…` and qits-projects `/projects/container/{slug}/…`, so
+`/workspaces/container/{workspaceId}/…` and qits-projects `/projects/container/{projectId}/…`, so
 each call names its origin as `baseUrl` (`containerRoute`, `agentRoute`, `RoomSessionTree`). Pact
 specs keep setting each client's `baseUrl` to their mock server.
 

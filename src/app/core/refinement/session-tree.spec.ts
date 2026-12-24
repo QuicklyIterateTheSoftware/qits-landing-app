@@ -22,8 +22,10 @@ const node = (sessionId: string, extra: Partial<SessionNode> = {}): SessionNode 
 });
 
 describe('session tree helpers', () => {
-  it('reads the project from the room’s deskBase', () => {
-    expect(deskProjectId('/projects/container/qits/')).toBe('qits');
+  it('reads the project id from the room’s deskBase', () => {
+    expect(deskProjectId('/projects/container/00000000-0000-4000-8000-000000000002/')).toBe(
+      '00000000-0000-4000-8000-000000000002',
+    );
     expect(deskProjectId('projects/container/p1')).toBe('p1');
     expect(deskProjectId('/projects/refinement-container/7')).toBeNull();
     expect(deskProjectId(null)).toBeNull();

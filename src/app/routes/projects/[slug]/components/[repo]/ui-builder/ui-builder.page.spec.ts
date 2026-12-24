@@ -1788,9 +1788,7 @@ describe('UiBuilderPage', () => {
       expect(dialog?.hasAttribute('open')).toBe(true);
       expect(dialog?.querySelector('h2')?.textContent).toBe('UI builder agent');
       expect(dialog?.querySelector('.agent-state')?.textContent?.trim()).toBe('Idle');
-      expect(sockets).toEqual([
-        `/projects/container/${SLUG}/terminal/commands/ui-builder-command-1`,
-      ]);
+      expect(sockets).toEqual([`/projects/container/${ID}/terminal/commands/ui-builder-command-1`]);
 
       dialog!.querySelector<HTMLButtonElement>('button.close')!.click();
       for (let i = 0; i < 3; i++) await settle();

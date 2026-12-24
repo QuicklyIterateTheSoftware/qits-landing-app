@@ -23,7 +23,7 @@ const ID = '00000000-0000-4000-8000-000000000001';
 const LIST_URL = `/projects/api/projects/${ID}/agents`;
 const START_URL = (name: string) => `${LIST_URL}/${name}/start`;
 const TERMINAL = (command: string) =>
-  `wss://projects.qits.example/projects/container/qits/terminal/commands/${command}`;
+  `wss://projects.qits.example/projects/container/${ID}/terminal/commands/${command}`;
 
 type Agents = { agents: { name: string; state: string; commandId: string | null }[] };
 

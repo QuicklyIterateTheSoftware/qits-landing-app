@@ -262,7 +262,7 @@ export class AgentDialog {
   readonly projectId = input('');
   /**
    * The open project's slug: a `NamedAgentStateChanged` may name the project by it instead of its id
-   * (epic qits-2909; `isProject`, qits-3083). The desk's terminal is addressed by it.
+   * (epic qits-2909; `isProject`, qits-3083). Empty matches by the id alone.
    */
   readonly slug = input('');
   /** The open project as an event may name it: nothing until its id is known. */
@@ -386,9 +386,9 @@ export class AgentDialog {
     if (!this.browser) return;
     afterNextRender(() => void this.startAgent());
     effect(() => {
-      const slug = this.slug();
+      const projectId = this.projectId();
       const agent = this.shown();
-      untracked(() => this.attach(slug, agent));
+      untracked(() => this.attach(projectId, agent));
     });
     // The event's own fields, at once: the list is read again after it (its `refreshOn`).
     refreshOn({
@@ -497,9 +497,9 @@ export class AgentDialog {
     else dialog.setAttribute('open', '');
   }
 
-  private attach(slug: string, agent: ShownAgent | null): void {
+  private attach(projectId: string, agent: ShownAgent | null): void {
     const { commandId = null, agentId = null } = agent ?? {};
-    const key = commandId && slug ? `${agentId ?? slug}/${commandId}` : null;
+    const key = commandId && projectId ? `${agentId ?? projectId}/${commandId}` : null;
     if (key === this.socketFor || this.done) return;
     this.detach();
     if (!key || !commandId) return;
@@ -508,7 +508,7 @@ export class AgentDialog {
       workspaces: this.origins.api('workspaces'),
     };
     const socket = new TerminalSocket(
-      namedAgentSocketUrl(origins, slug, { commandId, agentId }),
+      namedAgentSocketUrl(origins, projectId, { commandId, agentId }),
       this.openSocket,
       this.document,
     );
