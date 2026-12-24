@@ -17,6 +17,7 @@ import { describeRefusal, isChangeable } from '$core/release-requests/release-re
 import { WITHDRAW_RELEASE } from '$core/release-requests/release-request.operations';
 import {
   addressOf,
+  type AddressedRequest,
   changeOutcome,
   withdrawParams,
 } from '$core/release-requests/release-request-writes';
@@ -68,7 +69,7 @@ export class ReleaseWithdraw {
   });
 
   readonly request = input.required<
-    Pick<ReleaseRequest, 'qualifiedId' | 'projectSlug' | 'state'> & AttributionFields
+    Pick<ReleaseRequest, 'state'> & AddressedRequest & AttributionFields
   >();
   /** The request was called off: the answered request. */
   readonly withdrawn = output<ReleaseRequest>();

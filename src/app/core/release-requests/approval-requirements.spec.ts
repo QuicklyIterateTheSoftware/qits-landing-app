@@ -1,16 +1,21 @@
+import { answerWithGaps, manualReview, releaseRequest } from '../../../testing/release-request';
 import type { ApprovalRequirement, ReleaseRequest } from './release-request.consumes';
 import { approvalLines, approvalOffer, roleName } from './approval-requirements';
 
-// Pure rules, so hand-built requests.
+// Pure rules, on qits-release's recorded request with the requirements a case needs.
 
 const NOW = Date.parse('2026-01-01T03:00:00Z');
 
-const OPEN: ApprovalRequirement = {
-  id: 'manual-review',
-  reason: 'The repository asks a person to review every release',
-  admits: ['person'],
-  excludesAuthors: false,
-  satisfied: false,
+/** The recorded requirement: `manual-review`, a person's, open. */
+const OPEN = manualReview();
+
+/** An approval of the whole fold by an agent. */
+const APPROVED = {
+  approver: 'agent-7',
+  roles: ['agent', 'agent@shop'],
+  at: '2026-01-01T00:00:00Z',
+  kind: 'SHA' as const,
+  mergedSha: releaseRequest().mergedSha!,
 };
 
 const SATISFIED: ApprovalRequirement = {
@@ -20,23 +25,22 @@ const SATISFIED: ApprovalRequirement = {
   excludesAuthors: false,
   detail: ['src/app/__screenshots__/home.png'],
   satisfied: true,
-  satisfiedBy: { approver: 'agent-7', roles: ['agent', 'agent@shop'], at: '2026-01-01T00:00:00Z' },
+  satisfiedBy: APPROVED,
 };
 
-/** `null` stands for a wire answer of `null`, which the generated type does not admit. */
+/** Without requirements, or with `null`: an older service's answer, which the contract rules out. */
 function request(approvalRequirements?: ApprovalRequirement[] | null): ReleaseRequest {
-  return {
-    qualifiedId: 'qits-rr-1',
-    state: 'PENDING',
+  const waiting = releaseRequest({
+    state: 'FOLDED',
     approvalRequired: true,
     approvalState: 'WAITING',
-    ...(approvalRequirements !== undefined
-      ? { approvalRequirements: approvalRequirements as ApprovalRequirement[] }
-      : {}),
-  };
+  });
+  return approvalRequirements
+    ? { ...waiting, approvalRequirements }
+    : answerWithGaps(waiting, { approvalRequirements });
 }
 
-const loaded = (eligibleRequirementIds?: string[]) =>
+const loaded = (eligibleRequirementIds: string[]) =>
   ({ status: 'loaded', value: { eligibleRequirementIds } }) as const;
 
 describe('approval requirements', () => {
@@ -79,7 +83,7 @@ describe('approval requirements', () => {
         roles: 'agent, agent@shop',
         when: '3h ago',
         at: '1 Jan 2026 00:00:00Z',
-        kind: '',
+        kind: 'this fold',
         carriedFrom: '',
       });
     });
@@ -87,7 +91,7 @@ describe('approval requirements', () => {
     it('names what each approval holds for, and marks one carried from an earlier fold (qits-4032)', () => {
       const by = (kind: 'SHA' | 'REQUEST', mergedSha: string) => ({
         ...SATISFIED,
-        satisfiedBy: { ...SATISFIED.satisfiedBy, kind, mergedSha },
+        satisfiedBy: { ...APPROVED, kind, mergedSha },
       });
       const current = 'c0ffee0000000000000000000000000000000001';
       const earlier = 'abcdef1000000000000000000000000000000002';
@@ -104,22 +108,26 @@ describe('approval requirements', () => {
     });
 
     it('marks nothing carried when either fold is unknown', () => {
-      const line = (requestSha: string | undefined, givenSha: string | undefined) =>
+      const line = (requestSha: string | null, satisfiedBy: typeof APPROVED) =>
         approvalLines(
-          {
-            ...request([
-              { ...SATISFIED, satisfiedBy: { ...SATISFIED.satisfiedBy, mergedSha: givenSha } },
-            ]),
-            mergedSha: requestSha,
-          },
+          { ...request([{ ...SATISFIED, satisfiedBy }]), mergedSha: requestSha },
           NOW,
         )![0].satisfiedBy!.carriedFrom;
-      expect(line(undefined, 'abcdef1')).toBe('');
-      expect(line('abcdef1', undefined)).toBe('');
+      expect(line(null, { ...APPROVED, mergedSha: 'abcdef1' })).toBe('');
+      expect(line('abcdef1', answerWithGaps(APPROVED, { mergedSha: undefined }))).toBe('');
     });
 
     it('tolerates a requirement with every field absent', () => {
-      const [line] = approvalLines(request([{}]))!;
+      const absent = answerWithGaps(OPEN, {
+        id: undefined,
+        reason: undefined,
+        admits: undefined,
+        excludesAuthors: undefined,
+        detail: undefined,
+        satisfied: undefined,
+        satisfiedBy: undefined,
+      });
+      const [line] = approvalLines(request([absent]))!;
       expect(line).toEqual({
         id: 'requirement-0',
         reason: 'An approval is required',
@@ -132,26 +140,25 @@ describe('approval requirements', () => {
     });
 
     it("reads qits-release's detail, a list of paths, one line each (qits-3755)", () => {
-      // The wire answer as qits-release serves it; the generated type still says `string`.
-      const wire = JSON.parse(
-        '[{"id":"config-directory","reason":"changes .config/qits/, which decides how the repository releases",' +
-          '"admits":["person"],"excludesAuthors":false,' +
-          '"detail":[".config/qits/release-steps.yml",".config/qits/release.yml"],' +
-          '"satisfied":false,"satisfiedBy":null},' +
-          '{"id":"manual-review","reason":"Review","admits":["person"],"excludesAuthors":false,' +
-          '"detail":[],"satisfied":false,"satisfiedBy":null}]',
-      ) as ApprovalRequirement[];
-      const [paths, none] = approvalLines(request(wire), NOW)!;
+      const config = manualReview({
+        id: 'config-directory',
+        reason: 'changes .config/qits/, which decides how the repository releases',
+        detail: ['.config/qits/release-steps.yml', '.config/qits/release.yml'],
+      });
+      const [paths, none] = approvalLines(request([config, OPEN]), NOW)!;
       expect(paths.detail).toEqual(['.config/qits/release-steps.yml', '.config/qits/release.yml']);
       expect(paths.satisfiedBy).toBeNull();
       expect(none.detail).toEqual([]);
     });
 
     it('trims each line of the detail and drops the blank ones', () => {
-      const lines = (detail: string[] | undefined) =>
-        approvalLines(request([{ ...OPEN, detail }]))![0].detail;
-      expect(lines([' a.yml ', '', '   ', 'b.yml'])).toEqual(['a.yml', 'b.yml']);
-      expect(lines(undefined)).toEqual([]);
+      const lines = (requirement: ApprovalRequirement) =>
+        approvalLines(request([requirement]))![0].detail;
+      expect(lines({ ...OPEN, detail: [' a.yml ', '', '   ', 'b.yml'] })).toEqual([
+        'a.yml',
+        'b.yml',
+      ]);
+      expect(lines(answerWithGaps(OPEN, { detail: undefined }))).toEqual([]);
     });
 
     it('lists three roles with commas and "or"', () => {
@@ -193,20 +200,22 @@ describe('approval requirements', () => {
       expect(offer.approve).toBe(false);
       expect(offer.decline).toBe(false);
       expect(offer.note).toContain('none of the roles');
-      expect(approvalOffer(request([OPEN]), loaded(undefined)).decline).toBe(false);
+      const unnamed = answerWithGaps(loaded([]).value, { eligibleRequirementIds: undefined });
+      expect(approvalOffer(request([OPEN]), { status: 'loaded', value: unnamed }).decline).toBe(
+        false,
+      );
       expect(approvalOffer(request([OPEN]), loaded(['another-fold-requirement'])).decline).toBe(
         false,
       );
     });
 
     describe('with review threads (qits-3668)', () => {
-      const THREADS: ApprovalRequirement = {
+      const THREADS = manualReview({
         id: 'threads-resolved',
         reason: '1 unresolved review thread',
         admits: ['person', 'desk'],
         detail: ['thread 1: Why?'],
-        satisfied: false,
-      };
+      });
       const RESOLVED = { ...THREADS, detail: [], satisfied: true };
       const ALL = loaded(['manual-review', 'threads-resolved']);
       const RESOLVE = expect.stringContaining('Resolve the review threads first');

@@ -1,19 +1,11 @@
-import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  linkedSignal,
-  PLATFORM_ID,
-} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
   exit,
   outcomes,
   QitsApiError,
-  QitsEntity,
   QitsEntityList,
   QitsExit,
   QitsField,
@@ -24,20 +16,17 @@ import {
 import { repositoryNamed } from '$core/repositories/repository-named';
 import { asBranches } from '$core/code/code';
 import { REPOSITORY_BRANCHES } from '$core/code/code.operations';
-import type { BranchCommit, BranchCommits } from '$core/code/history.consumes';
+import type { BranchCommits } from '$core/code/history.consumes';
 import { BRANCH_COMMITS } from '$core/code/history.operations';
 import { SelectedProject } from '$core/projects/selected-project';
 import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repository-records.operations';
-import { layoutGraph } from '$core/release-requests/commit-graph';
+import { RELEASE_REQUEST_EVENTS } from '$core/projects/release-request-events';
+import { REPOSITORY_RELEASE_REQUESTS } from '$core/release-requests/repository-release-requests.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
+import { ReleaseHistory } from '$patterns/repositories/release-history/release-history';
 import type { Action } from '$ui/components/action-button/action';
-import {
-  COMMIT_CARD,
-  CommitGraphView,
-  type GraphEntry,
-} from '$ui/components/commit-graph/commit-graph';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
@@ -50,22 +39,20 @@ import {
   sameRepository,
 } from '$core/repositories/repository-ref';
 
-/** How many commits are drawn at first, and how many more each time. */
-const STEP = 100;
-
 /**
  * A branch's commits, at `/projects/<slug>/components/<repo>/commits?branch=<name>` (qits-3051, the
  * Commits page of qits-githost-frontend): on the default branch the whole history, on any other
- * only the commits its parent does not hold yet. No `?branch=` is the default branch. The commits
- * are a graph of cards (`ui-commit-graph`), the newest `STEP` first and older ones on request. A card
- * shows the commit's short sha, message, author and date (the time and how many files it touches in
- * its tooltip), and opens its own page (`open-repository-commit`); Files opens the Code page at the branch (`open-repository-code`), and
+ * only the commits its parent does not hold yet. No `?branch=` is the default branch. The commits are
+ * cards (`app-release-history`): the default branch's by the release that brought them, each release's
+ * branches to its right, any other branch's in one stack. A card opens its commit's page
+ * (`open-repository-commit`), a release its request (`open-history-release`); Files opens the Code page at the branch (`open-repository-code`), and
  * the Branch select another branch's commits (`pick-commits-branch`).
  *
  * Reads, in the browser only, each through its own `qitsResource`: the project's repositories
  * (`PROJECT_REPOSITORY_PAGE`, for the repository's id), its branches from qits-githost
  * (`REPOSITORY_BRANCHES`) and the branch's commits, also from qits-githost (`BRANCH_COMMITS`; from
- * qits-projects' mirror before qits-3387). A cut list (`truncated`) says so under the lede; a
+ * qits-projects' mirror before qits-3387), and for the default branch its merged release requests
+ * (`REPOSITORY_RELEASE_REQUESTS`). A cut list (`truncated`) says so under the lede; a
  * refused read says the githost's reason (`githostRefusal`).
  *
  * Staleness (qits-1270): `SCMPublishCommit` naming the repository → its branches and the commits;
@@ -75,16 +62,14 @@ const STEP = 100;
   selector: 'app-repository-commits-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommitGraphView,
     EmptyText,
     LoadFailure,
-    NgTemplateOutlet,
     PageLayoutComponent,
-    QitsEntity,
     QitsEntityList,
     QitsExit,
     QitsField,
     QitsTriggers,
+    ReleaseHistory,
     Spinner,
   ],
   host: { class: 'block' },
@@ -185,44 +170,28 @@ const STEP = 100;
               >
                 The list was cut: the git host gives at most 1000 commits.
               </p>
-              @for (shownBranch of [branch()]; track shownBranch) {
-                <ui-commit-graph
-                  [graph]="graph()"
-                  [entries]="entries()"
-                  [scrolled]="true"
-                  [cardFrame]="commitLink"
-                  [project]="slug()"
+              <!-- Drawn once the releases are settled too, so no commit moves after that. -->
+              @if (releasesState() === 'loading') {
+                <ui-spinner state="loading" class="min-h-32" />
+              } @else {
+                <app-release-history
+                  [commits]="commitLog.commits ?? []"
+                  [releases]="releases()"
+                  [slug]="slug()"
+                  [repo]="repo()"
+                  [branch]="branch()"
+                  [fieldOf]="commitLog"
+                  [qitsField]="marks.history"
                 />
               }
-              <ng-template #commitLink let-entry let-body="body" let-colour="colour">
-                @if (commitOf().get(entry.hash); as commit) {
-                  <div class="size-full" [qitsEntity]="commit" entityKey="hash">
-                    <a
-                      class="border-line text-fg no-underline"
-                      [class]="look"
-                      [style.border-left-color]="colour"
-                      draggable="false"
-                      [qitsExit]="opening.commit"
-                      [exitParams]="{ slug: slug(), repo: repo(), sha: entry.hash }"
-                      [exitQueryParams]="{ branch: branch() || null }"
-                      [fieldOf]="commit"
-                      [qitsField]="marks.card"
-                    >
-                      <ng-container [ngTemplateOutlet]="body" />
-                    </a>
-                  </div>
-                }
-              </ng-template>
-              @if (older(); as count) {
-                <button
-                  type="button"
-                  class="mt-3 cursor-pointer rounded-md border border-line bg-surface px-3 py-1 text-sm font-semibold text-fg hover:bg-surface-muted"
-                  (click)="shown.set(shown() + step)"
-                >
-                  Show {{ count < step ? count : step }} older of {{ count }}
-                </button>
-              }
-              @if (!entries().length) {
+              <p
+                class="mt-3 mb-0 text-xs text-fg-muted"
+                [class.hidden]="releasesState() !== 'error'"
+                data-releases-unread
+              >
+                The releases could not be read, so the commits are not sorted into them.
+              </p>
+              @if (!commitLog.commits?.length) {
                 <p
                   uiEmptyText
                   class="m-0 px-3 py-8 text-center text-sm text-fg-muted"
@@ -262,7 +231,7 @@ export class RepositoryCommitsPage {
   protected readonly marks = {
     branches: { derived: ['branches', 'defaultBranch'] },
     lede: { derived: ['branch', 'parent', 'commits'] },
-    card: { derived: ['shortHash', 'message', 'author', 'date', 'files', 'parents'] },
+    history: { derived: ['commits'] },
   } as const;
 
   /** The Branch select: another branch's commits. */
@@ -273,11 +242,6 @@ export class RepositoryCommitsPage {
   /** Files: the Code page at the branch. */
   protected readonly toCode = outcomes('open-repository-code', {
     files: exit('projects/:slug/components/:repo/code'),
-  });
-
-  /** A commit: its own page. */
-  protected readonly opening = outcomes('open-repository-commit', {
-    commit: exit('projects/:slug/components/:repo/commits/:sha'),
   });
 
   private readonly projectSlug = computed(() =>
@@ -359,41 +323,41 @@ export class RepositoryCommitsPage {
     { refreshOn: { names: ['SCMPublishCommit'], when: (event) => this.names(event) } },
   );
 
+  /** The default branch is where releases go: its commits are drawn by release. */
+  private readonly releasing = computed(
+    () => !!this.branch() && this.branch() === this.described().defaultBranch,
+  );
+
+  /** The repository's merged release requests, read again when one moves on. */
+  protected readonly requests = qitsResource(
+    REPOSITORY_RELEASE_REQUESTS,
+    () => {
+      const repoId = this.found()?.id;
+      return repoId && this.releasing() && !this.empty()
+        ? { path: { repoId }, query: { state: 'FINALIZED' } }
+        : undefined;
+    },
+    {
+      refreshOn: {
+        names: [...RELEASE_REQUEST_EVENTS],
+        when: (event) => this.names(event),
+      },
+    },
+  );
+  protected readonly releasesState = computed((): LoadState =>
+    this.releasing() ? loadState(this.requests) : 'loaded',
+  );
+
+  /** The releases to draw by; none for another branch, or when they could not be read. */
+  protected readonly releases = computed(() =>
+    this.releasing() && this.requests.hasValue()
+      ? (this.requests.value()?.requests ?? [])
+      : undefined,
+  );
+
   protected readonly log = computed(
     (): Partial<BranchCommits> =>
       (this.commits.hasValue() ? this.commits.value() : undefined) ?? {},
-  );
-
-  /** How many commits are drawn: the newest `STEP`, more on request, from the start per branch. */
-  protected readonly step = STEP;
-  protected readonly shown = linkedSignal<string, number>({
-    source: this.branch,
-    computation: () => STEP,
-  });
-  private readonly drawn = computed(() =>
-    (this.log().commits ?? []).filter((commit) => !!commit.hash).slice(0, this.shown()),
-  );
-  protected readonly older = computed(() =>
-    Math.max(0, (this.log().commits?.length ?? 0) - this.shown()),
-  );
-  protected readonly look = COMMIT_CARD;
-  protected readonly commitOf = computed(
-    () => new Map(this.drawn().map((commit) => [commit.hash ?? '', commit])),
-  );
-  protected readonly graph = computed(() =>
-    layoutGraph(
-      this.drawn().map(({ hash, parents }) => ({ hash: hash ?? '', parents: parents ?? [] })),
-    ),
-  );
-  protected readonly entries = computed(() =>
-    this.drawn().map((commit): GraphEntry => ({
-      hash: commit.hash ?? '',
-      shortHash: commit.shortHash ?? '',
-      subject: this.subject(commit),
-      author: commit.author ?? '',
-      when: (commit.date ?? '').slice(0, 10),
-      title: `${this.dateOf(commit)}, ${this.filesOf(commit)}`,
-    })),
   );
 
   /** What the list is, said from the answer's own `parent`. */
@@ -440,6 +404,7 @@ export class RepositoryCommitsPage {
         this.repositories.reload();
         this.branches.reload();
         this.commits.reload();
+        if (this.releasing()) this.requests.reload();
       },
     },
   ];
@@ -454,22 +419,6 @@ export class RepositoryCommitsPage {
 
   protected selectValue(event: Event): string {
     return (event.target as HTMLSelectElement).value;
-  }
-
-  /** A commit message's first line. */
-  private subject(commit: BranchCommit): string {
-    return (commit.message ?? '').split('\n')[0];
-  }
-
-  /** `2026-08-25 14:12` out of git's ISO date: enough to place a commit. */
-  private dateOf(commit: BranchCommit): string {
-    const date = commit.date ?? '';
-    return date.length >= 16 ? date.slice(0, 16).replace('T', ' ') : date;
-  }
-
-  private filesOf(commit: BranchCommit): string {
-    const count = commit.files?.length ?? 0;
-    return `${count} ${count === 1 ? 'file' : 'files'}`;
   }
 
   private names(event: QitsDomainEvent): boolean {

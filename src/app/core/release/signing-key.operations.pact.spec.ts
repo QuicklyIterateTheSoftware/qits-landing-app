@@ -172,9 +172,10 @@ describe('qits-landing-app → qits-release-service pact: the signing key', () =
           SIGNING_KEY_EXPORT.fetch({ body: { confirm: fingerprint } }),
         );
         expect(error).toBeUndefined();
-        expect(data?.certificateSha256).toBeTruthy();
+        if (!data) throw new Error('the export answered nothing');
+        expect(data.certificateSha256).toBeTruthy();
         expect(confirmPrefix(fingerprint)).toHaveLength(8);
-        const files = signingKeyFiles(data ?? {});
+        const files = signingKeyFiles(data);
         expect(files.map((file) => file.name)).toEqual([
           'qits-android-signing.p12',
           'qits-android-signing.password',

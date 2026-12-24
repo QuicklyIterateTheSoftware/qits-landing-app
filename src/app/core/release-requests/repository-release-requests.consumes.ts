@@ -5,8 +5,9 @@ import type { ListRepositoryReleaseRequestsResponses } from '../../api/release';
  * `REPOSITORY_RELEASE_REQUESTS` (qits-2506): one repository's release requests, in the order the
  * platform runs them (qits-3953: running, next, waiting, then ended newest first), as its Release
  * requests page lists them: each one's logical id and its project's slug, state, version, approval (state, by
- * whom, when), the branches it carries (`items[].label`), when it last changed and where it stands
- * in the queue (`queue`).
+ * whom, when), the branches it carries (`requestItems`), when it last changed and where it stands
+ * in the queue (`queue`). The Commits page places a release on the branch by its commit
+ * (`releasedSha`, or `mergedSha`) and its branches by theirs (`sources[].headSha`, qits-5175).
  */
 export const LIST_REPOSITORY_RELEASE_REQUESTS = [
   'requests[].qualifiedId',
@@ -16,7 +17,10 @@ export const LIST_REPOSITORY_RELEASE_REQUESTS = [
   'requests[].approvalState',
   'requests[].approvedBy',
   'requests[].approvedAt',
-  'requests[].items[].label',
+  'requests[].sources[].name',
+  'requests[].sources[].headSha',
+  'requests[].mergedSha',
+  'requests[].releasedSha',
   'requests[].updatedAt',
   'requests[].queue.group',
   'requests[].queue.position',

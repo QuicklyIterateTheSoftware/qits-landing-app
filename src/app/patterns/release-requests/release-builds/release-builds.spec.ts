@@ -5,10 +5,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/release/client/client.gen';
-import { goldenMaster, releaseGoldenMasters } from '../../../../testing/golden-masters';
+import { releaseGoldenMasters } from '../../../../testing/golden-masters';
+import { releaseRequest } from '../../../../testing/release-request';
 import { KEPT_WHY, keptReleaseRuns, movedReleaseRuns } from '../../../../testing/release-runs';
 import type { ReleaseBuilds as BuildsAnswer } from '$core/release-requests/release-builds.consumes';
-import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
 import { ReleaseBuilds } from './release-builds';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -19,10 +19,7 @@ const settle = () => {
 
 const REFOLDED = 'a release request folded again after its release failed';
 const recorded = releaseGoldenMasters.body<BuildsAnswer>(REFOLDED, 'getReleaseRequestBuilds');
-const request: ReleaseRequest = goldenMaster(
-  'a release request awaiting approval',
-  'getReleaseRequest',
-).request;
+const request = releaseRequest();
 const BUILDS = releaseUrl(request, '/builds');
 
 /** A copy of the recording, so a spec may change it. */
@@ -331,7 +328,7 @@ describe('ReleaseBuilds', () => {
     const earlier = answer.folds![1];
     earlier.phases = [
       { ...earlier.phases![0], state: 'CANCELLED' },
-      { ...earlier.phases![1], state: 'SKIPPED', detail: undefined },
+      { ...earlier.phases![1], state: 'SKIPPED', detail: null },
     ];
     const element = await render(answer);
     const phases = Array.from(folds(element)[1].querySelectorAll('[data-phase] ui-chip')).map(text);

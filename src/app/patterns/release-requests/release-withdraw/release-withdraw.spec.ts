@@ -5,15 +5,14 @@ import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
-import { goldenMaster } from '../../../../testing/golden-masters';
+import { releaseGoldenMasters } from '../../../../testing/golden-masters';
+import { queuedRequest } from '../../../../testing/release-request';
 import type { RepositoryReleaseRequest } from '$core/release-requests/repository-release-requests.consumes';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { ReleaseWithdraw } from './release-withdraw';
 
-/** contract-service's open requests, as its Release requests page lists them: rr-2 and rr-1. */
-const OPEN = 'a frozen release request with a queued next request';
-const listed: RepositoryReleaseRequest = goldenMaster(OPEN, 'listRepositoryReleaseRequests')
-  .requests[0];
+/** An open request, as its repository's Release requests page lists it: csa-rr-2. */
+const listed: RepositoryReleaseRequest = queuedRequest();
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -63,7 +62,12 @@ describe('ReleaseWithdraw', () => {
     const call = http.expectOne(releaseUrl(listed, '/withdraw'));
     expect(call.request.body).toEqual({ reason: 'Moves to next quarter.' });
     // The recorded withdrawal of another request: what the list does with it is read the rows again.
-    call.flush(goldenMaster('a release request awaiting approval', 'withdrawReleaseRequest'));
+    call.flush(
+      releaseGoldenMasters.body(
+        'a folded release request with two branches',
+        'withdrawReleaseRequest',
+      ),
+    );
     await settle();
     fixture.detectChanges();
     expect(element.querySelector('[role="alert"]')?.textContent ?? '').toBe('');

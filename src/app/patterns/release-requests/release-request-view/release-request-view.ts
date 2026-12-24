@@ -39,6 +39,7 @@ import {
 import {
   APPROVAL_ELIGIBILITY,
   RELEASE_ARTIFACTS,
+  RELEASE_AUTOMATIONS,
   RELEASE_COMMITS,
   RELEASE_REQUEST,
 } from '$core/release-requests/release-request.operations';
@@ -46,12 +47,14 @@ import { loadState } from '$core/resources/load-state';
 import { isMissing } from '$core/resources/resource-family';
 import {
   affectsReleaseRequest,
+  RELEASE_AUTOMATION_EVENTS,
   RELEASE_REQUEST_EVENTS,
   RELEASE_THREAD_EVENTS,
 } from '$core/projects/release-request-events';
 import {
   FROZEN_TITLE,
   freezeFact,
+  nobodyWatching,
   participantsOf,
   queuedBehind,
   queuedNext,
@@ -81,8 +84,8 @@ import { artifactLinks, releaseLinks, type AppLink } from '$core/release-request
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { Chip } from '$ui/components/chip/chip';
-import { CommitGraphView, type GraphEntry } from '$ui/components/commit-graph/commit-graph';
-import { branchGraph, guessedGraph, hasParents } from '$core/release-requests/branch-graph';
+import { BranchBoxesView, type CommitEntry } from '$ui/components/branch-boxes/branch-boxes';
+import { branchBoxes, hasParents, unsortedBoxes } from '$core/release-requests/branch-boxes';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { CommitChangesView } from '$patterns/release-requests/commit-changes/commit-changes';
@@ -120,7 +123,7 @@ const PRIORITY_TITLE =
   'The highest priority among this request’s branches. Nothing is reordered by it yet.';
 
 const UNATTENDED_TITLE =
-  'A machine asked for this release, so nobody is waiting on it. It has stopped and will only ' +
+  'The platform opened this release by itself, so nobody is waiting on it. It has stopped and will only ' +
   'move again when somebody pushes a fix.';
 
 /**
@@ -137,15 +140,17 @@ const UNATTENDED_TITLE =
  * or age, in the browser only. Every later read and change is addressed by the answer's logical
  * id and its project's slug (`addressOf`), so a link with the uuid goes on by the logical id: the fold's commits (`RELEASE_COMMITS`) and CI verdicts (`COMMIT_BUILDS`), read once
  * per fold; what it published (`RELEASE_ARTIFACTS`), read once released; what the viewer may
- * approve (`APPROVAL_ELIGIBILITY`), read once per fold and set of requirements; the repository's
+ * approve (`APPROVAL_ELIGIBILITY`), read once per fold and set of requirements; the fold's
+ * automations (`RELEASE_AUTOMATIONS`, qits-5158), read on the overview, once per fold and again after
+ * a re-run or a waiver; the repository's
  * newest runs (`REPOSITORY_RUNS`); and the project's repositories (`PROJECT_REPOSITORIES`: where
  * the repository is mounted, its main branch, which is the wrapper). Each is the page's own
  * resource. The page provides itself as `OPEN_RELEASE_REQUEST`: a change made below it (approve,
  * decline, withdraw, a priority, a move, an override, a waiver, a re-run, each a `qitsMutation`)
  * puts the request it answered in place of the one on show (`put`), and the reads that follow it
  * follow. The head names
- * the request by its logical id, and its title says what the request carries (qits-1673: its
- * items, each work item linked; the source branches on an older answer). The facts say who asked:
+ * the request by its logical id, and its title says what the request carries (`requestItems`: its
+ * source branches, each work item one names linked). The facts say who asked:
  * its participants, comma-joined. A request the project does not have (404) is "not found" here; a
  * read that fails otherwise says so, with Retry.
  *
@@ -201,9 +206,11 @@ const UNATTENDED_TITLE =
  * deployment of its version
  * (`affectsReleaseRequest`), and its steps' changes (`RELEASE_STEP_EVENTS` naming it, qits-3961:
  * where it runs and what it does there), and a comment on or a resolve of one of its review threads
- * (`RELEASE_THREAD_EVENTS`, qits-3668) → this request, at most once a second; its commits and verdicts are
+ * (`RELEASE_THREAD_EVENTS`, qits-3668), and a change of one of its automations
+ * (`RELEASE_AUTOMATION_EVENTS`, qits-5158: their gate moves with them) → this request, at most once a second; its commits and verdicts are
  * read again only for a new fold (their params), its artifacts once. An event about another
- * request of the project reads nothing. The threads'
+ * request of the project reads nothing. An automation's change, a state move or a change of the
+ * request → its automations, while the overview is open. The threads'
  * events, and a state move or change of the request (a new fold moves the anchors) → its threads,
  * while Comments or Changes is open. The project's repositories follow a `SCMPublishCommit` to
  * the wrapper's main branch (`movesWrapper`).
@@ -211,15 +218,28 @@ const UNATTENDED_TITLE =
 /**
  * What the request itself is read again after: its own events, and its steps' (qits-3961: a step
  * that starts, waits or ends moves where the request runs and what it does there), and its review
- * threads' (qits-3668: they move its gates and requirements).
+ * threads' (qits-3668: they move its gates and requirements), and its automations' (qits-5158: they
+ * move their gate).
  */
 const REQUEST_PAGE_EVENTS: readonly string[] = [
-  ...new Set<string>([...RELEASE_REQUEST_EVENTS, ...RELEASE_STEP_EVENTS, ...RELEASE_THREAD_EVENTS]),
+  ...new Set<string>([
+    ...RELEASE_REQUEST_EVENTS,
+    ...RELEASE_STEP_EVENTS,
+    ...RELEASE_THREAD_EVENTS,
+    ...RELEASE_AUTOMATION_EVENTS,
+  ]),
 ];
 
 /** What the open threads are read again after: their own events, and a new fold, which moves them. */
 const THREADS_EVENTS: readonly string[] = [
   ...RELEASE_THREAD_EVENTS,
+  'ReleaseRequestStateChanged',
+  'ReleaseRequestChanged',
+];
+
+/** What the open automations are read again after; a new fold reads them by itself. */
+const AUTOMATIONS_EVENTS: readonly string[] = [
+  ...RELEASE_AUTOMATION_EVENTS,
   'ReleaseRequestStateChanged',
   'ReleaseRequestChanged',
 ];
@@ -231,7 +251,7 @@ const THREADS_EVENTS: readonly string[] = [
   imports: [
     Chip,
     CommitChangesView,
-    CommitGraphView,
+    BranchBoxesView,
     NgTemplateOutlet,
     PageLayoutComponent,
     QitsEntity,
@@ -278,14 +298,15 @@ const THREADS_EVENTS: readonly string[] = [
                 >
                   @if (item.qualifiedId) {
                     <a
-                      class="font-mono text-xl whitespace-nowrap text-accent no-underline hover:underline"
+                      class="font-mono text-xl wrap-anywhere text-accent no-underline hover:underline"
                       [qitsExit]="work.item"
                       [exitParams]="{ slug: slug(), id: item.qualifiedId }"
                       data-work-item
-                      >{{ item.qualifiedId }}</a
+                      >{{ item.text }}</a
                     >
+                  } @else {
+                    <span class="break-words">{{ item.text }}</span>
                   }
-                  <span class="break-words">{{ item.text }}</span>
                 </span>
               } @empty {
                 Release request
@@ -521,46 +542,23 @@ const THREADS_EVENTS: readonly string[] = [
                       class="m-0 mb-1 text-xs text-fg-muted"
                       [class]="fold?.commits?.length && !graph().known ? 'block' : 'hidden'"
                     >
-                      The branch graph appears once the service sends each commit's parents. Until
-                      then the commits are a plain list, newest first.
+                      The commits are sorted into their branches once the service sends each
+                      commit's parents. Until then they are a plain list, newest first.
                     </p>
-                    <div
-                      class="mb-2 flex flex-wrap items-start gap-2"
-                      [class.hidden]="!graph().graph.emptySources.length"
-                    >
-                      <span
-                        class="w-full text-xs text-fg-muted"
-                        [fieldOf]="request"
-                        [qitsField]="marks.graph"
-                        >{{
-                          graph().known ? 'Sources without commits of their own:' : 'Sources:'
-                        }}</span
-                      >
-                      @for (name of graph().graph.emptySources; track name) {
-                        <app-release-lane-header
-                          class="w-36 rounded border border-line px-1.5 py-1"
-                          [lane]="{ label: name, kind: 'source' }"
-                          [request]="request"
-                          [mainBranch]="mainBranch()"
-                        />
-                      }
-                    </div>
-                    <ui-commit-graph
-                      [graph]="graph().graph"
+                    <ui-branch-boxes
+                      [boxes]="graph().boxes"
                       [entries]="graph().entries"
                       [expanded]="opened()"
                       [expansion]="changeset"
-                      [lanes]="graph().lanes"
-                      [header]="laneHeader"
+                      [header]="branchHeader"
                       [project]="slug()"
                       (toggle)="toggle($event)"
-                      (more)="earlierFolds.set(!earlierFolds())"
                       [fieldOf]="request"
                       [qitsField]="marks.graph"
                     />
-                    <ng-template #laneHeader let-lane>
+                    <ng-template #branchHeader let-branch>
                       <app-release-lane-header
-                        [lane]="lane"
+                        [lane]="branch"
                         [request]="request"
                         [mainBranch]="mainBranch()"
                       />
@@ -1103,6 +1101,7 @@ const THREADS_EVENTS: readonly string[] = [
                 <app-release-lifecycle
                   class="mt-4"
                   [request]="request"
+                  [automations]="automations"
                   [slug]="slug()"
                   [eligibility]="eligibility()"
                 />
@@ -1138,6 +1137,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   protected readonly instant = formatInstant;
   protected readonly ago = formatRelativeTime;
   protected readonly priorityTitle = PRIORITY_TITLE;
+  protected readonly unattended = nobodyWatching;
   protected readonly unattendedTitle = UNATTENDED_TITLE;
   protected readonly freeze = freezeFact;
   protected readonly frozenTitle = FROZEN_TITLE;
@@ -1240,6 +1240,27 @@ export class ReleaseRequestView implements OpenReleaseRequest {
 
   protected readonly commitsAnswer = computed(() =>
     this.commits.hasValue() ? this.commits.value() : undefined,
+  );
+
+  /**
+   * The fold's automations (qits-5158), which the overview's lifecycle shows: read once per fold,
+   * again after an event about them or the request, and by the panel after a re-run or a waiver.
+   */
+  protected readonly automations = qitsResource(
+    RELEASE_AUTOMATIONS,
+    () => {
+      const address = this.address();
+      return this.tab() === 'overview' && this.fold() && address ? { ...address } : undefined;
+    },
+    {
+      refreshOn: {
+        names: AUTOMATIONS_EVENTS,
+        when: (event): boolean => {
+          const request = this.shownRequest();
+          return this.tab() === 'overview' && !!request && affectsReleaseRequest(event, request);
+        },
+      },
+    },
   );
 
   /** A tab that shows the review threads is open. */
@@ -1543,9 +1564,6 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     return !!request && !isSettled(request);
   });
 
-  /** The earlier fold merges are shown (they are folded away at first). */
-  protected readonly earlierFolds = signal(false);
-
   /** Each of the fold's commits' first parent, by hash: where an opened commit's images were before. */
   private readonly firstParents = computed(
     () =>
@@ -1562,16 +1580,16 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   }
 
   /**
-   * The fold's commits as a graph. With every commit's parents, a branch graph (`branchGraph`):
-   * the newest fold merge on the backing branch's lane pulling in a lane per source that owns
-   * commits; sources without commits get a compact header above it. Without parents, a plain list
-   * in one lane (`guessedGraph`), every source in the compact headers, and a note.
+   * The fold's commits, each in its branch's box (`branchBoxes`): the fold merges in the backing
+   * branch's, and a box per source, also for one without commits of its own. While the commits come
+   * without parents they are a plain list in the backing branch's box (`unsortedBoxes`), and a note
+   * says so.
    */
   protected readonly graph = computed(() => {
     const request = this.row();
     const answered = this.commitsAnswer();
     const commits = (answered?.commits ?? []).filter((commit) => !!commit.hash);
-    const entry = (commit: (typeof commits)[number], label?: string): GraphEntry => ({
+    const entry = (commit: (typeof commits)[number], label?: string): CommitEntry => ({
       hash: commit.hash ?? '',
       shortHash: commit.shortHash ?? '',
       subject: (commit.message ?? '').split('\n', 1)[0],
@@ -1581,8 +1599,10 @@ export class ReleaseRequestView implements OpenReleaseRequest {
       label,
     });
     if (request && hasParents(commits)) {
-      const sources = answered?.sources ?? [];
-      const graph = branchGraph({
+      // The commits answer names no commit for a source another one contains, as an automation's
+      // branch contains them all; the request itself does.
+      const tips = new Map((answered?.sources ?? []).map(({ name, tipSha }) => [name, tipSha]));
+      const { boxes, notYetFolded } = branchBoxes({
         commits: commits.map((commit) => ({
           hash: commit.hash ?? '',
           parents: commit.parents ?? [],
@@ -1590,34 +1610,22 @@ export class ReleaseRequestView implements OpenReleaseRequest {
         })),
         mergedSha: request.mergedSha ?? '',
         backingBranch: request.backingBranch ?? 'the fold',
-        sources: sources.map((source) => ({ name: source.name ?? '', tipSha: source.tipSha })),
-        showEarlierFolds: this.earlierFolds(),
+        sources: (request.sources ?? []).map(({ name, headSha }) => ({
+          name: name ?? '',
+          tipSha: headSha ?? tips.get(name),
+        })),
       });
-      const byHash = new Map(commits.map((commit) => [commit.hash ?? '', commit]));
-      const entries = graph.shown.map((hash, index) => {
-        const shown = entry(
-          byHash.get(hash)!,
-          graph.notYetFolded.has(hash) ? 'not yet folded' : undefined,
-        );
-        if (index !== 0 || graph.earlierFolds === 0) return shown;
-        const more = this.earlierFolds()
-          ? `Hide the ${graph.earlierFolds} earlier folds`
-          : `${graph.earlierFolds} earlier ${graph.earlierFolds === 1 ? 'fold' : 'folds'}`;
-        return { ...shown, more };
-      });
-      return { graph, entries, lanes: graph.lanes, known: true };
+      const entries = commits.map((commit) =>
+        entry(commit, notYetFolded.has(commit.hash ?? '') ? 'not yet folded' : undefined),
+      );
+      return { boxes, entries, known: true };
     }
-    const graph = guessedGraph({
+    const { boxes } = unsortedBoxes({
       commits: commits.map((commit) => ({ hash: commit.hash ?? '' })),
       backingBranch: request?.backingBranch ?? 'the fold',
       sources: (request?.sources ?? []).map((source) => ({ name: source.name ?? '' })),
     });
-    return {
-      graph,
-      entries: commits.map((commit) => entry(commit)),
-      lanes: graph.lanes,
-      known: false,
-    };
+    return { boxes, entries: commits.map((commit) => entry(commit)), known: false };
   });
 
   /** The commits whose changesets are open, by hash. */
@@ -1633,13 +1641,6 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     return request.mergedSha
       ? `${request.mergedSha} — the fold of this request's sources onto ${request.backingBranch}`
       : `Nothing has been folded onto ${request.backingBranch} yet`;
-  }
-
-  protected unattended(request: ReleaseRequest): boolean {
-    return (
-      request.unattended === true &&
-      ['REJECTED', 'CONFLICTED', 'FAILED'].includes(request.state ?? '')
-    );
   }
 
   constructor() {
@@ -1688,9 +1689,9 @@ const MARKS = {
     derived: ['queue'],
   },
   builds: { derived: ['qualifiedId'] },
-  items: { derived: ['items', 'sources'] },
+  items: { derived: ['sources'] },
   badge: { derived: ['state', 'approvalRequired', 'approvalState'] },
-  tabs: { derived: ['pipeline', 'automations', 'approvalRequirements', 'qualifiedId'] },
+  tabs: { derived: ['pipeline', 'approvalRequirements', 'qualifiedId'] },
   graph: { derived: ['mergedSha', 'backingBranch', 'sources'] },
   releaseLinks: { derived: ['repoName', 'version', 'releasedSha'] },
   /** An artifact's links (`artifactLinks`): its name and version, addressed by its type. */

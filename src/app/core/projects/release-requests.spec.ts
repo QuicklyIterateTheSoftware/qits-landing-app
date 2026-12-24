@@ -1,4 +1,4 @@
-import { goldenMaster } from '../../../testing/golden-masters';
+import { listedRequest } from '../../../testing/release-request';
 import type { ReleaseRequestEntry } from './projects.consumes';
 import {
   freezeChip,
@@ -19,9 +19,11 @@ import {
   utcMinute,
 } from './release-requests';
 
-/** The recorded requests: PENDING, RELEASED, READY, REJECTED, CONFLICTED, FINALIZED. */
+/** The recorded request in each state, the finalized one last, as the list answers them. */
 const recorded = (): readonly ReleaseRequestEntry[] =>
-  goldenMaster('a project with pending release requests', 'listProjectReleaseRequests').requests;
+  ['PENDING', 'RELEASED', 'READY', 'REJECTED', 'CONFLICTED', 'FINALIZED'].map((state) =>
+    listedRequest({ state }),
+  );
 
 describe('release requests', () => {
   it('colours gates and requests by how they stand', () => {
@@ -41,25 +43,25 @@ describe('release requests', () => {
   it('names a request by its state, or as awaiting approval while a person must approve', () => {
     const [pending] = recorded();
     expect(requestBadge(pending)).toEqual({ label: 'pending', tone: 'waiting' });
-    // Derived from the recorded PENDING request: the same request with an approval outstanding.
+    // The same request with an approval outstanding.
     const asked = { ...pending, approvalRequired: true, approvalState: 'REQUESTED' };
     expect(requestBadge(asked)).toEqual({ label: 'awaiting approval', tone: 'waiting' });
     expect(requestBadge({ ...asked, approvalState: 'APPROVED' }).label).toBe('pending');
   });
 
-  it('says nobody is watching a stopped request a machine asked for', () => {
+  it('says nobody is watching a stopped request the platform opened by itself', () => {
     const rejected = recorded().find((r) => r.state === 'REJECTED')!;
     expect(nobodyWatching(rejected)).toBe(false);
-    // Derived: the recorded REJECTED request, asked for by a machine.
-    expect(nobodyWatching({ ...rejected, unattended: true })).toBe(true);
-    expect(nobodyWatching({ ...recorded()[0], unattended: true })).toBe(false);
+    // The same request, opened by the platform itself.
+    expect(nobodyWatching({ ...rejected, automatic: true })).toBe(true);
+    expect(nobodyWatching({ ...recorded()[0], automatic: true })).toBe(false);
   });
 
   it('takes the request changed last as the newest, the first one on a tie', () => {
     const requests = recorded();
-    // Recorded: every request changed at the same instant, so the first one wins.
+    // Every request changed at the same instant, so the first one wins.
     expect(latestReleaseRequest(requests)).toBe(requests[0]);
-    // Derived: the FINALIZED one, listed last, changed later than all the others.
+    // The FINALIZED one, listed last, changed later than all the others.
     const later = requests.map((r) =>
       r.state === 'FINALIZED' ? { ...r, updatedAt: '2026-01-02T00:00:00Z' } : r,
     );
@@ -83,29 +85,34 @@ describe('release requests', () => {
 });
 
 describe('the soft feature freeze (epic qits-1580)', () => {
-  /** Recorded: rr-2, queued behind rr-1 (1 of 3 counted), then rr-1, frozen at 3 of 3. */
-  const recorded = (): readonly ReleaseRequestEntry[] =>
-    goldenMaster(
-      'a frozen release request with a queued next request',
-      'listProjectReleaseRequests',
-    ).requests;
+  /** rr-2, queued behind rr-1 (1 of 3 counted), then rr-1, frozen at 3 of 3. */
+  const recorded = (): readonly ReleaseRequestEntry[] => [
+    listedRequest({
+      qualifiedId: 'csa-rr-2',
+      queuedBehindQualifiedId: 'csa-rr-1',
+      featureFreeze: { features: 1, threshold: 3, frozen: false, source: 'PLATFORM' },
+    }),
+    listedRequest({
+      qualifiedId: 'csa-rr-1',
+      queuedNextQualifiedId: 'csa-rr-2',
+      featureFreeze: { features: 3, threshold: 3, frozen: true, source: 'PLATFORM' },
+    }),
+  ];
 
   it('chips a frozen request with its count, and nothing else', () => {
     const [queued, frozen] = recorded();
     expect(freezeChip(frozen)).toEqual({ label: 'frozen 3/3', tone: 'waiting' });
     expect(freezeChip(queued)).toBeNull();
-    // Derived: the frozen request once released; its freeze no longer holds anything back.
+    // The frozen request once released; its freeze no longer holds anything back.
     expect(freezeChip({ ...frozen, state: 'RELEASED' })).toBeNull();
-    // Derived: an older qits-projects, which answers no freeze.
-    expect(freezeChip({ ...frozen, featureFreeze: undefined })).toBeNull();
   });
 
   it('counts an active request quietly, but not a frozen, queued, empty or switched-off one', () => {
     const [queued, frozen] = recorded();
     expect(freezeCount(frozen)).toBeNull();
     expect(freezeCount(queued)).toBeNull();
-    // Derived from the queued request: the same request once nothing is ahead of it.
-    const active = { ...queued, queuedBehindQualifiedId: undefined };
+    // The queued request once nothing is ahead of it.
+    const active = { ...queued, queuedBehindQualifiedId: null };
     expect(freezeCount(active)).toBe('1/3');
     expect(
       freezeCount({ ...active, featureFreeze: { ...active.featureFreeze, features: 0 } }),
@@ -128,7 +135,7 @@ describe('the soft feature freeze (epic qits-1580)', () => {
     const [queued, frozen] = recorded();
     expect(freezeFact(frozen)).toBe('3 of 3 counted branches · frozen · threshold from platform');
     expect(freezeFact(queued)).toBe('1 of 3 counted branches · threshold from platform');
-    // Derived: a repository that switched the freeze off (threshold 0).
+    // A repository that switched the freeze off (threshold 0).
     expect(
       freezeFact({
         ...frozen,
@@ -138,50 +145,58 @@ describe('the soft feature freeze (epic qits-1580)', () => {
     expect(
       freezeFact({ ...frozen, featureFreeze: { ...frozen.featureFreeze, source: 'PROJECT' } }),
     ).toBe('3 of 3 counted branches · frozen · threshold from project');
-    expect(freezeFact({ ...frozen, featureFreeze: undefined })).toBeNull();
   });
 });
 
-describe('what a request carries and who asked (qits-1673)', () => {
-  const items = [
-    {
-      source: 'ticket/qits-1673',
-      label: 'ticket/qits-1673',
-      workItem: { qualifiedId: 'qits-1673', title: 'Show items and participants' },
-    },
-    { source: 'fix/rounding', label: 'fix/rounding', workItem: null },
-    { source: 'feature/export' },
-  ];
+describe('what a request carries and who asked (qits-1673, qits-5158)', () => {
+  const carrying = (...names: string[]) => ({ sources: names.map((name) => ({ name })) });
+  const shown = (...names: string[]) =>
+    requestItems(carrying(...names)).map(({ qualifiedId, text }) => [qualifiedId, text]);
 
-  it('names each item by its work item and title, else its label, else its branch', () => {
-    expect(requestItems({ items }).map(({ qualifiedId, text }) => ({ qualifiedId, text }))).toEqual(
-      [
-        { qualifiedId: 'qits-1673', text: 'Show items and participants' },
-        { qualifiedId: null, text: 'fix/rounding' },
-        { qualifiedId: null, text: 'feature/export' },
-      ],
-    );
-    expect(requestTitle({ items })).toBe(
-      'qits-1673 Show items and participants, fix/rounding, feature/export',
-    );
+  it('names a recorded request by its work items, linked, and leaves main out', () => {
+    const request = listedRequest();
+    expect(request.sources.map((source) => source.name)).toContain('main');
+    expect(requestItems(request).map(({ qualifiedId, text }) => [qualifiedId, text])).toEqual([
+      ['qits-12', 'qits-12'],
+      ['qits-13', 'qits-13'],
+    ]);
+    expect(requestTitle(request)).toBe('qits-12, qits-13');
   });
 
-  it('names the source branches where the answer has no items', () => {
-    const sources = [{ name: 'main' }, { name: 'bump/contract-service' }];
-    expect(requestItems({ sources }).map((item) => item.text)).toEqual([
-      'main',
-      'bump/contract-service',
+  it('links a ticket’s and an epic’s branch, and names any other', () => {
+    expect(
+      shown('main', 'ticket/qits-12', 'epic/qits-g-3', 'external/qits-14-fix', 'maintenance/deps'),
+    ).toEqual([
+      ['qits-12', 'qits-12'],
+      ['qits-g-3', 'qits-g-3'],
+      [null, 'external/qits-14-fix'],
+      [null, 'maintenance/deps'],
     ]);
-    expect(requestItems({ items: [], sources }).map((item) => item.text)).toEqual([
-      'main',
-      'bump/contract-service',
+  });
+
+  it('links a second branch of a work item to it, under its own name', () => {
+    expect(shown('main', 'ticket/qits-12-extra', 'epic/qits-3-part-2')).toEqual([
+      ['qits-12', 'ticket/qits-12-extra'],
+      ['qits-3', 'epic/qits-3-part-2'],
     ]);
-    expect(requestTitle({})).toBe('');
+  });
+
+  it('names a branch that only looks like a work item’s by itself', () => {
+    expect(shown('ticket/rounding', 'ticket/qits-12/x', 'feature/ticket/qits-12')).toEqual([
+      [null, 'ticket/rounding'],
+      [null, 'ticket/qits-12/x'],
+      [null, 'feature/ticket/qits-12'],
+    ]);
+  });
+
+  it('names main when it is the only source, and nothing without one', () => {
+    expect(shown('main')).toEqual([[null, 'main']]);
+    expect(requestTitle(carrying())).toBe('');
   });
 
   it('joins the participants, or says nobody', () => {
     expect(participantsOf({ participants: ['agent@qits', 'dev'] })).toBe('agent@qits, dev');
     expect(participantsOf({ participants: [] })).toBe('–');
-    expect(participantsOf({}, '—')).toBe('—');
+    expect(participantsOf({ participants: [] }, '—')).toBe('—');
   });
 });

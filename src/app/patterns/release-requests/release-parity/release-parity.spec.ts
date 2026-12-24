@@ -5,8 +5,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/release/client/client.gen';
-import { goldenMaster, releaseGoldenMasters } from '../../../../testing/golden-masters';
-import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
+import { releaseGoldenMasters } from '../../../../testing/golden-masters';
+import { releaseRequest } from '../../../../testing/release-request';
 import { ReleaseParity } from './release-parity';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -18,14 +18,11 @@ const settle = () => {
 /**
  * The Reports tab (qits-3721), answered with qits-release-service's "a project whose mirrored apps
  * released parity reports" (3 unmatched, 2 ignored, one added, one closed) and "a release request
- * whose fold has no parity report" (`parity: null`), for qits-projects' recorded request.
+ * whose fold has no parity report" (`parity: null`), for its recorded request with a green build.
  */
 const REPORTS = 'a project whose mirrored apps released parity reports';
 const NO_REPORT = 'a release request whose fold has no parity report';
-const request: ReleaseRequest = goldenMaster(
-  'a release request awaiting approval',
-  'getReleaseRequest',
-).request;
+const request = releaseRequest();
 const URL = releaseUrl(request, '/reports');
 
 describe('ReleaseParity', () => {

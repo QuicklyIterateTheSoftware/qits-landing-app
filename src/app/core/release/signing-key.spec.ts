@@ -8,6 +8,7 @@ import {
   signingKeyFiles,
   signingKeyRefusal,
 } from './signing-key';
+import { answerWithGaps } from '../../../testing/release-request';
 import type { ExportedSigningKey } from './signing-key.consumes';
 import { SIGNING_KEY_EXPORT, SIGNING_KEY_GENERATE } from './signing-key.operations';
 
@@ -51,7 +52,7 @@ describe('signing key (qits-4182)', () => {
   });
 
   it('saves nothing when the answer lacks the keystore or the password', () => {
-    expect(signingKeyFiles({ ...exported(), keystore: undefined })).toEqual([]);
+    expect(signingKeyFiles(answerWithGaps(exported(), { keystore: undefined }))).toEqual([]);
     expect(signingKeyFiles({ ...exported(), password: '' })).toEqual([]);
   });
 
