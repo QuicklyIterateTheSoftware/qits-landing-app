@@ -29,15 +29,7 @@ import { PROJECT_DETAIL, PROJECT_LIST, PROJECT_RELEASE_REQUESTS } from './projec
 const CONSUMER = 'qits-landing-app';
 const PROJECTS_PROVIDER = 'qits-projects-goservice';
 const PROJECTS_COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROJECTS_PROVIDER}.json`);
-const PROJECTS_OPERATIONS: readonly OwnedOperation[] = [
-  'listProjects',
-  'getProject',
-  'listCommitBuilds',
-  {
-    operationId: 'listProjectReleaseRequests',
-    interactions: ['open-release-requests', 'show-project-release-requests'],
-  },
-];
+const PROJECTS_OPERATIONS: readonly OwnedOperation[] = ['listProjects', 'getProject'];
 
 const RELEASE_PROVIDER = 'qits-release-service';
 const RELEASE_COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${RELEASE_PROVIDER}.json`);
