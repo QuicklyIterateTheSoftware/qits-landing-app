@@ -10,6 +10,7 @@ import { provideClientHydration } from '@angular/platform-browser';
 import {
   provideQitsBearerSignIn,
   provideQitsIntegration,
+  withFeatureCapture,
   QITS_DOMAIN_EVENTS,
   qitsBearerInterceptor,
 } from '@qits/angular';
@@ -85,8 +86,9 @@ export const appConfig: ApplicationConfig = {
     // The service worker keeps an open tab on a complete version across releases (qits-1686).
     provideAppUpdates(),
     provideClientHydration(),
-    // Error records and Navigation spans; dark unless `main.ts` found a telemetry target.
-    provideQitsIntegration(),
+    // Error records and Navigation spans; dark unless `main.ts` found a telemetry target. The
+    // capture button (qits-5088) shows only when the relay carries a capture section.
+    provideQitsIntegration(withFeatureCapture()),
     // The bearer sign-in (epic qits-543): the idp's authorization code with PKCE, the bearer on
     // every platform call, the event stream through `fetch()`, WebSockets with the bearer as a
     // subprotocol. `auth/callback` is placed in `app.routes.ts`, outside the session guard.
