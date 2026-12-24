@@ -11,9 +11,10 @@ import { DISPATCH_WORK as DISPATCH_WORK_PATHS, LIST_PROJECT_WORK } from './work.
  */
 
 /**
- * A project's whole planning tree (`listProjectWork`, unfiltered), as the work section reads it
- * (`SelectedWork`): each entity's id, qualified id, title, archetype, status, parent, priority and
- * needs (`LIST_PROJECT_WORK`).
+ * A project's planning tree (`listProjectWork`), as the work section reads it (`SelectedWork`):
+ * each entity's id, qualified id, title, archetype, status, parent, priority and needs
+ * (`LIST_PROJECT_WORK`). Narrowed by a query (`OPEN_WORK_QUERIES`, qits-5108) outside the Archive;
+ * the whole tree, unfiltered, only while a page wants the closed items.
  */
 export const PROJECT_WORK = qitsOperation({
   provider: 'qits-projects-goservice',

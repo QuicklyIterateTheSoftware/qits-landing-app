@@ -244,10 +244,12 @@ export class WorkLayout {
 
   /**
    * The tabs, each with its exit and its count (0 until the work is loaded, and hidden until then);
-   * In Progress with its view settings (`viewSettings`).
+   * the Archive's only while the work holds the closed items (on the Archive, qits-5108); In
+   * Progress with its view settings (`viewSettings`).
    */
   protected readonly tabs = computed(() => {
     const graph = this.work.graph();
+    const holdsClosed = this.work.holdsClosed();
     return WORK_TABS.flatMap((tab) => {
       const exit = this.exits[tab.segment];
       return exit
@@ -256,7 +258,7 @@ export class WorkLayout {
               segment: tab.segment,
               label: tab.label,
               exit,
-              count: tab.count?.(graph),
+              count: tab.countsClosed && !holdsClosed ? undefined : tab.count?.(graph),
               viewSettings: tab.segment === 'in-progress',
             },
           ]

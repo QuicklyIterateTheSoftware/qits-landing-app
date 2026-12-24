@@ -25,10 +25,15 @@ describe('WorkAgentLayout', () => {
   let state: ReturnType<typeof signal<LoadState>>;
   let entries: ReturnType<typeof signal<readonly { id: string; qualifiedId: string }[]>>;
   let http: HttpTestingController;
+  /** Whether the layout asked for the closed items too (`wantClosedWhenMissing`, qits-5108). */
+  let closedWanted: ReturnType<typeof signal<boolean>>;
+  let holds: (() => boolean) | undefined;
 
   beforeEach(() => {
     state = signal<LoadState>('loading');
     entries = signal<readonly { id: string; qualifiedId: string }[]>([]);
+    closedWanted = signal(false);
+    holds = undefined;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -47,7 +52,16 @@ describe('WorkAgentLayout', () => {
           { path: 'projects/:slug/work/detail/:id', children: [] },
         ]),
         { provide: SelectedProject, useValue: { slug: signal('qits') } },
-        { provide: SelectedWork, useValue: { entries, state, want: () => undefined } },
+        {
+          provide: SelectedWork,
+          useValue: {
+            entries,
+            state,
+            closedWanted,
+            want: () => undefined,
+            wantClosedWhenMissing: (held: () => boolean) => (holds = held),
+          },
+        },
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(workspacesClient),
@@ -119,9 +133,15 @@ describe('WorkAgentLayout', () => {
     expect(TestBed.inject(Router).url).toBe(`/projects/qits/work/detail/${ITEM}`);
   });
 
-  it('goes to the item when the project’s work does not hold it', async () => {
+  it('goes to the item when the project’s work does not hold it, closed items included', async () => {
     await open(`/projects/qits/work/detail/${ITEM}/agent`);
     state.set('loaded');
+    TestBed.tick();
+    await settle();
+    // The open reads lack it: it waits for the whole list (qits-5108).
+    expect(holds?.()).toBe(false);
+    expect(TestBed.inject(Router).url).toBe(`/projects/qits/work/detail/${ITEM}/agent`);
+    closedWanted.set(true);
     TestBed.tick();
     await settle();
     http.expectNone(() => true);

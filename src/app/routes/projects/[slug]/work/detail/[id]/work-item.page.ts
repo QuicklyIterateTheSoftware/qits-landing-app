@@ -103,7 +103,8 @@ const notBuiltYet = (): void => undefined;
  * archetype registry (`Archetypes`, `workActions` in `$core/work/work-actions.ts`). Below, a
  * body of its own per archetype (`$patterns/work/detail/`): the description (Markdown), the
  * archetype's facts, its children as the lists draw them, its dossier and its comments. The item
- * comes from what `SelectedWork` reads; the rest from the page's own `qitsResource`s (qits-2146),
+ * comes from what `SelectedWork` reads (the whole list too when its open reads lack the item, a
+ * closed one: `wantClosedWhenMissing`, qits-5108); the rest from the page's own `qitsResource`s (qits-2146),
  * by the URL's qualified id: the item (`WORK_DETAIL`), its thread (`WORK_COMMENTS`) and, as its
  * archetype calls for, its dossier (`WORK_DOSSIER`; an epic's figures too, `WORK_DOSSIER_ASSETS`),
  * handed to the body, which marks what it shows. Any of them failing fails the body.
@@ -617,6 +618,8 @@ export class WorkItemPage {
   constructor() {
     const destroy = inject(DestroyRef);
     this.work.followTransitions(destroy);
+    // A closed item (a DONE ticket, a DROPPED epic) is in the whole list only (qits-5108).
+    this.work.wantClosedWhenMissing(() => !!this.entry(), destroy);
     inject(WrapperClosings).follow(destroy);
     // In the browser only, as the work: the server render holds no token to send.
     if (this.browser) {

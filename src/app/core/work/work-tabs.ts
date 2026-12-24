@@ -7,6 +7,11 @@ export interface WorkTab {
   readonly label: string;
   /** The number the tab shows once the work is loaded; a tab without one shows none. */
   readonly count?: (graph: WorkGraph) => number;
+  /**
+   * The count needs the closed items, which the work holds only while a page wants them
+   * (`SelectedWork.holdsClosed`, qits-5108): shown then only, else none.
+   */
+  readonly countsClosed?: boolean;
 }
 
 /**
@@ -28,7 +33,12 @@ export const WORK_TABS: readonly WorkTab[] = [
   },
   { segment: 'in-progress', label: 'In Progress', count: (graph) => graph.count('board') },
   { segment: 'acceptance', label: 'Acceptance', count: (graph) => graph.count('acceptance') },
-  { segment: 'archive', label: 'Archive', count: (graph) => graph.count('archive') },
+  {
+    segment: 'archive',
+    label: 'Archive',
+    count: (graph) => graph.count('archive'),
+    countsClosed: true,
+  },
   { segment: 'orphaned', label: 'Orphaned' },
 ];
 

@@ -24,6 +24,7 @@ import {
   workWriteRefusal,
   workWriteRunRefusal,
 } from './work-writes';
+import { flushProjectWork } from '../../../testing/project-work';
 
 /*
  * Ported from `work-writes.store.spec.ts` (qits-2146): what the create form makes of the created
@@ -200,7 +201,6 @@ describe('work writes', () => {
 /** `WorkReorders.move` (qits-753) on the recorded three tickets, read into `SelectedWork`. */
 describe('WorkReorders', () => {
   let http: HttpTestingController;
-  const WORK = `/projects/api/projects/${PROJECT}/work`;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -229,7 +229,7 @@ describe('WorkReorders', () => {
     work.want();
     TestBed.tick();
     await settle();
-    http.expectOne(WORK).flush(goldenMaster(RANKED, 'listProjectWork'));
+    flushProjectWork(http, PROJECT, goldenMaster(RANKED, 'listProjectWork'));
     await settle();
     return { work, reorders: TestBed.inject(WorkReorders) };
   }
@@ -290,7 +290,7 @@ describe('WorkReorders', () => {
     expect(reorders.refusal()).toBe('not an open sibling');
     TestBed.tick();
     await settle();
-    http.expectOne(WORK).flush(goldenMaster(RANKED, 'listProjectWork'));
+    flushProjectWork(http, PROJECT, goldenMaster(RANKED, 'listProjectWork'));
     await settle();
     // qits-2496: an unranked item answers 0.
     expect(priorities(work)['contract-00000001-3']).toBe(0);

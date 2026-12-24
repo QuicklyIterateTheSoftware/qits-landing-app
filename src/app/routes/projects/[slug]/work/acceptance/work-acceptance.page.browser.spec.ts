@@ -9,6 +9,7 @@ import {
   answerWrapperClosings,
   WRAPPER_CLOSINGS,
 } from '../../../../../../testing/browser/recorded-work';
+import { workListReads } from '../../../../../../testing/browser/work-reads';
 
 /**
  * Screenshots of a project's Acceptance page inside the shell and the work tabs (`openRoute`),
@@ -53,7 +54,7 @@ describe('WorkAcceptancePage (screenshots)', () => {
     const opened = await openRoute((project) => `/projects/${project.slug}/work/acceptance`, {
       work: 'unanswered',
     });
-    const work = http.expectOne(`/projects/api/projects/${opened.project.id}/work`);
+    const work = workListReads(http, opened.project.id);
     return {
       opened,
       element: page.elementLocator(opened.page),

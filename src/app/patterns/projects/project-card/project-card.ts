@@ -29,6 +29,7 @@ import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import { countsAsWork } from '$core/work/work.consumes';
 import { PROJECT_CARD_WORK } from '$core/work/work.operations';
+import { REFINED_WORK } from '$core/work/work-queries';
 import { LanguageLinesTable } from '$patterns/loc/language-lines/language-lines';
 import { CardBody, CardExpandable, CardHeader } from '$ui/components/card/base-card';
 import { CardSilent } from '$ui/components/card/card-silent';
@@ -55,7 +56,7 @@ import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
  *   how many, and that the sums are not complete (`unreadableRepositories`).
  *
  * It reads through `qitsResource` (qits-2146): the project's repositories (`PROJECT_CARD_REPOSITORIES`)
- * and its planning tree (`PROJECT_CARD_WORK`), in the browser only (the server render has no
+ * and its REFINED work (`PROJECT_CARD_WORK` with `status=REFINED`), in the browser only (the server render has no
  * session to send); the lines of code are `LinesOfCode`'s, shared by every card. It marks what it
  * shows (qits-2141): the card is the project, its title the project's name, each tile the read it
  * counts, the language rows derived from the repositories' ids (their lines are qits-githost's
@@ -187,10 +188,13 @@ export class ProjectCard {
     when: (event) => this.commitsToWrapper(event),
   });
 
-  /** The project's planning tree, read once. */
+  /**
+   * The project's REFINED work, read once: the items the card counts (`countsAsWork`), and no
+   * other (`REFINED_WORK`, qits-5108; the whole planning tree before, once per card).
+   */
   protected readonly work = qitsResource(PROJECT_CARD_WORK, () => {
     const project = this.projectId();
-    return project ? { path: { project } } : undefined;
+    return project ? { path: { project }, query: REFINED_WORK } : undefined;
   });
 
   /** The repositories read; an empty one until it answered. */

@@ -32,6 +32,13 @@ import {
 } from '../../../../../../../testing/assignee-picker';
 import { takesAssigneeId } from '$core/work/assignees';
 import { WorkItemPage } from './work-item.page';
+import {
+  answerProjectWork,
+  expectNoProjectWorkRead,
+  flushEach,
+  flushProjectWork,
+  readsProjectWork,
+} from '../../../../../../../testing/project-work';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -206,9 +213,7 @@ describe('WorkItemPage', () => {
     await settle();
     TestBed.tick();
     await settle();
-    http.expectOne(`/projects/api/projects/${project.id}/work`).flush(work);
-    await settle();
-    await settle();
+    await answerProjectWork(http, project.id, work);
     const registry = goldenMaster('the archetype registry', 'listWorkArchetypes');
     http.expectOne(REGISTRY).flush(derive.registry ? derive.registry(registry) : registry);
     await answerDetail(state, entity.qualifiedId, detail);
@@ -570,9 +575,15 @@ describe('WorkItemPage', () => {
       for (const read of http.match(`/projects/api/work/${ref}`)) {
         read.flush(goldenMaster(state, 'getWork'));
       }
-      for (const read of http.match(`/projects/api/projects/${project().id}/work`)) {
-        read.flush(work ?? goldenMaster(state, 'listProjectWork'));
-      }
+      const body = (work ?? goldenMaster(state, 'listProjectWork')) as {
+        entities?: { archetype?: string; status?: string }[];
+      };
+      flushEach(http.match(readsProjectWork(project().id)), body);
+      await settle();
+      TestBed.tick();
+      await settle();
+      // An item the open reads no longer hold (deleted, closed) reads the whole list too (qits-5108).
+      flushEach(http.match(readsProjectWork(project().id)), body);
       await settle();
     }
 
@@ -749,9 +760,10 @@ describe('WorkItemPage', () => {
       for (const read of http.match(`/projects/api/work/${entity.qualifiedId}`)) {
         read.flush(null, { status: 404, statusText: 'Not Found' });
       }
-      for (const read of http.match(`/projects/api/projects/${project().id}/work`)) {
-        read.flush(goldenMaster(WORK, 'listProjectWork'));
-      }
+      flushEach(http.match(readsProjectWork(project().id)), goldenMaster(WORK, 'listProjectWork'));
+      await rendered(harness);
+      // The dropped epic is in none of the open reads: its page reads the whole list (qits-5108).
+      flushEach(http.match(readsProjectWork(project().id)), goldenMaster(WORK, 'listProjectWork'));
       await rendered(harness);
       expect(element.querySelector('[data-superseded]')?.textContent).toContain('Superseded');
     });
@@ -785,7 +797,7 @@ describe('WorkItemPage', () => {
     /** Answers the work list's re-read, and any open-workspaces re-read. */
     async function answerWork() {
       const work = goldenMaster(WORK, 'listProjectWork');
-      http.expectOne(`/projects/api/projects/${project().id}/work`).flush(work);
+      flushProjectWork(http, project().id, work);
       await settle();
       await settle();
       for (const read of http.match(OPEN_WORKSPACES)) {
@@ -811,7 +823,7 @@ describe('WorkItemPage', () => {
     it('reads nothing again when it names another project', async () => {
       await shown('Reported ticket');
       await transition([{ entityId: 'someone-else', projectId: 'another', status: 'DONE' }]);
-      http.expectNone(`/projects/api/projects/${project().id}/work`);
+      expectNoProjectWorkRead(http, project().id);
       http.expectNone((r) => r.url.endsWith('/comments'));
       for (const read of http.match(OPEN_WORKSPACES)) {
         read.flush(workspacesGoldenMaster(BOUND, 'listOpenWorkspaces'));
@@ -872,9 +884,8 @@ describe('WorkItemPage', () => {
     await settle();
     TestBed.tick();
     await settle();
-    http
-      .expectOne(`/projects/api/projects/${project.id}/work`)
-      .flush(goldenMaster(WORK, 'listProjectWork'));
+    // Not in the open reads, so the whole list is read too (qits-5108): not there either.
+    await answerProjectWork(http, project.id, goldenMaster(WORK, 'listProjectWork'));
     http.expectOne(REGISTRY).flush(goldenMaster('the archetype registry', 'listWorkArchetypes'));
     await answerDetail(WORK, 'nothing-1', false);
     // No item, so no history read: only the open workspaces.

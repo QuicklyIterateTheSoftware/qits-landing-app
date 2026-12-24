@@ -5,7 +5,7 @@ import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { addGoldenInteraction } from '@qits/angular/testing';
+import { addGoldenInteraction, type GoldenMasters } from '@qits/angular/testing';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
@@ -13,6 +13,8 @@ import { heldBy, projectsGoldenMasters as masters } from '../../../testing/golde
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import { numericPriority } from '../../../testing/numeric-priority';
 import { countsAsWork } from './work.consumes';
+import { OPEN_ISSUES_ONLY, REFINED_WORK } from './work-queries';
+import { keptBy, narrowedTo, wireQuery } from '../../../testing/project-work';
 import {
   ADD_WORK_COMMENT,
   ERROR_ISSUE_TICKETS,
@@ -29,9 +31,13 @@ import {
  * `WorkStore`'s and the other operations' parts (see `src/testing/pact-part.ts`):
  *
  * - `show-project-work` (`PROJECT_CARD_WORK`), a project card's count of the project's work, in a
- *   project with refined work, the first of two projects, and a project with none;
+ *   project with refined work, the first of two projects, and a project with none: its REFINED
+ *   items (`status=REFINED`, qits-5108);
  * - `show-open-issues` (`OPEN_ISSUES`, `WORK_ITEM`), the Desk's open issues and each issue's
- *   description, in "a project with an open issue" (qits-2039);
+ *   description, in "a project with an open issue" (qits-2039): its OPEN issues
+ *   (`archetype=ISSUE&status=OPEN`, qits-5108);
+ * - `show-open-issue-count` (`OPEN_ISSUES`), the desk icon's count of the same OPEN issues
+ *   (`ProjectOpenIssues`, qits-5108);
  * - `comment-on-work-item` (`ADD_WORK_COMMENT`), a comment on a ticket's thread, which the Desk's
  *   Comment and Resolve write (and the work item page's thread, through `WorkDetailStore`);
  * - `move-work-item` (`MOVE_WORK`), one recorded move per status, which the Desk's Resolve sends
@@ -50,6 +56,11 @@ import {
  * qits-projects records no patch of an inspiration, so the work item page's inspiration is covered
  * by its plain spec only, as it was under `WorkWritesStore`; an interaction follows the recording.
  *
+ * The card's and the open issues' reads are narrowed (qits-5108), which no golden master records
+ * yet: each is composed from its state's unfiltered recording (`narrowedTo`,
+ * `src/testing/project-work.ts`), the recorded request with the query and the recorded entities the
+ * door keeps for it.
+ *
  * Moved here from `work.store.pact.spec.ts`, unchanged: the same descriptions, states, requests and
  * bound fields (`PROJECT_CARD_WORK` is the list that spec bound outside its needs state, each
  * through `heldBy`, as there). None of these states records a CAMPAIGN or is a "… in detail"
@@ -63,7 +74,12 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS: readonly OwnedOperation[] = [
   {
     operationId: 'listProjectWork',
-    interactions: ['show-project-work', 'show-open-issues', 'show-error-issue-tickets'],
+    interactions: [
+      'show-project-work',
+      'show-open-issues',
+      'show-open-issue-count',
+      'show-error-issue-tickets',
+    ],
   },
   { operationId: 'getWork', interactions: ['show-open-issues'] },
   'addWorkComment',
@@ -86,14 +102,20 @@ interface Bound {
 }
 
 /** `op`'s interaction in `state` for the UI `slug`, binding `consumes` as the recording holds it. */
-const bound = (op: Bound, slug: InteractionSlug, state: string, consumes = op.consumes) => {
+const bound = (
+  op: Bound,
+  slug: InteractionSlug,
+  state: string,
+  consumes = op.consumes,
+  from: GoldenMasters = masters,
+) => {
   if (op.provider !== PROVIDER) throw new Error(`${op.operationId} is not ${PROVIDER}'s`);
-  return addGoldenInteraction(pact, masters, {
+  return addGoldenInteraction(pact, from, {
     provider: PROVIDER,
     state,
     operationId: op.operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction: slug },
-    consumes: heldBy(masters, state, op.operationId, consumes),
+    consumes: heldBy(from, state, op.operationId, consumes),
   });
 };
 
@@ -144,25 +166,33 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-/** The card's interaction in `state`, binding `PROJECT_CARD_WORK` as far as the state holds it. */
+/**
+ * The card's interaction in `state`, binding `PROJECT_CARD_WORK` as far as the state holds it: its
+ * REFINED items (`REFINED_WORK`, qits-5108), composed from the unfiltered recording.
+ */
 const given = (state: string) => {
   if (PROJECT_CARD_WORK.provider !== PROVIDER) throw new Error('PROJECT_CARD_WORK is not ours');
-  return addGoldenInteraction(pact, masters, {
+  const narrowed = narrowedTo(masters, state, REFINED_WORK);
+  return addGoldenInteraction(pact, narrowed, {
     provider: PROVIDER,
     state,
     operationId: PROJECT_CARD_WORK.operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-project-work' },
-    consumes: heldBy(masters, state, PROJECT_CARD_WORK.operationId, PROJECT_CARD_WORK.consumes),
+    consumes: heldBy(narrowed, state, PROJECT_CARD_WORK.operationId, PROJECT_CARD_WORK.consumes),
   });
 };
 
-/** The card's read of `state`'s project. */
+/** The card's read of `state`'s project, as the card makes it (`REFINED_WORK`). */
 const cardRead = (url: string, state: string) =>
   at(url, () =>
     PROJECT_CARD_WORK.fetch({
       path: { project: masters.operation(state, 'listProjectWork').params['projectId'] },
+      query: REFINED_WORK,
     }),
   );
+
+/** "a project with an open issue"'s OPEN issues (`OPEN_ISSUES_ONLY`, qits-5108). */
+const openIssuesOf = (state: string) => narrowedTo(masters, state, OPEN_ISSUES_ONLY);
 
 describe('qits-landing-app → qits-projects-goservice pact: the work operations', () => {
   afterAll(() => {
@@ -201,6 +231,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the work operations
       // recorded example repeated; which statuses count is the plain spec's business.
       const { data } = await cardRead(server.url, 'a project with refined work');
       expect(data?.entities?.length).toBeGreaterThan(0);
+      expect(data?.entities?.every(keptBy(wireQuery(REFINED_WORK)))).toBe(true);
     }));
 
   it('show-project-work: the work of the first of two projects', () =>
@@ -217,10 +248,35 @@ describe('qits-landing-app → qits-projects-goservice pact: the work operations
 
   // The Desk's open issues (`open-issues.ts`, qits-1819): an OPEN issue (qits-2039).
   it('show-open-issues: a project with an open issue', () =>
-    bound(OPEN_ISSUES, 'show-open-issues', OPEN_ISSUE).executeTest(async (server) => {
+    bound(
+      OPEN_ISSUES,
+      'show-open-issues',
+      OPEN_ISSUE,
+      OPEN_ISSUES.consumes,
+      openIssuesOf(OPEN_ISSUE),
+    ).executeTest(async (server) => {
       const project = param(OPEN_ISSUE, 'listProjectWork', 'projectId');
-      const { data } = await at(server.url, () => OPEN_ISSUES.fetch({ path: { project } }));
-      expect(data?.entities?.some((e) => e.archetype === 'ISSUE')).toBe(true);
+      const { data } = await at(server.url, () =>
+        OPEN_ISSUES.fetch({ path: { project }, query: OPEN_ISSUES_ONLY }),
+      );
+      expect(data?.entities?.length).toBeGreaterThan(0);
+      expect(data?.entities?.every(keptBy(wireQuery(OPEN_ISSUES_ONLY)))).toBe(true);
+    }));
+
+  // The desk icon's badge (`ProjectOpenIssues`, qits-5108): the same OPEN issues, counted.
+  it('show-open-issue-count: a project with an open issue', () =>
+    bound(
+      OPEN_ISSUES,
+      'show-open-issue-count',
+      OPEN_ISSUE,
+      OPEN_ISSUES.consumes,
+      openIssuesOf(OPEN_ISSUE),
+    ).executeTest(async (server) => {
+      const project = param(OPEN_ISSUE, 'listProjectWork', 'projectId');
+      const { data } = await at(server.url, () =>
+        OPEN_ISSUES.fetch({ path: { project }, query: OPEN_ISSUES_ONLY }),
+      );
+      expect(data?.entities?.filter(keptBy(wireQuery(OPEN_ISSUES_ONLY)))).toHaveLength(1);
     }));
 
   // An error issue's page lists the tickets made from it (qits-2538): the project's work filtered

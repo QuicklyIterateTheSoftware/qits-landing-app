@@ -18,7 +18,9 @@ import { BOARD_COLUMNS } from './work-statuses';
  *   An entity without a status takes its nearest ancestor's. One exception: an ancestor in the
  *   archive (DONE, DROPPED) takes every item below it there, so a finished or dropped epic archives
  *   its whole tree (qits-projects closes the open pieces with an epic's move to DONE, qits-1685, but
- *   moves none when an epic is DROPPED).
+ *   moves none when an epic is DROPPED). An entity whose parent the work does not hold has such an
+ *   ancestor (the work pages read the closed items only in the Archive, qits-5108): it is archived
+ *   too.
  * - **Column** (on the board): READY_FOR_DEV 0, IMPLEMENTING 1, IMPLEMENTED 2, VERIFYING 3, by
  *   the entity's own status (or that ancestor's). A feature or task still REFINED below a started
  *   epic is in the schedule phase, so, like a REPORTED one, it is not on the board.
@@ -123,6 +125,7 @@ export class WorkGraph {
    * An ancestor in the archive takes it there, whatever its own status.
    */
   phaseOf(entry: WorkEntry): Phase | undefined {
+    if (this.closedParent(entry)) return 'archive';
     const parent = this.parentEntry(entry);
     if (parent && this.phaseOf(parent) === 'archive') return 'archive';
     const owner = this.statusOwner(entry);
@@ -287,6 +290,16 @@ export class WorkGraph {
     for (let parent = this.parentEntry(root); parent; parent = this.parentEntry(root))
       root = parent;
     return root.archetype === 'EPIC' && hasEpicBoard(root);
+  }
+
+  /**
+   * Whether `entry` names a parent the work does not hold (qits-5108): the work pages read only the
+   * items not yet closed (and the DONE features and tasks), so a parent missing from them is DONE
+   * or DROPPED, and takes `entry` to the archive as a held one would. The whole list holds every
+   * parent, so there this never holds.
+   */
+  private closedParent(entry: WorkEntry): boolean {
+    return !!entry.parent && !this.byId.has(entry.parent);
   }
 
   private parentEntry(entry: WorkEntry): WorkEntry | undefined {

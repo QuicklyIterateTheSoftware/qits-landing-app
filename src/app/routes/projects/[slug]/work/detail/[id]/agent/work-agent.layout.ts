@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   PLATFORM_ID,
@@ -93,7 +94,8 @@ export class WorkAgentLayout {
     const state = this.work.state();
     if (state === 'error') return item;
     const workId = this.workId();
-    if (!workId) return state === 'loaded' ? item : undefined;
+    // An item the open reads do not hold is looked for in the whole list first (qits-5108).
+    if (!workId) return state === 'loaded' && this.work.closedWanted() ? item : undefined;
     const read = this.itemAgents;
     if (read.status() !== 'error' && !read.hasValue()) return undefined;
     const agents = read.hasValue() ? (read.value()?.agents ?? []) : [];
@@ -113,8 +115,10 @@ export class WorkAgentLayout {
   });
 
   constructor() {
-    // The item's id comes from the project's work: read it (`SelectedWork` reads only once asked).
+    // The item's id comes from the project's work: read it (`SelectedWork` reads only once asked),
+    // the closed items too when the open ones lack it (a DONE ticket, qits-5108).
     this.work.want();
+    this.work.wantClosedWhenMissing(() => this.workId() !== undefined, inject(DestroyRef));
     if (!this.browser) return;
     let gone = false;
     effect(() => {

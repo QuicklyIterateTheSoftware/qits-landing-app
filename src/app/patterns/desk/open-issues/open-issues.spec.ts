@@ -10,6 +10,7 @@ import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { openIssues } from '$core/work/open-issues';
 import { OpenIssues } from './open-issues';
 import { testWorkLink } from '../../../../testing/work-link';
+import { flushProjectWork } from '../../../../testing/project-work';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -61,7 +62,7 @@ describe('OpenIssues', () => {
     fixture.componentRef.setInput('slug', 'qits');
     fixture.detectChanges();
     await settle();
-    http.expectOne('/projects/api/projects/p-1/work').flush({ entities: [issue] });
+    flushProjectWork(http, 'p-1', { entities: [issue] });
     await settle();
     fixture.detectChanges();
     await settle();
@@ -121,7 +122,7 @@ describe('OpenIssues', () => {
     TestBed.tick();
     await settle();
     // The move went through: the project's work is read again, and the issue leaves the list.
-    http.expectOne('/projects/api/projects/p-1/work').flush({ entities: [] });
+    flushProjectWork(http, 'p-1', { entities: [] });
     await settle();
     fixture.detectChanges();
     expect(element.querySelectorAll('li')).toHaveLength(0);

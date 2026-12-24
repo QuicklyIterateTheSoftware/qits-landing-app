@@ -57,7 +57,13 @@ the one row it names, or the whole list when it can move the list (`changesRelea
 `refreshOn({ names, when?, debounceMs?, refresh })` (`core/events/refresh-on.ts`) from a
 constructor, or with `injectRefreshOn()` in a signalStore's `withMethods`, called later with the
 page's `DestroyRef`. A burst is debounced (a second by default) and `refresh` gets its events; the
-debounce timer lives in `core/events/`, the only place a refresh timer may. Each subscriber records
+debounce timer lives in `core/events/`, the only place a refresh timer may. A hidden tab
+(`document.visibilityState === 'hidden'`, `PageVisibility` in `core/events/page-visibility.ts`)
+reads nothing on an event: what arrives while it is hidden is held (`heldWhileHidden`), and the tab
+reads again once, with those events, when it is shown again; nothing is read when nothing
+arrived (qits-5108). `refreshOn`/`injectRefreshOn` hold the debounced bursts, and the resources'
+own `refreshOn` hear the events through `VisibleDomainEvents`, which `app.config.ts` provides as
+`QITS_DOMAIN_EVENTS`. Each subscriber records
 its mapping, "store → events → what it reads again", in a doc comment beside it ("Staleness
 (qits-1270): …"). The lint rule (`eslint.config.mjs`, `stalenessBans`) refuses `EventSource`,
 importing `EVENT_SOURCE`, `setInterval`, rxjs `interval`/`timer` and a `setTimeout` whose callback
@@ -74,7 +80,13 @@ at its version; a deployment of its version while RELEASED; a
 step event naming it, which moves where it runs and what it does there, qits-3961). The
 Components page and the project cards read a project's repositories again after a
 `SCMPublishCommit` to the wrapper's main branch (their resources' `refreshOn`, `movesWrapper`). The work pages read the
-open project's work again after `EntityTransitioned` naming it (`entities[].projectId`), and the work
+open project's work again after `EntityTransitioned` naming it (`entities[].projectId`): never the
+whole list (qits-5108), but `SelectedWork`'s narrow reads (`core/work/work-queries.ts`: `active=true`,
+the VERIFIED items, the DONE features and the DONE tasks, merged by id), and the whole list only
+while the Archive, or the page of an item those reads lack, wants the closed items (`wantClosed`,
+`wantClosedWhenMissing`). The shell reads no work list but its desk badge's OPEN issues
+(`ProjectOpenIssues`, `archetype=ISSUE&status=OPEN`), as the Desk's open issues do, and a project
+card only its REFINED work (`status=REFINED`). The work
 item page its own data when the event names the item (`entities[].entityId`), and again after
 `EntityCommented` naming it (`entityId`; qits-1660). `WorkspaceActivity` (the work
 pages' open workspaces and ACTIVE agents) follows qits-workspaces' agent events (`ACTIVE_AGENT_EVENTS`), not `EntityTransitioned`. The
@@ -2295,8 +2307,9 @@ awaiting approval`, so a spec answers that state's request with the bump's recor
   is data the rule cannot trace, so the shell marks it with plain attributes (`sourceMark`,
   `itemMark`; the project crumb's `CrumbMarks`), and the agents menu takes the service's resource as an
   input. A
-  resource's `refreshOn` needs `QITS_DOMAIN_EVENTS`, which `app.config.ts` (and the browser specs'
-  `provideAppRoute()`) provide as `DomainEvents`. A loading resource is a pending task, so
+  resource's `refreshOn` needs `QITS_DOMAIN_EVENTS`, which `app.config.ts` provides as
+  `VisibleDomainEvents` (`DomainEvents` held while the tab is hidden, qits-5108) and the browser
+  specs' `provideAppRoute()` as `DomainEvents`. A loading resource is a pending task, so
   `openRoute`'s `settled()` stops waiting for stability while a request is open.
   Group 2 (the repositories routes) adds what a store kept by key: `ResourceFamily`
   (`core/resources/resource-family.ts`) makes one `qitsResource` per key on demand (a docs site's

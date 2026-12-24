@@ -10,6 +10,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../testing/browser/app-route';
+import { workListReads } from '../../../../../testing/browser/work-reads';
 
 /**
  * Screenshots of the work section's tabs inside the shell (`openRoute`), over the real tab pages
@@ -64,7 +65,7 @@ describe('WorkLayout (screenshots)', () => {
           ),
         );
     }
-    const work = http.expectOne(`/projects/api/projects/${opened.project.id}/work`);
+    const work = workListReads(http, opened.project.id);
     const layout = opened.frame.querySelector<HTMLElement>('app-work-layout')!;
     // A locator finds the element by what it shows when made, so make it once the page is drawn.
     return {

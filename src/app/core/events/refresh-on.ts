@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { buffer, connect, debounceTime, filter, type Subscription } from 'rxjs';
 import type { QitsDomainEvent } from '@qits/angular';
 import { DomainEvents, type DomainEvent } from './domain-events';
+import { heldWhileHidden, PageVisibility } from './page-visibility';
 
 /** How long a burst of domain events waits before a subscriber reads again: at most once a second. */
 export const REFRESH_DEBOUNCE_MS = 1_000;
@@ -130,6 +131,10 @@ export type RefreshOn = (options: RefreshOnOptions, destroy: DestroyRef) => Subs
  * - Keeps the events `options.when` lets through, handing it each event's {@link payloadIds}.
  * - Waits for a burst to pause (`options.debounceMs`, a second by default: one release sends
  *   several events) and runs `options.refresh` once, with the burst's events.
+ * - Reads nothing again while the tab is hidden (`document.visibilityState === 'hidden'`,
+ *   qits-5108): a burst that ends then is held, and once the tab is shown again `options.refresh`
+ *   runs once, with every event held meanwhile (`heldWhileHidden`, `page-visibility.ts`). A tab
+ *   that heard nothing while hidden reads nothing on its return.
  * - Stops when `destroy` is destroyed (the injection context's `DestroyRef` when not given).
  * - Always called in an injection context; outside one, use {@link injectRefreshOn}.
  * - On the server it does nothing: `DomainEvents.on` completes empty there.
@@ -140,7 +145,12 @@ export type RefreshOn = (options: RefreshOnOptions, destroy: DestroyRef) => Subs
  */
 export function refreshOn(options: RefreshOnOptions, destroy?: DestroyRef): Subscription {
   assertInInjectionContext(refreshOn);
-  return subscribe(inject(DomainEvents), options, destroy ?? inject(DestroyRef));
+  return subscribe(
+    inject(DomainEvents),
+    inject(PageVisibility),
+    options,
+    destroy ?? inject(DestroyRef),
+  );
 }
 
 /**
@@ -151,11 +161,13 @@ export function refreshOn(options: RefreshOnOptions, destroy?: DestroyRef): Subs
 export function injectRefreshOn(): RefreshOn {
   assertInInjectionContext(injectRefreshOn);
   const events = inject(DomainEvents);
-  return (options, destroy) => subscribe(events, options, destroy);
+  const page = inject(PageVisibility);
+  return (options, destroy) => subscribe(events, page, options, destroy);
 }
 
 function subscribe(
   events: DomainEvents,
+  page: PageVisibility,
   { names, when, debounceMs = REFRESH_DEBOUNCE_MS, refresh }: RefreshOnOptions,
   destroy: DestroyRef,
 ): Subscription {
@@ -166,6 +178,8 @@ function subscribe(
       // Collects the burst until it pauses, so `refresh` sees every event it answers.
       connect((burst) => burst.pipe(buffer(burst.pipe(debounceTime(debounceMs))))),
       filter((burst) => burst.length > 0),
+      // A hidden tab reads nothing again; it reads once when shown, if it heard anything.
+      heldWhileHidden<DomainEvent>(page),
       takeUntilDestroyed(destroy),
     )
     .subscribe((burst) => void refresh(burst));

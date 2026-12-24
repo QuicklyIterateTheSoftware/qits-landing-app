@@ -30,6 +30,7 @@ import { ShellLayout } from './shell.layout';
 import { SidebarOutlet } from './sidebar-outlet';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
+import { readsWorkList } from '../../../testing/browser/work-reads';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -398,7 +399,8 @@ describe('ShellLayout (screenshots)', () => {
       for (const read of http.match(`/release/api/projects/${project.id}/release-requests`)) {
         read.flush(answer);
       }
-      for (const read of http.match(`/projects/api/projects/${project.id}/work`)) {
+      // The desk badge's OPEN issues, and a page's own work reads (qits-5108).
+      for (const read of http.match(readsWorkList(project.id))) {
         read.flush(workAnswer);
       }
       await settle();
@@ -1206,12 +1208,14 @@ describe('ShellLayout (screenshots)', () => {
     });
   }
 
-  /** The project's work read again after an event, once its debounce ran out. */
+  /** The desk badge's read of the OPEN issues again after an event, once its debounce ran out. */
   async function workReadAgain(projectId: string) {
     return vi.waitFor(
       () => {
         TestBed.tick();
-        const [read] = http.match(`/projects/api/projects/${projectId}/work`);
+        const [read] = http.match(
+          `/projects/api/projects/${projectId}/work?archetype=ISSUE&status=OPEN`,
+        );
         if (!read) throw new Error('the work is not read again yet');
         return read;
       },
@@ -1257,7 +1261,7 @@ describe('ShellLayout (screenshots)', () => {
     await emit('EntityCreated', { projectId: 'another-project', archetype: 'ISSUE' });
     await new Promise((resolve) => setTimeout(resolve, 1200));
     TestBed.tick();
-    http.expectNone(`/projects/api/projects/${project.id}/work`);
+    http.expectNone(readsWorkList(project.id));
 
     // A new issue of the open project: the work is read again, and the badge counts it.
     await emit('EntityCreated', { projectId: project.id, archetype: 'ISSUE' });

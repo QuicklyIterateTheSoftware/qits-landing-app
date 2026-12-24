@@ -32,8 +32,10 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
  * this page wants) is in
  * progress too, whatever its status. On a board status it is on the board already. Before the board
  * ("Agents on earlier work"): such work still REPORTED or REFINED. After it ("Agents on later
- * work"): such work VERIFIED, DONE or DROPPED. Each is drawn like the lists, with its own status,
- * and shown only when it holds something.
+ * work"): such work VERIFIED, or DONE or DROPPED as far as the work holds it (the open reads hold
+ * the DONE features and tasks only; a closed epic or ticket is read on the Archive alone,
+ * qits-5108). Each is drawn like the lists, with its own status, and shown only when it holds
+ * something.
  */
 @Component({
   selector: 'app-work-in-progress-page',

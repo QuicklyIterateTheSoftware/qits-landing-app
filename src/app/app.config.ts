@@ -34,7 +34,7 @@ import { client as workspaceDaemonClient } from './api/workspace-daemon/client.g
 import { provideHeyApiClient } from './api/projects/client/client.gen';
 import { routes } from './app.routes';
 import { gateSessionInterceptor, provideGateSession } from '$core/auth/gate-session';
-import { DomainEvents } from '$core/events/domain-events';
+import { VisibleDomainEvents } from '$core/events/visible-domain-events';
 import { PlatformOrigins, type PlatformApp } from '$core/platform/platform-origins';
 import { provideAppUpdates } from '$core/updates/app-updates';
 import { provideChunkReloadReset, reloadOnFailedImport } from '$core/updates/chunk-reload';
@@ -123,8 +123,9 @@ export const appConfig: ApplicationConfig = {
     provideHeyApiClient(onboardingClient),
     provideBackendOrigins(),
     // A `qitsResource`'s `refreshOn` (qits-2145) reads the app's one live stream (qits-1270): the
-    // library opens none of its own.
-    { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
+    // library opens none of its own. A hidden tab's resources read nothing again until it is shown
+    // (`VisibleDomainEvents`, qits-5108).
+    { provide: QITS_DOMAIN_EVENTS, useExisting: VisibleDomainEvents },
     // Work ids in commit subjects (`<qits-commit-message>`, qits-1897): their briefs through the
     // projects client above (`provideQitsWorkBriefs`), their links to this app's work item page.
     provideWorkReferences(),

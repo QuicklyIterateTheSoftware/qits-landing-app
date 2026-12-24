@@ -22,6 +22,7 @@ import {
 import { adhocAgent, provideSignedInAs, waiting } from '../../../../../../testing/adhoc';
 import { provideTestPlatformOrigins } from '../../../../../../testing/platform-origins';
 import { ProjectAgentsPage } from './project-agents.page';
+import { flushProjectWork, readsProjectWork } from '../../../../../../testing/project-work';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -77,7 +78,7 @@ describe('ProjectAgentsPage', () => {
     // (`OpenProjectWaits`, `ProjectReleaseRequests`, qits-2146); not this page's.
     http.match(`/release/api/projects/${PROJECT_ID}/release-requests`);
     // The project's work (`SelectedWork`), for the needs a row shows (qits-2494); the next test's.
-    http.match(`/projects/api/projects/${PROJECT_ID}/work`);
+    http.match(readsProjectWork(PROJECT_ID));
     http.verify();
   });
 
@@ -217,7 +218,7 @@ describe('ProjectAgentsPage', () => {
     http
       .expectOne(`/githost/api/projects/${PROJECT_ID}/repositories`)
       .flush(null, { status: 500, statusText: 'Server Error' });
-    http.expectOne(`/projects/api/projects/${PROJECT_ID}/work`).flush({
+    flushProjectWork(http, PROJECT_ID, {
       entities: [
         {
           id: 'e-11',

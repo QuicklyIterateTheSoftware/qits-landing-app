@@ -8,6 +8,7 @@ import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
 import { provideTestPlatformOrigins } from '../platform-origins';
 import { openRoute, provideAppRoute, type OpenedRoute } from './app-route';
 import { goldenMaster } from './golden-master';
+import { workListReads } from './work-reads';
 
 /**
  * The colour contrast of the app in both schemes (qits-2086): the shell around one page of each
@@ -112,9 +113,9 @@ async function workBoard(http: HttpTestingController): Promise<OpenedRoute> {
         'qits-workspaces',
       ),
     );
-  http
-    .expectOne(`/projects/api/projects/${opened.project.id}/work`)
-    .flush(await goldenMaster('a project with work in every status', 'listProjectWork'));
+  workListReads(http, opened.project.id).flush(
+    await goldenMaster('a project with work in every status', 'listProjectWork'),
+  );
   await opened.settled();
   return opened;
 }

@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
+import { Component, DestroyRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -10,9 +10,10 @@ import { provideHeyApiClient } from '../../../../api/projects/client/client.gen'
 import { client as workspacesClient } from '../../../../api/workspaces/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { IN_PROGRESS_VIEW_KEY, InProgressViewStore } from '$core/work/in-progress-view';
-import { WORK_REFRESH_DEBOUNCE_MS } from '$core/work/selected-work';
+import { SelectedWork, WORK_REFRESH_DEBOUNCE_MS } from '$core/work/selected-work';
 import { goldenMaster, workspacesGoldenMaster } from '../../../../../testing/golden-masters';
 import { WorkLayout } from './work.layout';
+import { expectNoProjectWorkRead, flushProjectWork } from '../../../../../testing/project-work';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -40,7 +41,6 @@ describe('WorkLayout', () => {
   let events: Subject<DomainEvent>;
   const list = goldenMaster('a project exists', 'listProjects');
   const project = list.entries[0].project;
-  const entities = `/projects/api/projects/${project.id}/work`;
 
   beforeEach(() => {
     events = new Subject<DomainEvent>();
@@ -108,7 +108,7 @@ describe('WorkLayout', () => {
       // A resource starts its read (again) from an effect: let it run.
       TestBed.tick();
       await settle();
-      http.expectOne(entities).flush(goldenMaster(state, 'listProjectWork'));
+      flushProjectWork(http, project.id, goldenMaster(state, 'listProjectWork'));
       await settle();
       await harness.fixture.whenStable();
     };
@@ -143,7 +143,25 @@ describe('WorkLayout', () => {
     expect(counts()).toEqual(Array(6).fill(undefined));
     await answered('a project with work in every status');
     // Schedule: the REFINED and the READY_FOR_DEV epic and ticket. In Progress: an epic and a
-    // ticket per board status (READY_FOR_DEV first), and the started epic; not its feature.
+    // ticket per board status (READY_FOR_DEV first), and the started epic; not its feature. No
+    // Archive count: the open reads hold no closed epic or ticket (qits-5108).
+    expect(counts()).toEqual([2, 4, 9, 2, undefined, undefined]);
+  });
+
+  it('counts the Archive once a page reads the closed items too (qits-5108)', async () => {
+    const { counts, answered } = await shown('in-progress');
+    await answered('a project with work in every status');
+    TestBed.inject(SelectedWork).wantClosed(TestBed.inject(DestroyRef));
+    TestBed.tick();
+    await settle();
+    flushProjectWork(
+      http,
+      project.id,
+      goldenMaster('a project with work in every status', 'listProjectWork'),
+    );
+    await settle();
+    TestBed.tick();
+    await settle();
     expect(counts()).toEqual([2, 4, 9, 2, 4, undefined]);
   });
 
@@ -238,7 +256,7 @@ describe('WorkLayout', () => {
       ['Schedule', `/projects/${project.slug}/work/schedule`, '4', 'page'],
       ['In Progress', `/projects/${project.slug}/work/in-progress`, '9', null],
       ['Acceptance', `/projects/${project.slug}/work/acceptance`, '2', null],
-      ['Archive', `/projects/${project.slug}/work/archive`, '4', null],
+      ['Archive', `/projects/${project.slug}/work/archive`, '', null],
       ['Orphaned', `/projects/${project.slug}/work/orphaned`, '', null],
     ]);
     expect(links().every((a) => a.hasAttribute('data-qits-outcome'))).toBe(true);
@@ -275,7 +293,7 @@ describe('WorkLayout', () => {
     await answered('a project with work in every status');
     await harness.navigateByUrl(`/projects/${project.slug}/work/archive`);
     await settle();
-    http.expectNone(entities);
+    expectNoProjectWorkRead(http, project.id);
     http.expectNone(OPEN_WORKSPACES);
     expect(links()[4].getAttribute('aria-current')).toBe('page');
   });
@@ -289,8 +307,8 @@ describe('WorkLayout', () => {
     vi.advanceTimersByTime(WORK_REFRESH_DEBOUNCE_MS);
     vi.useRealTimers();
     await settle();
-    http.expectNone(entities);
-    expect(counts()).toEqual([2, 4, 9, 2, 4, undefined]);
+    expectNoProjectWorkRead(http, project.id);
+    expect(counts()).toEqual([2, 4, 9, 2, undefined, undefined]);
     // The open workspaces are `WorkspacesStore.follow`'s, narrowed (or not) on their own.
     for (const read of http.match(OPEN_WORKSPACES)) {
       read.flush(workspacesGoldenMaster(BOUND, 'listOpenWorkspaces'));
@@ -306,7 +324,7 @@ describe('WorkLayout', () => {
     vi.useRealTimers();
     await settle();
     await answered('a project with no work');
-    expect(counts()).toEqual([0, 0, 0, 0, 0, undefined]);
+    expect(counts()).toEqual([0, 0, 0, 0, undefined, undefined]);
     // The open workspaces follow qits-workspaces' agent events, not a work item's move (qits-1270).
     http.expectNone(OPEN_WORKSPACES);
   });

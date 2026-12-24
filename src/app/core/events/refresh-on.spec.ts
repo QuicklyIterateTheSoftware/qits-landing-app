@@ -138,6 +138,116 @@ describe('refreshOn', () => {
     destroy.destroy();
   });
 
+  describe('in a hidden tab (qits-5108)', () => {
+    let visibility: DocumentVisibilityState;
+    beforeEach(() => {
+      visibility = 'visible';
+      vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
+    });
+    afterEach(() => vi.restoreAllMocks());
+    const hide = () => {
+      visibility = 'hidden';
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    const show = () => {
+      visibility = 'visible';
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+
+    it('reads nothing again while hidden, and once when shown, with every event it held', () => {
+      const destroy = new ManualDestroy();
+      const bursts: string[][] = [];
+      runInInjectionContext(injector(), () =>
+        refreshOn(
+          {
+            names: ['EntityTransitioned'],
+            when: (_, ids) => ids.projectId === 'p1',
+            refresh: (events) => void bursts.push(events.map((event) => event.id ?? '')),
+          },
+          destroy,
+        ),
+      );
+      vi.advanceTimersByTime(REOPEN_DEBOUNCE_MS);
+      const stream = live()[0];
+      hide();
+      stream.push({ id: '1', name: 'EntityTransitioned', payload: ofProject('p1') });
+      vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
+      stream.push({ id: '2', name: 'EntityTransitioned', payload: ofProject('p2') });
+      stream.push({ id: '3', name: 'EntityTransitioned', payload: ofProject('p1') });
+      vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS * 5);
+      expect(bursts).toEqual([]);
+
+      show();
+      expect(bursts).toEqual([['1', '3']]);
+      // Shown again with nothing more held: nothing more to read.
+      hide();
+      show();
+      expect(bursts).toHaveLength(1);
+
+      // Shown, it reads again as before.
+      stream.push({ id: '4', name: 'EntityTransitioned', payload: ofProject('p1') });
+      vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
+      expect(bursts).toEqual([['1', '3'], ['4']]);
+      destroy.destroy();
+    });
+
+    it('reads nothing when shown again after hearing nothing that concerns it', () => {
+      const destroy = new ManualDestroy();
+      let refreshed = 0;
+      runInInjectionContext(injector(), () =>
+        refreshOn(
+          {
+            names: ['EntityTransitioned'],
+            when: (_, ids) => ids.projectId === 'p1',
+            refresh: () => void refreshed++,
+          },
+          destroy,
+        ),
+      );
+      vi.advanceTimersByTime(REOPEN_DEBOUNCE_MS);
+      hide();
+      live()[0].push({ id: '1', name: 'EntityTransitioned', payload: ofProject('p2') });
+      vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
+      show();
+      expect(refreshed).toBe(0);
+      destroy.destroy();
+    });
+
+    it('holds a burst that ends after the tab was hidden, through injectRefreshOn too', () => {
+      const destroy = new ManualDestroy();
+      const follow = runInInjectionContext(injector(), () => injectRefreshOn());
+      let refreshed = 0;
+      follow({ names: ['EntityTransitioned'], refresh: () => void refreshed++ }, destroy);
+      vi.advanceTimersByTime(REOPEN_DEBOUNCE_MS);
+      live()[0].push({ id: '1', name: 'EntityTransitioned' });
+      vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS - 1);
+      hide();
+      vi.advanceTimersByTime(1);
+      expect(refreshed).toBe(0);
+      show();
+      expect(refreshed).toBe(1);
+      destroy.destroy();
+      hide();
+      show();
+      expect(refreshed).toBe(1);
+    });
+
+    it('stops holding once its DestroyRef is destroyed', () => {
+      const destroy = new ManualDestroy();
+      let refreshed = 0;
+      runInInjectionContext(injector(), () =>
+        refreshOn({ names: ['SCMRelease'], refresh: () => void refreshed++ }, destroy),
+      );
+      vi.advanceTimersByTime(REOPEN_DEBOUNCE_MS);
+      hide();
+      live()[0].push({ id: '1', name: 'SCMRelease' });
+      vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
+      destroy.destroy();
+      show();
+      expect(refreshed).toBe(0);
+    });
+  });
+
   it('does nothing on the server', () => {
     const destroy = new ManualDestroy();
     let refreshed = 0;
