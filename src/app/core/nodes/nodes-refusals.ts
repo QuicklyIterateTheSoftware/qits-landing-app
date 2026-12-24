@@ -33,6 +33,11 @@ export function nodesRefusal(error: unknown, forbidden: string = EDIT_FORBIDDEN)
   return message || `The control service of the nodes refused it (${error.status}).`;
 }
 
+/** Whether an invite was refused because no machine outside can join now. */
+export const outsideUnavailable = (error: unknown): boolean =>
+  error instanceof QitsApiError &&
+  (error.error as { code?: string } | null)?.code === 'outside-unavailable';
+
 /** Whether a read failed because the viewer's roles may not read it. */
 export function readForbidden(read: { status(): string; error(): unknown }): boolean {
   const error = read.status() === 'error' ? read.error() : undefined;

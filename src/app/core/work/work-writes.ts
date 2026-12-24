@@ -1,6 +1,7 @@
 import { QitsApiError } from '@qits/angular';
 import type { ReorderAnchor } from '$core/reorder/reorder-anchor';
 import { statedAssignee, type Assignee } from './assignees';
+import type { NeedDraft } from './work-needs';
 
 /**
  * The requests of qits-projects' work writes outside a move (epic qits-888; `work-writes.operations.ts`,
@@ -64,15 +65,6 @@ export interface WorkDraft {
  * directly below one (`below`). Exactly one of the two.
  */
 export type WorkAnchor = ReorderAnchor;
-
-/**
- * One need as a write names it (epic qits-1899): the item waited for, by qualified id, and the
- * status it must reach.
- */
-export interface NeedDraft {
-  readonly item: string;
-  readonly status: string;
-}
 
 /** What a write answered: the value, or why not, for a person. */
 export type WorkWriteOutcome<T> =
@@ -157,7 +149,7 @@ export function createWorkParams(draft: WorkDraft) {
 export function needsParams(qualifiedId: string, needs: readonly NeedDraft[]) {
   return {
     path: { qualifiedId },
-    body: { needs: needs.map(({ item, status }) => ({ item, status })) },
+    body: { needs: [...needs] },
     headers: { 'Content-Type': 'application/json' },
   };
 }

@@ -17,7 +17,8 @@ import { goldenMaster } from '../../testing/browser/golden-master';
 /**
  * Screenshots of the sign-in callback page (`@qits/angular`'s `QitsAuthCallbackPage`, placed at
  * `auth/callback` by `qitsAuthCallbackRoute`): signing in while `complete()` is in flight, and
- * failed for each reason a `QitsSignInError` names. It is opened through the app's own routes
+ * failed for each reason a `QitsSignInError` names, and signed in without the return page opening
+ * (qits-5167). It is opened through the app's own routes
  * (qits-1997), where `auth/callback` sits outside the shell, so no shell renders around it. The
  * page reads the query from the document's location, not from the router, so the test puts it in
  * the address bar first.
@@ -141,6 +142,30 @@ describe('QitsAuthCallbackPage (screenshots)', () => {
       }
     });
   }
+
+  // qits-5167: the sign-in worked, and the navigation to its return path was refused by the guard.
+  // It is no failed sign-in: `sign-in:succeeded` is the one outcome.
+  it('sign-in succeeded: says that the page did not open when the navigation is refused', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      complete.mockResolvedValue('/projects');
+      const harness = await render();
+      const element = view(harness);
+      await vi.waitFor(() => expect(logged).toHaveBeenCalledOnce());
+      harness.fixture.detectChanges();
+      await expect.element(element.getByRole('heading', { name: 'Page not opened' })).toBeVisible();
+      await expect
+        .element(element.getByText('You are signed in, but the page did not open.'))
+        .toBeVisible();
+      await expect
+        .element(element.getByRole('link', { name: 'Start again' }))
+        .toHaveAttribute('data-qits-outcome', 'sign-in-failed:restarted');
+      expect(reached()).toEqual(['sign-in:succeeded returnTo /projects']);
+      await expect.element(element).toMatchScreenshot('not-opened', { kind: 'ERROR' });
+    } finally {
+      logged.mockRestore();
+    }
+  });
 
   it('sign-in-failed restarted: Start again goes to the root', async () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);

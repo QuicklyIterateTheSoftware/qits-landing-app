@@ -23,7 +23,12 @@ import {
 import { map } from 'rxjs';
 import { LIFETIME, LIFETIMES, MEMORY, memoryOf } from '$core/nodes/node-settings';
 import { NODES_EVENTS } from '$core/nodes/nodes-events';
-import { nodesRefusal, READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
+import {
+  nodesRefusal,
+  outsideUnavailable,
+  READ_FORBIDDEN,
+  readForbidden,
+} from '$core/nodes/nodes-refusals';
 import type { JoinTokenAnswer } from '$core/nodes/nodes.consumes';
 import { JOIN_TOKEN_CREATE, NODE_LIST } from '$core/nodes/nodes.operations';
 import { utcMinute } from '$core/projects/release-requests';
@@ -146,6 +151,24 @@ const FIELD =
                   the place of the one there now, which loses its connection.
                 </p>
               }
+              <div class="grid gap-1">
+                <label class="flex items-start gap-2 text-sm text-fg">
+                  <input
+                    type="checkbox"
+                    name="outside"
+                    class="mt-0.5 size-4 shrink-0 accent-success"
+                    [checked]="outside()"
+                    [attr.aria-describedby]="outsideRefusal() ? 'outside-refusal' : null"
+                    (change)="setOutside($event)"
+                  />
+                  This machine is outside: it has no way to the private network
+                </label>
+                @if (outsideRefusal(); as text) {
+                  <p id="outside-refusal" class="m-0 pl-6 text-sm text-danger" role="alert">
+                    {{ text }}
+                  </p>
+                }
+              </div>
               <div class="grid gap-4 sm:grid-cols-2">
                 <label class="grid gap-1 text-sm text-fg-soft">
                   The invite is valid for
@@ -236,6 +259,10 @@ export class NodeAddPage {
   private readonly creating = qitsMutation(JOIN_TOKEN_CREATE);
   private readonly pending = signal(false);
   protected readonly refusal = signal<string | null>(null);
+  /** Whether the machine has no way to the private network, so its line uses the public address. */
+  protected readonly outside = signal(false);
+  /** Why no machine outside can join now, in the service's words. */
+  protected readonly outsideRefusal = signal<string | null>(null);
   /** The invite just made, whose line carries its token, until Done or leaving the page. */
   protected readonly made = signal<JoinTokenAnswer | null>(null);
   /** The node whose invite was just taken back. */
@@ -261,6 +288,11 @@ export class NodeAddPage {
     inject(DestroyRef).onDestroy(() => this.made.set(null));
   }
 
+  protected setOutside(event: Event): void {
+    this.outside.set((event.target as HTMLInputElement).checked);
+    this.outsideRefusal.set(null);
+  }
+
   protected takenBack(invite: JoinTokenAnswer): void {
     this.made.set(null);
     this.back.set(invite.node.target);
@@ -279,16 +311,22 @@ export class NodeAddPage {
       return;
     }
     this.refusal.set(null);
+    this.outsideRefusal.set(null);
     this.back.set(null);
     this.pending.set(true);
     try {
       const made = await this.creating.run({
-        body: { target: this.target(), ttlMinutes: this.lifetime(), memoryLimitMb },
+        body: {
+          target: this.target(),
+          ttlMinutes: this.lifetime(),
+          memoryLimitMb,
+          ...(this.outside() ? { outside: true } : {}),
+        },
       });
       if (made?.line) this.made.set(made);
       else this.refusal.set('The control service of the nodes answered no line to run.');
     } catch (error) {
-      this.refusal.set(nodesRefusal(error));
+      (outsideUnavailable(error) ? this.outsideRefusal : this.refusal).set(nodesRefusal(error));
     } finally {
       this.pending.set(false);
     }

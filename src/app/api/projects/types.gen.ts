@@ -33,18 +33,14 @@ export type AgentResolvedMcpServerDto = {
     allowedTools: Array<string>;
 };
 
-export type AgentContainerResponse = {
-    /**
-     * The project's front desk, as this service last observed it.
-     */
-    container: ContainerView;
-};
-
 export type AgentHarness = 'CLAUDE' | 'KIMI' | 'AGY';
 
 export type AgentHarnessCapabilityDto = {
     harness: string;
-    displayName?: string;
+    /**
+     * Human-readable label for the harness (e.g. Claude Code, Kimi Code, Antigravity).
+     */
+    displayName: string;
     imageVersion: string;
     harnessVersion: string;
     models: Array<string>;
@@ -95,8 +91,6 @@ export type AgentMcpServerReadoutDto = {
 };
 
 export type AgentPermissionMode = 'SKIP_PERMISSIONS' | 'PROMPT';
-
-export type AgentRuntimeStatus = 'RUNNING' | 'STOPPED' | 'PROVISIONING' | 'FAILED' | 'ABSENT' | 'QUEUED' | 'UNAVAILABLE';
 
 export type AgentSurfaceConfigurationDto = {
     surface: string;
@@ -219,22 +213,6 @@ export type CommentDto = {
     createdAt: Instant;
     updatedAt: Instant;
     editable: boolean;
-};
-
-export type ContainerView = {
-    runtimeStatus: AgentRuntimeStatus;
-    daemonConnected: boolean;
-    daemonVersion: string | null;
-    pinnedDaemonVersion: string | null;
-    daemonVersionStale: boolean;
-    failureDetail: string | null;
-    targetId: Uuid | null;
-    /**
-     * The name of the target targetId names; null when targetId is, or its name could not be read.
-     */
-    targetName: string | null;
-    lifecycle: FrontDeskLifecycle;
-    queuedAt: string | null;
 };
 
 export type CreateProjectRequest = {
@@ -362,17 +340,13 @@ export type DeskTriggerEvent = {
 export type DeskTriggerMessage = {
     id: Uuid;
     /**
-     * OPEN, OWED, SENT (typed, its turn not yet in the desk's transcript), QUEUED (behind a running turn, not typed yet), DELIVERED (the transcript shows its turn, at confirmedAt), UNDELIVERED (typed and given a lone Enter, never taken; see issue), FAILED or REDUNDANT (closed without a prompt: none of its lines still held before a delivery attempt)
+     * OPEN, OWED, QUEUED (the desk was told, its session has not taken it yet), SENT (as QUEUED, of an older window), DELIVERED (the desk took it, at confirmedAt), UNDELIVERED (the desk was idle and did not take it; see issue), FAILED or REDUNDANT (closed without a prompt: none of its lines still held before a delivery attempt)
      */
     state: string;
     /**
      * When the first trigger opened the window
      */
     openedAt: Instant;
-    /**
-     * Always openedAt, and to be removed: a window has no time to close at. It goes to the desk as soon as the desk is idle
-     */
-    closesAt: Instant;
     /**
      * When it was closed, to be sent to the desk; null while OPEN
      */
@@ -406,7 +380,7 @@ export type DeskTriggerMessage = {
      */
     sentAt: string | null;
     /**
-     * When the one lone Enter was sent because the turn was not taken in time; null if it was not needed
+     * Of an older window, when a lone Enter was sent because its turn was not taken in time; null in every other
      */
     nudgedAt: string | null;
     /**
@@ -679,7 +653,7 @@ export type EntityTransition = {
      */
     expectedAssignee?: string | null;
     /**
-     * Who holds the item now, by id, as you know it; null is nobody. A write that changes the assignee is a 409 when somebody else holds the item. A project agent that states nothing expects nobody, unless it holds the item itself or sends overwriteAssignee.
+     * Who holds the item now, by id, as you know it; null is nobody. A write that changes the assignee is a 409 when somebody else holds the item. To take an item from its holder, state them here or send overwriteAssignee=true.
      */
     expectedAssigneeId?: string | null;
     /**
@@ -788,7 +762,7 @@ export type GuideVariantsResponse = {
 
 export type HarnessCapabilityReport = {
     /**
-     * CLAUDE, KIMI or AGY
+     * CLAUDE, KIMI or AGY. A harness this service does not know is skipped, not refused.
      */
     harness?: string | null;
     /**
@@ -1130,7 +1104,7 @@ export type NamedAgent = {
      */
     sessionId: string | null;
     /**
-     * The daemon's command running it now — the terminal is /projects/container/{projectId}/terminal/commands/{commandId}; null while none runs
+     * The command running it now; null while none runs
      */
     commandId: string | null;
     /**
@@ -1212,14 +1186,62 @@ export type NamedAgents = {
     agents: Array<NamedAgent>;
 };
 
+export type NeedKind = 'ITEM' | 'RELEASE_REQUEST' | 'BRANCH' | 'DATE';
+
+export type NeedState = 'OPEN' | 'MET' | 'IMPOSSIBLE';
+
+/**
+ * One thing the item waits for (qits-5194): a work item, a release request, a branch or a time.
+ */
 export type NeedRef = {
+    /**
+     * The needed item's id; for another kind a text that names the need within the item.
+     */
     id: string;
+    /**
+     * The qualified id of the needed item or release request; null for a branch and a date.
+     */
     qualifiedId: string | null;
+    /**
+     * The needed item's title, or what the need is, in words.
+     */
     title: string;
-    archetype: Archetype;
+    archetype?: Archetype;
+    /**
+     * What is waited for: the item's status, FINALIZED for a release request, LIVE for a branch, the time for a date.
+     */
     status: string;
+    /**
+     * Where it stands now: the item's status, the release request's state or the branch's delivery step, as last read. Empty for a branch no release request has carried, and for a date.
+     */
     currentStatus: string;
     met: boolean;
+    kind: NeedKind;
+    state: NeedState;
+    /**
+     * Why the need can no longer be met; absent for another state than IMPOSSIBLE.
+     */
+    reason?: string;
+    /**
+     * RELEASE_REQUEST: its qualified id.
+     */
+    releaseRequest?: string;
+    /**
+     * BRANCH: the slug of its project.
+     */
+    project?: string;
+    /**
+     * BRANCH: the name of its repository.
+     */
+    repository?: string;
+    /**
+     * BRANCH: its whole name.
+     */
+    branch?: string;
+    /**
+     * DATE: the time, in UTC.
+     */
+    at?: string;
 };
 
 export type NewAttachment = {
@@ -1442,6 +1464,14 @@ export type Refusal = {
     message: string;
     error?: string;
     code?: string;
+    /**
+     * Who holds the item, by name: with ASSIGNEE_HELD, and with ASSIGNEE_CHANGED unless nobody does.
+     */
+    holder?: string;
+    /**
+     * With ASSIGNEE_HELD: the query parameter (name=value) with which the same request goes through.
+     */
+    sendAgainWith?: string;
 };
 
 export type RefinementDto = {
@@ -1468,6 +1498,9 @@ export type RefinementDto = {
     commandId: string | null;
     deskStatus: string | null;
     deskDetail: string | null;
+    /**
+     * /projects/container/{project}/, the project named by its slug: where the project's desk was reached until qits-workspaces ran it. Nothing answers there any more; use agentId
+     */
     deskBase: string;
     /**
      * The session's agent at qits-workspaces while that service runs it, else absent: its terminal and chat are under /workspaces/agent/{agentId}/ then, not under deskBase
@@ -1627,6 +1660,10 @@ export type TransitionedEntity = {
      */
     assigneeId: string | null;
     createdBy: string | null;
+    /**
+     * How people know who created the item: the username, or the name of the desk or agent. Only GET of one item answers it; absent when nobody knows the name.
+     */
+    createdByName?: string;
     supersededBy: string | null;
     /**
      * The qualified id of the item supersededBy names.
@@ -1795,7 +1832,7 @@ export type WorkChildCreate = {
      */
     repositoryId?: string;
     /**
-     * What the child waits for (qits-1903): each entry a work item of the same project and the status it must reach.
+     * What the child waits for (qits-1903): each entry a work item of the same project and the status it must reach, a release request, a branch or a date (qits-5194).
      */
     needs?: Array<WorkNeedWrite>;
 };
@@ -2083,17 +2120,37 @@ export type WorkList = {
 };
 
 /**
- * This work waits until item reaches status: met once the item is at or past it on the walk; a DROPPED need is met by DROPPED alone.
+ * One thing this work waits for, of one of four kinds (qits-5194). A work item: item and status, met once the item is at or past the status on the walk; a DROPPED need is met by DROPPED alone. A release request: releaseRequest, met once it is FINALIZED. A branch: repository and branch, and project when it is another one, met once the branch is live. A date: at, met once it has passed.
  */
 export type WorkNeedWrite = {
     /**
      * The needed work item of the same project — an epic, a ticket, a feature or a task — by qualified id or UUID; never the item itself.
      */
-    item: string;
+    item?: string;
     /**
      * REPORTED, REFINED, READY_FOR_DEV, IMPLEMENTING, IMPLEMENTED, VERIFYING, VERIFIED, DONE or DROPPED.
      */
-    status: string;
+    status?: string;
+    /**
+     * The release request, of any project, by qualified id (qits-ci-service-rr-12) or UUID.
+     */
+    releaseRequest?: string;
+    /**
+     * The project of the branch's repository, by slug or id; the item's own when left out.
+     */
+    project?: string;
+    /**
+     * The branch's repository, by name or id.
+     */
+    repository?: string;
+    /**
+     * The branch, by its whole name. It need not be pushed or in a release request yet.
+     */
+    branch?: string;
+    /**
+     * The time, with its zone: 2026-12-25T11:34:00Z or 2026-12-25T12:34:00+01:00.
+     */
+    at?: string;
 };
 
 export type WorkOutcome = 'DUPLICATE' | 'RESOLVED_ELSEWHERE' | 'SUPERSEDED' | 'OBSOLETE' | 'INVALID' | 'WONT_DO';
@@ -2135,7 +2192,7 @@ export type WorkPatch = {
      */
     expectedAssignee?: string | null;
     /**
-     * Who holds the item now, by id, as you know it; null is nobody. A write that changes the assignee is a 409 when somebody else holds the item. A project agent that states nothing expects nobody, unless it holds the item itself or sends overwriteAssignee.
+     * Who holds the item now, by id, as you know it; null is nobody. A write that changes the assignee is a 409 when somebody else holds the item. To take an item from its holder, state them here or send overwriteAssignee=true.
      */
     expectedAssigneeId?: string | null;
     /**
@@ -2419,7 +2476,7 @@ export type GetAgentConfigurationDocumentErrors = {
      */
     403: unknown;
     /**
-     * Credential Not Set
+     * The service failed
      */
     500: Refusal;
 };
@@ -3574,7 +3631,7 @@ export type CreateProjectErrors = {
      */
     422: Refusal;
     /**
-     * The service failed: a credential of an attached MCP server is not set
+     * The service failed
      */
     500: Refusal;
     /**
@@ -3786,190 +3843,6 @@ export type EnsureAgentConfigRepositoryResponses = {
 
 export type EnsureAgentConfigRepositoryResponse = EnsureAgentConfigRepositoryResponses[keyof EnsureAgentConfigRepositoryResponses];
 
-export type DeleteFrontDeskData = {
-    body?: never;
-    path: {
-        /**
-         * The project: its slug, its name or its id.
-         */
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/api/projects/{projectId}/agent-container';
-};
-
-export type DeleteFrontDeskErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
-     */
-    403: Refusal;
-    /**
-     * It is not there
-     */
-    404: Refusal;
-    /**
-     * It cannot be done now, or the name names several
-     */
-    409: Refusal;
-};
-
-export type DeleteFrontDeskError = DeleteFrontDeskErrors[keyof DeleteFrontDeskErrors];
-
-export type DeleteFrontDeskResponses = {
-    /**
-     * The desk is gone, or there was none
-     */
-    204: void;
-};
-
-export type DeleteFrontDeskResponse = DeleteFrontDeskResponses[keyof DeleteFrontDeskResponses];
-
-export type GetFrontDeskData = {
-    body?: never;
-    path: {
-        /**
-         * The project: its slug, its name or its id.
-         */
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/api/projects/{projectId}/agent-container';
-};
-
-export type GetFrontDeskErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
-     */
-    403: Refusal;
-    /**
-     * It is not there
-     */
-    404: Refusal;
-    /**
-     * It cannot be done now, or the name names several
-     */
-    409: Refusal;
-};
-
-export type GetFrontDeskError = GetFrontDeskErrors[keyof GetFrontDeskErrors];
-
-export type GetFrontDeskResponses = {
-    /**
-     * OK
-     */
-    200: AgentContainerResponse;
-};
-
-export type GetFrontDeskResponse = GetFrontDeskResponses[keyof GetFrontDeskResponses];
-
-export type EnsureFrontDeskData = {
-    body?: never;
-    path: {
-        /**
-         * The project: its slug, its name or its id.
-         */
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/api/projects/{projectId}/agent-container/ensure';
-};
-
-export type EnsureFrontDeskErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
-     */
-    403: Refusal;
-    /**
-     * It is not there
-     */
-    404: Refusal;
-    /**
-     * It cannot be done now, or the name names several
-     */
-    409: Refusal;
-    /**
-     * The service failed: a credential of an attached MCP server is not set
-     */
-    500: Refusal;
-    /**
-     * A service this one needs is not there
-     */
-    503: Refusal;
-};
-
-export type EnsureFrontDeskError = EnsureFrontDeskErrors[keyof EnsureFrontDeskErrors];
-
-export type EnsureFrontDeskResponses = {
-    /**
-     * OK
-     */
-    200: AgentContainerResponse;
-};
-
-export type EnsureFrontDeskResponse = EnsureFrontDeskResponses[keyof EnsureFrontDeskResponses];
-
-export type StopFrontDeskData = {
-    body?: never;
-    path: {
-        /**
-         * The project: its slug, its name or its id.
-         */
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/api/projects/{projectId}/agent-container/stop';
-};
-
-export type StopFrontDeskErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
-     */
-    403: Refusal;
-    /**
-     * It is not there
-     */
-    404: Refusal;
-    /**
-     * It cannot be done now, or the name names several
-     */
-    409: Refusal;
-    /**
-     * The service failed: a credential of an attached MCP server is not set
-     */
-    500: Refusal;
-    /**
-     * A service this one needs is not there
-     */
-    503: Refusal;
-};
-
-export type StopFrontDeskError = StopFrontDeskErrors[keyof StopFrontDeskErrors];
-
-export type StopFrontDeskResponses = {
-    /**
-     * OK
-     */
-    200: AgentContainerResponse;
-};
-
-export type StopFrontDeskResponse = StopFrontDeskResponses[keyof StopFrontDeskResponses];
-
 export type ListAgentsData = {
     body?: never;
     path: {
@@ -4108,7 +3981,7 @@ export type PromptAgentErrors = {
      */
     429: NamedAgentRefusal;
     /**
-     * The service failed: a credential of an attached MCP server is not set
+     * The service failed
      */
     500: NamedAgentRefusal;
     /**
@@ -4166,7 +4039,7 @@ export type StartAgentErrors = {
      */
     409: NamedAgentRefusal;
     /**
-     * The service failed: a credential of an attached MCP server is not set
+     * The service failed
      */
     500: NamedAgentRefusal;
     /**
@@ -4439,7 +4312,7 @@ export type ReconcileProjectErrors = {
      */
     404: Refusal;
     /**
-     * The service failed: a credential of an attached MCP server is not set
+     * The service failed
      */
     500: Refusal;
     /**
@@ -5077,7 +4950,7 @@ export type DiscardRefinementErrors = {
      */
     404: Refusal;
     /**
-     * The service failed: a credential of an attached MCP server is not set
+     * The service failed
      */
     500: Refusal;
     /**
@@ -5127,7 +5000,7 @@ export type EnsureRefinementSessionErrors = {
      */
     409: Refusal;
     /**
-     * The service failed: a credential of an attached MCP server is not set
+     * The service failed
      */
     500: Refusal;
     /**
@@ -5177,7 +5050,7 @@ export type EnsureRefinementContainerErrors = {
      */
     409: Refusal;
     /**
-     * The service failed: a credential of an attached MCP server is not set
+     * The service failed
      */
     500: Refusal;
     /**
@@ -5603,7 +5476,7 @@ export type StopRefinementSessionErrors = {
      */
     409: Refusal;
     /**
-     * The service failed: a credential of an attached MCP server is not set
+     * The service failed
      */
     500: Refusal;
     /**
@@ -5775,7 +5648,7 @@ export type TransitionWorkErrors = {
      */
     404: Refusal;
     /**
-     * A status this door may not state — a ticket's DONE among them, which the platform sets when the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists — or a changed acceptance-criteria list from READY_FOR_DEV on; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item (the message says who), or a project agent changes it without stating the holder or overwriteAssignee
+     * A status this door may not state — a ticket's DONE among them, which the platform sets when the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists — or a changed acceptance-criteria list from READY_FOR_DEV on; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item; or ASSIGNEE_HELD: it takes the item from its holder without overwriteAssignee=true and without stating them. The message says who holds it
      */
     409: Refusal;
     /**
@@ -5783,7 +5656,7 @@ export type TransitionWorkErrors = {
      */
     413: Refusal;
     /**
-     * The service failed: a credential of an attached MCP server is not set
+     * The service failed
      */
     500: Refusal;
     /**
@@ -5835,7 +5708,7 @@ export type DeleteWorkErrors = {
      */
     409: Refusal;
     /**
-     * The service failed: a credential of an attached MCP server is not set
+     * The service failed
      */
     500: Refusal;
     /**
@@ -5928,7 +5801,7 @@ export type PatchWorkErrors = {
      */
     404: Refusal;
     /**
-     * The owning epic's status freezes what the patch touches, the acceptance criteria are changed from READY_FOR_DEV on, or a priority is written on a DONE or DROPPED entity; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item (the message says who), or a project agent changes it without stating the holder or overwriteAssignee
+     * The owning epic's status freezes what the patch touches, the acceptance criteria are changed from READY_FOR_DEV on, or a priority is written on a DONE or DROPPED entity; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item; or ASSIGNEE_HELD: it takes the item from its holder without overwriteAssignee=true and without stating them. The message says who holds it
      */
     409: Refusal;
     /**
@@ -5987,7 +5860,7 @@ export type PutWorkErrors = {
      */
     404: Refusal;
     /**
-     * A status this door may not state (a change to or from READY_FOR_DEV, a jump into started work, a gated move — those go through POST /work/{qualifiedId}/status), or a changed acceptance-criteria list from READY_FOR_DEV on; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item (the message says who), or a project agent changes it without stating the holder or overwriteAssignee
+     * A status this door may not state (a change to or from READY_FOR_DEV, a jump into started work, a gated move — those go through POST /work/{qualifiedId}/status), or a changed acceptance-criteria list from READY_FOR_DEV on; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item; or ASSIGNEE_HELD: it takes the item from its holder without overwriteAssignee=true and without stating them. The message says who holds it
      */
     409: Refusal;
     /**
@@ -5995,7 +5868,7 @@ export type PutWorkErrors = {
      */
     413: Refusal;
     /**
-     * The service failed: a credential of an attached MCP server is not set
+     * The service failed
      */
     500: Refusal;
     /**
@@ -7062,7 +6935,7 @@ export type StartWorkRefinementErrors = {
      */
     409: Refusal;
     /**
-     * The service failed: a credential of an attached MCP server is not set
+     * The service failed
      */
     500: Refusal;
     /**
@@ -7120,7 +6993,7 @@ export type SetWorkStatusErrors = {
      */
     413: Refusal;
     /**
-     * The service failed: a credential of an attached MCP server is not set
+     * The service failed
      */
     500: Refusal;
     /**

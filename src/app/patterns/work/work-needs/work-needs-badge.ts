@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { needLine, unmetCount, unmetNeeds, type NeedView } from '$core/work/work-needs';
+import { needLine, needName, unmetCount, unmetNeeds, type NeedView } from '$core/work/work-needs';
 import { Popover } from '$ui/components/popover/popover';
 
 /**
- * A work item's "needs" badge (epic qits-1899): `needs <n>` while `n` of the items it needs are
- * not at their status yet, and nothing at all once every need is met (or it has none). Hovering or
+ * A work item's "needs" badge (epic qits-1899): `needs <n>` while `n` of its needs (items,
+ * release requests, branches, dates) are not met yet, and nothing at all once every need is met (or it has none). Hovering or
  * focusing it lists those needs, one per line: `qits-1897 at VERIFIED (now REFINED)`.
  *
  * Apart from the BLOCKED mark (a problem found during work, the danger tone) and an agent's wait
@@ -33,7 +33,7 @@ import { Popover } from '$ui/components/popover/popover';
           >needs {{ count() }}</span
         >
         <ul popover-content class="m-0 flex list-none flex-col gap-0.5 p-0 font-mono text-xs">
-          @for (need of unmetList(); track need.qualifiedId) {
+          @for (need of unmetList(); track nameOf(need)) {
             <li data-work-need-line>{{ line(need) }}</li>
           }
         </ul>
@@ -54,10 +54,9 @@ export class WorkNeedsBadge {
 
   protected readonly name = computed(() => {
     const n = this.count();
-    return n === 1
-      ? 'Needs 1 item not at its status yet'
-      : `Needs ${n} items not at their status yet`;
+    return n === 1 ? 'Has 1 need that is not met yet' : `Has ${n} needs that are not met yet`;
   });
 
   protected readonly line = needLine;
+  protected readonly nameOf = needName;
 }

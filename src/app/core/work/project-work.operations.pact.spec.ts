@@ -13,6 +13,8 @@ import {
   heldBy,
   isRecorded,
   NEEDS_STATE,
+  NEEDS_STATES,
+  RELEASE_NEEDS_STATE,
   projectsGoldenMasters as masters,
 } from '../../../testing/golden-masters';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
@@ -49,7 +51,7 @@ import { keptBy, narrowedTo, wireQuery } from '../../../testing/project-work';
  * Epic qits-1899 retires campaigns, milestones and dependsOn: no interaction reads a campaign's
  * members or description, a milestone, or a campaign state, and the "… in detail" states' work is
  * open-ended (`openEndedWork`), because qits-1908 removes the CAMPAIGN row and the dependsOn edges
- * from their shared seed. What an item needs (`needs[]`) is bound in `NEEDS_STATE` only, and open
+ * from their shared seed. What an item needs (`needs[]`) is bound in `NEEDS_STATES` only, and open
  * there too: every other state records it empty, which would pin it empty.
  *
  * `show-open-work` (qits-5108): `SelectedWork`'s narrow reads outside the Archive, one per
@@ -142,7 +144,7 @@ const cut = (entity: Entity, like: Entity): Entity =>
  *   shares a shape with is dropped, with its `arrayContains` variant.
  * - **The "… in detail" states' `entities`, any length**: an `arrayContains` pins no length
  *   already; a `type` match drops its `min` and `max` (min 0), as qits-1908 shortens that seed.
- * - **`needs`, any length**, on every entity that carries it (`NEEDS_STATE` only: no other state
+ * - **`needs`, any length**, on every entity that carries it (`NEEDS_STATES` only: no other state
  *   binds it): an item's needs grow and shrink with the seed.
  */
 function openEndedWork(generated: string): void {
@@ -185,10 +187,17 @@ function openEndedWork(generated: string): void {
     }
     if (contains?.variants) {
       for (const variant of contains.variants) {
-        if (Array.isArray(examples[variant.index]?.['needs']))
+        if (
+          Array.isArray(examples[variant.index]?.['needs']) &&
+          !JSON.stringify(variant.rules['$.needs'] ?? '').includes('arrayContains')
+        )
           variant.rules['$.needs'] = ANY_LENGTH();
       }
-    } else if (examples.some((e) => Array.isArray(e['needs']))) {
+    } else if (
+      examples.some((e) => Array.isArray(e['needs'])) &&
+      // Needs of several kinds are matched one by one, in any number already (qits-5194).
+      !JSON.stringify(rules['$.entities[*].needs'] ?? '').includes('arrayContains')
+    ) {
       rules['$.entities[*].needs'] = ANY_LENGTH();
     }
   }
@@ -208,7 +217,7 @@ const given = (slug: InteractionSlug, state: string) =>
       masters,
       state,
       PROJECT_WORK.operationId,
-      state === NEEDS_STATE ? PROJECT_WORK.consumes : WITHOUT_NEED_ROWS,
+      NEEDS_STATES.includes(state) ? PROJECT_WORK.consumes : WITHOUT_NEED_ROWS,
     ),
   });
 
@@ -461,6 +470,14 @@ describe('qits-landing-app → qits-projects-goservice pact: the project work op
         expect(waiting?.needs?.[0]?.met).toBe(false);
       }),
   );
+
+  // Needs that are no work items (qits-5194).
+  it('show-project-work-board: the needs of a ticket that waits for a release', () =>
+    given('show-project-work-board', RELEASE_NEEDS_STATE).executeTest(async (server) => {
+      const entries = await workOf(server.url, RELEASE_NEEDS_STATE);
+      const waiting = entries.find((e) => (e.unmetNeeds ?? 0) > 0);
+      expect(waiting?.needs?.some((need) => need.kind === 'BRANCH')).toBe(true);
+    }));
 
   // A ticket has no finish button: qits-projects-service refuses any caller's move of a TICKET to
   // DONE (qits-150), and the platform sets it itself once the workspace's wrapper release request

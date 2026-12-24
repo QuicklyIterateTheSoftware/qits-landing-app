@@ -324,7 +324,7 @@ export type Join = {
 
 export type JoinToken = {
     /**
-     * The token. It is shown this once and stored nowhere.
+     * The token: a secret, a dot, and the public key of this service, which the new node checks answers with. Copy all of it. It is shown this once and stored nowhere.
      */
     token: string;
     /**
@@ -340,6 +340,10 @@ export type JoinTokenRequest = {
      * The target the new node is, by its name in qits-system or its id.
      */
     target: string;
+    /**
+     * The machine has no way to the private network: the line takes the script and the agent from the public files, and joins at the public address. Machines that matter join at the private one.
+     */
+    outside?: boolean;
     /**
      * The memory in MiB that the node's agent may use, from this join on. Left out, the node keeps its value, which is 128 at first.
      */
@@ -1239,6 +1243,10 @@ export type CreateJoinTokenErrors = {
      * unknown-node: qits-system has no such target
      */
     404: Problem;
+    /**
+     * outside-unavailable: a machine outside cannot join now, because the public address of this service or the public files do not answer. The message says which. No token was made, and an earlier one still works
+     */
+    409: Problem;
     /**
      * system-unavailable: the target is not known here and qits-system cannot be asked
      */

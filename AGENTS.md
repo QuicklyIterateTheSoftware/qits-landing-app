@@ -204,7 +204,10 @@ sketch or design inlined into the description or dossier, and the old
 recording holds a running session, a saved `SKETCH` add or a refused ensure, so their paths are
 covered by plain specs only.
 
-Needs (epic qits-1899): the one ordering mechanism, "item B needs item A at a status". An epic, a
+Needs (epic qits-1899): the one ordering mechanism, "item B needs item A at a status". A need can
+also be a release request, a branch or a date (qits-5194; `kind`, `state` and `reason` of each,
+`core/work/work-needs.ts`): the panel shows and adds all four, says when one can no longer be met,
+and the work is read again after `WorkNeedMet`. An epic, a
 ticket, a feature or a task carries `needs[]` (each need's item, the status it needs, where that
 item stands now and whether it is `met`) and `unmetNeeds` on every work read; a need is met once
 the needed item is at or past the status along the walk (DROPPED meets only a DROPPED need), and
@@ -600,7 +603,8 @@ reported one. Another address is the CLI's to give. A pressed line marks its ent
 Change, Delete, Accept and Dismiss are. The app does not know the caller's roles: a 403 is told in
 words (`nodes-refusals.ts`). An interface, a problem and a name come from machines and are only ever
 interpolated as text. "Add a node" shows one line to copy, the invite's `line` with the join token
-in it, as nodes-control answers it: never compose it here. It lives in the add page's memory until
+in it, as nodes-control answers it: never compose it here. Its checkbox sends `outside: true`, for a
+machine with no way to the private network; a 409 `outside-unavailable` is told beside it. It lives in the add page's memory until
 Done or a navigation: never in a URL, a storage, a log or a data mark. Staleness: `NODES_EVENTS`
 (`core/nodes/nodes-events.ts`), above all nodes-control's `NodesChanged`, read again everything the
 page shows: one node's change can show at another (a removed one is missing in the others' paths), so

@@ -19,7 +19,8 @@ import type { Consumed } from '@qits/angular';
  * nested under its parent (`parentQualifiedId`) and ranked among its siblings by its `priority` (qits-753; 0 when
  * nobody ranked it, qits-2496). Each card says how many of the items the entity needs are not at their
  * status yet (`app-work-needs`, epic qits-1899): `unmetNeeds`, and each need's item (`qualifiedId`),
- * the status it needs and whether it is `met`, for the badge's tooltip.
+ * the status it needs and whether it is `met`, for the badge's tooltip; from qits-5194 on also the
+ * kind, state and own members of a need that is no item (`RELEASE_NEEDS_STATE`).
  */
 export const LIST_PROJECT_WORK = [
   'entities[].qualifiedId',
@@ -32,6 +33,13 @@ export const LIST_PROJECT_WORK = [
   'entities[].needs[].status',
   'entities[].needs[].currentStatus',
   'entities[].needs[].met',
+  'entities[].needs[].kind',
+  'entities[].needs[].state',
+  'entities[].needs[].reason',
+  'entities[].needs[].project',
+  'entities[].needs[].repository',
+  'entities[].needs[].branch',
+  'entities[].needs[].at',
   'entities[].unmetNeeds',
 ] as const;
 
