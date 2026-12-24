@@ -32,7 +32,7 @@ export const WORK_EVENTS = ['EntityTransitioned'];
  */
 export const WORK_CREATED_EVENTS = ['EntityCreated'];
 
-/** qits-projects' event for a new comment; it names the item as `entityId` (qits-1660). */
+/** qits-projects' event for a new comment; it names the item as `qualifiedId` (qits-1660). */
 export const COMMENT_EVENTS = ['EntityCommented'];
 
 /** How long a burst of transitions waits before the work is fetched again. */

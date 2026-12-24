@@ -20,7 +20,6 @@ export const LIST_DESK_TRIGGER_MESSAGES = [
   'messages[].message',
   'messages[].events[].source',
   'messages[].events[].itemRef',
-  'messages[].events[].itemId',
   'messages[].events[].label',
   'messages[].events[].cause',
   'messages[].events[].commentId',

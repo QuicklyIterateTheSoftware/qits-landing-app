@@ -2517,9 +2517,6 @@ export class UiBuilderPage {
   /** What the drawn pitch removed of the original, as the last diff found it. */
   protected readonly removed = signal<readonly RemovedNode[]>([]);
 
-  /** The open repository's id, once the project's repositories are read. */
-  private readonly repositoryId = computed(() => this.entry()?.repository?.id ?? null);
-
   /**
    * The project's pitches (qits-2158, `PITCHES`), read while the Pitched tab is open, again after a
    * `PitchChanged` of the drawn screenshot (`aboutShownScreenshot`): a new pitch, a new version,
@@ -2538,15 +2535,13 @@ export class UiBuilderPage {
 
   /**
    * The drawn screenshot's pitches, newest change first (`screenshotPitches`): those of the open
-   * repository (by id once the project lists it, else by name) whose `screenshot` is the freeze's
-   * file, archived ones left out.
+   * repository whose `screenshot` is the freeze's file, archived ones left out.
    */
   protected readonly shownPitches = computed((): readonly PitchEntry[] => {
     const file = this.freeze()?.file;
     const list = this.pitches.hasValue() ? this.pitches.value()?.pitches : undefined;
     if (!file || !list) return [];
     return screenshotPitches(list, {
-      repositoryId: this.repositoryId(),
       repository: this.repo(),
       screenshot: file,
     });
@@ -2699,13 +2694,13 @@ export class UiBuilderPage {
 
   /**
    * Whether a `PitchChanged` is about the drawn screenshot: the open project, the open repository
-   * (while its id is known) and the freeze's file.
+   * (or none named: a new version's event may leave it out) and the freeze's file.
    */
   private aboutShownScreenshot(event: QitsDomainEvent): boolean {
-    const repositoryId = this.repositoryId();
+    const repository = payloadField(event, 'repositoryName');
     return (
       isProject(payloadField(event, 'projectId'), projectRef(this.projectId(), this.slug())) &&
-      (repositoryId === null || payloadField(event, 'repositoryId') === repositoryId) &&
+      (!repository || repository === this.repo()) &&
       payloadField(event, 'screenshot') === this.freeze()?.file
     );
   }

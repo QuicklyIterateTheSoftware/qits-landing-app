@@ -18,7 +18,6 @@ import type { Consumed } from '@qits/angular';
 export const LIST_PITCHES = [
   'pitches[].id',
   'pitches[].agent',
-  'pitches[].repositoryId',
   'pitches[].repositoryName',
   'pitches[].screenshot',
   'pitches[].manifestVersion',

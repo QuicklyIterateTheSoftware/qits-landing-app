@@ -144,7 +144,7 @@ const notBuiltYet = (): void => undefined;
  * (`SelectedWork.followTransitions`: the item's status, its children, its actions); naming this
  * item among its `entities[].qualifiedId` → the item's own reads (each resource's `refreshOn`: its
  * started/implemented times move with its status). `EntityCommented` naming this item as its
- * `entityId` → the same reads, which bring the new comment (qits-1660). A needed item's move is an
+ * `qualifiedId` → the same reads, which bring the new comment (qits-1660). A needed item's move is an
  * `EntityTransitioned` naming that item, not this one: the project's work follows it (the badge),
  * and the item's own read (the panel's met marks) is read again on the next visit or edit. A
  * child's or the parent's move changes only their rows in the work, which the first read again

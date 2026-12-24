@@ -45,7 +45,6 @@ const DELIVERED_MESSAGE = {
     {
       source: 'work-verified',
       itemRef: 'contract-00000001-1580',
-      itemId: '00000000-0000-4000-8000-000000000003',
       label: 'Desk triggers read door',
       cause: 'tok-workspace-agent-contract',
       eventId: '00000000-0000-4000-8000-000000000004',
@@ -54,7 +53,6 @@ const DELIVERED_MESSAGE = {
     {
       source: 'approval-needed',
       itemRef: 'contract-service-rr-7',
-      itemId: '00000000-0000-4000-8000-000000000005',
       label: 'Release qits-1580; waits on manual-review: a person approves',
       cause: 'fold 5eed5eed',
       eventId: '00000000-0000-4000-8000-000000000006',
@@ -63,7 +61,6 @@ const DELIVERED_MESSAGE = {
     {
       source: 'desk-mentioned',
       itemRef: 'contract-00000001-1660',
-      itemId: '00000000-0000-4000-8000-000000000007',
       label: "Desk triggers; from qits-1580's agent",
       cause: 'comment 00000000',
       commentId: '00000000-0000-4000-8000-000000000008',
@@ -90,7 +87,6 @@ const OWED_MESSAGE = {
     {
       source: 'work-verified',
       itemRef: 'contract-00000001-1581',
-      itemId: '00000000-0000-4000-8000-000000000008',
       label: 'Another ticket',
       cause: null,
       eventId: '00000000-0000-4000-8000-000000000009',

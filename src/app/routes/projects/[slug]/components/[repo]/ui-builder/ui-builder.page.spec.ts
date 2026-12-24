@@ -1871,10 +1871,7 @@ describe('UiBuilderPage', () => {
 
   describe('pitches (qits-2158)', () => {
     const PITCHED = 'a project with a pitch';
-    /** A frontend of the recorded project, so the open repository has an id to match pitches on. */
     const REPO = 'contract-frontend';
-    const REPO_ID = PROJECT_REPOSITORIES.entries.find((entry) => entry.repository.name === REPO)!
-      .repository.id;
     const RECORDED = goldenMaster<{ pitches: (Record<string, unknown> & { id: string })[] }>(
       PITCHED,
       'listPitches',
@@ -1892,13 +1889,12 @@ describe('UiBuilderPage', () => {
     /**
      * The recorded pitch, moved onto this spec's screenshot: it is recorded on `contract-app`'s
      * `work/board-desktop-light.html` at manifest `2026.1113.1`; here it mocks `contract-frontend`'s
-     * `error` freeze (`ERROR_FREEZE`, by the repository's id in the project's recorded list), pitched
+     * `error` freeze (`ERROR_FREEZE`, by the repository's name), pitched
      * against this spec's bundle (`VERSION`). `changes` move it further (another id, title, time…).
      */
     const pitch = (changes: Record<string, unknown> = {}) =>
       ({
         ...RECORDED,
-        repositoryId: REPO_ID,
         repositoryName: REPO,
         screenshot: ERROR_FREEZE,
         manifestVersion: VERSION,
@@ -1962,7 +1958,7 @@ describe('UiBuilderPage', () => {
       projectId: ID,
       pitchId: PITCH_ID,
       agentName: 'ui-builder',
-      repositoryId: REPO_ID,
+      repositoryName: REPO,
       route: 'projects/:slug/repositories',
       screenshot: ERROR_FREEZE,
       change,
@@ -2032,7 +2028,7 @@ describe('UiBuilderPage', () => {
           pitch(),
           // Another screenshot, another repository, an archived one: none of them shown.
           pitch({ id: '00000000-0000-4000-8000-0000000000a2', screenshot: LOADED_FREEZE }),
-          pitch({ id: '00000000-0000-4000-8000-0000000000a3', repositoryId: ID }),
+          pitch({ id: '00000000-0000-4000-8000-0000000000a3', repositoryName: 'contract-app' }),
           pitch({ id: '00000000-0000-4000-8000-0000000000a4', archivedAt: '2026-01-03T00:00:00Z' }),
           newer,
         ],
@@ -2166,7 +2162,8 @@ describe('UiBuilderPage', () => {
           { ...DETAIL.versions[1], number: 3, note: 'Saved views under the filters' },
         ],
       };
-      await pitchChanged(changed('VERSION_ADDED', { version: 3 }));
+      // Its event names no repository, as qits-projects announces one.
+      await pitchChanged(changed('VERSION_ADDED', { version: 3, repositoryName: undefined }));
       http.expectOne(LIST_URL).flush({ pitches: [pitch(), created] });
       http.expectOne(PITCH_URL).flush(three);
       http

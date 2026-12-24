@@ -200,6 +200,7 @@ export class RoomSessionTree {
       return sessionRows(asSessionNodes(answer, this.live()));
     }
     const body = this.sessions.hasValue() ? this.sessions.value() : undefined;
+    // The desk runs a room's session under its item's UUID: no other field finds it (qits-5081).
     const key = this.room().entityId;
     return key ? sessionRows(sessionsOfKey(asSessionTree(body), key)) : [];
   });
