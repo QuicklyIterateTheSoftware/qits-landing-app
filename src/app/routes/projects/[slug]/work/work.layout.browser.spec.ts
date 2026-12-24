@@ -91,7 +91,8 @@ describe('WorkLayout (screenshots)', () => {
       'Schedule 4',
       'In Progress 9',
       'Acceptance 2',
-      'Archive 4',
+      // No count until the Archive has read the closed items (qits-5108).
+      'Archive',
       'Orphaned',
     ]);
     expect(tabs.elements().map((a) => a.getAttribute('href'))).toEqual([
@@ -226,7 +227,8 @@ describe('WorkLayout (screenshots)', () => {
       'Schedule 4',
       'In Progress 9',
       'Acceptance 2',
-      'Archive 4',
+      // No count until the Archive has read the closed items (qits-5108).
+      'Archive',
       'Orphaned',
     ]);
     expect(links.elements().map((a) => a.getAttribute('aria-current'))).toEqual([
