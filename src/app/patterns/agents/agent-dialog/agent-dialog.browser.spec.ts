@@ -16,7 +16,6 @@ import { AgentDialog } from './agent-dialog';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const STATE = 'a project whose agents qits-workspaces runs';
-const STARTED = 'a project whose named agent is running';
 
 /** What the UI builder shows, as the page hands it: a DATA freeze, nothing selected. */
 const CONTEXT: OpenedContextFields = {
@@ -59,11 +58,10 @@ interface FakeStream {
 
 /**
  * Screenshots of the agent dialog (qits-2157, qits-2499, qits-2495) on qits-projects' "a project
- * whose agents qits-workspaces runs": the `ui-builder` agent IDLE on its command, its start (of "a
- * project whose named agent is running", the state that records one) leaving it running. The terminal's socket is a
- * fake (`WEB_SOCKET`) that opens when told and delivers a few lines of the Claude TUI, raw terminal
- * text no golden master records; the event stream (`EVENT_SOURCE`, the transport seam) is fed a
- * `NamedAgentStateChanged` by hand.
+ * whose agents qits-workspaces runs": the `ui-builder` agent IDLE on its command, its start answering
+ * its entry of that list. The terminal's socket is a fake (`WEB_SOCKET`) that opens when told and
+ * delivers a few lines of the Claude TUI, raw terminal text no golden master records; the event
+ * stream (`EVENT_SOURCE`, the transport seam) is fed a `NamedAgentStateChanged` by hand.
  *
  * - `agent-idle`: the agent Idle, its terminal attached and showing its output.
  * - `agent-starting`: the agent relaunching, as the event says it (STARTING, no command yet): the
@@ -125,8 +123,8 @@ describe('AgentDialog (screenshots)', () => {
 
   /** The dialog open on the recorded project, started, its agents answered. */
   async function shown(agent = 'ui-builder', contextLoading = false) {
-    const agents = await goldenMaster(STATE, 'listAgents');
-    const started = await goldenMaster(STARTED, 'startAgent');
+    const agents: { agents: { name: string }[] } = await goldenMaster(STATE, 'listAgents');
+    const started = agents.agents.find((entry) => entry.name === agent)!;
     const fixture = TestBed.createComponent(AgentDialog);
     const projectId = '00000000-0000-4000-8000-000000000001';
     fixture.componentRef.setInput('projectId', projectId);
