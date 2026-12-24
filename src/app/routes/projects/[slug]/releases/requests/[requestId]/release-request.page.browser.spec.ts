@@ -80,6 +80,9 @@ const NO_THREADS = 'a release request named by its readable ids';
 /** qits-release's fold of two branches: its commits, and the thread started on it. */
 const FOLDED = 'a folded release request with two branches';
 
+/** Branches of 3, 5 and 1 commits, the last merged into the second, under a dependency bump. */
+const NESTED = 'a folded release request with a branch merged into another';
+
 /** qits-release's request a person must approve: what the viewer may satisfy. */
 const APPROVAL = 'a release request waiting for approval by a person';
 
@@ -629,6 +632,32 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('refolded-graph', { kind: 'DATA' });
+  });
+
+  it('draws a branch merged into another under that one, each with its own commits', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+    const recorded = await goldenMaster(NESTED, 'getProjectReleaseRequest', 'qits-release');
+    const { opened, element, read } = await render(recorded.request.qualifiedId, 1140, 'commits');
+    read.flush(recorded);
+    await opened.settled();
+    const at = (tail: string) => releaseUrl(recorded.request, tail);
+    http
+      .expectOne(at('/commits'))
+      .flush(await goldenMaster(NESTED, 'listReleaseRequestCommits', 'qits-release'));
+    for (const call of http.match(at('/automations'))) {
+      call.flush(await goldenMaster(NESTED, 'listReleaseRequestAutomations', 'qits-release'));
+    }
+    await opened.settled();
+    await page.viewport(1140, 2400);
+    const graph = page.elementLocator(element).getByRole('region', {
+      name: 'What this release folds in',
+    });
+    for (const branch of ['ticket/qits-12', 'ticket/qits-13', 'ticket/qits-14']) {
+      await expect.element(graph).toMatchTextContent(branch);
+    }
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('nested-branches', { kind: 'DATA' });
   });
 
   it('opens a commit of the fold to the files it changed', async () => {

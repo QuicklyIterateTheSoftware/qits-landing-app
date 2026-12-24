@@ -69,7 +69,7 @@
     "@qits/onboarding-golden-masters": "2026.1220.202033",
     "@qits/orchestrator-golden-masters": "2026.1223.204949",
     "@qits/projects-goservice-golden-masters": "2026.1224.134052",
-    "@qits/release-golden-masters": "2026.1224.123710",
+    "@qits/release-golden-masters": "2026.1224.152732",
     "@qits/system-golden-masters": "2026.1224.114408",
     "@qits/toggles-golden-masters": "2026.1222.194610",
     "@qits/workspace-daemon-golden-masters": "^2026.1224.11347",
