@@ -6072,7 +6072,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-workspaces",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/releases/agents"
           }
         }
       },

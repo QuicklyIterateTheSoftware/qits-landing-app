@@ -190,7 +190,7 @@ describe('WorkItemPage (screenshots)', () => {
    */
   async function answerWorkspaces(state: string) {
     await settle();
-    const bug = (await goldenMaster('a bug ticket in detail', 'getWork')).id;
+    const bug = (await goldenMaster('a bug ticket in detail', 'getWork')).qualifiedId;
     for (const read of http.match((r) =>
       /^\/workspaces\/api\/work\/[^/]+\/workspaces$/.test(r.url),
     )) {
