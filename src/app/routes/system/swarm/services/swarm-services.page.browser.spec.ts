@@ -10,6 +10,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../testing/browser/app-route';
+import { movableClock } from '../../../../../testing/browser/clock';
 import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
 
 const SWARM = 'a single-node swarm';
@@ -24,9 +25,6 @@ interface FakeStream {
   readyState: number;
   close(): void;
 }
-
-/** Lets `ms` of real time pass (the stream's reopen and the refresh's debounce are real timers). */
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Screenshots of the System section's swarm services page (qits-2344) inside the shell
@@ -201,9 +199,10 @@ describe('SwarmServicesPage (screenshots)', () => {
   });
 
   it('reads the services again after a deployment went live', async () => {
+    const pass = movableClock();
     const { opened } = await render(SWARM);
     // The stream opens after `DomainEvents`' reopen debounce.
-    await wait(REOPEN_DEBOUNCE_MS + 50);
+    await pass(REOPEN_DEBOUNCE_MS + 50);
     expect(streams.length).toBeGreaterThan(0);
     streams.at(-1)!.onmessage?.({
       data: JSON.stringify({
@@ -214,7 +213,7 @@ describe('SwarmServicesPage (screenshots)', () => {
     await opened.idle();
     expect(reads()).toHaveLength(0);
     // One read once the burst's debounce is over.
-    await wait(REFRESH_DEBOUNCE_MS + 100);
+    await pass(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     await answer(opened, SWARM);
   });

@@ -11,6 +11,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../testing/browser/app-route';
+import { movableClock } from '../../../../testing/browser/clock';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 import { BUSY_PREPARER, IDLE_PREPARER } from '../../../../testing/preparer-states';
 import {
@@ -56,9 +57,6 @@ interface FakeStream {
   readyState: number;
   close(): void;
 }
-
-/** Lets `ms` of real time pass (the stream's reopen, the refresh's debounce, the sign-in poll). */
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Screenshots of the System section's Targets page (qits-2351) inside the shell (`openRoute`),
@@ -1299,6 +1297,7 @@ describe('SystemTargetsPage (screenshots)', () => {
   });
 
   it('lists a target’s leases, and reads them again after a lease of it changed', async (context) => {
+    const pass = movableClock();
     if (!(await recorded(CONNECTED_WITH_LEASES, 'listLeases'))) context.skip();
     const { opened, card } = await render();
     await card.getByRole('button', { name: 'Leases' }).click();
@@ -1315,7 +1314,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     await shot(opened).toMatchScreenshot('leases', { kind: 'DATA' });
     // Another target's lease reads nothing; this one's reads its leases again, not the list's
     // own events' answer only.
-    await wait(REOPEN_DEBOUNCE_MS + 50);
+    await pass(REOPEN_DEBOUNCE_MS + 50);
     const stream = streams.at(-1)!;
     stream.onmessage?.({
       data: JSON.stringify({
@@ -1332,7 +1331,7 @@ describe('SystemTargetsPage (screenshots)', () => {
         payload: JSON.stringify({ targetId: ID, targetName: 'lab' }),
       }),
     });
-    await wait(REFRESH_DEBOUNCE_MS + 100);
+    await pass(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     one('GET', LEASES).flush(await goldenMaster(CONNECTED_WITH_LEASES, 'listLeases', SYSTEM));
     await answerPreparers(IDLE_PREPARER);
@@ -1430,6 +1429,7 @@ describe('SystemTargetsPage (screenshots)', () => {
   });
 
   it('start-, submit-, cancel-target-sign-in sent: a sign-in is followed until it is cancelled', async () => {
+    const pass = movableClock();
     const { opened, card } = await render();
     await card.getByRole('button', { name: 'Sign in to Claude again' }).click();
     await opened.idle();
@@ -1443,7 +1443,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     const signIn = card.getByRole('group', { name: 'Claude sign-in' });
     await expect.element(signIn).toMatchTextContent('Starting the sign-in on the target…');
     // No event follows a sign-in: it is read again every 2 s while it has not settled.
-    await wait(SIGN_IN_POLL_MS + 150);
+    await pass(SIGN_IN_POLL_MS + 150);
     await opened.idle();
     expect(await answerFollows(opened)).toBe(1);
     await expect.element(signIn).toMatchTextContent('paste the code the browser shows');
@@ -1481,7 +1481,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     await expect.element(signIn).toMatchTextContent('The sign-in was cancelled.');
     await shot(opened).toMatchScreenshot('sign-in-cancelled', { kind: 'DATA' });
     // Settled: nothing reads it again.
-    await wait(SIGN_IN_POLL_MS + 150);
+    await pass(SIGN_IN_POLL_MS + 150);
     await opened.idle();
     http.expectNone((r) => r.url === SIGN_IN);
     // Two real 2 s polls and two screenshots: 15 s is too short on a slow node (qits-4000).
@@ -1514,12 +1514,13 @@ describe('SystemTargetsPage (screenshots)', () => {
   });
 
   it('reads the targets again on Refresh, and after a runner connected', async () => {
+    const pass = movableClock();
     const { opened, view } = await render();
     await view.getByRole('button', { name: 'Refresh' }).click();
     await opened.idle();
     await answer(opened, CONNECTED_WITH_LEASES);
     // The stream opens after `DomainEvents`' reopen debounce.
-    await wait(REOPEN_DEBOUNCE_MS + 50);
+    await pass(REOPEN_DEBOUNCE_MS + 50);
     expect(streams.length).toBeGreaterThan(0);
     streams.at(-1)!.onmessage?.({
       data: JSON.stringify({
@@ -1530,14 +1531,15 @@ describe('SystemTargetsPage (screenshots)', () => {
     await opened.idle();
     expect(reads()).toHaveLength(0);
     // One read once the burst's debounce is over.
-    await wait(REFRESH_DEBOUNCE_MS + 100);
+    await pass(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     await answer(opened, CONNECTED_WITH_LEASES);
   });
 
   it('reads the queued release count again after a RELEASE lease changed, and only then', async () => {
+    const pass = movableClock();
     const { opened } = await render();
-    await wait(REOPEN_DEBOUNCE_MS + 50);
+    await pass(REOPEN_DEBOUNCE_MS + 50);
     const stream = streams.at(-1)!;
     const changed = (payload: object) =>
       stream.onmessage?.({
@@ -1545,13 +1547,13 @@ describe('SystemTargetsPage (screenshots)', () => {
       });
     // A WORKSPACE lease moves the list, not the queued count.
     changed({ targetId: ID, slotType: 'WORKSPACE', state: 'RUNNING' });
-    await wait(REFRESH_DEBOUNCE_MS + 100);
+    await pass(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     expect(http.match((request) => request.urlWithParams === CAPACITY)).toHaveLength(0);
     await answer(opened, CONNECTED_WITH_LEASES);
     // A RELEASE lease queued with no target yet reads the count again, and the list.
     changed({ targetId: null, slotType: 'RELEASE', state: 'QUEUED' });
-    await wait(REFRESH_DEBOUNCE_MS + 100);
+    await pass(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     const counts = http.match((request) => request.urlWithParams === CAPACITY);
     expect(counts).toHaveLength(1);

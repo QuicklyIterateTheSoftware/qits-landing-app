@@ -11,6 +11,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../testing/browser/app-route';
+import { movableClock } from '../../../../testing/browser/clock';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 const RELEASE = 'qits-release';
@@ -28,9 +29,6 @@ interface FakeStream {
   readyState: number;
   close(): void;
 }
-
-/** Lets `ms` of real time pass (the stream's reopen and the refresh's debounce are real timers). */
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Screenshots of the System section's Signing keys page (qits-4182) inside the shell
@@ -369,12 +367,13 @@ describe('SystemSigningKeysPage (screenshots)', () => {
   });
 
   it('reads the key again on Refresh and after a SigningKeyCreated', async () => {
+    const pass = movableClock();
     const { opened, view } = await render(NO_KEY);
     await view.getByRole('button', { name: 'Refresh' }).click();
     await opened.idle();
     await answer(opened, NO_KEY);
     // The stream opens after `DomainEvents`' reopen debounce.
-    await wait(REOPEN_DEBOUNCE_MS + 50);
+    await pass(REOPEN_DEBOUNCE_MS + 50);
     expect(streams.length).toBeGreaterThan(0);
     streams.at(-1)!.onmessage?.({
       data: JSON.stringify({
@@ -382,7 +381,7 @@ describe('SystemSigningKeysPage (screenshots)', () => {
         payload: JSON.stringify({ kind: 'android', source: 'imported' }),
       }),
     });
-    await wait(REFRESH_DEBOUNCE_MS + 100);
+    await pass(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     await answer(opened, KEY);
     await expect.element(view.getByRole('button', { name: 'Export…' })).toBeVisible();
