@@ -58,7 +58,7 @@ export const INTERACTIONS = {
     'Delete on a repository the wrapper does not name deletes it, on the git host too',
   /**
    * `project-card.ts` via `PROJECT_CARD_WORK` (qits-2146): each card counts the project's work
-   * from its planning tree.
+   * from its REFINED items (`status=REFINED`, qits-5108).
    */
   'show-project-work': 'A project card shows how much work the project has',
   /**
@@ -66,9 +66,24 @@ export const INTERACTIONS = {
    * qits-2146): they lay the project's work out on the board, the backlog, Acceptance and the
    * archive, nested, each item with the needs it has not met yet (epic qits-1899). The agent pages
    * (the Agents page, a slot's page, an agent's page) make the same read for their items' needs:
-   * an unmet need is what an agent with no declared wait waits on (qits-2494).
+   * an unmet need is what an agent with no declared wait waits on (qits-2494). This is the whole
+   * list, unfiltered: since qits-5108 only the Archive and a page of an item the open reads do not
+   * hold (`show-open-work`) read it.
    */
   'show-project-work-board': 'The Work page shows the project’s work on a board, nested',
+  /**
+   * The work section's pages and the agent pages via `SelectedWork` (`PROJECT_WORK` narrowed by
+   * `OPEN_WORK_QUERIES`, qits-5108): the project's work outside the Archive, read as four narrow
+   * lists in place of the whole one: the items not yet VERIFIED (`active=true`), the VERIFIED ones,
+   * and the DONE features and tasks an open epic still shows.
+   */
+  'show-open-work': 'The work pages show the project’s work that is not closed yet',
+  /**
+   * `shell.layout.ts` via `ProjectOpenIssues` (`OPEN_ISSUES` with `archetype=ISSUE&status=OPEN`,
+   * qits-5108): the banner's desk icon counts the open project's OPEN issues on its red badge
+   * (qits-2976).
+   */
+  'show-open-issue-count': 'The desk icon counts the project’s open issues',
   /**
    * `wrapper-closing.ts` via `WrapperClosings` (`WRAPPER_CLOSINGS`, qits-2146): a VERIFIED ticket's
    * line, in the lists and on its page, says how its wrapper closing stands (qits-1873).

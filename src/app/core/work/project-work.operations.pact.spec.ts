@@ -22,6 +22,15 @@ import { type DispatchMode, type WorkStatus } from './moves';
 import type { DropMove, WorkOutcome } from './work-outcome';
 import { DISPATCH_WORK, PROJECT_WORK } from './project-work.operations';
 import { MOVE_WORK } from './work.operations';
+import {
+  ACTIVE_WORK,
+  DONE_FEATURES,
+  DONE_TASKS,
+  OPEN_WORK_QUERIES,
+  VERIFIED_WORK,
+  type WorkQuery,
+} from './work-queries';
+import { keptBy, narrowedTo, wireQuery } from '../../../testing/project-work';
 
 /**
  * The project work operations' part of qits-landing-app's pact with qits-projects-goservice (epics
@@ -42,6 +51,13 @@ import { MOVE_WORK } from './work.operations';
  * open-ended (`openEndedWork`), because qits-1908 removes the CAMPAIGN row and the dependsOn edges
  * from their shared seed. What an item needs (`needs[]`) is bound in `NEEDS_STATE` only, and open
  * there too: every other state records it empty, which would pin it empty.
+ *
+ * `show-open-work` (qits-5108): `SelectedWork`'s narrow reads outside the Archive, one per
+ * `OPEN_WORK_QUERIES` entry, each in a state that records what it keeps (`OPEN_READS`). No golden
+ * master records a narrowed read yet, so each is composed from the state's unfiltered recording
+ * (`narrowedTo`, `src/testing/project-work.ts`): the recorded request with the query, the recorded
+ * entities the door keeps for it. The unfiltered `show-project-work-board` reads stay: the Archive
+ * and a closed item's page still make them.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-projects-goservice';
@@ -52,7 +68,7 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
  * `OPEN_ISSUES`, `MOVE_WORK`; qits-2146).
  */
 const OPERATIONS: readonly OwnedOperation[] = [
-  { operationId: 'listProjectWork', interactions: ['show-project-work-board'] },
+  { operationId: 'listProjectWork', interactions: ['show-project-work-board', 'show-open-work'] },
   {
     operationId: 'setWorkStatus',
     interactions: ['finish-epic', 'drop-work-item', 'schedule-work'],
@@ -196,6 +212,29 @@ const given = (slug: InteractionSlug, state: string) =>
     ),
   });
 
+/**
+ * Each of `SelectedWork`'s narrow reads (`OPEN_WORK_QUERIES`, qits-5108), in a state whose seed
+ * holds items it keeps and items it leaves out, so the narrowed answer differs from the whole.
+ */
+const OPEN_READS: readonly (readonly [WorkQuery, string])[] = [
+  [ACTIVE_WORK, 'a project with work in every status'],
+  [VERIFIED_WORK, 'a project with VERIFIED tickets in every wrapper verdict'],
+  [DONE_FEATURES, 'a done epic with every task implemented'],
+  [DONE_TASKS, 'an epic with tasks in every status'],
+];
+
+/** The narrow read `query` in `state`, composed from its unfiltered recording (`narrowedTo`). */
+const givenOpen = (query: WorkQuery, state: string) => {
+  const narrowed = narrowedTo(masters, state, query);
+  return addGoldenInteraction(pact, narrowed, {
+    provider: PROVIDER,
+    state,
+    operationId: PROJECT_WORK.operationId,
+    trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-open-work' },
+    consumes: heldBy(narrowed, state, PROJECT_WORK.operationId, WITHOUT_NEED_ROWS),
+  });
+};
+
 /** A move through the status door: `finish`'s move to DONE, or a Status action's. */
 const givenMove = (slug: InteractionSlug, state: string) =>
   addGoldenInteraction(pact, masters, {
@@ -270,10 +309,12 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
 const projectOf = (state: string) =>
   masters.operation(state, 'listProjectWork').params['projectId'];
 
-/** `state`'s project work, read as `WorkStore.load` read it. */
-async function workOf(url: string, state: string) {
+/** `state`'s project work, read as `WorkStore.load` read it, or narrowed by `query` (qits-5108). */
+async function workOf(url: string, state: string, query?: WorkQuery) {
   const project = projectOf(state);
-  const { data, error } = await at(url, () => PROJECT_WORK.fetch({ path: { project } }));
+  const { data, error } = await at(url, () =>
+    PROJECT_WORK.fetch(query ? { path: { project }, query } : { path: { project } }),
+  );
   expect(error).toBeUndefined();
   return data?.entities ?? [];
 }
@@ -331,6 +372,23 @@ describe('qits-landing-app → qits-projects-goservice pact: the project work op
         expect(await workOf(server.url, 'an epic with features and tasks')).toBeDefined();
       },
     ));
+
+  it('show-open-work: binds every one of the work pages’ narrow reads', () => {
+    expect(OPEN_READS.map(([query]) => query)).toEqual(OPEN_WORK_QUERIES);
+  });
+
+  // The work pages' reads outside the Archive (qits-5108): each narrow read answers entities its
+  // query keeps, and none of those it leaves out (the mock answers one example per shape where
+  // the entities' shapes differ, so the count is the provider's business).
+  it.each(OPEN_READS)('show-open-work: %o in %s', (query, state) =>
+    givenOpen(query, state).executeTest(async (server) => {
+      const recorded = masters.body<{ entities: WorkEntry[] }>(state, 'listProjectWork').entities;
+      expect(recorded.filter(keptBy(wireQuery(query))).length).toBeLessThan(recorded.length);
+      const entries = await workOf(server.url, state, query);
+      expect(entries.length).toBeGreaterThan(0);
+      expect(entries.every(keptBy(wireQuery(query)))).toBe(true);
+    }),
+  );
 
   // The card screenshots' states (`epic-card`, `ticket-card`, the list items, `epic-board`).
   it.each([

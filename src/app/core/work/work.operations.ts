@@ -23,8 +23,8 @@ import {
  */
 
 /**
- * A project's planning tree (`listProjectWork`), as a project card reads it: how many of its
- * entries count as work (`countsAsWork`).
+ * A project's work (`listProjectWork`), as a project card reads it: its REFINED items
+ * (`REFINED_WORK`, qits-5108), of which it counts those that count as work (`countsAsWork`).
  */
 export const PROJECT_CARD_WORK = qitsOperation({
   provider: 'qits-projects-goservice',
@@ -35,9 +35,11 @@ export const PROJECT_CARD_WORK = qitsOperation({
 });
 
 /**
- * A project's planning tree (`listProjectWork`), as the Desk's open issues read it (qits-1819):
- * the entries without their needs' rows, which `openIssues` narrows to the OPEN issues, each shown
- * by its qualified id and title. The same paths as the card's, which is what the store bound for it.
+ * A project's OPEN issues (`listProjectWork` with `archetype=ISSUE&status=OPEN`, `OPEN_ISSUES_ONLY`,
+ * qits-5108), as the Desk's open issues read them (qits-1819) and the desk icon counts them
+ * (`ProjectOpenIssues`): the entries without their needs' rows, which `openIssues` still narrows to
+ * the OPEN issues, each shown by its qualified id and title. The same paths as the card's, which is
+ * what the store bound for it.
  */
 export const OPEN_ISSUES = qitsOperation({
   provider: 'qits-projects-goservice',

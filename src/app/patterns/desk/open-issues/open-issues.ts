@@ -29,6 +29,7 @@ import {
 import { commentRefusal } from '$core/work/work-detail';
 import { ADD_WORK_COMMENT, MOVE_WORK, OPEN_ISSUES } from '$core/work/work.operations';
 import { type WorkEntry } from '$core/work/work.consumes';
+import { OPEN_ISSUES_ONLY } from '$core/work/work-queries';
 import { refusalOf } from '$core/work/moves';
 import { IssueDescription } from '$patterns/desk/issue-description/issue-description';
 
@@ -45,15 +46,18 @@ type IssueEntry = Pick<WorkEntry, 'qualifiedId' | 'title' | 'archetype' | 'statu
  * (`app-issue-description`). An issue's id opens its page through the declared exit
  * `open-open-issue:issue`.
  *
- * It reads the project's work through its own `qitsResource` over `OPEN_ISSUES`, and writes through
+ * It reads the project's OPEN issues through its own `qitsResource` over `OPEN_ISSUES`
+ * (`archetype=ISSUE&status=OPEN`, `OPEN_ISSUES_ONLY`: never the project's whole work, qits-5108),
+ * and writes through
  * `qitsMutation`s (`ADD_WORK_COMMENT`, `MOVE_WORK`; qits-2146), in the browser only. Marks
  * (qits-2141): the list is that read, each row an issue by its qualified id, that id and its title.
  *
  * Staleness (qits-1270): `EntityTransitioned` naming the project among its `entities[].projectId`,
  * or `EntityCreated` naming it as its `projectId` (a new issue, qits-2976) → the project's work
- * (the resource's `refreshOn`, at most once a second, as `SelectedWork.followTransitions`); a
- * Resolve that went through reads it again at once. The banner's desk icon counts the same issues
- * (`openIssues`, over `SelectedWork`'s read of the same `listProjectWork`).
+ * (the resource's `refreshOn`, at most once a second, as `SelectedWork.followTransitions`; in a
+ * hidden tab once it is shown again, `VisibleDomainEvents`, qits-5108); a Resolve that went through
+ * reads it again at once. The banner's desk icon counts the same issues (`openIssues`, over
+ * `ProjectOpenIssues`' read of the same query).
  */
 @Component({
   selector: 'app-open-issues',
@@ -145,12 +149,12 @@ export class OpenIssues {
     issue: exit('projects/:slug/work/detail/:id'),
   });
 
-  /** The project's work, in the browser only; read again when a move names the project. */
+  /** The project's OPEN issues, in the browser only; read again when a move names the project. */
   protected readonly work = qitsResource(
     OPEN_ISSUES,
     () => {
       const project = this.projectId();
-      return this.browser && project ? { path: { project } } : undefined;
+      return this.browser && project ? { path: { project }, query: OPEN_ISSUES_ONLY } : undefined;
     },
     {
       refreshOn: {

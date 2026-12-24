@@ -7,6 +7,7 @@ import { client as projectsClient } from '../../../../../api/projects/client.gen
 import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
 import { goldenMaster } from '../../../../../../testing/golden-masters';
 import { WorkArchivePage } from './work-archive.page';
+import { flushProjectWork } from '../../../../../../testing/project-work';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -44,9 +45,7 @@ describe('WorkArchivePage', () => {
     await settle();
     TestBed.tick();
     await settle();
-    http
-      .expectOne(`/projects/api/projects/${project.id}/work`)
-      .flush(goldenMaster(STATE, 'listProjectWork'));
+    flushProjectWork(http, project.id, goldenMaster(STATE, 'listProjectWork'));
     await settle();
     await harness.fixture.whenStable();
     return harness.routeNativeElement as HTMLElement;

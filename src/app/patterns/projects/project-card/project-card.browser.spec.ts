@@ -70,7 +70,8 @@ describe('ProjectCard (screenshots)', () => {
     fixture.detectChanges();
     await settle();
     TestBed.tick();
-    const work = http.expectOne(`/projects/api/projects/${project.id}/work`);
+    // Only its REFINED work, the count it shows (qits-5108).
+    const work = http.expectOne(`/projects/api/projects/${project.id}/work?status=REFINED`);
     const repositories = http.expectOne(`/githost/api/projects/${project.slug}/repositories`);
     // The lines are not requested until the languages section opens.
     http.expectNone('/githost/api/loc');

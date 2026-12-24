@@ -5,6 +5,7 @@ import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
 import { goldenMaster } from '../../../../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute } from '../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
+import { workListReads } from '../../../../../../testing/browser/work-reads';
 
 /**
  * Screenshots of a project's In Progress page inside the shell and the work tabs (`openRoute`), in
@@ -53,7 +54,7 @@ describe('WorkInProgressPage (screenshots)', () => {
           'qits-workspaces',
         ),
       );
-    const work = http.expectOne(`/projects/api/projects/${opened.project.id}/work`);
+    const work = workListReads(http, opened.project.id);
     if (answerWork) {
       work.flush(await goldenMaster(workState, 'listProjectWork'));
     }

@@ -9,6 +9,7 @@ import { client as workspacesClient } from '../../../../../api/workspaces/client
 import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
 import { goldenMaster, workspacesGoldenMaster } from '../../../../../../testing/golden-masters';
 import { WorkInProgressPage } from './work-in-progress.page';
+import { flushProjectWork } from '../../../../../../testing/project-work';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -70,7 +71,7 @@ describe('WorkInProgressPage', () => {
     await settle();
     TestBed.tick();
     await settle();
-    http.expectOne(`/projects/api/projects/${project.id}/work`).flush(work);
+    flushProjectWork(http, project.id, work);
     await settle();
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
@@ -142,7 +143,9 @@ describe('WorkInProgressPage', () => {
     expect(before.textContent).toContain('Refined epic');
     expect(before.textContent).not.toContain('Reported epic');
     expect(after.textContent).toContain('Verified ticket');
-    expect(after.textContent).toContain('Dropped epic');
+    // A DONE or DROPPED item is in none of the open reads (qits-5108): an agent still on one is not
+    // shown here, only on the Archive.
+    expect(after.textContent).not.toContain('Dropped epic');
     expect(after.textContent).not.toContain('Done ticket');
     // Work on a board status is on the board, once, as before.
     const board = element.querySelector<HTMLElement>('app-kanban-board')!;

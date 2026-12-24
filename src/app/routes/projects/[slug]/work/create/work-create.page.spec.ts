@@ -19,6 +19,7 @@ import {
 } from '../../../../../../testing/assignee-picker';
 import { SelectedWork } from '$core/work/selected-work';
 import { WorkCreatePage } from './work-create.page';
+import { flushProjectWork } from '../../../../../../testing/project-work';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -106,9 +107,9 @@ describe('WorkCreatePage', () => {
     TestBed.inject(SelectedWork).want();
     await ticked();
     // One item of the project, as a qits-projects with the ids lists it (qits-5034).
-    http
-      .expectOne(`/projects/api/projects/${project.id}/work`)
-      .flush({ entities: [{ id: 'w1', archetype: 'EPIC', assigneeType: null }] });
+    flushProjectWork(http, project.id, {
+      entities: [{ id: 'w1', archetype: 'EPIC', assigneeType: null }],
+    });
     await ticked();
     type('Title', 'Faster builds');
     await assigned(harness, element, 'qits-12');
@@ -165,9 +166,7 @@ describe('WorkCreatePage', () => {
     const created = goldenMaster(NO_WORK, 'createWork');
     create.flush(created, { status: 201, statusText: 'Created' });
     await ticked();
-    http
-      .expectOne(`/projects/api/projects/${project.id}/work`)
-      .flush(goldenMaster(NO_WORK, 'listProjectWork'));
+    flushProjectWork(http, project.id, goldenMaster(NO_WORK, 'listProjectWork'));
     await ticked();
     expect(TestBed.inject(Router).url).toBe(
       `/projects/${project.slug}/work/detail/${created.qualifiedId}`,

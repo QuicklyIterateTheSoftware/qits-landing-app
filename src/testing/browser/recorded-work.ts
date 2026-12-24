@@ -9,6 +9,7 @@ import { goldenMaster } from './golden-master';
 import type { WorkNode } from '$core/work/work-tree';
 import { SelectedWork } from '$core/work/selected-work';
 import { WorkspaceActivity } from '$core/workspaces/workspace-activity';
+import { workListReads } from './work-reads';
 
 /**
  * Helpers for the screenshot tests of the work patterns (`kanban-board`, `epic-card`,
@@ -68,7 +69,7 @@ export async function openRecordedWork(
   TestBed.tick();
   await settle();
   const work = await goldenMaster(state, 'listProjectWork');
-  http.expectOne(`/projects/api/projects/${project.id}/work`).flush(work);
+  workListReads(http, project.id).flush(work);
   await settle();
   await settle();
   // Not `whenStable()` yet: a VERIFIED ticket's line opens the wrapper closings' read, which keeps

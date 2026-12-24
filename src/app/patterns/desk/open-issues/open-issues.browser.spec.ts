@@ -66,7 +66,9 @@ describe('OpenIssues (screenshots)', () => {
     (fixture.nativeElement as HTMLElement).style.width = '40rem';
     fixture.detectChanges();
     await settle();
-    http.expectOne(`/projects/api/projects/${issue.projectId}/work`).flush(work);
+    http
+      .expectOne(`/projects/api/projects/${issue.projectId}/work?archetype=ISSUE&status=OPEN`)
+      .flush(work);
     // Not `whenStable()`: the issue's own read, which drawing the row starts, is a pending task
     // until it is answered (qits-2146). Draw the row, and run the effect that starts that read.
     for (let i = 0; i < 3; i++) {

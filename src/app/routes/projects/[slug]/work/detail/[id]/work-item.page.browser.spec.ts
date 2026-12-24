@@ -15,6 +15,7 @@ import {
   answerWrapperClosings,
   WRAPPER_CLOSINGS,
 } from '../../../../../../../testing/browser/recorded-work';
+import { readsWorkList, workListReads } from '../../../../../../../testing/browser/work-reads';
 
 /**
  * Screenshots of one work item's page and its actions inside the shell (`openRoute`; the page sits
@@ -218,7 +219,7 @@ describe('WorkItemPage (screenshots)', () => {
         work: 'unanswered',
       },
     );
-    http.expectOne(`/projects/api/projects/${opened.project.id}/work`).flush(work);
+    workListReads(http, opened.project.id).flush(work);
     await opened.settled();
     await answerWrapperClosings(http, opened.project.id);
     // The page's actions come from the archetype registry.
@@ -743,7 +744,7 @@ describe('WorkItemPage (screenshots)', () => {
       for (const read of http.match(`/projects/api/work/${ref}`)) {
         read.flush(await goldenMaster(state, 'getWork'));
       }
-      for (const read of http.match(`/projects/api/projects/${projectId}/work`)) {
+      for (const read of http.match(readsWorkList(projectId))) {
         read.flush(await goldenMaster(state, 'listProjectWork'));
       }
       await answered();

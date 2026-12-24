@@ -9,6 +9,7 @@ import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { githostGoldenMaster, goldenMaster } from '../../../../testing/golden-masters';
 import { ProjectCard } from './project-card';
+import { flushProjectWork } from '../../../../testing/project-work';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -52,9 +53,11 @@ describe('ProjectCard lines of code', () => {
     fixture.componentRef.setInput('project', project);
     fixture.detectChanges();
     await answered();
-    http
-      .expectOne(`/projects/api/projects/${project.id}/work`)
-      .flush(goldenMaster('a project with refined work', 'listProjectWork'));
+    flushProjectWork(
+      http,
+      project.id,
+      goldenMaster('a project with refined work', 'listProjectWork'),
+    );
     http
       .expectOne(`/githost/api/projects/${project.slug}/repositories`)
       .flush(

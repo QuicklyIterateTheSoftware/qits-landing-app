@@ -10,6 +10,7 @@ import { provideHeyApiClient } from '../../../../api/projects/client/client.gen'
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { goldenMaster } from '../../../../../testing/golden-masters';
 import { ProjectDeskPage } from './project-desk.page';
+import { flushProjectWork } from '../../../../../testing/project-work';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -146,7 +147,7 @@ describe('ProjectDeskPage', () => {
     await settle();
     TestBed.tick();
     await settle();
-    http.expectOne(`/projects/api/projects/${project.id}/work`).flush({ entities: [] });
+    flushProjectWork(http, project.id, { entities: [] });
     const request = http.expectOne(`/projects/api/projects/${project.id}/desk-triggers`);
     const answered = async () => {
       await settle();

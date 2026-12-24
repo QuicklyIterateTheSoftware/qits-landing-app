@@ -59,6 +59,7 @@ import { testWorkLink } from '../work-link';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
 import { finalize } from 'rxjs';
 import { goldenMaster } from './golden-master';
+import { isWorkListUrl } from './work-reads';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -158,10 +159,12 @@ export interface FrameReads {
    */
   readonly workspaces?: string;
   /**
-   * qits-projects' `listProjectWork` of the open project (`SelectedWork`): the shell reads it on
-   * every page of an open project for the desk icon's open issues (qits-2976), the agent pages for
-   * their items' needs (qits-2494). Default `'a project with no work'`: no badge. A spec that
-   * answers it itself (the work section's, the Desk's) passes `'unanswered'`.
+   * qits-projects' `listProjectWork` of the open project, each read `isWorkListUrl` names, all
+   * with this one recording: the shell's desk badge on every page of an open project (its OPEN
+   * issues, `ProjectOpenIssues`, qits-2976, qits-5108), and `SelectedWork`'s reads for the work
+   * pages and the agent pages' needs (qits-2494). Default `'a project with no work'`: no badge. A
+   * spec that answers them itself (the work section's, the Desk's) passes `'unanswered'`, and
+   * answers the badge's read too (`workListReads`).
    */
   readonly work?: string;
   /**
@@ -215,7 +218,8 @@ const FRAME_READS: readonly FrameRead[] = [
   {
     key: 'work',
     fallback: 'a project with no work',
-    matches: (url) => /^\/projects\/api\/projects\/[^/?]+\/work$/.test(url),
+    // The work pages' and the shell's reads, one recording for each (qits-5108, `isWorkListUrl`).
+    matches: (url) => isWorkListUrl(url),
     answer: (state) => goldenMaster(state, 'listProjectWork'),
   },
   {

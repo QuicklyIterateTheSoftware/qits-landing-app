@@ -9,6 +9,7 @@ import { provideHeyApiClient } from '../../../../../../../api/projects/client/cl
 import { EVENT_SOURCE } from '$core/events/domain-events';
 import { goldenMaster } from '../../../../../../../../testing/golden-masters';
 import { fakeRoomEvents, pastDebounce } from '../../../../../../../../testing/room-events';
+import { flushEach, readsProjectWork } from '../../../../../../../../testing/project-work';
 import { testWorkLink } from '../../../../../../../../testing/work-link';
 import { RefinementRoomPage } from './refinement-room.page';
 
@@ -95,7 +96,7 @@ describe('RefinementRoomPage', () => {
     answer('/projects/api/projects', goldenMaster('a project exists', 'listProjects'));
     await navigated;
     await turn();
-    answer(`/projects/api/projects/${project().id}/work`, goldenMaster(WORK, 'listProjectWork'));
+    flushEach(http.match(readsProjectWork(project().id)), goldenMaster(WORK, 'listProjectWork'));
     answer(
       '/projects/api/work/archetypes',
       goldenMaster('the archetype registry', 'listWorkArchetypes'),

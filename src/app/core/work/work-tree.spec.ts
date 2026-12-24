@@ -235,15 +235,25 @@ describe('WorkGraph', () => {
     expect(graph.treeOf(new Set(), ['backlog'])).toEqual([]);
   });
 
-  it('keeps an entity whose parent is not in the list as a root (an orphan)', () => {
-    const orphan = [
+  it('archives an entity whose parent is not in the list, as its closed parent would (qits-5108)', () => {
+    // The work pages read the items not yet closed: a parent they lack is DONE or DROPPED.
+    const orphans = [
       entry('lost', 'TASK', undefined, 'missing-epic'),
+      entry('open', 'FEATURE', 'IMPLEMENTING', 'dropped-epic'),
+      entry('task', 'TASK', 'READY_FOR_DEV', 'open'),
       entry('t', 'TICKET', 'READY_FOR_DEV'),
     ];
-    const graph = new WorkGraph(orphan);
-    // No status of its own and no ancestor with one: it belongs nowhere.
-    expect(graph.phaseOf(orphan[0])).toBeUndefined();
+    const graph = new WorkGraph(orphans);
+    expect(orphans.map((e) => graph.phaseOf(e))).toEqual([
+      'archive',
+      'archive',
+      'archive',
+      'board',
+    ]);
     expect(graph.tree('board').map(shape)).toEqual(['t@0']);
+    expect(graph.tree('archive').map(shape)).toEqual(['lost', 'open(task)']);
+    // Its own status stays its own.
+    expect(graph.statusOf(orphans[1])).toBe('IMPLEMENTING');
   });
 
   it('archives done and dropped work, with no columns off the board', () => {

@@ -9,6 +9,8 @@ import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { SelectedProject } from '$core/projects/selected-project';
 import { SelectedWork, WORK_REFRESH_DEBOUNCE_MS } from './selected-work';
+import type { WorkEntry } from './work.consumes';
+import { flushProjectWork, readsProjectWork } from '../../../testing/project-work';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 const debounced = () =>
@@ -16,6 +18,22 @@ const debounced = () =>
 
 const PROJECT_ID = 'p-1';
 const WORK = `/projects/api/projects/${PROJECT_ID}/work`;
+/** The open reads, one per `OPEN_WORK_QUERIES` entry (qits-5108), as the client spells them. */
+const OPEN_READS = [
+  `${WORK}?active=true`,
+  `${WORK}?status=VERIFIED`,
+  `${WORK}?archetype=FEATURE&status=DONE`,
+  `${WORK}?archetype=TASK&status=DONE`,
+];
+
+/** A work entry with the fields the reads filter by. */
+const item = (id: string, status: string, more: Partial<WorkEntry> = {}) =>
+  ({
+    qualifiedId: `qits-${id}`,
+    archetype: 'TICKET',
+    status,
+    ...more,
+  }) as WorkEntry;
 
 /**
  * `SelectedWork.followTransitions` (qits-1270, qits-2976): the open project's work is read again
@@ -36,7 +54,11 @@ describe('SelectedWork', () => {
         provideHeyApiClient(projectsClient),
         {
           provide: SelectedProject,
-          useValue: { slug: signal('qits'), project: signal({ id: PROJECT_ID, slug: 'qits' }) },
+          useValue: {
+            slug: signal('qits'),
+            project: signal({ id: PROJECT_ID, slug: 'qits' }),
+            listState: signal('loaded'),
+          },
         },
         {
           provide: DomainEvents,
@@ -61,12 +83,20 @@ describe('SelectedWork', () => {
     return scope;
   }
 
-  async function firstRead() {
+  /** Answers every open read of the work with `entities`, each read with the part its query keeps. */
+  async function answer(entities: readonly WorkEntry[] = []) {
     TestBed.tick();
     await settle();
-    http.expectOne(WORK).flush({ entities: [] });
+    flushProjectWork(http, PROJECT_ID, { entities });
     await settle();
   }
+
+  async function firstRead() {
+    await answer();
+  }
+
+  /** No read of the work is open. */
+  const noRead = () => expect(http.match(readsProjectWork(PROJECT_ID))).toEqual([]);
 
   const event = (name: string, payload: object): DomainEvent =>
     ({ id: `${name}-1`, name, payload: JSON.stringify(payload) }) as DomainEvent;
@@ -79,12 +109,12 @@ describe('SelectedWork', () => {
     await debounced();
     TestBed.tick();
     await settle();
-    http.expectOne(WORK).flush({ entities: [] });
+    expect(flushProjectWork(http, PROJECT_ID, { entities: [] })).toBe(OPEN_READS.length);
     // No second follower's read owed after it.
     await settle();
     TestBed.tick();
     await settle();
-    http.expectNone(WORK);
+    noRead();
   });
 
   it('reads the work again when an item of the project is created, by id or by slug', async () => {
@@ -92,14 +122,12 @@ describe('SelectedWork', () => {
     await firstRead();
     events.next(event('EntityCreated', { projectId: 'qits', archetype: 'ISSUE' }));
     await debounced();
-    TestBed.tick();
-    await settle();
-    http.expectOne(WORK).flush({ entities: [] });
+    await answer();
     events.next(event('EntityCreated', { projectId: 'another', archetype: 'ISSUE' }));
     await debounced();
     TestBed.tick();
     await settle();
-    http.expectNone(WORK);
+    noRead();
   });
 
   it('stops reading again once every follower is gone', async () => {
@@ -109,14 +137,189 @@ describe('SelectedWork', () => {
     one.destroy();
     events.next(event('EntityCreated', { projectId: PROJECT_ID }));
     await debounced();
-    TestBed.tick();
-    await settle();
-    http.expectOne(WORK).flush({ entities: [] });
+    await answer();
     two.destroy();
     events.next(event('EntityCreated', { projectId: PROJECT_ID }));
     await debounced();
     TestBed.tick();
     await settle();
-    http.expectNone(WORK);
+    noRead();
+  });
+
+  describe('what it reads (qits-5108)', () => {
+    const work = [
+      item('1', 'REPORTED'),
+      item('2', 'IMPLEMENTING'),
+      item('3', 'VERIFIED'),
+      item('4', 'DONE'),
+      item('5', 'DROPPED'),
+      item('6', 'DONE', { archetype: 'EPIC' }),
+      item('7', 'DONE', { archetype: 'FEATURE', parentQualifiedId: 'qits-6' }),
+      item('8', 'DONE', { archetype: 'TASK', parentQualifiedId: 'qits-7' }),
+      item('9', 'OPEN', { archetype: 'ISSUE' }),
+    ];
+    const ids = () => selected.loaded().map((entry) => entry.qualifiedId);
+    let selected: SelectedWork;
+    beforeEach(() => (selected = TestBed.inject(SelectedWork)));
+
+    it('reads the open work, VERIFIED, and the DONE features and tasks: never the whole list', async () => {
+      selected.want();
+      TestBed.tick();
+      await settle();
+      const reads = http.match(readsProjectWork(PROJECT_ID)).map((r) => r.request.urlWithParams);
+      expect(reads.sort()).toEqual([...OPEN_READS].sort());
+    });
+
+    it('is loading until every read answered, then holds what they answered, each item once', async () => {
+      selected.want();
+      TestBed.tick();
+      await settle();
+      http.expectOne(OPEN_READS[0]).flush({ entities: [item('1', 'REPORTED')] });
+      await settle();
+      expect(selected.state()).toBe('loading');
+      expect(selected.loaded()).toEqual([]);
+      // A move between the reads may answer an item twice: it is held once, as the first read has it.
+      http
+        .expectOne(OPEN_READS[1])
+        .flush({ entities: [item('1', 'VERIFIED'), item('3', 'VERIFIED')] });
+      http.expectOne(OPEN_READS[2]).flush({ entities: [] });
+      http.expectOne(OPEN_READS[3]).flush({ entities: [] });
+      await settle();
+      expect(selected.state()).toBe('loaded');
+      expect(selected.loaded()).toEqual([item('1', 'REPORTED'), item('3', 'VERIFIED')]);
+      expect(selected.holdsClosed()).toBe(false);
+    });
+
+    it('fails when one of the reads failed', async () => {
+      selected.want();
+      TestBed.tick();
+      await settle();
+      http.expectOne(OPEN_READS[0]).flush(null, { status: 500, statusText: 'Server Error' });
+      for (const url of OPEN_READS.slice(1)) http.expectOne(url).flush({ entities: [] });
+      await settle();
+      expect(selected.state()).toBe('error');
+    });
+
+    it('reads the whole list as well while a page wants the closed items, and no more after', async () => {
+      selected.want();
+      await answer(work);
+      expect(ids()).toEqual(['qits-1', 'qits-2', 'qits-9', 'qits-3', 'qits-7', 'qits-8']);
+      const page = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
+      selected.wantClosed(page.get(DestroyRef));
+      TestBed.tick();
+      await settle();
+      expect(selected.state()).toBe('loading');
+      http.expectOne(WORK).flush({ entities: work });
+      await settle();
+      expect(selected.state()).toBe('loaded');
+      expect(selected.holdsClosed()).toBe(true);
+      expect(ids()).toEqual(work.map((entry) => entry.qualifiedId));
+
+      // Read again, each read the work is made of now: the open ones and the whole list.
+      selected.reload();
+      TestBed.tick();
+      await settle();
+      expect(flushProjectWork(http, PROJECT_ID, { entities: work })).toBe(OPEN_READS.length + 1);
+      await settle();
+
+      page.destroy();
+      TestBed.tick();
+      await settle();
+      expect(selected.holdsClosed()).toBe(false);
+      expect(ids()).not.toContain('qits-6');
+      selected.reload();
+      TestBed.tick();
+      await settle();
+      expect(flushProjectWork(http, PROJECT_ID, { entities: work })).toBe(OPEN_READS.length);
+    });
+
+    it('wants the closed items for an item the open reads do not hold, once', async () => {
+      const page = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
+      selected.want();
+      selected.wantClosedWhenMissing(
+        () => selected.entryOf('qits-6') !== undefined,
+        page.get(DestroyRef),
+      );
+      await answer(work);
+      TestBed.tick();
+      await settle();
+      expect(selected.closedWanted()).toBe(true);
+      http.expectOne(WORK).flush({ entities: work });
+      await settle();
+      expect(selected.entryOf('qits-6')?.status).toBe('DONE');
+      page.destroy();
+      expect(selected.closedWanted()).toBe(false);
+    });
+
+    it('wants nothing more for an item the open reads hold', async () => {
+      const page = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
+      selected.want();
+      selected.wantClosedWhenMissing(
+        () => selected.entryOf('qits-2') !== undefined,
+        page.get(DestroyRef),
+      );
+      await answer(work);
+      TestBed.tick();
+      await settle();
+      expect(selected.closedWanted()).toBe(false);
+      http.expectNone(WORK);
+      page.destroy();
+    });
+
+    it('writes a move into the read that holds the item', async () => {
+      selected.want();
+      await answer(work);
+      selected.put('qits-2', 'VERIFIED');
+      expect(selected.entryOf('qits-2')?.status).toBe('VERIFIED');
+      expect(selected.loaded().filter((entry) => entry.qualifiedId === 'qits-2')).toHaveLength(1);
+    });
+  });
+
+  describe('in a hidden tab (qits-5108)', () => {
+    let visibility: DocumentVisibilityState;
+    beforeEach(() => {
+      visibility = 'visible';
+      vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    const show = () => {
+      visibility = 'visible';
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+
+    it('reads nothing again while hidden, and once when shown again', async () => {
+      follower();
+      await firstRead();
+      visibility = 'hidden';
+      document.dispatchEvent(new Event('visibilitychange'));
+      events.next(event('EntityTransitioned', { entities: [{ projectId: PROJECT_ID }] }));
+      await debounced();
+      events.next(event('EntityCreated', { projectId: PROJECT_ID }));
+      await debounced();
+      TestBed.tick();
+      await settle();
+      noRead();
+      show();
+      TestBed.tick();
+      await settle();
+      expect(flushProjectWork(http, PROJECT_ID, { entities: [] })).toBe(OPEN_READS.length);
+      await settle();
+      TestBed.tick();
+      await settle();
+      noRead();
+    });
+
+    it('reads nothing when shown again after hearing nothing that concerns it', async () => {
+      follower();
+      await firstRead();
+      visibility = 'hidden';
+      events.next(event('EntityTransitioned', { entities: [{ projectId: 'another' }] }));
+      await debounced();
+      show();
+      TestBed.tick();
+      await settle();
+      noRead();
+    });
   });
 });

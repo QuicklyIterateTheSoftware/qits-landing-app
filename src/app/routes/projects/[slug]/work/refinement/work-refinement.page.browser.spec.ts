@@ -4,6 +4,7 @@ import { page } from 'vitest/browser';
 import { goldenMaster } from '../../../../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute } from '../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
+import { workListReads } from '../../../../../../testing/browser/work-reads';
 
 /**
  * Screenshots of a project's Refinement page (the backlog) inside the shell and the work tabs
@@ -33,7 +34,7 @@ describe('WorkRefinementPage (screenshots)', () => {
     const opened = await openRoute((project) => `/projects/${project.slug}/work/refinement`, {
       work: 'unanswered',
     });
-    const work = http.expectOne(`/projects/api/projects/${opened.project.id}/work`);
+    const work = workListReads(http, opened.project.id);
     return { opened, work, element: page.elementLocator(opened.page) };
   }
 

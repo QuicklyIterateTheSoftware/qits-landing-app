@@ -11,6 +11,7 @@ import {
 } from '../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 import { shootWorkRefPreview } from '../../../../../../testing/browser/work-ref-preview';
+import { workListReads } from '../../../../../../testing/browser/work-reads';
 
 /**
  * Screenshots of a project's Schedule tab inside the shell and the work tabs (`openRoute`),
@@ -52,7 +53,7 @@ describe('WorkSchedulePage (screenshots)', () => {
     const opened = await openRoute((project) => `/projects/${project.slug}/work/schedule`, {
       work: 'unanswered',
     });
-    const work = http.expectOne(`/projects/api/projects/${opened.project.id}/work`);
+    const work = workListReads(http, opened.project.id);
     return {
       opened,
       element: opened.page,

@@ -25,9 +25,9 @@ import { latestReleaseRequest, requestBadge, requestTitle } from '$core/projects
 import { SelectedProject } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
 import { WORK_TABS } from '$core/work/work-tabs';
-import { deskLabel, openIssues } from '$core/work/open-issues';
-import { PROJECT_WORK } from '$core/work/project-work.operations';
-import { SelectedWork } from '$core/work/selected-work';
+import { deskLabel } from '$core/work/open-issues';
+import { ProjectOpenIssues } from '$core/work/project-open-issues';
+import { OPEN_ISSUES } from '$core/work/work.operations';
 import { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
 import { FinishToasts } from '$patterns/work/finish-toasts/finish-toasts';
 import { NotificationsMenu } from '$patterns/events/notifications-menu/notifications-menu';
@@ -268,8 +268,9 @@ export interface NavNote {
  * and the project pages share (qits-2146), never a store: the open project (`SelectedProject`),
  * its release requests (`ProjectReleaseRequests`: the sidebar's Releases line and the lightning
  * menu, which the shell hands that resource) and its ACTIVE agents (`ProjectActiveAgents`: the
- * sidebar's agents menu, which the shell hands that resource) and its work (`SelectedWork`: the
- * desk icon's badge of open issues, qits-2976). Their staleness is each resource's `refreshOn` (see each
+ * sidebar's agents menu, which the shell hands that resource) and its OPEN issues
+ * (`ProjectOpenIssues`: the desk icon's badge, qits-2976; never the project's whole work,
+ * qits-5108). Their staleness is each resource's `refreshOn` (see each
  * service). What it shows of them is data the template cannot trace to a resource of its own, so
  * it carries its data marks (qits-2141) as plain attributes: the trail's project crumb
  * (`CrumbMarks`) and the sidebar's line (`data-qits-source`, `data-qits-item`, `data-qits-derived`).
@@ -756,27 +757,29 @@ export class ShellLayout {
   });
 
   /**
-   * The open project's work (`SelectedWork`, one read of `listProjectWork` per project, shared with
-   * the work pages), followed for as long as the shell lives: the desk icon counts its issues.
+   * The open project's OPEN issues (`ProjectOpenIssues`: `listProjectWork` with
+   * `archetype=ISSUE&status=OPEN`, qits-5108), followed for as long as the shell lives: the desk
+   * icon counts them. The shell reads none of the project's other work.
    */
-  private readonly work = inject(SelectedWork);
+  private readonly issues = inject(ProjectOpenIssues);
 
   /**
    * The open project's OPEN issues, as the Desk page lists them (`openIssues`, qits-2976): the desk
-   * icon's red badge, none at 0, before the work is read or when the read failed.
+   * icon's red badge, none at 0, before they are read or when the read failed.
    *
-   * Staleness (qits-1270): `SelectedWork.followTransitions`, which the shell holds while it lives:
+   * Staleness (qits-1270): `ProjectOpenIssues.follow`, which the shell holds while it lives:
    * `EntityTransitioned` naming the open project (an issue resolved) or `EntityCreated` naming it
-   * (an issue raised) → the project's work, read again at most once a second. No poll.
+   * (an issue raised) → the open issues, read again at most once a second, in a hidden tab once it
+   * is shown again (qits-5108). No poll.
    */
-  protected readonly openIssueCount = computed(() => openIssues(this.work.loaded()).length);
+  protected readonly openIssueCount = this.issues.count;
 
   /** The desk icon's name and tooltip: `Desk`, or `Desk, 4 open issues` (qits-2976). */
   protected readonly deskName = computed(() => deskLabel(this.openIssueCount()));
 
-  /** The badge's data marks (qits-2141): a count derived from the work read's archetypes and statuses. */
+  /** The badge's data marks (qits-2141): a count derived from the open issues' archetypes and statuses. */
   protected readonly openIssueMarks = {
-    source: sourceMark(PROJECT_WORK),
+    source: sourceMark(OPEN_ISSUES),
     derived: 'archetype status',
   };
 
@@ -1415,7 +1418,7 @@ export class ShellLayout {
   constructor() {
     // A choice in a page's own navigation closes the burger's, as a sidebar link does (qits-2493).
     inject(DestroyRef).onDestroy(this.pageNav.onClose(() => this.closeNav()));
-    this.work.followTransitions(inject(DestroyRef));
+    this.issues.follow(inject(DestroyRef));
   }
 
   protected toggleNav(): void {

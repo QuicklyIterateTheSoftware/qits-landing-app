@@ -8626,6 +8626,163 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-goservice",
+            "operationId": "listProjectWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-open-issue-count",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-open-issue-count: listProjectWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project with an open issue",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/projects/${projectId}/work",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000001/work$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/work",
+        "query": {
+          "archetype": [
+            "ISSUE"
+          ],
+          "status": [
+            "OPEN"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "entities": [
+              {
+                "archetype": "ISSUE",
+                "parentQualifiedId": null,
+                "priority": 0,
+                "qualifiedId": "contract-00000001-1",
+                "status": "OPEN",
+                "title": "Lift the runner lease",
+                "unmetNeeds": 0
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.entities": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].priority": {
+              "combine": "OR",
+              "matchers": [
+                {
+                  "match": "integer"
+                },
+                {
+                  "match": "null"
+                }
+              ]
+            },
+            "$.entities[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].unmetNeeds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -8787,7 +8944,15 @@
           }
         },
         "method": "GET",
-        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/work"
+        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/work",
+        "query": {
+          "archetype": [
+            "ISSUE"
+          ],
+          "status": [
+            "OPEN"
+          ]
+        }
       },
       "response": {
         "body": {
@@ -8825,6 +8990,827 @@
               ]
             },
             "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].priority": {
+              "combine": "OR",
+              "matchers": [
+                {
+                  "match": "integer"
+                },
+                {
+                  "match": "null"
+                }
+              ]
+            },
+            "$.entities[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].unmetNeeds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "listProjectWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-open-work",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-open-work: listProjectWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a done epic with every task implemented",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/projects/${projectId}/work",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000001/work$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/work",
+        "query": {
+          "archetype": [
+            "FEATURE"
+          ],
+          "status": [
+            "DONE"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "entities": [
+              {
+                "archetype": "FEATURE",
+                "assigneeType": null,
+                "parentQualifiedId": "contract-00000001-1",
+                "priority": 0,
+                "qualifiedId": "contract-00000001-2",
+                "status": "DONE",
+                "title": "Shipped feature",
+                "unmetNeeds": 0
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.entities": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].parentQualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].priority": {
+              "combine": "OR",
+              "matchers": [
+                {
+                  "match": "integer"
+                },
+                {
+                  "match": "null"
+                }
+              ]
+            },
+            "$.entities[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].unmetNeeds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "listProjectWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-open-work",
+            "kind": "ui",
+            "route": "projects/:slug/work/acceptance, projects/:slug/work/detail/:id"
+          }
+        }
+      },
+      "description": "show-open-work: listProjectWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project with VERIFIED tickets in every wrapper verdict",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-2"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/projects/${projectId}/work",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000001/work$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/work",
+        "query": {
+          "status": [
+            "VERIFIED"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "entities": [
+              {
+                "archetype": "TICKET",
+                "assigneeType": null,
+                "parentQualifiedId": null,
+                "priority": 0,
+                "qualifiedId": "contract-00000001-1",
+                "status": "VERIFIED",
+                "title": "Nothing asked for yet",
+                "unmetNeeds": 0
+              },
+              {
+                "archetype": "TICKET",
+                "assigneeType": null,
+                "parentQualifiedId": null,
+                "priority": 0,
+                "qualifiedId": "contract-00000001-1",
+                "status": "VERIFIED",
+                "title": "Nothing asked for yet",
+                "unmetNeeds": 0
+              },
+              {
+                "archetype": "TICKET",
+                "assigneeType": null,
+                "parentQualifiedId": null,
+                "priority": 0,
+                "qualifiedId": "contract-00000001-1",
+                "status": "VERIFIED",
+                "title": "Nothing asked for yet",
+                "unmetNeeds": 0
+              },
+              {
+                "archetype": "TICKET",
+                "assigneeType": null,
+                "parentQualifiedId": null,
+                "priority": 0,
+                "qualifiedId": "contract-00000001-1",
+                "status": "VERIFIED",
+                "title": "Nothing asked for yet",
+                "unmetNeeds": 0
+              },
+              {
+                "archetype": "TICKET",
+                "assigneeType": null,
+                "parentQualifiedId": null,
+                "priority": 0,
+                "qualifiedId": "contract-00000001-1",
+                "status": "VERIFIED",
+                "title": "Nothing asked for yet",
+                "unmetNeeds": 0
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.entities": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 5,
+                  "min": 5
+                }
+              ]
+            },
+            "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].priority": {
+              "combine": "OR",
+              "matchers": [
+                {
+                  "match": "integer"
+                },
+                {
+                  "match": "null"
+                }
+              ]
+            },
+            "$.entities[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].unmetNeeds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "listProjectWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-open-work",
+            "kind": "ui",
+            "route": "projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/detail/:id, projects/:slug/work/in-progress, projects/:slug/work/refinement, projects/:slug/work/schedule"
+          }
+        }
+      },
+      "description": "show-open-work: listProjectWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project with work in every status",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/projects/${projectId}/work",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000001/work$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/work",
+        "query": {
+          "active": [
+            "true"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "entities": [
+              {
+                "archetype": "EPIC",
+                "assigneeType": null,
+                "parentQualifiedId": null,
+                "priority": 0,
+                "qualifiedId": "contract-00000001-1",
+                "status": "REPORTED",
+                "title": "Reported epic",
+                "unmetNeeds": 0
+              },
+              {
+                "archetype": "FEATURE",
+                "assigneeType": null,
+                "parentQualifiedId": "contract-00000001-19",
+                "priority": 0,
+                "qualifiedId": "contract-00000001-20",
+                "status": "IMPLEMENTING",
+                "title": "Started feature",
+                "unmetNeeds": 0
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.entities": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.priority": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "integer"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.unmetNeeds": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.parentQualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.priority": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "integer"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.unmetNeeds": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "listProjectWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-open-work",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-open-work: listProjectWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "an epic with tasks in every status",
+          "params": {
+            "epicId": "00000000-0000-4000-8000-000000000001",
+            "projectId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/projects/${projectId}/work",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000002/work$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000002/work",
+        "query": {
+          "archetype": [
+            "TASK"
+          ],
+          "status": [
+            "DONE"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "entities": [
+              {
+                "archetype": "TASK",
+                "assigneeType": null,
+                "parentQualifiedId": "contract-00000001-2",
+                "priority": 0,
+                "qualifiedId": "contract-00000001-10",
+                "status": "DONE",
+                "title": "Done task",
+                "unmetNeeds": 0
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.entities": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].parentQualifiedId": {
               "combine": "AND",
               "matchers": [
                 {
@@ -15742,7 +16728,12 @@
           }
         },
         "method": "GET",
-        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/work"
+        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/work",
+        "query": {
+          "status": [
+            "REFINED"
+          ]
+        }
       },
       "response": {
         "body": {
@@ -15817,253 +16808,12 @@
           }
         },
         "method": "GET",
-        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/work"
-      },
-      "response": {
-        "body": {
-          "content": {
-            "entities": [
-              {
-                "archetype": "EPIC",
-                "parentQualifiedId": null,
-                "priority": 0,
-                "qualifiedId": "contract-00000001-1",
-                "status": "REFINED",
-                "title": "Refined epic",
-                "unmetNeeds": 0
-              },
-              {
-                "archetype": "EPIC",
-                "parentQualifiedId": null,
-                "priority": 0,
-                "qualifiedId": "contract-00000001-1",
-                "status": "REFINED",
-                "title": "Refined epic",
-                "unmetNeeds": 0
-              },
-              {
-                "archetype": "EPIC",
-                "parentQualifiedId": null,
-                "priority": 0,
-                "qualifiedId": "contract-00000001-1",
-                "status": "REFINED",
-                "title": "Refined epic",
-                "unmetNeeds": 0
-              },
-              {
-                "archetype": "EPIC",
-                "parentQualifiedId": null,
-                "priority": 0,
-                "qualifiedId": "contract-00000001-1",
-                "status": "REFINED",
-                "title": "Refined epic",
-                "unmetNeeds": 0
-              },
-              {
-                "archetype": "EPIC",
-                "parentQualifiedId": null,
-                "priority": 0,
-                "qualifiedId": "contract-00000001-1",
-                "status": "REFINED",
-                "title": "Refined epic",
-                "unmetNeeds": 0
-              }
-            ]
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
+        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/work",
+        "query": {
+          "status": [
+            "REFINED"
           ]
-        },
-        "matchingRules": {
-          "body": {
-            "$.entities": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type",
-                  "max": 5,
-                  "min": 5
-                }
-              ]
-            },
-            "$.entities[*].archetype": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.entities[*].priority": {
-              "combine": "OR",
-              "matchers": [
-                {
-                  "match": "integer"
-                },
-                {
-                  "match": "null"
-                }
-              ]
-            },
-            "$.entities[*].qualifiedId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.entities[*].status": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.entities[*].title": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.entities[*].unmetNeeds": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            }
-          },
-          "header": {
-            "Content-Type": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "application/json.*"
-                }
-              ]
-            }
-          }
-        },
-        "status": 200
-      },
-      "type": "Synchronous/HTTP"
-    },
-    {
-      "comments": {
-        "references": {
-          "qits-call": {
-            "app": "qits-projects-goservice",
-            "operationId": "listProjectWork"
-          },
-          "qits-trigger": {
-            "app": "qits-landing-app",
-            "interaction": "show-project-work",
-            "kind": "ui",
-            "route": "projects"
-          }
         }
-      },
-      "description": "show-project-work: listProjectWork",
-      "pending": false,
-      "providerStates": [
-        {
-          "name": "two projects exist",
-          "params": {
-            "projectId": "00000000-0000-4000-8000-000000000001",
-            "secondProjectId": "00000000-0000-4000-8000-000000000002"
-          }
-        }
-      ],
-      "request": {
-        "generators": {
-          "path": {
-            "expression": "/projects/api/projects/${projectId}/work",
-            "type": "ProviderState"
-          }
-        },
-        "matchingRules": {
-          "path": {
-            "combine": "AND",
-            "matchers": [
-              {
-                "match": "regex",
-                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000001/work$"
-              }
-            ]
-          }
-        },
-        "method": "GET",
-        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/work"
       },
       "response": {
         "body": {
@@ -16073,27 +16823,27 @@
                 "archetype": "EPIC",
                 "parentQualifiedId": null,
                 "priority": 0,
-                "qualifiedId": "qits-00000001-1",
+                "qualifiedId": "contract-00000001-1",
                 "status": "REFINED",
-                "title": "Unified SPA",
+                "title": "Refined epic",
                 "unmetNeeds": 0
               },
               {
                 "archetype": "EPIC",
                 "parentQualifiedId": null,
                 "priority": 0,
-                "qualifiedId": "qits-00000001-1",
+                "qualifiedId": "contract-00000001-1",
                 "status": "REFINED",
-                "title": "Unified SPA",
+                "title": "Refined epic",
                 "unmetNeeds": 0
               },
               {
                 "archetype": "EPIC",
                 "parentQualifiedId": null,
                 "priority": 0,
-                "qualifiedId": "qits-00000001-1",
+                "qualifiedId": "contract-00000001-1",
                 "status": "REFINED",
-                "title": "Unified SPA",
+                "title": "Refined epic",
                 "unmetNeeds": 0
               }
             ]
@@ -16191,6 +16941,185 @@
                 {
                   "match": "type"
                 },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "listProjectWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-project-work",
+            "kind": "ui",
+            "route": "projects"
+          }
+        }
+      },
+      "description": "show-project-work: listProjectWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "two projects exist",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "secondProjectId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/projects/${projectId}/work",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000001/work$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/work",
+        "query": {
+          "status": [
+            "REFINED"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "entities": [
+              {
+                "archetype": "EPIC",
+                "parentQualifiedId": null,
+                "priority": 0,
+                "qualifiedId": "qits-00000001-1",
+                "status": "REFINED",
+                "title": "Unified SPA",
+                "unmetNeeds": 0
+              },
+              {
+                "archetype": "EPIC",
+                "parentQualifiedId": null,
+                "priority": 0,
+                "qualifiedId": "qits-00000001-1",
+                "status": "REFINED",
+                "title": "Unified SPA",
+                "unmetNeeds": 0
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.entities": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].priority": {
+              "combine": "OR",
+              "matchers": [
+                {
+                  "match": "integer"
+                },
+                {
+                  "match": "null"
+                }
+              ]
+            },
+            "$.entities[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].unmetNeeds": {
+              "combine": "AND",
+              "matchers": [
                 {
                   "match": "type"
                 },

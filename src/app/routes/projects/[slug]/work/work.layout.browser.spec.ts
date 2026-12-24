@@ -10,6 +10,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../testing/browser/app-route';
+import { workListReads } from '../../../../../testing/browser/work-reads';
 
 /**
  * Screenshots of the work section's tabs inside the shell (`openRoute`), over the real tab pages
@@ -64,7 +65,7 @@ describe('WorkLayout (screenshots)', () => {
           ),
         );
     }
-    const work = http.expectOne(`/projects/api/projects/${opened.project.id}/work`);
+    const work = workListReads(http, opened.project.id);
     const layout = opened.frame.querySelector<HTMLElement>('app-work-layout')!;
     // A locator finds the element by what it shows when made, so make it once the page is drawn.
     return {
@@ -90,7 +91,8 @@ describe('WorkLayout (screenshots)', () => {
       'Schedule 4',
       'In Progress 9',
       'Acceptance 2',
-      'Archive 4',
+      // No count until the Archive has read the closed items (qits-5108).
+      'Archive',
       'Orphaned',
     ]);
     expect(tabs.elements().map((a) => a.getAttribute('href'))).toEqual([
@@ -225,7 +227,8 @@ describe('WorkLayout (screenshots)', () => {
       'Schedule 4',
       'In Progress 9',
       'Acceptance 2',
-      'Archive 4',
+      // No count until the Archive has read the closed items (qits-5108).
+      'Archive',
       'Orphaned',
     ]);
     expect(links.elements().map((a) => a.getAttribute('aria-current'))).toEqual([

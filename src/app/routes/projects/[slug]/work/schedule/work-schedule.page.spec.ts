@@ -8,6 +8,7 @@ import { provideHeyApiClient } from '../../../../../api/projects/client/client.g
 import { goldenMaster } from '../../../../../../testing/golden-masters';
 import { provideTestPlatformOrigins } from '../../../../../../testing/platform-origins';
 import { WorkSchedulePage } from './work-schedule.page';
+import { flushProjectWork } from '../../../../../../testing/project-work';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -52,7 +53,7 @@ describe('WorkSchedulePage', () => {
     await settle();
     TestBed.tick();
     await settle();
-    http.expectOne(`/projects/api/projects/${project.id}/work`).flush(work);
+    flushProjectWork(http, project.id, work);
     await settle();
     TestBed.tick();
     await settle();

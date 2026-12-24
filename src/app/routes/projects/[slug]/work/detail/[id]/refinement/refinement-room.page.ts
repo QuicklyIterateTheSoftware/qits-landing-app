@@ -516,6 +516,8 @@ export class RefinementRoomPage {
   constructor() {
     const destroy = inject(DestroyRef);
     this.work.followTransitions(destroy);
+    // A closed item is in the whole list only (qits-5108).
+    this.work.wantClosedWhenMissing(() => !!this.entry(), destroy);
     if (!this.browser) return;
     this.archetypes.want();
     // Entering the room asks for its session once, unless it runs or is on its way.

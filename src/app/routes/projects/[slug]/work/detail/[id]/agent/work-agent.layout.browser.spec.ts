@@ -9,6 +9,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../../../../testing/browser/app-route';
+import { workListReads } from '../../../../../../../../testing/browser/work-reads';
 
 /**
  * A work item's old agent address inside the shell (`openRoute`), answered with golden masters: the
@@ -49,9 +50,7 @@ describe('WorkAgentLayout (screenshots)', () => {
       (project) => `/projects/${project.slug}/work/detail/${qualifiedId}/agent${tab}`,
       { work: 'unanswered' },
     );
-    http
-      .expectOne(`/projects/api/projects/${opened.project.id}/work`)
-      .flush(await goldenMaster(WORK, 'listProjectWork'));
+    workListReads(http, opened.project.id).flush(await goldenMaster(WORK, 'listProjectWork'));
     await opened.settled();
     return opened;
   }

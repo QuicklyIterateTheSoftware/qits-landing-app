@@ -13,6 +13,16 @@ import { PendingFinishes } from './pending-finishes';
 import { SelectedWork } from './selected-work';
 import type { WorkEntry } from './work.consumes';
 import { WorkMoves } from './work-moves';
+import {
+  expectNoProjectWorkRead,
+  failProjectWork,
+  flushEach,
+  flushProjectWork,
+  keptBy,
+  projectWorkReads,
+  wireQuery,
+} from '../../../testing/project-work';
+import { OPEN_WORK_QUERIES } from './work-queries';
 
 /*
  * Ported from `work.store.spec.ts` (qits-2146): `WorkStore`'s per-project `load`/`byProject` record,
@@ -31,7 +41,6 @@ const drain = async () => {
 
 /** The recorded project's id: every work state seeds its project under this frozen id. */
 const ID = '00000000-0000-4000-8000-000000000001';
-const WORK = `/projects/api/projects/${ID}/work`;
 
 describe('WorkMoves', () => {
   let http: HttpTestingController;
@@ -68,7 +77,7 @@ describe('WorkMoves', () => {
     work.want();
     TestBed.tick();
     await settle();
-    http.expectOne(WORK).flush({ entities });
+    flushProjectWork(http, ID, { entities });
     await settle();
     return { work, moves: TestBed.inject(WorkMoves), pending: TestBed.inject(PendingFinishes) };
   }
@@ -81,24 +90,29 @@ describe('WorkMoves', () => {
       TestBed.inject(WorkMoves);
       TestBed.tick();
       await settle();
-      http.expectNone(WORK);
+      expectNoProjectWorkRead(http, ID);
     });
 
-    it('reads a project’s whole planning tree once', async () => {
+    it('reads a project’s open work once: never its closed items (qits-5108)', async () => {
       const work = TestBed.inject(SelectedWork);
       const recorded = goldenMaster('a project with refined work', 'listProjectWork');
       work.want();
       expect(work.state()).toBe('loading');
       TestBed.tick();
       await settle();
-      http.expectOne(WORK).flush(recorded);
+      flushProjectWork(http, ID, recorded);
       await settle();
       expect(work.state()).toBe('loaded');
-      expect(work.entries()).toHaveLength(recorded.entities.length);
+      // The state's DONE ticket is in none of the open reads.
+      const open = recorded.entities.filter((entry: WorkEntry) =>
+        OPEN_WORK_QUERIES.some((query) => keptBy(wireQuery(query))(entry)),
+      );
+      expect(open.length).toBeLessThan(recorded.entities.length);
+      expect(work.entries()).toHaveLength(open.length);
       work.want();
       TestBed.tick();
       await settle();
-      http.expectNone(WORK);
+      expectNoProjectWorkRead(http, ID);
     });
 
     it('holds no entry for a project with no work', async () => {
@@ -106,7 +120,7 @@ describe('WorkMoves', () => {
       work.want();
       TestBed.tick();
       await settle();
-      http.expectOne(WORK).flush(goldenMaster('a project with no work', 'listProjectWork'));
+      flushProjectWork(http, ID, goldenMaster('a project with no work', 'listProjectWork'));
       await settle();
       expect(work.state()).toBe('loaded');
       expect(work.entries()).toEqual([]);
@@ -117,13 +131,13 @@ describe('WorkMoves', () => {
       work.want();
       TestBed.tick();
       await settle();
-      http.expectOne(WORK).flush(null, { status: 500, statusText: 'Server Error' });
+      failProjectWork(http, ID, 500, 'Server Error');
       await settle();
       expect(work.state()).toBe('error');
       work.reload();
       TestBed.tick();
       await settle();
-      http.expectOne(WORK);
+      projectWorkReads(http, ID);
     });
 
     it('reads one at a time: reloads during a read wait for it, then read once more together (qits-1684)', async () => {
@@ -132,26 +146,26 @@ describe('WorkMoves', () => {
       work.reload();
       TestBed.tick();
       await settle();
-      const slow = http.expectOne(WORK);
+      const slow = projectWorkReads(http, ID);
 
       work.reload();
       work.reload();
       TestBed.tick();
       await settle();
-      http.expectNone(WORK);
+      expectNoProjectWorkRead(http, ID);
 
-      slow.flush({ entities: [ticket] });
+      flushEach(slow, { entities: [ticket] });
       await settle();
       TestBed.tick();
       await settle();
       TestBed.tick();
       await settle();
-      http.expectOne(WORK).flush({ entities: [{ ...ticket, status: 'DONE' }] });
+      flushProjectWork(http, ID, { entities: [{ ...ticket, status: 'VERIFYING' }] });
       await settle();
       TestBed.tick();
       await settle();
-      http.expectNone(WORK);
-      expect(statusOf(work, 'qits-1')).toBe('DONE');
+      expectNoProjectWorkRead(http, ID);
+      expect(statusOf(work, 'qits-1')).toBe('VERIFYING');
     });
   });
 
@@ -280,30 +294,33 @@ describe('WorkMoves', () => {
       work.reload();
       TestBed.tick();
       await drain();
-      const stale = http.expectOne(WORK);
+      const stale = projectWorkReads(http, ID);
       epicMove.flush({ status: 'DONE' });
       await drain();
       expect(statusOf(work, 'qits-2')).toBe('DONE');
 
       // The answered move dropped the read on its way: its answer is not believed.
-      stale.flush({ entities: [{ ...ticket, status: 'DONE' }, epic] });
+      flushEach(stale, { entities: [{ ...ticket, status: 'DONE' }, epic] });
       await drain();
       expect(statusOf(work, 'qits-2')).toBe('DONE');
       expect(statusOf(work, 'qits-1')).toBe('DONE');
 
-      // A read that started after the finish is believed again.
+      // A read that started after the finish is believed again: the finished items are in none of
+      // the open reads (qits-5108), and an item still open shows as read.
       work.reload();
       TestBed.tick();
       await drain();
-      http.expectOne(WORK).flush({
+      flushProjectWork(http, ID, {
         entities: [
           { ...ticket, status: 'DONE' },
           { ...epic, status: 'DONE', title: 'Read again' },
+          { id: 'o-1', qualifiedId: 'qits-3', archetype: 'TICKET', status: 'REPORTED' },
         ],
       });
       await drain();
-      expect(statusOf(work, 'qits-2')).toBe('DONE');
-      expect(work.loaded().find((e) => e.qualifiedId === 'qits-2')?.title).toBe('Read again');
+      expect(statusOf(work, 'qits-2')).toBeUndefined();
+      expect(statusOf(work, 'qits-1')).toBeUndefined();
+      expect(statusOf(work, 'qits-3')).toBe('REPORTED');
     });
 
     it('asks once for an item already waiting', async () => {
