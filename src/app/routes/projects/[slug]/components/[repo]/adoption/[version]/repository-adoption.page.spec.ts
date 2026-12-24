@@ -90,13 +90,14 @@ describe('RepositoryAdoptionPage', () => {
     const navigated = harness.navigateByUrl(
       `/projects/${project.slug}/components/${release.repository}/adoption/${release.version}`,
     );
-    await settle();
-    http.expectOne('/projects/api/projects').flush(list);
     await navigated;
     await answered(harness);
     const read = adoptionRead();
     if (status === 200) read.flush(body as object);
     else read.flush(body as object, { status, statusText: 'Error' });
+    await answered(harness);
+    // The graph's links ask for the open project; a page that draws no graph asks for none.
+    for (const projects of http.match('/projects/api/projects')) projects.flush(list);
     await answered(harness);
     const element = harness.routeNativeElement as HTMLElement;
     return { harness, element };

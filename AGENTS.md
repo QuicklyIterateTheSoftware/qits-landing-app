@@ -2147,8 +2147,10 @@ the repositories downstream and those carrying it. The chart is a DAG drawn left
 pure `adoptionChart` (`core/maintenance/adoption-chart.ts`, its own spec): one column per distinct
 depth, one fixed 240x116 card per repository however many parents reach it, rows at the mean row
 of the parents (ties by name), an edge only to a parent that is drawn, every depth-1 card off the
-release; the SVG edges come from the same arithmetic, and the chart scrolls sideways inside its own
-box, never the page. A card's chip is ADOPTED (with `adoptedVersion` and when) or PENDING, quiet
+release; the edges come from the same arithmetic. `app-adoption-graph`
+(`patterns/maintenance/adoption-graph/`, qits-5149) draws it on an `ngx-vflow` canvas for reading:
+a drag pans, a pinch, Ctrl and the wheel or its buttons zoom, the wheel alone scrolls the page, and
+no card moves or connects. A card's chip is ADOPTED (with `adoptedVersion` and when) or PENDING, quiet
 and neutral, never an error. An adopter whose `repositoryStatus` is `OK` links its Depends on;
 `ABSENT` says "absent". No adopter is "This release reached no repository."; no package a notice
 that the service holds no bill of materials for it. A 403 is a refusal, else Retry. Staleness:
