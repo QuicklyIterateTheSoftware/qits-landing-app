@@ -155,4 +155,15 @@ describe('DomainEvents', () => {
     expect(sources).toHaveLength(0);
     expect(completed).toBe(true);
   });
+
+  it('opens its stream in a unit test that provides no source, and nothing fails (qits-5189)', () => {
+    TestBed.configureTestingModule({ providers: [provideTestPlatformOrigins({ events: '' })] });
+    const events = TestBed.inject(DomainEvents);
+    const heard = events.on(['SCMRelease']).subscribe();
+    vi.advanceTimersByTime(REOPEN_DEBOUNCE_MS);
+    expect(events.subscribedNames).toBe('SCMRelease');
+    heard.unsubscribe();
+    vi.advanceTimersByTime(REOPEN_DEBOUNCE_MS);
+    expect(events.subscribedNames).toBe('');
+  });
 });
