@@ -527,7 +527,7 @@ describe('UiBuilderPage (screenshots)', () => {
     // ...then reads the project's named agents, as recorded: ui-builder IDLE on its command.
     http
       .expectOne(`/projects/api/projects/${opened.project.id}/agents`)
-      .flush(await goldenMaster('a project whose named agent is running', 'listAgents'));
+      .flush(await goldenMaster('a project whose agents qits-workspaces runs', 'listAgents'));
     await opened.settled();
     await commands.parkPointer();
     const dialog = view.getByRole('dialog', { name: 'UI builder agent' });

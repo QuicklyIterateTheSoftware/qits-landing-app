@@ -37,7 +37,7 @@ interface GeneratedPact {
   }[];
 }
 
-const UUID = '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
+const QUALIFIED_ID = '^.+-rr-[0-9]+$';
 const OPEN_ENDED: Rule = { combine: 'AND', matchers: [{ match: 'type', min: 0 }] };
 const TYPE_OR_NULL: Rule = { combine: 'OR', matchers: [{ match: 'type' }, { match: 'null' }] };
 
@@ -48,7 +48,7 @@ export const bindable = (consumes: readonly string[]) =>
 
 /**
  * What `listProjectReleaseRequests` asks of the one representative request, path by path (relative
- * to the request), made from `LIST_PROJECT_RELEASE_REQUESTS`: the id by its form, every other field
+ * to the request), made from `LIST_PROJECT_RELEASE_REQUESTS`: the qualified id by its form, every other field
  * by type or null (most are null on some request: no version before the tag, no conflict, no
  * approver), and every array open-ended (`type`, min 0, no max). Arrays grow as qits-maintenance
  * learns automation kinds and qits-projects gates and phases, so none may be pinned to the length
@@ -61,8 +61,8 @@ const REQUEST_RULES: Rules = Object.fromEntries(
     const leaf = `$.${path.replace(/^requests\[\]\./, '')}`.replaceAll('[]', '[*]');
     const arrays = [...leaf.matchAll(/\[\*\]/g)].map((m) => leaf.slice(0, m.index));
     const rule: Rule =
-      leaf === '$.id'
-        ? { combine: 'AND', matchers: [{ match: 'regex', regex: UUID }] }
+      leaf === '$.qualifiedId'
+        ? { combine: 'AND', matchers: [{ match: 'regex', regex: QUALIFIED_ID }] }
         : TYPE_OR_NULL;
     return [...arrays.map((array) => [array, OPEN_ENDED] as const), [leaf, rule] as const];
   }),

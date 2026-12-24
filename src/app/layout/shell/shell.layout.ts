@@ -1057,7 +1057,7 @@ export class ShellLayout {
       title: `${text}: ${requestTitle(latest)} (${badge.label})`,
       marks: {
         source: sourceMark(PROJECT_RELEASE_REQUESTS),
-        item: itemMark('id', latest.id),
+        item: itemMark('qualifiedId', latest.qualifiedId),
         derived: 'repoName version state approvalRequired approvalState updatedAt',
       },
     };

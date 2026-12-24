@@ -1,4 +1,4 @@
-import { inferLanes, layoutGraph, sourceLabels } from './commit-graph';
+import { inferLanes, layoutGraph, placeCommits, sourceLabels } from './commit-graph';
 
 // Pure layout, so hand-built commits.
 
@@ -10,10 +10,14 @@ describe('commit graph', () => {
       { hash: 'a', parents: ['root-outside'] },
     ]);
     expect(graph.width).toBe(1);
-    expect(graph.rows.map((row) => [row.lane, row.incoming, row.edges])).toEqual([
-      [0, false, [{ from: 0, to: 0 }]],
-      [0, true, [{ from: 0, to: 0 }]],
-      [0, true, []],
+    expect(graph.rows.map((row) => [row.lane, row.level])).toEqual([
+      [0, 0],
+      [0, 1],
+      [0, 2],
+    ]);
+    expect(graph.links).toEqual([
+      { from: 'c', to: 'b' },
+      { from: 'b', to: 'a' },
     ]);
   });
 
@@ -26,15 +30,31 @@ describe('commit graph', () => {
       { hash: 'x', parents: [] },
     ]);
     expect(graph.width).toBe(2);
-    const [m, f2, f1, x] = graph.rows;
-    expect(m.edges).toEqual([
-      { from: 0, to: 0 },
-      { from: 0, to: 1 },
+    expect(graph.rows).toEqual([
+      { hash: 'm', lane: 0, level: 0 },
+      { hash: 'f2', lane: 1, level: 1 },
+      { hash: 'f1', lane: 1, level: 2 },
+      { hash: 'x', lane: 0, level: 3 },
     ]);
-    expect([f2.lane, f2.passing]).toEqual([1, [0]]);
-    expect(f1.lane).toBe(1);
-    expect([x.lane, x.converging]).toEqual([0, [1]]);
-    expect(x.below).toEqual([]);
+    expect(graph.links.map((link) => `${link.from}→${link.to}`)).toEqual([
+      'm→x',
+      'm→f2',
+      'f2→f1',
+      'f1→x',
+    ]);
+  });
+
+  it('sets unrelated commits of different lanes side by side, and links no parent not shown', () => {
+    const graph = placeCommits(
+      [
+        { hash: 'a', lane: 0, parents: ['c', 'gone', 'c'] },
+        { hash: 'b', lane: 1, parents: [] },
+        { hash: 'c', lane: 0, parents: [] },
+      ],
+      2,
+    );
+    expect(graph.rows.map((row) => row.level)).toEqual([0, 0, 1]);
+    expect(graph.links).toEqual([{ from: 'a', to: 'c' }]);
   });
 
   it('reuses a freed lane for the next line that needs one', () => {

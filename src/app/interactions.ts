@@ -616,9 +616,8 @@ export const INTERACTIONS = {
   'open-listed-release-request':
     'A row on the Release Requests page opens the request, its queue, its check or its work item',
   /**
-   * `release-request.page.ts`: a request's page opens the work item an item of its head names, or
-   * the project's work where a failed gate filed a bug ticket. Navigates only, and names no pact
-   * (epic qits-2000).
+   * `release-request.page.ts`: a request's page opens the work item an item of its head names.
+   * Navigates only, and names no pact (epic qits-2000).
    */
   'open-release-request-work': 'A release request’s page opens the work item it carries',
   /**
@@ -2475,10 +2474,11 @@ export const INTERACTIONS = {
   /** `room-sketch.ts` via `REPLACE_REFINEMENT_ATTACHMENT`: Save over an opened sketch. */
   'replace-refinement-sketch': 'Saving an opened sketch replaces it in place',
   /**
-   * `room-session-tree.ts` via `ROOM_SESSION_TREE` (qits-3089, qits-workspace-daemon's
-   * `listAgentSessions`): the Session tab lists the room's sessions, forks nested under their origin.
+   * `room-session-tree.ts` via `ROOM_AGENT_SESSIONS` (qits-3089, qits-4855, qits-workspaces'
+   * `listAgentSessions`): the Session tab lists the sessions of the room's agent.
    */
-  'show-refinement-sessions': 'The room’s Session tab lists the room’s sessions and their forks',
+  'show-refinement-sessions':
+    'The room’s Session tab lists the room’s sessions and their sub-agents',
   /**
    * `project-builds.page.ts` via `PROJECT_RELEASE_STEPS` (qits-3953, qits-release's
    * `listProjectReleaseSteps`): the Builds page lists the project's step runs in the order they

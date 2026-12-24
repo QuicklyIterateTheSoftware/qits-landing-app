@@ -13,7 +13,7 @@ import { RoomSession } from './room-session';
 /**
  * The room's Session tab over qits-projects' recording "a ticket with a design": its room STARTING
  * (queued at the desk), and STOPPED as its stop answered it. A running session on a command is
- * derived from the recorded room (RUNNING, command `desk-command-1`): no recording holds one. The
+ * derived from the recorded room (RUNNING, command `desk-command-1`, agent `agent-1`). The
  * terminal's socket is a fake (`WEB_SOCKET`).
  */
 const STATE = 'a ticket with a design';
@@ -160,10 +160,11 @@ describe('RoomSession', () => {
       ...recorded('getRefinement'),
       runtimeStatus: 'RUNNING',
       commandId: 'desk-command-1',
+      agentId: 'agent-1',
     });
     fixture.detectChanges();
     expect(sockets.map((s) => s.url)).toEqual([
-      `wss://projects.qits.example${recorded('getRefinement').deskBase}terminal/commands/desk-command-1`,
+      'wss://workspaces.qits.example/workspaces/agent/agent-1/terminal',
     ]);
     sockets[0].open();
     fixture.detectChanges();
@@ -173,7 +174,19 @@ describe('RoomSession', () => {
     expect(sockets[0].closed).toBe(true);
   });
 
-  it('attaches at qits-workspaces while that service runs the session', () => {
+  it('says how to get a terminal when the running session names no agent, and attaches nowhere', () => {
+    fixture.componentInstance.room.set({
+      ...recorded('getRefinement'),
+      runtimeStatus: 'RUNNING',
+      commandId: 'desk-command-1',
+    });
+    fixture.detectChanges();
+    expect(sockets).toHaveLength(0);
+    expect(text()).toContain('The session names no agent, so there is no terminal to show.');
+    expect(button('Stop')).toBeDefined();
+  });
+
+  it('attaches to the recorded room’s agent', () => {
     const { refinement } = goldenMaster(
       'a project whose agents qits-workspaces runs',
       'getRefinement',

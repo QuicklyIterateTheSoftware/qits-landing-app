@@ -2836,7 +2836,7 @@
           "content": [
             {
               "connected": true,
-              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "lab",
               "reservations": {
                 "desk": 1,
                 "workspace": 2
@@ -2876,12 +2876,11 @@
                 }
               ]
             },
-            "$[*].id": {
+            "$[*].name": {
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                  "match": "type"
                 }
               ]
             },
@@ -2981,7 +2980,6 @@
                   "busyPercent": 42.5,
                   "cores": 16
                 },
-                "id": "00000000-0000-4000-8000-000000000001",
                 "leases": {
                   "queued": 0,
                   "running": 1
@@ -3046,15 +3044,6 @@
               "matchers": [
                 {
                   "match": "type"
-                }
-              ]
-            },
-            "$.targets[*].id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
             },
@@ -7853,12 +7842,12 @@
               "detail": null,
               "grantedAt": "2026-01-01T00:00:00Z",
               "id": "00000000-0000-4000-8000-000000000003",
-              "ownerApp": "qits-projects",
+              "ownerApp": "qits-workspaces-goservice",
               "ownerRef": "00000000-0000-4000-8000-000000000004",
               "releaseMemory": null,
               "requestedAt": "2026-01-01T00:00:00Z",
               "role": null,
-              "slotType": "DESK",
+              "slotType": "WORKSPACE",
               "state": "RUNNING",
               "workKey": null
             },

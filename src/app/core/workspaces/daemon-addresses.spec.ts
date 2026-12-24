@@ -3,7 +3,6 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { client as workspaceDaemonClient } from '../../api/workspace-daemon/client.gen';
 import { provideHeyApiClient } from '../../api/workspace-daemon/client/client.gen';
-import { ROOM_SESSION_TREE } from '$core/refinement/room-sessions.operations';
 import { AGENT_TRANSCRIPT, PROMPT_REFINEMENT } from './agent-chat.operations';
 import { WORKTREE_DETECTION, WORKTREE_FILE, WORKTREE_FILES } from './agent-files.operations';
 import { HOME_PLUGINS, PLUGIN_INSTALL } from './agent-plugins.operations';
@@ -13,9 +12,8 @@ import { containerRoute } from './container-proxy';
 import { installPluginParams } from './plugin-catalogue';
 
 const WORKSPACES = 'https://workspaces.qits.example';
-const PROJECTS = 'https://projects.qits.example';
 
-/** Every operation of the agent daemon's one client goes to its own proxy, each id escaped once. */
+/** Every operation of the agent daemon's one client goes to qits-workspaces' proxy, each id escaped once. */
 describe('the agent daemon’s addresses', () => {
   const slot = containerRoute(WORKSPACES, 7);
   const agent = (route: Parameters<typeof agentRoute>[2]) => agentRoute(WORKSPACES, 'a/1', route);
@@ -47,10 +45,6 @@ describe('the agent daemon’s addresses', () => {
     [
       `GET ${WORKSPACES}/workspaces/agent/a%2F1/detection`,
       () => WORKTREE_DETECTION.fetch(agent('detection')),
-    ],
-    [
-      `GET ${PROJECTS}/projects/container/p%2F1/agent-sessions`,
-      () => ROOM_SESSION_TREE.fetch({ baseUrl: PROJECTS, path: { projectId: 'p/1' } }),
     ],
   ])('%s', async (address, call) => {
     TestBed.configureTestingModule({

@@ -142,7 +142,7 @@ export const DEFAULT_MAIN_BRANCH = 'main';
  * keeps the action off where it would be.
  */
 export function canMoveSource(
-  request: Pick<ReleaseRequest, 'state' | 'queuedBehind' | 'queuedBehindQualifiedId' | 'sources'>,
+  request: Pick<ReleaseRequest, 'state' | 'queuedBehindQualifiedId' | 'sources'>,
   source: ReleaseSource,
   mainBranch: string = DEFAULT_MAIN_BRANCH,
 ): boolean {
@@ -154,7 +154,7 @@ export function canMoveSource(
     source.name !== main;
   if (!branch(source)) return false;
   if (!MOVABLE_STATES.has(request.state ?? '')) return false;
-  if (request.queuedBehind?.trim() || request.queuedBehindQualifiedId?.trim()) return false;
+  if (request.queuedBehindQualifiedId?.trim()) return false;
   return (request.sources ?? []).some((other) => branch(other) && other.name !== source.name);
 }
 

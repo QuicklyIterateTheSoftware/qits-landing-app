@@ -49,6 +49,12 @@ const LIVE: readonly (readonly [string, object, object])[] = [
     { applicationName: 'qits-mirror', version: '2026.1116.104650', status: 'FAILED' },
   ],
   [
+    // Not live when written: the payload of qits-5142.
+    'DeploymentSkipped',
+    { applicationName: 'qits-mirror', version: '2026.1224.1' },
+    { applicationName: 'qits-events', version: '2026.1224.1' },
+  ],
+  [
     'BranchDeliveryChanged',
     { branch: 'ticket/qits-2914', step: 'JOINED' },
     { branch: 'ticket/qits-2914', step: 'LIVE' },

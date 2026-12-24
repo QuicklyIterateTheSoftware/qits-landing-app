@@ -33,7 +33,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * Leases: what it is in a sentence, its lease's state and since when, why it waits (the service's
  * words), its memory, and the steps that run or wait there (Now) and the last that ended (Last).
  * The card draws it while Leases are open, so `RELEASE_PREPARERS` is read when they open. The
- * answer holds every target's preparer; the block keeps its own target's (two for a moment, while
+ * answer holds every target's preparer; the block keeps its own target's by its name (two for a moment, while
  * one replaces the other). A preparer that holds memory without a step says so and is never idle:
  * a release image's push runs there without being a step.
  *
@@ -45,8 +45,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * is a leftover lease that holds nothing, and finding it would cost the page a read before anyone
  * opens Leases. `qits targets leases` lists it, and qits-system is where it is ended.
  *
- * Staleness (qits-1270): `TargetLeaseChanged` and `ReleaseRequestStepChanged` (either spelling)
- * naming the target → the preparers, debounced 1 s. No polling: only the clock moves (`ticking`),
+ * Staleness (qits-1270): `TargetLeaseChanged`, `TargetRenamed` and `ReleaseRequestStepChanged`
+ * (either spelling) naming the target → the preparers, debounced 1 s. No polling: only the clock moves (`ticking`),
  * while a step runs there.
  */
 @Component({
@@ -153,9 +153,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
   `,
 })
 export class TargetPreparer {
-  /** The target whose preparer it shows. */
-  readonly targetId = input.required<string>();
-  /** The target's name, for the section's label. */
+  /** The name of the target whose preparer it shows, also in the section's label. */
   readonly name = input.required<string>();
   /** Whether the target's leases hold a preparer's. */
   readonly leased = input(false);
@@ -165,11 +163,11 @@ export class TargetPreparer {
   /** Every target's preparer; read again after this target's lease or a step there changed. */
   protected readonly preparers = qitsResource(
     RELEASE_PREPARERS,
-    () => (this.browser && this.targetId() ? {} : undefined),
+    () => (this.browser && this.name() ? {} : undefined),
     {
       refreshOn: {
         names: PREPARER_EVENTS,
-        when: (event) => aboutPreparerOf(event, this.targetId()),
+        when: (event) => aboutPreparerOf(event, this.name()),
         debounceMs: 1_000,
       },
     },
@@ -178,7 +176,7 @@ export class TargetPreparer {
   /** This target's own. */
   protected readonly own = computed((): readonly ReleasePreparer[] =>
     ((this.preparers.hasValue() ? this.preparers.value()?.preparers : undefined) ?? []).filter(
-      (preparer) => preparer.targetId === this.targetId(),
+      (preparer) => !!preparer.targetName && preparer.targetName === this.name(),
     ),
   );
 

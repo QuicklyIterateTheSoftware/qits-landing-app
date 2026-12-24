@@ -14,7 +14,6 @@ import {
   editParams,
   editPatch,
   editProblem,
-  type EditBefore,
   type EditFields,
 } from '$core/work/work-edits';
 import { EDIT_WORK } from '$core/work/work-edits.operations';
@@ -98,7 +97,6 @@ import { ActionButton } from '$ui/components/action-button/action-button';
         <app-assignee-picker
           [(value)]="assignee"
           [present]="opened().assignee"
-          [byId]="opened().assigneeById"
           [refusal]="assigneeFailure()"
           (valueChange)="settled()"
         />
@@ -119,7 +117,7 @@ export class WorkEdit {
   readonly qualifiedId = input.required<string>();
   readonly archetype = input.required<string | undefined>();
   /** The fields as the page read them. */
-  readonly before = input.required<EditBefore>();
+  readonly before = input.required<EditFields>();
   readonly saved = output<void>();
   /** Another holder than the form shows has the item: the page reads it again. */
   readonly outdated = output<void>();

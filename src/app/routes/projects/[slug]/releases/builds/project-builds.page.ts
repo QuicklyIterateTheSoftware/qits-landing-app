@@ -25,6 +25,7 @@ import {
   QUEUE_GROUPS,
   queueForecast,
   requestRefOf,
+  stepTarget,
   STATE_FILTERS,
   stepDuration,
   stepFiltersOf,
@@ -240,7 +241,7 @@ const NO_STEPS: ProjectReleaseSteps = {
                           class="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs text-fg-muted"
                         >
                           <span [fieldOf]="step" [qitsField]="marks.target" data-target
-                            >on {{ step.targetName || step.targetId || 'no target yet' }}</span
+                            >on {{ target(step, 'no target yet') }}</span
                           >
                           @if (step.memoryMb || step.memoryHeldMb) {
                             <span [fieldOf]="step" [qitsField]="marks.memory" data-memory
@@ -448,6 +449,7 @@ export class ProjectBuildsPage {
   protected readonly worktree = worktreeAndPlace;
   protected readonly mb = formatMb;
   protected readonly ref = requestRefOf;
+  protected readonly target = stepTarget;
   protected readonly instant = formatInstant;
   protected readonly ended = endedAs;
 
@@ -497,10 +499,10 @@ const MARKS = {
   position: { derived: ['queue.position', 'queue.group'] },
   title: { derived: ['phase', 'step', 'id'] },
   attempt: { derived: ['attempt'] },
-  request: { derived: ['requestQualifiedId', 'requestId'] },
+  request: { derived: ['requestQualifiedId'] },
   repository: { derived: ['repository'] },
   worktree: { derived: ['worktree', 'worktreeKind', 'place'] },
-  target: { derived: ['targetName', 'targetId'] },
+  target: { derived: ['targetName', 'startedAt'] },
   memory: { derived: ['memoryMb', 'memoryHeldMb'] },
   queuedAt: { derived: ['queuedAt'] },
   startedAt: { derived: ['startedAt'] },

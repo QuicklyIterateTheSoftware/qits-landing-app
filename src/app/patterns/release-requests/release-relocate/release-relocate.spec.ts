@@ -9,8 +9,8 @@ import { ReleaseRelocate, relocationSentence } from './release-relocate';
 
 /** The request that waits for release memory on a full node (qits-3964). */
 const WAITING = 'a mirrored release request waiting for release memory';
-const request = { id: 'req-1', repoId: 'repo-1', state: 'READY' };
-const RELOCATE = '/release/api/repositories/repo-1/release-requests/req-1/relocate';
+const request = { qualifiedId: 'qits-rr-1', projectSlug: 'qits', state: 'READY' };
+const RELOCATE = '/release/api/repositories/-/release-requests/qits-rr-1/relocate?project=qits';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -58,14 +58,15 @@ describe('ReleaseRelocate', () => {
     await press();
     const call = http.expectOne(RELOCATE);
     expect(call.request.body).toEqual({ target: 'laptop', force: true });
-    call.flush(releaseGoldenMasters.body(WAITING, 'relocateReleaseRequest'), {
+    const moved = releaseGoldenMasters.body<{ from: string }>(WAITING, 'relocateReleaseRequest');
+    call.flush(moved, {
       status: 202,
       statusText: 'Accepted',
     });
     await settle();
     fixture.detectChanges();
     expect(element.querySelector('[data-relocation]')?.textContent).toContain(
-      'Moves from workstation to laptop now.',
+      `Moves from ${moved.from} to laptop now.`,
     );
     expect(element.querySelector('[role="alert"]')).toBeNull();
   });

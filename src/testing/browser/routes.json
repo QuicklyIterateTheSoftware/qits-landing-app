@@ -2110,7 +2110,7 @@
     },
     {
       "provider": "qits-projects-goservice",
-      "state": "a project whose named agent is running",
+      "state": "a project whose agents qits-workspaces runs",
       "operationId": "listAgents",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
@@ -4530,12 +4530,6 @@
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
-      "route": "projects/:slug/work/detail/:id/refinement"
-    },
-    {
-      "provider": "qits-workspace-daemon",
-      "state": "a daemon that drove one agent session",
-      "operationId": "listAgentSessions",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {

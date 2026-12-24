@@ -10,14 +10,19 @@ export const USAGE_EVENT = 'TargetUsageChanged';
 
 /**
  * The qits-system events after which the nodes menu reads the use again: a lease granted, started,
- * ended or queued moves the lease counts and the release memory, and a runner's connection coming
- * up or dropping moves `online`.
+ * ended or queued moves the lease counts and the release memory, a runner's connection coming up or
+ * dropping moves `online`, and a rename (`TargetRenamed`) changes the name everything here goes by.
  */
-export const USAGE_REFRESH_EVENTS = ['TargetLeaseChanged', 'TargetConnectionChanged'] as const;
+export const USAGE_REFRESH_EVENTS = [
+  'TargetLeaseChanged',
+  'TargetConnectionChanged',
+  'TargetRenamed',
+] as const;
 
 /** A node's figures from a `TargetUsageChanged` payload. */
 export interface UsageSample {
-  readonly targetId: string;
+  /** The node's name (`targetName`), which every such event carries. */
+  readonly name: string;
   readonly cpuBusyPercent: number | undefined;
   readonly cpuCount: number | undefined;
   readonly memoryUsedBytes: number | undefined;
@@ -32,10 +37,10 @@ const num = (value: unknown): number | undefined => (typeof value === 'number' ?
 /** The figures a `TargetUsageChanged` carries; undefined when it names no target. */
 export function usageSampleOf(event: WithPayload): UsageSample | undefined {
   const payload = payloadOf(event);
-  const targetId = payload?.['targetId'];
-  if (!payload || typeof targetId !== 'string') return undefined;
+  const name = payload?.['targetName'];
+  if (!payload || typeof name !== 'string') return undefined;
   return {
-    targetId,
+    name,
     cpuBusyPercent: num(payload['cpuBusyPercent']),
     cpuCount: num(payload['cpuCount']),
     memoryUsedBytes: num(payload['memoryUsedBytes']),
@@ -51,7 +56,7 @@ export function usageSampleOf(event: WithPayload): UsageSample | undefined {
  * (online, release memory, leases) as read. An older or equal sample leaves the node as it is.
  */
 export function withSample(node: TargetUsage, sample: UsageSample | undefined): TargetUsage {
-  if (!sample || sample.targetId !== node.id) return node;
+  if (!sample || sample.name !== node.name) return node;
   if (node.sampledAt && sample.sampledAt && sample.sampledAt <= node.sampledAt) return node;
   return {
     ...node,

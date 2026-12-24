@@ -134,7 +134,7 @@ export const ASKED =
             <ui-action-button [action]="confirmWaive()" join="start" />
             <ui-action-button [action]="cancelWaive()" join="end" />
           </div>
-          <span class="text-xs text-fg-muted" [qitsEntity]="request()" entityKey="id"
+          <span class="text-xs text-fg-muted" [qitsEntity]="request()" entityKey="qualifiedId"
             >of
             <span
               class="font-mono"

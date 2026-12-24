@@ -1,7 +1,6 @@
 import {
   aboutProjectAgents,
   heardAgentState,
-  namedAgentTerminalSocketUrl,
   bracketedPaste,
   startRefusalLine,
 } from './named-agents';
@@ -11,17 +10,6 @@ const P1 = { id: 'p1', slug: 'one' };
 const event = (payload: object) => ({
   name: 'NamedAgentStateChanged',
   payload: JSON.stringify(payload),
-});
-
-describe('namedAgentTerminalSocketUrl', () => {
-  it('is the command’s terminal on qits-projects’ container proxy, ws for http', () => {
-    expect(namedAgentTerminalSocketUrl('https://projects.qits.example', 'p 1', 'c/1')).toBe(
-      'wss://projects.qits.example/projects/container/p%201/terminal/commands/c%2F1',
-    );
-    expect(namedAgentTerminalSocketUrl('http://localhost:8080/', 'p1', 'c1')).toBe(
-      'ws://localhost:8080/projects/container/p1/terminal/commands/c1',
-    );
-  });
 });
 
 describe('aboutProjectAgents', () => {

@@ -1,6 +1,6 @@
 /**
  * Pure helpers of the refinement room (qits-3086): its tabs, the session's state in words, the
- * sockets of the session on the desk's container proxy, and the prompt draft's content.
+ * sockets of the session, and the prompt draft's content.
  */
 
 import { agentSocketUrl } from '$core/workspaces/agent-proxy';
@@ -99,23 +99,6 @@ export function deskLine(
   return detail?.trim() ? `Desk: ${word} — ${detail.trim()}` : `Desk: ${word}`;
 }
 
-/**
- * A socket of the session on the desk's container proxy: `deskBase` (`/projects/container/<project
- * id>/`, as the room names it) on qits-projects' origin, then `chat` or `terminal` and
- * `commands/<command id>`; `ws:` for an `http:` origin. The bearer rides as a subprotocol
- * (`WEB_SOCKET`).
- */
-export function roomSocketUrl(
-  origin: string,
-  deskBase: string,
-  kind: 'chat' | 'terminal',
-  commandId: string,
-): string {
-  const base = origin.replace(/\/+$/, '').replace(/^http(s?):/, 'ws$1:');
-  const path = `/${deskBase.replace(/^\/+/, '').replace(/\/+$/, '')}`;
-  return `${base}${path}/${kind}/commands/${encodeURIComponent(commandId)}`;
-}
-
 /** Where a room's running session answers: its socket's address, and what tells two apart. */
 export interface RoomSocket {
   readonly url: string;
@@ -123,33 +106,36 @@ export interface RoomSocket {
 }
 
 /**
- * The socket of the room's running session, wherever it runs: at qits-workspaces as any agent's
- * (`agentSocketUrl`) when the room names its agent there (qits-4855), else on the desk's container
- * proxy (`roomSocketUrl`). Null while no session runs, or when the room says nowhere.
+ * The socket of the room's running session at qits-workspaces, which runs it as any agent
+ * (`agentSocketUrl`, qits-4855). Null while no session runs, and for one that names no agent
+ * (`lacksAgent`).
  */
 export function roomSocket(
-  origins: { readonly projects: string; readonly workspaces: string },
+  workspaces: string,
   room: {
     readonly runtimeStatus?: string | null;
     readonly commandId?: string | null;
-    readonly deskBase?: string | null;
     readonly agentId?: string | null;
   },
   kind: 'chat' | 'terminal',
 ): RoomSocket | null {
   const command = liveCommand(room);
-  if (!command) return null;
-  if (room.agentId) {
-    return {
-      url: agentSocketUrl(origins.workspaces, room.agentId, kind),
-      key: `${room.agentId}/${command}`,
-    };
-  }
-  if (!room.deskBase) return null;
+  if (!command || !room.agentId) return null;
   return {
-    url: roomSocketUrl(origins.projects, room.deskBase, kind, command),
-    key: `${room.deskBase}/${command}`,
+    url: agentSocketUrl(workspaces, room.agentId, kind),
+    key: `${room.agentId}/${command}`,
   };
+}
+
+/**
+ * Whether the room's session runs but names no agent of qits-workspaces, so nothing can attach to
+ * it. Stopping and starting the room gives it one.
+ */
+export function lacksAgent(room: {
+  readonly runtimeStatus?: string | null;
+  readonly agentId?: string | null;
+}): boolean {
+  return room.runtimeStatus === 'RUNNING' && !room.agentId;
 }
 
 /**

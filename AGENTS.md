@@ -75,7 +75,7 @@ chat's 3 s transcript poll (the daemon offers no transcript stream). The termina
 are `WEB_SOCKET`, outside the rule.
 
 What follows what (each store's comment has the detail). A release request's page follows only
-events about that request (`affectsReleaseRequest`: its `releaseRequestId`; a `SoftwareRelease` of its repository
+events about that request (`affectsReleaseRequest`: its `releaseRequestQualifiedId`; a `SoftwareRelease` of its repository
 at its version; a deployment of its version while RELEASED; a
 step event naming it, which moves where it runs and what it does there, qits-3961). The
 Components page and the project cards read a project's repositories again after a
@@ -146,10 +146,7 @@ nobody, qits-idp's users (`USER_SUBJECTS`, read once the field is used, `list-as
 the open project's live agents (`ProjectActiveAgents`), an agent called by its name, else its item's
 qualified id. A list that cannot be read (403 for all but qits:admin) says so in its group. The
 present holder stays in the list when no group has it: a name from before the ids, a gone agent.
-`core/work/assignees.ts` builds what is sent: `assigneeType` with `assigneeId`, or the name to a
-qits-projects whose answer has no `assigneeType` member (`takesAssigneeId`: the item's own read, on
-the work form any item of the project's work); that fallback goes once every qits-projects has the
-ids. A write that can change a holder also says who held the item when the form was opened
+`core/work/assignees.ts` builds what is sent: `assigneeType` with `assigneeId`. A write that can change a holder also says who held the item when the form was opened
 (`expectedAssignee`, qits-5133), so a change made meanwhile is a 409, shown next to the field. Only
 a write that takes the item from a holder sends `overwriteAssignee=true` (`editParams`,
 `reshapeParams`); an edit of other fields sends no assignee. A 400 or 503 about the assignee
@@ -174,14 +171,13 @@ said as it is). Entering a room that neither runs nor is on its way asks for its
 description, a ticket's impetus, the Status moves through `WorkMoves` and `app-work-drop`, after
 which the item's page opens, and the project's rooms, `PROJECT_REFINEMENTS`, each opening that
 room's Chat, by the item's qualified id; an old address with the item's UUID still opens), Session (`app-room-session`: state,
-desk line, Start, Stop, Discard asking twice, and the session's terminal on the desk's container
-proxy under the room's `deskBase`, `roomSocketUrl`, `TerminalSocket`; then `app-room-session-tree`,
-qits-3089: the room's sessions from the desk's daemon, `ROOM_SESSION_TREE`, qits-workspace-daemon's
-`listAgentSessions` at the project of the room's `deskBase`, the call naming qits-projects' origin
-as its `baseUrl`, cut to the lineages the desk keyed with the room's entity id, newest first, forks
-and sub-agents nested, the one whose newest command is the running room's marked live; the body is untyped in the daemon's
-document, so `asSessionTree` reads it and the rows carry plain data marks), Chat (`app-room-chat`: the
-conversation over `ChatSocket` on the same proxy; the room's prompt draft, `{"text": …}`, saved 750
+desk line, Start, Stop, Discard asking twice, and the terminal of the session's agent at
+qits-workspaces, the room's `agentId`, `roomSocket`, `TerminalSocket`; then `app-room-session-tree`,
+qits-3089: that agent's sessions, `ROOM_AGENT_SESSIONS`, qits-workspaces' `listAgentSessions`, newest
+first, sub-agents nested, the newest marked live while the room runs; the rows are `sessionRows`' and
+carry plain data marks. A running session that names no agent, `lacksAgent`, has no socket: the
+terminal's and the conversation's place say to stop and start it), Chat (`app-room-chat`: the
+conversation over `ChatSocket` at the same agent; the room's prompt draft, `{"text": …}`, saved 750
 ms after typing, sent over the socket, then deleted; images pasted or chosen, `source: PASTE`),
 Dossier (`app-work-dossier`, editable for a ticket and for a REPORTED epic), Sketch
 (`app-room-sketch`: a canvas, saved as a `SKETCH` image, opened and saved again in place) and
@@ -199,8 +195,7 @@ Session tab and the session history have no Read again; the page still reads aga
 its own writes. Not ported: the old Starting tab (a legacy
 container room's process log), Files, Web view, the Agents tab's Resume, Fork and plugins, the
 prompt rewrite and speech input (for a session room the old page launched none of them: the desk
-launches and resumes the room's session itself, and the desk daemon serves no plugin store and no
-prompt rewrite; qits-3089), a
+launches and resumes the room's session itself; qits-3089), a
 sketch or design inlined into the description or dossier, and the old
 `:project/epics/:epicSlug/refining` address (this app addresses work by qualified id). No
 recording holds a running session, a saved `SKETCH` add or a refused ensure, so their paths are
@@ -1051,8 +1046,8 @@ target holds no leases." when none; its RELEASE leases in a table of their own, 
 work key, step `ownerRef`, the MB held, state as a chip, a QUEUED one "Queued · waits for release
 memory", and age from the grant or, queued, the request; the lease with `role` `PREPARER` is in no
 table but a block above them, `app-target-preparer`, qits-4253: qits-release's
-`RELEASE_PREPARERS`, `getReleasePreparers`, cut to the target, read when Leases open and again after
-`TargetLeaseChanged` or `ReleaseRequestStepChanged` naming it; state, memory, the steps that run or
+`RELEASE_PREPARERS`, `getReleasePreparers`, cut to the target by its name, read when Leases open and again
+after `TargetLeaseChanged`, `ReleaseRequestStepChanged` or `TargetRenamed` naming it; state, memory, the steps that run or
 wait there and the last that ended, in the words of `core/release/preparers.ts`; one that holds
 memory without a step is never called idle, as an image push runs there unlisted; a 503 says so and
 leaves the leases; a preparer whose target is gone has no card and is shown nowhere; on a phone
@@ -1355,9 +1350,9 @@ leased of offered, `fleetReleaseUse`), then has a row per node with its leases a
 storage, release memory (while it offers any) and slots bars (in use of its total, each slot type's
 used / reserved: workspaces, desk, `nodeSlots`). The slots are qits-system's targets
 (`TARGET_LIST`, interaction `show-node-slots`), read on the first opening and joined to the use by
-the target's id; while they load, or when they are refused, the rows show no slots bar and the
-fleet line no slots. It reads the use again after `TargetLeaseChanged` and
-`TargetConnectionChanged`, and the targets, once read, after `TARGET_EVENTS`; a
+the target's name; while they load, or when they are refused, the rows show no slots bar and the
+fleet line no slots. It reads the use again after `TargetLeaseChanged`,
+`TargetConnectionChanged` and `TargetRenamed`, and the targets, once read, after `TARGET_EVENTS`; a
 `TargetUsageChanged` (each runner's figures, at most every 5 s) is laid over its node from the
 payload (`withSample`, `core/system/target-usage.ts`), with no read. `openRoute` answers its use
 read as a frame read (`nodes`, default "a target reporting its usage"); nothing opens its panel
@@ -1564,7 +1559,10 @@ FINALIZED) and rejected or withdrawn, the last two narrowed in the page; rows sh
 `REQUESTS_CHUNK` with "Show more". It follows `RELEASE_REQUEST_EVENTS` naming the repository. A row
 opens the request under the repository (`open-repository-release-request`,
 `repositories/<repo>/release-requests/<requestId>`, `RepositoryReleaseRequestPage`), so the
-repository's sidebar and trail stay. Both request routes mount one body, `app-release-request-view`
+repository's sidebar and trail stay. Both request routes take the request's logical id or, from an
+older link, its uuid; every read and write after it is addressed by the logical id and
+`?project=<slug>` with `-` for the repository (`addressOf`, `release-request-writes.ts`), as a
+request's `repoName` is the one it was opened with. Both request routes mount one body, `app-release-request-view`
 (`patterns/release-requests/release-request-view/`, the former page): set `repo`, and its back link
 and the requests it names stay under the repository (`leave-repository-release-request`,
 `open-related-repository-release-request`); the tabs only change `?tab=`. Its pact interactions
@@ -1581,7 +1579,8 @@ the page makes that read only while Comments or Changes is open, and once for bo
 `app-release-request-view`). The tab's count comes from the request instead: the `detail` of its open
 `threads-resolved` requirement. A write answers the thread or the comment; the answer goes into the
 read, and the request is read again. `ReleaseRequestThreadCommented` and
-`ReleaseRequestThreadResolved` name the request in `requestId`, not `releaseRequestId`; only the page
+`ReleaseRequestThreadResolved` name the request's uuid in `requestId`, not `releaseRequestId`; the page
+compares `releaseRequestQualifiedId`, as for every event (`mayNameRequest`); only the page
 follows them (`RELEASE_THREAD_EVENTS`), no list does. An anchor's lines belong to its own `sha`:
 never place a thread by them on another fold (`threadsOnFile`).
 
@@ -1757,9 +1756,9 @@ server both are `''`, and the server calls nothing. Under `ng serve` (`environme
 are `HOST_LABELS`, the one place a hostname is composed; a new application gets an entry there
 (and in `CLIENTS` when it has a generated client). Specs provide `provideTestPlatformOrigins`
 (`src/testing/`); the agent daemon's client (`src/app/api/workspace-daemon`, generated from
-qits-workspace-godaemon's document, both path families) is not in `CLIENTS`: qits-workspaces proxies
-`/workspaces/container/{workspaceId}/…` and qits-projects `/projects/container/{projectId}/…`, so
-each call names its origin as `baseUrl` (`containerRoute`, `agentRoute`, `RoomSessionTree`). Pact
+qits-workspace-godaemon's document) is not in `CLIENTS`: qits-workspaces proxies
+`/workspaces/container/{workspaceId}/…`, so each call names its origin as `baseUrl`
+(`containerRoute`, `agentRoute`). Pact
 specs keep setting each client's `baseUrl` to their mock server.
 
 ### The door is private, and the service worker leaves cross-origin requests alone
@@ -2152,8 +2151,10 @@ the repositories downstream and those carrying it. The chart is a DAG drawn left
 pure `adoptionChart` (`core/maintenance/adoption-chart.ts`, its own spec): one column per distinct
 depth, one fixed 240x116 card per repository however many parents reach it, rows at the mean row
 of the parents (ties by name), an edge only to a parent that is drawn, every depth-1 card off the
-release; the SVG edges come from the same arithmetic, and the chart scrolls sideways inside its own
-box, never the page. A card's chip is ADOPTED (with `adoptedVersion` and when) or PENDING, quiet
+release; the edges come from the same arithmetic. `app-adoption-graph`
+(`patterns/maintenance/adoption-graph/`, qits-5149) draws it on an `ngx-vflow` canvas for reading:
+a drag pans, a pinch, Ctrl and the wheel or its buttons zoom, the wheel alone scrolls the page, and
+no card moves or connects. A card's chip is ADOPTED (with `adoptedVersion` and when) or PENDING, quiet
 and neutral, never an error. An adopter whose `repositoryStatus` is `OK` links its Depends on;
 `ABSENT` says "absent". No adopter is "This release reached no repository."; no package a notice
 that the service holds no bill of materials for it. A 403 is a refusal, else Retry. Staleness:
@@ -2226,7 +2227,7 @@ file in a folder of that provider's, and published as a jar the provider verifie
 | qits-projects-goservice      | `core/*/*.operations*.ts`, `core/work/*.store*.ts`                                                                                                    | `pacts/qits-landing-app_qits-projects-goservice.json`      | `@qits/projects-goservice-golden-masters` |
 | qits-githost-goservice       | `core/loc/loc.operations*.ts`, `core/githost/raw-images.operations*.ts`, `core/code/code.operations*.ts`                                              | `pacts/qits-landing-app_qits-githost-goservice.json`       | `@qits/githost-golden-masters`            |
 | qits-workspaces-goservice    | `core/workspaces/{workspaces,agents,agent-prompt,agent-actions,container-actions}.store*.ts`                                                          | `pacts/qits-landing-app_qits-workspaces-goservice.json`    | `@qits/workspaces-golden-masters`         |
-| qits-workspace-daemon        | `core/workspaces/{agent-chat,agent-files,agent-sign-in,agent-plugins}.store*.ts`, `core/refinement/room-sessions.operations*.ts`                      | `pacts/qits-landing-app_qits-workspace-daemon.json`        | `@qits/workspace-daemon-golden-masters`   |
+| qits-workspace-daemon        | `core/workspaces/{agent-chat,agent-files,agent-sign-in,agent-plugins}.store*.ts`                                                                      | `pacts/qits-landing-app_qits-workspace-daemon.json`        | `@qits/workspace-daemon-golden-masters`   |
 | qits-system-goservice        | `core/system/{targets,target-maintenance,swarm,swarm-service,leases,node-containers,node-images,node-volumes,node-networks,terminals}.operations*.ts` | `pacts/qits-landing-app_qits-system-goservice.json`        | `@qits/system-golden-masters`             |
 | qits-artifacts-goservice     | `core/ui-builder/docs.operations*.ts`, `core/artifacts/artifacts.operations*.ts`                                                                      | `pacts/qits-landing-app_qits-artifacts-goservice.json`     | `@qits/artifacts-golden-masters`          |
 | qits-network-access-service  | `core/network-access/peers.operations*.ts`                                                                                                            | `pacts/qits-landing-app_qits-network-access-service.json`  | `@qits/network-access-golden-masters`     |
@@ -2263,7 +2264,7 @@ opened commit shows as the image, before and after (`ui-image-diff`, qits-734), 
 diff: `RawImages` (`core/githost/raw-images.ts`, a root service of `qitsResource`s over `RAW_FILE`,
 qits-2146) reads qits-githost's `getRaw` through the generated client
 as a Blob (so it carries the cookie or the dev bearer), at full commit shas: the fold's `base` and
-`mergedSha`, a pin's two shas in the sibling (by its `repositoryId`: `SubmoduleChangesDto` names its project nowhere), a commit's `parent` and itself. Its
+`mergedSha`, a pin's two shas in the sibling (by its `repositoryName`, a repository of the request's project; none is read when it is null), a commit's `parent` and itself. Its
 pact interaction (`raw-images.operations.pact.spec.ts`, state `a repository with an image on main, asked for by its name`)
 binds the status and an `image/png` body, not the bytes. Each githost pact spec owns its
 operations' part of the file (`assertPactPart`).
@@ -2523,9 +2524,9 @@ qits-4765). The highlight lies inside an element where a clipping ancestor would
 The builder's Agent action (qits-2157) opens `app-agent-dialog` (`patterns/ui-builder/agent-dialog/`),
 a native `<dialog>` for the project's `ui-builder` named agent (qits-2154): its state from
 `NAMED_AGENTS` (`core/named-agents/`, qits-projects' `listAgents`, read again after a
-`NamedAgentStateChanged` of the project, whose own state and command show at once), its terminal on
-qits-projects' container proxy (`namedAgentTerminalSocketUrl`, `TerminalSocket`; closing only
-detaches), and a prompt field posting `PROMPT_NAMED_AGENT` with the `<opened-context>` block of
+`NamedAgentStateChanged` of the project, whose own state and command show at once), its terminal at
+the agent's own door of qits-workspaces, by its `agentId` (`agentTerminalSocketUrl`,
+`TerminalSocket`; closing only detaches; an agent without one has no terminal), and a prompt field posting `PROMPT_NAMED_AGENT` with the `<opened-context>` block of
 qits-2156 before the text (`openedContext`, `core/ui-builder/opened-context.ts`, pinned byte for byte
 by its spec). Typing in the terminal carries no context: only the prompt door can prefix it.
 

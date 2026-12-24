@@ -1,3 +1,4 @@
+import { releaseUrl } from '../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
@@ -36,10 +37,9 @@ describe('ReleaseWithdraw', () => {
 
   afterEach(() => http.verify());
 
-  function render(repoId?: string) {
+  function render() {
     const fixture = TestBed.createComponent(ReleaseWithdraw);
     fixture.componentRef.setInput('request', listed);
-    fixture.componentRef.setInput('repoId', repoId);
     const withdrawn = vi.fn();
     fixture.componentInstance.withdrawn.subscribe(withdrawn);
     fixture.detectChanges();
@@ -52,17 +52,15 @@ describe('ReleaseWithdraw', () => {
     return { fixture, element, withdrawn, press };
   }
 
-  it('withdraws a listed request under the repository it is given, after a second press', async () => {
-    const { element, withdrawn, press, fixture } = render('repo-1');
+  it('withdraws a listed request by its qualified id and project, after a second press', async () => {
+    const { element, withdrawn, press, fixture } = render();
     await press();
     expect(element.querySelector('button')?.textContent).toContain('Confirm withdraw?');
     const reason = element.querySelector<HTMLInputElement>('input')!;
     reason.value = ' Moves to next quarter. ';
     reason.dispatchEvent(new Event('input'));
     await press();
-    const call = http.expectOne(
-      `/release/api/repositories/repo-1/release-requests/${listed.id}/withdraw`,
-    );
+    const call = http.expectOne(releaseUrl(listed, '/withdraw'));
     expect(call.request.body).toEqual({ reason: 'Moves to next quarter.' });
     // The recorded withdrawal of another request: what the list does with it is read the rows again.
     call.flush(goldenMaster('a release request awaiting approval', 'withdrawReleaseRequest'));
@@ -73,11 +71,11 @@ describe('ReleaseWithdraw', () => {
   });
 
   it('says why a withdrawal was refused', async () => {
-    const { element, withdrawn, press, fixture } = render('repo-1');
+    const { element, withdrawn, press, fixture } = render();
     await press();
     await press();
     http
-      .expectOne(`/release/api/repositories/repo-1/release-requests/${listed.id}/withdraw`)
+      .expectOne(releaseUrl(listed, '/withdraw'))
       .flush({ message: 'released already' }, { status: 409, statusText: 'Conflict' });
     await settle();
     fixture.detectChanges();

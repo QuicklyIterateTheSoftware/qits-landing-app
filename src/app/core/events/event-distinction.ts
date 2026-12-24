@@ -88,6 +88,7 @@ export const EVENT_DISTINCTIONS: Readonly<Record<string, Distinction>> = {
   DeploymentFailed: of(field('applicationName'), field('version'), field('status')),
   DeploymentQueued: of(field('applicationName'), field('version')),
   DeploymentRequestDeclined: of(field('appName')),
+  DeploymentSkipped: of(field('applicationName'), field('version')),
   DeploymentStarted: of(field('applicationName'), field('version')),
   DeskWaitClosed: of(field('state'), field('label')),
   EntityAssigned: of(field('assignee')),

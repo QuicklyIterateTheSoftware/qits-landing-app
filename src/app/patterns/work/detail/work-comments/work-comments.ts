@@ -100,7 +100,7 @@ type CommentWrite = 'add' | 'save' | 'delete';
                   <span
                     class="font-semibold text-fg"
                     [fieldOf]="comment"
-                    [qitsField]="{ derived: ['authorAgentOf', 'author'] }"
+                    [qitsField]="{ derived: ['authorAgentOf', 'authorName', 'author'] }"
                     >{{ authorLabel(comment) }}</span
                   >
                   ·
@@ -272,10 +272,10 @@ export class WorkComments {
     return commentAnchor(comment.id ?? '');
   }
 
-  /** The byline for `comment`: the work item whose agent wrote it, else its author. */
+  /** The byline for `comment`: the work item whose agent wrote it, else its author's name. */
   protected authorLabel(comment: CommentEntry): string {
     const agentOf = comment.authorAgentOf?.trim();
-    return agentOf ? `${agentOf}'s agent` : (comment.author ?? '');
+    return agentOf ? `${agentOf}'s agent` : comment.authorName?.trim() || comment.author || '';
   }
 
   protected editAction(comment: CommentEntry): Action {

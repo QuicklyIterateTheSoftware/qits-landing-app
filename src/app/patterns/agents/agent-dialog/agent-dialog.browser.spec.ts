@@ -15,7 +15,7 @@ import { AgentDialog } from './agent-dialog';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-const STATE = 'a project whose named agent is running';
+const STATE = 'a project whose agents qits-workspaces runs';
 
 /** What the UI builder shows, as the page hands it: a DATA freeze, nothing selected. */
 const CONTEXT: OpenedContextFields = {
@@ -58,11 +58,10 @@ interface FakeStream {
 
 /**
  * Screenshots of the agent dialog (qits-2157, qits-2499, qits-2495) on qits-projects' "a project
- * whose named agent is running": the `ui-builder` agent IDLE on its command, its start leaving it
- * running. The terminal's socket is a
- * fake (`WEB_SOCKET`) that opens when told and delivers a few lines of the Claude TUI, raw terminal
- * text no golden master records; the event stream (`EVENT_SOURCE`, the transport seam) is fed a
- * `NamedAgentStateChanged` by hand.
+ * whose agents qits-workspaces runs": the `ui-builder` agent IDLE on its command, its start answering
+ * its entry of that list. The terminal's socket is a fake (`WEB_SOCKET`) that opens when told and
+ * delivers a few lines of the Claude TUI, raw terminal text no golden master records; the event
+ * stream (`EVENT_SOURCE`, the transport seam) is fed a `NamedAgentStateChanged` by hand.
  *
  * - `agent-idle`: the agent Idle, its terminal attached and showing its output.
  * - `agent-starting`: the agent relaunching, as the event says it (STARTING, no command yet): the
@@ -88,7 +87,7 @@ describe('AgentDialog (screenshots)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
-        provideTestPlatformOrigins({ projects: 'https://projects.test' }),
+        provideTestPlatformOrigins({ workspaces: 'https://workspaces.test' }),
         {
           provide: EVENT_SOURCE,
           useValue: () => {
@@ -124,8 +123,8 @@ describe('AgentDialog (screenshots)', () => {
 
   /** The dialog open on the recorded project, started, its agents answered. */
   async function shown(agent = 'ui-builder', contextLoading = false) {
-    const agents = await goldenMaster(STATE, 'listAgents');
-    const started = await goldenMaster(STATE, 'startAgent');
+    const agents: { agents: { name: string }[] } = await goldenMaster(STATE, 'listAgents');
+    const started = agents.agents.find((entry) => entry.name === agent)!;
     const fixture = TestBed.createComponent(AgentDialog);
     const projectId = '00000000-0000-4000-8000-000000000001';
     fixture.componentRef.setInput('projectId', projectId);
@@ -166,9 +165,11 @@ describe('AgentDialog (screenshots)', () => {
   }
 
   /** The socket open, with a few lines of the Claude TUI on it. */
-  async function attach(run: () => Promise<void>, command = 'ui-builder-command-1') {
+  async function attach(run: () => Promise<void>, agent = 'ui-builder') {
+    const { agents } = await goldenMaster(STATE, 'listAgents');
+    const { agentId } = agents.find((entry: { name: string }) => entry.name === agent);
     expect(sockets.map((socket) => socket.url)).toEqual([
-      `wss://projects.test/projects/container/00000000-0000-4000-8000-000000000001/terminal/commands/${command}`,
+      `wss://workspaces.test/workspaces/agent/${agentId}/terminal`,
     ]);
     sockets[0].open();
     sockets[0].deliver(
@@ -234,7 +235,7 @@ describe('AgentDialog (screenshots)', () => {
 
   it('shows the desk’s dialog, its terminal attached, with no page context to insert', async () => {
     const { dialog, run } = await shown('desk');
-    await attach(run, 'desk-command-1');
+    await attach(run, 'desk');
     await expect.element(dialog.getByText('Front desk agent', { exact: true })).toBeVisible();
     await expect.element(dialog.getByRole('status').first()).toHaveTextContent('Attached');
     expect(dialog.getByRole('button', { name: 'Insert page context' }).query()).toBeNull();

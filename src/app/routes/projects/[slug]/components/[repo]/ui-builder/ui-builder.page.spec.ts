@@ -1737,7 +1737,7 @@ describe('UiBuilderPage', () => {
   });
 
   /** The project's named agents, as qits-projects recorded them: ui-builder IDLE (qits-2157). */
-  const AGENT_STATE = 'a project whose named agent is running';
+  const AGENT_STATE = 'a project whose agents qits-workspaces runs';
 
   /**
    * Presses the header's Agent action, answers the dialog's read of the named agents, and gives a
@@ -1754,14 +1754,13 @@ describe('UiBuilderPage', () => {
     for (let i = 0; i < 3; i++) await settle();
     fixture.detectChanges();
     // Opened, the dialog starts the agent (qits-2499), then reads the list.
+    const list = goldenMaster<{ agents: { name: string }[] }>(AGENT_STATE, 'listAgents');
     http
       .expectOne(`/projects/api/projects/${ID}/agents/ui-builder/start`)
-      .flush(goldenMaster(AGENT_STATE, 'startAgent'));
+      .flush(list.agents.find((agent) => agent.name === 'ui-builder')!);
     for (let i = 0; i < 3; i++) await settle();
     fixture.detectChanges();
-    http
-      .expectOne(`/projects/api/projects/${ID}/agents`)
-      .flush(goldenMaster(AGENT_STATE, 'listAgents'));
+    http.expectOne(`/projects/api/projects/${ID}/agents`).flush(list);
     for (let i = 0; i < 3; i++) await settle();
     fixture.detectChanges();
     /** Attaches the terminal, presses Insert page context, and answers what it pasted. */
@@ -1788,7 +1787,7 @@ describe('UiBuilderPage', () => {
       expect(dialog?.hasAttribute('open')).toBe(true);
       expect(dialog?.querySelector('h2')?.textContent).toBe('UI builder agent');
       expect(dialog?.querySelector('.agent-state')?.textContent?.trim()).toBe('Idle');
-      expect(sockets).toEqual([`/projects/container/${ID}/terminal/commands/ui-builder-command-1`]);
+      expect(sockets).toEqual(['/workspaces/agent/00000000-0000-4000-8000-000000000005/terminal']);
 
       dialog!.querySelector<HTMLButtonElement>('button.close')!.click();
       for (let i = 0; i < 3; i++) await settle();

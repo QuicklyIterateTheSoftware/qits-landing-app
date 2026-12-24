@@ -24,8 +24,7 @@ export const GET_PROJECT = ['project.id', 'project.name', 'project.slug'] as con
  * repository's name where an older answer has none), with what it carries, state and gates. The sidebar's Release
  * Requests entry shows the newest one (`updatedAt`). The Release Requests page lists them all, with
  * priority, version, merged commit, who asked, detail and whether a person must approve or nobody
- * is watching. A request's own page finds its repository (`repoId`) here, because every read of
- * one request is addressed by repository. The menu and the page draw each request's lifecycle as a
+ * is watching. The menu and the page draw each request's lifecycle as a
  * line (`lifecycleSummary`, `attentionOf`): its merge, automations, phases and quality gates.
  * qits-projects answers the open requests plus the last few FINALIZED ones; the menu keeps the
  * pending ones ({@link isPendingRelease}). The line counts the sources and the conflicts; each
@@ -43,8 +42,6 @@ export const GET_PROJECT = ['project.id', 'project.name', 'project.slug'] as con
  * or what it waits for (`placementNode`, `placementNow`).
  */
 export const LIST_PROJECT_RELEASE_REQUESTS = [
-  'requests[].id',
-  'requests[].repoId',
   'requests[].qualifiedId',
   'requests[].repoName',
   'requests[].state',
@@ -96,16 +93,13 @@ export const LIST_PROJECT_RELEASE_REQUESTS = [
   'requests[].featureFreeze.threshold',
   'requests[].featureFreeze.frozen',
   'requests[].featureFreeze.source',
-  'requests[].queuedBehind',
   'requests[].queuedBehindQualifiedId',
-  'requests[].queuedNext',
   'requests[].queuedNextQualifiedId',
   'requests[].queue.group',
   'requests[].queue.position',
   'requests[].queue.reason',
   'requests[].queue.predictedStartAt',
   'requests[].queue.predictedFinishAt',
-  'requests[].placement.targetId',
   'requests[].placement.node',
   'requests[].placement.memoryMb',
   'requests[].placement.requestedMb',

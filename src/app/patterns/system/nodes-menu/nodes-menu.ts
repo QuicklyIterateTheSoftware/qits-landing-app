@@ -83,11 +83,11 @@ interface Bar {
  *
  * Two reads. The use, from the start, in the browser only, through its own `qitsResource` over
  * `TARGETS_USAGE`, since the icon shows the figures closed. The targets' slots, `TARGET_LIST`,
- * from the first opening on, joined to the use by the target's id; while they load, or when a
+ * from the first opening on, joined to the use by the target's name; while they load, or when a
  * person's roles may not read them, the rows have no slots bar and the fleet line no slots. Each
  * read is read again on an opening after a failure. Staleness (qits-1270):
- * `USAGE_REFRESH_EVENTS` (`TargetLeaseChanged`, `TargetConnectionChanged`) → the whole use, read
- * again (the resource's `refreshOn`); `TargetUsageChanged`, which each runner's figures raise at
+ * `USAGE_REFRESH_EVENTS` (`TargetLeaseChanged`, `TargetConnectionChanged`, `TargetRenamed`) → the
+ * whole use, read again (the resource's `refreshOn`); `TargetUsageChanged`, which each runner's figures raise at
  * most every 5 s, → nothing is read: its payload is laid over the node it names (`withSample`),
  * through `DomainEvents`; `TARGET_EVENTS` → the whole target list, once it was read.
  */
@@ -201,12 +201,12 @@ interface Bar {
         </div>
         <ui-spinner [state]="state()" class="min-h-16">
           <ul class="m-0 max-h-[28rem] list-none overflow-y-auto p-0">
-            @for (node of nodes(); track node.id) {
+            @for (node of nodes(); track node.name) {
               <li
                 class="flex flex-col gap-1.5 border-b border-line-subtle px-3 py-2 last:border-b-0"
                 data-testid="node-row"
                 [qitsEntity]="node"
-                entityKey="id"
+                entityKey="name"
               >
                 <div class="flex items-center justify-between gap-2">
                   <span class="flex min-w-0 items-center gap-2">
@@ -252,13 +252,13 @@ interface Bar {
                     />
                   </div>
                 }
-                @if (node.id ? slots().get(node.id) : undefined; as target) {
-                  <!-- The slots are the targets' read, joined to the node by its id. -->
+                @if (node.name ? slots().get(node.name) : undefined; as target) {
+                  <!-- The slots are the targets' read, joined to the node by its name. -->
                   <div
                     class="grid grid-cols-[3.75rem_1fr] items-center gap-x-2 text-[0.6875rem] leading-4"
                     data-testid="node-slots"
                     [qitsEntity]="target.entry"
-                    entityKey="id"
+                    entityKey="name"
                     [entitySource]="targets"
                     [fieldOf]="target.entry"
                     [qitsField]="{ derived: ['slotsTotal', 'used', 'reservations'] }"
@@ -348,16 +348,18 @@ export class NodesMenu {
   );
 
   /**
-   * Each target's slots by its id. A target with no slots and none in use (a node that runs
+   * Each target's slots by its name. A target with no slots and none in use (a node that runs
    * release leases only) has none: its row shows no slots bar.
    */
   protected readonly slots = computed(() => {
-    const byId = new Map<string, { entry: TargetEntry; slots: NodeSlots }>();
+    const byName = new Map<string, { entry: TargetEntry; slots: NodeSlots }>();
     for (const entry of this.targetEntries()) {
       const slots = nodeSlots(targetOf(entry));
-      if (entry.id && (slots.total > 0 || slots.used > 0)) byId.set(entry.id, { entry, slots });
+      if (entry.name && (slots.total > 0 || slots.used > 0)) {
+        byName.set(entry.name, { entry, slots });
+      }
     }
-    return byId;
+    return byName;
   });
 
   /** The fleet line's runners and slots; undefined until the targets are read. */
@@ -367,7 +369,7 @@ export class NodesMenu {
       : undefined,
   );
 
-  /** The newest `TargetUsageChanged` figures per node, laid over what was read. */
+  /** The newest `TargetUsageChanged` figures by node name, laid over what was read. */
   private readonly samples = signal<ReadonlyMap<string, UsageSample>>(new Map());
 
   protected readonly ringLength = RING_LENGTH;
@@ -381,7 +383,7 @@ export class NodesMenu {
   protected readonly nodes = computed((): readonly TargetUsage[] => {
     const read = this.usage.hasValue() ? (this.usage.value()?.targets ?? []) : [];
     const samples = this.samples();
-    return read.map((node) => withSample(node, node.id ? samples.get(node.id) : undefined));
+    return read.map((node) => withSample(node, node.name ? samples.get(node.name) : undefined));
   });
 
   protected readonly unplaced = computed(() =>
@@ -410,7 +412,7 @@ export class NodesMenu {
       .subscribe((event) => {
         const sample = usageSampleOf(event);
         if (!sample) return;
-        this.samples.update((samples) => new Map(samples).set(sample.targetId, sample));
+        this.samples.update((samples) => new Map(samples).set(sample.name, sample));
       });
   }
 

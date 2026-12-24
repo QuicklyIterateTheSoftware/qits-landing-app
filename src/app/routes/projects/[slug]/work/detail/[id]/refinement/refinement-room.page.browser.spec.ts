@@ -3,8 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page } from 'vitest/browser';
-import type { RefinementRoom } from '$core/refinement/refinement.consumes';
-import { goldenMaster, type Provider } from '../../../../../../../../testing/browser/golden-master';
+import { goldenMaster } from '../../../../../../../../testing/browser/golden-master';
 import {
   openRoute,
   provideAppRoute,
@@ -19,9 +18,8 @@ import { shootShellMenus } from '../../../../../../../../testing/browser/shell-m
  * ticket"; the room, the project's rooms and the designs from "a ticket with a design" (the same
  * qualified id over another seed: the page finds the room by the item's qualified id), the draft
  * from "a refinement room with a prompt draft" and the images from "an epic with a sketch to
- * inline" (both room 1). "a reported ticket" also records the item with no room. The Session
- * tab's history is qits-workspace-daemon's "a daemon that drove one agent session", whose one session
- * the desk ran for no room, so the tab says the room has none (qits-3089).
+ * inline" (both room 1). "a reported ticket" also records the item with no room. That
+ * room has no agent yet, so the Session tab says it has no sessions (qits-3089).
  *
  * - `room-item`, `room-session`, `room-chat`, `room-dossier`, `room-sketch`, `room-designs`: each
  *   tab of the room (STARTING, queued at the desk: no terminal and no conversation yet);
@@ -40,8 +38,6 @@ const IMAGES = 'an epic with a sketch to inline';
 const ID = 'contract-00000001-1';
 const ITEM = `/projects/api/work/${ID}`;
 const REFINEMENT = '/projects/api/refinements/1';
-/** The sessions of the room's desk, from qits-workspace-daemon (qits-3089). */
-const DESK = 'a daemon that drove one agent session';
 
 describe('RefinementRoomPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -57,10 +53,10 @@ describe('RefinementRoomPage (screenshots)', () => {
   });
 
   /** Answers every open request for `url` with `state`'s recorded `operationId` of `provider`. */
-  async function answer(url: string, state: string, operationId: string, provider?: Provider) {
+  async function answer(url: string, state: string, operationId: string) {
     const requests = http.match((request) => request.url === url && request.method === 'GET');
     if (requests.length === 0) return;
-    const body = await goldenMaster(state, operationId, provider);
+    const body = await goldenMaster(state, operationId);
     for (const request of requests) request.flush(body);
   }
 
@@ -85,12 +81,6 @@ describe('RefinementRoomPage (screenshots)', () => {
     await opened.settled();
     await answer(`${REFINEMENT}/prompt-draft`, DRAFT, 'getRefinementPromptDraft');
     await answer(`${REFINEMENT}/designs`, ROOM, 'listRefinementDesigns');
-    const { refinement } = await goldenMaster<{ refinement: RefinementRoom | null }>(
-      room,
-      'getWorkRefinement',
-    );
-    const sessions = `${refinement?.deskBase}agent-sessions`;
-    await answer(sessions, DESK, 'listAgentSessions', 'qits-workspace-daemon');
     await opened.settled();
     const view = page.elementLocator(opened.page);
     const frame = page.elementLocator(opened.frame);

@@ -6,9 +6,9 @@ import {
   dossierEditable,
   draftBody,
   draftText,
+  lacksAgent,
   liveCommand,
   roomSocket,
-  roomSocketUrl,
   roomTab,
   sessionChip,
   sizeLabel,
@@ -50,33 +50,22 @@ describe('refinement room helpers', () => {
     expect(deskLine(null, 'x')).toBeNull();
   });
 
-  it('builds the session sockets on the desk proxy the room names', () => {
-    expect(
-      roomSocketUrl('https://projects.qits.example', '/projects/container/p1/', 'chat', 'c/1'),
-    ).toBe('wss://projects.qits.example/projects/container/p1/chat/commands/c%2F1');
-    expect(roomSocketUrl('http://localhost:8080/', 'projects/container/p1', 'terminal', 'c1')).toBe(
-      'ws://localhost:8080/projects/container/p1/terminal/commands/c1',
-    );
-  });
-
-  it('reaches a running session wherever it runs', () => {
-    const origins = {
-      projects: 'https://projects.qits.example',
-      workspaces: 'https://workspaces.qits.example',
-    };
-    const room = { runtimeStatus: 'RUNNING', commandId: 'c1', deskBase: '/projects/container/p1/' };
-    expect(roomSocket(origins, room, 'chat')).toEqual({
-      url: 'wss://projects.qits.example/projects/container/p1/chat/commands/c1',
-      key: '/projects/container/p1//c1',
-    });
-    expect(roomSocket(origins, { ...room, agentId: 'a1' }, 'terminal')).toEqual({
+  it('reaches a running session at its agent, and only there', () => {
+    const workspaces = 'https://workspaces.qits.example';
+    const room = { runtimeStatus: 'RUNNING', commandId: 'c1', agentId: 'a1' };
+    expect(roomSocket(workspaces, room, 'terminal')).toEqual({
       url: 'wss://workspaces.qits.example/workspaces/agent/a1/terminal',
       key: 'a1/c1',
     });
-    expect(
-      roomSocket(origins, { ...room, runtimeStatus: 'STOPPED', agentId: 'a1' }, 'chat'),
-    ).toBeNull();
-    expect(roomSocket(origins, { ...room, deskBase: null }, 'chat')).toBeNull();
+    expect(roomSocket(workspaces, { ...room, runtimeStatus: 'STOPPED' }, 'chat')).toBeNull();
+    expect(roomSocket(workspaces, { ...room, agentId: null }, 'chat')).toBeNull();
+  });
+
+  it('tells a running session that names no agent', () => {
+    expect(lacksAgent({ runtimeStatus: 'RUNNING' })).toBe(true);
+    expect(lacksAgent({ runtimeStatus: 'RUNNING', agentId: 'a1' })).toBe(false);
+    expect(lacksAgent({ runtimeStatus: 'STARTING' })).toBe(false);
+    expect(lacksAgent({ runtimeStatus: 'STOPPED' })).toBe(false);
   });
 
   it('reads and writes the prompt draft', () => {

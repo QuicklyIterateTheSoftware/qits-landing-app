@@ -200,8 +200,6 @@ export class AssigneePicker {
   readonly value = model.required<Assignee | null>();
   /** Who holds the item now, as it was read; null for nobody, or for a new item. */
   readonly present = input<Assignee | null>(null);
-  /** Whether holders are told apart by id (`takesAssigneeId`), else by name. */
-  readonly byId = input.required<boolean>();
   /** Why the service refused the chosen holder, in its words. */
   readonly refusal = input<string | null>(null);
 
@@ -253,7 +251,7 @@ export class AssigneePicker {
     const present = this.present();
     if (!present || !this.matches(present.name)) return false;
     const listed = [...this.allUsers().map(asUser), ...this.allAgents().map(asAgent)];
-    return !listed.some((holder) => sameAssignee(holder, present, this.byId()));
+    return !listed.some((holder) => sameAssignee(holder, present));
   });
 
   /** How many entries stand above the groups. */
@@ -313,7 +311,7 @@ export class AssigneePicker {
   }
 
   protected chosen(holder: Assignee | null): boolean {
-    return sameAssignee(holder, this.value(), this.byId());
+    return sameAssignee(holder, this.value());
   }
 
   /** A press on the closed field opens the list, the chosen name selected so typing replaces it. */

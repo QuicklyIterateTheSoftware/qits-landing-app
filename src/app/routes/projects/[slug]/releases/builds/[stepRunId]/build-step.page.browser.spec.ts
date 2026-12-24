@@ -1,3 +1,5 @@
+import type { ReleaseStep } from '$core/release/release-steps.consumes';
+import { releaseUrl } from '../../../../../../../testing/release-url';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -51,12 +53,18 @@ describe('BuildStepPage (screenshots)', () => {
     return { opened, read };
   }
 
+  /** The step's request, as its doors are addressed. */
+  const requestOf = (step: ReleaseStep) => ({
+    qualifiedId: step.requestQualifiedId,
+    projectSlug: step.projectSlug,
+  });
+
   /** The log read of the step `step`. */
-  const logOf = (step: { repoId?: string; requestId?: string; id?: number }) =>
+  const logOf = (step: ReleaseStep) =>
     http.expectOne(
       (request) =>
         request.url.split('?')[0] ===
-        `/release/api/repositories/${step.repoId}/release-requests/${step.requestId}/steps/${step.id}/log`,
+        releaseUrl(requestOf(step), `/steps/${step.id}/log`).split('?')[0],
     );
 
   /** Step 322, next to run; its log not yet answered. */
@@ -94,11 +102,11 @@ describe('BuildStepPage (screenshots)', () => {
   }
 
   it('shows a step next to run, why it waits, and Cancel', async () => {
-    const { opened } = await next();
+    const { opened, step } = await next();
     const view = page.elementLocator(opened.page);
     await expect
       .element(view.getByRole('status'))
-      .toMatchTextContent('Waiting: target workstation has 4000 of 10000 MB free');
+      .toMatchTextContent(`Waiting: target ${step.targetName} has 4000 of 10000 MB free`);
     await expect.element(view.getByRole('button', { name: 'Cancel' })).toBeVisible();
     // The log's first read waits for its answer: the page says so.
     await expect.element(view).toMatchTextContent('Reading the log…');
@@ -138,9 +146,7 @@ describe('BuildStepPage (screenshots)', () => {
       .fill('It blocks a hotfix.');
     await view.getByRole('button', { name: 'Confirm cancel?' }).click();
     await opened.idle();
-    const post = http.expectOne(
-      `/release/api/repositories/${step.repoId}/release-requests/${step.requestId}/steps/322/cancel`,
-    );
+    const post = http.expectOne(releaseUrl(requestOf(step), '/steps/322/cancel'));
     expect(post.request.body).toEqual({ reason: 'It blocks a hotfix.' });
     post.flush(recorded);
     await opened.idle();
@@ -165,9 +171,7 @@ describe('BuildStepPage (screenshots)', () => {
     await opened.idle();
     const refused = await goldenMaster(FAILED, 'cancelReleaseRequestStep', 'qits-release');
     http
-      .expectOne(
-        `/release/api/repositories/${step.repoId}/release-requests/${step.requestId}/steps/322/cancel`,
-      )
+      .expectOne(releaseUrl(requestOf(step), '/steps/322/cancel'))
       .flush(refused, { status: 409, statusText: 'Conflict' });
     await opened.idle();
     http
@@ -192,11 +196,7 @@ describe('BuildStepPage (screenshots)', () => {
     await view.getByRole('button', { name: 'Rerun' }).click();
     await opened.idle();
     const rerun = await goldenMaster(FAILED, 'rerunReleaseRequestStep', 'qits-release');
-    http
-      .expectOne(
-        `/release/api/repositories/${step.repoId}/release-requests/${step.requestId}/steps/104/rerun`,
-      )
-      .flush(rerun);
+    http.expectOne(releaseUrl(requestOf(step), '/steps/104/rerun')).flush(rerun);
     await opened.idle();
     expect(fired()).toEqual(['rerun-release-step:started']);
     expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/releases/builds/104`);
@@ -213,9 +213,7 @@ describe('BuildStepPage (screenshots)', () => {
     await view.getByRole('button', { name: 'Rerun' }).click();
     await opened.idle();
     http
-      .expectOne(
-        `/release/api/repositories/${step.repoId}/release-requests/${step.requestId}/steps/104/rerun`,
-      )
+      .expectOne(releaseUrl(requestOf(step), '/steps/104/rerun'))
       .flush(null, { status: 409, statusText: 'Conflict' });
     await opened.settled();
     expect(fired()).toEqual(['rerun-release-step:refused']);

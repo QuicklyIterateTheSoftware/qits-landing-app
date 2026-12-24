@@ -1,3 +1,4 @@
+import { isProject, type ProjectRef } from '$core/events/project-ref';
 import { payloadField, type WithPayload } from '$core/events/refresh-on';
 import { requestTone, type ReleaseTone } from '$core/projects/release-requests';
 import { releaseEventName } from './release-step-events';
@@ -119,7 +120,7 @@ export function liveReleaseSeconds(
 }
 
 /**
- * The release request repository `repoId`'s Components tile shows (qits-3653, qits-4160): its
+ * The release request the Components tile of the project's repository `repoName` shows (qits-3653, qits-4160): its
  * newest (by `createdAt`) request that is still open, else its newest released one (RELEASED or
  * FINALIZED, with a version). A request is open in every state but those two and the closed ones
  * (withdrawn, superseded, declined); a REJECTED request counts as open, as a push brings it back.
@@ -127,10 +128,10 @@ export function liveReleaseSeconds(
  */
 export function lastRelease(
   requests: readonly ProjectRelease[],
-  repoId: string | undefined,
+  repoName: string | null | undefined,
 ): LastRelease | undefined {
-  if (!repoId) return undefined;
-  const own = requests.filter((request) => request.repoId === repoId);
+  if (!repoName) return undefined;
+  const own = requests.filter((request) => request.repoName === repoName);
   const open = newest(
     own.filter(
       (request) =>
@@ -188,11 +189,18 @@ export const RELEASE_STATE_EVENTS = [
 const LAST_RELEASE_EVENT_SET: ReadonlySet<string> = new Set(RELEASE_STATE_EVENTS);
 
 /**
- * Whether `event` can move the last release or live timing of one of `repoIds`: a release state,
- * request, or step event naming one of them, or naming no repository.
+ * Whether `event` can move the last release or live timing of one of the repositories `names` of
+ * `project`: a release state, request, or step event of the project naming one of them, or naming no
+ * repository.
  */
-export function movesLastRelease(event: WithPayload, repoIds: ReadonlySet<string>): boolean {
+export function movesLastRelease(
+  event: WithPayload,
+  names: ReadonlySet<string>,
+  project: ProjectRef | undefined,
+): boolean {
   if (!LAST_RELEASE_EVENT_SET.has(releaseEventName(event))) return false;
-  const repoId = payloadField(event, 'repoId');
-  return repoId === undefined || repoIds.has(repoId);
+  const named = payloadField(event, 'projectSlug') ?? payloadField(event, 'projectId');
+  if (named !== undefined && !isProject(named, project)) return false;
+  const repoName = payloadField(event, 'repoName');
+  return repoName === undefined || names.has(repoName);
 }

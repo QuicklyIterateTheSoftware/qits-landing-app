@@ -15,15 +15,15 @@ import {
   viewChild,
 } from '@angular/core';
 import { breather, FOLLOW_QUICK_MS, FOLLOW_WAIT_SECONDS, whenVisible } from '$core/events/follow';
-import { isLiveStep } from '$core/release/release-steps';
+import { isLiveStep, stepParams } from '$core/release/release-steps';
 import { RELEASE_STEP_LOG } from '$core/release/release-steps.operations';
 import { NO_LOG, plainLog, shownLines, withPage, type StepLogState } from '$core/release/step-log';
 
 /** The step whose log is shown: where its log is, and whether it still runs. */
 export interface LoggedStep {
   readonly id?: number | null;
-  readonly repoId?: string | null;
-  readonly requestId?: string | null;
+  readonly requestQualifiedId?: string | null;
+  readonly projectSlug?: string | null;
   readonly state?: string | null;
 }
 
@@ -262,15 +262,17 @@ export class StepLog {
   /** Reads the next page; false when the read failed or is for an earlier generation. */
   private async read(generation: number, follow: boolean): Promise<boolean> {
     const step = untracked(this.step);
-    if (!step.repoId || !step.requestId || step.id === null || step.id === undefined) return false;
+    if (!step.requestQualifiedId || step.id === null || step.id === undefined) return false;
     const after = this.log().next ?? undefined;
+    const params = stepParams(step);
     const query = {
+      ...params.query,
       ...(after ? { after } : {}),
       ...(follow ? { wait: FOLLOW_WAIT_SECONDS } : {}),
     };
     const { data, error } = await RELEASE_STEP_LOG.fetch({
-      path: { repoId: step.repoId, requestId: step.requestId, stepRunId: step.id },
-      query: after || follow ? query : undefined,
+      path: params.path,
+      query,
     });
     if (generation !== this.generation) return false;
     if (error !== undefined || !data) {

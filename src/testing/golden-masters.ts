@@ -158,8 +158,7 @@ export const workspacesGoldenMasters = goldenMasters(
 );
 
 /**
- * qits-workspace-daemon's golden masters (epic qits-1230; also holds the project desk daemon's
- * states since qits-4214), from its npm package.
+ * qits-workspace-daemon's golden masters (epic qits-1230), from its npm package.
  */
 export const workspaceDaemonGoldenMasters = goldenMasters(
   '@qits/workspace-daemon-golden-masters',

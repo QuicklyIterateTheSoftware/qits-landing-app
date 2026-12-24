@@ -280,10 +280,10 @@ export class ProjectRepositoriesPage {
     derived: 'wrapper.entries',
   } as const;
 
-  /** The page's repositories' ids, which the facts' release events are narrowed to. */
-  private readonly repositoryIds = computed(
+  /** The page's repositories' names, which the facts' release events are narrowed to. */
+  private readonly repositoryNames = computed(
     (): ReadonlySet<string> =>
-      new Set((this.answer()?.entries ?? []).flatMap((entry) => entry.repository?.id ?? [])),
+      new Set((this.answer()?.entries ?? []).flatMap((entry) => entry.repository?.name ?? [])),
   );
 
   /** Each repository's facts, by its id. */
@@ -390,7 +390,7 @@ export class ProjectRepositoriesPage {
   protected readonly state = computed((): LoadState => loadState(this.repositories));
 
   constructor() {
-    this.facts.follow(this.repositoryIds);
+    this.facts.follow(this.repositoryNames);
   }
 
   /** Whether a commit is to the wrapper's main branch, as the repositories read names them. */

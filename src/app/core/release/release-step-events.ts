@@ -1,5 +1,6 @@
 import { isProject, type ProjectRef } from '$core/events/project-ref';
 import { payloadField, type WithPayload } from '$core/events/refresh-on';
+import { mayNameRequest } from '$core/projects/release-request-events';
 
 /**
  * The prefix qits-release-service may put before its event names
@@ -45,16 +46,16 @@ export function aboutProjectSteps(event: WithPayload, project: ProjectRef | unde
 }
 
 /**
- * Whether `event` can change the one step run `stepRunId` of request `requestId`: a change of that
- * step (`stepRunId`), or any event of its request (`releaseRequestId`), which can move its wait.
+ * Whether `event` can change the one step run `stepRunId` of request `requestQualifiedId`: a change of
+ * that step (`stepRunId`), or any event of its request (`mayNameRequest`), which can move its wait.
  */
 export function aboutStep(
   event: WithPayload,
-  ids: { readonly stepRunId?: string; readonly requestId?: string },
+  ids: { readonly stepRunId?: string; readonly requestQualifiedId?: string },
 ): boolean {
   if (!RELEASE_STEP_EVENTS.includes(event.name ?? '')) return false;
   if (isStepChange(event) && ids.stepRunId && payloadField(event, 'stepRunId') === ids.stepRunId) {
     return true;
   }
-  return !!ids.requestId && payloadField(event, 'releaseRequestId') === ids.requestId;
+  return mayNameRequest(event, ids.requestQualifiedId);
 }

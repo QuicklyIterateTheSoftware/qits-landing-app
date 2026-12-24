@@ -45,7 +45,7 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
  * The panel holds the requests only: the runners, slots and release memory are the nodes menu's
  * (qits-4006).
  * What it shows carries the data marks (qits-2141): the list is the requests' read, each row its
- * request (`qitsEntity` by `id`) with each value its field or the fields it is derived from; the
+ * request (`qitsEntity` by `qualifiedId`) with each value its field or the fields it is derived from; the
  * badge is derived from the answer's `requests`.
  * The button and the panel are `ui-dropdown`'s. Each request links to its page
  * (`/projects/<slug>/release-requests/<requestId>`); following the link closes the panel. The link
@@ -100,7 +100,7 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
       >
       <ui-spinner dropdown-panel [state]="state()" class="min-h-16">
         <ul class="m-0 list-none p-0" [qitsEntityList]="requests()">
-          @for (row of rows(); track row.request.id) {
+          @for (row of rows(); track row.request.qualifiedId) {
             @let request = row.request;
             <li
               class="border-b border-line-subtle last:border-b-0"
@@ -108,7 +108,7 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
                 row.attention.length ? 'border-l-4 border-l-warning-line bg-warning-soft' : ''
               "
               [qitsEntity]="request"
-              entityKey="id"
+              entityKey="qualifiedId"
             >
               <a
                 class="flex flex-col gap-1 px-3 py-2 no-underline hover:bg-surface-muted"

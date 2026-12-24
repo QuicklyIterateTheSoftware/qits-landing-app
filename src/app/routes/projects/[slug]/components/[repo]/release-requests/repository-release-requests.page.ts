@@ -131,11 +131,11 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
             [class.hidden]="shown().length === 0"
             [qitsEntityList]="requests"
           >
-            @for (request of shown(); track request.id) {
+            @for (request of shown(); track request.qualifiedId) {
               <li
                 class="grid grid-cols-[10rem_7rem_minmax(0,1fr)_minmax(0,12rem)_6rem] items-baseline gap-x-3 gap-y-1 px-3 py-2 max-md:grid-cols-1"
                 [qitsEntity]="request"
-                entityKey="id"
+                entityKey="qualifiedId"
               >
                 <a
                   class="font-mono font-semibold text-accent no-underline hover:underline"
@@ -143,11 +143,11 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
                   [exitParams]="{
                     slug: slug(),
                     repo: repo(),
-                    requestId: request.qualifiedId ?? request.id ?? '',
+                    requestId: request.qualifiedId ?? '',
                   }"
                   [fieldOf]="request"
-                  [qitsField]="{ derived: ['qualifiedId', 'id'] }"
-                  >{{ request.qualifiedId ?? request.id }}</a
+                  [qitsField]="{ derived: ['qualifiedId'] }"
+                  >{{ request.qualifiedId }}</a
                 >
                 <span class="flex flex-wrap items-baseline gap-x-2">
                   <ui-chip
@@ -208,7 +208,6 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
                 <app-release-withdraw
                   class="md:col-span-5"
                   [request]="request"
-                  [repoId]="repoIdOf()"
                   [fieldOf]="request"
                   [qitsField]="{ derived: ['state', 'items'] }"
                   (withdrawn)="requests.reload()"
@@ -287,8 +286,6 @@ export class RepositoryReleaseRequestsPage {
 
   /** The repository's id, once found. */
   private readonly repoId = computed(() => this.found()?.id);
-  /** The same, for each row's Withdraw (a row does not name its repository). */
-  protected readonly repoIdOf = this.repoId;
 
   /** Whether the project's repositories are read and none has the address's name. */
   protected readonly unknown = computed(() => this.repositories.hasValue() && !this.found());

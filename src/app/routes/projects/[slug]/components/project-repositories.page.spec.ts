@@ -209,8 +209,8 @@ function answeredFacts(): Facts {
   const releases = releaseGoldenMasters.body(
     'a project with a finalized release request',
     'listProjectLastReleases',
-  ) as { requests: { repoId: string }[] };
-  for (const request of releases.requests) request.repoId = CI_SERVICE;
+  ) as { requests: { repoName: string }[] };
+  for (const request of releases.requests) request.repoName = 'qits-ci-service';
   const adoption = maintenanceGoldenMaster(
     'released libraries, some adopted',
     'listLatestAdoption',
@@ -218,10 +218,9 @@ function answeredFacts(): Facts {
   const parity = releaseGoldenMasters.body(
     'a project whose mirrored apps released parity reports',
     'getProjectParity',
-  ) as { repositories: { repoId: string; repoName: string }[] };
+  ) as { repositories: { repoName: string }[] };
   for (const repository of parity.repositories) {
     if (repository.repoName === 'contract-suite-app') {
-      repository.repoId = CI_SERVICE;
       repository.repoName = 'qits-ci-service';
     }
   }

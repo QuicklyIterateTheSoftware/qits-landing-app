@@ -1,5 +1,6 @@
 import {
   affectsDeploymentRequest,
+  DEPLOYMENT_REQUEST_EVENTS,
   affectsDeploymentRequests,
   deploymentOutcome,
   formatDayTime,
@@ -413,6 +414,13 @@ describe('deployment requests', () => {
       projectSlug: 'qits',
       project: { id: 'p-1', slug: 'qits' },
     };
+
+    it('follows a skipped deployment of the request’s application (qits-5142)', () => {
+      expect(DEPLOYMENT_REQUEST_EVENTS).toContain('DeploymentSkipped');
+      expect(
+        affectsDeploymentRequest(event('DeploymentSkipped', { applicationName: 'qits-ci' }), shown),
+      ).toBe(true);
+    });
 
     it('counts a deployment of the request’s application only', () => {
       expect(

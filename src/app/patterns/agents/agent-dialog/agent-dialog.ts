@@ -32,7 +32,6 @@ import {
   heardAgentState,
   NAMED_AGENT_STATE_CHANGED,
   NAMED_AGENT_STATE_LABELS,
-  namedAgentSocketUrl,
   startRefusalLine,
   type HeardAgentState,
   type NamedAgentState,
@@ -42,6 +41,7 @@ import { PlatformOrigins } from '$core/platform/platform-origins';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { openedContext, type OpenedContextFields } from '$core/ui-builder/opened-context';
 import {
+  agentTerminalSocketUrl,
   EMPTY_TERMINAL_FRAMES,
   TerminalSocket,
   type TerminalLink,
@@ -67,7 +67,7 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
   lost: 'Closed: could not attach.',
 };
 
-/** What the terminal's place says while there is no command to attach to, per state. */
+/** What the terminal's place says while there is no terminal to attach to, per state. */
 const NO_TERMINAL: Readonly<Record<NamedAgentState, string>> = {
   STOPPED: 'The agent is not running. Close and open this dialog to start it.',
   STARTING: 'The agent is starting: its terminal shows here once it is up.',
@@ -76,11 +76,11 @@ const NO_TERMINAL: Readonly<Record<NamedAgentState, string>> = {
   FAILED: 'The agent could not be run. Close and open this dialog to try again.',
 };
 
-/** The agent as the dialog shows it: its state and the command whose terminal it attaches. */
+/** The agent as the dialog shows it. It attaches while both its command and its agent are named. */
 interface ShownAgent {
   readonly state: NamedAgentState;
   readonly commandId: string | null;
-  /** Its agent at qits-workspaces while that service runs it (qits-4855). */
+  /** Its agent at qits-workspaces, which runs it (qits-4855). */
   readonly agentId: string | null;
 }
 
@@ -98,10 +98,9 @@ interface ShownAgent {
  *   the agent's session asked for; a running agent is left as it is. Its answer is shown at once,
  *   until the list answers after it. The list (`NAMED_AGENTS`) is read once the start answered or
  *   failed, and gives the agent's entry. A failed start says why in the header.
- * - With a `commandId`, the terminal attaches to it (`namedAgentSocketUrl`: at qits-workspaces when
- *   the agent names its agent there, else on qits-projects' container proxy; through `WEB_SOCKET`,
- *   `TerminalSocket`) and keystrokes and
- *   sizes go to it. Without one (STARTING before the daemon takes it) the terminal's place says
+ * - With a `commandId` and an `agentId`, the terminal attaches to the agent at qits-workspaces
+ *   (`agentTerminalSocketUrl`; through `WEB_SOCKET`, `TerminalSocket`) and keystrokes and sizes go
+ *   to it. Without one of them (STARTING before the daemon takes it) the terminal's place says
  *   so. A `NamedAgentStateChanged` about the agent is shown at once, until the list answers again
  *   after it; a new command re-attaches.
  * - **Insert page context** (only with a `context`, the UI builder's): writes the opened-context
@@ -336,8 +335,9 @@ export class AgentDialog {
   protected readonly shown = computed((): ShownAgent | null => {
     const heard = this.heard();
     if (heard && heard.over === this.answered()) {
-      // An event names no agent of qits-workspaces: it is the listed one still.
-      return { ...heard.said, agentId: this.listed()?.agentId ?? null };
+      // An event names no agent of qits-workspaces: it is still the listed or the started one.
+      const known = this.listed() ?? this.started()?.said;
+      return { ...heard.said, agentId: known?.agentId ?? null };
     }
     const started = this.started();
     if (started && started.over === this.answered()) return started.said;
@@ -352,7 +352,7 @@ export class AgentDialog {
    * whose state no `NamedAgentStateChanged` carries.
    */
   protected readonly untold = computed(
-    () => this.agent() === DESK_AGENT && !this.shown()?.commandId,
+    () => this.agent() === DESK_AGENT && !(this.shown()?.commandId && this.shown()?.agentId),
   );
 
   protected readonly socket = signal<TerminalSocket | null>(null);
@@ -364,7 +364,7 @@ export class AgentDialog {
   protected readonly placeClass =
     'm-0 flex h-full min-h-48 items-center justify-center rounded-md border border-dashed border-line px-4 text-center text-sm text-fg-soft';
 
-  /** What the terminal's place says while the agent shows without a command, by its state. */
+  /** What the terminal's place says while the agent shows without a terminal, by its state. */
   protected readonly noTerminal = computed(() => {
     const agent = this.shown();
     return agent ? NO_TERMINAL[agent.state] : '';
@@ -377,7 +377,7 @@ export class AgentDialog {
     return this.startOver() ? 'Reading the agent…' : 'Starting the agent…';
   });
 
-  /** `<agent or project>/<command>` of the socket on hand. */
+  /** `<agent>/<command>` of the socket on hand. */
   private socketFor: string | null = null;
   private done = false;
 
@@ -386,9 +386,8 @@ export class AgentDialog {
     if (!this.browser) return;
     afterNextRender(() => void this.startAgent());
     effect(() => {
-      const projectId = this.projectId();
       const agent = this.shown();
-      untracked(() => this.attach(projectId, agent));
+      untracked(() => this.attach(agent));
     });
     // The event's own fields, at once: the list is read again after it (its `refreshOn`).
     refreshOn({
@@ -497,18 +496,14 @@ export class AgentDialog {
     else dialog.setAttribute('open', '');
   }
 
-  private attach(projectId: string, agent: ShownAgent | null): void {
+  private attach(agent: ShownAgent | null): void {
     const { commandId = null, agentId = null } = agent ?? {};
-    const key = commandId && projectId ? `${agentId ?? projectId}/${commandId}` : null;
+    const key = commandId && agentId ? `${agentId}/${commandId}` : null;
     if (key === this.socketFor || this.done) return;
     this.detach();
-    if (!key || !commandId) return;
-    const origins = {
-      projects: this.origins.api('projects'),
-      workspaces: this.origins.api('workspaces'),
-    };
+    if (!key || !agentId) return;
     const socket = new TerminalSocket(
-      namedAgentSocketUrl(origins, projectId, { commandId, agentId }),
+      agentTerminalSocketUrl(this.origins.api('workspaces'), agentId),
       this.openSocket,
       this.document,
     );

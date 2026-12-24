@@ -99,7 +99,7 @@ const given = (
   op: Bound,
   state: string,
   slug: InteractionSlug,
-  // A field the state does not record (`agentId` of a room on the desk's container) is read, not bound.
+  // A field the state does not record (`agentId` of a room without one) is read, not bound.
   consumes: readonly string[] = heldBy(masters, state, op.operationId, op.consumes),
 ) => {
   if (op.provider !== PROVIDER) throw new Error(`${op.operationId} is not ${PROVIDER}'s`);
@@ -175,16 +175,14 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
     }
   });
 
-  it('show-refinement-room: the item’s room is found, with its session and desk', () =>
+  it('show-refinement-room: the item’s room is found, with its session', () =>
     given(WORK_REFINEMENT, ROOM, 'show-refinement-room').executeTest(async (server) => {
       const { params } = sent(ROOM, 'getWorkRefinement');
       const { data } = await at(server.url, () =>
         WORK_REFINEMENT.fetch({ path: { qualifiedId: params['qualifiedId'] } }),
       );
       expect(data?.refinement?.id).toBe(Number(params['refinementId']));
-      expect(data?.refinement?.entityId).toBe(params['ticketId']);
       expect(data?.refinement?.runtimeStatus).toBe('STARTING');
-      expect(data?.refinement?.deskBase).toMatch(/^\/projects\/container\/[^/]+\/$/);
     }));
 
   it('show-refinement-room: a session qits-workspaces runs names its agent there', () =>

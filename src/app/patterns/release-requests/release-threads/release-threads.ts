@@ -86,7 +86,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
         <p
           class="m-0 text-sm text-fg-soft"
           [qitsEntity]="request()"
-          entityKey="id"
+          entityKey="qualifiedId"
           [fieldOf]="request()"
           [qitsField]="closedMark"
           data-closed

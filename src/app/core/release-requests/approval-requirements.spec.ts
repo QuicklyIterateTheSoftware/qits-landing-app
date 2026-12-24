@@ -26,7 +26,7 @@ const SATISFIED: ApprovalRequirement = {
 /** `null` stands for a wire answer of `null`, which the generated type does not admit. */
 function request(approvalRequirements?: ApprovalRequirement[] | null): ReleaseRequest {
   return {
-    id: 'r1',
+    qualifiedId: 'qits-rr-1',
     state: 'PENDING',
     approvalRequired: true,
     approvalState: 'WAITING',

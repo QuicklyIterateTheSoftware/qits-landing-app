@@ -1,7 +1,6 @@
 import { goldenMaster } from '../../../testing/golden-masters';
 import type { ReleaseRequestEntry } from './projects.consumes';
 import {
-  findReleaseRequest,
   freezeChip,
   freezeCount,
   freezeFact,
@@ -11,7 +10,6 @@ import {
   latestReleaseRequest,
   nobodyWatching,
   participantsOf,
-  releaseRequestName,
   releaseRequestRef,
   requestBadge,
   requestItems,
@@ -77,22 +75,10 @@ describe('release requests', () => {
     expect(shortSha(null)).toBe('');
   });
 
-  it('finds a request by its uuid or its logical id, and names and links it by its logical id', () => {
-    const requests = recorded();
-    const first = requests[0];
-    expect(findReleaseRequest(requests, first.id!)).toBe(first);
-    expect(findReleaseRequest(requests, first.qualifiedId!)).toBe(first);
-    expect(findReleaseRequest(requests, 'no-such-request')).toBeUndefined();
-    expect(releaseRequestName(requests, first.id!)).toBe(first.qualifiedId);
+  it('links a request by its logical id', () => {
+    const [first] = recorded();
+    expect(releaseRequestRef(first)).toMatch(/-rr-\d+$/);
     expect(releaseRequestRef(first)).toBe(first.qualifiedId);
-  });
-
-  it('falls back to the uuid where a request has no logical id', () => {
-    const id = '00000000-0000-4000-8000-000000000009';
-    const requests: ReleaseRequestEntry[] = [{ id }];
-    expect(releaseRequestName(requests, id)).toBe('00000000');
-    expect(releaseRequestRef(requests[0])).toBe(id);
-    expect(releaseRequestName([], 'other-rr-1')).toBe('other-rr-1');
   });
 });
 
@@ -119,7 +105,7 @@ describe('the soft feature freeze (epic qits-1580)', () => {
     expect(freezeCount(frozen)).toBeNull();
     expect(freezeCount(queued)).toBeNull();
     // Derived from the queued request: the same request once nothing is ahead of it.
-    const active = { ...queued, queuedBehind: undefined, queuedBehindQualifiedId: undefined };
+    const active = { ...queued, queuedBehindQualifiedId: undefined };
     expect(freezeCount(active)).toBe('1/3');
     expect(
       freezeCount({ ...active, featureFreeze: { ...active.featureFreeze, features: 0 } }),
@@ -130,14 +116,12 @@ describe('the soft feature freeze (epic qits-1580)', () => {
     expect(freezeCount({ ...active, state: 'FINALIZED' })).toBeNull();
   });
 
-  it('names the requests either side of the queue by logical id, else by uuid', () => {
+  it('names the requests either side of the queue by logical id', () => {
     const [queued, frozen] = recorded();
     expect(queuedBehind(queued)).toBe(frozen.qualifiedId);
     expect(queuedNext(frozen)).toBe(queued.qualifiedId);
     expect(queuedBehind(frozen)).toBeNull();
     expect(queuedNext(queued)).toBeNull();
-    // Derived: an answer without the logical id falls back to the uuid.
-    expect(queuedBehind({ ...queued, queuedBehindQualifiedId: undefined })).toBe(frozen.id);
   });
 
   it('says the freeze in force: count, frozen, and the level that set the threshold', () => {

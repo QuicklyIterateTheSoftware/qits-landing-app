@@ -31,7 +31,7 @@ export const repositoryKey = (ref: RepositoryRef): string => `${ref.project}/${r
 
 /**
  * A repository to ask qits-githost for: by its project and name, or by its id where the answer it
- * comes from says nothing else (a release request's pin into a sibling, `SubmoduleChangesDto`).
+ * comes from says nothing else.
  */
 export type AskedRepository = RepositoryRef | string;
 

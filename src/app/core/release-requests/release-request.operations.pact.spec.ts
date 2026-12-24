@@ -182,8 +182,10 @@ function recorded(state: string, operationId: string) {
     ]),
   );
   return {
-    repoId: op.params['repoId'],
-    requestId: op.params['requestId'],
+    address: {
+      path: { repoId: op.params['repoId'], requestId: op.params['requestId'] },
+      query: {},
+    },
     path: op.path,
     body,
   };
@@ -228,8 +230,6 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
       const { data } = await atRelease(server.url, () =>
         RELEASE_REQUEST.fetch({ path: { projectId: params['projectId'], ref } }),
       );
-      expect(data?.request?.id).toBe(params['requestId']);
-      expect(data?.request?.repoId).toBe(params['repoId']);
       expect(data?.request?.qualifiedId).toBe(ref);
     }));
 
@@ -243,27 +243,28 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
         const { data } = await atRelease(server.url, () =>
           RELEASE_REQUEST.fetch({ path: { projectId: params['projectId'], ref } }),
         );
-        expect(data?.request?.id).toBe(params['requestId']);
-        expect(data?.request?.placement?.node).toBe('workstation');
+        expect(data?.request?.qualifiedId).toBe(ref);
+        const { request } = masters.body<{ request: { placement: { node: string } } }>(
+          state,
+          'getProjectReleaseRequest',
+        );
+        expect(request.placement.node).toBeTruthy();
+        expect(data?.request?.placement?.node).toBe(request.placement.node);
       }));
   }
 
   it('show-release-request: the commits its fold brought in', () =>
     given('show-release-request', STATES.folded, RELEASE_COMMITS).executeTest(async (server) => {
-      const { repoId, requestId } = recorded(STATES.folded, 'listReleaseRequestCommits');
-      const { data } = await atRelease(server.url, () =>
-        RELEASE_COMMITS.fetch({ path: { repoId, requestId } }),
-      );
+      const { address } = recorded(STATES.folded, 'listReleaseRequestCommits');
+      const { data } = await atRelease(server.url, () => RELEASE_COMMITS.fetch(address));
       expect(Array.isArray(data?.commits)).toBe(true);
     }));
 
   it('show-release-request: what it published', () =>
     given('show-release-request', STATES.finalized, RELEASE_ARTIFACTS).executeTest(
       async (server) => {
-        const { repoId, requestId } = recorded(STATES.finalized, 'getReleaseRequestArtifacts');
-        const { data } = await atRelease(server.url, () =>
-          RELEASE_ARTIFACTS.fetch({ path: { repoId, requestId } }),
-        );
+        const { address } = recorded(STATES.finalized, 'getReleaseRequestArtifacts');
+        const { data } = await atRelease(server.url, () => RELEASE_ARTIFACTS.fetch(address));
         expect(Array.isArray(data?.artifacts)).toBe(true);
       },
     ));
@@ -271,10 +272,8 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
   it('show-release-request-builds: every fold, the current one first, with its release and builds', () =>
     given('show-release-request-builds', STATES.refolded, RELEASE_BUILDS).executeTest(
       async (server) => {
-        const { repoId, requestId } = recorded(STATES.refolded, 'getReleaseRequestBuilds');
-        const { data } = await atRelease(server.url, () =>
-          RELEASE_BUILDS.fetch({ path: { repoId, requestId } }),
-        );
+        const { address } = recorded(STATES.refolded, 'getReleaseRequestBuilds');
+        const { data } = await atRelease(server.url, () => RELEASE_BUILDS.fetch(address));
         const folds = data?.folds ?? [];
         expect(folds.length).toBeGreaterThan(1);
         expect(folds[0].current).toBe(true);
@@ -288,10 +287,8 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
   it('show-release-request-builds: a release that kept its fold’s preparation says so (qits-4253)', () =>
     given('show-release-request-builds', STATES.kept, RELEASE_BUILDS).executeTest(
       async (server) => {
-        const { repoId, requestId } = recorded(STATES.kept, 'getReleaseRequestBuilds');
-        const { data } = await atRelease(server.url, () =>
-          RELEASE_BUILDS.fetch({ path: { repoId, requestId } }),
-        );
+        const { address } = recorded(STATES.kept, 'getReleaseRequestBuilds');
+        const { data } = await atRelease(server.url, () => RELEASE_BUILDS.fetch(address));
         const runs = data?.folds?.[0].pipelines ?? [];
         const release = runs.find((run) => run.worktreeKind === 'RELEASE')!;
         expect(foldFolderNote(release)).toBe(
@@ -303,13 +300,8 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
   it('show-release-request: what the viewer may approve', () =>
     given('show-release-request', STATES.approval, APPROVAL_ELIGIBILITY).executeTest(
       async (server) => {
-        const { repoId, requestId } = recorded(
-          STATES.approval,
-          'getReleaseRequestApprovalEligibility',
-        );
-        const { data } = await atRelease(server.url, () =>
-          APPROVAL_ELIGIBILITY.fetch({ path: { repoId, requestId } }),
-        );
+        const { address } = recorded(STATES.approval, 'getReleaseRequestApprovalEligibility');
+        const { data } = await atRelease(server.url, () => APPROVAL_ELIGIBILITY.fetch(address));
         expect(data?.eligibility).toBeTruthy();
       },
     ));
@@ -317,21 +309,19 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
   it('set-release-source-priority: a branch’s priority changes', () =>
     given('set-release-source-priority', STATES.folded, SET_SOURCE_PRIORITY).executeTest(
       async (server) => {
-        const { repoId, requestId, body } = recorded(STATES.folded, 'setReleaseSourcePriority');
+        const { address, body } = recorded(STATES.folded, 'setReleaseSourcePriority');
         const { data } = await atRelease(server.url, () =>
-          SET_SOURCE_PRIORITY.fetch(
-            priorityParams({ repoId, requestId }, body['branch'], body['priority']),
-          ),
+          SET_SOURCE_PRIORITY.fetch(priorityParams(address, body['branch'], body['priority'])),
         );
-        expect(data?.request?.id).toBe(requestId);
+        expect(data?.request?.qualifiedId).toBeTruthy();
       },
     ));
 
   it('set-release-deploy-hold: a person holds the deploy for approval, saying why', () =>
     given('set-release-deploy-hold', STATES.folded, SET_DEPLOY_HOLD).executeTest(async (server) => {
-      const { repoId, requestId, body } = recorded(STATES.folded, 'setReleaseRequestDeployHold');
+      const { address, body } = recorded(STATES.folded, 'setReleaseRequestDeployHold');
       const { data } = await atRelease(server.url, () =>
-        SET_DEPLOY_HOLD.fetch(deployHoldParams({ repoId, requestId }, true, body['reason'])),
+        SET_DEPLOY_HOLD.fetch(deployHoldParams(address, true, body['reason'])),
       );
       expect(data?.request?.deployHold).toBe(true);
       expect(data?.request?.deployHoldReason).toBe(body['reason']);
@@ -340,11 +330,11 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
   it('approve-release-request: a person approves the fold', () =>
     given('approve-release-request', STATES.approval, APPROVE_RELEASE).executeTest(
       async (server) => {
-        const { repoId, requestId, body } = recorded(STATES.approval, 'approveReleaseRequest');
+        const { address, body } = recorded(STATES.approval, 'approveReleaseRequest');
         const { data } = await atRelease(server.url, () =>
           APPROVE_RELEASE.fetch(
             approveParams(
-              { repoId, requestId },
+              address,
               body['mergedSha'],
               body['note'],
               body['kind'] as ApprovalKind | undefined,
@@ -358,11 +348,9 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
   it('decline-release-request: a person declines the fold', () =>
     given('decline-release-request', STATES.approval, DECLINE_RELEASE).executeTest(
       async (server) => {
-        const { repoId, requestId, body } = recorded(STATES.approval, 'declineReleaseRequest');
+        const { address, body } = recorded(STATES.approval, 'declineReleaseRequest');
         const { data } = await atRelease(server.url, () =>
-          DECLINE_RELEASE.fetch(
-            decisionParams({ repoId, requestId }, body['mergedSha'], body['note']),
-          ),
+          DECLINE_RELEASE.fetch(decisionParams(address, body['mergedSha'], body['note'])),
         );
         expect(data?.request?.approvalState).toBe('DECLINED');
       },
@@ -371,9 +359,9 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
   it('withdraw-release-request: a person calls the ask off', () =>
     given('withdraw-release-request', STATES.folded, WITHDRAW_RELEASE).executeTest(
       async (server) => {
-        const { repoId, requestId, body } = recorded(STATES.folded, 'withdrawReleaseRequest');
+        const { address, body } = recorded(STATES.folded, 'withdrawReleaseRequest');
         const { data } = await atRelease(server.url, () =>
-          WITHDRAW_RELEASE.fetch(withdrawParams({ repoId, requestId }, body['reason'])),
+          WITHDRAW_RELEASE.fetch(withdrawParams(address, body['reason'])),
         );
         expect(data?.request?.state).toBe('WITHDRAWN');
       },
@@ -381,24 +369,21 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
 
   it('move-release-request-source: a branch moves to the next request', () =>
     given('move-release-request-source', STATES.folded, MOVE_SOURCE).executeTest(async (server) => {
-      const { repoId, requestId, body } = recorded(STATES.folded, 'moveReleaseRequestSource');
+      const { address, body } = recorded(STATES.folded, 'moveReleaseRequestSource');
       const { data: outcome } = await atRelease(server.url, () =>
-        MOVE_SOURCE.fetch(moveParams({ repoId, requestId }, body['branch'], body['reason'])),
+        MOVE_SOURCE.fetch(moveParams(address, body['branch'], body['reason'])),
       );
-      expect(outcome?.from?.id).toBe(requestId);
-      expect(outcome?.to?.id).toBeTruthy();
-      expect(outcome?.to?.id).not.toBe(requestId);
+      expect(outcome?.from?.qualifiedId).toBeTruthy();
+      expect(outcome?.to?.qualifiedId).toBeTruthy();
+      expect(outcome?.to?.qualifiedId).not.toBe(outcome?.from?.qualifiedId);
     }));
 
   it('relocate-release-request: a person moves a waiting request to a node with room', () =>
     given('relocate-release-request', STATES.waitingForMemory, RELOCATE_RELEASE).executeTest(
       async (server) => {
-        const { repoId, requestId, body } = recorded(
-          STATES.waitingForMemory,
-          'relocateReleaseRequest',
-        );
+        const { address, body } = recorded(STATES.waitingForMemory, 'relocateReleaseRequest');
         const { data } = await atRelease(server.url, () =>
-          RELOCATE_RELEASE.fetch(relocateParams({ repoId, requestId }, body['target'])),
+          RELOCATE_RELEASE.fetch(relocateParams(address, body['target'])),
         );
         expect(data?.to).toBe(body['target']);
         expect(data?.waitsForStep).toBe(false);
@@ -408,36 +393,31 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
   it('override-release-upstream: a person lets the request start QA past one upstream', () =>
     given('override-release-upstream', STATES.upstreamHeld, OVERRIDE_UPSTREAM).executeTest(
       async (server) => {
-        const { repoId, requestId, body } = recorded(
-          STATES.upstreamHeld,
-          'overrideReleaseRequestUpstream',
-        );
+        const { address, body } = recorded(STATES.upstreamHeld, 'overrideReleaseRequestUpstream');
         const { data } = await atRelease(server.url, () =>
-          OVERRIDE_UPSTREAM.fetch(
-            overrideParams({ repoId, requestId }, body['upstreamRequestId'], body['note']),
-          ),
+          OVERRIDE_UPSTREAM.fetch(overrideParams(address, body['upstreamRequestId'], body['note'])),
         );
-        expect(data?.request?.id).toBe(requestId);
+        expect(data?.request?.qualifiedId).toBeTruthy();
         expect((data?.request?.qualityGates ?? []).length).toBeGreaterThan(0);
       },
     ));
 
   it('rerun-release-phase: a failed test run runs again', () =>
     given('rerun-release-phase', STATES.failed, RERUN_PHASE).executeTest(async (server) => {
-      const { repoId, requestId, path } = recorded(STATES.failed, 'rerunReleasePipelinePhase');
+      const { address, path } = recorded(STATES.failed, 'rerunReleasePipelinePhase');
       const phase = /\/pipeline\/([^/]+)\/rerun$/.exec(path)![1];
       const { data } = await atRelease(server.url, () =>
-        RERUN_PHASE.fetch(rerunPhaseParams({ repoId, requestId }, phase)),
+        RERUN_PHASE.fetch(rerunPhaseParams(address, phase)),
       );
-      expect(data?.request?.id).toBe(requestId);
+      expect(data?.request?.qualifiedId).toBeTruthy();
     }));
 
   it('rerun-release-automation: a failed automation runs again', () =>
     given('rerun-release-automation', STATES.bump, RERUN_AUTOMATION).executeTest(async (server) => {
-      const { repoId, requestId, path } = recorded(STATES.bump, 'rerunReleaseRequestAutomation');
+      const { address, path } = recorded(STATES.bump, 'rerunReleaseRequestAutomation');
       const kind = /\/automations\/([^/]+)\/runs$/.exec(path)![1];
       const { response } = await atRelease(server.url, () =>
-        RERUN_AUTOMATION.fetch(rerunAutomationParams({ repoId, requestId }, kind)),
+        RERUN_AUTOMATION.fetch(rerunAutomationParams(address, kind)),
       );
       expect(response?.status).toBe(202);
     }));
@@ -445,13 +425,11 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
   it('waive-release-automations: a person waives the automations gate for the fold', () =>
     given('waive-release-automations', STATES.bump, WAIVE_AUTOMATIONS).executeTest(
       async (server) => {
-        const { repoId, requestId, body } = recorded(STATES.bump, 'waiveReleaseRequestAutomations');
+        const { address, body } = recorded(STATES.bump, 'waiveReleaseRequestAutomations');
         const { data } = await atRelease(server.url, () =>
-          WAIVE_AUTOMATIONS.fetch(
-            waiveParams({ repoId, requestId }, body['foldSha'], body['reason']),
-          ),
+          WAIVE_AUTOMATIONS.fetch(waiveParams(address, body['foldSha'], body['reason'])),
         );
-        expect(data?.request?.id).toBe(requestId);
+        expect(data?.request?.qualifiedId).toBeTruthy();
       },
     ));
 });

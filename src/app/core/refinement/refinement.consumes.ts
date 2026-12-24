@@ -23,14 +23,12 @@ export const NOTHING = [] as const;
 /** The room fields the page shows and acts on: the session's state and where it answers. */
 const ROOM = [
   'refinement.id',
-  'refinement.entityId',
   'refinement.runtimeStatus',
   'refinement.runtimeError',
   'refinement.agentActivity',
   'refinement.commandId',
   'refinement.deskStatus',
   'refinement.deskDetail',
-  'refinement.deskBase',
   'refinement.agentId',
 ] as const;
 

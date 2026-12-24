@@ -10,9 +10,8 @@ import type { ListProjectLastReleasesResponses } from '../../api/release';
  * (`p95ReleaseSeconds`, qits-4160), and its in-progress live timing (`timing`, qits-4160).
  */
 export const LIST_PROJECT_RELEASES = [
-  'requests[].id',
   'requests[].qualifiedId',
-  'requests[].repoId',
+  'requests[].repoName',
   'requests[].state',
   'requests[].version',
   'requests[].createdAt',

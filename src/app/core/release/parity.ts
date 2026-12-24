@@ -24,26 +24,22 @@ export function isUnmatched(entry: { readonly status?: string }): boolean {
 }
 
 /**
- * The repository `nameOrId` names in the project's parity (by id or by name), or undefined when
- * the project's view holds no report of it (not a mirrored app, or not released with a report).
+ * The repository named `name` in the project's parity, or undefined when the project's view holds
+ * no report of it (not a mirrored app, or not released with a report).
  */
 export function repositoryParity(
   parity: ProjectParity | undefined,
-  nameOrId: string | undefined,
+  name: string | undefined,
 ): RepositoryParity | undefined {
-  if (!nameOrId) return undefined;
-  return (parity?.repositories ?? []).find(
-    (repository) => repository.repoId === nameOrId || repository.repoName === nameOrId,
-  );
+  if (!name) return undefined;
+  return (parity?.repositories ?? []).find((repository) => repository.repoName === name);
 }
 
-/** Each repository's unmatched count, by its id and by its name (ignored entries do not count). */
+/** Each repository's unmatched count, by its name (ignored entries do not count). */
 export function unmatchedCounts(parity: ProjectParity | undefined): ReadonlyMap<string, number> {
   const counts = new Map<string, number>();
   for (const repository of parity?.repositories ?? []) {
-    const count = repository.unmatched ?? 0;
-    if (repository.repoId) counts.set(repository.repoId, count);
-    if (repository.repoName) counts.set(repository.repoName, count);
+    if (repository.repoName) counts.set(repository.repoName, repository.unmatched ?? 0);
   }
   return counts;
 }

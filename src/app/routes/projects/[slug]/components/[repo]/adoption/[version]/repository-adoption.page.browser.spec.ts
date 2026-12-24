@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -65,6 +65,8 @@ describe('RepositoryAdoptionPage (screenshots)', () => {
     const { opened, read } = await open(width);
     read().flush(await goldenMaster(state, 'getAdoptionByRelease', 'qits-maintenance'));
     await opened.settled();
+    // The canvas stays hidden until it measured its cards and took its first view.
+    await expect.poll(() => opened.page.querySelector('.v-initializing')).toBeNull();
     return { opened, view: page.elementLocator(opened.page) };
   }
 
@@ -118,11 +120,50 @@ describe('RepositoryAdoptionPage (screenshots)', () => {
       .toMatchScreenshot('populated', { kind: 'DATA' });
   });
 
-  it('scrolls the chart inside its own box on a phone, never the page', async () => {
+  /** Where the canvas is: vflow writes its pan and zoom on the layer the cards lie on. */
+  const canvasView = (root: Element) =>
+    getComputedStyle(root.querySelector('[data-canvas] .v-viewport')!).transform;
+
+  it('keeps the graph inside its canvas on a phone, never widening the page', async () => {
     const { opened } = await render(PENDING, 390);
-    const box = opened.page.querySelector<HTMLElement>('[data-scroll]')!;
-    expect(box.scrollWidth).toBeGreaterThan(box.clientWidth);
+    const canvas = opened.page.querySelector<HTMLElement>('[data-canvas]')!;
+    const last = card(opened.page, 'contract-service')!.getBoundingClientRect();
+    expect(last.right).toBeGreaterThan(canvas.getBoundingClientRect().right);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    // The buttons bring the rest of it into view.
+    await page
+      .elementLocator(opened.page)
+      .getByRole('button', { name: 'Show the whole graph' })
+      .click();
+    await expect
+      .poll(() => card(opened.page, 'contract-service')!.getBoundingClientRect().right)
+      .toBeLessThanOrEqual(canvas.getBoundingClientRect().right);
+  });
+
+  it('brings a link that takes the focus outside the canvas into view, and scrolls nothing', async () => {
+    const { opened } = await render(PENDING, 390);
+    const canvas = opened.page.querySelector<HTMLElement>('[data-canvas]')!;
+    card(opened.page, 'contract-service')!.querySelector('a')!.focus();
+    await expect
+      .poll(() => card(opened.page, 'contract-service')!.getBoundingClientRect().left)
+      .toBeGreaterThanOrEqual(canvas.getBoundingClientRect().left);
+    const seen = card(opened.page, 'contract-service')!.getBoundingClientRect();
+    const box = canvas.getBoundingClientRect();
+    expect(seen.left + seen.width / 2).toBeLessThan(box.right);
+    expect(seen.left + seen.width / 2).toBeGreaterThan(box.left);
+  });
+
+  it('pans on a drag, and neither moves a card nor draws a line', async () => {
+    const { opened, view } = await render(PENDING);
+    const release = card(opened.page, RELEASE.repository)!;
+    const service = card(opened.page, 'contract-service')!;
+    const apart = () => service.getBoundingClientRect().left - release.getBoundingClientRect().left;
+    const before = { view: canvasView(opened.page), apart: apart() };
+    await userEvent.dragAndDrop(page.elementLocator(release), page.elementLocator(service));
+    await expect.poll(() => canvasView(opened.page)).not.toBe(before.view);
+    expect(apart()).toBeCloseTo(before.apart, 0);
+    expect(opened.page.querySelectorAll('path[data-edge]')).toHaveLength(2);
+    await expect.element(view.getByRole('button', { name: 'Zoom in' })).toBeVisible();
   });
 
   it('says a release nobody consumes reached no repository', async () => {

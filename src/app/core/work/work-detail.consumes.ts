@@ -74,12 +74,14 @@ export const GET_WORK_CRITERIA = ['acceptanceCriteria'] as const;
 /**
  * `listWorkComments`, by qualified id: the thread, oldest first. The body is Markdown.
  * `authorAgentOf` names the work item whose agent wrote the comment (blank for a person's); the
- * thread shows "`<authorAgentOf>`'s agent" in its place. `editable` says whether the caller may
+ * thread shows "`<authorAgentOf>`'s agent" in its place. `authorName` is a person's name;
+ * without one the thread shows `author`, an id (qits-5153). `editable` says whether the caller may
  * edit it (only its author may).
  */
 export const LIST_WORK_COMMENTS = [
   'entries[].comment.id',
   'entries[].comment.author',
+  'entries[].comment.authorName',
   'entries[].comment.authorAgentOf',
   'entries[].comment.body',
   'entries[].comment.createdAt',
@@ -104,6 +106,7 @@ export type CommentEntry = NonNullable<
 export const WORK_COMMENT = [
   'comment.id',
   'comment.author',
+  'comment.authorName',
   'comment.authorAgentOf',
   'comment.body',
   'comment.createdAt',

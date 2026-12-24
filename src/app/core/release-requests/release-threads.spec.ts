@@ -1,3 +1,4 @@
+import { addressOf } from './release-request-writes';
 import { QitsApiError } from '@qits/angular';
 import type { ReleaseRequest } from './release-request.consumes';
 import {
@@ -219,8 +220,11 @@ describe('review threads', () => {
   });
 
   it('asks for the read comments too, and sends a range only when it is one', () => {
-    const address = { repoId: 'r', requestId: 'q' };
-    expect(threadsParams(address).query).toEqual({ includeRead: true });
+    const address = addressOf({ qualifiedId: 'qits-rr-1', projectSlug: 'qits' });
+    expect(threadsParams(address)).toEqual({
+      path: { repoId: '-', requestId: 'qits-rr-1' },
+      query: { project: 'qits', includeRead: true },
+    });
     expect(startThreadParams(address, ' Why? ').body).toEqual({ body: 'Why?' });
     const anchor = { path: 'src/app.go', lineStart: 3 };
     expect(startThreadParams(address, 'Why?', { ...anchor, lineEnd: 3 }).body.anchor).toEqual(

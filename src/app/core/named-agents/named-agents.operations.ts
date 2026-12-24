@@ -12,8 +12,8 @@ import { AGENT_REFUSAL, LIST_AGENTS, START_AGENT } from './named-agents.consumes
 
 /**
  * The project's named agents, the desk first: each one's state (STOPPED, STARTING, IDLE, BUSY,
- * FAILED) and the daemon command running it now (null while none runs), whose terminal is
- * `namedAgentTerminalSocketUrl`.
+ * FAILED), the daemon command running it now (null while none runs), and its agent at
+ * qits-workspaces, whose terminal is `agentTerminalSocketUrl`.
  */
 export const NAMED_AGENTS = qitsOperation({
   provider: 'qits-projects-goservice',
