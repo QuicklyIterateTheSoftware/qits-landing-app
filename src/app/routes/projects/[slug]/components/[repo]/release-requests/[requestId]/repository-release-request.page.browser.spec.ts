@@ -89,7 +89,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
       );
     await opened.settled();
     http
-      .expectOne(`/release/api/projects/${opened.project.id}/release-requests/${ref}`)
+      .expectOne(`/release/api/projects/${opened.project.slug}/release-requests/${ref}`)
       .flush(await goldenMaster(state, operationId));
     if (fold) {
       const { request } = await goldenMaster(state, operationId);

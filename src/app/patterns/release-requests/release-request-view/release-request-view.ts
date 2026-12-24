@@ -1173,9 +1173,9 @@ export class ReleaseRequestView implements OpenReleaseRequest {
 
   protected readonly slug = computed(() => this.selected.slug() ?? '');
 
-  /** The open project's id, in the browser only (the server render holds no token). */
+  /** The open project's slug, in the browser only (the server render holds no token). */
   private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   /**

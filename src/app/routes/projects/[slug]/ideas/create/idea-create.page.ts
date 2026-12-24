@@ -72,7 +72,7 @@ export class IdeaCreatePage {
   protected readonly busy = signal(false);
   protected readonly refusal = signal<string | null>(null);
 
-  private readonly projectId = computed(() => this.selected.project()?.id);
+  private readonly projectId = computed(() => this.selected.project()?.slug);
 
   /** The project's ideas, for the "Enabled by" choice; in the browser only. */
   protected readonly ideas = qitsResource(IDEA_LIST, () => {

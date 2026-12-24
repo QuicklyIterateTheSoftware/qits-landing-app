@@ -41,7 +41,7 @@ export function ticketTypeOf(
 /** A new root item of a project, as the create form fills it. */
 export interface WorkDraft {
   readonly archetype: RootArchetype;
-  /** The project's id. */
+  /** The project's slug. */
   readonly project: string;
   readonly title: string;
   readonly description?: string;

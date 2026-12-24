@@ -215,7 +215,7 @@ describe('WorkReorders', () => {
         {
           provide: SelectedProject,
           useValue: {
-            project: signal({ id: PROJECT }),
+            project: signal({ slug: PROJECT }),
             slug: signal('qits'),
             listState: signal('loaded'),
           },

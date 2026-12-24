@@ -114,7 +114,7 @@ async function workBoard(http: HttpTestingController): Promise<OpenedRoute> {
         'qits-workspaces',
       ),
     );
-  workListReads(http, opened.project.id).flush(
+  workListReads(http, opened.project.slug).flush(
     await goldenMaster('a project with work in every status', 'listProjectWork'),
   );
   await opened.settled();
@@ -163,7 +163,7 @@ const CASES: Case[] = [
         );
       await opened.settled();
       http
-        .expectOne(`/release/api/projects/${opened.project.id}/release-requests/${id}`)
+        .expectOne(`/release/api/projects/${opened.project.slug}/release-requests/${id}`)
         .flush(recorded);
       await opened.settled();
       const at = (tail: string, query?: Record<string, string>) =>
@@ -211,7 +211,7 @@ const CASES: Case[] = [
         );
       await opened.settled();
       http
-        .expectOne(`/release/api/projects/${opened.project.id}/release-requests/${id}`)
+        .expectOne(`/release/api/projects/${opened.project.slug}/release-requests/${id}`)
         .flush(recorded);
       await opened.settled();
       const at = (tail: string, query?: Record<string, string>) =>
@@ -327,7 +327,7 @@ const CASES: Case[] = [
     async show(http) {
       const opened = await openRoute((project) => `/projects/${project.slug}/setup`);
       http
-        .expectOne(`/projects/api/projects/${opened.project.id}`)
+        .expectOne(`/projects/api/projects/${opened.project.slug}`)
         .flush(await goldenMaster('a project exists', 'getProject'));
       await opened.settled();
       await expect

@@ -270,7 +270,7 @@ export class WorkCreatePage {
   protected readonly createAction = computed((): Action => ({
     label: this.busy() ? 'Creating…' : 'Create',
     variant: 'success',
-    disabled: this.busy() || !this.title().trim() || !this.selected.project()?.id,
+    disabled: this.busy() || !this.title().trim() || !this.selected.project()?.slug,
     callback: () => void this.create(),
     outcomes: [this.creation.created, this.creation.refused],
   }));
@@ -300,7 +300,7 @@ export class WorkCreatePage {
   }
 
   protected async create(): Promise<void> {
-    const project = this.selected.project()?.id;
+    const project = this.selected.project()?.slug;
     if (!project || this.busy() || !this.title().trim()) return;
     this.busy.set(true);
     this.refusal.set(null);

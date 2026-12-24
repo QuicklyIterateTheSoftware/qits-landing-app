@@ -24,7 +24,7 @@ import {
   qitsResource,
   type QitsDomainEvent,
 } from '@qits/angular';
-import { isProject } from '$core/events/project-ref';
+import { mayNameProject } from '$core/events/project-ref';
 import { payloadIds } from '$core/events/refresh-on';
 import {
   isRoomChange,
@@ -332,7 +332,7 @@ export class RefinementRoomPage {
   );
 
   protected readonly slug = computed(() => this.selected.slug() ?? '');
-  protected readonly projectId = computed(() => this.selected.project()?.id ?? '');
+  protected readonly projectId = computed(() => this.selected.project()?.slug ?? '');
 
   /**
    * The item, once the project's work is loaded. The URL names it by qualified id; an old address
@@ -415,7 +415,7 @@ export class RefinementRoomPage {
         names: ROOM_EVENTS,
         when: (event: QitsDomainEvent) =>
           ['ROOM', 'SESSION'].includes(roomChangeKind(event) ?? '') &&
-          isProject(payloadIds(event).projectId, this.selected.project()),
+          mayNameProject(event, this.projectId()),
       },
     },
   );

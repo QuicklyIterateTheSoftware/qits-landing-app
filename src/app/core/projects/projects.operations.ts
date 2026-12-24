@@ -22,7 +22,7 @@ export const PROJECT_LIST = qitsOperation({
   consumes: LIST_PROJECTS,
 });
 
-/** One project by its id (`getProject`): the name a project's page and its Setup page show. */
+/** One project by its slug (`getProject`): the name a project's page and its Setup page show. */
 export const PROJECT_DETAIL = qitsOperation({
   provider: 'qits-projects-goservice',
   operationId: 'getProject',

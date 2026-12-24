@@ -76,7 +76,7 @@ describe('ProjectIdeasPage', () => {
     await navigated;
     await ticked();
     const [read] = listReads();
-    expect(queryOf(read, 'project')).toBe(project.id);
+    expect(queryOf(read, 'project')).toBe(project.slug);
     expect(queryOf(read, 'archived')).toBe(archived);
     read.flush(answer as object);
     await settle();
@@ -136,7 +136,7 @@ describe('ProjectIdeasPage', () => {
     box.click();
     await ticked();
     const [read] = listReads();
-    expect(queryOf(read, 'project')).toBe(project.id);
+    expect(queryOf(read, 'project')).toBe(project.slug);
     expect(queryOf(read, 'archived')).toBe('true');
     // Derived from the recorded list: its second idea archived, as `archived=true` answers it.
     const recorded = goldenMaster(IDEAS, 'listIdeas');
@@ -169,8 +169,8 @@ describe('ProjectIdeasPage', () => {
 
     vi.useFakeTimers();
     try {
-      events.next(event('IdeaUpdated', project.id));
-      events.next(event('IdeaCreated', project.id));
+      events.next(event('IdeaUpdated', project.slug));
+      events.next(event('IdeaCreated', project.slug));
       vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
     } finally {
       vi.useRealTimers();
@@ -447,7 +447,7 @@ describe('ProjectIdeasPage', () => {
       await ticked();
       expect(localStorage.getItem(IDEAS_VIEW_KEY)).toBe('tree');
       const [read] = listReads();
-      expect(queryOf(read, 'project')).toBe(project.id);
+      expect(queryOf(read, 'project')).toBe(project.slug);
       expect(queryOf(read, 'archived')).toBe('true');
       read.flush(goldenMaster(IDEAS, 'listIdeas'));
       await settle();

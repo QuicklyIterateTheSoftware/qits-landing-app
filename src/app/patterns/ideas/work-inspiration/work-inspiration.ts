@@ -1,4 +1,3 @@
-import { projectRef } from '$core/events/project-ref';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -149,7 +148,6 @@ export class WorkInspiration {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   readonly slug = input.required<string>();
-  readonly projectId = input.required<string>();
   /** The item's qualified id. */
   readonly qualifiedId = input.required<string>();
   readonly archetype = input<string | undefined>(undefined);
@@ -176,8 +174,7 @@ export class WorkInspiration {
   /** The idea events about the item's project. */
   private readonly ideaEvents = {
     names: IDEA_EVENTS,
-    when: (event: Parameters<typeof aboutProjectIdeas>[0]) =>
-      aboutProjectIdeas(event, projectRef(this.projectId(), this.slug())),
+    when: (event: Parameters<typeof aboutProjectIdeas>[0]) => aboutProjectIdeas(event, this.slug()),
   };
 
   /** The inspiring idea, whose title the link shows (its logical id until it is read). */
@@ -194,7 +191,7 @@ export class WorkInspiration {
   protected readonly list = qitsResource(
     IDEA_LIST,
     () => {
-      const project = this.projectId();
+      const project = this.slug();
       return this.opened() && project ? { query: { project } } : undefined;
     },
     { refreshOn: this.ideaEvents },

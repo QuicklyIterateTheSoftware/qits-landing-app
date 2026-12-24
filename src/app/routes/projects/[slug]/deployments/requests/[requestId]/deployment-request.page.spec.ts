@@ -77,7 +77,7 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
           {
             provide: SelectedProject,
             useValue: {
-              project: signal({ id: 'p1' }),
+              project: signal({ slug: request.projectSlug }),
               slug: signal(request.projectSlug),
               url: signal(''),
             },

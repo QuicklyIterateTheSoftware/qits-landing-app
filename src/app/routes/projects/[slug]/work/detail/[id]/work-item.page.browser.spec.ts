@@ -219,9 +219,9 @@ describe('WorkItemPage (screenshots)', () => {
         work: 'unanswered',
       },
     );
-    workListReads(http, opened.project.id).flush(work);
+    workListReads(http, opened.project.slug).flush(work);
     await opened.settled();
-    await answerWrapperClosings(http, opened.project.id);
+    await answerWrapperClosings(http, opened.project.slug);
     // The page's actions come from the archetype registry.
     http
       .expectOne('/projects/api/work/archetypes')
@@ -762,7 +762,7 @@ describe('WorkItemPage (screenshots)', () => {
       const blocked = await press(element, 'Confirm block', `/projects/api/work/${ref}/blocked`);
       expect(blocked.request.body).toEqual({ blocked: true, reason });
       blocked.flush(await goldenMaster(REPORTED, 'setWorkBlocked'));
-      await reread(REPORTED, ref, opened.project.id);
+      await reread(REPORTED, ref, opened.project.slug);
       expect(element.element().querySelector('app-work-block')).toBeNull();
     });
 
@@ -778,7 +778,7 @@ describe('WorkItemPage (screenshots)', () => {
       const edited = await press(element, 'Save', `/projects/api/work/${ref}`);
       expect(edited.request.body).toEqual({ title });
       edited.flush(await goldenMaster(REPORTED, 'patchWork'));
-      await reread(REPORTED, ref, opened.project.id);
+      await reread(REPORTED, ref, opened.project.slug);
       expect(element.element().querySelector('app-work-edit')).toBeNull();
     });
 
@@ -834,7 +834,7 @@ describe('WorkItemPage (screenshots)', () => {
       const deleted = await press(element, 'Confirm delete?', `/projects/api/work/${ref}`);
       expect(deleted.request.method).toBe('DELETE');
       deleted.flush(await goldenMaster(REPORTED, 'deleteWork'));
-      await reread(REPORTED, ref, opened.project.id);
+      await reread(REPORTED, ref, opened.project.slug);
     });
 
     it('edit-dossier-page: a ticket’s dossier can be edited', async () => {

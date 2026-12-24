@@ -1,5 +1,5 @@
 import { ofProject } from './agent-lists';
-import { isProject, type ProjectRef } from '$core/events/project-ref';
+import { mayBeProject } from '$core/events/project-ref';
 import { payloadOf, type PayloadIds, type WithPayload } from '$core/events/refresh-on';
 
 /**
@@ -150,7 +150,7 @@ function matches(ids: WorkspaceEventIds, scope: WorkspaceEventIds): boolean {
 /**
  * Whether an `AGENT_STATUS_EVENTS` event (its payload's `ids`) is about the ACTIVE agents of the
  * project `project` while `listed` are the ones shown: the five status events by their
- * `projectSlug` (`isProject`, qits-3083); the others, which name no project, by their item
+ * `projectSlug` (`mayBeProject`); the others, which name no project, by their item
  * (`workQualifiedId` is `<slug>-<n>`, qits-4912), or by an agent or a slot of the agents already
  * listed. A repository says nothing: two projects may each have one of that name. So an agent whose
  * event names no item, and that is not listed yet, shows on the next status event or visit. Nothing
@@ -158,13 +158,12 @@ function matches(ids: WorkspaceEventIds, scope: WorkspaceEventIds): boolean {
  */
 export function aboutProjectAgents(
   ids: PayloadIds,
-  project: ProjectRef | undefined,
+  project: string | undefined,
   listed: readonly { readonly agentId?: string; readonly workspaceRowId?: number | null }[],
 ): boolean {
   if (!project) return false;
-  const named = ids.projectSlug ?? ids.projectId;
-  if (named) return isProject(named, project);
-  if (ofProject(ids.workQualifiedId, project.slug)) return true;
+  if (ids.project) return mayBeProject(ids.project, project);
+  if (ofProject(ids.workQualifiedId, project)) return true;
   return listed.some(
     (agent) =>
       (!!ids.agentId && agent.agentId === ids.agentId) ||

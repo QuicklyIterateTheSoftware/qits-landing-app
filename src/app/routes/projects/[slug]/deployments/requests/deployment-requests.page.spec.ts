@@ -71,7 +71,7 @@ describe.skipIf(!isRecorded(WITH_REQUESTS, 'listDeploymentRequests', deployments
           {
             provide: SelectedProject,
             useValue: {
-              project: signal({ id: 'p1' }),
+              project: signal({ slug: projectSlug() }),
               slug: signal(projectSlug()),
               url: signal(''),
             },

@@ -1,6 +1,6 @@
 import { NONE } from '$core/release-requests/release-request-model';
 import { isUuid, withoutIds } from './event-ids';
-import { namesProject, type ProjectRef } from './project-ref';
+import { mayNameProject } from './project-ref';
 import { payloadOf } from './refresh-on';
 
 /**
@@ -18,12 +18,13 @@ export interface EventLike {
 }
 
 /**
- * Whether `event` is the project's: its payload names `projectId` (its `projectId`, or one of its
- * `entities[].projectId`) being its id or its slug (`namesProject`, qits-3083), as the Events page's
- * list is narrowed (`attr=projectid=…`). An event that names no project, or another, is not.
+ * Whether `event` is the project `slug`'s: its payload names it (itself, or in one of its
+ * `entities[]`), as the Events page's list is narrowed (`attr=projectid=…`). An event that names no
+ * project, or another, is not. One that names its project by a UUID alone (stored before the slugs)
+ * counts: the Events page lists it, and its page must not call it unknown (`mayNameProject`).
  */
-export function belongsToProject(event: EventLike, project: ProjectRef | undefined): boolean {
-  return namesProject(event, project);
+export function belongsToProject(event: EventLike, slug: string | undefined): boolean {
+  return mayNameProject(event, slug);
 }
 
 /**

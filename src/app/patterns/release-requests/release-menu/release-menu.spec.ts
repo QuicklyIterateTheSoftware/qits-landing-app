@@ -85,7 +85,7 @@ describe('ReleaseMenu', () => {
     const { element } = render();
     expect(element.classList.contains('hidden')).toBe(true);
     await settle();
-    http.expectNone(`/release/api/projects/${recorded.id}/release-requests`);
+    http.expectNone(`/release/api/projects/${recorded.slug}/release-requests`);
   });
 
   it('fetches the requests as soon as a project is open, and counts those needing a person', async () => {
@@ -94,7 +94,7 @@ describe('ReleaseMenu', () => {
     expect(panel.classList.contains('hidden')).toBe(true);
     await settle();
     http
-      .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
+      .expectOne(`/release/api/projects/${recorded.slug}/release-requests`)
       .flush(goldenMaster('a project with pending release requests', 'listProjectReleaseRequests'));
     await settle();
     fixture.detectChanges();
@@ -105,7 +105,7 @@ describe('ReleaseMenu', () => {
     button.click(); // opens, from what the shell's read holds
     fixture.detectChanges();
     await settle();
-    http.expectNone(`/release/api/projects/${recorded.id}/release-requests`);
+    http.expectNone(`/release/api/projects/${recorded.slug}/release-requests`);
     expect(panel.classList.contains('hidden')).toBe(false);
     expect(panel.querySelectorAll('li')).toHaveLength(5);
   });
@@ -117,7 +117,7 @@ describe('ReleaseMenu', () => {
       'a project with pending release requests',
       'listProjectReleaseRequests',
     ) as { requests: ReleaseRequestEntry[] };
-    http.expectOne(`/release/api/projects/${recorded.id}/release-requests`).flush(answer);
+    http.expectOne(`/release/api/projects/${recorded.slug}/release-requests`).flush(answer);
     await settle();
     button.click();
     fixture.detectChanges();
@@ -151,7 +151,7 @@ describe('ReleaseMenu', () => {
       'a project with steps running, next and waiting',
       'listProjectReleaseRequests',
     );
-    http.expectOne(`/release/api/projects/${recorded.id}/release-requests`).flush(answer);
+    http.expectOne(`/release/api/projects/${recorded.slug}/release-requests`).flush(answer);
     await settle();
     button.click();
     fixture.detectChanges();
@@ -177,11 +177,11 @@ describe('ReleaseMenu', () => {
     const { fixture } = render();
     await settle();
     http
-      .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
+      .expectOne(`/release/api/projects/${recorded.slug}/release-requests`)
       .flush(goldenMaster('a project with no release requests', 'listProjectReleaseRequests'));
     await settle();
     vi.useFakeTimers();
-    const ofThisProject = JSON.stringify({ projectId: recorded.id });
+    const ofThisProject = JSON.stringify({ projectId: recorded.slug });
     events.next({ id: '1', name: 'ReleaseRequestChanged', payload: ofThisProject });
     events.next({ id: '2', name: 'BuildSuccessful', payload: ofThisProject });
     events.next({ id: '3', name: 'BuildFailed', payload: JSON.stringify({ projectId: 'other' }) });
@@ -191,7 +191,7 @@ describe('ReleaseMenu', () => {
     vi.useRealTimers();
     await settle();
     http
-      .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
+      .expectOne(`/release/api/projects/${recorded.slug}/release-requests`)
       .flush(goldenMaster('a project with pending release requests', 'listProjectReleaseRequests'));
     await settle();
     fixture.detectChanges();
@@ -204,7 +204,7 @@ describe('ReleaseMenu', () => {
     const { fixture, button, panel } = render();
     await settle();
     http
-      .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
+      .expectOne(`/release/api/projects/${recorded.slug}/release-requests`)
       .flush(goldenMaster('a project with no release requests', 'listProjectReleaseRequests'));
     button.click();
     fixture.detectChanges();
@@ -224,7 +224,7 @@ describe('ReleaseMenu', () => {
     const { fixture, button, panel } = render();
     await settle();
     http
-      .expectOne(`/release/api/projects/${recorded.id}/release-requests`)
+      .expectOne(`/release/api/projects/${recorded.slug}/release-requests`)
       .flush(goldenMaster('a project with no release requests', 'listProjectReleaseRequests'));
     await settle();
     button.click();

@@ -39,8 +39,8 @@ const drain = async () => {
   for (let i = 0; i < 50; i++) await Promise.resolve();
 };
 
-/** The recorded project's id: every work state seeds its project under this frozen id. */
-const ID = '00000000-0000-4000-8000-000000000001';
+/** The open project's slug. */
+const ID = 'qits';
 
 describe('WorkMoves', () => {
   let http: HttpTestingController;
@@ -54,7 +54,7 @@ describe('WorkMoves', () => {
         {
           provide: SelectedProject,
           useValue: {
-            project: signal({ id: ID }),
+            project: signal({ slug: ID }),
             slug: signal('qits'),
             listState: signal('loaded'),
           },

@@ -10,35 +10,46 @@ import {
 } from './release-request-events';
 
 describe('affectsReleaseRequests', () => {
-  const project = { id: 'p1', slug: 'one' };
+  const project = 'one';
   const ofProject = (id: string) => JSON.stringify({ projectId: id, repoName: 'r' });
 
   it('counts an event whose payload names the project, and no other', () => {
     expect(
       affectsReleaseRequests(
-        { name: 'ReleaseRequestChanged', payload: ofProject(project.id) },
+        { name: 'ReleaseRequestChanged', payload: ofProject(project) },
         project,
         [],
       ),
     ).toBe(true);
     expect(
       affectsReleaseRequests(
-        { name: 'ReleaseRequestStateChanged', payload: ofProject(project.id) },
+        { name: 'ReleaseRequestStateChanged', payload: ofProject(project) },
         project,
         [],
       ),
     ).toBe(true);
     expect(
-      affectsReleaseRequests({ name: 'SCMRelease', payload: ofProject('p2') }, project, []),
+      affectsReleaseRequests({ name: 'SCMRelease', payload: ofProject('three') }, project, []),
     ).toBe(false);
     expect(
       affectsReleaseRequests({ name: 'SCMRelease', payload: ofProject('two') }, project, []),
     ).toBe(false);
   });
 
-  it('counts an event naming the project by its slug (epic qits-2909, qits-3083)', () => {
-    const bySlug = { name: 'ReleaseRequestStateChanged', payload: ofProject('one') };
-    expect(affectsReleaseRequests(bySlug, project, [])).toBe(true);
+  it('reads the slug beside the UUID, as qits-release sends both', () => {
+    const of = (projectSlug: string) => ({
+      name: 'ReleaseRequestStateChanged',
+      payload: JSON.stringify({ projectId: '00000000-0000-4000-8000-000000000009', projectSlug }),
+    });
+    expect(affectsReleaseRequests(of('one'), project, [])).toBe(true);
+    expect(affectsReleaseRequests(of('two'), project, [])).toBe(false);
+  });
+
+  it('counts an event that does not say whose it is, by a UUID alone or not at all', () => {
+    const untold = ofProject('00000000-0000-4000-8000-000000000009');
+    expect(affectsReleaseRequests({ name: 'SCMRelease', payload: untold }, project, [])).toBe(true);
+    const unnamed = { name: 'SoftwareRelease', payload: '{"repoName":"r"}' };
+    expect(affectsReleaseRequests(unnamed, project, [])).toBe(true);
   });
 
   it('counts a deployment only while one of the requests is RELEASED and waiting for it', () => {
@@ -69,7 +80,7 @@ describe('release request refreshes', () => {
   const finalized = {
     name: 'ReleaseRequestStateChanged',
     payload: JSON.stringify({
-      projectId: 'p1',
+      projectId: 'one',
       releaseRequestId: 'uuid-1',
       releaseRequestQualifiedId: 'qits-rr-1',
       previousState: 'RELEASED',
@@ -79,7 +90,7 @@ describe('release request refreshes', () => {
   const created = {
     name: 'ReleaseRequestStateChanged',
     payload: JSON.stringify({
-      projectId: 'p1',
+      projectId: 'one',
       releaseRequestQualifiedId: 'qits-rr-3',
       state: 'PENDING',
     }),
@@ -87,7 +98,7 @@ describe('release request refreshes', () => {
   const reprioritised = {
     name: 'ReleaseRequestChanged',
     payload: JSON.stringify({
-      projectId: 'p1',
+      projectId: 'one',
       releaseRequestQualifiedId: 'qits-rr-2',
       priority: 'HIGH',
     }),
@@ -95,7 +106,7 @@ describe('release request refreshes', () => {
   const released = {
     name: 'SCMRelease',
     payload: JSON.stringify({
-      projectId: 'p1',
+      projectId: 'one',
       releaseRequestQualifiedId: 'qits-rr-2',
       version: '2026.1.1',
     }),
@@ -160,6 +171,13 @@ describe('affectsReleaseRequest', () => {
     expect(affectsReleaseRequest(released('repo1', request.version), request)).toBe(true);
     expect(affectsReleaseRequest(released('repo1', '2026.1.1'), request)).toBe(false);
     expect(affectsReleaseRequest(released('repo2', request.version), request)).toBe(false);
+    // Whose repository it is, the event does not say: it may be this request's.
+    expect(
+      affectsReleaseRequest(
+        released('repo1', request.version, '00000000-0000-4000-8000-000000000009'),
+        request,
+      ),
+    ).toBe(true);
     // Before the tag, any release of its repository.
     expect(
       affectsReleaseRequest(released('repo1', '2026.1.1'), { ...request, version: undefined }),

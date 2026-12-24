@@ -9,7 +9,6 @@ import {
   QitsField,
   qitsResource,
 } from '@qits/angular';
-import { projectRef } from '$core/events/project-ref';
 import {
   aboutProjectRules,
   byStateOrder,
@@ -50,7 +49,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * rule's id, which are its key in the list too: every rule here is the open project's.
  *
  * The read runs in the browser only (the server has no session), through `qitsResource`, once the
- * project list names the open project's id. A refusal (403: only `qits:admin`, `qits:admin-agent`,
+ * project list names the open project's slug. A refusal (403: only `qits:admin`, `qits:admin-agent`,
  * `qits:desk-admin` and `qits:agent` may read observability) is said as such; any other failure
  * offers Retry; a project with no rule is told where rules are declared. Marks (qits-2141): the
  * list is the rules read, each row a rule by its `ruleId`.
@@ -271,8 +270,7 @@ export class ObservabilityRulesPage {
     {
       refreshOn: {
         names: RULE_EVENTS,
-        when: (event) =>
-          aboutProjectRules(event, projectRef(this.selected.project()?.id, this.slug())),
+        when: (event) => aboutProjectRules(event, this.selected.project()?.slug),
       },
     },
   );

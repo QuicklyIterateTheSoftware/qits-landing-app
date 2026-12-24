@@ -1,4 +1,3 @@
-import { projectRef } from '$core/events/project-ref';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { QitsEntity, QitsExit, QitsField, type ExitOutcome } from '@qits/angular';
 import { QitsBadge } from '$ui/components/badge/badge';
@@ -174,9 +173,7 @@ export class EventChain {
   readonly rows = input.required<readonly ChainRow<ChainEvent>[]>();
   /** The walked graph: where it starts, whether the node cap ended it, what it cost. */
   readonly chain = input.required<Chain>();
-  /** The open project's id: only its events link their page. */
-  readonly projectId = input.required<string | undefined>();
-  /** The open project's slug, the exit's `:slug`. */
+  /** The open project's slug: only its events link their page, the exit's `:slug`. */
   readonly slug = input.required<string>();
   /** Where an event of the project leads: its page (`projects/:slug/events/:id`). */
   readonly exit = input.required<ExitOutcome>();
@@ -192,7 +189,7 @@ export class EventChain {
   protected readonly tone = eventTone;
 
   protected linked(event: ChainEvent): boolean {
-    return !!event.id && belongsToProject(event, projectRef(this.projectId(), this.slug()));
+    return !!event.id && belongsToProject(event, this.slug());
   }
 
   protected repositoryOf(event: ChainEvent): string {

@@ -1,5 +1,5 @@
 import type { QitsBadgeTone } from '$ui/components/badge/badge';
-import { isProject, type ProjectRef } from '$core/events/project-ref';
+import { mayBeProject } from '$core/events/project-ref';
 import { payloadField, payloadIds, type WithPayload } from '$core/events/refresh-on';
 import { formatInstant } from '$core/release-requests/release-request-model';
 
@@ -228,8 +228,8 @@ export interface ShownDeploymentRequests {
   })[];
   /** The project's repositories, by name, a release of which concerns the page. */
   readonly repositories: ReadonlySet<string>;
-  /** The project on screen, once it is known. */
-  readonly project?: ProjectRef;
+  /** The slug of the project on screen, once it is known. */
+  readonly project?: string;
 }
 
 /**
@@ -241,12 +241,12 @@ export interface ShownDeploymentRequests {
 function releasedOneOf(
   event: WithPayload,
   repositories: ReadonlySet<string>,
-  project: ProjectRef | undefined,
+  project: string | undefined,
 ): boolean {
   const name = payloadField(event, 'repoName') ?? payloadField(event, 'repository');
   if (!name || !repositories.has(name)) return false;
-  const named = payloadIds(event).projectId;
-  return !named || isProject(named, project);
+  const named = payloadIds(event).project;
+  return !named || mayBeProject(named, project);
 }
 
 /**
@@ -294,8 +294,8 @@ export interface ShownDeploymentRequest {
   readonly repositoryName?: string | null;
   /** The slug of the repository's project. */
   readonly projectSlug?: string | null;
-  /** The open project, for an event that names the project by its id. */
-  readonly project?: ProjectRef;
+  /** The slug of the open project. */
+  readonly project?: string;
 }
 
 /**
@@ -315,7 +315,7 @@ export function affectsDeploymentRequest(
   const name = event.name ?? '';
   if (name === 'SoftwareRelease') {
     const { repositoryName, projectSlug, project } = shown;
-    if (!repositoryName || (projectSlug && project?.slug !== projectSlug)) return false;
+    if (!repositoryName || (projectSlug && project !== projectSlug)) return false;
     return releasedOneOf(event, new Set([repositoryName]), project);
   }
   if (name === 'DeploymentRequestDeclined') {

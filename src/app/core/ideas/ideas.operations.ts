@@ -25,7 +25,7 @@ import {
  */
 
 /**
- * A project's ideas (`listIdeas`, `?project=` by id, `&archived=true` with the archived ones):
+ * A project's ideas (`listIdeas`, `?project=` by slug, `&archived=true` with the archived ones):
  * the Ideas page, the idea forms' "Enabled by" choice and the work item page's inspiration picker.
  */
 export const IDEA_LIST = qitsOperation({

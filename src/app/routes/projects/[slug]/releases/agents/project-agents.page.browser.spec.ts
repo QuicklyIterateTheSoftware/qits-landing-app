@@ -198,7 +198,9 @@ describe('ProjectAgentsPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loading', { kind: 'PENDING' });
     // The page's read and the shell's agents menu's: both fail.
-    for (const read of http.match(`/workspaces/api/agents?projectId=${project.id}&state=ACTIVE`)) {
+    for (const read of http.match(
+      `/workspaces/api/agents?projectId=${project.slug}&state=ACTIVE`,
+    )) {
       read.flush(null, { status: 500, statusText: 'Server Error' });
     }
     http

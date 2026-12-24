@@ -14,10 +14,10 @@ import { eventTime, NotificationsMenu } from './notifications-menu';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-/** qits-events' recorded project ("a project with recent events"), and a slug for it. */
-const PROJECT_ID = '00000000-0000-4000-8000-000000000005';
+/** A slug for qits-events' recorded project ("a project with recent events"). */
 const SLUG = 'contract-00000005';
-const OTHER_ID = '00000000-0000-4000-8000-000000000004';
+/** A project named by its UUID alone. */
+const UNTOLD = '00000000-0000-4000-8000-000000000004';
 
 /** The read of a project's events by its slug: the Events page's first page (qits-2948). */
 const projectRead =
@@ -40,7 +40,7 @@ describe('NotificationsMenu', () => {
   const LIST = `/events/api/events?limit=${RECENT_EVENTS}`;
   /** The open project, as `SelectedProject` holds it: none at first (the root). */
   const slug = signal<string | undefined>(undefined);
-  const project = signal<{ id: string; slug: string } | undefined>(undefined);
+  const project = signal<{ slug: string } | undefined>(undefined);
 
   beforeEach(() => {
     events = new Subject<DomainEvent>();
@@ -58,10 +58,10 @@ describe('NotificationsMenu', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  /** Opens the project `id` (`SLUG`), as a navigation and the project list's answer do. */
-  function openProject(id: string, projectSlug = SLUG) {
+  /** Opens the project `projectSlug`, as a navigation and the project list's answer do. */
+  function openProject(projectSlug = SLUG) {
     slug.set(projectSlug);
-    project.set({ id, slug: projectSlug });
+    project.set({ slug: projectSlug });
   }
 
   afterEach(() => http.verify());
@@ -112,7 +112,7 @@ describe('NotificationsMenu', () => {
   });
 
   it('inside a project, reads only its events, the Events page’s query (qits-2906)', async () => {
-    openProject(PROJECT_ID);
+    openProject();
     const { fixture, button, panel } = render();
     button.click();
     fixture.detectChanges();
@@ -144,7 +144,7 @@ describe('NotificationsMenu', () => {
   });
 
   it('tells apart the packages one release publishes at one instant (qits-2908)', async () => {
-    openProject(PROJECT_ID);
+    openProject();
     const { fixture, button, panel } = render();
     button.click();
     fixture.detectChanges();
@@ -158,7 +158,7 @@ describe('NotificationsMenu', () => {
         payload: JSON.stringify({
           packageName,
           packageType,
-          projectId: PROJECT_ID,
+          projectId: SLUG,
           releaseRequestQualifiedId: 'qits-platform-access-monorepo-rr-275',
           repoName: 'qits-platform-access-monorepo',
           version: '2026.1130.171207',
@@ -186,23 +186,23 @@ describe('NotificationsMenu', () => {
     fixture.detectChanges();
     await settle();
     http.expectNone(() => true);
-    project.set({ id: PROJECT_ID, slug: SLUG });
+    project.set({ slug: SLUG });
     fixture.detectChanges();
     await settle();
     http.expectOne(projectRead(SLUG)).flush(eventsGoldenMaster('no events', 'listEvents'));
   });
 
-  it('puts only the project’s live events at the top, by its id or its slug', async () => {
-    openProject(PROJECT_ID);
+  it('puts only the project’s live events at the top', async () => {
+    openProject();
     const { fixture, button, panel } = render();
     button.click();
     fixture.detectChanges();
     await settle();
     http.expectOne(projectRead(SLUG)).flush(eventsGoldenMaster('no events', 'listEvents'));
     await settle();
-    events.next({ id: 'other', name: 'BuildFailed', payload: `{"projectId":"${OTHER_ID}"}` });
+    events.next({ id: 'other', name: 'BuildFailed', payload: '{"projectId":"other"}' });
     events.next({ id: 'none', name: 'TargetLeaseChanged', payload: '{"targetId":"t"}' });
-    events.next({ id: 'own', name: 'BuildFailed', payload: `{"projectId":"${PROJECT_ID}"}` });
+    events.next({ id: 'own', name: 'BuildFailed', payload: `{"projectId":"${SLUG}"}` });
     events.next({ id: 'slug', name: 'DeploymentStarted', payload: `{"projectId":"${SLUG}"}` });
     fixture.detectChanges();
     const names = [...panel.querySelectorAll('li')].map((li) => li.textContent);
@@ -211,19 +211,40 @@ describe('NotificationsMenu', () => {
     expect(names[1]).toContain('BuildFailed');
   });
 
-  it('reads the list again when the open project changes, and drops the old one’s arrivals', async () => {
-    openProject(PROJECT_ID);
+  it('reads the list again for a live event that does not say whose it is (qits-4958)', async () => {
+    openProject();
     const { fixture, button, panel } = render();
     button.click();
     fixture.detectChanges();
     await settle();
     http.expectOne(projectRead(SLUG)).flush(eventsGoldenMaster('no events', 'listEvents'));
     await settle();
-    events.next({ id: 'own', name: 'BuildFailed', payload: `{"projectId":"${PROJECT_ID}"}` });
+    events.next({ id: 'untold', name: 'BuildFailed', payload: `{"projectId":"${UNTOLD}"}` });
+    fixture.detectChanges();
+    await settle();
+    // Not put on top: it may be another project's. The list by the slug has it if it is this one's.
+    expect(panel.querySelectorAll('li')).toHaveLength(0);
+    http
+      .expectOne(projectRead(SLUG))
+      .flush(eventsGoldenMaster('a project with recent events', 'listEvents'));
+    await settle();
+    fixture.detectChanges();
+    expect(panel.querySelectorAll('li')).toHaveLength(4);
+  });
+
+  it('reads the list again when the open project changes, and drops the old one’s arrivals', async () => {
+    openProject();
+    const { fixture, button, panel } = render();
+    button.click();
+    fixture.detectChanges();
+    await settle();
+    http.expectOne(projectRead(SLUG)).flush(eventsGoldenMaster('no events', 'listEvents'));
+    await settle();
+    events.next({ id: 'own', name: 'BuildFailed', payload: `{"projectId":"${SLUG}"}` });
     fixture.detectChanges();
     expect(panel.querySelectorAll('li')).toHaveLength(1);
 
-    openProject(OTHER_ID, 'other');
+    openProject('other');
     fixture.detectChanges();
     await settle();
     http.expectOne(projectRead('other')).flush(eventsGoldenMaster('no events', 'listEvents'));

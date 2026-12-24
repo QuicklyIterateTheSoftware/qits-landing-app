@@ -22,7 +22,7 @@ export function fakeRoomEvents() {
       events.next({
         name: 'RefinementRoomChanged',
         payload: JSON.stringify({
-          projectId: '00000000-0000-4000-8000-000000000002',
+          projectId: 'contract-00000002',
           workId: '00000000-0000-4000-8000-0000000000e1',
           qualifiedId: 'contract-00000001-1',
           refinementId,

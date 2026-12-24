@@ -396,11 +396,11 @@ describe('ShellLayout (screenshots)', () => {
     const answer = await goldenMaster(requests, 'listProjectReleaseRequests');
     const workAnswer = await goldenMaster(work, 'listProjectWork');
     for (let round = 0; round < 2; round++) {
-      for (const read of http.match(`/release/api/projects/${project.id}/release-requests`)) {
+      for (const read of http.match(`/release/api/projects/${project.slug}/release-requests`)) {
         read.flush(answer);
       }
       // The desk badge's OPEN issues, and a page's own work reads (qits-5108).
-      for (const read of http.match(readsWorkList(project.id))) {
+      for (const read of http.match(readsWorkList(project.slug))) {
         read.flush(workAnswer);
       }
       await settle();
@@ -410,7 +410,7 @@ describe('ShellLayout (screenshots)', () => {
     // The agents menu's read, refused: its own browser spec draws agents; here its badge stays
     // hidden and the bar shows only its icon.
     http
-      .expectOne(`/workspaces/api/agents?projectId=${project.id}&state=ACTIVE`)
+      .expectOne(`/workspaces/api/agents?projectId=${project.slug}&state=ACTIVE`)
       .flush(null, { status: 403, statusText: 'Forbidden' });
     await answerNodes();
     await settle();
@@ -1263,11 +1263,11 @@ describe('ShellLayout (screenshots)', () => {
     await emit('EntityCreated', { projectId: 'another-project', archetype: 'ISSUE' });
     await new Promise((resolve) => setTimeout(resolve, 1200));
     TestBed.tick();
-    http.expectNone(readsWorkList(project.id));
+    http.expectNone(readsWorkList(project.slug));
 
     // A new issue of the open project: the work is read again, and the badge counts it.
-    await emit('EntityCreated', { projectId: project.id, archetype: 'ISSUE' });
-    (await workReadAgain(project.id)).flush(
+    await emit('EntityCreated', { projectId: project.slug, archetype: 'ISSUE' });
+    (await workReadAgain(project.slug)).flush(
       await goldenMaster('a project with an open issue', 'listProjectWork'),
     );
     await settle();
@@ -1276,8 +1276,8 @@ describe('ShellLayout (screenshots)', () => {
     expect(deskIcon(fixture).querySelector('span')?.textContent?.trim()).toBe('1');
 
     // The issue resolved: the badge goes.
-    await emit('EntityTransitioned', { entities: [{ projectId: project.id }] });
-    (await workReadAgain(project.id)).flush(
+    await emit('EntityTransitioned', { entities: [{ projectId: project.slug }] });
+    (await workReadAgain(project.slug)).flush(
       await goldenMaster('a project with no work', 'listProjectWork'),
     );
     await settle();
@@ -2126,7 +2126,7 @@ describe('ShellLayout (screenshots)', () => {
     /** The recorded release requests the project opens with: what the release menu lists. */
     readonly requests?: string;
     /** Answers the reads its opening fires, as its own browser spec does. */
-    readonly answer: (projectId: string, projectSlug: string) => Promise<void>;
+    readonly answer: (projectSlug: string) => Promise<void>;
     /** The open panel's width from 768px up, when not the menus' 320px. */
     readonly width?: number;
   }
@@ -2148,9 +2148,9 @@ describe('ShellLayout (screenshots)', () => {
     sidebar: true,
     panel: "The project's agents",
     shot: 'agents',
-    answer: async (projectId) => {
+    answer: async (projectSlug) => {
       http
-        .expectOne(`/workspaces/api/agents?projectId=${projectId}&state=ACTIVE`)
+        .expectOne(`/workspaces/api/agents?projectId=${projectSlug}&state=ACTIVE`)
         .flush(
           await goldenMaster(
             'a project with agents needing attention',
@@ -2196,7 +2196,7 @@ describe('ShellLayout (screenshots)', () => {
       shot: 'notifications',
       // Inside a project, its own events only: the Events page's first page (qits-2906), read by
       // the project's slug (qits-2948).
-      answer: async (_projectId, projectSlug) => {
+      answer: async (projectSlug) => {
         http
           .expectOne(
             (req) =>
@@ -2228,7 +2228,7 @@ describe('ShellLayout (screenshots)', () => {
     await userEvent.click(button);
     fixture.detectChanges();
     await settle();
-    await menu.answer(project.id, project.slug);
+    await menu.answer(project.slug);
     await settle();
     await fixture.whenStable();
     fixture.detectChanges();

@@ -35,8 +35,7 @@ an `EventSource` on qits-events' origin, `/events/api/stream?names=…` (`*` is 
 subscribers want, reopens the stream when that changes (debounced), reopens a stream the browser
 gave up on with a doubling wait (1–30 s), closes it when nobody listens, and never connects on the
 server. The stream is live only: no replay. An event is the same envelope as the list's entries, so
-its shape is bound by the list's pact (`LIST_EVENTS`, which reads `payload` for that reason;
-`payloadProjectId` reads the `projectId` most project-scoped events carry).
+its shape is bound by the list's pact (`LIST_EVENTS`, which reads `payload` for that reason).
 
 It is also the app's one basis for staleness (qits-1270). The rule: one stream. Every store, menu
 or page holding platform state reads it again after the domain events that can change it, through
@@ -50,8 +49,11 @@ again every 2 s while its card is on the Targets page and the page visible (`app
 `SIGN_IN_POLL_MS`, qits-2351): qits-system publishes no sign-in event, and the flow lasts seconds
 to minutes. A subscriber narrows by
 event name and by the ids the payload names (`payloadIds`: project, repository, request, run, work
-item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project only through `core/events/project-ref.ts`,
-`isProject`/`namesProject`, which take its id or its slug, epic qits-2909, qits-3083), and reads again only what the event can change:
+item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project
+only by its slug, through `core/events/project-ref.ts`, qits-4958: `projectSlug`, else a `projectId`
+that is the slug. An event that names its project by a UUID alone does not say whose it is:
+`mayBeProject`/`mayNameProject` count it, one read too many rather than a change missed, while
+`isProject`/`namesProject` ask for certainty), and reads again only what the event can change:
 the one row it names, or the whole list when it can move the list (`changesReleaseRequestList`,
 `releaseRequestRefresh` in `core/projects/release-request-events.ts`). It subscribes with
 `refreshOn({ names, when?, debounceMs?, refresh })` (`core/events/refresh-on.ts`) from a
@@ -284,8 +286,9 @@ page reads it too, so the request is made once. The notifications menu reads the
 opening and puts every new event at the top of its list once it is loaded. It is scoped like the
 page it sits over (qits-2906, the owner's ruling: what sits under a project is that project's):
 while a project is open it reads the project's Events page's first page (`eventsQuery`, i.e.
-`projectEventsQuery`: `attr=projectid=<id>&order=desc&limit=50`, the newest 20 shown) and keeps
-only live frames `matchesProjectEvents` lets through (the project's id or slug, epic qits-2909);
+`projectEventsQuery`: `attr=projectid=<slug>&order=desc&limit=50`, the newest 20 shown) and keeps
+only live frames `matchesProjectEvents` lets through (they name the project's slug; for one that names
+a UUID alone, `mayMatchProjectEvents`, the list is read again, qits-4958);
 while the URL names a project not yet loaded it reads nothing; a change of project reads it again
 and drops the old project's arrivals; with no project open it reads the newest 20 across projects
 (`limit=20`). A row's second line is what tells the event apart from another of its name
@@ -1381,13 +1384,13 @@ qits-events writes by hand.
 
 A project's Events page (qits-2312, `projects/<slug>/events`, `ProjectEventsPage`) reads the
 project's events through its own `qitsResource` over `PROJECT_EVENTS_LIST` (`listEvents` with
-`attr=projectid=<id>&order=desc&limit=50`, plus `name`, `since`, `q`, further `attr`s and `cursor`
+`attr=projectid=<slug>&order=desc&limit=50`, plus `name`, `since`, `q`, further `attr`s and `cursor`
 only when a filter sets them; built by `projectEventsQuery` in `core/events/project-events.ts`),
 "Load older" through its `fetch` by `nextCursor`, and the type filter's names through `EVENT_NAMES`
 (`listEventNames`). Live frames come through `DomainEvents` and are put at the top when
-`matchesProjectEvents` lets them through (the project by `payloadIds().projectIds`, which reads
-`entities[].projectId` too; its id or its slug, which epic qits-2909 moves events to, qits-2907
-first); none while "until" is set, held while paused. A row names what the
+`matchesProjectEvents` lets them through (the project by its slug in `payloadIds().projects`, which reads
+`entities[].projectId` too; for one that names its project by a UUID alone the first page is read
+again and holds it if it is this project's, qits-4958); none while "until" is set, held while paused. A row names what the
 payload concerns (`eventSubjects`) and links a release request and a work item
 (`open-project-event-subject`); an agent is named, not linked, as no recording names one. A row's
 Open link leads to the event's own page (`open-project-event`); the inline JSON stays.
@@ -1395,7 +1398,8 @@ Open link leads to the event's own page (`open-project-event`); the inline JSON 
 One event (qits-2338, `projects/<slug>/events/<id>`, `ProjectEventPage`, ported from
 qits-events-frontend's event page) reads the event through its own `qitsResource` over
 `PROJECT_EVENT` (`getEvent`) and shows it only when its payload names the project
-(`belongsToProject`, `payloadIds().projectIds`); a 404 or another project's event is "No such
+(`belongsToProject`, `payloadIds().projects`; one that names it by a UUID alone, as events stored
+before the slugs do, is shown); a 404 or another project's event is "No such
 event in this project.". It shows the header (name, badge, `eventGist`'s repository · gist, the
 `eventSubjects` with a release request linked), the facts (cause linked,
 `open-related-project-event` `cause`), the payload (`renderPayload`: sorted keys, raw when not
@@ -1846,9 +1850,9 @@ component whose pages are its children, one route per view (rules and one rule, 
 one trace; the old `slow-spans` redirects to traces, qits-2536); its own address opens `rules` (qits-3215), or `logs`
 when its query narrows the logs (an old `?source=` link), the query kept (`observabilityLanding`). The
 section answers a project's id in place of its slug (`projectIdToSlug`, `core/projects/project-id-redirect.ts`,
-a `canActivate` on the parent): qits-observability links its ISSUEs to `/projects/<projectId>/observability/rules/…`
-because it cannot read the slug; for a `:slug` that is a uuid the guard reads the project list once and
-replaces a project's id with its slug (`replaceUrl`), and leaves anything else alone. A rule's page
+a `canActivate` on the parent): qits-observability's older ISSUEs link to `/projects/<projectId>/observability/rules/…`;
+for a `:slug` that is a uuid the guard asks `getProject` for it once and
+replaces it with the slug that answers (`replaceUrl`), and leaves anything else alone. A rule's page
 (and a release's deployment requests) names its repository by name; `repositoryIdToName`
 (`core/repositories/repository-id-redirect.ts`, qits-4893) replaces a repository's id there, as older
 links have it, the same way, from the project's repositories. The sidebar's

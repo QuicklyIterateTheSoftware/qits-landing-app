@@ -19,7 +19,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 /** qits-projects' recorded project ("a project exists"): its id and slug. */
 const project = (): { id: string; slug: string } =>
-  goldenMaster('a project exists', 'listProjects').entries[0].project;
+  goldenMaster('a project exists', 'getProject').project;
 
 /** An old link's repository, and one of the same name in another project. */
 const REPOSITORY = '00000000-0000-4000-8000-0000000000a1';
@@ -46,7 +46,7 @@ describe('withRepositoryName', () => {
 
 /**
  * The guard on a metric rule's page (qits-4893) and on a release's deployment requests (qits-4898),
- * on qits-projects' recorded project list ("a project exists"): older links name the repository by
+ * on qits-projects' recorded project ("a project exists"): older links name the repository by
  * its id.
  */
 describe('repositoryIdToName', () => {
@@ -85,10 +85,10 @@ describe('repositoryIdToName', () => {
 
   afterEach(() => http.verify());
 
-  const answerProjects = () =>
+  const answerProject = () =>
     http
-      .expectOne('/projects/api/projects')
-      .flush(goldenMaster('a project exists', 'listProjects'));
+      .expectOne(`/projects/api/projects/${project().id}`)
+      .flush(goldenMaster('a project exists', 'getProject'));
   const repositoriesRead = () =>
     http.expectOne(`/githost/api/projects/${project().slug}/repositories`);
 
@@ -120,7 +120,7 @@ describe('repositoryIdToName', () => {
     );
     // The project's id first (`projectIdToSlug`), then the repository's, in the project by slug.
     await settle();
-    answerProjects();
+    answerProject();
     await settle();
     repositoriesRead().flush(HELD);
     await navigation;

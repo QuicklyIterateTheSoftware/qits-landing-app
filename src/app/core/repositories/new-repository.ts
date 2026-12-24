@@ -100,7 +100,7 @@ export function formProblem(form: NewRepository): string | null {
 
 /**
  * The create's params: the blank repository's name and archetype, and a component only when one
- * is stated. The githost takes the project's id or slug as `project`.
+ * is stated. The githost takes the project's slug as `project`.
  */
 export function createRepositoryParams(project: string, form: NewRepository) {
   const component = form.component.trim();

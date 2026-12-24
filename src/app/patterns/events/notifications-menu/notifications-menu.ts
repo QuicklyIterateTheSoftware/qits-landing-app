@@ -19,9 +19,11 @@ import {
   eventsQuery,
   eventSubjects,
   matchesProjectEvents,
+  mayMatchProjectEvents,
   NO_FILTER,
   type EventsScope,
 } from '$core/events/project-events';
+import { owedReload } from '$core/resources/owed-reload';
 import { SelectedProject } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
 import { Dropdown } from '$ui/components/dropdown/dropdown';
@@ -50,7 +52,7 @@ export function eventTime(instant: string | undefined): string {
  * failure, and again when the open project changes once it was opened: its own `qitsResource`
  * over `RECENT_EVENTS_LIST` (qits-2146; the menu is mounted in the shell for the app's lifetime),
  * keyed by the scope. Once they are, every event the live stream brings (`DomainEvents`) that the
- * scope lets through (`matchesProjectEvents`: its project's id or slug, epic qits-2909) is put at
+ * scope lets through (`matchesProjectEvents`, by its project's slug) is put at
  * the top, once, keeping the newest {@link RECENT_EVENTS}; a change of project drops them. The
  * button and the panel are `ui-dropdown`'s; the list scrolls inside the panel. A row's second line
  * is what tells the event apart from another of its name (`eventDistinction`, qits-2908), then
@@ -137,16 +139,11 @@ export class NotificationsMenu {
   private readonly asked = signal(false);
 
   /**
-   * Whose events the menu lists: the open project's (its id and slug), every project's (`null`)
+   * Whose events the menu lists: the open project's (its slug), every project's (`null`)
    * with none open, or not known yet (`undefined`: the URL names a project that is not loaded).
    */
-  private readonly scope = computed(
-    (): EventsScope | undefined => {
-      if (this.selected.slug() === undefined) return null;
-      const project = this.selected.project();
-      return project ? { id: project.id, slug: project.slug } : undefined;
-    },
-    { equal: (a, b) => a === b || (!!a && !!b && a.id === b.id && a.slug === b.slug) },
+  private readonly scope = computed((): EventsScope | undefined =>
+    this.selected.slug() === undefined ? null : this.selected.project()?.slug,
   );
 
   /** The newest events of the scope, read on the first opening (in the browser only). */
@@ -173,6 +170,9 @@ export class NotificationsMenu {
 
   protected readonly time = eventTime;
 
+  /** Reads the list again, for an event that does not say whose it is (`mayMatchProjectEvents`). */
+  private readonly reread = owedReload(this.events);
+
   constructor() {
     inject(DomainEvents)
       .on([ALL])
@@ -180,6 +180,7 @@ export class NotificationsMenu {
       .subscribe((event) => {
         const scope = this.scope();
         if (scope === undefined || !this.events.hasValue()) return;
+        if (mayMatchProjectEvents(event, scope)) this.reread();
         if (!matchesProjectEvents(event, scope, NO_FILTER)) return;
         this.arrived.update((arrived) =>
           [event, ...arrived.filter((e) => e.id !== event.id)].slice(0, RECENT_EVENTS),
@@ -199,7 +200,7 @@ export class NotificationsMenu {
   protected gist(event: EventEntry): string {
     const distinction = eventDistinction(event);
     const description = event.description?.trim();
-    const slug = this.scope()?.slug ?? '';
+    const slug = this.scope() ?? '';
     const rest = description
       ? [description]
       : eventSubjects(event, slug)

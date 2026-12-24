@@ -20,7 +20,7 @@ import { AgentDialog } from './agent-dialog';
  * hand.
  */
 const STATE = 'a project whose agents qits-workspaces runs';
-const ID = '00000000-0000-4000-8000-000000000001';
+const ID = 'qits';
 const LIST_URL = `/projects/api/projects/${ID}/agents`;
 const START_URL = (name: string) => `${LIST_URL}/${name}/start`;
 
@@ -95,7 +95,6 @@ interface FakeStream {
   template: `@if (open()) {
     <app-agent-dialog
       [projectId]="projectId"
-      [slug]="slug"
       [agent]="agent()"
       title="UI builder agent"
       [context]="context()"
@@ -106,8 +105,7 @@ interface FakeStream {
 })
 class Host {
   readonly open = signal(true);
-  readonly projectId = ID;
-  readonly slug = 'qits';
+  readonly projectId = 'qits';
   readonly agent = signal('ui-builder');
   readonly context = signal<OpenedContextFields | null>(CONTEXT);
   readonly contextLoading = signal(false);
@@ -468,16 +466,15 @@ describe('AgentDialog', () => {
     http.match(LIST_URL);
   });
 
-  it('follows an event naming the project by its slug (epic qits-2909, qits-3083)', async () => {
+  it('takes no state from an event that does not say whose agent it is, but reads the list again', async () => {
     const { fixture, text } = await render();
-    await announce({ projectId: 'qits', state: 'BUSY', commandId: 'ui-builder-command-1' });
+    const untold = '00000000-0000-4000-8000-000000000001';
+    await announce({ projectId: untold, state: 'BUSY', commandId: 'ui-builder-command-1' });
     await settle(fixture);
-    expect(text('.agent-state')).toBe('Working');
-    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('ui-builder')]);
-    // The list is read again after the event; its answer is left open.
+    expect(text('.agent-state')).toBe('Idle');
     await wait(1_100);
     await settle(fixture);
-    http.match(LIST_URL);
+    expect(http.match(LIST_URL)).toHaveLength(1);
   });
 
   it('ignores another project’s and another agent’s events', async () => {

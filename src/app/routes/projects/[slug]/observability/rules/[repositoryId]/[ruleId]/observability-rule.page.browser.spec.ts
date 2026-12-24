@@ -125,7 +125,11 @@ describe('ObservabilityRulePage (screenshots)', () => {
     void router.navigateByUrl(
       `/projects/${opened.project.id}/observability/rules/${id}/latency-p95`,
     );
-    // The guards read the project list, which the frame's reads answer, then its repositories.
+    // The guards read the project by that id, then its repositories.
+    await opened.settled();
+    http
+      .expectOne(`/projects/api/projects/${opened.project.id}`)
+      .flush(await goldenMaster('a project exists', 'getProject'));
     await opened.settled();
     http.expectOne(`/githost/api/projects/${opened.project.slug}/repositories`).flush(repositories);
     await opened.settled();

@@ -4,7 +4,6 @@ import {
   ALL,
   DomainEvents,
   EVENT_SOURCE,
-  payloadProjectId,
   RECONNECT_MIN_MS,
   REOPEN_DEBOUNCE_MS,
   type DomainEvent,
@@ -155,12 +154,5 @@ describe('DomainEvents', () => {
     vi.advanceTimersByTime(REOPEN_DEBOUNCE_MS);
     expect(sources).toHaveLength(0);
     expect(completed).toBe(true);
-  });
-
-  it('reads the project an event names from its payload', () => {
-    expect(payloadProjectId({ payload: '{"projectId":"p1","repoName":"r"}' })).toBe('p1');
-    expect(payloadProjectId({ payload: '{"applicationName":"qits-ci"}' })).toBeUndefined();
-    expect(payloadProjectId({ payload: 'not json' })).toBeUndefined();
-    expect(payloadProjectId({})).toBeUndefined();
   });
 });

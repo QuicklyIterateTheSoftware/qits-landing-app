@@ -11,7 +11,6 @@ import {
   QitsField,
   qitsResource,
 } from '@qits/angular';
-import { projectRef } from '$core/events/project-ref';
 import { SelectedProject } from '$core/projects/selected-project';
 import { aboutProjectSteps, RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import type { ProjectReleaseSteps, ReleaseStepRow } from '$core/release/release-steps.consumes';
@@ -360,9 +359,9 @@ export class ProjectBuildsPage {
 
   protected readonly slug = computed(() => this.selected.slug() ?? '');
 
-  /** The open project's id, in the browser only: the read waits for it. */
+  /** The open project's slug, in the browser only: the read waits for it. */
   private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   private readonly query = toSignal(this.route.queryParamMap, {
@@ -384,8 +383,7 @@ export class ProjectBuildsPage {
     {
       refreshOn: {
         names: RELEASE_STEP_EVENTS,
-        when: (event) =>
-          aboutProjectSteps(event, projectRef(this.projectId(), this.selected.slug())),
+        when: (event) => aboutProjectSteps(event, this.projectId()),
       },
     },
   );

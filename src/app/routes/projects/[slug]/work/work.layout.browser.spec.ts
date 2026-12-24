@@ -65,7 +65,7 @@ describe('WorkLayout (screenshots)', () => {
           ),
         );
     }
-    const work = workListReads(http, opened.project.id);
+    const work = workListReads(http, opened.project.slug);
     const layout = opened.frame.querySelector<HTMLElement>('app-work-layout')!;
     // A locator finds the element by what it shows when made, so make it once the page is drawn.
     return {

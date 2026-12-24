@@ -164,7 +164,7 @@ describe('ReleaseRequestPage', () => {
 
   /** The read of the one request, through its project, by the reference the URL names. */
   const read = (ref: string) =>
-    http.expectOne(`/release/api/projects/${project.id}/release-requests/${ref}`);
+    http.expectOne(`/release/api/projects/${project.slug}/release-requests/${ref}`);
 
   it('reads a request by its logical id, alone, and names it so', async () => {
     expect(request.qualifiedId).toMatch(/-rr-\d+$/);
@@ -179,7 +179,7 @@ describe('ReleaseRequestPage', () => {
     expect(notFound(element)?.classList.contains('hidden')).toBe(true);
     expect(failure(element).classList.contains('hidden')).toBe(true);
     // The project's whole list is never read: the request's own answer names its repository.
-    expect(http.match(`/release/api/projects/${project.id}/release-requests`)).toHaveLength(0);
+    expect(http.match(`/release/api/projects/${project.slug}/release-requests`)).toHaveLength(0);
     // ...and the reads after it are addressed by the request's logical id and its project.
     http.expectOne(releaseUrl(request, '/commits'));
   });
@@ -968,7 +968,7 @@ describe('ReleaseRequestPage', () => {
       const { source, answered } = await shown();
       await after(() =>
         source.push('ReleaseRequestStateChanged', {
-          projectId: project.id,
+          projectId: project.slug,
           releaseRequestId: request.id,
           releaseRequestQualifiedId: request.qualifiedId,
           previousState: 'RELEASED',
@@ -1012,13 +1012,13 @@ describe('ReleaseRequestPage', () => {
       const { source } = await shown();
       await after(() =>
         source.push('ReleaseRequestStateChanged', {
-          projectId: project.id,
+          projectId: project.slug,
           releaseRequestQualifiedId: 'another-rr-1',
           state: 'FINALIZED',
         }),
       );
       expect(
-        http.match(`/release/api/projects/${project.id}/release-requests/${request.qualifiedId}`),
+        http.match(`/release/api/projects/${project.slug}/release-requests/${request.qualifiedId}`),
       ).toHaveLength(0);
     });
 
@@ -1026,17 +1026,17 @@ describe('ReleaseRequestPage', () => {
       const { source, answered } = await shown();
       await after(() =>
         source.push('ReleaseRequestThreadCommented', {
-          projectId: project.id,
+          projectId: project.slug,
           requestId: 'another-request',
           releaseRequestQualifiedId: 'another-rr-1',
         }),
       );
       expect(
-        http.match(`/release/api/projects/${project.id}/release-requests/${request.qualifiedId}`),
+        http.match(`/release/api/projects/${project.slug}/release-requests/${request.qualifiedId}`),
       ).toHaveLength(0);
       await after(() =>
         source.push('ReleaseRequestThreadCommented', {
-          projectId: project.id,
+          projectId: project.slug,
           requestId: request.id,
           releaseRequestQualifiedId: request.qualifiedId,
         }),

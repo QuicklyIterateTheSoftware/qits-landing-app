@@ -221,16 +221,21 @@ describe('movesLastRelease', () => {
 
   it('follows release state, request, and step moves of the page’s repositories', () => {
     const moves = (name: string, payload: object) =>
-      movesLastRelease(event(name, payload), new Set(['r']), { id: 'uuid', slug: 'qits' });
+      movesLastRelease(event(name, payload), new Set(['r']), 'qits');
     const ofR = { projectSlug: 'qits', repoName: 'r' };
     expect(moves('ReleaseRequestStateChanged', ofR)).toBe(true);
     expect(moves('ReleaseRequestStepChanged', ofR)).toBe(true);
     expect(moves('ReleaseRequestChanged', ofR)).toBe(true);
     expect(moves('ReleaseRequestStateChanged', { ...ofR, repoName: 'x' })).toBe(false);
     expect(moves('BuildSuccessful', ofR)).toBe(false);
-    // Another project's repository of the same name; the project by its id alone.
+    // Another project's repository of the same name; the project by a UUID alone, which may be this one.
     expect(moves('ReleaseRequestStateChanged', { ...ofR, projectSlug: 'other' })).toBe(false);
-    expect(moves('ReleaseRequestStateChanged', { projectId: 'uuid', repoName: 'r' })).toBe(true);
+    expect(
+      moves('ReleaseRequestStateChanged', {
+        projectId: '00000000-0000-4000-8000-000000000009',
+        repoName: 'r',
+      }),
+    ).toBe(true);
     // An event that names no repository may be about any.
     expect(moves('ReleaseRequestStateChanged', { projectSlug: 'qits' })).toBe(true);
   });

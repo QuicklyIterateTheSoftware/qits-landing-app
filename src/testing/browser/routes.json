@@ -3175,6 +3175,12 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
+      "operationId": "getProject",
+      "route": "projects/:slug/observability/rules"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/observability/rules"
     },

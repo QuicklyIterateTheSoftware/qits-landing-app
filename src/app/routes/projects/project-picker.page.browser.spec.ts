@@ -70,10 +70,10 @@ describe('ProjectPickerPage (screenshots)', () => {
         ),
       );
     http
-      .expectOne(`/projects/api/projects/${first.id}/work?status=REFINED`)
+      .expectOne(`/projects/api/projects/${first.slug}/work?status=REFINED`)
       .flush(await goldenMaster('two projects exist', 'listProjectWork'));
     http
-      .expectOne(`/projects/api/projects/${second.id}/work?status=REFINED`)
+      .expectOne(`/projects/api/projects/${second.slug}/work?status=REFINED`)
       .flush(await goldenMaster('a project with no work', 'listProjectWork'));
     // The cards start collapsed, so no lines are requested.
     http.expectNone('/githost/api/loc');

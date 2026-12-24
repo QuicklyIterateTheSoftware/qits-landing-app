@@ -107,7 +107,7 @@ describe('WorkCreatePage', () => {
     TestBed.inject(SelectedWork).want();
     await ticked();
     // One item of the project, as a qits-projects with the ids lists it (qits-5034).
-    flushProjectWork(http, project.id, {
+    flushProjectWork(http, project.slug, {
       entities: [{ id: 'w1', archetype: 'EPIC', assigneeType: null }],
     });
     await ticked();
@@ -118,7 +118,7 @@ describe('WorkCreatePage', () => {
     const create = http.expectOne('/projects/api/work');
     expect(create.request.body).toEqual({
       archetype: 'EPIC',
-      project: project.id,
+      project: project.slug,
       title: 'Faster builds',
       assigneeType: 'AGENT',
       assigneeId: 'a-1',
@@ -158,7 +158,7 @@ describe('WorkCreatePage', () => {
     const create = http.expectOne('/projects/api/work');
     expect(create.request.body).toEqual({
       archetype: 'EPIC',
-      project: project.id,
+      project: project.slug,
       title: 'Faster builds',
       description: 'Cache the dependencies between runs.',
       inspiredBy: ideaId,
@@ -166,7 +166,7 @@ describe('WorkCreatePage', () => {
     const created = goldenMaster(NO_WORK, 'createWork');
     create.flush(created, { status: 201, statusText: 'Created' });
     await ticked();
-    flushProjectWork(http, project.id, goldenMaster(NO_WORK, 'listProjectWork'));
+    flushProjectWork(http, project.slug, goldenMaster(NO_WORK, 'listProjectWork'));
     await ticked();
     expect(TestBed.inject(Router).url).toBe(
       `/projects/${project.slug}/work/detail/${created.qualifiedId}`,
@@ -184,7 +184,7 @@ describe('WorkCreatePage', () => {
     const create = http.expectOne('/projects/api/work');
     expect(create.request.body).toEqual({
       archetype: 'TICKET',
-      project: project.id,
+      project: project.slug,
       title: 'Export fails for an empty quarter',
       ticketType: 'IMPROVEMENT',
       impetus: 'The CSV export answers 500.',
@@ -218,7 +218,7 @@ describe('WorkCreatePage', () => {
     const create = http.expectOne('/projects/api/work');
     expect(create.request.body).toEqual({
       archetype: 'TICKET',
-      project: project.id,
+      project: project.slug,
       title: 'IllegalStateException: invoice store unreachable',
       description: 'Made from error issue.',
       ticketType: 'BUG',

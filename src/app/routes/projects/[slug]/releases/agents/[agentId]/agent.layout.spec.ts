@@ -30,7 +30,6 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 const AGENT = 'an agent with a saved prompt draft';
 const NO_AGENT = 'no agent with that id';
 const SLUG = 'contract-00000001';
-const PROJECT_ID = 'p-1';
 const agentIdOf = (state: string) =>
   workspacesGoldenMasters.operation(state, 'getAgent').params['agentId'];
 const AGENT_ID = agentIdOf(AGENT);
@@ -62,7 +61,7 @@ describe('AgentLayout', () => {
         provideSignedInAs(),
         {
           provide: SelectedProject,
-          useValue: { slug: signal(SLUG), project: signal({ id: PROJECT_ID }) },
+          useValue: { slug: signal(SLUG), project: signal({ slug: SLUG }) },
         },
         {
           provide: EVENT_SOURCE,
@@ -80,7 +79,7 @@ describe('AgentLayout', () => {
     // The project list, which the stores behind the status lines' context read; not this page's.
     http.match('/projects/api/projects');
     // The open project's release requests, the status line's context (qits-2146).
-    http.match(`/release/api/projects/${PROJECT_ID}/release-requests`);
+    http.match(`/release/api/projects/${SLUG}/release-requests`);
     http.verify();
   });
 
@@ -123,7 +122,7 @@ describe('AgentLayout', () => {
     http
       .expectOne(`/workspaces/api/agents/${AGENT_ID}`)
       .flush(workspacesGoldenMaster(AGENT, 'getAgent'));
-    http.expectOne(`/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`).flush(listed);
+    http.expectOne(`/workspaces/api/agents?projectId=${SLUG}&state=ACTIVE`).flush(listed);
     await answered(harness);
     // The agent page asks nothing of the slot: only the agent's start, which no start runs.
     http
@@ -173,9 +172,7 @@ describe('AgentLayout', () => {
         status: 404,
         statusText: 'Not Found',
       });
-    http
-      .expectOne(`/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`)
-      .flush({ agents: [] });
+    http.expectOne(`/workspaces/api/agents?projectId=${SLUG}&state=ACTIVE`).flush({ agents: [] });
     await answered(harness);
     const element = harness.routeNativeElement as HTMLElement;
     const missing = [...element.querySelectorAll('p')].find((p) =>
@@ -191,7 +188,7 @@ describe('AgentLayout', () => {
     const harness = await open(agent.agentId);
     http.expectOne(`/workspaces/api/agents/${agent.agentId}`).flush(agent);
     http
-      .expectOne(`/workspaces/api/agents?projectId=${PROJECT_ID}&state=ACTIVE`)
+      .expectOne(`/workspaces/api/agents?projectId=${SLUG}&state=ACTIVE`)
       .flush({ agents: [agent] });
     await answered(harness);
     http

@@ -157,18 +157,3 @@ function parse(data: string): DomainEvent | undefined {
     return undefined;
   }
 }
-
-/** The `projectId` an event's payload names, if it names one (most project-scoped events do). */
-export function payloadProjectId(event: DomainEvent): string | undefined {
-  if (!event.payload) return undefined;
-  try {
-    const payload: unknown = JSON.parse(event.payload);
-    const id =
-      payload && typeof payload === 'object'
-        ? (payload as Record<string, unknown>)['projectId']
-        : undefined;
-    return typeof id === 'string' ? id : undefined;
-  } catch {
-    return undefined;
-  }
-}

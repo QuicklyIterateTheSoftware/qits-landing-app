@@ -10,7 +10,7 @@ import { EventsList } from '$patterns/events/events-list/events-list';
  * A project's domain events (qits-2312), at `/projects/<slug>/events`: the Events list
  * (`app-events-list`, `patterns/events/events-list/`) scoped to the open project: read by its slug
  * (`attr=projectid=<slug>`, which qits-events answers with events naming it by slug or id,
- * qits-2947), live frames naming its slug or its id (epic qits-2909). The list, its
+ * qits-2947), live frames naming its slug (epic qits-2909, qits-4958). The list, its
  * filters, its paging, its live frames and its exits are the pattern's; the notifications panel
  * reads the same first page while the project is open (qits-2906). The root's Events page
  * (`/events`) mounts the same list across projects. `?name=A,B` starts the list on those types
@@ -40,7 +40,6 @@ export class ProjectEventsPage {
 
   /** The open project, once it is loaded; nothing is read before. */
   protected readonly scope = computed((): EventsScope | undefined => {
-    const project = this.selected.project();
-    return project ? { id: project.id, slug: project.slug } : undefined;
+    return this.selected.project()?.slug;
   });
 }

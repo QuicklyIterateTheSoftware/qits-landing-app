@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { inject, PLATFORM_ID } from '@angular/core';
 import { RedirectCommand, Router, type CanActivateFn } from '@angular/router';
-import { PROJECT_LIST } from './projects.operations';
+import { PROJECT_DETAIL } from './projects.operations';
 
 /** A project id as qits-projects writes it: a uuid. */
 const PROJECT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -19,16 +19,15 @@ export function withSlug(url: string, id: string, slug: string): string {
 
 /**
  * The project in `/projects/<id>/…` addressed by its id rather than its slug (qits-3215), replaced
- * by its slug. qits-observability writes the rule page's link into the ISSUE it opens with the
- * project's id, because it cannot read the slug (`/projects/<projectId>/observability/rules/…`);
- * every page of this app, the shell's navigation included, knows a project by its slug.
+ * by its slug: qits-observability wrote the rule page's link into the ISSUE it opens with the
+ * project's id when it could not read the slug, and a person may have kept any address written so.
+ * Every page of this app, the shell's navigation included, knows a project by its slug alone.
  *
- * Only a `:slug` that looks like a project id (a uuid) asks anything: then the project list
- * (`PROJECT_LIST`, the one `SelectedProject` reads too) is read once, and a project whose slug is
- * that text is kept as it is (a slug may be anything), one whose id is replaces the address with
- * its slug (`replaceUrl`, so Back does not return to the id), and none leaves the address alone,
- * for the page to say it knows no such project. On the server (no session) and on a failed read
- * the address is left alone.
+ * Only a `:slug` that looks like a project id (a uuid) asks anything: then `getProject`, which
+ * takes a project's slug, name or id, is asked for it once, and the address gets the slug it
+ * answers (`replaceUrl`, so Back does not return to the id). A project whose slug is that text
+ * (a slug may be anything) keeps its address. No such project and a failed read leave the address
+ * alone, for the page to say it knows no such project; so does the server render (no session).
  */
 export const projectIdToSlug: CanActivateFn = async (
   route,
@@ -37,10 +36,8 @@ export const projectIdToSlug: CanActivateFn = async (
   const id = route.paramMap.get('slug') ?? '';
   if (!PROJECT_ID.test(id) || !isPlatformBrowser(inject(PLATFORM_ID))) return true;
   const router = inject(Router);
-  const { data } = await PROJECT_LIST.fetch({});
-  const projects = (data?.entries ?? []).map((entry) => entry.project);
-  if (projects.some((project) => project?.slug === id)) return true;
-  const slug = projects.find((project) => project?.id === id)?.slug;
-  if (!slug) return true;
+  const { data } = await PROJECT_DETAIL.fetch({ path: { id } });
+  const slug = data?.project?.slug;
+  if (!slug || slug === id) return true;
   return new RedirectCommand(router.parseUrl(withSlug(state.url, id, slug)), { replaceUrl: true });
 };

@@ -53,7 +53,7 @@ describe('ComponentSearch', () => {
         provideHeyApiClient(githostClient),
         {
           provide: SelectedProject,
-          useValue: { project: signal({ id: 'p1', slug: 'qits' }), slug: signal('qits') },
+          useValue: { project: signal({ slug: 'qits' }), slug: signal('qits') },
         },
       ],
     });

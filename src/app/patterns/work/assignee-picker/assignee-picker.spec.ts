@@ -52,7 +52,7 @@ describe('AssigneePicker (qits-5034)', () => {
         SILENT_EVENTS,
         {
           provide: SelectedProject,
-          useValue: { project: signal({ id: 'p1' }), slug: signal('qits') },
+          useValue: { project: signal({ slug: 'qits' }), slug: signal('qits') },
         },
       ],
     });

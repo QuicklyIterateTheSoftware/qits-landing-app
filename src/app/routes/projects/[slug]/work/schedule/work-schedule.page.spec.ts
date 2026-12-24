@@ -53,7 +53,7 @@ describe('WorkSchedulePage', () => {
     await settle();
     TestBed.tick();
     await settle();
-    flushProjectWork(http, project.id, work);
+    flushProjectWork(http, project.slug, work);
     await settle();
     TestBed.tick();
     await settle();

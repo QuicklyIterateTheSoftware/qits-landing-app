@@ -47,7 +47,6 @@ import {
   DEPLOYMENT_REQUEST,
   TIER_DEPLOYMENTS,
 } from '$core/deployments/deployments.operations';
-import { projectRef } from '$core/events/project-ref';
 import { valueMarks } from '$core/marks/value-marks';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
@@ -455,7 +454,7 @@ export class DeploymentRequestPage {
   /** What the events are narrowed by. */
   private readonly shown = computed((): ShownDeploymentRequest | undefined => {
     const request = this.request();
-    return request && { ...request, project: projectRef(this.selected.project()?.id, this.slug()) };
+    return request && { ...request, project: this.selected.project()?.slug };
   });
 
   /** The request's tier, by name: what the tier's deployments are read by. */

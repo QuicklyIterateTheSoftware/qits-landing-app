@@ -33,7 +33,6 @@ const IDEAS = 'a project with ideas';
   template: `
     <app-work-inspiration
       slug="contract-00000001"
-      [projectId]="item().projectId"
       [qualifiedId]="item().qualifiedId"
       [archetype]="item().archetype"
       [inspiredByQualifiedId]="item().inspiredByQualifiedId"
@@ -42,7 +41,6 @@ const IDEAS = 'a project with ideas';
 })
 class Inspired {
   readonly item = input.required<{
-    projectId: string;
     qualifiedId: string;
     archetype: string;
     inspiredByQualifiedId: string;

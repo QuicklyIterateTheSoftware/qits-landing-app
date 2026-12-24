@@ -7,7 +7,7 @@ import {
 } from './release-step-events';
 
 const event = (name: string, payload: object) => ({ name, payload: JSON.stringify(payload) });
-const PROJECT = { id: 'project-uuid', slug: 'qits' };
+const PROJECT = 'qits';
 
 describe('release step events', () => {
   it('asks for each event with and without the shadow prefix', () => {
@@ -26,9 +26,14 @@ describe('release step events', () => {
     expect(isStepChange({ name: 'ReleaseRequestChanged' })).toBe(false);
   });
 
-  it('matches an event of the project, by its id or slug, in either spelling', () => {
+  it('matches an event of the project, by its slug or a UUID that may be it, in either spelling', () => {
     for (const name of RELEASE_STEP_EVENTS) {
-      expect(aboutProjectSteps(event(name, { projectId: 'project-uuid' }), PROJECT)).toBe(true);
+      expect(
+        aboutProjectSteps(
+          event(name, { projectId: '00000000-0000-4000-8000-000000000009' }),
+          PROJECT,
+        ),
+      ).toBe(true);
     }
     expect(
       aboutProjectSteps(event('ReleaseRequestStepChanged', { projectId: 'qits' }), PROJECT),
@@ -36,9 +41,7 @@ describe('release step events', () => {
     expect(
       aboutProjectSteps(event('ReleaseRequestStepChanged', { projectId: 'other' }), PROJECT),
     ).toBe(false);
-    expect(
-      aboutProjectSteps(event('WorkItemChanged', { projectId: 'project-uuid' }), PROJECT),
-    ).toBe(false);
+    expect(aboutProjectSteps(event('WorkItemChanged', { projectId: 'qits' }), PROJECT)).toBe(false);
     expect(aboutProjectSteps(event('ReleaseRequestStepChanged', {}), undefined)).toBe(false);
   });
 

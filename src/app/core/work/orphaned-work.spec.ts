@@ -3,7 +3,7 @@ import type { DomainEvent } from '$core/events/domain-events';
 import { changesOrphanedWork, ORPHANED_WORK_EVENTS, orphanedWorkFailure } from './orphaned-work';
 import { ORPHANED_WORK } from './orphaned-work.operations';
 
-const PROJECT = { id: 'p-1', slug: 'shop' };
+const PROJECT = 'shop';
 const event = (name: string, payload: object = {}): DomainEvent => ({
   id: '1',
   name,
@@ -13,16 +13,21 @@ const event = (name: string, payload: object = {}): DomainEvent => ({
 describe('changesOrphanedWork', () => {
   it.each(['EntityAssigned', 'EntityCreated'])('counts %s of the project only', (name) => {
     expect(ORPHANED_WORK_EVENTS).toContain(name);
-    expect(changesOrphanedWork(event(name, { projectId: 'p-1' }), PROJECT)).toBe(true);
+    expect(
+      changesOrphanedWork(
+        event(name, { projectId: '00000000-0000-4000-8000-000000000009' }),
+        PROJECT,
+      ),
+    ).toBe(true);
     expect(changesOrphanedWork(event(name, { projectId: 'shop' }), PROJECT)).toBe(true);
-    expect(changesOrphanedWork(event(name, { projectId: 'p-2' }), PROJECT)).toBe(false);
+    expect(changesOrphanedWork(event(name, { projectId: 'other' }), PROJECT)).toBe(false);
   });
 
   it('counts a transition that names the project in one of its entities', () => {
     const moved = (projectId: string) =>
       event('EntityTransitioned', { entities: [{ entityId: 'e-1', projectId }] });
-    expect(changesOrphanedWork(moved('p-1'), PROJECT)).toBe(true);
-    expect(changesOrphanedWork(moved('p-2'), PROJECT)).toBe(false);
+    expect(changesOrphanedWork(moved('shop'), PROJECT)).toBe(true);
+    expect(changesOrphanedWork(moved('other'), PROJECT)).toBe(false);
   });
 
   it.each(['AgentObsolete', 'AgentRemoved', 'UserDeleted'])(

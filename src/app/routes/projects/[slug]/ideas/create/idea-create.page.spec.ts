@@ -88,7 +88,7 @@ describe('IdeaCreatePage', () => {
     await settle();
     const create = http.expectOne(API);
     expect(create.request.body).toEqual({
-      project: project.id,
+      project: project.slug,
       title: 'Faster builds',
       description: 'Cache the dependencies between runs.',
     });

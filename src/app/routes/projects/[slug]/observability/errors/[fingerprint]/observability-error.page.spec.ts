@@ -60,7 +60,7 @@ describe.skipIf(!isRecorded(STORED, 'getErrorIssue', observabilityGoldenMasters)
           provideProjectsClient(projectsClient),
           {
             provide: SelectedProject,
-            useValue: { slug: signal('p'), project: signal({ id: PROJECT_ID }) },
+            useValue: { slug: signal('p'), project: signal({ slug: PROJECT_ID }) },
           },
         ],
       });

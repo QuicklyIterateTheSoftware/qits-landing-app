@@ -84,20 +84,22 @@ describe('workspace lifecycle events', () => {
       waitId: 'wait-1',
       subjectKind: 'RELEASE_REQUEST',
     });
-    expect(payloadIds(opened).projectSlug).toBe('one');
+    expect(payloadIds(opened).project).toBe('one');
     expect(payloadIds(opened).agentId).toBe('a1');
     expect(concerns(opened, { agentId: 'a1' })).toBe(true);
   });
 });
 
 describe('aboutProjectAgents', () => {
-  const project = { id: 'p1', slug: 'one' };
+  const project = 'one';
   const ids = (payload: object) => payloadIds(event('AgentStatusChanged', payload));
 
-  it('takes a status event naming the project by its id or its slug (qits-3083)', () => {
-    expect(aboutProjectAgents(ids({ projectId: 'p1' }), project, [])).toBe(true);
+  it('takes a status event naming the project by its slug, or by a UUID: it may be this one', () => {
+    expect(
+      aboutProjectAgents(ids({ projectId: '00000000-0000-4000-8000-000000000009' }), project, []),
+    ).toBe(true);
     expect(aboutProjectAgents(ids({ projectId: 'one' }), project, [])).toBe(true);
-    expect(aboutProjectAgents(ids({ projectId: 'p2', agentId: 'a1' }), project, [])).toBe(false);
+    expect(aboutProjectAgents(ids({ projectId: 'three', agentId: 'a1' }), project, [])).toBe(false);
     expect(aboutProjectAgents(ids({ projectId: 'two' }), project, [])).toBe(false);
   });
 
@@ -126,6 +128,6 @@ describe('aboutProjectAgents', () => {
     const listed = [{ agentId: 'a1' }];
     expect(aboutProjectAgents(ids({ agentId: 'a1' }), project, listed)).toBe(true);
     expect(aboutProjectAgents(ids({ agentId: 'a2' }), project, listed)).toBe(false);
-    expect(aboutProjectAgents(ids({ projectId: 'p1' }), undefined, listed)).toBe(false);
+    expect(aboutProjectAgents(ids({ projectId: 'one' }), undefined, listed)).toBe(false);
   });
 });

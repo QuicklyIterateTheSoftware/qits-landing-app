@@ -180,7 +180,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
       );
     await opened.settled();
     const read = http.expectOne(
-      `/release/api/projects/${opened.project.id}/release-requests/${ref}`,
+      `/release/api/projects/${opened.project.slug}/release-requests/${ref}`,
     );
     return { opened, element: opened.page, read };
   }

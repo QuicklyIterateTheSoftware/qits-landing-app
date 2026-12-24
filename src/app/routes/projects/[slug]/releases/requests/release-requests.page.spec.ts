@@ -57,7 +57,7 @@ describe('ReleaseRequestsPage', () => {
     await settle();
     TestBed.tick();
     await settle();
-    const request = http.expectOne(`/release/api/projects/${project.id}/release-requests`);
+    const request = http.expectOne(`/release/api/projects/${project.slug}/release-requests`);
     const answered = async () => {
       await settle();
       harness.fixture.detectChanges();
@@ -240,7 +240,7 @@ describe('ReleaseRequestsPage', () => {
     expect(element.querySelector('ui-spinner')?.classList.contains('hidden')).toBe(true);
     failure.querySelector('button')!.click();
     await settle();
-    const again = http.expectOne(`/release/api/projects/${project.id}/release-requests`);
+    const again = http.expectOne(`/release/api/projects/${project.slug}/release-requests`);
     again.flush(
       goldenMaster('a project with pending release requests', 'listProjectReleaseRequests'),
     );

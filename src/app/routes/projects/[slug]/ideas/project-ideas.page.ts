@@ -1,4 +1,3 @@
-import { projectRef } from '$core/events/project-ref';
 import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -63,7 +62,7 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
 ];
 
 /**
- * The open project's ideas (epic qits-888), at `/projects/<slug>/ideas`: short, titled notes any
+ * The open project's slugeas (epic qits-888), at `/projects/<slug>/ideas`: short, titled notes any
  * work item can name as its inspiration. Each row shows the idea's logical id (`<slug>-i-<n>`,
  * qits-3611), links the idea's page (`ideas/detail/<logical id>`) and shows its derived status (PLANNED, QUEUED, DONE) and, with "Show
  * archived" on, whether it is archived. The status filter narrows the answer in the page; "Show
@@ -83,7 +82,7 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
  * Where it leads is declared (epic qits-2000): an idea's title opens its page (`open-listed-idea`
  * `open`), and New idea opens the form (`open-idea-create` `open`).
  *
- * It reads the open project's ideas through its own `qitsResource` over `IDEA_LIST` (qits-2146), in
+ * It reads the open project's slugeas through its own `qitsResource` over `IDEA_LIST` (qits-2146), in
  * the browser only (the server render has no session), drops through `qitsMutation(REPRIORITIZE)`,
  * and marks what it shows (qits-2141): the list is that read, each row an idea by its logical id.
  *
@@ -402,9 +401,9 @@ export class ProjectIdeasPage {
   protected readonly tone = ideaStatusTone;
   protected readonly rankable = rankableIdea;
 
-  /** The open project's id, in the browser only: the read waits for it. */
+  /** The open project's slug, in the browser only: the read waits for it. */
   private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.id : undefined,
+    this.browser ? this.selected.project()?.slug : undefined,
   );
 
   /**
@@ -421,7 +420,7 @@ export class ProjectIdeasPage {
     { equal: (a, b) => a?.project === b?.project && a?.archived === b?.archived },
   );
 
-  /** The open project's ideas, with the archived ones when asked; read again on its idea events. */
+  /** The open project's slugeas, with the archived ones when asked; read again on its idea events. */
   protected readonly ideas = qitsResource(
     IDEA_LIST,
     () => {
@@ -431,7 +430,7 @@ export class ProjectIdeasPage {
     {
       refreshOn: {
         names: IDEA_EVENTS,
-        when: (event) => aboutProjectIdeas(event, projectRef(this.projectId(), this.slug())),
+        when: (event) => aboutProjectIdeas(event, this.projectId()),
       },
     },
   );

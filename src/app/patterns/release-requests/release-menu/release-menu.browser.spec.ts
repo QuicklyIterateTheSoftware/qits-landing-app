@@ -50,7 +50,7 @@ describe('ReleaseMenu (screenshots)', () => {
 
   beforeEach(async () => {
     const recorded = (await goldenMaster('a project exists', 'getProject')).project;
-    projectId = recorded.id;
+    projectId = recorded.slug;
     slug = recorded.slug;
     TestBed.configureTestingModule({
       providers: [
