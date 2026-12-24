@@ -77,7 +77,8 @@ are `WEB_SOCKET`, outside the rule.
 What follows what (each store's comment has the detail). A release request's page follows only
 events about that request (`affectsReleaseRequest`: its `releaseRequestQualifiedId`; a `SoftwareRelease` of its repository
 at its version; a deployment of its version while RELEASED; a
-step event naming it, which moves where it runs and what it does there, qits-3961). The
+step event naming it, which moves where it runs and what it does there, qits-3961; a
+`ReleaseRequestAutomationChanged` naming it, which also reads its automations again, qits-5158). The
 Components page and the project cards read a project's repositories again after a
 `SCMPublishCommit` to the wrapper's main branch (their resources' `refreshOn`, `movesWrapper`). The work pages read the
 open project's work again after `EntityTransitioned` naming it (`entities[].projectId`): never the
@@ -1555,6 +1556,9 @@ first: `REPOSITORY_RELEASE_REQUESTS` (`listRepositoryReleaseRequests`,
 `state=all`, so past released requests show), open (the door's default), released (RELEASED,
 FINALIZED) and rejected or withdrawn, the last two narrowed in the page; rows show in chunks of
 `REQUESTS_CHUNK` with "Show more". It follows `RELEASE_REQUEST_EVENTS` naming the repository. A row
+names what the request carries (`requestItems`: its `sources[].name`, `main` left out unless it is
+the only one; a `ticket/<id>` or `epic/<id>` branch, a second one such as `ticket/<id>-extra` too,
+links to its work item, `workItem`), and
 opens the request under the repository (`open-repository-release-request`,
 `repositories/<repo>/release-requests/<requestId>`, `RepositoryReleaseRequestPage`), so the
 repository's sidebar and trail stay. Both request routes take the request's logical id or, from an
@@ -1566,6 +1570,21 @@ and the requests it names stay under the repository (`leave-repository-release-r
 `open-related-repository-release-request`); the tabs only change `?tab=`. Its pact interactions
 (`show-repository-release-requests`) read "a repository with a release not merged to main"
 (`state=all`) and "a frozen release request with a queued next request" (open).
+
+The request page's Overview reads the automations of the request's fold by their own door
+(`RELEASE_AUTOMATIONS`, `listReleaseRequestAutomations`, qits-5158), on that tab only: the request
+no longer carries them, and no list reads them, so a list's cog counts the `automations` quality
+gate instead. The rows are used only while the answer's `foldSha` is the request's `mergedSha`
+(`automationsOf`), and the pure rules (`releaseLifecycle`, `lifecycleSummary`) take them as an
+argument. Before the answer, or when it fails, the Automations step shows that gate's state and
+detail; it says "none apply" only when every row is NOT_APPLICABLE. The gate is not listed again
+among the quality gates. The read repeats for a new fold, after an accepted re-run, after a waiver
+and on `ReleaseRequestAutomationChanged`.
+
+A type does not stop a `consumes` list from naming a path the contract lacks, because `Consumed`
+leaves such a path out. `src/app/core/release/consumed-paths.spec.ts` does, for every qits-release
+operation in any `*.operations.ts`: it checks each path against the generated types and names the
+operation and the path (`src/testing/consumed-paths.ts`).
 
 The request page's tabs (`?tab=`, `core/release-requests/release-tabs.ts`) are Overview, Builds,
 Commits, Changes, Comments and Reports. Comments (`app-release-threads`, qits-3668) shows the
@@ -2278,23 +2297,20 @@ CSS mask over `bg-danger`, so the highlight follows the scheme. Overlay's divide
 (`image-metadata.ts`) and shows blob ids only when a caller passes `ids` (neither call site does yet).
 
 A manifest a dependency bump in the fold moved (qits-2913) shows on the Changes tab as what the
-bump moved, instead of its text diff: `app-release-changes` reads qits-projects'
+bump moved, instead of its text diff: `app-release-changes` reads qits-release's
 `listReleaseRequestDependencyChanges` once per fold (`RELEASE_DEPENDENCY_CHANGES` in
 `changes.operations.ts`, interaction `show-release-request-dependencies`), and when the chosen path
 is the `manifestPath` of one or more dependencies it draws `app-release-dependency-changes`
 (`patterns/release-requests/release-dependency-changes/`): per dependency its name, `from → to`
-and upstream repository, and per upstream release in between its version, its release request and
-the tickets its changelog names, each with its title. The request and each ticket are declared
-exits into the project qits-projects names for them (`open-dependency-release-request`,
-`open-dependency-ticket`), plain text where that project is null; a release whose tickets could not
-be read says so, and an external dependency (no upstream repository) shows only its two versions.
+and upstream repository, and the versions the upstream released in between, as text
+(qits-release answers names alone, no request or ticket to link, qits-5158); an external dependency
+(no upstream repository) shows only its two versions.
 "Show the text diff" and "Show the dependency changes" switch between that view and the diff
 (the first is the outcome `show-dependency-text-diff`). A
 `pom.xml` or `package.json` waits for the read before its diff is asked for; an empty answer's
 `detail` (no bump, qits-maintenance not answering) shows above the diff, and a failed read leaves
-the diff as it was. The pact binds state `a release request whose fold carries a dependency bump`
-(`@qits/projects-golden-masters` 2026.1201.221321 on), whose ids are those of `a release request
-awaiting approval`, so a spec answers that state's request with the bump's recording.
+the diff as it was. The pact binds state `a release request carrying a dependency bump` of
+`releaseGoldenMasters`.
 
 - **Pacts name both sides by repository name**, never by application name, so a component's
   frontend and backend stay distinct: consumer `qits-landing-app`, provider
