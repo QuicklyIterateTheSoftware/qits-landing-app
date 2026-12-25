@@ -1468,6 +1468,20 @@ export const INTERACTIONS = {
    */
   'show-agent': 'An agent’s page shows the agent, what it waits on and its workspace',
   /**
+   * `agent-overview.page.ts` via `AGENT_WORK` (qits-5254): the Overview tab lists the items assigned
+   * to the agent.
+   */
+  'show-agent-assigned-work': 'An agent’s Overview lists the work assigned to it',
+  /**
+   * `agent-overview.page.ts` via `AGENT_RELEASE_REQUESTS` (qits-5254): the Overview tab lists the
+   * release requests the agent takes part in.
+   */
+  'show-agent-release-requests': 'An agent’s Overview lists the release requests it takes part in',
+  /** `agent-overview.page.ts` (qits-5254): an assigned item opens its page. Navigates only. */
+  'open-agent-assigned-item': 'An item on an agent’s Overview opens the item',
+  /** `agent-overview.page.ts` (qits-5254): a request opens its page. Navigates only. */
+  'open-agent-release-request': 'A release request on an agent’s Overview opens the request',
+  /**
    * `adhoc-lead.ts` and `agents-menu.ts` via `AdhocLeaders` (`USER_SUBJECTS`, qits-4758): an ad-hoc
    * agent or workspace is marked with who leads it, by username. Read only while one led by
    * somebody else shows; refused (403) for all but qits:admin, who then see "another person".

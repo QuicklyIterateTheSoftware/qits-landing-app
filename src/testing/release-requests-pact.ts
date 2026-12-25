@@ -40,23 +40,24 @@ const TYPE_OR_NULL: Rule = { combine: 'OR', matchers: [{ match: 'type' }, { matc
 
 /**
  * What `listProjectReleaseRequests` asks of the one representative request, path by path (relative
- * to the request), made from `LIST_PROJECT_RELEASE_REQUESTS`: the qualified id by its form, every other field
+ * to the request), made from the `paths` it consumes: the qualified id by its form, every other field
  * by type or null (most are null on some request: no version before the tag, no conflict, no
  * approver), and every array open-ended (`type`, min 0, no max). Arrays grow as qits-release learns
  * gates and phases, so none may be pinned to the length it was recorded with (the trap qits-1075
  * hit with the archetype flows). `participants[]` and `sources[]` grow with every ask.
  */
-const REQUEST_RULES: Rules = Object.fromEntries(
-  LIST_PROJECT_RELEASE_REQUESTS.flatMap((path) => {
-    const leaf = `$.${path.replace(/^requests\[\]\./, '')}`.replaceAll('[]', '[*]');
-    const arrays = [...leaf.matchAll(/\[\*\]/g)].map((m) => leaf.slice(0, m.index));
-    const rule: Rule =
-      leaf === '$.qualifiedId'
-        ? { combine: 'AND', matchers: [{ match: 'regex', regex: QUALIFIED_ID }] }
-        : TYPE_OR_NULL;
-    return [...arrays.map((array) => [array, OPEN_ENDED] as const), [leaf, rule] as const];
-  }),
-);
+const rulesOf = (paths: readonly string[]): Rules =>
+  Object.fromEntries(
+    paths.flatMap((path) => {
+      const leaf = `$.${path.replace(/^requests\[\]\./, '')}`.replaceAll('[]', '[*]');
+      const arrays = [...leaf.matchAll(/\[\*\]/g)].map((m) => leaf.slice(0, m.index));
+      const rule: Rule =
+        leaf === '$.qualifiedId'
+          ? { combine: 'AND', matchers: [{ match: 'regex', regex: QUALIFIED_ID }] }
+          : TYPE_OR_NULL;
+      return [...arrays.map((array) => [array, OPEN_ENDED] as const), [leaf, rule] as const];
+    }),
+  );
 
 /** How many leaves `value` sets (not null): an element with more says more of its shape. */
 function filled(value: unknown): number {
@@ -68,19 +69,22 @@ function filled(value: unknown): number {
 /**
  * `value` (at body path `path`, relative to a request) as the expectation every answered request is
  * held to: each array cut to its fullest element (the most leaves set), and each null leaf that
- * {@link REQUEST_RULES} matches by type or null made `""`, so the expectation itself never holds a
+ * {@link rulesOf} matches by type or null made `""`, so the expectation itself never holds a
  * null an answer could fill. Every such field is a string where it is set.
  */
-function representative(value: unknown, path: string): unknown {
+function representative(value: unknown, path: string, requestRules: Rules): unknown {
   if (Array.isArray(value)) {
     if (value.length === 0) return value;
     const fullest = value.reduce((best, next) => (filled(next) > filled(best) ? next : best));
-    return [representative(fullest, `${path}[*]`)];
+    return [representative(fullest, `${path}[*]`, requestRules)];
   }
-  if (value === null) return REQUEST_RULES[path] === TYPE_OR_NULL ? '' : null;
+  if (value === null) return requestRules[path] === TYPE_OR_NULL ? '' : null;
   if (typeof value !== 'object') return value;
   return Object.fromEntries(
-    Object.entries(value).map(([key, inner]) => [key, representative(inner, `${path}.${key}`)]),
+    Object.entries(value).map(([key, inner]) => [
+      key,
+      representative(inner, `${path}.${key}`, requestRules),
+    ]),
   );
 }
 
@@ -90,7 +94,7 @@ function representative(value: unknown, path: string): unknown {
  * `requests` into one `arrayContaining` variant per shape, each pinning its own nulls and lengths.
  * That would fail the provider the moment it adds a gate, or fills
  * `pipeline` on another row. This reshapes `requests` to "contains at least one request shaped
- * like this one" under {@link REQUEST_RULES}.
+ * like this one" under {@link rulesOf}.
  *
  * Why `arrayContaining` and not "every request is like this one": `pipeline` and
  * `conflict` are null on some requests, and pact-jvm cannot match a nullable array or object — an
@@ -108,7 +112,11 @@ function representative(value: unknown, path: string): unknown {
  * real recording, unchanged) and `assertPactPart`: it loosens only what the committed pact asks a
  * provider to match, not what the store under test read. An answer recorded empty stays `[]`.
  */
-export function openEndedReleaseRequests(generated: string): void {
+export function openEndedReleaseRequests(
+  generated: string,
+  paths: readonly string[] = LIST_PROJECT_RELEASE_REQUESTS,
+): void {
+  const requestRules = rulesOf(paths);
   const written = JSON.parse(readFileSync(generated, 'utf8')) as GeneratedPact;
   for (const interaction of written.interactions) {
     const call = interaction.comments?.references?.['qits-call']?.operationId;
@@ -116,13 +124,13 @@ export function openEndedReleaseRequests(generated: string): void {
     if (call !== 'listProjectReleaseRequests' || !content?.requests.length) continue;
     const recorded =
       content.requests.find((request) => request.pipeline?.gates.length) ?? content.requests[0];
-    content.requests = [representative(recorded, '$') as ReleaseRequestDto];
+    content.requests = [representative(recorded, '$', requestRules) as ReleaseRequestDto];
     const rules = (interaction.response.matchingRules.body ??= {});
     for (const key of Object.keys(rules)) if (key.startsWith('$.requests')) delete rules[key];
     rules['$.requests'] = {
       combine: 'AND',
       matchers: [
-        { match: 'arrayContains', variants: [{ index: 0, rules: REQUEST_RULES, generators: {} }] },
+        { match: 'arrayContains', variants: [{ index: 0, rules: requestRules, generators: {} }] },
       ],
     };
   }

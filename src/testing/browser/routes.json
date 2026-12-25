@@ -3199,6 +3199,56 @@
       "route": "projects/:slug"
     }
   ],
+  "src/app/routes/projects/[slug]/releases/agents/[agentId]/agent-overview.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/releases/agents/:agentId"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/releases/agents/:agentId"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "work a long-running agent holds",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/releases/agents/:agentId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a project with release requests an agent takes part in",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/releases/agents/:agentId"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/releases/agents/:agentId"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a workspace slot hosting agents",
+      "operationId": "getAgentActiveProcess",
+      "route": "projects/:slug/releases/agents/:agentId"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "an agent whose workspace is starting",
+      "operationId": "listAgents",
+      "route": "projects/:slug/releases/agents/:agentId"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "an agent with a saved prompt draft",
+      "operationId": "getAgent",
+      "route": "projects/:slug/releases/agents/:agentId"
+    }
+  ],
   "src/app/routes/projects/[slug]/releases/agents/[agentId]/chat/agent-chat.page.browser.spec.ts": [
     {
       "provider": "qits-projects-goservice",

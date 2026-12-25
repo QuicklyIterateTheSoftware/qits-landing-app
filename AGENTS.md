@@ -323,8 +323,12 @@ Targets page, qits-2351); `agents/<agent id>` (`AgentLayout`) reads the
 agent by id through its own `qitsResource`s (qits-2146: `AGENT_DETAIL`, `getAgent`, and its slot's
 start by the agent, `AGENT_START`, `getAgentActiveProcess`), its waits and attention from the
 project's list (`ProjectActiveAgents`), shows its item (linked), its verbs, a Workspace field
-(`ws-<slot id>` → `workspaces/<slot id>`) and the tabs (`AGENT_TABS`: `chat`, `files`,
-`terminal`), which follow the layout's read through `OPEN_AGENT` (`core/workspaces/open-agent.ts`:
+(`ws-<slot id>` → `workspaces/<slot id>`) and the tabs: the Overview at the bare address
+(`AgentOverviewPage`, qits-5254: what the `qits` CLI shows above an agent's terminal, that is the work
+assigned to the agent, `listProjectWork?assigneeId=`, the release requests it takes part in,
+`listProjectReleaseRequests?state=all&agent=`, a long-running agent by its name, and its waits with
+their start and end, which the header therefore leaves out there; anybody may read it, of an ad-hoc
+agent too) and `AGENT_TABS` (`chat`, `files`, `terminal`), which follow the layout's read through `OPEN_AGENT` (`core/workspaces/open-agent.ts`:
 the layout provides itself under it, so the agent is one request for the page and its tabs). Redirects:
 `workspaces` → `agents`; an item's old address `work/detail/<id>/agent[/<tab>]` (`WorkAgentLayout`,
 still where the Workspace links on cards and the item page lead, as they know no agent id) finds

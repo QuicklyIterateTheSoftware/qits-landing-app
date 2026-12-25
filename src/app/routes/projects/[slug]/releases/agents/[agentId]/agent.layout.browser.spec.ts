@@ -17,8 +17,8 @@ import {
 const WORK_WITH_NEEDS = 'a ticket that needs another';
 
 /**
- * Screenshots of an agent's page inside the shell (`openRoute`), at the agent's bare URL (no tab
- * open). The project is qits-projects' recording ("a project exists");
+ * Screenshots of an agent's page inside the shell (`openRoute`), at the agent's bare URL: its
+ * Overview tab, whose lists are `agent-overview.page.browser.spec.ts`'s. The project is qits-projects' recording ("a project exists");
  * the agent is qits-workspaces' `getAgent` of "an agent with a saved prompt draft" (the bug
  * ticket's agent, slot 1), the project's ACTIVE agents (the same read as the shell's agents menu)
  * the same agent as "an agent whose workspace
@@ -34,7 +34,7 @@ const WORK_WITH_NEEDS = 'a ticket that needs another';
  *
  * Its links are declared exits (epic qits-2000), shown by `starting` and each followed once: the
  * item (`open-agent-item` `open`), the slot (`open-agent-workspace` `open`) and the tabs
- * (`switch-agent-tab` `chat`, `files`, `terminal`). The page each leaves for is its own spec's:
+ * (`switch-agent-tab` `overview`, `chat`, `files`, `terminal`). The page each leaves for is its own spec's:
  * its reads are answered with an error (`leftFor`), and the Terminal tab's socket never opens.
  */
 
@@ -43,6 +43,16 @@ const AGENT = 'an agent with a saved prompt draft';
 const STARTING = 'an agent whose workspace is starting';
 const LEFTOVER = 'an agent with leftover work';
 const NOW = new Date('2026-01-01T00:04:00Z');
+
+const HELD = 'work a long-running agent holds';
+const TAKES_PART = 'a project with release requests an agent takes part in';
+
+/** The layout's own element: the routed page is a tab's, the Overview at the bare address. */
+function layoutOf(opened: OpenedRoute): HTMLElement {
+  const layout = opened.frame.querySelector<HTMLElement>('app-agent-layout');
+  if (!layout) throw new Error('no agent layout rendered');
+  return layout;
+}
 
 describe('AgentLayout (screenshots)', () => {
   let http: HttpTestingController;
@@ -98,9 +108,17 @@ describe('AgentLayout (screenshots)', () => {
     return { opened, agent };
   }
 
-  /** Answers the agent's read with `body`. */
+  /** Answers the agent's read with `body`, then the Overview's own two (qits-5254). */
   async function answerAgent(opened: OpenedRoute, agentId: string, body: object) {
     http.expectOne(`/workspaces/api/agents/${agentId}`).flush(body);
+    await opened.settled();
+    const { slug } = opened.project;
+    http
+      .expectOne(`/projects/api/projects/${slug}/work?assigneeId=${agentId}`)
+      .flush(await goldenMaster(HELD, 'listProjectWork'));
+    http
+      .expectOne(`/release/api/projects/${slug}/release-requests?state=all&agent=${agentId}`)
+      .flush(await goldenMaster(TAKES_PART, 'listProjectReleaseRequests', 'qits-release'));
     await opened.settled();
   }
 
@@ -123,7 +141,7 @@ describe('AgentLayout (screenshots)', () => {
     await answerAgent(opened, agent.agentId, agent);
     const slot = agent.workspaceRowId;
     const process = await answerStart(opened, agent.agentId);
-    const view = page.elementLocator(opened.page);
+    const view = page.elementLocator(layoutOf(opened));
     await expect.element(view.getByRole('heading', { name: `Agent ${ITEM}` })).toBeVisible();
     await expect
       .element(view.getByRole('link', { name: ITEM }))
@@ -164,7 +182,7 @@ describe('AgentLayout (screenshots)', () => {
     const { opened, agent } = await render();
     await answerAgent(opened, agent.agentId, agent);
     await answerStart(opened, agent.agentId);
-    await page.elementLocator(opened.page).getByRole('link', { name: ITEM }).click();
+    await page.elementLocator(layoutOf(opened)).getByRole('link', { name: ITEM }).click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-agent-item:open']);
     expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/work/detail/${ITEM}`);
@@ -176,7 +194,7 @@ describe('AgentLayout (screenshots)', () => {
     await answerStart(opened, agent.agentId);
     const slot = agent.workspaceRowId;
     await page
-      .elementLocator(opened.page)
+      .elementLocator(layoutOf(opened))
       .getByRole('link', { name: `ws-${slot}` })
       .click();
     await leftFor(opened);
@@ -193,7 +211,7 @@ describe('AgentLayout (screenshots)', () => {
     await answerAgent(opened, agent.agentId, agent);
     await answerStart(opened, agent.agentId);
     const tab = page
-      .elementLocator(opened.page)
+      .elementLocator(layoutOf(opened))
       .getByRole('navigation', { name: 'Agent' })
       .getByRole('link', { name: label });
     await tab.click();
@@ -205,11 +223,26 @@ describe('AgentLayout (screenshots)', () => {
     await expect.element(tab).toHaveAttribute('aria-current', 'page');
   });
 
+  it('switch-agent-tab overview: the Overview tab opens', async () => {
+    const { opened, agent } = await render();
+    await answerAgent(opened, agent.agentId, agent);
+    await answerStart(opened, agent.agentId);
+    const tabs = page.elementLocator(layoutOf(opened)).getByRole('navigation', { name: 'Agent' });
+    await tabs.getByRole('link', { name: 'Files' }).click();
+    await leftFor(opened);
+    await tabs.getByRole('link', { name: 'Overview' }).click();
+    await leftFor(opened);
+    expect(reached()).toEqual(['switch-agent-tab:files', 'switch-agent-tab:overview']);
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${opened.project.slug}/releases/agents/${agent.agentId}`,
+    );
+  });
+
   it('shows a refused discard in the service’s words, and offers force', async () => {
     const { opened, agent } = await render();
     await answerAgent(opened, agent.agentId, agent);
     await answerStart(opened, agent.agentId);
-    const view = page.elementLocator(opened.page);
+    const view = page.elementLocator(layoutOf(opened));
     await view.getByRole('button', { name: 'Discard', exact: true }).click();
     opened.harness.fixture.detectChanges();
     await view.getByRole('button', { name: 'Confirm discard?' }).click();
@@ -238,7 +271,7 @@ describe('AgentLayout (screenshots)', () => {
       read.flush(null, { status: 500, statusText: 'Server Error' });
     }
     await opened.settled();
-    const view = page.elementLocator(opened.page);
+    const view = page.elementLocator(layoutOf(opened));
     await expect.element(view.getByRole('img', { name: 'Failed to load' })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))

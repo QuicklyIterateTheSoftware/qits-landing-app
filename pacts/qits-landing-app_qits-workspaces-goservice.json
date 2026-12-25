@@ -100,7 +100,9 @@
                 "waitingSince": null,
                 "waits": [
                   {
+                    "brokenReason": null,
                     "createdAt": "2026-01-01T00:00:00Z",
+                    "expiresAt": null,
                     "id": "00000000-0000-4000-8000-0000000000b2",
                     "label": "release request contract-qits-rr-368 to end",
                     "subjectExpectedBy": null,
@@ -206,7 +208,9 @@
                 "waitingSince": null,
                 "waits": [
                   {
+                    "brokenReason": null,
                     "createdAt": "2026-01-01T00:00:00Z",
+                    "expiresAt": null,
                     "id": "00000000-0000-4000-8000-0000000000b3",
                     "label": "CI run 00000000 to end",
                     "subjectExpectedBy": "2026-01-01T00:00:00Z",
@@ -249,7 +253,9 @@
                 "waitingSince": null,
                 "waits": [
                   {
+                    "brokenReason": null,
                     "createdAt": "2026-01-01T00:00:00Z",
+                    "expiresAt": null,
                     "id": "00000000-0000-4000-8000-0000000000b4",
                     "label": "work contract-00000001-4 VERIFIED",
                     "subjectExpectedBy": null,
@@ -263,7 +269,9 @@
                     ]
                   },
                   {
+                    "brokenReason": null,
                     "createdAt": "2026-01-01T00:00:00Z",
+                    "expiresAt": null,
                     "id": "00000000-0000-4000-8000-0000000000b5",
                     "label": "a comment on contract-00000001-4",
                     "subjectExpectedBy": null,
@@ -2058,7 +2066,9 @@
                 "waitingSince": null,
                 "waits": [
                   {
+                    "brokenReason": null,
                     "createdAt": "2026-01-01T00:00:00Z",
+                    "expiresAt": null,
                     "id": "00000000-0000-4000-8000-0000000000b8",
                     "label": "release request contract-qits-rr-369 to end",
                     "subjectExpectedBy": null,
@@ -2076,7 +2086,9 @@
                     ]
                   },
                   {
+                    "brokenReason": null,
                     "createdAt": "2026-01-01T00:00:00Z",
+                    "expiresAt": null,
                     "id": "00000000-0000-4000-8000-0000000000b9",
                     "label": "a comment on contract-00000001-11",
                     "subjectExpectedBy": null,
@@ -3690,6 +3702,7 @@
             "entityStatus": null,
             "entityTitle": null,
             "harness": "CLAUDE",
+            "kind": "STANDING",
             "name": "developer",
             "phase": "PROVISIONING",
             "runState": "RUNNING",
@@ -3726,6 +3739,14 @@
               ]
             },
             "$.harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.kind": {
               "combine": "AND",
               "matchers": [
                 {
@@ -3809,7 +3830,7 @@
             "app": "qits-landing-app",
             "interaction": "show-agent",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal"
+            "route": "projects/:slug/releases/agents/:agentId, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal"
           }
         }
       },
@@ -4050,7 +4071,7 @@
             "app": "qits-landing-app",
             "interaction": "show-agent",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal"
+            "route": "projects/:slug/releases/agents/:agentId, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal"
           }
         }
       },
@@ -4388,7 +4409,9 @@
                 "waitingSince": null,
                 "waits": [
                   {
+                    "brokenReason": null,
                     "createdAt": "2026-01-01T00:00:00Z",
+                    "expiresAt": null,
                     "id": "00000000-0000-4000-8000-0000000000b2",
                     "label": "release request contract-qits-rr-368 to end",
                     "subjectExpectedBy": null,
@@ -4494,7 +4517,9 @@
                 "waitingSince": null,
                 "waits": [
                   {
+                    "brokenReason": null,
                     "createdAt": "2026-01-01T00:00:00Z",
+                    "expiresAt": null,
                     "id": "00000000-0000-4000-8000-0000000000b3",
                     "label": "CI run 00000000 to end",
                     "subjectExpectedBy": "2026-01-01T00:00:00Z",
@@ -4537,7 +4562,9 @@
                 "waitingSince": null,
                 "waits": [
                   {
+                    "brokenReason": null,
                     "createdAt": "2026-01-01T00:00:00Z",
+                    "expiresAt": null,
                     "id": "00000000-0000-4000-8000-0000000000b4",
                     "label": "work contract-00000001-4 VERIFIED",
                     "subjectExpectedBy": null,
@@ -4551,7 +4578,9 @@
                     ]
                   },
                   {
+                    "brokenReason": null,
                     "createdAt": "2026-01-01T00:00:00Z",
+                    "expiresAt": null,
                     "id": "00000000-0000-4000-8000-0000000000b5",
                     "label": "a comment on contract-00000001-4",
                     "subjectExpectedBy": null,
@@ -6455,7 +6484,7 @@
             "app": "qits-landing-app",
             "interaction": "show-work-item-agent",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal"
+            "route": "projects/:slug/releases/agents/:agentId, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal"
           }
         }
       },

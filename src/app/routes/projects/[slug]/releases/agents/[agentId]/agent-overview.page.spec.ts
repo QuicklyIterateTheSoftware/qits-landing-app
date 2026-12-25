@@ -1,0 +1,237 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { QITS_DOMAIN_EVENTS } from '@qits/angular';
+import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
+import { SelectedProject } from '$core/projects/selected-project';
+import type { AgentDetail } from '$core/workspaces/agents.consumes';
+import { OPEN_AGENT } from '$core/workspaces/open-agent';
+import { client as projectsClient } from '../../../../../../api/projects/client.gen';
+import { client as releaseClient } from '../../../../../../api/release/client.gen';
+import { client as workspacesClient } from '../../../../../../api/workspaces/client.gen';
+import { provideHeyApiClient } from '../../../../../../api/workspaces/client/client.gen';
+import { AgentOverviewPage } from './agent-overview.page';
+
+const SLUG = 'contract-00000001';
+const AGENT_ID = '00000000-0000-4000-8000-0000000000a1';
+const WORK_URL = `/projects/api/projects/${SLUG}/work?assigneeId=${AGENT_ID}`;
+const requestsUrl = (agent: string) =>
+  `/release/api/projects/${SLUG}/release-requests?state=all&agent=${agent}`;
+const WAITS_URL = `/workspaces/api/agents?projectId=${SLUG}&state=ACTIVE`;
+const FAILED = { status: 500, statusText: 'Server Error' };
+
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+/** The Overview tab's own rules, on answers written out here (the browser spec shows recorded ones). */
+describe('AgentOverviewPage', () => {
+  let http: HttpTestingController;
+  let stream: { onmessage: ((message: { data: string }) => void) | null };
+
+  function create(agent: object = { agentId: AGENT_ID, name: null, kind: null }) {
+    stream = { onmessage: null };
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
+        provideHeyApiClient(workspacesClient),
+        {
+          provide: SelectedProject,
+          useValue: { slug: signal(SLUG), project: signal({ slug: SLUG }) },
+        },
+        {
+          provide: EVENT_SOURCE,
+          useValue: () => Object.assign(stream, { onerror: null, readyState: 1, close: () => {} }),
+        },
+        { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
+        {
+          provide: OPEN_AGENT,
+          useValue: {
+            agentId: signal(AGENT_ID),
+            agent: signal(agent as AgentDetail),
+            reload: () => {},
+          },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    return TestBed.createComponent(AgentOverviewPage);
+  }
+
+  async function run(fixture: ReturnType<typeof create>) {
+    for (let round = 0; round < 3; round++) {
+      fixture.detectChanges();
+      await settle();
+    }
+    // The waits' context, the project's release requests: not this page's read.
+    http.match(`/release/api/projects/${SLUG}/release-requests`);
+  }
+
+  const section = (fixture: ReturnType<typeof create>, id: string) =>
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      `section[aria-labelledby=${id}]`,
+    )!;
+  const rows = (element: HTMLElement) =>
+    [...element.querySelectorAll('li')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
+  const empty = (element: HTMLElement) => element.querySelector('p[uiEmptyText]')!;
+  const failure = (element: HTMLElement) => element.querySelector('ui-load-failure')!;
+
+  it('lists the work, the release requests and the waits, each linked', async () => {
+    const fixture = create();
+    await run(fixture);
+    http.expectOne(WORK_URL).flush({
+      entities: [
+        { qualifiedId: 'qits-2', title: 'Old', status: 'DONE', blocked: false },
+        { qualifiedId: 'qits-5', title: 'Current', status: 'IMPLEMENTING', blocked: true },
+      ],
+    });
+    http.expectOne(requestsUrl(AGENT_ID)).flush({
+      requests: [
+        { qualifiedId: 'qapp-rr-4', repoName: 'qits-app', state: 'REJECTED', detail: 'tests' },
+        { qualifiedId: 'qapp-rr-1', repoName: 'qits-app', state: 'FINALIZED', version: '2026.1.1' },
+      ],
+    });
+    http.expectOne(WAITS_URL).flush({
+      agents: [
+        { agentId: 'another', waits: [{ id: 'w-0', label: 'not this agent’s' }] },
+        {
+          agentId: AGENT_ID,
+          waits: [
+            {
+              id: 'w-1',
+              label: 'qapp-rr-4 to release',
+              createdAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+              expiresAt: new Date(Date.now() + 2 * 3_600_000).toISOString(),
+              brokenReason: 'the request was withdrawn',
+              work: 'qits-5',
+              subjectKind: 'RELEASE_REQUEST',
+              subjectQualifiedId: 'qapp-rr-4',
+              subjectState: 'REJECTED',
+            },
+          ],
+        },
+      ],
+    });
+    await run(fixture);
+
+    const work = section(fixture, 'agent-work');
+    expect(rows(work)).toHaveLength(2);
+    expect(rows(work)[0]).toMatch(/qits-5 Current.*blocked/);
+    expect(work.querySelector('a')?.getAttribute('href')).toBe(
+      `/projects/${SLUG}/work/detail/qits-5`,
+    );
+    const requests = section(fixture, 'agent-requests');
+    expect(rows(requests)[0]).toMatch(/qapp-rr-4\s*qits-app\s*tests/);
+    expect(rows(requests)[1]).toContain('2026.1.1');
+    expect(requests.querySelector('a')?.getAttribute('href')).toBe(
+      `/projects/${SLUG}/releases/requests/qapp-rr-4`,
+    );
+    const waits = section(fixture, 'agent-waits');
+    expect(rows(waits)).toHaveLength(1);
+    expect(rows(waits)[0]).toMatch(
+      /waits on\s*qapp-rr-4.*since .*, ends in 2h 0m.*for qits-5.*the request was withdrawn/,
+    );
+    for (const list of [work, requests, waits]) {
+      expect(empty(list).classList.contains('hidden')).toBe(true);
+      expect(failure(list).classList.contains('hidden')).toBe(true);
+    }
+    http.verify();
+  });
+
+  it('says that a list is empty, once it was read', async () => {
+    const fixture = create();
+    await run(fixture);
+    const lists = ['agent-work', 'agent-requests', 'agent-waits'].map((id) => section(fixture, id));
+    for (const list of lists) expect(empty(list).classList.contains('invisible')).toBe(true);
+    http.expectOne(WORK_URL).flush({ entities: [] });
+    http.expectOne(requestsUrl(AGENT_ID)).flush({ requests: [] });
+    http.expectOne(WAITS_URL).flush({ agents: [] });
+    await run(fixture);
+    for (const list of lists) {
+      expect(empty(list).classList.contains('invisible')).toBe(false);
+      expect(empty(list).classList.contains('hidden')).toBe(false);
+    }
+  });
+
+  it('says which list could not be read, and reads it again', async () => {
+    const fixture = create();
+    await run(fixture);
+    http.expectOne(WORK_URL).flush(null, FAILED);
+    http.expectOne(requestsUrl(AGENT_ID)).flush(null, FAILED);
+    http.expectOne(WAITS_URL).flush(null, FAILED);
+    await run(fixture);
+    for (const [id, url] of [
+      ['agent-work', WORK_URL],
+      ['agent-requests', requestsUrl(AGENT_ID)],
+      ['agent-waits', WAITS_URL],
+    ]) {
+      const list = section(fixture, id);
+      expect(failure(list).classList.contains('hidden')).toBe(false);
+      expect(list.querySelector('ui-spinner')?.classList.contains('hidden')).toBe(true);
+      failure(list).querySelector('button')!.click();
+      await run(fixture);
+      http.expectOne(url).flush({ entities: [], requests: [], agents: [] });
+      await run(fixture);
+      expect(failure(list).classList.contains('hidden')).toBe(true);
+    }
+  });
+
+  it('asks for a long-running agent’s release requests by its name', async () => {
+    const fixture = create({ agentId: AGENT_ID, name: 'developer', kind: 'STANDING' });
+    await run(fixture);
+    http.expectOne(WORK_URL);
+    http.expectOne(requestsUrl('developer'));
+  });
+
+  it('shows a long list in chunks', async () => {
+    const fixture = create();
+    await run(fixture);
+    http.expectOne(WORK_URL).flush({
+      entities: Array.from({ length: 25 }, (_, i) => ({
+        qualifiedId: `qits-${i + 1}`,
+        title: 'Item',
+        status: 'DONE',
+        blocked: false,
+      })),
+    });
+    await run(fixture);
+    const work = section(fixture, 'agent-work');
+    expect(rows(work)).toHaveLength(20);
+    const more = [...work.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Show more work'),
+    )!;
+    more.click();
+    await run(fixture);
+    expect(rows(work)).toHaveLength(25);
+    expect(more.classList.contains('hidden')).toBe(true);
+  });
+
+  it('reads the work and the requests again after their events', async () => {
+    const fixture = create();
+    await run(fixture);
+    http.expectOne(WORK_URL).flush({ entities: [] });
+    http.expectOne(requestsUrl(AGENT_ID)).flush({ requests: [] });
+    http.expectOne(WAITS_URL).flush({ agents: [] });
+    await run(fixture);
+    // The stream opens a moment after its subscribers (`REOPEN_DEBOUNCE_MS`).
+    await vi.waitFor(() => expect(stream.onmessage).not.toBeNull());
+    const say = (name: string, payload: object) =>
+      stream.onmessage?.({
+        data: JSON.stringify({ id: `${name}-1`, name, payload: JSON.stringify(payload) }),
+      });
+    say('EntityAssigned', { projectSlug: SLUG, qualifiedId: 'qits-5' });
+    say('ReleaseRequestStateChanged', { projectSlug: SLUG, qualifiedId: 'qapp-rr-9' });
+    await vi.waitFor(
+      () => {
+        TestBed.tick();
+        http.expectOne(WORK_URL);
+        http.expectOne(requestsUrl(AGENT_ID));
+      },
+      { timeout: 4_000 },
+    );
+  });
+});

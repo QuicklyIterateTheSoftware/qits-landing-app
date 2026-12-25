@@ -3,13 +3,14 @@ import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
 import { adhocStanding, restoreCommand } from '$core/workspaces/adhoc';
 import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';
-import { attentionAction, waitSubject, type WaitSubject } from '$core/workspaces/agent-attention';
-import type { AgentWait, ProjectStatusAgent } from '$core/workspaces/agents.consumes';
+import { attentionAction } from '$core/workspaces/agent-attention';
+import type { ProjectStatusAgent } from '$core/workspaces/agents.consumes';
 import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
+import { AgentWaitLine } from '$patterns/agents/agent-wait/agent-wait';
 
 /**
  * What an agent waits on and what it needs a person for (epic qits-1681), as the Agents page's rows
- * and the agent page's header show it: a line per open wait (`waitSubject`: the subject, linked
+ * and the agent page's header show it: a line per open wait (`app-agent-wait`: the subject, linked
  * where it has a page, and its state), then, when the agent needs a person, the attention's reason
  * in the danger tone with its action (`attentionAction`: Prompt agent → the agent page's Chat tab, Open
  * item → the item, or the overdue wait's subject). A STOPPED agent (epic qits-1667) says so first:
@@ -19,11 +20,10 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
  * An ad-hoc agent (qits-4758) that waits for its terminal or is stopped says so, with the command
  * that opens it; Prompt agent is offered to its leader only, as nobody else may prompt it.
  *
- * Its links are declared exits (epic qits-2000), chosen in the template by the subject's kind: a
- * wait's subject (`open-agent-wait`: its release request, its work item, the item whose comments it
- * waits on) and the attention's action (`act-on-agent-attention`: Prompt agent → the Chat tab, Open
- * item → the item, an overdue release request → the request). A CI run, as a subject or an overdue
- * action, is a qits-release step run and opens the step's page (qits-4063; it was qits-ci's run
+ * Its links are declared exits (epic qits-2000), chosen in the template by the subject's kind: the
+ * attention's action (`act-on-agent-attention`: Prompt agent → the Chat tab, Open item → the item,
+ * an overdue release request → the request). A CI run, as an overdue action, is a qits-release step
+ * run and opens the step's page (qits-4063; it was qits-ci's run
  * page). qits-workspaces calls a wait overdue only on a release request or a CI run, so no other
  * subject has an overdue action.
  *
@@ -41,7 +41,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
 @Component({
   selector: 'app-agent-status',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QitsEntity, QitsExit, QitsField],
+  imports: [AgentWaitLine, QitsEntity, QitsExit, QitsField],
   host: { class: 'block' },
   template: `
     <div [qitsEntity]="agent()" entityKey="agentId">
@@ -72,80 +72,8 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
           somebody restarts or prompts it.
         </p>
       }
-      @for (wait of agent().waits ?? []; track wait.id ?? $index) {
-        @let subject = subjectOf(wait);
-        <p
-          class="m-0 flex flex-wrap items-baseline gap-x-2 text-sm text-fg-soft"
-          data-wait
-          [qitsEntity]="wait"
-          entityKey="id"
-        >
-          <span>waits on</span>
-          @switch (slug() && subject.id ? subject.kind : null) {
-            @case ('RELEASE_REQUEST') {
-              <a
-                class="text-accent"
-                [qitsExit]="opening.releaseRequest"
-                [exitParams]="{ slug: slug(), requestId: subject.id! }"
-                [fieldOf]="wait"
-                [qitsField]="{
-                  derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
-                }"
-                >{{ subject.text }}</a
-              >
-            }
-            @case ('WORK_ITEM') {
-              <a
-                class="text-accent"
-                [qitsExit]="opening.workItem"
-                [exitParams]="{ slug: slug(), id: subject.id! }"
-                [fieldOf]="wait"
-                [qitsField]="{
-                  derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
-                }"
-                >{{ subject.text }}</a
-              >
-            }
-            @case ('CI_RUN') {
-              <a
-                class="text-accent"
-                [qitsExit]="opening.step"
-                [exitParams]="{ slug: slug(), stepRunId: subject.id! }"
-                [fieldOf]="wait"
-                [qitsField]="{ derived: ['subjectKind', 'subjectRef', 'label'] }"
-                >{{ subject.text }}</a
-              >
-            }
-            @case ('COMMENTS') {
-              <a
-                class="text-accent"
-                [qitsExit]="opening.comments"
-                [exitParams]="{ slug: slug(), id: subject.id! }"
-                [fieldOf]="wait"
-                [qitsField]="{
-                  derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
-                }"
-                >{{ subject.text }}</a
-              >
-            }
-            @default {
-              <span
-                class="text-fg"
-                [fieldOf]="wait"
-                [qitsField]="{ derived: ['subjectKind', 'subjectRef', 'label'] }"
-                >{{ subject.text }}</span
-              >
-            }
-          }
-          @if (subject.state; as state) {
-            <span
-              class="text-xs font-semibold"
-              [fieldOf]="wait"
-              [qitsField]="{ derived: ['subjectKind', 'subjectState'] }"
-              >{{ state }}</span
-            >
-          }
-        </p>
+      @for (wait of waitLines(); track wait.id ?? $index) {
+        <app-agent-wait [wait]="wait" />
       }
       @if (action(); as action) {
         <p class="m-0 flex flex-wrap items-baseline gap-x-2 text-sm" data-attention>
@@ -213,6 +141,12 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
 })
 export class AgentStatus {
   readonly agent = input.required<ProjectStatusAgent>();
+  /** Whether to list the waits; not where they are listed beside it (the Overview tab). */
+  readonly showWaits = input(true);
+
+  protected readonly waitLines = computed(() =>
+    this.showWaits() ? (this.agent().waits ?? []) : [],
+  );
 
   private readonly selected = inject(SelectedProject);
   private readonly waits = inject(OpenProjectWaits);
@@ -224,14 +158,6 @@ export class AgentStatus {
   protected readonly opens = computed(() => this.leaders.opens(this.agent()));
   protected readonly restore = computed(() => restoreCommand(this.agent()));
 
-  /** A wait's subject, one exit per kind that has a page here (epic qits-2000). */
-  protected readonly opening = outcomes('open-agent-wait', {
-    releaseRequest: exit('projects/:slug/releases/requests/:requestId'),
-    workItem: exit('projects/:slug/work/detail/:id'),
-    comments: exit('projects/:slug/work/detail/:id'),
-    step: exit('projects/:slug/releases/builds/:stepRunId'),
-  });
-
   /** What to do about the agent's attention, one exit per action (epic qits-2000). */
   protected readonly acting = outcomes('act-on-agent-attention', {
     prompt: exit('projects/:slug/releases/agents/:agentId/chat'),
@@ -242,11 +168,6 @@ export class AgentStatus {
 
   /** The open project's slug, the exits' param. */
   protected readonly slug = computed(() => this.selected.slug() ?? '');
-
-  /** What the wait `wait` waits on, as its line says it (`waitSubject`, in the open project). */
-  protected subjectOf(wait: AgentWait): WaitSubject {
-    return waitSubject(wait, this.waits.context());
-  }
 
   protected readonly action = computed(() => attentionAction(this.agent(), this.waits.context()));
 }

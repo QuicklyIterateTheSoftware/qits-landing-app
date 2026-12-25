@@ -9,13 +9,15 @@ describe('the paths the app reads of qits-release', () => {
   const operations = declaredOperations('qits-release-service');
 
   it('finds the operations by itself, wherever their lists are written', () => {
-    const found = new Map(operations.map((op) => [op.operationId, op.consumes]));
-    expect(found.get('listProjectReleaseRequests')).toContain('requests[].sources[].name');
-    expect(found.get('listReleaseRequestAutomations')).toContain('automations[].failure.step');
+    // Two pages read `listProjectReleaseRequests`, each with a list of its own (qits-5254).
+    const pathsOf = (id: string) =>
+      operations.filter((op) => op.operationId === id).flatMap((op) => op.consumes);
+    expect(pathsOf('listProjectReleaseRequests')).toContain('requests[].sources[].name');
+    expect(pathsOf('listReleaseRequestAutomations')).toContain('automations[].failure.step');
     // Its list is declared beside the operation.
-    expect(found.get('listProjectFlakyTests')).toContain('tests[].name');
+    expect(pathsOf('listProjectFlakyTests')).toContain('tests[].name');
     // Its list is computed from another's.
-    expect(found.get('moveReleaseRequestSource')).toContain('to.qualityGates[].checks');
+    expect(pathsOf('moveReleaseRequestSource')).toContain('to.qualityGates[].checks');
   });
 
   it('are all in the contract', () => {

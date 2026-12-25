@@ -1813,7 +1813,11 @@ export type ListProjectReleaseRequestsData = {
          */
         last?: boolean;
         /**
-         * At most this many requests, the first of the list's order. Left out: all, except that a list of the whole project (no repository) answers at most the 200 newest ended requests (FINALIZED, OBSOLETE, WITHDRAWN), and every open one.
+         * Only the requests this agent takes part in: it opened or joined them, or added a branch. The agent's id at qits-workspaces, or the name of one of the project's long-running agents. An agent that takes part in none, or that nobody knows, has an empty list. Not with last.
+         */
+        agent?: string;
+        /**
+         * At most this many requests, the first of the list's order. Left out: all, except that a list of the whole project (no repository, no agent) answers at most the 200 newest ended requests (FINALIZED, OBSOLETE, WITHDRAWN), and every open one.
          */
         limit?: number;
         /**
