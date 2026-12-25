@@ -151,25 +151,6 @@ export type AuditOperation = 'CREATE' | 'UPDATE' | 'DELETE';
 
 export type BackupOutcome = 'SUCCEEDED' | 'AUTH_REQUIRED' | 'UNREACHABLE' | 'FAILED';
 
-export type CapabilityReportRequest = {
-    /**
-     * Free text naming the reporting container — a daemon name, a workspace id. Display only.
-     */
-    reportedBy?: string;
-    /**
-     * The image build the container runs. Blank is allowed and means the reporter could not name it; reports then share one row per harness.
-     */
-    imageVersion?: string;
-    capabilities?: Array<HarnessCapabilityReport>;
-};
-
-export type CapabilityReportResponse = {
-    /**
-     * How many (harness, image version) rows the report wrote.
-     */
-    recorded: number;
-};
-
 export type CatalogEntryRequest = {
     /**
      * What an operator reads in the list. Never rendered into a command.
@@ -301,10 +282,6 @@ export type DeskTriggerEvent = {
      */
     itemRef: string;
     /**
-     * The item's own id, when the source knows one; for capacity-opened, the agent's id
-     */
-    itemId: string | null;
-    /**
      * What follows the item in brackets
      */
     label: string | null;
@@ -352,7 +329,7 @@ export type DeskTriggerMessage = {
      */
     closedAt: string | null;
     /**
-     * When the desk's daemon took the message; null until it did
+     * When qits-workspaces took the message for the desk; null until it did
      */
     acceptedAt: string | null;
     /**
@@ -368,15 +345,15 @@ export type DeskTriggerMessage = {
      */
     lastDetail: string | null;
     /**
-     * The desk command the message was given to; null until accepted
+     * Of an older window, the desk command the message was given to; null in every other
      */
     commandId: string | null;
     /**
-     * Its place in the desk's prompt queue when QUEUED, else null
+     * Of an older window, its place in the desk's prompt queue; null in every other
      */
     queuePosition: number | null;
     /**
-     * When the desk's daemon typed it, from which the confirmation bound runs; null until it did
+     * When the desk was seen to have taken it; of an older window, when it was typed into the desk's session. Null until then
      */
     sentAt: string | null;
     /**
@@ -384,7 +361,7 @@ export type DeskTriggerMessage = {
      */
     nudgedAt: string | null;
     /**
-     * When the desk's transcript shows the user turn carrying this window; null until it does, and for a window counted delivered by a daemon too old to confirm it
+     * When the desk was seen to have taken it: qits-workspaces had nothing left to tell it. Null until then, and in an older window that was counted delivered unconfirmed
      */
     confirmedAt: string | null;
     /**
@@ -509,7 +486,6 @@ export type EntityBlock = {
 };
 
 export type EntityDispatchDto = {
-    entityId: string;
     /**
      * The qualified id of the dispatched work item (qits-100).
      */
@@ -519,7 +495,6 @@ export type EntityDispatchDto = {
     mode: DispatchMode;
     agentId: string;
     workspaceRowId: number | null;
-    repositoryId: string;
     /**
      * The repository's name.
      */
@@ -556,7 +531,6 @@ export type EntityProperty = 'TITLE' | 'SLUG' | 'DESCRIPTION' | 'STATUS' | 'TICK
 export type AssigneeType = 'USER' | 'AGENT';
 
 export type EntitySummary = {
-    id: string;
     archetype: Archetype;
     /**
      * The project's slug.
@@ -581,13 +555,12 @@ export type EntitySummary = {
      */
     assigneeId: string | null;
     createdBy: string | null;
-    supersededBy: string | null;
     /**
-     * The qualified id of the item supersededBy names.
+     * The qualified id of the item that answers for the drop; null when none does, or it cannot be read now.
      */
     supersededByQualifiedId: string | null;
     /**
-     * The qualified id of the parent.
+     * The qualified id of the parent; null when there is none, or it cannot be read now.
      */
     parentQualifiedId: string | null;
     outcome: WorkOutcome | null;
@@ -598,7 +571,6 @@ export type EntitySummary = {
     repositoryName: string | null;
     implementedAt: string | null;
     implementingAt: string | null;
-    parent: string | null;
     position: number | null;
     priority: number;
     createdAt: Instant;
@@ -675,7 +647,7 @@ export type Entry2 = {
 
 export type FrontDeskLastAnswer = {
     /**
-     * The kept desk command
+     * The command that runs the desk's session now
      */
     commandId: string;
     /**
@@ -683,7 +655,7 @@ export type FrontDeskLastAnswer = {
      */
     sessionId: string;
     /**
-     * That command's state, as the daemon reports it
+     * What the session does now, as qits-workspaces reports it: IDLE, BUSY, WAITING or ENDED; null when not known
      */
     state: string;
     /**
@@ -707,23 +679,23 @@ export type FrontDeskPromptRequest = {
 
 export type FrontDeskPromptResponse = {
     /**
-     * The kept desk command the prompt was given to
+     * The command that runs the desk's session; null while none does, or when it could not be read
      */
     commandId: string;
     /**
-     * That command's state, as the daemon reports it
+     * The desk's state, as the named agents' listing words it; STARTING when it could not be read
      */
     state: string;
     /**
-     * Whether the prompt was handed to the session at once
+     * Always false: qits-workspaces keeps the prompt until the desk's session takes it
      */
     delivered: boolean;
     /**
-     * Whether it waits behind a running turn instead
+     * Always true
      */
     queued: boolean;
     /**
-     * Its place in the queue when queued, else null
+     * Always null
      */
     position: number | null;
 };
@@ -760,56 +732,12 @@ export type GuideVariantsResponse = {
     variants: Array<GuideVariantDto>;
 };
 
-export type HarnessCapabilityReport = {
-    /**
-     * CLAUDE, KIMI or AGY. A harness this service does not know is skipped, not refused.
-     */
-    harness?: string | null;
-    /**
-     * What the binary answers for --version. Empty when unread.
-     */
-    harnessVersion?: string;
-    /**
-     * Model ids or aliases, in the order the harness enumerated them.
-     */
-    models?: Array<string | null>;
-    /**
-     * False when the harness has no listing command and `models` is a shipped alias set — Claude Code. The editor then leads with the free-text escape.
-     */
-    modelsEnumerated?: boolean;
-    /**
-     * False when the harness has no effort flag at all — Kimi. The editor shows no effort control, not a disabled one carrying the other harness's values.
-     */
-    effortSupported?: boolean;
-    /**
-     * Effort levels. Ignored when effortSupported is false.
-     */
-    effortLevels?: Array<string | null>;
-    /**
-     * Whether anybody is signed in on this container's credential volume.
-     */
-    authenticated?: boolean;
-    /**
-     * What the harness said about that. Never a credential.
-     */
-    authDetail?: string;
-    /**
-     * True when the probe fell back rather than reading the binary.
-     */
-    probeFailed?: boolean;
-    /**
-     * Why it fell back. Empty when it did not.
-     */
-    probeDetail?: string;
-};
-
 /**
  * An idea of a project. Its status is derived, never written.
  */
 export type Idea = {
-    id: string;
     /**
-     * The idea's logical id: <project slug>-i-<n>, n counting up per project and never reused. Every idea API takes it beside the id.
+     * The idea's logical id: <project slug>-i-<n>, n counting up per project and never reused. Every idea API takes it, and the UUID too.
      */
     qualifiedId: string | null;
     /**
@@ -825,11 +753,7 @@ export type Idea = {
      */
     description: string | null;
     /**
-     * The one idea of the same project enabling this one.
-     */
-    enabledBy: string | null;
-    /**
-     * The enabling idea's logical id (<project slug>-i-<n>); null when enabledBy is.
+     * The logical id (<project slug>-i-<n>) of the one idea of the same project enabling this one; null when none does.
      */
     enabledByQualifiedId: string | null;
     status: IdeaStatus;
@@ -884,25 +808,22 @@ export type IdeaCreate = {
  * One idea, with the work it inspired, the ideas it enables, and the idea enabling it.
  */
 export type IdeaDetail = {
-    id: string;
     /**
-     * The idea's logical id: <project slug>-i-<n>, n counting up per project and never reused. Every idea API takes it beside the id.
+     * The idea's logical id: <project slug>-i-<n>, n counting up per project and never reused. Every idea API takes it. It and projectSlug are null only for an idea whose project is deleted, or cannot be read now.
      */
     qualifiedId: string | null;
-    projectId: string;
     /**
      * The project's slug.
      */
     projectSlug: string | null;
     title: string;
     description: string | null;
-    enabledBy: string | null;
     /**
-     * The enabling idea's logical id (<project slug>-i-<n>); null when enabledBy is.
+     * The enabling idea's logical id (<project slug>-i-<n>); null when no idea enables this one.
      */
     enabledByQualifiedId: string | null;
     /**
-     * The enabling idea in brief, so a client can say when it is archived; null when enabledBy is.
+     * The enabling idea in brief, so a client can say when it is archived; null when no idea enables this one.
      */
     enabledByIdea: IdeaRef | null;
     status: IdeaStatus;
@@ -929,7 +850,6 @@ export type IdeaDetail = {
  * A work item naming the idea as its inspiration. DROPPED items are listed and are not counted by the idea's status.
  */
 export type IdeaInspiredWork = {
-    id: string;
     qualifiedId: string | null;
     title: string;
     status: string;
@@ -973,9 +893,8 @@ export type IdeaPriorities = {
  * One idea and the priority it now holds.
  */
 export type IdeaPriority = {
-    id: string;
     /**
-     * The idea's logical id: <project slug>-i-<n>, n counting up per project and never reused. Every idea API takes it beside the id.
+     * The idea's logical id: <project slug>-i-<n>, n counting up per project and never reused. Every idea API takes it, and the UUID too.
      */
     qualifiedId: string | null;
     priority: number;
@@ -990,9 +909,8 @@ export type IdeaStatus = 'PLANNED' | 'QUEUED' | 'DONE';
  * Another idea, in brief.
  */
 export type IdeaRef = {
-    id: string;
     /**
-     * The idea's logical id: <project slug>-i-<n>, n counting up per project and never reused. Every idea API takes it beside the id.
+     * The idea's logical id: <project slug>-i-<n>, n counting up per project and never reused. Every idea API takes it, and the UUID too.
      */
     qualifiedId: string | null;
     title: string;
@@ -1130,7 +1048,7 @@ export type NamedAgent = {
      */
     surface: string;
     /**
-     * STOPPED (no session, none asked for), STARTING (asked for, not running yet), IDLE (running, between turns), BUSY (running, in a turn) or FAILED (the daemon could not run it)
+     * STOPPED (no session, none asked for), STARTING (asked for, not running yet), IDLE (running, between turns), BUSY (running, in a turn) or FAILED (qits-workspaces could not start it)
      */
     state: 'STOPPED' | 'STARTING' | 'IDLE' | 'BUSY' | 'FAILED';
     /**
@@ -1149,7 +1067,7 @@ export type NamedAgent = {
 
 export type NamedAgentLastAnswer = {
     /**
-     * The command that gave it
+     * The command that runs the agent's session now; null while none does
      */
     commandId: string | null;
     /**
@@ -1157,7 +1075,7 @@ export type NamedAgentLastAnswer = {
      */
     sessionId: string | null;
     /**
-     * That command's state, as the daemon reports it
+     * What the session does now, as qits-workspaces reports it: IDLE, BUSY, WAITING or ENDED; null when not known
      */
     state: string | null;
     /**
@@ -1179,23 +1097,23 @@ export type NamedAgentPromptRequest = {
 
 export type NamedAgentPromptResponse = {
     /**
-     * The command the prompt was given to; null while it is held
+     * The command that runs the agent's session; null while none does, or when it could not be read
      */
     commandId: string | null;
     /**
-     * That command's state as the daemon reports it, or STARTING when held
+     * The agent's state, as the listing words it; STARTING when it could not be read
      */
     state: string;
     /**
-     * Whether the prompt was handed to the session at once
+     * Always false: qits-workspaces keeps the prompt until the agent's session takes it
      */
     delivered: boolean;
     /**
-     * Whether it waits instead: behind a running turn, or for the session
+     * Always true
      */
     queued: boolean;
     /**
-     * Its place in the daemon's queue when queued there, else null
+     * Always null
      */
     position: number | null;
 };
@@ -1229,11 +1147,7 @@ export type NeedState = 'OPEN' | 'MET' | 'IMPOSSIBLE';
  */
 export type NeedRef = {
     /**
-     * The needed item's id; for another kind a text that names the need within the item.
-     */
-    id: string;
-    /**
-     * The qualified id of the needed item or release request; null for a branch and a date.
+     * The qualified id of the needed item or release request; null for a branch, which project, repository and branch name, and for a date, which at names.
      */
     qualifiedId: string | null;
     /**
@@ -1355,7 +1269,6 @@ export type PitchColorScheme = 'LIGHT' | 'DARK';
 export type PitchDetail = {
     id: string;
     agent: string;
-    repositoryId: string;
     repositoryName: string | null;
     route: string;
     screenshot: string;
@@ -1387,7 +1300,6 @@ export type PitchSummary = {
      * The named agent that pitched it, e.g. ui-builder
      */
     agent: string;
-    repositoryId: string;
     /**
      * The repository's name, null when it answers to none
      */
@@ -1521,9 +1433,8 @@ export type Refusal = {
 
 export type RefinementDto = {
     id: number;
-    entityId: string;
     /**
-     * The qualified id of the room's work item (qits-100).
+     * The qualified id of the room's work item (qits-100); null when its project is deleted, or cannot be read now.
      */
     qualifiedId: string | null;
     /**
@@ -1541,14 +1452,8 @@ export type RefinementDto = {
     createdAt: Instant;
     sessionId: string | null;
     commandId: string | null;
-    deskStatus: string | null;
-    deskDetail: string | null;
     /**
-     * /projects/container/{project}/, the project named by its slug: where the project's desk was reached until qits-workspaces ran it. Nothing answers there any more; use agentId
-     */
-    deskBase: string;
-    /**
-     * The session's agent at qits-workspaces while that service runs it, else absent: its terminal and chat are under /workspaces/agent/{agentId}/ then, not under deskBase
+     * The session's agent at qits-workspaces while that service runs it, else absent: its terminal and chat are under /workspaces/agent/{agentId}/
      */
     agentId?: string;
 };
@@ -1679,14 +1584,15 @@ export type TicketType = 'BUG' | 'IMPROVEMENT' | 'MAINTENANCE';
 export type TransitionKind = 'FORWARD' | 'SKIP' | 'BACK' | 'CLOSE' | 'DROP' | 'REOPEN' | 'SETTLE';
 
 export type TransitionedEntity = {
-    id: string;
     archetype: Archetype;
-    projectId: string;
     /**
      * The project's slug.
      */
     projectSlug: string | null;
     number: number;
+    /**
+     * <projectSlug>-<number>, which names the item in every request. It and projectSlug are null only for an item whose project is deleted, or cannot be read now.
+     */
     qualifiedId: string | null;
     title: string;
     slug: string;
@@ -1709,13 +1615,12 @@ export type TransitionedEntity = {
      * How people know who created the item: the username, or the name of the desk or agent. Only GET of one item answers it; absent when nobody knows the name.
      */
     createdByName?: string;
-    supersededBy: string | null;
     /**
-     * The qualified id of the item supersededBy names.
+     * The qualified id of the item that answers for the drop; null when none does, or it cannot be read now.
      */
     supersededByQualifiedId: string | null;
     /**
-     * The qualified id of the parent.
+     * The qualified id of the parent; null when there is none, or it cannot be read now.
      */
     parentQualifiedId: string | null;
     outcome: WorkOutcome | null;
@@ -1726,7 +1631,6 @@ export type TransitionedEntity = {
     repositoryName: string | null;
     implementedAt: string | null;
     implementingAt: string | null;
-    parent: string | null;
     position: number | null;
     priority: number;
     createdAt: Instant;
@@ -1738,15 +1642,13 @@ export type TransitionedEntity = {
     blockReason?: string;
     blockedBy?: string;
     waitingOn?: string;
-    inspiredBy?: string;
     /**
-     * The inspiring idea's logical id (<project slug>-i-<n>); absent when inspiredBy is.
+     * The inspiring idea's logical id (<project slug>-i-<n>); absent when no idea inspired the item.
      */
     inspiredByQualifiedId?: string;
     tags: Array<WorkTag>;
-    relatedTo?: string;
     /**
-     * The qualified id of the item relatedTo names; absent when relatedTo is.
+     * The qualified id of the one item this one concerns; absent when there is none.
      */
     relatedToQualifiedId?: string;
     errorIssue?: string;
@@ -2055,7 +1957,13 @@ export type WorkDossierAssetEntry = {
     kind: string;
     mimeType: string;
     label: string;
+    /**
+     * Where its bytes are served, on the service's public address: <origin>/projects/api/work/{qualifiedId}/dossier-assets/{assetId}/content.
+     */
     url: string;
+    /**
+     * The Markdown line that shows the figure: ![<label>](<url>), the label's backslashes and brackets escaped.
+     */
     markdown: string;
     pageIds: Array<string>;
     createdAt: Instant;
@@ -2083,7 +1991,13 @@ export type WorkDossierAssetInlined = {
     kind: string;
     mimeType: string;
     label: string;
+    /**
+     * Where its bytes are served, on the service's public address: <origin>/projects/api/work/{qualifiedId}/dossier-assets/{assetId}/content.
+     */
     url: string;
+    /**
+     * The Markdown line that shows the figure: ![<label>](<url>), the label's backslashes and brackets escaped.
+     */
     markdown: string;
 };
 
@@ -2355,7 +2269,6 @@ export type WorkWorkspaces = {
 export type WorkspaceReferenceDto = {
     agentId: string;
     workspaceRowId: number | null;
-    repositoryId: string;
     /**
      * The repository's name; null when it could not be read.
      */
@@ -2439,43 +2352,6 @@ export type GetAgentCapabilitiesResponses = {
 };
 
 export type GetAgentCapabilitiesResponse = GetAgentCapabilitiesResponses[keyof GetAgentCapabilitiesResponses];
-
-export type ReportAgentCapabilitiesData = {
-    body: CapabilityReportRequest;
-    path?: never;
-    query?: never;
-    url: '/projects/api/agent-capabilities';
-};
-
-export type ReportAgentCapabilitiesErrors = {
-    /**
-     * Bad Request
-     */
-    400: Refusal;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-    /**
-     * The body is larger than 64 MiB
-     */
-    413: Refusal;
-};
-
-export type ReportAgentCapabilitiesError = ReportAgentCapabilitiesErrors[keyof ReportAgentCapabilitiesErrors];
-
-export type ReportAgentCapabilitiesResponses = {
-    /**
-     * OK
-     */
-    200: CapabilityReportResponse;
-};
-
-export type ReportAgentCapabilitiesResponse = ReportAgentCapabilitiesResponses[keyof ReportAgentCapabilitiesResponses];
 
 export type GetAgentConfigurationData = {
     body?: never;
@@ -3443,7 +3319,7 @@ export type ListLaunchPinsErrors = {
 
 export type ListLaunchPinsResponses = {
     /**
-     * The effective launch pins, image order
+     * The pins, by image
      */
     200: LaunchPins;
 };
@@ -4068,15 +3944,15 @@ export type GetAgentLastAnswerErrors = {
      */
     403: NamedAgentRefusal;
     /**
-     * No such project, no named agent of that name, or the daemon keeps none
+     * No such project, or no named agent of that name
      */
     404: NamedAgentRefusal;
     /**
-     * The desk's daemon predates the door
+     * The project's name is the name of several; use its slug
      */
     409: NamedAgentRefusal;
     /**
-     * No daemon is connected for the project, or it could not be reached
+     * qits-workspaces has not started the agent yet, or could not be asked
      */
     503: NamedAgentRefusal;
 };
@@ -4126,7 +4002,7 @@ export type PromptAgentErrors = {
      */
     404: NamedAgentRefusal;
     /**
-     * A prompt already waits for the agent, the agent is not running, or the desk's daemon predates the door
+     * The agent was removed at qits-workspaces, the project has no slug, or its name is the name of several
      */
     409: NamedAgentRefusal;
     /**
@@ -4134,7 +4010,7 @@ export type PromptAgentErrors = {
      */
     413: NamedAgentRefusal;
     /**
-     * The agent's prompt queue is full
+     * Not answered any more: no queue of prompts is ever full
      */
     429: NamedAgentRefusal;
     /**
@@ -4142,7 +4018,7 @@ export type PromptAgentErrors = {
      */
     500: NamedAgentRefusal;
     /**
-     * The desk's daemon could not be reached (for the desk: is not connected yet)
+     * The agent was not told: qits-workspaces has not started it yet, or could not be reached
      */
     503: NamedAgentRefusal;
 };
@@ -4151,11 +4027,11 @@ export type PromptAgentError = PromptAgentErrors[keyof PromptAgentErrors];
 
 export type PromptAgentResponses = {
     /**
-     * Delivered or queued by the agent's session
+     * qits-workspaces took the prompt for the agent: queued true
      */
     200: NamedAgentPromptResponse;
     /**
-     * Held until the agent's session is up: state STARTING, queued true
+     * Not answered any more: a prompt for an agent that is not up yet is a 200 with state STARTING
      */
     202: NamedAgentPromptResponse;
 };
@@ -4361,15 +4237,15 @@ export type GetFrontDeskLastAnswerErrors = {
      */
     403: Refusal;
     /**
-     * No such project, or the desk keeps no command
+     * No such project
      */
     404: FrontDeskRefusal;
     /**
-     * The desk's daemon predates this door
+     * The project's name is the name of several; use its slug
      */
     409: FrontDeskRefusal;
     /**
-     * No daemon is connected for the project, or it could not be reached
+     * qits-workspaces has not started the desk yet, or could not be asked
      */
     503: FrontDeskRefusal;
 };
@@ -4378,7 +4254,7 @@ export type GetFrontDeskLastAnswerError = GetFrontDeskLastAnswerErrors[keyof Get
 
 export type GetFrontDeskLastAnswerResponses = {
     /**
-     * The kept desk command's last answer; text and at are null before the first
+     * The desk's last answer; text and at are null before the first
      */
     200: FrontDeskLastAnswer;
 };
@@ -4415,7 +4291,7 @@ export type PromptFrontDeskErrors = {
      */
     404: FrontDeskRefusal;
     /**
-     * No kept desk command is running, or the desk's daemon predates this door
+     * The desk was removed at qits-workspaces, or the project's name is the name of several
      */
     409: FrontDeskRefusal;
     /**
@@ -4423,11 +4299,11 @@ export type PromptFrontDeskErrors = {
      */
     413: Refusal;
     /**
-     * The desk's prompt queue is full
+     * Not answered any more: no queue of prompts is ever full
      */
     429: FrontDeskRefusal;
     /**
-     * No daemon is connected for the project, or it could not be reached
+     * The desk was not told: qits-workspaces has not started it yet, or could not be reached
      */
     503: FrontDeskRefusal;
 };
@@ -4436,7 +4312,7 @@ export type PromptFrontDeskError = PromptFrontDeskErrors[keyof PromptFrontDeskEr
 
 export type PromptFrontDeskResponses = {
     /**
-     * Delivered or queued
+     * qits-workspaces took the prompt for the desk: queued true
      */
     200: FrontDeskPromptResponse;
 };
