@@ -36,6 +36,8 @@ const CONTRACTS = 'a published contracts bundle with an entity map';
 /** Higher than the longest page with a graph is on a phone. */
 const PHONE_HEIGHT = 3600;
 
+const WIDTHS = ['PHONE', 'TABLET', 'DESKTOP'] as const;
+
 describe('EntitiesPage (screenshots)', () => {
   let http: HttpTestingController;
 
@@ -95,75 +97,87 @@ describe('EntitiesPage (screenshots)', () => {
   }
 
   /**
-   * The page in all widths. A picture is drawn only as far down as the window reaches, and on a phone
-   * the page is longer and the canvas at most 80 percent of the window high: so the phone's window
-   * is `PHONE_HEIGHT` high.
+   * The page in one width: these are the largest pictures of the app, and all widths in one test left
+   * it too little time on a slow node (qits-5351). A picture is drawn only as far down as the window
+   * reaches, and on a phone the page is longer and the canvas at most 80 percent of the window high:
+   * so the phone's window is `PHONE_HEIGHT` high.
    */
-  async function shoot(opened: OpenedRoute, name: string) {
-    await expect.element(page.elementLocator(opened.frame)).toMatchScreenshot(name, {
-      kind: 'DATA',
-      viewports: ['TABLET', 'DESKTOP'],
-      reason: 'the phone is shot below, in a higher window',
-    });
-    const { innerWidth, innerHeight } = window;
-    await page.viewport(innerWidth, PHONE_HEIGHT);
-    await expect.element(page.elementLocator(opened.frame)).toMatchScreenshot(name, {
-      kind: 'DATA',
-      viewports: ['PHONE'],
-      reason: 'the other widths are shot above, in a lower window',
-    });
-    await page.viewport(innerWidth, innerHeight);
+  async function shoot(opened: OpenedRoute, name: string, width: (typeof WIDTHS)[number]) {
+    const frame = expect.element(page.elementLocator(opened.frame));
+    if (width === 'PHONE') {
+      await page.viewport(window.innerWidth, PHONE_HEIGHT);
+      await frame.toMatchScreenshot(name, {
+        kind: 'DATA',
+        viewports: ['PHONE'],
+        reason: 'the other widths are shot by tests of their own',
+      });
+    } else if (width === 'TABLET') {
+      await frame.toMatchScreenshot(name, {
+        kind: 'DATA',
+        viewports: ['TABLET'],
+        reason: 'the other widths are shot by tests of their own',
+      });
+    } else {
+      await frame.toMatchScreenshot(name, {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: 'the other widths are shot by tests of their own',
+      });
+    }
   }
 
-  it('draws the largest unit whole, a card per table', async () => {
+  it.each(WIDTHS)('draws the largest unit whole, a card per table (%s)', async (width) => {
     const { opened, view } = await openGraph('projects', '', 1280, 1800);
     await expect.element(view.getByText('Persistence unit projects: 35 tables.')).toBeVisible();
     expect(opened.page.querySelectorAll('[data-table]')).toHaveLength(35);
     expect(opened.page.querySelectorAll('[data-table] a')).toHaveLength(35);
     expect(opened.page.querySelectorAll('[data-line]')).toHaveLength(33);
     expect(opened.page.textContent).not.toContain('erDiagram');
-    await shoot(opened, 'graph');
+    await shoot(opened, 'graph', width);
   });
 
-  it('draws a unit of many tables with few foreign keys', async () => {
+  it.each(WIDTHS)('draws a unit of many tables with few foreign keys (%s)', async (width) => {
     const { opened } = await openGraph('maintenance', '', 1280, 1300);
     expect(opened.page.querySelectorAll('[data-line]')).toHaveLength(3);
-    await shoot(opened, 'graph-few-lines');
+    await shoot(opened, 'graph-few-lines', width);
   });
 
-  it('narrows the graph by marking', async () => {
+  it.each(WIDTHS)('narrows the graph by marking (%s)', async (width) => {
     const { opened, view } = await openGraph('projects', '', 1280, 1500);
     await view.getByRole('combobox', { name: 'Marking' }).selectOptions('domain');
     await opened.settled();
     await expect.element(view.getByText('projects: 31 of 35 tables.')).toBeVisible();
     expect(TestBed.inject(Router).url).toContain('marking=domain');
     await commands.parkPointer();
-    await shoot(opened, 'graph-marking');
+    await shoot(opened, 'graph-marking', width);
   });
 
-  it('narrows the graph to a table and what is around it, and shows all again', async () => {
-    const { opened, view } = await openGraph('projects', '', 1280, 1000);
-    await view.getByRole('combobox', { name: 'Table' }).fill('pitch');
-    await opened.settled();
-    await expect.element(view.getByText('projects: 3 of 35 tables.')).toBeVisible();
-    await view
-      .getByRole('combobox', { name: 'And what is related to it' })
-      .selectOptions('up to 2 foreign keys away');
-    await opened.settled();
-    await expect.element(view.getByText('projects: 8 of 35 tables.')).toBeVisible();
-    expect(TestBed.inject(Router).url).toMatch(/table=pitch&steps=2$/);
-    await commands.parkPointer();
-    await shoot(opened, 'graph-steps');
-    await view.getByRole('button', { name: 'Show all' }).click();
-    await opened.settled();
-    await expect.element(view.getByText('projects: 35 tables.')).toBeVisible();
-    expect(TestBed.inject(Router).url).not.toContain('?');
-  });
+  it.each(WIDTHS)(
+    'narrows the graph to a table and what is around it, and shows all again (%s)',
+    async (width) => {
+      const { opened, view } = await openGraph('projects', '', 1280, 1000);
+      await view.getByRole('combobox', { name: 'Table' }).fill('pitch');
+      await opened.settled();
+      await expect.element(view.getByText('projects: 3 of 35 tables.')).toBeVisible();
+      await view
+        .getByRole('combobox', { name: 'And what is related to it' })
+        .selectOptions('up to 2 foreign keys away');
+      await opened.settled();
+      await expect.element(view.getByText('projects: 8 of 35 tables.')).toBeVisible();
+      expect(TestBed.inject(Router).url).toMatch(/table=pitch&steps=2$/);
+      await commands.parkPointer();
+      await shoot(opened, 'graph-steps', width);
+      await view.getByRole('button', { name: 'Show all' }).click();
+      await opened.settled();
+      await expect.element(view.getByText('projects: 35 tables.')).toBeVisible();
+      expect(TestBed.inject(Router).url).not.toContain('?');
+    },
+  );
 
-  it('shows the graph as narrowed as the address says', async () => {
+  it.each(WIDTHS)('shows the graph as narrowed as the address says (%s)', async (width) => {
     const { opened } = await openGraph('projects', '?table=entity&steps=1', 1280, 1000);
     expect(opened.page.querySelectorAll('[data-table]')).toHaveLength(12);
-    await shoot(opened, 'graph-around');
+    await shoot(opened, 'graph-around', width);
   });
 
   it('open-listed-entity entity: a table’s card opens its entity’s page', async () => {
