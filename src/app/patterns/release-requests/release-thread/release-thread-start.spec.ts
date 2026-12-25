@@ -4,6 +4,15 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/release/client/client.gen';
+import { client as projectsClient } from '../../../api/projects/client.gen';
+import { provideHeyApiClient as provideProjectsClient } from '../../../api/projects/client/client.gen';
+import { UPLOADING } from '$core/images/image-paste';
+import {
+  imageUploads,
+  pastedImageMarkdown,
+  pasteFiles,
+  pngFile,
+} from '../../../../testing/image-paste';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
 import type { AskedAnchor, StartedThread } from '$core/release-requests/release-threads';
@@ -34,6 +43,7 @@ describe('ReleaseThreadStart', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(releaseClient),
+        provideProjectsClient(projectsClient),
         { provide: OPEN_RELEASE_REQUEST, useValue: { put: vi.fn(), reload } },
       ],
     });
@@ -42,12 +52,13 @@ describe('ReleaseThreadStart', () => {
 
   afterEach(() => http.verify());
 
-  function render(anchor?: AskedAnchor, request = REQUEST) {
+  function render(anchor?: AskedAnchor, request = REQUEST, project: string | null = 'qits') {
     const threads = resourceStub<ReviewThreads>({ threads: [] });
     const fixture = TestBed.createComponent(ReleaseThreadStart);
     fixture.componentRef.setInput('request', request);
     fixture.componentRef.setInput('threads', threads);
     fixture.componentRef.setInput('anchor', anchor);
+    fixture.componentRef.setInput('project', project ?? undefined);
     const answered: StartedThread[] = [];
     const cancelled = vi.fn();
     fixture.componentInstance.started.subscribe((thread) => answered.push(thread));
@@ -166,5 +177,38 @@ describe('ReleaseThreadStart', () => {
     const { button, cancelled } = render(ANCHOR);
     button('Cancel')!.click();
     expect(cancelled).toHaveBeenCalledOnce();
+  });
+
+  // qits-5210: an image pasted into the box is stored for the project, its Markdown in the draft.
+  it('stores a pasted image for the project, and Comment waits for its Markdown', async () => {
+    const { button, type, drawn, box, fixture } = render();
+    type('See: ');
+    expect(pasteFiles(box, [pngFile()]).defaultPrevented).toBe(true);
+    fixture.detectChanges();
+    expect(box.value).toBe(`See: ${UPLOADING}`);
+    expect(button('Comment')!.disabled).toBe(true);
+    const [upload] = await imageUploads(http, 'qits');
+    expect(upload.request.body).toEqual({ dataBase64: 'iVBORw==', label: 'image.png' });
+    upload.flush({ markdown: pastedImageMarkdown() }, { status: 201, statusText: 'Created' });
+    await drawn();
+    expect(box.value).toBe(`See: ${pastedImageMarkdown()}`);
+    expect(button('Comment')!.disabled).toBe(false);
+  });
+
+  it('keeps a pasted image in a draft the parent hands in, and says a refusal there', async () => {
+    const draft = threadDraft();
+    const { fixture, box, drawn, element } = render(undefined, REQUEST, null);
+    fixture.componentRef.setInput('draft', draft);
+    fixture.detectChanges();
+    pasteFiles(box, [pngFile()]);
+    expect(draft.body()).toBe(UPLOADING);
+    const [upload] = await imageUploads(http, REQUEST.projectSlug!);
+    upload.flush({ message: 'too large' }, { status: 413, statusText: 'Content Too Large' });
+    await drawn();
+    expect(draft.body()).toBe('');
+    expect(draft.failure()).toBe('The image was not attached: too large');
+    expect(element.querySelector('[role="alert"]')?.textContent?.trim()).toBe(
+      'The image was not attached: too large',
+    );
   });
 });

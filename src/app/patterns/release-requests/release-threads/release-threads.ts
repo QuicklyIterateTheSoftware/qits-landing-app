@@ -94,7 +94,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
           {{ reason }}
         </p>
       } @else if (state() === 'loaded') {
-        <app-release-thread-start [request]="request()" [threads]="threads()" />
+        <app-release-thread-start [request]="request()" [threads]="threads()" [project]="slug()" />
       }
     </section>
   `,

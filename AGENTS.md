@@ -1665,6 +1665,21 @@ sign the comment's author in with `signedInAs` (`src/testing/browser/signed-in-a
 shows on one's own comments only. The pact asks for the empty list as this app does, by the
 repository's id and `includeRead`; the recording itself was made by the CLI, without either.
 
+Images in comments (qits-5210): every comment box (a work item's new comment and its edit,
+`app-work-comments`; a release thread's reply and edit, `app-release-thread`; a thread's start,
+`app-release-thread-start`) carries `uiImagePaste` (`ui/components/image-paste/`), given the project:
+`project` (the page's slug), else the item's qualified id less its number, else the request's
+`projectSlug`. A paste holding `image/…` files puts `![Uploading image…]()` at the cursor for each
+(numbered while several are in flight, so each upload replaces its own), stores the bytes with
+qits-projects' `addImage` (`ADD_IMAGE`, `core/images/`, `attach-pasted-image`; base64 of the
+FileReader's `data:` URL, the file name as label) and puts the answer's `markdown` in its place; a
+refusal (400, 403, 404, 413) takes the placeholder away and is said in the box's alert, in the
+service's words. Comment, Reply and Save wait while an upload runs. A paste without an image is the
+browser's. `ui-markdown` shows the stored image, fetched with the bearer like any platform image.
+The box is told each change through `uiImagePasteText`, never a synthetic `input` event. The pact
+interaction (`images.operations.pact.spec.ts`, "a project exists") skips itself until the
+`@qits/projects-goservice-golden-masters` pin records `addImage`.
+
 A repository's Docs page (qits-2336, `projects/<slug>/repositories/<repo>/docs` since qits-2486,
 `RepositoryDocsPage`) lists the catalog's sites whose newest version the repository published: the catalog's
 `latestRepository` (the newest version's `git.repository.name`, `publishedBy`), never the site's

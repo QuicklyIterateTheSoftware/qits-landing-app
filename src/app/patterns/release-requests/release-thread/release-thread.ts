@@ -40,6 +40,7 @@ import {
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Chip } from '$ui/components/chip/chip';
+import { ImagePaste } from '$ui/components/image-paste/image-paste';
 import { Markdown } from '$ui/components/markdown/markdown';
 
 /** Which write of the thread is in flight. */
@@ -63,11 +64,14 @@ type ThreadWrite = 'reply' | 'save' | 'resolve';
  * `threads`, the page's one read of them, at once (`withThreadComment`, `withThread`), and the
  * request is read again (`OPEN_RELEASE_REQUEST`), because its gates and requirements follow its
  * unresolved threads. A refusal is said as the service words it, and the typed text stays.
+ *
+ * An image pasted into the reply or the edit box is stored for the project and its Markdown written
+ * into the box (`uiImagePaste`, qits-5210); Reply and Save wait while it uploads.
  */
 @Component({
   selector: 'app-release-thread',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, Chip, DatePipe, Markdown, QitsEntity, QitsField, RouterLink],
+  imports: [ActionButton, Chip, DatePipe, ImagePaste, Markdown, QitsEntity, QitsField, RouterLink],
   host: {
     class: 'block min-w-0 scroll-mt-24 rounded-md border bg-surface px-3 py-2 text-sm',
     '[class]': "targeted() ? 'border-accent ring-2 ring-accent-soft' : 'border-line'",
@@ -183,6 +187,10 @@ type ThreadWrite = 'reply' | 'save' | 'resolve';
                 aria-label="Edit the comment"
                 [value]="draft()"
                 (input)="draft.set(valueOf($event))"
+                [uiImagePaste]="imageProject()"
+                (uiImagePasteText)="draft.set($event)"
+                (uiImagePasteFailure)="failure.set($event)"
+                (uiImagePasteBusy)="editUploading.set($event)"
               ></textarea>
               <div class="mt-2 flex flex-wrap justify-end gap-2">
                 <ui-action-button [action]="cancelAction()" />
@@ -209,6 +217,10 @@ type ThreadWrite = 'reply' | 'save' | 'resolve';
             placeholder="Reply"
             [value]="reply()"
             (input)="reply.set(valueOf($event))"
+            [uiImagePaste]="imageProject()"
+            (uiImagePasteText)="reply.set($event)"
+            (uiImagePasteFailure)="failure.set($event)"
+            (uiImagePasteBusy)="uploading.set($event)"
           ></textarea>
           <ui-action-button [action]="replyAction()" />
         </div>
@@ -248,6 +260,14 @@ export class ReleaseThreadView {
   protected readonly draft = signal('');
   protected readonly writing = signal<ThreadWrite | null>(null);
   protected readonly failure = signal<string | null>(null);
+  /** An image pasted into the reply box, or into the edited comment's, is being stored. */
+  protected readonly uploading = signal(false);
+  protected readonly editUploading = signal(false);
+
+  /** The project a pasted image is stored for (qits-5210): `project`, else the request's. */
+  protected readonly imageProject = computed(
+    () => this.project() || this.request().projectSlug || undefined,
+  );
 
   protected readonly elementId = computed(() => threadAnchor(this.thread().id ?? ''));
   /** The anchor as text; `''` for a thread about the whole request. */
@@ -275,14 +295,14 @@ export class ReleaseThreadView {
   protected readonly replyAction = computed((): Action => ({
     label: this.writing() === 'reply' ? 'Replying…' : 'Reply',
     variant: 'success',
-    disabled: !this.reply().trim() || this.writing() !== null,
+    disabled: !this.reply().trim() || this.writing() !== null || this.uploading(),
     callback: () => void this.send(),
   }));
 
   protected readonly saveAction = computed((): Action => ({
     label: this.writing() === 'save' ? 'Saving…' : 'Save',
     variant: 'success',
-    disabled: !this.draft().trim() || this.writing() !== null,
+    disabled: !this.draft().trim() || this.writing() !== null || this.editUploading(),
     callback: () => void this.save(),
   }));
 
@@ -313,6 +333,7 @@ export class ReleaseThreadView {
   }
 
   private startEditing(comment: ReviewComment): void {
+    this.editUploading.set(false);
     this.draft.set(comment.body ?? '');
     this.failure.set(null);
     this.editing.set(comment.id ?? null);
@@ -320,6 +341,8 @@ export class ReleaseThreadView {
   }
 
   private stopEditing(): void {
+    // A box taken away mid-upload tells nothing more.
+    this.editUploading.set(false);
     this.editing.set(null);
     this.draft.set('');
     this.failure.set(null);
@@ -327,7 +350,7 @@ export class ReleaseThreadView {
 
   private async send(): Promise<void> {
     const body = this.reply();
-    if (!body.trim()) return;
+    if (!body.trim() || this.uploading()) return;
     const { address, threadId } = this.target();
     const sent = await this.write('reply', 'The reply was not added.', async () =>
       this.putComment(
@@ -341,7 +364,7 @@ export class ReleaseThreadView {
   private async save(): Promise<void> {
     const commentId = this.editing();
     const body = this.draft();
-    if (!commentId || !body.trim()) return;
+    if (!commentId || !body.trim() || this.editUploading()) return;
     const { address, threadId } = this.target();
     const saved = await this.write('save', 'The comment was not saved.', async () =>
       this.putComment(
