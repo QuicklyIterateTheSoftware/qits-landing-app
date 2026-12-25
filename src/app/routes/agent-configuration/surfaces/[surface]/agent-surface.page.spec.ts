@@ -151,6 +151,22 @@ describe('AgentSurfacePage', () => {
     expect(element().querySelector('[data-prompting]')).not.toBeNull();
   });
 
+  it('says for each harness where a remote session is reached', async () => {
+    const entry = surfaceList().surfaces?.find(({ surface }) => surface === 'project.work');
+    const hint = async (harness: string) => {
+      await render('project.work', { surfaces: [{ ...entry, harness }] });
+      const text = element().querySelector('[aria-labelledby="remote-heading"]')?.textContent;
+      TestBed.resetTestingModule();
+      return text;
+    };
+    const claude = await hint('CLAUDE');
+    expect(claude).toContain('reached from claude.ai, named after the surface');
+    const antigravity = await hint('AGY');
+    expect(antigravity).toContain('Antigravity’s Remote Control');
+    expect(antigravity).not.toMatch(/claude\.ai|named/);
+    expect(await hint('KIMI')).toContain('Kimi Code does not use this');
+  });
+
   it('sends the whole surface on Save and reads the list again', async () => {
     await render();
     const remote = field<HTMLInputElement>('remoteControl');

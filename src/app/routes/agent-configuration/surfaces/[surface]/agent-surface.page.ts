@@ -283,9 +283,12 @@ const FIELD =
                     />
                     Enable remote control for sessions started here
                   </label>
-                  <p class="m-0 text-xs text-fg-muted">
-                    Sessions started here can be reached from claude.ai, named after the surface and
-                    the epic or workspace they run in.
+                  <p
+                    class="m-0 text-xs text-fg-muted"
+                    [fieldOf]="entry"
+                    [qitsField]="marks.remoteControl"
+                  >
+                    {{ remoteControlHint() }}
                   </p>
                 </section>
 
@@ -488,6 +491,7 @@ export class AgentSurfacePage {
   /** The data marks of what the form derives from the surface (qits-2141). */
   protected readonly marks = {
     shipped: { derived: ['shipped'] },
+    remoteControl: { derived: ['harness'] },
     servers: { derived: ['mcpServers'] },
     external: { derived: ['externalMcpServers'] },
     provenance: {
@@ -576,6 +580,18 @@ export class AgentSurfacePage {
 
   // The draft.
   protected readonly harness = signal('CLAUDE');
+
+  /** Where a session is reached from, and whether it has a name there, differ by harness. */
+  protected readonly remoteControlHint = computed(() => {
+    switch (this.harness().trim().toUpperCase()) {
+      case 'CLAUDE':
+        return 'Sessions started here can be reached from claude.ai, named after the surface and the epic or workspace they run in.';
+      case 'AGY':
+        return 'Sessions started here can be reached from Antigravity’s Remote Control on the web or a phone.';
+      default:
+        return `${this.selectedHarnessLabel()} does not use this: only Claude Code and Antigravity have remote control.`;
+    }
+  });
   protected readonly model = signal('');
   protected readonly effort = signal('');
   protected readonly remoteControl = signal(false);
