@@ -107,7 +107,7 @@ export class ReleaseThreadsView {
   readonly threads = input.required<QitsResourceRef<ReviewThreads>>();
   /** How far that read is (`loadState`). */
   readonly state = input.required<LoadState>();
-  /** The project's slug: the work ids the comments name are its. */
+  /** The project's slug: whose text the comments are. */
   readonly slug = input<string>('');
 
   protected readonly ordered = computed(() => {

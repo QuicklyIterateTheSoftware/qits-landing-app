@@ -15,6 +15,7 @@ import {
   BRANCH_COMMITS,
   COMMIT_CHANGES,
   COMMIT_FILE_DIFF,
+  NAMED_REPOSITORIES,
   PLATFORM_REPOSITORIES,
 } from './history.operations';
 
@@ -143,6 +144,16 @@ describe('qits-landing-app → qits-githost-goservice pact: code history', () =>
       expect(data?.path).toBe(path);
       expect(data?.diff).toContain('@@');
     }));
+
+  it.each(STATES.catalogue)(
+    'find-text-references: a text’s release request or repository is looked up in it (%s)',
+    (state) =>
+      given('find-text-references', state, NAMED_REPOSITORIES).executeTest(async (server) => {
+        const { error, data } = await at(server.url, () => NAMED_REPOSITORIES.fetch({}));
+        expect(error).toBeUndefined();
+        expect(data?.repositories?.every((repository) => !!repository.projectSlug)).toBe(true);
+      }),
+  );
 
   it.each(STATES.catalogue)(
     'show-platform-repositories: the orphaned repositories page reads the catalogue (%s)',

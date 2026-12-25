@@ -1,6 +1,12 @@
 import { qitsOperation } from '@qits/angular';
 import { getToggle, getToggles, putToggleRules } from '../../api/toggles';
-import { GET_TOGGLE, LIST_TOGGLES, SAVED_TOGGLE, TOGGLE_REFUSAL } from './toggles.consumes';
+import {
+  GET_TOGGLE,
+  LIST_TOGGLE_SLUGS,
+  LIST_TOGGLES,
+  SAVED_TOGGLE,
+  TOGGLE_REFUSAL,
+} from './toggles.consumes';
 
 /**
  * qits-toggles' configuration doors (qits-2704), read and written by the Toggles section;
@@ -15,6 +21,15 @@ export const TOGGLE_LIST = qitsOperation({
   method: 'GET',
   call: getToggles,
   consumes: LIST_TOGGLES,
+});
+
+/** `TOGGLE_SLUGS`: the slugs of the same list, to know one in a text (`RefKinds`, qits-5272). */
+export const TOGGLE_SLUGS = qitsOperation({
+  provider: 'qits-toggles-service',
+  operationId: 'getToggles',
+  method: 'GET',
+  call: getToggles,
+  consumes: LIST_TOGGLE_SLUGS,
 });
 
 /** `TOGGLE_DETAIL`: one toggle and its ordered rules; 404 when no toggle has that slug. */

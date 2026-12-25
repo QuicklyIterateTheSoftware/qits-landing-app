@@ -1762,6 +1762,12 @@
   "src/app/routes/projects/[slug]/components/[repo]/release-requests/[requestId]/repository-release-request.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listRepositoryRecords",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-githost-goservice",
       "state": "a project with repository rows, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
@@ -3570,6 +3576,12 @@
   "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listRepositoryRecords",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-githost-goservice",
       "state": "a project with repository rows, asked for by its slug",
       "operationId": "listProjectRepositoryRecords",
       "route": "projects/:slug/releases/requests/:requestId"
@@ -4168,6 +4180,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/work/detail/[id]/work-item.page.browser.spec.ts": [
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listRepositoryRecords",
+      "route": "projects/:slug/work/detail/:id"
+    },
     {
       "provider": "qits-idp-service",
       "state": "an admin signed in to the CLI",

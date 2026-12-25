@@ -36,6 +36,17 @@ export const LIST_BRANCH_COMMITS = [
 export const LIST_PLATFORM_REPOSITORIES = ['repositories[].id'] as const;
 
 /**
+ * What a text calls a repository (`core/refs/ref-kinds.ts`, qits-5272): its short slug, which its
+ * release requests start with (`qlana-rr-152`), its name, every name it had, and its project.
+ */
+export const LIST_NAMED_REPOSITORIES = [
+  'repositories[].name',
+  'repositories[].shortSlug',
+  'repositories[].names[]',
+  'repositories[].projectSlug',
+] as const;
+
+/**
  * A changed file. `oldSha` and `newSha` are its blobs before and after (null on the side an added
  * or deleted file lacks): an image shows only the sides it has. A gitlink carries `submodule`.
  */
@@ -86,6 +97,12 @@ export type BranchCommit = NonNullable<BranchCommits['commits']>[number];
 export type PlatformRepositories = Consumed<
   ListRepositoryRecordsResponses[200],
   typeof LIST_PLATFORM_REPOSITORIES
+>;
+
+/** The repositories, by what a text calls them. */
+export type NamedRepositories = Consumed<
+  ListRepositoryRecordsResponses[200],
+  typeof LIST_NAMED_REPOSITORIES
 >;
 
 /** A commit's changes. */

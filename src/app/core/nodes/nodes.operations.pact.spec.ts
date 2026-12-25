@@ -22,6 +22,7 @@ import {
   JOIN_TOKEN_REVOKE,
   MEMORY_LIMIT_PUT,
   NODE_LIST,
+  NODE_NAMES,
   NODE_PATHS,
   NODE_READ,
   NODE_REMOVE,
@@ -112,6 +113,16 @@ const CASES: readonly Case[] = [
     state: NONE,
     interaction: 'show-nodes',
     answers: (nodes: unknown[]) => expect(nodes).toEqual([]),
+  },
+  {
+    op: NODE_NAMES,
+    state: NODES,
+    interaction: 'find-text-references',
+    // Rows of one shape: the mock answers each with the first one's name.
+    answers: (nodes: unknown[]) => {
+      expect(nodes).toHaveLength(3);
+      expect(nodes[0]).toEqual({ target: 'laptop' });
+    },
   },
   { op: NODE_LIST, state: STRANGER, interaction: 'show-nodes', refused: [403, null] },
   {

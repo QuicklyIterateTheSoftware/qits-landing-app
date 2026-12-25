@@ -139,7 +139,7 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
-      <app-page-layout [title]="title()" [actions]="actions()">
+      <app-page-layout [title]="title()" [titleProject]="titleProject()" [actions]="actions()">
         <p class="m-0 mb-4 flex flex-wrap items-center gap-2 text-sm text-fg-soft">
           <a
             class="font-mono text-xs font-semibold text-accent no-underline hover:underline"
@@ -345,6 +345,10 @@ export class RefinementRoomPage {
   private readonly entryRef = computed(() => this.entry()?.qualifiedId);
 
   protected readonly title = computed(() => this.entry()?.title ?? this.id());
+  /** Whose text the title is, for the ids in it; none while it is only the item's own id. */
+  protected readonly titleProject = computed(() =>
+    this.entry()?.title != null ? this.selected.slug() : undefined,
+  );
   protected readonly facts = computed(() => {
     const entry = this.entry();
     if (!entry) return '';

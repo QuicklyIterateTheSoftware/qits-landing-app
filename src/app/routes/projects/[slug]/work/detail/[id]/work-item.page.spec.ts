@@ -289,6 +289,25 @@ describe('WorkItemPage', () => {
     ]);
   });
 
+  it('draws the ids in the title as references, in the heading (qits-5272)', async () => {
+    const title = 'Two bugs: contract-00000001-4 and contract-00000001-5';
+    const { element } = await shown(title, WORK, false, false, {
+      // The recorded work, its reported ticket named after two items.
+      work: (recorded) => ({
+        ...recorded,
+        entities: recorded.entities.map((e: { title: string }) =>
+          e.title === 'Reported ticket' ? { ...e, title } : e,
+        ),
+      }),
+    });
+    const h1 = element.querySelector('h1')!;
+    expect(h1.textContent?.trim()).toBe(title);
+    expect([...h1.querySelectorAll('qits-work-ref')].map((ref) => ref.textContent)).toEqual([
+      'contract-00000001-4',
+      'contract-00000001-5',
+    ]);
+  });
+
   // Epic qits-1899: what an item needs, on every archetype but an issue (the panel's own spec
   // covers its rows and writes).
   it('shows the Needs panel below an item’s body', async () => {

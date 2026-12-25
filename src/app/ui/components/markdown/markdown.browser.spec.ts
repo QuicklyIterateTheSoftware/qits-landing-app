@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -5,8 +7,14 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { provideQitsWorkBriefs, type QitsWorkBrief } from '$core/work/work-briefs';
 import { commands, page, userEvent } from 'vitest/browser';
 import { workLink } from '$core/work/work-briefs';
-import { textRefLink } from '$core/refs/text-ref-links';
+import { SelectedProject } from '$core/projects/selected-project';
+import { client as githostClient } from '../../../api/githost/client.gen';
+import { provideHeyApiClient } from '../../../api/githost/client/client.gen';
+import { client as nodesClient } from '../../../api/nodes/client.gen';
+import { client as togglesClient } from '../../../api/toggles/client.gen';
+import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { resourceStub } from '../../../../testing/resource-stub';
 import { Markdown } from './markdown';
 
 /** Every part the app's Markdown uses, inline (a dumb component: synthetic input). */
@@ -130,12 +138,47 @@ class WorkText {
 class PageStub {}
 
 const IDEA_ID = '0192f3a4-1b2c-7d3e-8f40-5a6b7c8d9e0f';
-/** The references that are no work item, each with the outcome and the page it leads to. */
+/**
+ * The references that are no work item, each with the outcome and the page it leads to
+ * (`<project>`: the text's own).
+ */
 const TEXT_REFS = [
-  { text: 'qits-ci-service-rr-12', outcome: 'releaseRequest', page: 'releases/requests/' },
-  { text: `idea:${IDEA_ID}`, outcome: 'idea', page: 'ideas/detail/' },
-  { text: '@desk', outcome: 'desk', page: 'desk' },
+  {
+    text: 'qits-ci-service-rr-12',
+    outcome: 'releaseRequest',
+    page: '/projects/qits/releases/requests/qits-ci-service-rr-12',
+  },
+  { text: `idea:${IDEA_ID}`, outcome: 'idea', page: `/projects/<project>/ideas/detail/${IDEA_ID}` },
+  { text: '@desk', outcome: 'desk', page: '/projects/<project>/desk' },
+  {
+    text: 'qits-ci-service',
+    outcome: 'repository',
+    page: '/projects/qits/components/qits-ci-service',
+  },
+  { text: 'ws-812', outcome: 'workspace', page: '/projects/qits/workspaces/812' },
+  { text: 'ws-proof', outcome: 'machine', page: '/nodes/ws-proof' },
+  { text: 'desk-dark-mode', outcome: 'toggle', page: '/toggles/desk-dark-mode' },
+  { text: 'adhoc-amber-newt', outcome: 'agent', page: '/projects/qits/releases/agents/a1' },
 ] as const;
+
+/** The lists the references are looked up in (a dumb component: synthetic input), by address. */
+const LISTS: Record<string, object> = {
+  '/githost/api/repository-records': {
+    repositories: [
+      {
+        projectSlug: 'qits',
+        name: 'qits-ci-service',
+        shortSlug: 'qcs',
+        names: ['qits-ci-service'],
+      },
+    ],
+  },
+  '/workspaces/api/agents': {
+    agents: [{ agentId: 'a1', name: 'adhoc-amber-newt', projectSlug: 'qits', workspaceRowId: 812 }],
+  },
+  '/nodes/api/nodes': [{ target: 'ws-proof' }],
+  '/toggles/api/toggles': [{ slug: 'desk-dark-mode' }],
+};
 
 describe('Markdown with work references (browser)', () => {
   let ticket: QitsWorkBrief;
@@ -153,11 +196,27 @@ describe('Markdown with work references (browser)', () => {
           { path: 'projects/:slug/releases/requests/:requestId', component: PageStub },
           { path: 'projects/:slug/ideas/detail/:ideaId', component: PageStub },
           { path: 'projects/:slug/desk', component: PageStub },
+          { path: 'projects/:slug/components/:repo', component: PageStub },
+          { path: 'projects/:slug/workspaces/:slotId', component: PageStub },
+          { path: 'projects/:slug/releases/agents/:agentId', component: PageStub },
+          { path: 'nodes/:node', component: PageStub },
+          { path: 'toggles/:slug', component: PageStub },
         ]),
         // The app's own link (`open-work-ref:opened`, qits-2042), so the panel's link is its exit.
         workLink,
-        // The same for the other references (`open-text-ref`, qits-3668).
-        textRefLink,
+        // The project list, which the shell reads, and the lists `RefKinds` reads (qits-5272).
+        {
+          provide: SelectedProject,
+          useValue: {
+            projects: resourceStub({ entries: [{ project: { slug: 'qits', name: 'qits' } }] }),
+          },
+        },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(githostClient),
+        provideHeyApiClient(nodesClient),
+        provideHeyApiClient(togglesClient),
+        provideHeyApiClient(workspacesClient),
         // The briefs as qits-projects recorded them, without the HTTP read `workBriefSource` makes.
         provideQitsWorkBriefs(async (_project, ids) =>
           briefs.filter((brief) => ids.includes(brief.qualifiedId)),
@@ -271,24 +330,38 @@ describe('Markdown with work references (browser)', () => {
    * on a line of its own: a link that wraps does not count as shown to the outcome check.
    */
   const everyKind = () =>
-    `${ticket.qualifiedId} is held by qits-ci-service-rr-12, from ` +
-    `${ticket.qualifiedId.replace(/-\d+$/, '')}-i-12, not qits-i-12.\n\nidea:${IDEA_ID}\n\n` +
-    `@desk decides, @first.last knows why. In code: \`qits-ci-service-rr-12 @desk\`.`;
+    `${ticket.qualifiedId} and qits-9 are held by qits-ci-service-rr-12, from qits-i-12, not ` +
+    `other-i-12.\n\nidea:${IDEA_ID}\n\n` +
+    `@desk decides, @first.last knows why. In code: \`qits-ci-service-rr-12 @desk\`.\n\n` +
+    `In qits-ci-service, ws-812 of adhoc-amber-newt ran on ws-proof.\n\n` +
+    `The toggle desk-dark-mode is on, as in the up-to-date docs.`;
+
+  /** `render(everyKind())`, with the lists it asks for answered. */
+  async function renderEveryKind() {
+    const drawn = await render(everyKind());
+    const http = TestBed.inject(HttpTestingController);
+    for (const [url, body] of Object.entries(LISTS)) {
+      await expect
+        .poll(() =>
+          http.match((read) => read.url.split('?')[0] === url).map((read) => read.flush(body)),
+        )
+        .toHaveLength(1);
+    }
+    return drawn;
+  }
 
   it('draws every kind of reference: links, and a mention emphasised', async () => {
-    const { view, refOf } = await render(everyKind());
+    const { view, refOf } = await renderEveryKind();
     await expect.element(refOf(ticket.qualifiedId)).toHaveClass('qits-work-ref');
+    // Another project's work item and idea, each into its own project.
+    expect(refOf('qits-9').element().closest('qits-work-ref')).not.toBeNull();
+    const idea = view.getByRole('link', { name: 'qits-i-12', exact: true });
+    await expect.element(idea).toHaveAttribute('href', '/projects/qits/ideas/detail/qits-i-12');
     for (const { text } of TEXT_REFS) {
       await expect.element(view.getByRole('link', { name: text, exact: true })).toBeVisible();
     }
-    const ideaId = `${ticket.qualifiedId.replace(/-\d+$/, '')}-i-12`;
-    const idea = view.getByRole('link', { name: ideaId, exact: true });
-    await expect.element(idea).toHaveAttribute('data-qits-outcome', 'open-text-ref:idea');
-    await expect
-      .element(idea)
-      .toHaveAttribute('href', expect.stringMatching(`/ideas/detail/${ideaId}$`));
-    // Another project's idea stays text.
-    expect(view.getByRole('link', { name: 'qits-i-12', exact: true }).elements()).toEqual([]);
+    // What names nothing stays text.
+    expect(view.getByRole('link', { name: 'other-i-12', exact: true }).elements()).toEqual([]);
     await expect
       .element(view.getByText('@first.last', { exact: true }))
       .toHaveClass('font-semibold');
@@ -297,10 +370,8 @@ describe('Markdown with work references (browser)', () => {
 
   for (const { text, outcome, page: path } of TEXT_REFS) {
     it(`opens the page of ${text} (open-text-ref:${outcome})`, async () => {
-      const { view } = await render(everyKind());
-      const project = ticket.qualifiedId.replace(/-\d+$/, '');
-      const id = { releaseRequest: text, idea: IDEA_ID, desk: '' }[outcome];
-      const url = `/projects/${project}/${path}${id}`;
+      const { view } = await renderEveryKind();
+      const url = path.replace('<project>', ticket.qualifiedId.replace(/-\d+$/, ''));
       const link = view.getByRole('link', { name: text, exact: true });
       await expect.element(link).toHaveAttribute('href', url);
       await expect.element(link).toHaveAttribute('data-qits-outcome', `open-text-ref:${outcome}`);

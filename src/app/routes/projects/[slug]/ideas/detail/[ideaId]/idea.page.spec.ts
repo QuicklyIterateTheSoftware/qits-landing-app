@@ -104,6 +104,16 @@ describe('IdeaPage', () => {
     );
   });
 
+  it('draws the ids in its title as references (qits-5272)', async () => {
+    const title = 'Faster builds, after contract-00000001-i-2';
+    const { element, project } = await shown({ ...goldenMaster(IDEAS, 'getIdea'), title });
+    const h1 = element.querySelector('h1')!;
+    expect(h1.textContent?.trim()).toBe(title);
+    expect(h1.querySelector('qits-text-ref a')?.getAttribute('href')).toBe(
+      `/projects/${project.slug}/ideas/detail/contract-00000001-i-2`,
+    );
+  });
+
   it('links the idea enabling it, and says when that idea is archived', async () => {
     // Derived from the recording: enabled by its own enabled idea, archived, as `enabledByIdea`
     // names an enabling idea (no recording holds one yet).

@@ -19,6 +19,7 @@ import {
   LIST_PROJECT_ACTIVE_AGENTS,
   LIST_WRAPPER_AGENTS,
   LIST_WRAPPER_SLOTS,
+  REFERABLE_AGENTS,
   SLOT_AGENTS,
   SLOT_DETAIL,
   SLOT_START,
@@ -42,6 +43,8 @@ import { LEFT_OUT_FIELDS } from './agents.consumes';
  * - "a project with agents needing attention" (`show-project-agents`): the project's ACTIVE agents
  *   with their open waits and attention, the same request and state as the agents menu's
  *   `agents-menu` interaction, under the page's own trigger;
+ * - "a project with agents bound to work items" (`find-text-references`, qits-5272): every ACTIVE
+ *   agent, to know the workspace or the ad-hoc agent a text names;
  * - `agents-menu` (qits-2146: the agents menu reads `LIST_PROJECT_ACTIVE_AGENTS` through
  *   `ProjectActiveAgents`; moved here from `agents.store.pact.spec.ts` unchanged, where the agent
  *   page's `AgentsStore.loadProjectAgents` makes the same request): "a project with agents needing
@@ -93,6 +96,8 @@ const NAMED = 'an agent named by its work item';
 /** A ticket's ACTIVE agent, asked for by the ticket's qualified id. */
 const ON_TICKET = 'an agent working on a ticket asked for by its qualified id';
 const AGENT = 'an agent with a saved prompt draft';
+/** Every project's ACTIVE agents, asked for by the state alone. */
+const BOUND = 'a project with agents bound to work items';
 const NO_AGENT = 'no agent with that id';
 const STANDING = 'a running standing agent';
 
@@ -130,6 +135,7 @@ const OPERATIONS: readonly OwnedOperation[] = [
       'show-project-agents',
       'agents-menu',
       'show-work-item-agent',
+      'find-text-references',
     ],
   },
 ];
@@ -224,6 +230,15 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
         expect(agents.every((a) => !!a.harness && !!a.wrapperBranch)).toBe(true);
       },
     ));
+
+  it('find-text-references: every ACTIVE agent, by what a text names of it', () =>
+    given(REFERABLE_AGENTS, BOUND, 'find-text-references').executeTest(async (server) => {
+      const { data } = await at(server.url, () =>
+        REFERABLE_AGENTS.fetch({ query: { state: 'ACTIVE' } }),
+      );
+      expect(data?.agents?.map((agent) => agent.workspaceRowId)).toEqual([1]);
+      expect(data?.agents?.[0].entityId).toMatch(/-\d+$/);
+    }));
 
   it('agents-menu: the project’s ACTIVE agents, with their waits and attention', () =>
     given(LIST_PROJECT_ACTIVE_AGENTS, NEEDING_ATTENTION, 'agents-menu').executeTest(

@@ -99,7 +99,7 @@ const notBuiltYet = (): void => undefined;
 
 /**
  * One work item's page, at `/projects/<slug>/work/detail/<qualified id>`, reached from any card on
- * the board or in a list. Its title, and its actions by archetype and status, from qits-projects'
+ * the board or in a list. Its title (the ids in it references, qits-5272), and its actions by archetype and status, from qits-projects'
  * archetype registry (`Archetypes`, `workActions` in `$core/work/work-actions.ts`). Below, a
  * body of its own per archetype (`$patterns/work/detail/`): the description (Markdown), the
  * archetype's facts, its children as the lists draw them, its dossier and its comments. The item
@@ -185,7 +185,12 @@ const notBuiltYet = (): void => undefined;
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
-      <app-page-layout [title]="title()" [titleMarks]="titleMarks()" [actions]="actions()">
+      <app-page-layout
+        [title]="title()"
+        [titleMarks]="titleMarks()"
+        [titleProject]="titleProject()"
+        [actions]="actions()"
+      >
         @if (dropping(); as entry) {
           <app-work-drop
             class="mb-6"
@@ -475,6 +480,10 @@ export class WorkItemPage {
       ? valueMarks(WORK_SOURCE, entry, 'qualifiedId', 'title')
       : undefined;
   });
+  /** Whose text the title is, for the ids in it; none while it is only the item's own id. */
+  protected readonly titleProject = computed(() =>
+    this.entry()?.title != null ? this.selected.slug() : undefined,
+  );
 
   protected readonly facts = computed(() => {
     const entry = this.entry();

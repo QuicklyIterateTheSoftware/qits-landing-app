@@ -7,7 +7,7 @@ import { WORK_ITEM } from '$core/work/work.operations';
 /**
  * An open issue's description on the Desk (qits-1819), read on its own (`WORK_ITEM`, the issue's
  * `getWork`, through a `qitsResource` in the browser only, qits-2146): the list row has none. The
- * work ids of the project in it are drawn as work references with their briefs
+ * work ids in it are drawn as work references with their briefs
  * (`<qits-commit-message>`, qits-1898). Nothing shows until it is read, nor when the read fails.
  *
  * Marks (qits-2141): the issue, by its id, from that read, and its `description`.

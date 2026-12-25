@@ -22,11 +22,12 @@ import type { Consumed } from '@qits/angular';
 
 /**
  * The fields qits-workspaces leaves out where they do not apply: `name` for an agent of a work
- * item, `agentConfigurationError` for a workspace that has its agent configuration, the others for
+ * item, `projectSlug` for one too (its item's id names the project), `agentConfigurationError` for a workspace that has its agent configuration, the others for
  * all but ad-hoc ones. A pact binds them only in a state that records them.
  */
 export const LEFT_OUT_FIELDS: ReadonlySet<string> = new Set([
   'name',
+  'projectSlug',
   'adhoc',
   'leader',
   'host',
@@ -272,6 +273,22 @@ export const PROJECT_AGENTS = [
   'agents[].leader',
   'agents[].host',
 ] as const;
+
+/**
+ * `REFERABLE_AGENTS`: what a text names of an ACTIVE agent (`core/refs/ref-kinds.ts`, qits-5272): its
+ * workspace (`ws-<workspaceRowId>`) and an ad-hoc one's name. The project is `projectSlug`, or that
+ * of the work item (`entityId`), where the agent has one.
+ */
+export const LIST_REFERABLE_AGENTS = [
+  'agents[].agentId',
+  'agents[].name',
+  'agents[].entityId',
+  'agents[].projectSlug',
+  'agents[].workspaceRowId',
+] as const;
+
+/** The ACTIVE agents, by what a text names of them. */
+export type ReferableAgents = Consumed<ListAgentsResponses[200], typeof LIST_REFERABLE_AGENTS>;
 
 /** One of the project's ACTIVE agents, with its waits and attention, cut to what the page reads. */
 export type ProjectStatusAgent = NonNullable<

@@ -11,8 +11,8 @@ export interface WorkField {
   /** The value is an id: shown in monospace. */
   readonly code?: boolean;
   /**
-   * The value is prose (a ticket's impetus): the work ids of this project (its slug) in it are
-   * drawn as work references with their briefs (`<qits-commit-message>`, qits-1898). Unset for a
+   * The value is prose (a ticket's impetus): a text of this project (its slug), the ids in
+   * it drawn as references (`<qits-commit-message>`, qits-1898). Unset for a
    * value that is not prose (an id, a status, a name), which stays plain text.
    */
   readonly workProject?: string;

@@ -13,6 +13,7 @@ import {
 import type { ValueMarks } from '$ui/dom/value-marks';
 import { Action, ActionGroup, isActionGroup } from '$ui/components/action-button/action';
 import { ActionButton, ActionJoin } from '$ui/components/action-button/action-button';
+import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
 
 /** One rendered group: a lone action is a group of one, without a role or a caption. */
 interface ShownGroup {
@@ -37,8 +38,8 @@ interface ShownGroup {
  * </app-page-layout>
  * ```
  *
- * - Header: `title` as an `<h1>` (its data marks `titleMarks`, when it shows data), or projected
- *   `[slot=header]` / `[uiPageHeader]` content, which wins.
+ * - Header: `title` as an `<h1>` (its data marks `titleMarks`, when it shows data; the ids in it
+ *   references, with `titleProject`), or projected `[slot=header]` / `[uiPageHeader]` content, which wins.
  * - Actions: `actions` (single actions and groups), or projected `[slot=actions]` /
  *   `[uiPageActions]` content, which wins. A group is joined buttons in a `role="group"` named by
  *   its title, which is also its visible caption, centred below the buttons. A group wider than the
@@ -65,7 +66,7 @@ interface ShownGroup {
 @Component({
   selector: 'app-page-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton],
+  imports: [ActionButton, QitsCommitMessage],
   host: { class: 'flow-root', '[style.--page-actions-h]': "actionsHeight() + 'px'" },
   template: `
     <div
@@ -104,7 +105,11 @@ interface ShownGroup {
           [attr.data-qits-field]="titleMarks()?.field"
           [attr.data-qits-derived]="titleMarks()?.derived"
         >
-          {{ title() }}
+          @if (titleProject(); as project) {
+            <qits-commit-message [message]="title()" [project]="project" />
+          } @else {
+            {{ title() }}
+          }
         </h1>
       </ng-content>
     </div>
@@ -123,6 +128,12 @@ export class PageLayoutComponent {
    * the `<h1>` as is. None (the default) means the title is design copy.
    */
   readonly titleMarks = input<ValueMarks | undefined>(undefined);
+
+  /**
+   * The slug of the project whose text the title is: the ids in it are drawn as references
+   * (`<qits-commit-message>`, qits-5272). None (the default) prints the title as it is.
+   */
+  readonly titleProject = input<string | undefined>(undefined);
 
   /** The page's actions, unless actions are projected. */
   readonly actions = input<readonly (Action | ActionGroup)[]>([]);

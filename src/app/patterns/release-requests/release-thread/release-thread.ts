@@ -48,7 +48,7 @@ type ThreadWrite = 'reply' | 'save' | 'resolve';
 /**
  * One review thread of a release request (qits-3668): where it is anchored, whether it is outdated
  * or resolved (by whom and when, UTC), its comments, oldest first (author, time in UTC, "edited",
- * the body as Markdown with the work ids of `project` linked), and a box to reply. The Comments tab
+ * the body as Markdown with the work ids linked), and a box to reply. The Comments tab
  * lists it and a file's diff draws it under its lines, so it is compact and wraps in a narrow
  * column. Its element has the id `thread-<id>` (`threadAnchor`); `targeted` outlines it.
  *
@@ -232,7 +232,7 @@ export class ReleaseThreadView {
   readonly threads = input.required<QitsResourceRef<ReviewThreads>>();
   /** The request the thread is on. */
   readonly request = input.required<ReleaseRequest>();
-  /** The project's slug: the work ids a comment names are its. */
+  /** The project's slug: whose text the comments are. */
   readonly project = input<string | undefined>(undefined);
   /** The anchor links to its file on the Changes tab. */
   readonly linked = input(false);

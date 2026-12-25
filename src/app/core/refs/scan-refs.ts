@@ -43,7 +43,7 @@ const MENTION = /(?<![\p{L}\p{Nd}_@.])@([A-Za-z0-9_]+(?:[-.][A-Za-z0-9_]+)*)/gu;
  * accepted id is always a whole word; matching words first keeps a long one linear here, where a
  * backtracking `<slug>-<n>` would be quadratic.
  */
-const ID_WORD = new RegExp(`${BEFORE}[A-Za-z0-9][A-Za-z0-9-]*${AFTER}`, 'gu');
+export const ID_WORD = new RegExp(`${BEFORE}[A-Za-z0-9][A-Za-z0-9-]*${AFTER}`, 'gu');
 const RELEASE_REQUEST_END = /-rr-[0-9]{1,18}$/;
 const IDEA_END = /-i-[0-9]{1,18}$/;
 const WORK_ITEM_END = /-[0-9]{1,18}$/;
@@ -102,7 +102,7 @@ function addFree(taken: ScannedRef[], candidates: ScannedRef[]): ScannedRef[] {
  * `text` with its code (inline spans and fenced blocks, fences included) replaced by spaces,
  * newlines kept, so offsets stay valid.
  */
-function maskCode(text: string): string {
+export function maskCode(text: string): string {
   if (!/[`~]/.test(text)) return text;
   const code: (readonly [start: number, end: number])[] = [];
 

@@ -2,10 +2,11 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import type { BranchBox } from '$core/release-requests/branch-boxes';
-import { textRefLink } from '$core/refs/text-ref-links';
+import { SelectedProject } from '$core/projects/selected-project';
 import { provideQitsWorkBriefs, type QitsWorkBrief } from '$core/work/work-briefs';
 import { commands, page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { resourceStub } from '../../../../testing/resource-stub';
 import { testWorkLink } from '../../../../testing/work-link';
 import { BranchBoxesView, type CommitEntry } from './branch-boxes';
 
@@ -58,6 +59,7 @@ describe('BranchBoxesView with work references (browser)', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        { provide: SelectedProject, useValue: { projects: resourceStub({ entries: [] }) } },
         // The briefs as qits-projects recorded them, without the HTTP read `workBriefSource` makes.
         testWorkLink,
         provideQitsWorkBriefs(async (_project, ids) =>
@@ -137,7 +139,7 @@ describe('BranchBoxesView with work references (browser)', () => {
   });
 });
 
-/** A row whose subject names a release request, whose link sits in the row's button. */
+/** A row whose subject names an idea, whose link sits in the row's button. */
 @Component({
   imports: [BranchBoxesView],
   host: { class: 'block w-[40rem] p-4' },
@@ -150,7 +152,7 @@ describe('BranchBoxesView with work references (browser)', () => {
 })
 class Linked {
   readonly boxes: readonly BranchBox[] = [{ label: 'rel/r1', kind: 'backing', hashes: ['b', 'a'] }];
-  readonly entries = [entry('a', 'release: qits-ci-service-rr-12')];
+  readonly entries = [entry('a', 'feat: qits-i-12')];
   readonly toggled: string[] = [];
 }
 
@@ -158,13 +160,16 @@ describe('BranchBoxesView with a link in a subject (browser)', () => {
   for (const how of ['click', 'Enter'] as const) {
     it(`follows the link on ${how} without pressing the row`, async () => {
       TestBed.configureTestingModule({
-        providers: [provideRouter([{ path: '**', children: [] }]), textRefLink],
+        providers: [
+          provideRouter([{ path: '**', children: [] }]),
+          { provide: SelectedProject, useValue: { projects: resourceStub({ entries: [] }) } },
+        ],
       });
       const fixture = TestBed.createComponent(Linked);
       fixture.detectChanges();
       const link = page
         .elementLocator(fixture.nativeElement)
-        .getByRole('link', { name: 'qits-ci-service-rr-12' });
+        .getByRole('link', { name: 'qits-i-12' });
       // The canvas shows its cards once it has measured them.
       await expect.element(link).toBeVisible();
       if (how === 'click') await userEvent.click(link);
@@ -174,7 +179,7 @@ describe('BranchBoxesView with a link in a subject (browser)', () => {
       }
       await expect
         .poll(() => TestBed.inject(Router).url)
-        .toBe('/projects/qits/releases/requests/qits-ci-service-rr-12');
+        .toBe('/projects/qits/ideas/detail/qits-i-12');
       expect(fixture.componentInstance.toggled).toEqual([]);
     });
   }

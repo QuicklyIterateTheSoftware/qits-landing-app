@@ -1,15 +1,36 @@
-import { Injector } from '@angular/core';
+import { Component, Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { SelectedProject } from '$core/projects/selected-project';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
+import { resourceStub } from '../../../../testing/resource-stub';
 import { testWorkLink } from '../../../../testing/work-link';
-import { qitsLinkWorkIds } from './work-refs';
+import { qitsLinkWorkIds, QitsWorkRefs } from './work-refs';
 
 const IDEA = 'idea:0192f3a4-1b2c-7d3e-8f40-5a6b7c8d9e0f';
 
+const listOf = (...slugs: string[]) => ({
+  entries: slugs.map((slug) => ({ project: { slug, name: slug } })),
+});
+
+@Component({
+  imports: [QitsWorkRefs],
+  template: `<div [qitsWorkRefs]="'qits'" [qitsWorkRefsHtml]="html" [innerHTML]="html"></div>`,
+})
+class Rendered {
+  readonly html = '<p>nodes-4 after qits-1, not other-2</p>';
+}
+
 describe('qitsLinkWorkIds', () => {
+  let projects: ReturnType<typeof resourceStub<ReturnType<typeof listOf>>>;
+
   beforeEach(() => {
+    projects = resourceStub(listOf('qits', 'nodes'));
     TestBed.configureTestingModule({
-      providers: [testWorkLink, provideQitsWorkBriefs(async () => [])],
+      providers: [
+        testWorkLink,
+        provideQitsWorkBriefs(async () => []),
+        { provide: SelectedProject, useValue: { projects } },
+      ],
     });
   });
 
@@ -22,12 +43,12 @@ describe('qitsLinkWorkIds', () => {
     return { root, undo, drawn };
   }
 
-  const PROSE = `<p>See qits-1, a-rr-2, ${IDEA}, qits-i-7, x-i-7, <b>@desk</b> and @ops; UTF-8.</p>`;
+  const PROSE = `<p>See qits-1, nodes-3, ${IDEA}, nodes-i-7, x-i-7, <b>@desk</b> and @ops; UTF-8.</p>`;
 
   it('draws every kind, and undo puts the very text back', () => {
     const { root, undo, drawn } = link(PROSE, 'qits');
-    expect(drawn('qits-work-ref')).toEqual(['qits-1']);
-    expect(drawn('qits-text-ref a')).toEqual(['a-rr-2', IDEA, 'qits-i-7', '@desk']);
+    expect(drawn('qits-work-ref')).toEqual(['qits-1', 'nodes-3']);
+    expect(drawn('qits-text-ref a')).toEqual([IDEA, 'nodes-i-7', '@desk']);
     expect(drawn('qits-text-ref .font-semibold')).toEqual(['@ops']);
     undo();
     expect(root.innerHTML).toBe(PROSE);
@@ -39,7 +60,7 @@ describe('qitsLinkWorkIds', () => {
 
   it('draws only work ids in code, and nothing in a link', () => {
     const { drawn } = link(
-      `<p><code>qits-1 a-rr-2 qits-i-7 @desk</code> <a href="#x">qits-3 a-rr-4 @desk</a></p>` +
+      `<p><code>qits-1 nodes-i-7 @desk</code> <a href="#x">qits-3 nodes-i-4 @desk</a></p>` +
         `<pre><code><span>qits-5 ${IDEA} @ops</span></code></pre><pre>qits-6 @desk</pre>`,
       'qits',
     );
@@ -50,5 +71,19 @@ describe('qitsLinkWorkIds', () => {
   it('leaves everything alone without a project', () => {
     const { root } = link(PROSE);
     expect(root.innerHTML).toBe(PROSE);
+  });
+
+  it('draws a text again when the project list arrives (qits-5272)', () => {
+    projects.set(undefined);
+    const fixture = TestBed.createComponent(Rendered);
+    const element = fixture.nativeElement as HTMLElement;
+    const drawn = () => {
+      fixture.detectChanges();
+      return [...element.querySelectorAll('qits-work-ref')].map((ref) => ref.textContent?.trim());
+    };
+    expect(drawn()).toEqual(['qits-1']);
+    projects.set(listOf('nodes'));
+    expect(drawn()).toEqual(['nodes-4', 'qits-1']);
+    expect(element.textContent).toBe('nodes-4 after qits-1, not other-2');
   });
 });

@@ -100,9 +100,10 @@ describe('OpenIssues (screenshots)', () => {
     const { locator, issue } = await shown();
     await userEvent.click(locator.getByRole('link', { name: issue.qualifiedId, exact: true }));
     await settle();
-    // Nothing here reads the open project (`SelectedProject`): the open issues read the work by the
-    // project's slug they are given (qits-2146), and the stub page reads nothing.
-    http.expectNone('/projects/api/projects');
+    // The URL names a project now, so the list the texts' references are checked against is read.
+    http
+      .expectOne('/projects/api/projects')
+      .flush(await goldenMaster('a project exists', 'listProjects'));
     expect(TestBed.inject(Router).url).toBe(
       `/projects/contract-00000001/work/detail/${issue.qualifiedId}`,
     );

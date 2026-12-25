@@ -40,6 +40,7 @@ import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Markdown } from '$ui/components/markdown/markdown';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
 
 /**
  * One idea's page (epic qits-888), at `/projects/<slug>/ideas/detail/<logical id>` (qits-3611:
@@ -81,6 +82,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
     LoadFailure,
     Markdown,
     PageLayoutComponent,
+    QitsCommitMessage,
     QitsEntity,
     QitsExit,
     QitsField,
@@ -89,7 +91,12 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
-      <app-page-layout [title]="title()" [titleMarks]="titleMarks()" [actions]="actions()">
+      <app-page-layout
+        [title]="title()"
+        [titleMarks]="titleMarks()"
+        [titleProject]="slug()"
+        [actions]="actions()"
+      >
         @if (archiving()) {
           <div
             class="mb-6 flex flex-col gap-3 rounded-md border border-danger-line bg-danger-soft p-4"
@@ -251,7 +258,12 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                         >{{ (work.archetype ?? '').toLowerCase() }} ·
                         {{ (work.status ?? '').toLowerCase() }}</span
                       >
-                      <span [fieldOf]="work" qitsField="title">{{ work.title }}</span>
+                      <qits-commit-message
+                        [message]="work.title ?? ''"
+                        [project]="slug()"
+                        [fieldOf]="work"
+                        qitsField="title"
+                      />
                     </li>
                   } @empty {
                     <li class="text-fg-muted">No work names this idea yet.</li>

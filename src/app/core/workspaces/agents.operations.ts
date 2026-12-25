@@ -14,6 +14,7 @@ import {
   GET_AGENT_ACTIVE_PROCESS,
   GET_SLOT,
   LIST_ITEM_AGENTS,
+  LIST_REFERABLE_AGENTS,
   LIST_PROJECT_AGENTS,
   LIST_PROJECT_SLOTS,
   LIST_SLOT_AGENTS,
@@ -62,6 +63,18 @@ export const LIST_PROJECT_ACTIVE_AGENTS = qitsOperation({
   method: 'GET',
   call: listAgents,
   consumes: PROJECT_AGENTS,
+});
+
+/**
+ * Every project's ACTIVE agents (`listAgents?state=ACTIVE`), as far as a text names one or its
+ * workspace (`RefKinds`, qits-5272).
+ */
+export const REFERABLE_AGENTS = qitsOperation({
+  provider: 'qits-workspaces-goservice',
+  operationId: 'listAgents',
+  method: 'GET',
+  call: listAgents,
+  consumes: LIST_REFERABLE_AGENTS,
 });
 
 /**

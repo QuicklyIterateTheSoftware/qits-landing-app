@@ -1,20 +1,29 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { SelectedProject } from '$core/projects/selected-project';
+import { provideQitsWorkBriefs } from '$core/work/work-briefs';
 import { Action, ActionGroup } from '$ui/components/action-button/action';
 import type { ValueMarks } from '$ui/dom/value-marks';
+import { resourceStub } from '../../../testing/resource-stub';
+import { testWorkLink } from '../../../testing/work-link';
 import { PageLayoutComponent } from './page-layout';
 
 const noop = () => undefined;
 
 @Component({
   imports: [PageLayoutComponent],
-  template: `<app-page-layout [title]="title()" [titleMarks]="titleMarks()" [actions]="actions()"
+  template: `<app-page-layout
+    [title]="title()"
+    [titleMarks]="titleMarks()"
+    [titleProject]="titleProject()"
+    [actions]="actions()"
     ><p>Content</p></app-page-layout
   >`,
 })
 class WithInputs {
   readonly title = signal('Work');
   readonly titleMarks = signal<ValueMarks | undefined>(undefined);
+  readonly titleProject = signal<string | undefined>(undefined);
   readonly actions = signal<readonly (Action | ActionGroup)[]>([]);
 }
 
@@ -71,6 +80,41 @@ describe('PageLayoutComponent', () => {
     expect(h1.getAttribute('data-qits-item')).toBe('id=i1');
     expect(h1.getAttribute('data-qits-field')).toBe('title');
     expect(h1.hasAttribute('data-qits-derived')).toBe(false);
+  });
+
+  it("draws the references in the title only with the title's project (qits-5272)", async () => {
+    const asked: [string, readonly string[]][] = [];
+    TestBed.configureTestingModule({
+      providers: [
+        testWorkLink,
+        provideQitsWorkBriefs(async (project, ids) => {
+          asked.push([project, ids]);
+          return [];
+        }),
+        {
+          provide: SelectedProject,
+          useValue: {
+            projects: resourceStub({ entries: [{ project: { slug: 'nodes', name: 'Nodes' } }] }),
+          },
+        },
+      ],
+    });
+    const title = 'Schedule two bugs of project nodes: nodes-4 and nodes-5';
+    const { fixture, element, host } = render(WithInputs);
+    host.title.set(title);
+    host.titleMarks.set({ source: 'qits-projects-service#getWork', item: 'id=w1', field: 'title' });
+    fixture.detectChanges();
+    const h1 = element.querySelector('h1')!;
+    expect(h1.textContent?.trim()).toBe(title);
+    expect(h1.querySelector('qits-work-ref')).toBeNull();
+    host.titleProject.set('qits');
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
+    const refs = [...h1.querySelectorAll('qits-work-ref')].map((ref) => ref.textContent?.trim());
+    expect(refs).toEqual(['nodes-4', 'nodes-5']);
+    expect(h1.textContent?.trim()).toBe(title);
+    expect(h1.getAttribute('data-qits-field')).toBe('title');
+    expect(asked).toEqual([['nodes', ['nodes-4', 'nodes-5']]]);
   });
 
   it('prefers the projected header and actions over the inputs', () => {

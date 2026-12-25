@@ -233,7 +233,7 @@ the state that records one ("a ticket that needs another", from `@qits/projects-
 
 Work references in work text (qits-1898), with the same briefs and popover: `ui-markdown` takes the
 project's slug as `workProject` and puts `[qitsWorkRefs]` (`ui/components/work-refs/`) on its
-rendered HTML, so every `<slug>-<n>` in the text (a code span's too, not a link's) becomes a
+rendered HTML, so every work id in the text (a code span's too, not a link's) becomes a
 reference after the render, and so do the other references (below), but never in code; without
 `workProject` the HTML is exactly as rendered (dossier pages, ideas). The detail bodies (`app-{epic,feature,task,ticket}-detail`, `SelectedProject.slug()`) pass it to the
 description and to `app-work-comments` (`project`), and the Schedule tab to each acceptance
@@ -245,7 +245,7 @@ read, qits-2146).
 Work references in commit subjects (qits-1897): a release request's Commits tab (`ui-branch-boxes`,
 given the project's `slug` as `project`) and a pin's commits on the Changes tab
 (`app-release-changes`, `slug`) draw each subject with `<qits-commit-message>`
-(`ui/components/work-refs/`), so every `<slug>-<n>` in it is a work reference with the item's brief
+(`ui/components/work-refs/`), so every work id in it is a work reference with the item's brief
 in a popover (hover or focus; on a finger or a pen a tap, which neither presses the row nor follows a link around it). The briefs
 come through this app's own projects client, not the library's default read:
 `workBriefSource` (`core/work/work-briefs.ts`, `listProjectWorkBriefs`,
@@ -257,16 +257,49 @@ stays in the DOM for `aria-describedby`, so a row's `textContent` holds its text
 element. `app-work-ref` behaves the same on a finger (`ui-popover`'s `tapToOpen`: the tap opens the
 preview instead of following the tag, the id in the preview is the link).
 
-Both find references with one scanner, `scanRefs` (`core/refs/scan-refs.ts`, qits-3668, qits-4982): the port of
-the Go parser `refs/refs.go` in qits-integrations-golib. The grammar is changed there first; its
-cases are copied byte for byte to `src/testing/refs-scan.json`, which the spec runs. Work ids of the
-text's own project become `<qits-work-ref>`; another slug's stay text (`UTF-8` fits the grammar).
-The rest are `<qits-text-ref>`: a release request (`qits-ci-service-rr-12`), an idea (`qits-i-12`,
-of the text's own project only, as for work ids, or `idea:<uuid>`) and `@desk` are links into the text's project, the exits of `open-text-ref`
-(`core/refs/text-ref-links.ts`, `QITS_TEXT_REF_LINK`, also provided by `provideWorkReferences()`);
-any other mention is only emphasised. Following such a link does not press the row around it. Do
-not put `<qits-commit-message>` inside a link: it draws links. Code in a plain message (backticks,
-fences) is skipped whole, work ids too.
+Work references in titles (qits-5272): a title that is no link, and not in a button, renders through
+`<qits-commit-message>`: an open issue on the Desk, an error's tickets, the work an idea inspired,
+and the heading of a work item's page, its refinement room and an idea's page. A heading asks for it
+with `app-page-layout`'s `titleProject` (the project's slug); without it the title is plain. A title
+that is a link, an `aria-label`, a `title` attribute, an input and the document's title stay plain.
+
+**One rule for every id in a text (qits-5272): a word is a reference exactly when the thing it names
+exists, and it leads to the project that owns that thing. Anything else stays text and causes no
+request.** `RefKinds` (`core/refs/ref-kinds.ts`) holds the rule and the kinds, for both
+`<qits-commit-message>` and `[qitsWorkRefs]`. A new kind is one entry there: which words may be one,
+how it is checked against what exists, and its exit of `open-text-ref`. Where two kinds fit, the
+first one that knows the word wins, in this order:
+
+| Kind            | In a text                                                     | Known from                 | Leads to                         |
+| --------------- | ------------------------------------------------------------- | -------------------------- | -------------------------------- |
+| Release request | `<short slug>-rr-<n>`, `<repository name>-rr-<n>` (old names) | `NAMED_REPOSITORIES`       | its page                         |
+| Idea            | `<project slug>-i-<n>`, `idea:<uuid>` (the text's project)    | `SelectedProject.projects` | its page                         |
+| Work item       | `<project slug>-<n>`                                          | `SelectedProject.projects` | its page, with its brief         |
+| Workspace       | `ws-<n>`, hosting an active agent                             | `REFERABLE_AGENTS`         | its page                         |
+| Repository      | its name, an old one too, or `<project slug>/<name>`          | `NAMED_REPOSITORIES`       | its page, under its current name |
+| Machine         | its target's name                                             | `NODE_NAMES`               | `nodes/:node`                    |
+| Feature toggle  | its slug, in a text that says "toggle"                        | `TOGGLE_SLUGS`             | `toggles/:slug`                  |
+| Ad-hoc agent    | `adhoc-<word>-<word>`, with `@` or not, while active          | `REFERABLE_AGENTS`         | its page                         |
+| `@desk`         | `@desk`                                                       |                            | the Desk of the text's project   |
+
+- A name must be a whole word with a hyphen in it, spelled exactly (upper and lower case count), and
+  not part of an address, a path or a file name (`refWords`, `core/refs/ref-words.ts`). So `nodes`,
+  `public` and a bare short slug stay text.
+- A repository name that several projects use means the text's own project's; else it stays text.
+- The text's own project counts before the project list is in, and when its read fails.
+- Each other list is read at most once, in the browser, when a text first holds a word that may be
+  in it. Keep `candidate` tight: ordinary words must not cause a read. Until the list is in, or when
+  its read fails, the word stays text; a text drawn already is drawn again when the list arrives.
+- In code only work ids are references, and in a plain message (backticks, fences) not even those.
+- Any other mention is only emphasised.
+
+A work item becomes a `<qits-work-ref>`, the rest are `<qits-text-ref>` links. Following one does not
+press the row around it. Do not put `<qits-commit-message>` inside a link: it draws links.
+
+The ids with a number, `idea:<uuid>` and the mentions are found with `scanRefs`
+(`core/refs/scan-refs.ts`, qits-3668, qits-4982), the port of the Go parser `refs/refs.go` in
+qits-integrations-golib. The grammar is changed there first; its cases are copied byte for byte to
+`src/testing/refs-scan.json`, which the spec runs.
 
 Prioritising work (qits-753): the trees order siblings by `priority` (highest first, unranked
 after every ranked one, then by number: `byPriority` in `core/work/work-tree.ts`). In the Backlog

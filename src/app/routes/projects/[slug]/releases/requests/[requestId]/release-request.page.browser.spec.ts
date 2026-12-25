@@ -6,6 +6,7 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page } from 'vitest/browser';
 import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
 import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
+import { answerNamedRepositories } from '../../../../../../../testing/browser/named-repositories';
 import {
   openRoute,
   provideAppRoute,
@@ -161,6 +162,8 @@ describe('ReleaseRequestPage (screenshots)', () => {
           await releaseArtifactsAnswer(name === 'releasedImage' ? IMAGE_AND_PACKAGES : PACKAGES),
         );
     }
+    await opened.settled();
+    await answerNamedRepositories(http);
     await opened.settled();
     // Tall enough for the whole page, so the screenshot holds all of it.
     await page.viewport(width, 2400);
@@ -648,6 +651,8 @@ describe('ReleaseRequestPage (screenshots)', () => {
     for (const call of http.match(at('/automations'))) {
       call.flush(await goldenMaster(NESTED, 'listReleaseRequestAutomations', 'qits-release'));
     }
+    await opened.settled();
+    await answerNamedRepositories(http);
     await opened.settled();
     await page.viewport(1140, 2400);
     const graph = page.elementLocator(element).getByRole('region', {

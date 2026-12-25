@@ -4,6 +4,7 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page, userEvent, type Locator } from 'vitest/browser';
 import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
 import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
+import { answerNamedRepositories } from '../../../../../../../testing/browser/named-repositories';
 import {
   openRoute,
   provideAppRoute,
@@ -228,6 +229,8 @@ describe('WorkItemPage (screenshots)', () => {
       .flush(await goldenMaster('the archetype registry', 'listWorkArchetypes'));
     await answerDetail(state, entity.qualifiedId, detail);
     await answerWorkspaces(state);
+    await opened.settled();
+    await answerNamedRepositories(http);
     await opened.settled();
     const view = opened.frame.querySelector<HTMLElement>('app-work-item-page')!;
     return { element: page.elementLocator(view), frame: page.elementLocator(opened.frame), opened };

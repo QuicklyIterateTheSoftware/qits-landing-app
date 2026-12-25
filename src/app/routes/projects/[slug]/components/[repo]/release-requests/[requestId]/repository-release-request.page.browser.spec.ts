@@ -6,6 +6,7 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page } from 'vitest/browser';
 import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
 import { goldenMaster } from '../../../../../../../../testing/browser/golden-master';
+import { answerNamedRepositories } from '../../../../../../../../testing/browser/named-repositories';
 import {
   openRoute,
   provideAppRoute,
@@ -106,6 +107,8 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
         call.flush(null, { status: 404, statusText: 'Not Found' });
       }
     }
+    await opened.settled();
+    await answerNamedRepositories(http);
     await opened.settled();
     await page.viewport(1140, 1600);
     return { opened, view: page.elementLocator(opened.page) };

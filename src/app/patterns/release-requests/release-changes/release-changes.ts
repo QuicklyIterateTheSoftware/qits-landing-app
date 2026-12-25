@@ -118,8 +118,8 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
  * `detail` when it answered none (qits-maintenance did not answer, no bump in the fold); a failed
  * read leaves the diff as it was.
  *
- * A pin's commit messages name work items (`feat(qits-1897): …`): each id of the project `slug`
- * names is a work reference with the item's brief (`<qits-commit-message>`, qits-1897).
+ * A pin's commit messages name work items (`feat(qits-1897): …`): each id is a
+ * reference, a work item's with its brief (`<qits-commit-message>`, qits-1897).
  *
  * Review threads (qits-3668): `threads`, the page's read of them, shows on the fold's own files, never
  * on a pin or inside one. A thread is drawn under its last line in the diff when it is anchored on
@@ -430,7 +430,7 @@ export class ReleaseChangesView {
 
   /** The request's repository, as the githost is asked for an image's bytes (qits-4946). */
   readonly repository = input.required<AskedRepository | undefined>();
-  /** The project's slug: the work ids the pin's commit messages name are its (qits-1897). */
+  /** The project's slug: the pin's commit messages are its texts (qits-1897). */
   readonly slug = input<string>('');
 
   /** The page's read of the request's review threads (qits-3668). */

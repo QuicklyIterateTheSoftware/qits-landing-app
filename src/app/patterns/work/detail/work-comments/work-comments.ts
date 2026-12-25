@@ -47,7 +47,7 @@ type CommentWrite = 'add' | 'save' | 'delete';
 
 /**
  * A work item's comments, oldest first: each with its author, its time (UTC) and its body as
- * Markdown, the work ids of `project` in it drawn as work references with their briefs (qits-1898).
+ * Markdown, the work ids in it drawn as work references with their briefs (qits-1898).
  * "No comments yet" for none. A region named "Comments".
  *
  * Each comment's row has the id `comment-<comment id>` (`commentAnchor`), so a link can open the
