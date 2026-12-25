@@ -20,7 +20,7 @@ import { nodeLabelPairs } from '../swarm-node.layout';
 const NONE = '—';
 
 /** A network's creation date, docker's Go layout read by its offset; {@link NONE} if unparseable. */
-export function networkCreated(createdAt: string | undefined): string {
+export function networkCreated(createdAt: string | null | undefined): string {
   return formatInstant(dockerInstant(createdAt));
 }
 

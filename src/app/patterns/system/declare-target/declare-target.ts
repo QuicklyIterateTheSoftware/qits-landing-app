@@ -162,9 +162,11 @@ export class DeclareTarget {
     const name = this.name();
     const slots = optionalSlots(this.slots());
     if (this.busy() || !NAME.test(name) || this.countsInvalid() || slots === false) return;
-    const reservations = Object.fromEntries(
-      SLOT_TYPES.map((type) => [type, slotCount(this.reservations()[type]) ?? 0]),
-    );
+    const typed = this.reservations();
+    const reservations = {
+      workspace: slotCount(typed.workspace) ?? 0,
+      desk: slotCount(typed.desk) ?? 0,
+    };
     const description = this.description().trim();
     this.busy.set(true);
     this.refusal.set(null);

@@ -15,13 +15,14 @@ import type { TargetUsage } from './targets.consumes';
 const GIB = 1024 ** 3;
 
 /** A node as qits-system lists it. */
-const node = (name: string, busyPercent: number | undefined, online = true): TargetUsage => ({
+const node = (name: string, busyPercent: number | null, online = true): TargetUsage => ({
   name,
   online,
   connectionState: online ? 'CONNECTED' : 'DISCONNECTED',
   cpu: { busyPercent, cores: 8 },
   memory: { usedBytes: 4 * GIB, totalBytes: 16 * GIB },
   storage: { usedBytes: 100 * GIB, totalBytes: 400 * GIB },
+  releaseMemory: null,
   leases: { running: 1, queued: 0 },
   sampledAt: '2026-12-15T10:00:00Z',
 });
@@ -79,6 +80,18 @@ describe('target usage', () => {
     expect(withSample(node('b', 10), sample).cpu?.busyPercent).toBe(10);
   });
 
+  it('says a figure the newer sample does not carry as unknown (null), not as read before', () => {
+    const laid = withSample(
+      node('a', 10),
+      usageSampleOf(event({ targetName: 'a', sampledAt: '2026-12-15T10:00:05Z' })),
+    );
+    expect(laid.cpu).toEqual({ busyPercent: null, cores: null });
+    expect(laid.memory).toEqual({ usedBytes: null, totalBytes: null });
+    expect(laid.storage).toEqual({ usedBytes: null, totalBytes: null });
+    expect(cpuPercent(laid)).toBeNull();
+    expect(bytesLabel(laid.memory.usedBytes)).toBe('–');
+  });
+
   it('keeps what was read when the sample is not newer', () => {
     const old = usageSampleOf(
       event({ targetName: 'a', cpuBusyPercent: 99, sampledAt: '2026-12-15T09:59:00Z' }),
@@ -88,7 +101,7 @@ describe('target usage', () => {
 
   it('shows the busiest online node only', () => {
     expect(busiestCpu([node('a', 20.4), node('b', 61.6), node('c', 95, false)])).toBe(62);
-    expect(busiestCpu([node('a', undefined)])).toBeNull();
+    expect(busiestCpu([node('a', null)])).toBeNull();
     expect(busiestCpu([])).toBeNull();
   });
 
@@ -110,7 +123,7 @@ describe('target usage', () => {
   /** A node offering `total` MB of release memory, `used` of it leased. */
   const offering = (
     name: string,
-    release: { total?: number; used?: number } | undefined,
+    release: { total: number; used: number } | null,
     online = true,
   ): TargetUsage => ({ ...node(name, 10, online), releaseMemory: release });
 
@@ -119,9 +132,9 @@ describe('target usage', () => {
       used: 4000,
       total: 8000,
     });
-    expect(releaseUse(offering('a', { total: 8000 }))).toEqual({ used: 0, total: 8000 });
+    expect(releaseUse(offering('a', { total: 8000, used: 0 }))).toEqual({ used: 0, total: 8000 });
     expect(releaseUse(offering('a', { total: 0, used: 0 }))).toBeNull();
-    expect(releaseUse(offering('a', undefined))).toBeNull();
+    expect(releaseUse(offering('a', null))).toBeNull();
   });
 
   it('sums the release memory of the online nodes offering more than 0 MB', () => {
@@ -130,7 +143,7 @@ describe('target usage', () => {
         offering('a', { total: 8000, used: 4000 }),
         offering('b', { total: 4000, used: 1000 }),
         offering('c', { total: 0, used: 0 }),
-        offering('d', undefined),
+        offering('d', null),
         // An offline node is left out.
         offering('e', { total: 8000, used: 2000 }, false),
       ]),
@@ -140,7 +153,7 @@ describe('target usage', () => {
   it('has no fleet release memory while no online node offers any', () => {
     expect(
       fleetReleaseUse([
-        offering('a', undefined),
+        offering('a', null),
         offering('b', { total: 0, used: 0 }),
         offering('c', { total: 8000, used: 4000 }, false),
       ]),

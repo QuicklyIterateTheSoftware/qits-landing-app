@@ -27,7 +27,7 @@ export function runsOtherImage(
 }
 
 /** A swarm id shortened as docker prints it (12 characters); the whole id when shorter. */
-export function shortSwarmId(id: string | undefined): string {
+export function shortSwarmId(id: string | null | undefined): string {
   return (id ?? '').slice(0, 12);
 }
 

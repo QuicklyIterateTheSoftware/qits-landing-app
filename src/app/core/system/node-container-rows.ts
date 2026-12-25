@@ -9,9 +9,9 @@ import type { ChipTone } from '$ui/components/chip/chip';
 
 /** The shape of a row these helpers read (`NodeContainer`, or any row carrying these fields). */
 export interface ContainerRow {
-  readonly id?: string;
-  readonly state?: string;
-  readonly health?: string;
+  readonly id?: string | null;
+  readonly state?: string | null;
+  readonly health?: string | null;
 }
 
 /** The tab's state filter: the running containers (the default), the others, or all of them. */
@@ -60,7 +60,7 @@ export function noContainersNote(filter: ContainerFilter): string {
 }
 
 /** A container's state chip: running ok; restarting or paused waiting; dead failed; else neutral. */
-export function containerStateTone(state: string | undefined): ChipTone {
+export function containerStateTone(state: string | null | undefined): ChipTone {
   switch (state) {
     case 'running':
       return 'ok';
@@ -100,7 +100,7 @@ export function containerHealth(row: ContainerRow): ContainerHealth | undefined 
 }
 
 /** Docker's 12-character short id of a 64-hex container id. */
-export function shortContainerId(id: string | undefined): string {
+export function shortContainerId(id: string | null | undefined): string {
   return (id ?? '').slice(0, 12);
 }
 

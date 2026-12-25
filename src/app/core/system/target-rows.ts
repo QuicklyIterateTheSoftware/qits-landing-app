@@ -216,7 +216,7 @@ export function reserveLine(row: Pick<TargetRow, 'memory'>): string | undefined 
  * `Git mirror: on · leases clone and fetch from the node’s mirror`, or `Git mirror: off · leases
  * clone from qits-githost`. Undefined from a service that does not send `gitMirror`.
  */
-export function gitMirrorLine(row: Pick<TargetRow, 'gitMirror'>): string | undefined {
+export function gitMirrorLine(row: Partial<Pick<TargetRow, 'gitMirror'>>): string | undefined {
   if (typeof row.gitMirror !== 'boolean') return undefined;
   return row.gitMirror
     ? 'Git mirror: on · leases clone and fetch from the node’s mirror'
@@ -229,7 +229,9 @@ export function gitMirrorLine(row: Pick<TargetRow, 'gitMirror'>): string | undef
  * mirror: off · packages are read from qits-artifacts`. Undefined from a service that does not send
  * `artifactsMirror`.
  */
-export function artifactsMirrorLine(row: Pick<TargetRow, 'artifactsMirror'>): string | undefined {
+export function artifactsMirrorLine(
+  row: Partial<Pick<TargetRow, 'artifactsMirror'>>,
+): string | undefined {
   if (typeof row.artifactsMirror !== 'boolean') return undefined;
   return row.artifactsMirror
     ? 'Artifacts mirror: on · builds, workspaces and CI here read maven and npm through the node’s cache'
@@ -241,7 +243,7 @@ export function artifactsMirrorLine(row: Pick<TargetRow, 'artifactsMirror'>): st
  * on · the builder here pulls base images through the node's cache`, or `Image mirror: off · base
  * images are pulled from the platform`. Undefined from a service that does not send `imageMirror`.
  */
-export function imageMirrorLine(row: Pick<TargetRow, 'imageMirror'>): string | undefined {
+export function imageMirrorLine(row: Partial<Pick<TargetRow, 'imageMirror'>>): string | undefined {
   if (typeof row.imageMirror !== 'boolean') return undefined;
   return row.imageMirror
     ? 'Image mirror: on · the builder here pulls base images through the node’s cache'
@@ -451,11 +453,11 @@ function reserveChange(opened: string, typed: string): string | null | undefined
 }
 
 /**
- * A patch as `patchTarget`'s body. The OpenAPI document types `nodeMemoryReserve` a string and
- * `slots` and `releaseMemory` integers, but qits-system reads an explicit null as "back to the
- * global default" (qits-2939), "no ceiling" (qits-2940) and "offers no release memory" (qits-3532).
+ * A patch as `patchTarget`'s body. qits-system reads an explicit null `nodeMemoryReserve` as "back
+ * to the global default" (qits-2939), `slots` as "no ceiling" (qits-2940) and `releaseMemory` as
+ * "offers no release memory" (qits-3532).
  */
-export const patchBody = (patch: TargetPatch): PatchTargetRequest => patch as PatchTargetRequest;
+export const patchBody = (patch: TargetPatch): PatchTargetRequest => patch;
 
 /**
  * The capability flags a target's runner reported as `true` (qits-4171), sorted: `buildkit`,

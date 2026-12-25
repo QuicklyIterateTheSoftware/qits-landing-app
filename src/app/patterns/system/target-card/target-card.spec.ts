@@ -18,6 +18,7 @@ import {
   RUNNING_RELEASE_LEASE,
   WITH_MAINTENANCE_SCHEDULE,
 } from '../../../../testing/system-states';
+import { targetReleaseMemory } from '../../../../testing/target-release-memory';
 import { chipClass } from '$ui/components/chip/chip';
 import { TargetCard } from './target-card';
 
@@ -34,7 +35,7 @@ const recorded = (): TargetRow =>
  */
 const offering = (total: number, used: number): TargetRow => ({
   ...recorded(),
-  releaseMemory: { total, used, free: Math.max(total - used, 0) },
+  releaseMemory: targetReleaseMemory(total, used),
 });
 
 const ID = recorded().id ?? '';
@@ -56,7 +57,7 @@ function leases(): TargetLease[] {
     id: '00000000-0000-4000-8000-000000000009',
     ownerRef: 'rr-1-test',
     state: 'QUEUED',
-    grantedAt: undefined,
+    grantedAt: null,
     releaseMemory: 6000,
     detail: 'target lab has 4000 MB of release memory free, not 6000',
   };
@@ -250,7 +251,7 @@ describe('TargetCard: release memory (qits-3532)', () => {
     ...systemGoldenMaster<TargetLease[]>(RUNNING_RELEASE_LEASE, 'listLeases')[0],
     id: '00000000-0000-4000-8000-000000000041',
     ownerRef: `preparer-${ID}`,
-    workKey: undefined,
+    workKey: null,
     releaseMemory: 0,
     role: 'PREPARER',
   });
@@ -406,7 +407,9 @@ describe('TargetCard: connection (qits-3630)', () => {
   const text = (element: Element | null | undefined) =>
     element?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 
-  function render(row: TargetRow) {
+  function render(
+    row: Omit<TargetRow, 'connectionState'> & Partial<Pick<TargetRow, 'connectionState'>>,
+  ) {
     const fixture = TestBed.createComponent(TargetCard);
     fixture.componentRef.setInput('target', row);
     fixture.detectChanges();
@@ -429,7 +432,7 @@ describe('TargetCard: connection (qits-3630)', () => {
       connectionState: 'UPGRADING',
       upgradingFrom: '2026.1208.1',
       upgradingTo: '2026.1209.1',
-      upgradingSince: undefined,
+      upgradingSince: null,
     });
     expect(chip).toBe('Upgrading');
     expect(tone).toContain(chipClass('waiting'));

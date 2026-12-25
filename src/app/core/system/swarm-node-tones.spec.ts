@@ -12,6 +12,7 @@ describe('swarmNodeStatusTone (qits-2346)', () => {
     ['Rebooting', 'neutral'],
     ['', 'neutral'],
     [undefined, 'neutral'],
+    [null, 'neutral'],
   ])('reads %j as %s', (status, tone) => {
     expect(swarmNodeStatusTone(status)).toBe(tone);
   });
@@ -28,6 +29,7 @@ describe('swarmNodeAvailabilityTone (qits-2346)', () => {
     ['Retired', 'neutral'],
     ['', 'neutral'],
     [undefined, 'neutral'],
+    [null, 'neutral'],
   ])('reads %j as %s', (availability, tone) => {
     expect(swarmNodeAvailabilityTone(availability)).toBe(tone);
   });
@@ -42,7 +44,7 @@ describe('shortSwarmId (qits-2346)', () => {
     expect(shortSwarmId('abc')).toBe('abc');
   });
 
-  it.each(['', undefined])('draws %j as a dash', (id) => {
+  it.each(['', undefined, null])('draws %j as a dash', (id) => {
     expect(shortSwarmId(id)).toBe('—');
   });
 });

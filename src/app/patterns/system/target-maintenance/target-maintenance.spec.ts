@@ -124,11 +124,15 @@ describe('TargetMaintenance (qits-3705)', () => {
     const row = inWindow();
     const { element } = render({
       ...row,
-      maintenance: { active: false },
+      maintenance: outOfWindow().maintenance,
       maintenanceWindow: {
-        ...row.maintenanceWindow,
         active: false,
         startsAt: '2099-01-01T08:00:00Z',
+        until: null,
+        reason: row.maintenanceWindow?.reason ?? null,
+        leases: 'DRAIN',
+        setBy: row.maintenanceWindow?.setBy ?? null,
+        setAt: row.maintenanceWindow?.setAt ?? null,
       },
     });
     expect(text(element.querySelector('[data-maintenance-upcoming]'))).toBe(

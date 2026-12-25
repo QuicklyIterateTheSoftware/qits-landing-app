@@ -271,7 +271,7 @@ export class SwarmNodeImagesPage {
   protected readonly size = formatBytes;
 
   /** When the image was created, as docker dated it; {@link NONE} when that is no date. */
-  protected created(createdAt: string | undefined): string {
+  protected created(createdAt: string | null | undefined): string {
     const instant = dockerInstant(createdAt);
     return instant ? formatInstant(instant) : NONE;
   }

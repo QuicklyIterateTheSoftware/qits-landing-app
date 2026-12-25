@@ -20,7 +20,7 @@ const UNKNOWN: SwarmServiceState = { label: '—', tone: 'neutral' };
  * - desired = 0: `Stopped` (neutral), a service scaled to nothing;
  * - anything else (`global`, empty, absent, more running than desired): `—` (neutral).
  */
-export function swarmServiceState(replicas: string | undefined): SwarmServiceState {
+export function swarmServiceState(replicas: string | null | undefined): SwarmServiceState {
   const match = /^(\d+)\/(\d+)$/.exec((replicas ?? '').replace(/\s*\(.*\)\s*$/, '').trim());
   if (!match) return UNKNOWN;
   const running = Number(match[1]);

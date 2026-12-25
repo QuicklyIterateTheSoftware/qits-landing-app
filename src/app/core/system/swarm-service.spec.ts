@@ -9,6 +9,6 @@ describe('asksForTasks (qits-2345)', () => {
   it('is false for a service scaled to 0, a global one, or no count', () => {
     expect(asksForTasks({ mode: 'replicated', replicas: '0/0' })).toBe(false);
     expect(asksForTasks({ mode: 'global', replicas: '0/0' })).toBe(false);
-    expect(asksForTasks({ mode: 'replicated', replicas: undefined })).toBe(false);
+    expect(asksForTasks({ mode: 'replicated', replicas: '' })).toBe(false);
   });
 });

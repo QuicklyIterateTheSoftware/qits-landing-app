@@ -227,7 +227,14 @@ export class TargetSignIn {
         refusal.code === 'SIGN_IN_RUNNING' ? runningSignInId(refusal.message) : undefined;
       if (running) {
         // One already runs for this harness (another tab, the CLI): follow it.
-        this.take({ signInId: running, harness: this.harness(), state: 'STARTING' });
+        this.take({
+          signInId: running,
+          harness: this.harness(),
+          state: 'STARTING',
+          url: null,
+          userCode: null,
+          detail: null,
+        });
         void this.follow();
       } else {
         this.refusal.set(explainTargetRefusal(refusal, 'start the sign-in'));
