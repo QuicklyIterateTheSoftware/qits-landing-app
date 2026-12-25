@@ -2175,14 +2175,6 @@ export const INTERACTIONS = {
    */
   'show-public-edge': 'The Public page shows what the public ingress serves',
   /**
-   * `public-path.ts` via `REFUSE_ENDPOINT` (qits-5261): asked in words first, it cuts off a public path.
-   */
-  'refuse-public-path': 'Refusing a public path, which closes it',
-  /**
-   * `public-path.ts` via `APPROVE_ENDPOINT` (qits-5261): a refused path is public again.
-   */
-  'reopen-public-path': 'Opening a refused public path again',
-  /**
    * `nodes.page.ts` (qits-5015): a node’s name in the graph opens its page (`node`), Add a node the
    * page to add one (`add`). Navigates only, and names no pact.
    */

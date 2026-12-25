@@ -1,13 +1,14 @@
-import type { GetPublicEdgeResponses } from '../app/api/deployments';
-
-type Edge = GetPublicEdgeResponses[200];
-type Path = Edge['paths'][number];
+import type {
+  PublicEdge as Edge,
+  PublicPath as Path,
+} from '$core/deployments/deployments.consumes';
 
 /**
  * Answers of qits-deployments' `getPublicEdge` (qits-5261) for the plain and the screenshot specs.
- * The pinned golden masters do not hold the operation yet, so these are written by its document and typed
- * by the generated client. The recording to come, `a public ingress with a path that is down`, takes the
- * place of `differing` in the screenshot spec; it has no case for an edge that does not answer.
+ * The pinned golden masters do not hold the operation yet, so these are written by its document. They
+ * hold only what the app reads (`GET_PUBLIC_EDGE`), so a field the service drops is not missed here. The
+ * recording to come, `a public ingress with a path that is down`, takes the place of `differing` in the
+ * screenshot spec; it has no case for an edge that does not answer.
  */
 
 /** The clock of the specs that show how long ago something was. */
@@ -19,8 +20,6 @@ const path = (host: string, at: string, application: string, over: Partial<Path>
   url: `https://${host}.public.example.test:8443${at}`,
   project: host,
   application,
-  endpointId: '00000000-0000-4000-8000-000000000001',
-  expected: true,
   live: true,
   difference: 'none',
   liveSince: '2026-12-24T08:01:10Z',
@@ -29,7 +28,6 @@ const path = (host: string, at: string, application: string, over: Partial<Path>
   requestsPerSecond: 0,
   lastRequestAt: null,
   refused: false,
-  refusedBy: null,
   ...over,
 });
 
@@ -48,25 +46,15 @@ const HOOKS = path('mail', '/hooks', 'mail-relay', {
   lastRequestAt: '2026-12-25T09:45:12Z',
 });
 const OLD = path('mail', '/old', 'mail-relay', {
-  endpointId: null,
-  expected: false,
   difference: 'undeclared',
   differenceSince: '2026-12-25T09:30:00Z',
   requests: 3,
   requestsPerSecond: 0.004,
   lastRequestAt: '2026-12-25T09:58:59Z',
 });
-const REFUSED = path('mail', '/admin', 'mail-relay', {
-  expected: false,
-  live: false,
-  liveSince: null,
-  refused: true,
-  refusedBy: 'ada',
-});
 
-/** Refused by no person: another application has the path. */
+/** Its application does not have it: another one has the path. */
 const TAKEN = path('nodes', '/taken', 'nodes-web', {
-  expected: false,
   live: false,
   liveSince: null,
   requests: null,
@@ -97,22 +85,22 @@ const unasked = (state: Edge['state'], askedAt: string | null, paths: Path[]): E
   })),
 });
 
-const ALL = [JOIN, DOWNLOAD, TAKEN, HOOKS, OLD, REFUSED];
+const ALL = [JOIN, DOWNLOAD, TAKEN, HOOKS, OLD];
 
 export const PUBLIC_EDGES = {
-  /** One host as declared, one with a path that is down, one undeclared and one refused. */
+  /** A path that is down, one undeclared, one its application does not have, the rest as declared. */
   differing: answered(ALL),
   /** Everything as declared. */
   agreeing: answered([JOIN, DOWNLOAD]),
   /** One path for two applications, while one hands it over to the other. */
   handover: answered([
-    { ...JOIN, expected: false, difference: 'undeclared', refused: true },
+    { ...JOIN, difference: 'undeclared', refused: true },
     { ...JOIN, application: 'nodes-next', live: false, difference: 'down', requests: null },
   ]),
   /** It answered two hours ago for the last time. */
   unreachable: unasked('unreachable', '2026-12-25T08:00:00Z', ALL),
   /** Its version does not know the question, so it never answered. */
-  unsupported: unasked('unsupported', null, [JOIN, DOWNLOAD, REFUSED]),
+  unsupported: unasked('unsupported', null, [JOIN, DOWNLOAD, TAKEN]),
   /** None is deployed. */
   absent: unasked('absent', null, [JOIN, DOWNLOAD]),
   /** Nothing declared, nothing served. */

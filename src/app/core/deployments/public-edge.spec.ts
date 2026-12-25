@@ -1,4 +1,3 @@
-import { QitsApiError } from '@qits/angular';
 import { EDGE_NOW, PUBLIC_EDGES } from '../../../testing/public-edge';
 import type { PublicPath } from './deployments.consumes';
 import {
@@ -6,8 +5,6 @@ import {
   countOf,
   differences,
   edgeStatement,
-  ENDPOINT_FORBIDDEN,
-  endpointRefusal,
   pathSentence,
   pathState,
   rateOf,
@@ -24,17 +21,18 @@ describe('the public edge in words', () => {
     ['/join', 'live', 'Live since 24 Dec 2026 08:01:10Z (1d ago).'],
     ['/hooks', 'down', 'Down since 25 Dec 2026 09:46:00Z (14m ago): it is declared'],
     ['/old', 'undeclared', 'Served since 25 Dec 2026 09:30:00Z (30m ago), but no deployed'],
-    ['/admin', 'refused', 'Refused by ada. It is not public.'],
     ['/taken', 'not public', 'Its application does not have the path: another one has it'],
   ])('%s is %s', (path, state, sentence) => {
     expect(pathState(at(path), true)).toBe(state);
     expect(pathSentence(at(path), true)).toContain(sentence);
   });
 
-  it('says that a refused path is still served, and by whom it was refused', () => {
-    const path = { ...at('/admin'), live: true, difference: 'undeclared' as const };
+  it('says that a path its application does not have is still served', () => {
+    const path = { ...at('/taken'), live: true, difference: 'undeclared' as const };
     expect(pathState(path, true)).toBe('still served');
-    expect(pathSentence(path, true)).toBe('Refused by ada. The edge still serves it.');
+    expect(pathSentence(path, true)).toBe(
+      'Its application does not have the path: another one has it, or a limit is reached. The edge still serves it.',
+    );
     expect(differences([path], true)).toEqual([path]);
   });
 
@@ -45,11 +43,11 @@ describe('the public edge in words', () => {
 
   it('never says down or live of what is not known, whatever the answer holds', () => {
     for (const path of PUBLIC_EDGES.differing.paths) {
-      expect(['unknown', 'refused', 'not public']).toContain(pathState(path, false));
+      expect(['unknown', 'not public']).toContain(pathState(path, false));
     }
     expect(pathState({ ...at('/hooks'), live: null }, true)).toBe('unknown');
-    expect(pathSentence(at('/admin'), false)).toBe(
-      'Refused by ada. Whether the edge still serves it is not known.',
+    expect(pathSentence(at('/taken'), false)).toBe(
+      'Its application does not have the path: another one has it, or a limit is reached. Whether the edge still serves it is not known.',
     );
     expect(differences(PUBLIC_EDGES.differing.paths, false)).toEqual([]);
   });
@@ -68,7 +66,7 @@ describe('the public edge in words', () => {
         ...paths.map(({ path }) => path),
       ]),
     ).toEqual([
-      ['mail.public.example.test', '/admin', '/hooks', '/old'],
+      ['mail.public.example.test', '/hooks', '/old'],
       ['nodes.public.example.test', '/download', '/join', '/taken'],
     ]);
   });
@@ -105,16 +103,5 @@ describe('the public edge in words', () => {
       '1,235',
       '–',
     ]);
-  });
-
-  it('says why a write was refused', () => {
-    const error = (status: number, body: unknown) =>
-      Object.assign(Object.create(QitsApiError.prototype), { status, error: body });
-    expect(endpointRefusal(error(403, null))).toBe(ENDPOINT_FORBIDDEN);
-    expect(endpointRefusal(error(409, { message: 'The table is full.' }))).toBe(
-      'The table is full.',
-    );
-    expect(endpointRefusal(error(500, null))).toBe('qits-deployments refused it (500).');
-    expect(endpointRefusal(new Error('offline'))).toContain('could not be reached');
   });
 });
