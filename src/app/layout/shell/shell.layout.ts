@@ -142,6 +142,7 @@ export type GlobalPath =
   | 'toggles'
   | 'nodes'
   | 'nodes/-/add'
+  | 'public'
   | 'orchestrator/processes/:kind';
 
 /** A global section's own page: a route that takes no params (the sidebar's entry). */
@@ -599,8 +600,8 @@ export interface NavNote {
         <!-- The platform's own pages, with no project open only: Network access (qits-2262,
              qits-3060), Onboarding (qits-4234) and Agent configuration (qits-3054), which are no project's concern
              (qits-2485); then the theme (qits-2792), the browser's and no project's, whose place
-             with a project open is the project's Setup page. In the Nodes UI (qits-5015) only the
-             theme stays: the sidebar shows that UI's pages and none of Qits'. -->
+             with a project open is the project's Setup page. In the Nodes UI (qits-5015) and
+             the Public UI (qits-5261) only the theme stays: the sidebar shows that UI's pages and none of Qits'. -->
         @if (!slug()) {
           <ul
             class="m-0 list-none px-2 py-3"
@@ -966,6 +967,9 @@ export class ShellLayout {
         { kind: 'exit', label: 'Add a node', exit: add },
       ];
     }
+    if (this.ui() === 'public') {
+      return [{ kind: 'exit', label: 'Overview', exit: this.publicPages.overview }];
+    }
     const system = this.systemPages;
     const mirror = this.mirrorPages;
     const idp = this.idpPages;
@@ -1049,6 +1053,11 @@ export class ShellLayout {
     add: exit('nodes/-/add'),
   });
 
+  /** The page of the Public UI (qits-5261), the sidebar's only entry while the page is in it. */
+  private readonly publicPages = outcomes('open-sidebar-public-page', {
+    overview: exit('public'),
+  });
+
   /** Whether any global section can be shown (an in-app one, or one with an address). */
   protected readonly globalShown = computed(() =>
     this.globalLinks().some((link) => link.kind === 'exit' || link.href),
@@ -1074,7 +1083,10 @@ export class ShellLayout {
   protected readonly home = computed((): Crumb =>
     this.ui() === 'nodes'
       ? { label: 'Nodes', exit: this.trail.nodes }
-      : { label: 'Qits', exit: this.trail.home },
+      : this.ui() === 'public'
+        ? // Its one page is its first page, so its brand is always where the user is.
+          { label: 'Public' }
+        : { label: 'Qits', exit: this.trail.home },
   );
 
   /** The URL's path, without query and fragment. */
@@ -1271,6 +1283,7 @@ export class ShellLayout {
    * render reads the same:
    *
    * - the Nodes UI (qits-5015): `Nodes`, and on a node's page `Nodes › <node>`;
+   * - the Public UI (qits-5261): `Public`;
    * - no project open: the brand alone (Projects, System, Mirror, Orchestrator, IdP admin), but for
    *   a page below a global section's page (qits-2533), which names its thing by its decoded id
    *   (`globalLeaf`): `Qits › <service id>`, `Qits › <cache repository>`, `Qits › <node id>`;
@@ -1292,6 +1305,7 @@ export class ShellLayout {
       if (node === undefined || node === '-') return { crumbs: [], landing: path === '/nodes' };
       return { crumbs: [{ label: node }], landing: true };
     }
+    if (this.ui() === 'public') return { crumbs: [], landing: true };
     if (slug === undefined) {
       for (const link of this.globalLinks()) {
         if (link.kind !== 'exit') continue;

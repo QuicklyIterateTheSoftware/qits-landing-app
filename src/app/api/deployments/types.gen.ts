@@ -69,6 +69,84 @@ export type DeclaredEndpoint = {
     declaredAt: string | null;
 };
 
+export type PublicEdge = {
+    /**
+     * ok: the ingress answered the last time it was asked. unreachable: it could not be asked. unsupported: it runs, but gives this service no status; it is too old, or allows another application to ask. absent: no public ingress is deployed
+     */
+    state: 'ok' | 'unreachable' | 'unsupported' | 'absent';
+    /**
+     * The time of the last good answer, whose figures are shown. Null without one since this service started
+     */
+    askedAt: string | null;
+    /**
+     * When the ingress that gave that answer started. It counts requests from then
+     */
+    edgeStartedAt: string | null;
+    /**
+     * The public port of every host
+     */
+    port: number;
+    /**
+     * Sorted by host, path and application
+     */
+    paths: Array<PublicEdgePath>;
+};
+
+export type PublicEdgePath = {
+    host: string;
+    /**
+     * The path prefix that the release declares, never the path of a request
+     */
+    path: string;
+    url: string;
+    /**
+     * The project's slug
+     */
+    project: string;
+    application: string;
+    /**
+     * The id that approve and refuse take, as in /deployments/api/endpoints. Null for a path that no release declares
+     */
+    endpointId: string | null;
+    /**
+     * Declared, deployed and not refused
+     */
+    expected: boolean;
+    /**
+     * The application holds a session for the path. Null unless state is ok
+     */
+    live: boolean | null;
+    /**
+     * down: expected and not live. undeclared: live and not expected. unknown: state is not ok
+     */
+    difference: 'none' | 'down' | 'undeclared' | 'unknown';
+    /**
+     * Since when it is live without a gap, by the last good answer
+     */
+    liveSince: string | null;
+    /**
+     * When this service first saw the difference. Null without one, and until the next time the ingress is asked
+     */
+    differenceSince: string | null;
+    /**
+     * Requests forwarded since edgeStartedAt. Null while the ingress has not named the path
+     */
+    requests: number | null;
+    /**
+     * Over the last 5 minutes. Null until one ingress process has answered twice in them
+     */
+    requestsPerSecond: number | null;
+    lastRequestAt: string | null;
+    /**
+     * The application does not have the path: a person refused it, or another reason that /deployments/api/endpoints names
+     */
+    refused: boolean;
+    /**
+     * The person who refused it, null when no person did
+     */
+    refusedBy: string | null;
+};
+
 /**
  * An application whose last release has an endpoints.yml that is invalid or could not be read. It keeps the endpoints it had.
  */
@@ -158,6 +236,10 @@ export type Claim = {
     deployedVersion: string | null;
     prefix: string;
     cookies?: Array<string>;
+    /**
+     * open: qits-public forwards any request on the prefix. key: only one that carries a valid download key (qits-5197). The `access` of the claim in public.yml, open when it says none
+     */
+    access: 'open' | 'key';
 };
 
 export type CreateEnvironmentRequest = {
@@ -341,6 +423,10 @@ export type PdAutoResolveDto = {
      * The qualified id of the release request that has to be FINALIZED
      */
     releaseRequest: string | null;
+    /**
+     * The project of that release request, which can be another one than the deployment's. The one that took its place is of the same project. Null for a toggle, and when it is not known
+     */
+    releaseRequestProjectSlug: string | null;
     /**
      * The release request that took its place, when it was replaced. This one counts
      */
@@ -570,6 +656,10 @@ export type PublicClaimTableDto = {
     version: number;
     claims: Array<Claim>;
     refused: Array<Refused1>;
+    /**
+     * The principals whose granted claims come from a public.yml with `issuer: true`, sorted. qits-public takes their download-key lines and nobody else's
+     */
+    issuers: Array<string>;
 };
 
 export type PurgeOutcome = 'PURGED' | 'FAILED';
@@ -2038,6 +2128,33 @@ export type ListEndpointsResponses = {
 };
 
 export type ListEndpointsResponse = ListEndpointsResponses[keyof ListEndpointsResponses];
+
+export type GetPublicEdgeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/deployments/api/public-edge';
+};
+
+export type GetPublicEdgeErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetPublicEdgeResponses = {
+    /**
+     * Every public path, sorted by host and path
+     */
+    200: PublicEdge;
+};
+
+export type GetPublicEdgeResponse = GetPublicEdgeResponses[keyof GetPublicEdgeResponses];
 
 export type ApproveEndpointData = {
     body?: never;

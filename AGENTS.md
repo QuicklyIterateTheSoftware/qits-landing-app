@@ -51,7 +51,9 @@ chain of awaited reads that qits-release holds until the step writes lines (`wai
 `core/events/follow.ts`, qits-4008; an empty answer that came back at once pauses 2 s first); and a target sign-in that has not settled, read
 again every 2 s while its card is on the Targets page and the page visible (`app-target-sign-in`,
 `SIGN_IN_POLL_MS`, qits-2351): qits-system publishes no sign-in event, and the flow lasts seconds
-to minutes. A subscriber narrows by
+to minutes; and what the public ingress serves, read again every 30 s while the Public page is
+visible (`PublicEdgeRead`, `PUBLIC_EDGE_POLL_MS`, qits-5261): a service that disconnects from it, or a
+request, is no event. A subscriber narrows by
 event name and by the ids the payload names (`payloadIds`: project, request, run, work
 item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project
 only by its slug, through `core/events/project-ref.ts`, qits-4958: `projectSlug`, else a `projectId`
@@ -583,12 +585,13 @@ sidebar's highlighted entry, not the trail: every page keeps one (`shell.layout.
 holds one table per layer with the entry each page highlights).
 
 The brand names the UI the page is one of (qits-5015), and the button beside it opens the menu of all
-of them: Qits (home) and Nodes (`/nodes`). `layout/shell/platform-uis.ts` is the one list; an entry
+of them: Qits (home), Nodes (`/nodes`) and Public (`/public`). `layout/shell/platform-uis.ts` is the one list; an entry
 (`UiEntry`, `ui/components/breadcrumbs/`) is a route of this app or, with kind `external`, an
 application at its own address, left for through an `external(...)` outcome (none yet). Another
 application is another entry there with its outcome in `switch-ui`. `uiAt(url)` says which UI a URL is
 in. A UI of its own brings its own sidebar: in Nodes the shell lists only Overview and Add a node
-(`open-sidebar-nodes-page`) and the theme. Below 768px, where crumbs replace the brand, the "…" menu
+(`open-sidebar-nodes-page`) and the theme, in Public only Overview (`open-sidebar-public-page`) and
+the theme. Below 768px, where crumbs replace the brand, the "…" menu
 lists the UIs below the path.
 
 The Nodes pages (qits-5015, epic qits-4986) are the platform's private network, from nodes-control
@@ -614,6 +617,20 @@ Done or a navigation: never in a URL, a storage, a log or a data mark. Staleness
 page shows: one node's change can show at another (a removed one is missing in the others' paths), so
 the payload is not read. The time of the last contact changes without an event and is as old as the
 last read.
+
+The Public page (qits-5261; `/public`, `PublicPage`, `patterns/public/`, `core/deployments/public-edge*.ts`)
+shows what the public ingress, the edge, serves, by public host, as qits-deployments asked it
+(`PUBLIC_EDGE`, `getPublicEdge`). The edge's own state is the subject; what is declared only marks a
+difference (`down`, `undeclared`, and a refused path that is `still served`), listed first and marked on
+the row. What is unknown is never said to be down: while the edge's `state` is not `ok`, or
+qits-deployments could not be read again (`known` false), every path that is not refused is `unknown`,
+and the last answer's figures stay with its time. The old entry, qits-public, is not on it. Refuse asks in words first, as it cuts off
+a public path; Open again does not. Only a person with `qits:admin` or `qits:admin-agent` may do either;
+the app does not know the viewer's roles, so a 403 is told in words (`endpointRefusal`). A path can be refused by no person
+(`refusedBy` null: a conflict or a limit); then nobody is named and nothing is offered. A row is one
+host, path and application (`pathKey`), as a hand-over has two for a time. The pinned recordings do not
+hold `getPublicEdge` yet: the specs read `src/testing/public-edge.ts`, typed by the client, and its pact
+interaction skips itself until the pin moves.
 
 An artifact's page is below the repository that publishes it (qits-2477, which removed the root
 Artifacts section of qits-2316, its store repository page and its listings):

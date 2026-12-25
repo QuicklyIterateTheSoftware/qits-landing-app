@@ -938,6 +938,93 @@
         "references": {
           "qits-call": {
             "app": "qits-deployments-goservice",
+            "operationId": "refuseEndpoint"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "refuse-public-path",
+            "kind": "ui",
+            "route": "public"
+          }
+        }
+      },
+      "description": "refuse-public-path: refuseEndpoint",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a published port waiting for a person",
+          "params": {
+            "id": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/deployments/api/endpoints/${id}/refuse",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/deployments/api/endpoints/00000000-0000-4000-8000-000000000001/refuse$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/deployments/api/endpoints/00000000-0000-4000-8000-000000000001/refuse"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "note": null,
+            "refused": "27812/udp was refused by a-person at 2026-01-01T00:00:00Z"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.refused": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-deployments-goservice",
             "operationId": "removeAutoResolve"
           },
           "qits-trigger": {
@@ -1312,6 +1399,83 @@
               ]
             }
           },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-deployments-goservice",
+            "operationId": "approveEndpoint"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "reopen-public-path",
+            "kind": "ui",
+            "route": "public"
+          }
+        }
+      },
+      "description": "reopen-public-path: approveEndpoint",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a published port waiting for a person",
+          "params": {
+            "id": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/deployments/api/endpoints/${id}/approve",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/deployments/api/endpoints/00000000-0000-4000-8000-000000000001/approve$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/deployments/api/endpoints/00000000-0000-4000-8000-000000000001/approve"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "note": null,
+            "refused": null
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
           "header": {
             "Content-Type": {
               "combine": "AND",
