@@ -38,7 +38,7 @@ describe('WorkArchivePage (screenshots)', () => {
     return { opened, work, element: page.elementLocator(opened.page) };
   }
 
-  it('shows the work in a final state', async () => {
+  it.each(['archive', 'shell menus'])('shows the work in a final state (%s)', async (picture) => {
     const { opened, work, element } = await shown();
     work.flush(await goldenMaster('a project with work in every status', 'listProjectWork'));
     await opened.settled();
@@ -46,10 +46,14 @@ describe('WorkArchivePage (screenshots)', () => {
     await expect.element(element).toMatchTextContent('Done ticket');
     await expect.element(element).toMatchTextContent('Dropped epic');
     await expect.element(element).not.toMatchTextContent('Reported ticket');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('archive', { kind: 'DATA' });
-    await shootShellMenus(opened, 'archive');
+    if (picture === 'archive') {
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot('archive', { kind: 'DATA' });
+    }
+    if (picture === 'shell menus') {
+      await shootShellMenus(opened, 'archive');
+    }
   });
 
   it('opens an archived epic', async () => {

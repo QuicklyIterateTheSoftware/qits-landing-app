@@ -72,19 +72,26 @@ describe('DocsReadRedirectPage (screenshots)', () => {
     expect(reached()).toEqual(['follow-moved-docs-site:version']);
   });
 
-  it('says a site no repository published has no page, and links the Repositories', async () => {
-    const opened = await render('qits-storybook');
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view)
-      .toMatchTextContent('No repository is named as the publisher of qits-storybook');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('orphan', { kind: 'NO_DATA' });
-    await shootShellMenus(opened, 'orphan');
-    await view.getByRole('link', { name: 'Components' }).click();
-    await leftFor(opened);
-    expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/components`);
-    expect(reached()).toEqual(['leave-moved-docs-site:repositories']);
-  });
+  it.each(['orphan', 'shell menus'])(
+    'says a site no repository published has no page, and links the Repositories (%s)',
+    async (picture) => {
+      const opened = await render('qits-storybook');
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view)
+        .toMatchTextContent('No repository is named as the publisher of qits-storybook');
+      if (picture === 'orphan') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('orphan', { kind: 'NO_DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'orphan');
+      }
+      await view.getByRole('link', { name: 'Components' }).click();
+      await leftFor(opened);
+      expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/components`);
+      expect(reached()).toEqual(['leave-moved-docs-site:repositories']);
+    },
+  );
 });

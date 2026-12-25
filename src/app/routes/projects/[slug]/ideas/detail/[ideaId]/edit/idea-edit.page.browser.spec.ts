@@ -133,17 +133,24 @@ describe('IdeaEditPage (screenshots)', () => {
       .toMatchScreenshot('refused', { kind: 'ERROR' });
   });
 
-  it('fills the form with the idea and counts its description', async () => {
-    const idea = await goldenMaster(IDEAS, 'getIdea');
-    const opened = await open(`ideas/detail/${idea.qualifiedId}/edit`);
-    http.expectOne(`/projects/api/ideas/${idea.qualifiedId}`).flush(idea);
-    listRead().flush(await goldenMaster(IDEAS, 'listIdeas'));
-    await opened.settled();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view).toMatchTextContent('2/3 paragraphs');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('form', { kind: 'DATA' });
-    await shootShellMenus(opened, 'form');
-  });
+  it.each(['form', 'shell menus'])(
+    'fills the form with the idea and counts its description (%s)',
+    async (picture) => {
+      const idea = await goldenMaster(IDEAS, 'getIdea');
+      const opened = await open(`ideas/detail/${idea.qualifiedId}/edit`);
+      http.expectOne(`/projects/api/ideas/${idea.qualifiedId}`).flush(idea);
+      listRead().flush(await goldenMaster(IDEAS, 'listIdeas'));
+      await opened.settled();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view).toMatchTextContent('2/3 paragraphs');
+      if (picture === 'form') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('form', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'form');
+      }
+    },
+  );
 });

@@ -54,18 +54,25 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     return opened;
   }
 
-  it('lists every request with its state, gates and facts', async () => {
-    const opened = await render('one in each state');
-    const view = page.elementLocator(opened.page);
-    expect(view.getByRole('listitem').elements()).toHaveLength(6);
-    // The finalized request, last: the rows no longer show a summary (qits-1673).
-    await expect.element(view).toMatchTextContent('csa-rr-1');
-    await expect.element(view).toMatchTextContent('The sources cannot be folded.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('requests', { kind: 'DATA' });
-    await shootShellMenus(opened, 'requests');
-  });
+  it.each(['requests', 'shell menus'])(
+    'lists every request with its state, gates and facts (%s)',
+    async (picture) => {
+      const opened = await render('one in each state');
+      const view = page.elementLocator(opened.page);
+      expect(view.getByRole('listitem').elements()).toHaveLength(6);
+      // The finalized request, last: the rows no longer show a summary (qits-1673).
+      await expect.element(view).toMatchTextContent('csa-rr-1');
+      await expect.element(view).toMatchTextContent('The sources cannot be folded.');
+      if (picture === 'requests') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('requests', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'requests');
+      }
+    },
+  );
 
   /**
    * Lets the navigation an exit started finish, and answers every read the page it left for makes
@@ -213,27 +220,34 @@ describe('ReleaseRequestsPage (screenshots)', () => {
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says it failed, with Retry', async () => {
-    const opened = await render('unanswered');
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    for (const read of http.match(
-      `/release/api/projects/${opened.project.slug}/release-requests`,
-    )) {
-      read.flush(null, { status: 500, statusText: 'Server Error' });
-    }
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent('This project’s release requests could not be read.');
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('error', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'error'])(
+    'marks the page as loading, then says it failed, with Retry (%s)',
+    async (picture) => {
+      const opened = await render('unanswered');
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      for (const read of http.match(
+        `/release/api/projects/${opened.project.slug}/release-requests`,
+      )) {
+        read.flush(null, { status: 500, statusText: 'Server Error' });
+      }
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent('This project’s release requests could not be read.');
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      if (picture === 'error') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+    },
+  );
 
   // At 390px an item's text, read as one unbroken word (a long test name, which qits-projects can
   // send as a branch's label or a work item's title), overflowed the page (qits-1864): the text <a>

@@ -50,18 +50,25 @@ describe('NodeAddPage (screenshots)', () => {
     http.match(() => true).forEach((read) => read.flush(null, { status: 404, statusText: '' }));
   }
 
-  it('asks for the target, the lifetime and the memory limit', async () => {
-    const opened = await render('/nodes/-/add?target=laptop');
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('combobox', { name: 'Target' })).toHaveValue('laptop');
-    await expect.element(view.getByText('This target is a node already.')).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('form', { kind: 'DATA' });
-    await shootShellMenus(opened, 'form');
-    await userEvent.click(view.getByRole('link', { name: 'Back to the overview' }));
-    await leftForOverview(opened);
-  });
+  it.each(['form', 'shell menus'])(
+    'asks for the target, the lifetime and the memory limit (%s)',
+    async (picture) => {
+      const opened = await render('/nodes/-/add?target=laptop');
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('combobox', { name: 'Target' })).toHaveValue('laptop');
+      await expect.element(view.getByText('This target is a node already.')).toBeVisible();
+      if (picture === 'form') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('form', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'form');
+      }
+      await userEvent.click(view.getByRole('link', { name: 'Back to the overview' }));
+      await leftForOverview(opened);
+    },
+  );
 
   it('says beside the checkbox why no machine outside can join', async () => {
     const opened = await render('/nodes/-/add?target=spare');

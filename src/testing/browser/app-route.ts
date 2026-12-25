@@ -32,7 +32,7 @@ import {
   TestRequest,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router, type Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS, QitsSession } from '@qits/angular';
 import { routes } from '../../app/app.routes';
@@ -59,6 +59,7 @@ import { provideTestPlatformOrigins } from '../platform-origins';
 import { testWorkLink } from '../work-link';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
 import { finalize } from 'rxjs';
+import { beforeAll } from 'vitest';
 import { goldenMaster } from './golden-master';
 import {
   isReleaseRequestList,
@@ -69,6 +70,30 @@ import { isWorkListUrl } from './work-reads';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+/**
+ * Loads the code of every route, once in each browser page and before its first test (the modules
+ * stay for the files after it). Else the first test of a spec loads its page's code itself: up to
+ * 70 files, one import waiting for another, which took 0.2 s on a quiet machine and most of a
+ * second on a busy one (qits-5204).
+ */
+beforeAll(() => loadCode(routes));
+
+async function loadCode(of: Routes): Promise<void> {
+  await Promise.all(
+    of.map(async (route) => {
+      const [children] = await Promise.all([route.loadChildren?.(), route.loadComponent?.()]);
+      const loaded =
+        children && 'default' in (children as object)
+          ? (children as { default: unknown }).default
+          : children;
+      await loadCode([
+        ...(route.children ?? []),
+        ...(Array.isArray(loaded) ? (loaded as Routes) : []),
+      ]);
+    }),
+  );
+}
 
 /** How many requests are sent and not answered yet: the frame's, the page's, any. */
 @Injectable()

@@ -46,18 +46,25 @@ describe('IdeaPage (screenshots)', () => {
     return openRoute((project) => `/projects/${project.slug}/${path}`);
   }
 
-  it('shows the idea, what it enables and the work it inspired', async () => {
-    const idea = await goldenMaster(IDEAS, 'getIdea');
-    const opened = await open(`ideas/detail/${idea.qualifiedId}`);
-    http.expectOne(`/projects/api/ideas/${idea.qualifiedId}`).flush(idea);
-    await opened.settled();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view).toMatchTextContent('Cache the build dependencies');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('idea', { kind: 'DATA' });
-    await shootShellMenus(opened, 'idea');
-  });
+  it.each(['idea', 'shell menus'])(
+    'shows the idea, what it enables and the work it inspired (%s)',
+    async (picture) => {
+      const idea = await goldenMaster(IDEAS, 'getIdea');
+      const opened = await open(`ideas/detail/${idea.qualifiedId}`);
+      http.expectOne(`/projects/api/ideas/${idea.qualifiedId}`).flush(idea);
+      await opened.settled();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view).toMatchTextContent('Cache the build dependencies');
+      if (picture === 'idea') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('idea', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'idea');
+      }
+    },
+  );
 
   /**
    * Lets the navigation an exit started finish, and answers every read the page it left for makes

@@ -359,15 +359,13 @@ export default defineConfig({
   test: {
     // Vitest 5 moved the default to .vitest/attachments; keep the ignored path the docs name.
     attachmentsDir: '.vitest-attachments',
-    // Six browser pages run spec files side by side (qits-5204), each one file at a time
+    // Three browser pages run spec files side by side (qits-5204), each one file at a time
     // (`isolate: false` shares it between files) and with a browser of its own (`BrowserPerPage`).
-    // Measured on 12 processors, the release step's: two pages of one browser took 11 to 20 minutes,
-    // six take about 2. `npm run test:browser` then peaks at 4.3 GB of the step's 6 GB. Eight pages
-    // save another half minute and peak at 5.1 GB, which leaves less than the 1 GB kept free.
-    // Four, not six: on a build machine that is busy with other steps, six pages slowed each test down
-    // so far that ten of 1,447 reached the 5 s limit. Four take about 45 s longer on a quiet one.
-    // The workspace image sets VITEST_MAX_WORKERS, which wins over this.
-    maxWorkers: 4,
+    // More pages finish sooner and slow each test down, and a test has 5 s. Measured on a busy
+    // workstation: with three pages the 1,668 tests took under five minutes and the slowest 2.2 s.
+    // Six pages peak at 4.3 GB of the release step's 6 GB, and on a busy build machine ten tests
+    // reached the 5 s. The workspace image sets VITEST_MAX_WORKERS, which wins over this.
+    maxWorkers: 3,
     // Vitest gives `expect.poll` and `expect.element` one second, which a busy node exceeds now and
     // then: one late image failed a whole release run (qits-4748). A pass takes no longer.
     // A test takes at most about 2 s (qits-5204). One that needs this limit is broken, or waits for

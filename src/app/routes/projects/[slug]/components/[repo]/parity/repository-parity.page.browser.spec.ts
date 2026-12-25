@@ -63,21 +63,28 @@ describe('RepositoryParityPage (screenshots)', () => {
   const entry = (operationId: string) =>
     page.elementLocator(document.body).getByRole('listitem').filter({ hasText: operationId });
 
-  it('lists the repository’s entries with who added them and their actions', async () => {
-    const { opened, view } = await render();
-    await expect.element(view.getByText('2 unmatched')).toBeVisible();
-    await expect.element(view.getByRole('link', { name: 'qits-900' })).toBeVisible();
-    await expect
-      .element(view.getByText('the qits CLI has no command for the daemon versions yet'))
-      .toBeVisible();
-    await expect
-      .element(sidebar().getByRole('link', { name: 'Feature parity' }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('parity', { kind: 'DATA' });
-    await shootShellMenus(opened, 'parity');
-  });
+  it.each(['parity', 'shell menus'])(
+    'lists the repository’s entries with who added them and their actions (%s)',
+    async (picture) => {
+      const { opened, view } = await render();
+      await expect.element(view.getByText('2 unmatched')).toBeVisible();
+      await expect.element(view.getByRole('link', { name: 'qits-900' })).toBeVisible();
+      await expect
+        .element(view.getByText('the qits CLI has no command for the daemon versions yet'))
+        .toBeVisible();
+      await expect
+        .element(sidebar().getByRole('link', { name: 'Feature parity' }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'parity') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('parity', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'parity');
+      }
+    },
+  );
 
   it('says there is no report for a failed read', async () => {
     const { opened, view } = await render(500);
@@ -120,55 +127,69 @@ describe('RepositoryParityPage (screenshots)', () => {
     expect(reached()).toContain('file-parity-ticket:refused');
   });
 
-  it('ask-ignore-parity-entry: Ignore asks for a reason; Cancel closes it', async () => {
-    const { opened } = await render();
-    await userEvent.click(entry('getMemoryReport').getByRole('button', { name: 'Ignore…' }));
-    await expect.element(entry('getMemoryReport').getByRole('textbox')).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('asking-ignore', { kind: 'DATA' });
-    await userEvent.click(entry('getMemoryReport').getByRole('button', { name: 'Cancel' }));
-    await opened.settled();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('ignore-cancelled', { kind: 'DATA' });
-    expect(reached()).toEqual([
-      'ask-ignore-parity-entry:opened',
-      'ask-ignore-parity-entry:cancelled',
-    ]);
-  });
+  it.each(['asking-ignore', 'ignore-cancelled'])(
+    'ask-ignore-parity-entry: Ignore asks for a reason; Cancel closes it (%s)',
+    async (picture) => {
+      const { opened } = await render();
+      await userEvent.click(entry('getMemoryReport').getByRole('button', { name: 'Ignore…' }));
+      await expect.element(entry('getMemoryReport').getByRole('textbox')).toBeVisible();
+      if (picture === 'asking-ignore') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('asking-ignore', { kind: 'DATA' });
+      }
+      await userEvent.click(entry('getMemoryReport').getByRole('button', { name: 'Cancel' }));
+      await opened.settled();
+      if (picture === 'ignore-cancelled') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('ignore-cancelled', { kind: 'DATA' });
+      }
+      expect(reached()).toEqual([
+        'ask-ignore-parity-entry:opened',
+        'ask-ignore-parity-entry:cancelled',
+      ]);
+    },
+  );
 
-  it('ignore-parity-entry requested: the confirmed Ignore names the request shipping it', async () => {
-    const { opened } = await render();
-    await userEvent.click(entry('getMemoryReport').getByRole('button', { name: 'Ignore…' }));
-    await userEvent.fill(
-      entry('getMemoryReport').getByRole('textbox'),
-      'the qits CLI shows no memory report yet',
-    );
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('ignore-reason', { kind: 'DATA' });
-    await userEvent.click(entry('getMemoryReport').getByRole('button', { name: 'Ignore' }));
-    await opened.idle();
-    http
-      .expectOne(`/release/api/projects/${opened.project.slug}/parity/ignores`)
-      .flush(await goldenMaster(REPORTS, 'ignoreParityEntry', 'qits-release'), {
-        status: 201,
-        statusText: 'Created',
-      });
-    await opened.settled();
-    await expect.element(entry('getMemoryReport').getByText('csc-rr-2')).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('ignore-requested', { kind: 'DATA' });
-    expect(reached()).toContain('ignore-parity-entry:requested');
-    await userEvent.click(entry('getMemoryReport').getByRole('link', { name: 'csc-rr-2' }));
-    await leftFor(opened);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/requests/csc-rr-2`,
-    );
-    expect(reached()).toContain('open-parity-work:request');
-  });
+  it.each(['ignore-reason', 'ignore-requested'])(
+    'ignore-parity-entry requested: the confirmed Ignore names the request shipping it (%s)',
+    async (picture) => {
+      const { opened } = await render();
+      await userEvent.click(entry('getMemoryReport').getByRole('button', { name: 'Ignore…' }));
+      await userEvent.fill(
+        entry('getMemoryReport').getByRole('textbox'),
+        'the qits CLI shows no memory report yet',
+      );
+      if (picture === 'ignore-reason') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('ignore-reason', { kind: 'DATA' });
+      }
+      await userEvent.click(entry('getMemoryReport').getByRole('button', { name: 'Ignore' }));
+      await opened.idle();
+      http
+        .expectOne(`/release/api/projects/${opened.project.slug}/parity/ignores`)
+        .flush(await goldenMaster(REPORTS, 'ignoreParityEntry', 'qits-release'), {
+          status: 201,
+          statusText: 'Created',
+        });
+      await opened.settled();
+      await expect.element(entry('getMemoryReport').getByText('csc-rr-2')).toBeVisible();
+      if (picture === 'ignore-requested') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('ignore-requested', { kind: 'DATA' });
+      }
+      expect(reached()).toContain('ignore-parity-entry:requested');
+      await userEvent.click(entry('getMemoryReport').getByRole('link', { name: 'csc-rr-2' }));
+      await leftFor(opened);
+      expect(TestBed.inject(Router).url).toBe(
+        `/projects/${opened.project.slug}/releases/requests/csc-rr-2`,
+      );
+      expect(reached()).toContain('open-parity-work:request');
+    },
+  );
 
   it('ignore-parity-entry refused: a 403 says admins only and takes Ignore away', async () => {
     const { opened, view } = await render();

@@ -129,42 +129,56 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     };
   }
 
-  it('lays the repositories out like the wrapper', async () => {
-    const { opened, request } = await render();
-    await answerRepositories(opened, request, WRAPPER);
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('heading', { name: 'components/' })).toBeVisible();
-    await expect.element(view.getByRole('heading', { name: 'qits-ci/' })).toBeVisible();
-    await expect.element(view).toMatchTextContent('qits-ci-service');
-    await expect.element(view).toMatchTextContent('contract-old-service');
-    await expect.element(view).toMatchTextContent('No twin');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('tree', { kind: 'DATA' });
-    await shootShellMenus(opened, 'tree');
-  });
+  it.each(['tree', 'shell menus'])(
+    'lays the repositories out like the wrapper (%s)',
+    async (picture) => {
+      const { opened, request } = await render();
+      await answerRepositories(opened, request, WRAPPER);
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('heading', { name: 'components/' })).toBeVisible();
+      await expect.element(view.getByRole('heading', { name: 'qits-ci/' })).toBeVisible();
+      await expect.element(view).toMatchTextContent('qits-ci-service');
+      await expect.element(view).toMatchTextContent('contract-old-service');
+      await expect.element(view).toMatchTextContent('No twin');
+      if (picture === 'tree') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('tree', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'tree');
+      }
+    },
+  );
 
-  it('lists every row outside the wrapper when the project has none, a nameless one too', async () => {
-    const { opened, request } = await render();
-    await answerRepositories(opened, request, ROWS);
-    const view = page.elementLocator(opened.page);
-    await expect.element(view).toMatchTextContent('Not in the wrapper');
-    await expect.element(view).toMatchTextContent('contract-service');
-    // contract-service's facts (qits-3653): its lines; the recorded release is another repository's.
-    await expect.element(view).toMatchTextContent('No release');
-    await expect.element(view).toMatchTextContent('loc: 0k, test: 0k');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('rows', { kind: 'DATA' });
-    // Its lines by language, in the tile's fold: "0k" alone reads the same without any lines.
-    await view.getByRole('button', { name: 'Show more' }).last().click();
-    await commands.parkPointer();
-    await opened.settled();
-    await expect.element(view.getByRole('rowheader', { name: 'TypeScript' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('rows-opened', { kind: 'DATA' });
-  });
+  it.each(['rows', 'rows-opened'])(
+    'lists every row outside the wrapper when the project has none, a nameless one too (%s)',
+    async (picture) => {
+      const { opened, request } = await render();
+      await answerRepositories(opened, request, ROWS);
+      const view = page.elementLocator(opened.page);
+      await expect.element(view).toMatchTextContent('Not in the wrapper');
+      await expect.element(view).toMatchTextContent('contract-service');
+      // contract-service's facts (qits-3653): its lines; the recorded release is another repository's.
+      await expect.element(view).toMatchTextContent('No release');
+      await expect.element(view).toMatchTextContent('loc: 0k, test: 0k');
+      if (picture === 'rows') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('rows', { kind: 'DATA' });
+      }
+      // Its lines by language, in the tile's fold: "0k" alone reads the same without any lines.
+      await view.getByRole('button', { name: 'Show more' }).last().click();
+      await commands.parkPointer();
+      await opened.settled();
+      await expect.element(view.getByRole('rowheader', { name: 'TypeScript' })).toBeVisible();
+      if (picture === 'rows-opened') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('rows-opened', { kind: 'DATA' });
+      }
+    },
+  );
 
   it('shows the cards’ clone URLs, backup URLs and main branches when opened', async () => {
     const { opened, request } = await render();
@@ -209,19 +223,26 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     await expect.element(view).toMatchTextContent('No release');
   });
 
-  it('marks the page as loading, then as failed to load', async () => {
-    const { opened, request } = await render();
-    const view = page.elementLocator(opened.page);
-    const frame = page.elementLocator(opened.frame);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect.element(frame).toMatchScreenshot('loading', { kind: 'PENDING' });
-    request.flush(null, { status: 500, statusText: 'Server Error' });
-    await answerReleases(releaseRead(opened));
-    await answerParity(opened);
-    await opened.settled();
-    await expect.element(view.getByRole('img', { name: 'Failed to load' })).toBeVisible();
-    await expect.element(frame).toMatchScreenshot('error', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'error'])(
+    'marks the page as loading, then as failed to load (%s)',
+    async (picture) => {
+      const { opened, request } = await render();
+      const view = page.elementLocator(opened.page);
+      const frame = page.elementLocator(opened.frame);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect.element(frame).toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      request.flush(null, { status: 500, statusText: 'Server Error' });
+      await answerReleases(releaseRead(opened));
+      await answerParity(opened);
+      await opened.settled();
+      await expect.element(view.getByRole('img', { name: 'Failed to load' })).toBeVisible();
+      if (picture === 'error') {
+        await expect.element(frame).toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+    },
+  );
 
   it('open-repository page: a card’s name opens the repository’s page (qits-2478)', async () => {
     const { opened, request } = await render();

@@ -38,15 +38,22 @@ describe('PublicPage (screenshots)', () => {
     return opened;
   }
 
-  it('shows the paths by host, and first where the edge differs', async () => {
-    const opened = await render('differing');
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('heading', { name: 'Differences' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('differing', { kind: 'DATA' });
-    await shootShellMenus(opened, 'differing');
-  });
+  it.each(['differing', 'shell menus'])(
+    'shows the paths by host, and first where the edge differs (%s)',
+    async (picture) => {
+      const opened = await render('differing');
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('heading', { name: 'Differences' })).toBeVisible();
+      if (picture === 'differing') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('differing', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'differing');
+      }
+    },
+  );
 
   it.each([
     ['agreeing', 'The edge answers'],

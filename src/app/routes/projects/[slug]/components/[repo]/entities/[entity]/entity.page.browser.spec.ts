@@ -89,20 +89,29 @@ describe('EntityPage (screenshots)', () => {
     return opened;
   }
 
-  it('shows a domain entity’s DTOs and operations', async () => {
-    const opened = await open('eu.wohlben.qits.entities.domain.Project');
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('heading', { name: 'Project', exact: true })).toBeVisible();
-    await expect.element(view).toMatchTextContent('eu.wohlben.qits.entities.dto.ProjectDto');
-    await expect.element(view).toMatchTextContent('ProjectMapper.toDto(Project)');
-    await expect
-      .element(view)
-      .toMatchTextContent('No database diagram is published for this entity.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('domain', { kind: 'DATA' });
-    await shootShellMenus(opened, 'domain');
-  });
+  it.each(['domain', 'shell menus'])(
+    'shows a domain entity’s DTOs and operations (%s)',
+    async (picture) => {
+      const opened = await open('eu.wohlben.qits.entities.domain.Project');
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { name: 'Project', exact: true }))
+        .toBeVisible();
+      await expect.element(view).toMatchTextContent('eu.wohlben.qits.entities.dto.ProjectDto');
+      await expect.element(view).toMatchTextContent('ProjectMapper.toDto(Project)');
+      await expect
+        .element(view)
+        .toMatchTextContent('No database diagram is published for this entity.');
+      if (picture === 'domain') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('domain', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'domain');
+      }
+    },
+  );
 
   it('shows why a technical entity is one', async () => {
     const opened = await open('eu.wohlben.qits.entities.domain.LegacyPlacement');

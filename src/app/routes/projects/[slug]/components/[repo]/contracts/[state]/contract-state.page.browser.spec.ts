@@ -118,25 +118,32 @@ describe('ContractStatePage (screenshots)', () => {
   /** The outcomes recorded so far, as `interaction:outcome`. */
   const fired = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
-  it('links each dependency to its state, in its own repository', async () => {
-    const opened = await withDependencies();
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('heading', { name: 'a git project with a repository' }))
-      .toBeVisible();
-    await expect.element(view.getByRole('link', { name: 'a git project exists' })).toBeVisible();
-    await expect
-      .element(view.getByRole('link', { name: 'qits-projects: a project exists' }))
-      .toBeVisible();
-    await expect.element(view.getByRole('link', { name: '← All states' })).toBeVisible();
-    await expect
-      .element(view.getByRole('link', { name: '← All states' }))
-      .not.toHaveAttribute('aria-current');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('dependencies', { kind: 'DATA' });
-    await shootShellMenus(opened, 'dependencies');
-  });
+  it.each(['dependencies', 'shell menus'])(
+    'links each dependency to its state, in its own repository (%s)',
+    async (picture) => {
+      const opened = await withDependencies();
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { name: 'a git project with a repository' }))
+        .toBeVisible();
+      await expect.element(view.getByRole('link', { name: 'a git project exists' })).toBeVisible();
+      await expect
+        .element(view.getByRole('link', { name: 'qits-projects: a project exists' }))
+        .toBeVisible();
+      await expect.element(view.getByRole('link', { name: '← All states' })).toBeVisible();
+      await expect
+        .element(view.getByRole('link', { name: '← All states' }))
+        .not.toHaveAttribute('aria-current');
+      if (picture === 'dependencies') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('dependencies', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'dependencies');
+      }
+    },
+  );
 
   it('open-state-dependency dependency: a dependency opens the state in its repository', async () => {
     const opened = await withDependencies();

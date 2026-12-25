@@ -76,22 +76,33 @@ describe('WorkSchedulePage (screenshots)', () => {
     }
   }
 
-  it('lists the refined work to schedule and the scheduled work, each with its criteria', async () => {
-    const { opened, locator, frame, work } = await shown();
-    const recorded = await goldenMaster('a project with work in every status', 'listProjectWork');
-    work.flush(recorded);
-    await opened.settled();
-    await answerCriteria(recorded.entities);
-    await opened.settled();
-    await expect.element(locator.getByRole('heading', { level: 1 })).toMatchTextContent('Schedule');
-    await expect.element(locator).toMatchTextContent('Refined epic');
-    await expect.element(locator).toMatchTextContent('Ready for dev ticket');
-    await expect.element(locator).toMatchTextContent('It does what it says.');
-    await expect.element(locator).not.toMatchTextContent('Implementing ticket');
-    await expect.element(frame).toMatchScreenshot('lists', { kind: 'DATA' });
-    await shootShellMenus(opened, 'lists');
-    await shootWorkRefPreview(opened, 'lists');
-  });
+  it.each(['lists', 'shell menus', 'link preview'])(
+    'lists the refined work to schedule and the scheduled work, each with its criteria (%s)',
+    async (picture) => {
+      const { opened, locator, frame, work } = await shown();
+      const recorded = await goldenMaster('a project with work in every status', 'listProjectWork');
+      work.flush(recorded);
+      await opened.settled();
+      await answerCriteria(recorded.entities);
+      await opened.settled();
+      await expect
+        .element(locator.getByRole('heading', { level: 1 }))
+        .toMatchTextContent('Schedule');
+      await expect.element(locator).toMatchTextContent('Refined epic');
+      await expect.element(locator).toMatchTextContent('Ready for dev ticket');
+      await expect.element(locator).toMatchTextContent('It does what it says.');
+      await expect.element(locator).not.toMatchTextContent('Implementing ticket');
+      if (picture === 'lists') {
+        await expect.element(frame).toMatchScreenshot('lists', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'lists');
+      }
+      if (picture === 'link preview') {
+        await shootWorkRefPreview(opened, 'lists');
+      }
+    },
+  );
 
   it('shows the service’s refusal under an item it would not schedule', async () => {
     const { opened, element, locator, frame, work } = await shown();

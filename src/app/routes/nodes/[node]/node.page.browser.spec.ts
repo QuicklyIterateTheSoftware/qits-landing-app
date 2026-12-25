@@ -70,16 +70,23 @@ describe('NodePage (screenshots)', () => {
     http.match(() => true).forEach((read) => read.flush(null, { status: 404, statusText: '' }));
   }
 
-  it('shows how a node is connected, its machine and its settings', async () => {
-    const opened = await render('laptop', laptop);
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('heading', { name: 'laptop' })).toBeVisible();
-    await expect.element(view.getByText('tcp/22')).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.each(['loaded', 'shell menus'])(
+    'shows how a node is connected, its machine and its settings (%s)',
+    async (picture) => {
+      const opened = await render('laptop', laptop);
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('heading', { name: 'laptop' })).toBeVisible();
+      await expect.element(view.getByText('tcp/22')).toBeVisible();
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it('edits a setting in place, and says what Remove does before it does it', async () => {
     const opened = await render('laptop', laptop);

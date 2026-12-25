@@ -57,27 +57,34 @@ describe('ExcludedCallsPage (screenshots)', () => {
     return opened;
   }
 
-  it('lists the excluded call sites and the operations the mirror leaves out', async () => {
-    const opened = await events();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('heading', { name: 'Excluded calls' })).toBeVisible();
-    await expect.element(view).toMatchTextContent('internal/probe.Ping');
-    await expect.element(view).toMatchTextContent('internal/probe/probe.go:42');
-    await expect.element(view).toMatchTextContent('Go guard');
-    await expect.element(view).toMatchTextContent('stale');
-    await expect.element(view).toMatchTextContent('qits-observability-service');
-    await expect.element(view).toMatchTextContent('all operations');
-    await expect
-      .element(view.getByRole('link', { name: /^Excluded calls\s*6$/ }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(view.getByRole('link', { name: 'Contracts' }))
-      .not.toHaveAttribute('aria-current');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('calls', { kind: 'DATA' });
-    await shootShellMenus(opened, 'calls');
-  });
+  it.each(['calls', 'shell menus'])(
+    'lists the excluded call sites and the operations the mirror leaves out (%s)',
+    async (picture) => {
+      const opened = await events();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('heading', { name: 'Excluded calls' })).toBeVisible();
+      await expect.element(view).toMatchTextContent('internal/probe.Ping');
+      await expect.element(view).toMatchTextContent('internal/probe/probe.go:42');
+      await expect.element(view).toMatchTextContent('Go guard');
+      await expect.element(view).toMatchTextContent('stale');
+      await expect.element(view).toMatchTextContent('qits-observability-service');
+      await expect.element(view).toMatchTextContent('all operations');
+      await expect
+        .element(view.getByRole('link', { name: /^Excluded calls\s*6$/ }))
+        .toHaveAttribute('aria-current', 'page');
+      await expect
+        .element(view.getByRole('link', { name: 'Contracts' }))
+        .not.toHaveAttribute('aria-current');
+      if (picture === 'calls') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('calls', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'calls');
+      }
+    },
+  );
 
   it('lists a consumer-only bundle’s excluded calls', async () => {
     const opened = await open(STT);

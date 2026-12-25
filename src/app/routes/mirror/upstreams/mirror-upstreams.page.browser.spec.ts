@@ -60,34 +60,43 @@ describe('MirrorUpstreamsPage (screenshots)', () => {
     return { opened, view: page.elementLocator(opened.page) };
   }
 
-  it('lists the registries the mirror fronts, in the server’s order', async () => {
-    const { opened, view } = await render(DEFAULT_CACHES);
-    await expect
-      .element(view.getByRole('heading', { name: 'OCI upstreams', exact: true }))
-      .toBeVisible();
-    await expect.element(view).toMatchTextContent('3 mirrored registries');
-    const table = view.getByRole('table', { name: 'OCI upstreams' });
-    const rows = table.getByRole('row').elements();
-    expect(rows).toHaveLength(4);
-    expect(rows[0].textContent).toMatch(/Host\s*Namespace\s*Cached images\s*Registered/);
-    expect(rows[1].textContent).toContain('docker.io');
-    expect(rows[1].textContent).toContain('hub');
-    expect(rows[2].textContent).toContain('quay.io');
-    expect(rows[3].textContent).toContain('registry.access.redhat.com');
-    await expect.element(table).toMatchTextContent('1 Jan 2026 00:00:00Z');
-    // The root sidebar's Mirror stays current below the section, and OCI upstreams below it (qits-2479).
-    const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'Mirror', exact: true }))
-      .toHaveAttribute('aria-current', 'true');
-    await expect
-      .element(navigation.getByRole('link', { name: 'OCI upstreams', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('upstreams', { kind: 'DATA' });
-    await shootShellMenus(opened, 'upstreams');
-  });
+  it.each(['upstreams', 'shell menus'])(
+    'lists the registries the mirror fronts, in the server’s order (%s)',
+    async (picture) => {
+      const { opened, view } = await render(DEFAULT_CACHES);
+      await expect
+        .element(view.getByRole('heading', { name: 'OCI upstreams', exact: true }))
+        .toBeVisible();
+      await expect.element(view).toMatchTextContent('3 mirrored registries');
+      const table = view.getByRole('table', { name: 'OCI upstreams' });
+      const rows = table.getByRole('row').elements();
+      expect(rows).toHaveLength(4);
+      expect(rows[0].textContent).toMatch(/Host\s*Namespace\s*Cached images\s*Registered/);
+      expect(rows[1].textContent).toContain('docker.io');
+      expect(rows[1].textContent).toContain('hub');
+      expect(rows[2].textContent).toContain('quay.io');
+      expect(rows[3].textContent).toContain('registry.access.redhat.com');
+      await expect.element(table).toMatchTextContent('1 Jan 2026 00:00:00Z');
+      // The root sidebar's Mirror stays current below the section, and OCI upstreams below it (qits-2479).
+      const navigation = page
+        .elementLocator(opened.frame)
+        .getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'Mirror', exact: true }))
+        .toHaveAttribute('aria-current', 'true');
+      await expect
+        .element(navigation.getByRole('link', { name: 'OCI upstreams', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'upstreams') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('upstreams', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'upstreams');
+      }
+    },
+  );
 
   it('scrolls the table in its own box on a phone, each value on one line (qits-5061)', async () => {
     const { opened, view } = await render(DEFAULT_CACHES);
@@ -128,29 +137,36 @@ describe('MirrorUpstreamsPage (screenshots)', () => {
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says the upstreams cannot be read, with Retry', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    http.expectOne(UPSTREAMS).flush(null, { status: 500, statusText: 'Internal Server Error' });
-    await opened.settled();
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect
-      .element(view)
-      .toMatchTextContent('The mirror’s upstreams cannot be read right now.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('unavailable', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    await answer(opened, DEFAULT_CACHES);
-    await expect
-      .element(view.getByRole('table', { name: 'OCI upstreams' }))
-      .toMatchTextContent('quay.io');
-  });
+  it.each(['loading', 'unavailable'])(
+    'marks the page as loading, then says the upstreams cannot be read, with Retry (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      http.expectOne(UPSTREAMS).flush(null, { status: 500, statusText: 'Internal Server Error' });
+      await opened.settled();
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      await expect
+        .element(view)
+        .toMatchTextContent('The mirror’s upstreams cannot be read right now.');
+      if (picture === 'unavailable') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      await answer(opened, DEFAULT_CACHES);
+      await expect
+        .element(view.getByRole('table', { name: 'OCI upstreams' }))
+        .toMatchTextContent('quay.io');
+    },
+  );
 
   it('reads the upstreams again on Refresh', async () => {
     const { opened, view } = await render(DEFAULT_CACHES);

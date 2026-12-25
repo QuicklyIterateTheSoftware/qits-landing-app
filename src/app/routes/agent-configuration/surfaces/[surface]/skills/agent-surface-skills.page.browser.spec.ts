@@ -26,19 +26,26 @@ describe('AgentSurfaceSkillsPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  it('says skills and subagents are not built yet', async () => {
-    await page.viewport(1140, 900);
-    const opened = await openRoute('/agent-configuration/surfaces/project.work/skills');
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('heading', { level: 1 }))
-      .toHaveTextContent('Skills and subagents');
-    await expect.element(view).toMatchTextContent('Not built yet.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('reserved', { kind: 'NO_DATA' });
-    await shootShellMenus(opened, 'reserved');
-  });
+  it.each(['reserved', 'shell menus'])(
+    'says skills and subagents are not built yet (%s)',
+    async (picture) => {
+      await page.viewport(1140, 900);
+      const opened = await openRoute('/agent-configuration/surfaces/project.work/skills');
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { level: 1 }))
+        .toHaveTextContent('Skills and subagents');
+      await expect.element(view).toMatchTextContent('Not built yet.');
+      if (picture === 'reserved') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('reserved', { kind: 'NO_DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'reserved');
+      }
+    },
+  );
 
   it('leave-agent-surface-skills surface: the back link opens the surface', async () => {
     await page.viewport(1140, 900);

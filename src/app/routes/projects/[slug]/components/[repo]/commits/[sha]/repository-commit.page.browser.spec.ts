@@ -79,18 +79,25 @@ describe('RepositoryCommitPage (screenshots)', () => {
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
   const url = () => TestBed.inject(Router).url;
 
-  it('shows the files the commit changes and the chosen file’s patch', async () => {
-    const opened = await render();
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('heading', { level: 1 }))
-      .toHaveTextContent(`Commit ${SHA.slice(0, 10)}`);
-    await expect.element(view).toMatchTextContent('src/Feature.java');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('commit', { kind: 'DATA' });
-    await shootShellMenus(opened, 'commit');
-  });
+  it.each(['commit', 'shell menus'])(
+    'shows the files the commit changes and the chosen file’s patch (%s)',
+    async (picture) => {
+      const opened = await render();
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { level: 1 }))
+        .toHaveTextContent(`Commit ${SHA.slice(0, 10)}`);
+      await expect.element(view).toMatchTextContent('src/Feature.java');
+      if (picture === 'commit') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('commit', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'commit');
+      }
+    },
+  );
 
   it('marks the page as loading', async () => {
     await page.viewport(1140, 900);

@@ -61,20 +61,27 @@ describe('ProjectBuildsPage (screenshots)', () => {
     return opened;
   }
 
-  it('shows what runs, what runs next and why, what waits, and what finished', async () => {
-    const opened = await shown();
-    const view = page.elementLocator(opened.page);
-    const { steps } = await goldenMaster(STEPS, 'listProjectReleaseSteps', 'qits-release');
-    await expect
-      .element(view)
-      .toMatchTextContent(`Waiting: target ${steps[1].targetName} has 4000 of 10000 MB free`);
-    await expect.element(view).toMatchTextContent('exit 1 · the step failed');
-    await expect.element(view).toMatchTextContent('1 running · 1 next · 1 waiting · 5 finished');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('builds', { kind: 'DATA' });
-    await shootShellMenus(opened, 'builds');
-  });
+  it.each(['builds', 'shell menus'])(
+    'shows what runs, what runs next and why, what waits, and what finished (%s)',
+    async (picture) => {
+      const opened = await shown();
+      const view = page.elementLocator(opened.page);
+      const { steps } = await goldenMaster(STEPS, 'listProjectReleaseSteps', 'qits-release');
+      await expect
+        .element(view)
+        .toMatchTextContent(`Waiting: target ${steps[1].targetName} has 4000 of 10000 MB free`);
+      await expect.element(view).toMatchTextContent('exit 1 · the step failed');
+      await expect.element(view).toMatchTextContent('1 running · 1 next · 1 waiting · 5 finished');
+      if (picture === 'builds') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('builds', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'builds');
+      }
+    },
+  );
 
   it('keeps every row on screen at 390px', async () => {
     const opened = await shown();
@@ -115,21 +122,28 @@ describe('ProjectBuildsPage (screenshots)', () => {
     );
   });
 
-  it('marks the page as loading, then says it failed, with Retry', async () => {
-    const { opened, read } = await render();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    read().flush(null, { status: 500, statusText: 'Server Error' });
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent('This project’s builds could not be read.');
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('error', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'error'])(
+    'marks the page as loading, then says it failed, with Retry (%s)',
+    async (picture) => {
+      const { opened, read } = await render();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      read().flush(null, { status: 500, statusText: 'Server Error' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent('This project’s builds could not be read.');
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      if (picture === 'error') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+    },
+  );
 });

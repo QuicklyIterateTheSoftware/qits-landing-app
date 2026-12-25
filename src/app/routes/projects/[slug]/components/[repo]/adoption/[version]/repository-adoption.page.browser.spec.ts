@@ -74,33 +74,40 @@ describe('RepositoryAdoptionPage (screenshots)', () => {
   const card = (root: Element, repository: string) =>
     root.querySelector<HTMLElement>(`[data-card][data-repository="${repository}"]`);
 
-  it('shows a release both its downstream repositories are still waiting for', async () => {
-    const { opened, view } = await render(PENDING);
-    await expect
-      .element(view.getByRole('heading', { level: 2 }))
-      .toMatchTextContent('contract-ui-jslib@2026.905.1');
-    await expect.element(view.getByText('npm @qits/contract-ui')).toBeVisible();
-    await expect
-      .element(view.getByText('2 repositories downstream of this release, 0 carrying it.'))
-      .toBeVisible();
-    await expect.element(view.getByRole('link', { name: 'contract-frontend' })).toBeVisible();
-    expect(opened.page.querySelectorAll('[data-card]')).toHaveLength(3);
-    expect(opened.page.querySelectorAll('path[data-edge]')).toHaveLength(2);
-    // PENDING is quiet: no alert anywhere.
-    expect(
-      [...opened.page.querySelectorAll('[role="alert"]')].filter((a) => !a.closest('.hidden')),
-    ).toEqual([]);
-    // The repository sidebar keeps Dependents current.
-    await expect
-      .element(
-        page.getByRole('navigation', { name: 'qits' }).getByRole('link', { name: 'Dependents' }),
-      )
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('pending', { kind: 'DATA' });
-    await shootShellMenus(opened, 'pending');
-  });
+  it.each(['pending', 'shell menus'])(
+    'shows a release both its downstream repositories are still waiting for (%s)',
+    async (picture) => {
+      const { opened, view } = await render(PENDING);
+      await expect
+        .element(view.getByRole('heading', { level: 2 }))
+        .toMatchTextContent('contract-ui-jslib@2026.905.1');
+      await expect.element(view.getByText('npm @qits/contract-ui')).toBeVisible();
+      await expect
+        .element(view.getByText('2 repositories downstream of this release, 0 carrying it.'))
+        .toBeVisible();
+      await expect.element(view.getByRole('link', { name: 'contract-frontend' })).toBeVisible();
+      expect(opened.page.querySelectorAll('[data-card]')).toHaveLength(3);
+      expect(opened.page.querySelectorAll('path[data-edge]')).toHaveLength(2);
+      // PENDING is quiet: no alert anywhere.
+      expect(
+        [...opened.page.querySelectorAll('[role="alert"]')].filter((a) => !a.closest('.hidden')),
+      ).toEqual([]);
+      // The repository sidebar keeps Dependents current.
+      await expect
+        .element(
+          page.getByRole('navigation', { name: 'qits' }).getByRole('link', { name: 'Dependents' }),
+        )
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'pending') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('pending', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'pending');
+      }
+    },
+  );
 
   it('shows a release some consumers adopted, one repository reached from two', async () => {
     const { opened, view } = await render(ADOPTED);
@@ -201,21 +208,30 @@ describe('RepositoryAdoptionPage (screenshots)', () => {
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says a refusal needs a staff role', async () => {
-    const { opened, read } = await open();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    read().flush(null, { status: 403, statusText: 'Forbidden' });
-    await opened.settled();
-    await expect.element(view.getByRole('alert').first()).toMatchTextContent('needs a staff role');
-    await expect.element(view.getByText(/could not be read/)).not.toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'refused'])(
+    'marks the page as loading, then says a refusal needs a staff role (%s)',
+    async (picture) => {
+      const { opened, read } = await open();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      read().flush(null, { status: 403, statusText: 'Forbidden' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert').first())
+        .toMatchTextContent('needs a staff role');
+      await expect.element(view.getByText(/could not be read/)).not.toBeVisible();
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+    },
+  );
 
   it('says a failed read could not be read, and Retry reads it again', async () => {
     const { opened, read } = await open();

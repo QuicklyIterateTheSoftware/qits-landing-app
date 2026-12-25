@@ -80,18 +80,27 @@ describe('RepositoryCommitsPage (screenshots)', () => {
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
   const url = () => TestBed.inject(Router).url;
 
-  it('lists the branch’s commits not yet on its parent', async () => {
-    const opened = await render();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('heading', { level: 1 })).toHaveTextContent('Commits');
-    await expect.element(view.getByRole('combobox', { name: 'Branch' })).toHaveValue(BRANCH);
-    await expect.element(view).toMatchTextContent('2 commits on feature/contract not yet on main.');
-    await expect.element(view).toMatchTextContent('feat(contract-1): branch');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('commits', { kind: 'DATA' });
-    await shootShellMenus(opened, 'commits');
-  });
+  it.each(['commits', 'shell menus'])(
+    'lists the branch’s commits not yet on its parent (%s)',
+    async (picture) => {
+      const opened = await render();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('heading', { level: 1 })).toHaveTextContent('Commits');
+      await expect.element(view.getByRole('combobox', { name: 'Branch' })).toHaveValue(BRANCH);
+      await expect
+        .element(view)
+        .toMatchTextContent('2 commits on feature/contract not yet on main.');
+      await expect.element(view).toMatchTextContent('feat(contract-1): branch');
+      if (picture === 'commits') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('commits', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'commits');
+      }
+    },
+  );
 
   it('marks the page as loading', async () => {
     await page.viewport(1140, 900);

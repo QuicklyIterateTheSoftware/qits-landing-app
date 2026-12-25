@@ -102,28 +102,35 @@ describe('IdeaCreatePage (screenshots)', () => {
     await shootShellMenus(opened, 'form');
   });
 
-  it('shows the form with its counts, and the service’s refusal', async () => {
-    const opened = await open('ideas/create');
-    listRead().flush(await goldenMaster(IDEAS, 'listIdeas'));
-    await opened.settled();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view).toMatchTextContent('0/3 paragraphs');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('form', { kind: 'DATA' });
-    await view
-      .getByRole('textbox', { name: 'Title' })
-      .fill('Faster builds. Fewer waits. Less cost');
-    await view.getByRole('button', { name: 'Create' }).click();
-    await opened.settled();
-    http
-      .expectOne('/projects/api/ideas')
-      .flush(await goldenMaster(IDEAS, 'createIdea'), { status: 400, statusText: 'Bad Request' });
-    await opened.settled();
-    await expect.element(view.getByRole('alert')).toMatchTextContent('at most one');
-    expect(reached()).toEqual(['create-idea:refused']);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-  });
+  it.each(['form', 'refused'])(
+    'shows the form with its counts, and the service’s refusal (%s)',
+    async (picture) => {
+      const opened = await open('ideas/create');
+      listRead().flush(await goldenMaster(IDEAS, 'listIdeas'));
+      await opened.settled();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view).toMatchTextContent('0/3 paragraphs');
+      if (picture === 'form') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('form', { kind: 'DATA' });
+      }
+      await view
+        .getByRole('textbox', { name: 'Title' })
+        .fill('Faster builds. Fewer waits. Less cost');
+      await view.getByRole('button', { name: 'Create' }).click();
+      await opened.settled();
+      http
+        .expectOne('/projects/api/ideas')
+        .flush(await goldenMaster(IDEAS, 'createIdea'), { status: 400, statusText: 'Bad Request' });
+      await opened.settled();
+      await expect.element(view.getByRole('alert')).toMatchTextContent('at most one');
+      expect(reached()).toEqual(['create-idea:refused']);
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+    },
+  );
 });

@@ -37,35 +37,49 @@ describe('AgentMcpCatalogPage (screenshots)', () => {
     return openRoute('/agent-configuration/mcp-catalog');
   }
 
-  it('says the catalog is for administrators', async () => {
-    const opened = await open();
-    http.expectOne(CATALOG).flush(null, FORBIDDEN);
-    await opened.settled();
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('heading', { level: 1 }))
-      .toHaveTextContent('External MCP servers');
-    await expect.element(view.getByRole('status')).toMatchTextContent('qits:admin');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-    await shootShellMenus(opened, 'refused');
-  });
+  it.each(['refused', 'shell menus'])(
+    'says the catalog is for administrators (%s)',
+    async (picture) => {
+      const opened = await open();
+      http.expectOne(CATALOG).flush(null, FORBIDDEN);
+      await opened.settled();
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { level: 1 }))
+        .toHaveTextContent('External MCP servers');
+      await expect.element(view.getByRole('status')).toMatchTextContent('qits:admin');
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'refused');
+      }
+    },
+  );
 
-  it('marks the page as loading, then offers Retry when the read fails', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    http.expectOne(CATALOG).flush(null, { status: 500, statusText: 'Error' });
-    await opened.settled();
-    await expect.element(view).toMatchTextContent('The catalog could not be read.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('unavailable', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'unavailable'])(
+    'marks the page as loading, then offers Retry when the read fails (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      http.expectOne(CATALOG).flush(null, { status: 500, statusText: 'Error' });
+      await opened.settled();
+      await expect.element(view).toMatchTextContent('The catalog could not be read.');
+      if (picture === 'unavailable') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+    },
+  );
 
   it('leave-agent-mcp-catalog list: the back link opens the agent configuration', async () => {
     const opened = await open();

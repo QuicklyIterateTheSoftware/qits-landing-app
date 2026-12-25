@@ -10,7 +10,7 @@
  * preview stays open while the shot is taken at its widths), shoots the frame and moves the focus
  * away again.
  */
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import type { OpenedRoute } from './app-route';
 
 /**
@@ -27,6 +27,8 @@ export async function shootWorkRefPreview(
   if (!tag) throw new Error('shootWorkRefPreview: the page draws no work reference');
   const preview = document.getElementById(tag.getAttribute('aria-describedby') ?? '');
   tag.scrollIntoView({ block: 'center' });
+  // A key first: the browser draws the ring of a focus set by script only after one.
+  await userEvent.keyboard('{Escape}');
   tag.focus();
   await opened.settled();
   expect(preview, 'the tag names its preview').not.toBeNull();

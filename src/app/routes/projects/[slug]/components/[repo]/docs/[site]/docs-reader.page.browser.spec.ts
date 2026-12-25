@@ -476,32 +476,39 @@ describe('DocsReaderPage (screenshots)', () => {
     expect(reached()).toEqual(['leave-docs-site:newest']);
   });
 
-  it('marks the page as loading, then says it failed, with Retry', async () => {
-    const site = '@userflows/contract-userflows';
-    const opened = await open(site);
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    http
-      .expectOne(`${DOCS_STORE}/${encodeURIComponent(site)}`)
-      .flush(null, { status: 500, statusText: 'Server Error' });
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent('This site’s versions could not be read.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('error', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.settled();
-    http
-      .expectOne(`${DOCS_STORE}/${encodeURIComponent(site)}`)
-      .flush(null, { status: 404, statusText: 'Not Found' });
-    await opened.settled();
-    await expect.element(view).toMatchTextContent(`No docs site ${site}.`);
-  });
+  it.each(['loading', 'error'])(
+    'marks the page as loading, then says it failed, with Retry (%s)',
+    async (picture) => {
+      const site = '@userflows/contract-userflows';
+      const opened = await open(site);
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      http
+        .expectOne(`${DOCS_STORE}/${encodeURIComponent(site)}`)
+        .flush(null, { status: 500, statusText: 'Server Error' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent('This site’s versions could not be read.');
+      if (picture === 'error') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.settled();
+      http
+        .expectOne(`${DOCS_STORE}/${encodeURIComponent(site)}`)
+        .flush(null, { status: 404, statusText: 'Not Found' });
+      await opened.settled();
+      await expect.element(view).toMatchTextContent(`No docs site ${site}.`);
+    },
+  );
 
   it('names the repository’s layer in the trail, not the page: Qits › <project> › <repo> (qits-2570)', async ({
     skip,

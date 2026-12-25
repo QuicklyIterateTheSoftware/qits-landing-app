@@ -24,23 +24,32 @@ describe('IdpDevicesPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  it('shows the idp’s devices page in a frame filling the main slot', async () => {
-    await page.viewport(1140, 900);
-    const opened = await openRoute('/idp/devices');
-    const frame = opened.page.querySelector('iframe');
-    expect(frame?.getAttribute('src')).toBe(`${TEST_IDP}/idp/devices`);
-    expect(frame?.getAttribute('title')).toBe('IdP admin: Signed-in devices');
-    await standInIdpFrame(frame!, 'devices');
-    const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'IdP admin', exact: true }))
-      .toHaveAttribute('aria-current', 'true');
-    await expect
-      .element(navigation.getByRole('link', { name: 'Signed-in devices', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('devices', { kind: 'DATA' });
-    await shootShellMenus(opened, 'devices');
-  });
+  it.each(['devices', 'shell menus'])(
+    'shows the idp’s devices page in a frame filling the main slot (%s)',
+    async (picture) => {
+      await page.viewport(1140, 900);
+      const opened = await openRoute('/idp/devices');
+      const frame = opened.page.querySelector('iframe');
+      expect(frame?.getAttribute('src')).toBe(`${TEST_IDP}/idp/devices`);
+      expect(frame?.getAttribute('title')).toBe('IdP admin: Signed-in devices');
+      await standInIdpFrame(frame!, 'devices');
+      const navigation = page
+        .elementLocator(opened.frame)
+        .getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'IdP admin', exact: true }))
+        .toHaveAttribute('aria-current', 'true');
+      await expect
+        .element(navigation.getByRole('link', { name: 'Signed-in devices', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'devices') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('devices', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'devices');
+      }
+    },
+  );
 });

@@ -99,56 +99,65 @@ describe('RepositoryPage (screenshots)', () => {
 
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
-  it('shows a service: its pages, its image and package, its docs site', async () => {
-    const opened = await render('contract-service');
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('heading', { level: 1 }))
-      .toHaveTextContent('contract-service');
-    await expect.element(view).toMatchTextContent('Service');
-    await expect.element(view.getByLabelText('Tech stack')).toMatchTextContent(/Java\s*TypeScript/);
-    const pages = view.getByRole('navigation', { name: 'Repository pages' });
-    await expect.element(pages.getByRole('link', { name: 'Contracts →' })).toBeVisible();
-    await expect.element(pages.getByRole('link', { name: 'Entities →' })).toBeVisible();
-    await expect.element(pages.getByRole('link', { name: 'Docs →' })).toBeVisible();
-    expect(pages.getByRole('link', { name: 'UI builder →' }).query()).toBeNull();
-    expect(names(opened, 'Published artifacts')).toEqual([
-      'qits/contract-service',
-      'eu.wohlben.qits:contract-service-client',
-    ]);
-    await expect
-      .element(view.getByRole('link', { name: 'qits/contract-service' }))
-      .toHaveAttribute(
-        'href',
-        `/projects/${opened.project.slug}/components/contract-service/artifacts/qits/images/contract-service`,
-      );
-    await expect
-      .element(view.getByRole('link', { name: 'eu.wohlben.qits:contract-service-client' }))
-      .toHaveAttribute(
-        'href',
-        `/projects/${opened.project.slug}/components/contract-service/artifacts/maven/maven-packages/eu.wohlben.qits:contract-service-client`,
-      );
-    expect(names(opened, 'Docs sites')).toEqual(['@contracts/contract-service']);
-    // Its Memory card: the service's limit, ten-day working-set peak, headroom and decision.
-    const memory = view.getByRole('list', { name: 'Memory limits' });
-    await expect.element(memory).toMatchTextContent(/contract-service\s*Raise to 384m/);
-    await expect.element(memory).toMatchTextContent(/256m/);
-    await expect.element(memory).toMatchTextContent(/240 MiB/);
-    await expect.element(memory).toMatchTextContent(/16\.0 MiB \(6%\)/);
-    // The repository sidebar is open, its Overview current (qits-2492), and the trail names it.
-    await expect
-      .element(
-        page.getByRole('navigation', { name: 'qits' }).getByRole('link', { name: 'Overview' }),
-      )
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.getByRole('navigation', { name: 'Breadcrumb' }))
-      .toMatchTextContent('contract-service');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('service', { kind: 'DATA' });
-    await shootShellMenus(opened, 'service');
-  });
+  it.each(['service', 'shell menus'])(
+    'shows a service: its pages, its image and package, its docs site (%s)',
+    async (picture) => {
+      const opened = await render('contract-service');
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { level: 1 }))
+        .toHaveTextContent('contract-service');
+      await expect.element(view).toMatchTextContent('Service');
+      await expect
+        .element(view.getByLabelText('Tech stack'))
+        .toMatchTextContent(/Java\s*TypeScript/);
+      const pages = view.getByRole('navigation', { name: 'Repository pages' });
+      await expect.element(pages.getByRole('link', { name: 'Contracts →' })).toBeVisible();
+      await expect.element(pages.getByRole('link', { name: 'Entities →' })).toBeVisible();
+      await expect.element(pages.getByRole('link', { name: 'Docs →' })).toBeVisible();
+      expect(pages.getByRole('link', { name: 'UI builder →' }).query()).toBeNull();
+      expect(names(opened, 'Published artifacts')).toEqual([
+        'qits/contract-service',
+        'eu.wohlben.qits:contract-service-client',
+      ]);
+      await expect
+        .element(view.getByRole('link', { name: 'qits/contract-service' }))
+        .toHaveAttribute(
+          'href',
+          `/projects/${opened.project.slug}/components/contract-service/artifacts/qits/images/contract-service`,
+        );
+      await expect
+        .element(view.getByRole('link', { name: 'eu.wohlben.qits:contract-service-client' }))
+        .toHaveAttribute(
+          'href',
+          `/projects/${opened.project.slug}/components/contract-service/artifacts/maven/maven-packages/eu.wohlben.qits:contract-service-client`,
+        );
+      expect(names(opened, 'Docs sites')).toEqual(['@contracts/contract-service']);
+      // Its Memory card: the service's limit, ten-day working-set peak, headroom and decision.
+      const memory = view.getByRole('list', { name: 'Memory limits' });
+      await expect.element(memory).toMatchTextContent(/contract-service\s*Raise to 384m/);
+      await expect.element(memory).toMatchTextContent(/256m/);
+      await expect.element(memory).toMatchTextContent(/240 MiB/);
+      await expect.element(memory).toMatchTextContent(/16\.0 MiB \(6%\)/);
+      // The repository sidebar is open, its Overview current (qits-2492), and the trail names it.
+      await expect
+        .element(
+          page.getByRole('navigation', { name: 'qits' }).getByRole('link', { name: 'Overview' }),
+        )
+        .toHaveAttribute('aria-current', 'page');
+      await expect
+        .element(page.getByRole('navigation', { name: 'Breadcrumb' }))
+        .toMatchTextContent('contract-service');
+      if (picture === 'service') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('service', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'service');
+      }
+    },
+  );
 
   it('says a repository that released nothing has no artifact yet', async () => {
     const opened = await render('contract-service', NOTHING_RELEASED);

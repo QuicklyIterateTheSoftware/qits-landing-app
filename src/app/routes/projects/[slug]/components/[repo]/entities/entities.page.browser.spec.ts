@@ -180,18 +180,25 @@ describe('EntitiesPage (screenshots)', () => {
     );
   });
 
-  it('lists the entities grouped by marking', async () => {
-    const opened = await open('qits-projects-service');
-    await answerBundle(opened);
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('heading', { name: 'domain 3' })).toBeVisible();
-    await expect.element(view.getByRole('heading', { name: 'technical 1' })).toBeVisible();
-    await expect.element(view.getByRole('link', { name: 'LegacyPlacement' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.each(['loaded', 'shell menus'])(
+    'lists the entities grouped by marking (%s)',
+    async (picture) => {
+      const opened = await open('qits-projects-service');
+      await answerBundle(opened);
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('heading', { name: 'domain 3' })).toBeVisible();
+      await expect.element(view.getByRole('heading', { name: 'technical 1' })).toBeVisible();
+      await expect.element(view.getByRole('link', { name: 'LegacyPlacement' })).toBeVisible();
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it('open-listed-entity entity: an entity’s name opens its page', async () => {
     const opened = await open('qits-projects-service');

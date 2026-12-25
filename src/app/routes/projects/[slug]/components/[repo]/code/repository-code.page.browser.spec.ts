@@ -97,22 +97,29 @@ describe('RepositoryCodePage (screenshots)', () => {
   const url = () => TestBed.inject(Router).url;
   const sidebar = () => page.getByRole('navigation', { name: 'qits' });
 
-  it('shows the tree at the default branch, with the branches and tags to pick', async () => {
-    const { opened } = await render();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('heading', { level: 1 })).toHaveTextContent('Code');
-    await expect.element(view.getByRole('combobox', { name: 'Rev' })).toHaveValue('branch:main');
-    await expect.element(view.getByRole('tree', { name: 'Repository files' })).toBeVisible();
-    await expect.element(view.getByRole('button', { name: 'README.md' })).toBeVisible();
-    await expect.element(view).toMatchTextContent('Choose a file to see its contents.');
-    await expect
-      .element(sidebar().getByRole('link', { name: 'Code', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('tree', { kind: 'DATA' });
-    await shootShellMenus(opened, 'tree');
-  });
+  it.each(['tree', 'shell menus'])(
+    'shows the tree at the default branch, with the branches and tags to pick (%s)',
+    async (picture) => {
+      const { opened } = await render();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('heading', { level: 1 })).toHaveTextContent('Code');
+      await expect.element(view.getByRole('combobox', { name: 'Rev' })).toHaveValue('branch:main');
+      await expect.element(view.getByRole('tree', { name: 'Repository files' })).toBeVisible();
+      await expect.element(view.getByRole('button', { name: 'README.md' })).toBeVisible();
+      await expect.element(view).toMatchTextContent('Choose a file to see its contents.');
+      await expect
+        .element(sidebar().getByRole('link', { name: 'Code', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'tree') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('tree', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'tree');
+      }
+    },
+  );
 
   it('shows a file with its marked lines, its directory open', async () => {
     const { opened } = await render(`?path=${encodeURIComponent(FILE)}&lines=1`);

@@ -44,16 +44,25 @@ describe('WorkOrphanedPage (screenshots)', () => {
     };
   }
 
-  it('lists the work whose holder is gone', async () => {
-    const { opened, read, element, frame } = await shown();
-    read.flush(await goldenMaster('a project with orphaned work', 'listOrphanedWork'));
-    await opened.settled();
-    await expect.element(element.getByRole('heading', { level: 1 })).toMatchTextContent('Orphaned');
-    await expect.element(element).toMatchTextContent('red-fox');
-    await expect.element(element).toMatchTextContent('Gone since');
-    await expect.element(frame).toMatchScreenshot('orphaned', { kind: 'DATA' });
-    await shootShellMenus(opened, 'orphaned');
-  });
+  it.each(['orphaned', 'shell menus'])(
+    'lists the work whose holder is gone (%s)',
+    async (picture) => {
+      const { opened, read, element, frame } = await shown();
+      read.flush(await goldenMaster('a project with orphaned work', 'listOrphanedWork'));
+      await opened.settled();
+      await expect
+        .element(element.getByRole('heading', { level: 1 }))
+        .toMatchTextContent('Orphaned');
+      await expect.element(element).toMatchTextContent('red-fox');
+      await expect.element(element).toMatchTextContent('Gone since');
+      if (picture === 'orphaned') {
+        await expect.element(frame).toMatchScreenshot('orphaned', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'orphaned');
+      }
+    },
+  );
 
   it('fits a phone without scrolling sideways', async () => {
     await page.viewport(390, 844);

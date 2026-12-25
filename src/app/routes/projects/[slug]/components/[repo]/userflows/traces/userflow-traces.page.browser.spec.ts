@@ -96,53 +96,60 @@ describe('UserflowTracesPage (screenshots)', () => {
 
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
-  it('lists the interactions and opens one’s trace: calls, events, reactions and their marks', async () => {
-    const { opened, view } = await loaded();
-    const interactions = view.getByRole('list', { name: 'Interactions' });
-    await expect
-      .element(interactions)
-      .toMatchTextContent(/show-run.*show-work.*transition-work-status/);
-    await expect
-      .element(view.getByRole('button', { name: /transition-work-status/ }))
-      .toHaveAttribute('aria-expanded', 'true');
-    await expect
-      .element(view.getByRole('button', { name: /show-run/ }))
-      .toHaveAttribute('aria-expanded', 'false');
-    await expect
-      .element(view.getByRole('button', { name: /transition-work-status/ }))
-      .toMatchTextContent('7 calls · 2 events · 1 unresolved');
-    const trace = view.getByRole('list', { name: 'Trace of transition-work-status' });
-    await expect.element(trace).toMatchTextContent('qits-projects-service');
-    await expect.element(trace).toMatchTextContent('moveWorkStatus');
-    await expect.element(trace).toMatchTextContent('qits-workspaces-service reacts');
-    await expect.element(trace).toMatchTextContent('events not recorded');
-    await expect.element(trace).toMatchTextContent('nobody reacts');
-    await expect
-      .element(trace.getByRole('link', { name: 'WorkStatusChanged' }))
-      .toHaveAttribute('href', `/projects/${opened.project.slug}/events?name=WorkStatusChanged`);
-    await expect
-      .element(trace.getByRole('link', { name: 'some runs' }))
-      .toHaveAttribute(
-        'href',
-        `/projects/${opened.project.slug}/components/qits-ci-service/contracts/some-runs`,
-      );
-    expect(opened.page.querySelectorAll('[data-cycle]').length).toBeGreaterThan(0);
-    await expect
-      .element(trace.getByText(/qits-githost-golden-masters:2026\.1201\.2 could not be read/))
-      .toBeVisible();
-    await expect
-      .element(view.getByRole('region', { name: 'Not read' }))
-      .toMatchTextContent('qits-landing-app-pacts-qits-docs-service');
-    // The repository sidebar keeps Docs current: the page is its Userflows section's.
-    await expect
-      .element(page.getByRole('navigation', { name: 'qits' }).getByRole('link', { name: 'Docs' }))
-      .toHaveAttribute('aria-current', 'page');
-    await fitWholePage(opened);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('populated', { kind: 'DATA' });
-    await shootShellMenus(opened, 'populated');
-  });
+  it.each(['populated', 'shell menus'])(
+    'lists the interactions and opens one’s trace: calls, events, reactions and their marks (%s)',
+    async (picture) => {
+      const { opened, view } = await loaded();
+      const interactions = view.getByRole('list', { name: 'Interactions' });
+      await expect
+        .element(interactions)
+        .toMatchTextContent(/show-run.*show-work.*transition-work-status/);
+      await expect
+        .element(view.getByRole('button', { name: /transition-work-status/ }))
+        .toHaveAttribute('aria-expanded', 'true');
+      await expect
+        .element(view.getByRole('button', { name: /show-run/ }))
+        .toHaveAttribute('aria-expanded', 'false');
+      await expect
+        .element(view.getByRole('button', { name: /transition-work-status/ }))
+        .toMatchTextContent('7 calls · 2 events · 1 unresolved');
+      const trace = view.getByRole('list', { name: 'Trace of transition-work-status' });
+      await expect.element(trace).toMatchTextContent('qits-projects-service');
+      await expect.element(trace).toMatchTextContent('moveWorkStatus');
+      await expect.element(trace).toMatchTextContent('qits-workspaces-service reacts');
+      await expect.element(trace).toMatchTextContent('events not recorded');
+      await expect.element(trace).toMatchTextContent('nobody reacts');
+      await expect
+        .element(trace.getByRole('link', { name: 'WorkStatusChanged' }))
+        .toHaveAttribute('href', `/projects/${opened.project.slug}/events?name=WorkStatusChanged`);
+      await expect
+        .element(trace.getByRole('link', { name: 'some runs' }))
+        .toHaveAttribute(
+          'href',
+          `/projects/${opened.project.slug}/components/qits-ci-service/contracts/some-runs`,
+        );
+      expect(opened.page.querySelectorAll('[data-cycle]').length).toBeGreaterThan(0);
+      await expect
+        .element(trace.getByText(/qits-githost-golden-masters:2026\.1201\.2 could not be read/))
+        .toBeVisible();
+      await expect
+        .element(view.getByRole('region', { name: 'Not read' }))
+        .toMatchTextContent('qits-landing-app-pacts-qits-docs-service');
+      // The repository sidebar keeps Docs current: the page is its Userflows section's.
+      await expect
+        .element(page.getByRole('navigation', { name: 'qits' }).getByRole('link', { name: 'Docs' }))
+        .toHaveAttribute('aria-current', 'page');
+      await fitWholePage(opened);
+      if (picture === 'populated') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('populated', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'populated');
+      }
+    },
+  );
 
   it('opens and closes a trace in ?interaction=, without reading again', async () => {
     const { opened, view } = await loaded('');

@@ -24,23 +24,32 @@ describe('IdpClientsPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  it('shows the idp’s clients page in a frame filling the main slot', async () => {
-    await page.viewport(1140, 900);
-    const opened = await openRoute('/idp/clients');
-    const frame = opened.page.querySelector('iframe');
-    expect(frame?.getAttribute('src')).toBe(`${TEST_IDP}/idp/clients`);
-    expect(frame?.getAttribute('title')).toBe('IdP admin: Clients');
-    await standInIdpFrame(frame!, 'clients');
-    const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'IdP admin', exact: true }))
-      .toHaveAttribute('aria-current', 'true');
-    await expect
-      .element(navigation.getByRole('link', { name: 'Clients', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('clients', { kind: 'DATA' });
-    await shootShellMenus(opened, 'clients');
-  });
+  it.each(['clients', 'shell menus'])(
+    'shows the idp’s clients page in a frame filling the main slot (%s)',
+    async (picture) => {
+      await page.viewport(1140, 900);
+      const opened = await openRoute('/idp/clients');
+      const frame = opened.page.querySelector('iframe');
+      expect(frame?.getAttribute('src')).toBe(`${TEST_IDP}/idp/clients`);
+      expect(frame?.getAttribute('title')).toBe('IdP admin: Clients');
+      await standInIdpFrame(frame!, 'clients');
+      const navigation = page
+        .elementLocator(opened.frame)
+        .getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'IdP admin', exact: true }))
+        .toHaveAttribute('aria-current', 'true');
+      await expect
+        .element(navigation.getByRole('link', { name: 'Clients', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'clients') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('clients', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'clients');
+      }
+    },
+  );
 });

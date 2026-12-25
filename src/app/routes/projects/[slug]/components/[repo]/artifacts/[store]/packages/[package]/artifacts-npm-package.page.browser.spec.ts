@@ -158,58 +158,65 @@ describe('ArtifactsNpmPackagePage (screenshots)', () => {
   /** The outcomes the test reached, as their marks name them. */
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
-  it('shows a scoped package’s versions newest first, an SBOM on one, and saves it', async () => {
-    const { opened, view } = await render(SCOPED);
-    await expect.element(view.getByRole('heading', { name: SCOPED_PACKAGE })).toBeVisible();
-    await expect.element(view).toMatchTextContent('scope @contract');
-    await expect.element(view).toMatchTextContent('name contract-scoped');
-    await expect.element(view).toMatchTextContent('2 versions · 1 with an SBOM');
-    // Maintenance knows none of the versions: the column is there, its cells empty.
-    expect(headers(opened)).toContain('SBOM status');
-    expect(opened.page.querySelector('[data-sbom-status]')).toBeNull();
-    await expect.element(view).toMatchTextContent('the sizes are not totalled');
-    const table = view.getByRole('table', { name: 'Versions' });
-    const rows = table.getByRole('row').elements();
-    expect(rows).toHaveLength(3);
-    // Both were published at the same frozen instant: the higher version first.
-    expect(rows[1].textContent).toContain('2100.2.0');
-    expect(rows[1].textContent).toContain('latest, main');
-    expect(rows[1].textContent).toContain('2.02 KiB');
-    expect(rows[1].textContent).toContain('CycloneDX 1.6 · 905 B');
-    expect(rows[2].textContent).toContain('2100.1.0');
-    expect(rows[2].textContent).toContain('—');
-    await expect.element(table).toMatchTextContent('1 Jan 2026 00:00:00Z');
-    expect(opened.page.querySelector('[data-orphans]')).toBeNull();
+  it.each(['package', 'shell menus'])(
+    'shows a scoped package’s versions newest first, an SBOM on one, and saves it (%s)',
+    async (picture) => {
+      const { opened, view } = await render(SCOPED);
+      await expect.element(view.getByRole('heading', { name: SCOPED_PACKAGE })).toBeVisible();
+      await expect.element(view).toMatchTextContent('scope @contract');
+      await expect.element(view).toMatchTextContent('name contract-scoped');
+      await expect.element(view).toMatchTextContent('2 versions · 1 with an SBOM');
+      // Maintenance knows none of the versions: the column is there, its cells empty.
+      expect(headers(opened)).toContain('SBOM status');
+      expect(opened.page.querySelector('[data-sbom-status]')).toBeNull();
+      await expect.element(view).toMatchTextContent('the sizes are not totalled');
+      const table = view.getByRole('table', { name: 'Versions' });
+      const rows = table.getByRole('row').elements();
+      expect(rows).toHaveLength(3);
+      // Both were published at the same frozen instant: the higher version first.
+      expect(rows[1].textContent).toContain('2100.2.0');
+      expect(rows[1].textContent).toContain('latest, main');
+      expect(rows[1].textContent).toContain('2.02 KiB');
+      expect(rows[1].textContent).toContain('CycloneDX 1.6 · 905 B');
+      expect(rows[2].textContent).toContain('2100.1.0');
+      expect(rows[2].textContent).toContain('—');
+      await expect.element(table).toMatchTextContent('1 Jan 2026 00:00:00Z');
+      expect(opened.page.querySelector('[data-orphans]')).toBeNull();
 
-    // Download: the recorded document, saved as <name without its scope>-<version>.cdx.json, its
-    // name encoded on the wire. A DOM click, so the pointer stays parked and the shot shows no hover.
-    const download = view.getByRole('button', { name: 'Download the SBOM of 2100.2.0' });
-    (download.element() as HTMLButtonElement).click();
-    await opened.idle();
-    http
-      .expectOne(urls(REPO, SCOPED_PACKAGE).sbom('2100.2.0'))
-      .flush(await goldenMasterText(SCOPED, 'getSbom', ARTIFACTS));
-    await opened.settled();
-    await vi.waitFor(() => expect(clicked).toHaveBeenCalledTimes(1));
-    const link = clicked.mock.contexts[0] as HTMLAnchorElement;
-    expect(link.download).toBe('contract-scoped-2100.2.0.cdx.json');
-    expect(reached()).toEqual(['download-npm-sbom:saved']);
-    expect(opened.page.querySelector('[data-sbom-failed]')).toBeNull();
+      // Download: the recorded document, saved as <name without its scope>-<version>.cdx.json, its
+      // name encoded on the wire. A DOM click, so the pointer stays parked and the shot shows no hover.
+      const download = view.getByRole('button', { name: 'Download the SBOM of 2100.2.0' });
+      (download.element() as HTMLButtonElement).click();
+      await opened.idle();
+      http
+        .expectOne(urls(REPO, SCOPED_PACKAGE).sbom('2100.2.0'))
+        .flush(await goldenMasterText(SCOPED, 'getSbom', ARTIFACTS));
+      await opened.settled();
+      await vi.waitFor(() => expect(clicked).toHaveBeenCalledTimes(1));
+      const link = clicked.mock.contexts[0] as HTMLAnchorElement;
+      expect(link.download).toBe('contract-scoped-2100.2.0.cdx.json');
+      expect(reached()).toEqual(['download-npm-sbom:saved']);
+      expect(opened.page.querySelector('[data-sbom-failed]')).toBeNull();
 
-    // The root sidebar's Artifacts stays current below the section.
-    await expect
-      .element(
-        page
-          .elementLocator(opened.frame)
-          .getByRole('navigation', { name: 'qits' })
-          .getByRole('link', { name: 'Artifacts' }),
-      )
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('package', { kind: 'DATA' });
-    await shootShellMenus(opened, 'package');
-  });
+      // The root sidebar's Artifacts stays current below the section.
+      await expect
+        .element(
+          page
+            .elementLocator(opened.frame)
+            .getByRole('navigation', { name: 'qits' })
+            .getByRole('link', { name: 'Artifacts' }),
+        )
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'package') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('package', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'package');
+      }
+    },
+  );
 
   it('says on its row that a version’s SBOM could not be downloaded', async () => {
     const { opened, view } = await render(SCOPED);
@@ -313,26 +320,33 @@ describe('ArtifactsNpmPackagePage (screenshots)', () => {
     await expect.element(view).toMatchTextContent('2 versions · 1 with an SBOM');
   });
 
-  it('marks the page as loading, then says it failed, with Retry', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    await refuse(opened, 500, 'Server Error', REPO, 500);
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('error', { kind: 'ERROR' });
-    // Retry reads both again.
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    await answer(opened, SCOPED);
-    await expect
-      .element(view.getByRole('table', { name: 'Versions' }))
-      .toMatchTextContent('2100.2.0');
-  });
+  it.each(['loading', 'error'])(
+    'marks the page as loading, then says it failed, with Retry (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      await refuse(opened, 500, 'Server Error', REPO, 500);
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      if (picture === 'error') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+      // Retry reads both again.
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      await answer(opened, SCOPED);
+      await expect
+        .element(view.getByRole('table', { name: 'Versions' }))
+        .toMatchTextContent('2100.2.0');
+    },
+  );
 
   it('keeps the versions when maintenance’s statuses fail, with their own Retry', async () => {
     const opened = await open();

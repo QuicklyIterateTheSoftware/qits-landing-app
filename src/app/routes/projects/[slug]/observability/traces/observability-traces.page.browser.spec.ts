@@ -91,39 +91,46 @@ describe('ObservabilityTracesPage (screenshots)', () => {
     return { ...rendered, source, traces };
   }
 
-  it('shows a source’s traces newest first, grouped by path', async () => {
-    const { opened, view, traces } = await loaded();
-    await expect
-      .element(view.getByRole('list', { name: 'Services' }))
-      .toMatchTextContent('qits-example');
-    const paths = traces.getByRole('list', { name: 'Paths' });
-    const health = paths.getByRole('listitem', { name: '/health' });
-    await expect.element(health).toMatchTextContent('1 trace');
-    await expect.element(health).toMatchTextContent('slowest 5 ms');
-    const invoices = paths.getByRole('listitem', { name: '/invoices' });
-    await expect.element(invoices).toMatchTextContent('slowest 750 ms');
-    await expect.element(invoices).toMatchTextContent('1 errored');
-    await expect.element(invoices).toMatchTextContent('exception');
-    await expect.element(invoices).toMatchTextContent('2026-01-01 00:00:00.000');
-    // Open the errored path: its one trace below it.
-    await invoices.getByRole('button', { name: '/invoices' }).click();
-    await opened.idle();
-    const trace = invoices.getByRole('listitem', { name: 'GET /invoices' });
-    await expect.element(trace).toMatchTextContent('750 ms');
-    await expect.element(trace).toMatchTextContent('1 error');
-    await expect.element(trace).toMatchTextContent('2 spans');
-    await expect
-      .element(trace.getByRole('link', { name: 'trace 6a1f0c2b9d8e47f3a5b4c3d2e1f00a01' }))
-      .toHaveAttribute(
-        'href',
-        `/projects/${opened.project.slug}/observability/traces/6a1f0c2b9d8e47f3a5b4c3d2e1f00a01?source=${encodeURIComponent(await recordedSource())}`,
-      );
-    await opened.settled();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.each(['loaded', 'shell menus'])(
+    'shows a source’s traces newest first, grouped by path (%s)',
+    async (picture) => {
+      const { opened, view, traces } = await loaded();
+      await expect
+        .element(view.getByRole('list', { name: 'Services' }))
+        .toMatchTextContent('qits-example');
+      const paths = traces.getByRole('list', { name: 'Paths' });
+      const health = paths.getByRole('listitem', { name: '/health' });
+      await expect.element(health).toMatchTextContent('1 trace');
+      await expect.element(health).toMatchTextContent('slowest 5 ms');
+      const invoices = paths.getByRole('listitem', { name: '/invoices' });
+      await expect.element(invoices).toMatchTextContent('slowest 750 ms');
+      await expect.element(invoices).toMatchTextContent('1 errored');
+      await expect.element(invoices).toMatchTextContent('exception');
+      await expect.element(invoices).toMatchTextContent('2026-01-01 00:00:00.000');
+      // Open the errored path: its one trace below it.
+      await invoices.getByRole('button', { name: '/invoices' }).click();
+      await opened.idle();
+      const trace = invoices.getByRole('listitem', { name: 'GET /invoices' });
+      await expect.element(trace).toMatchTextContent('750 ms');
+      await expect.element(trace).toMatchTextContent('1 error');
+      await expect.element(trace).toMatchTextContent('2 spans');
+      await expect
+        .element(trace.getByRole('link', { name: 'trace 6a1f0c2b9d8e47f3a5b4c3d2e1f00a01' }))
+        .toHaveAttribute(
+          'href',
+          `/projects/${opened.project.slug}/observability/traces/6a1f0c2b9d8e47f3a5b4c3d2e1f00a01?source=${encodeURIComponent(await recordedSource())}`,
+        );
+      await opened.settled();
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it('open-telemetry-trace trace: a trace’s id opens the trace at the same source', async () => {
     const { opened, traces, source } = await loaded();
@@ -200,22 +207,29 @@ describe('ObservabilityTracesPage (screenshots)', () => {
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says a refusal needs qits:admin', async () => {
-    const { opened, view } = await render('?source=_service%2Fqits-example');
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    http.expectOne(SOURCES).flush(null, { status: 403, statusText: 'Forbidden' });
-    for (const read of reads(TRACES)) {
-      read.flush(null, { status: 403, statusText: 'Forbidden' });
-    }
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent('Reading telemetry needs qits:admin.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'refused'])(
+    'marks the page as loading, then says a refusal needs qits:admin (%s)',
+    async (picture) => {
+      const { opened, view } = await render('?source=_service%2Fqits-example');
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      http.expectOne(SOURCES).flush(null, { status: 403, statusText: 'Forbidden' });
+      for (const read of reads(TRACES)) {
+        read.flush(null, { status: 403, statusText: 'Forbidden' });
+      }
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent('Reading telemetry needs qits:admin.');
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+    },
+  );
 });

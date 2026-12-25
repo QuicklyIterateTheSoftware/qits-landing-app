@@ -102,34 +102,41 @@ describe('ObservabilityTracePage (screenshots)', () => {
     return rendered;
   }
 
-  it('shows the recorded trace: the waterfall, the root’s detail and the logs', async () => {
-    const { opened, view } = await loaded();
-    await expect.element(view).toMatchTextContent(TRACE_ID);
-    await expect.element(view).toMatchTextContent('2 spans · 1 service · 750 ms · 1 error span');
-    const waterfall = view.getByRole('region', { name: 'Waterfall' });
-    const root = waterfall.getByRole('button', { name: 'GET /invoices' });
-    await expect.element(root).toMatchTextContent('qits-example');
-    await expect.element(root).toMatchTextContent('ERROR');
-    await expect.element(root).toMatchTextContent('exception');
-    await expect.element(root).toMatchTextContent('2 logs');
-    await expect.element(root).toHaveAttribute('aria-pressed', 'true');
-    await expect
-      .element(waterfall.getByRole('button', { name: 'SELECT invoices' }))
-      .toMatchTextContent('600 ms');
-    const detail = view.getByRole('region', { name: 'Span detail' });
-    await expect
-      .element(detail)
-      .toMatchTextContent('java.lang.IllegalStateException: invoice store unreachable');
-    await expect.element(detail).toMatchTextContent('2026.1231.120000');
-    const logs = view.getByRole('region', { name: 'Correlated logs' });
-    await expect.element(logs).toMatchTextContent('listing invoices');
-    await expect.element(logs).toMatchTextContent('in GET /invoices');
-    await fitWholePage(opened);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.each(['loaded', 'shell menus'])(
+    'shows the recorded trace: the waterfall, the root’s detail and the logs (%s)',
+    async (picture) => {
+      const { opened, view } = await loaded();
+      await expect.element(view).toMatchTextContent(TRACE_ID);
+      await expect.element(view).toMatchTextContent('2 spans · 1 service · 750 ms · 1 error span');
+      const waterfall = view.getByRole('region', { name: 'Waterfall' });
+      const root = waterfall.getByRole('button', { name: 'GET /invoices' });
+      await expect.element(root).toMatchTextContent('qits-example');
+      await expect.element(root).toMatchTextContent('ERROR');
+      await expect.element(root).toMatchTextContent('exception');
+      await expect.element(root).toMatchTextContent('2 logs');
+      await expect.element(root).toHaveAttribute('aria-pressed', 'true');
+      await expect
+        .element(waterfall.getByRole('button', { name: 'SELECT invoices' }))
+        .toMatchTextContent('600 ms');
+      const detail = view.getByRole('region', { name: 'Span detail' });
+      await expect
+        .element(detail)
+        .toMatchTextContent('java.lang.IllegalStateException: invoice store unreachable');
+      await expect.element(detail).toMatchTextContent('2026.1231.120000');
+      const logs = view.getByRole('region', { name: 'Correlated logs' });
+      await expect.element(logs).toMatchTextContent('listing invoices');
+      await expect.element(logs).toMatchTextContent('in GET /invoices');
+      await fitWholePage(opened);
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it('shows a chosen span’s detail, in ?span=, without reading again', async () => {
     const { opened, view } = await loaded();
@@ -225,19 +232,26 @@ describe('ObservabilityTracePage (screenshots)', () => {
     for (const read of http.match(() => true)) read.flush(null, { status: 403, statusText: 'x' });
   });
 
-  it('marks the page as loading, then says a refusal needs qits:admin', async () => {
-    const { opened, view } = await render();
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    for (const read of reads()) read.flush(null, { status: 403, statusText: 'Forbidden' });
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent('Reading telemetry needs qits:admin.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'refused'])(
+    'marks the page as loading, then says a refusal needs qits:admin (%s)',
+    async (picture) => {
+      const { opened, view } = await render();
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      for (const read of reads()) read.flush(null, { status: 403, statusText: 'Forbidden' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent('Reading telemetry needs qits:admin.');
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+    },
+  );
 });

@@ -87,15 +87,22 @@ describe('RefinementRoomPage (screenshots)', () => {
     return { opened, view, frame };
   }
 
-  it('shows the room’s item, its moves and the project’s rooms', async () => {
-    const { opened, view, frame } = await shown(ROOM);
-    await expect.element(view.getByRole('navigation', { name: 'Refinement room' })).toBeVisible();
-    await expect
-      .element(view.getByRole('region', { name: 'Rooms' }))
-      .toMatchTextContent(/this room/);
-    await expect.element(frame).toMatchScreenshot('room-item', { kind: 'DATA' });
-    await shootShellMenus(opened, 'room-item');
-  });
+  it.each(['room-item', 'shell menus'])(
+    'shows the room’s item, its moves and the project’s rooms (%s)',
+    async (picture) => {
+      const { opened, view, frame } = await shown(ROOM);
+      await expect.element(view.getByRole('navigation', { name: 'Refinement room' })).toBeVisible();
+      await expect
+        .element(view.getByRole('region', { name: 'Rooms' }))
+        .toMatchTextContent(/this room/);
+      if (picture === 'room-item') {
+        await expect.element(frame).toMatchScreenshot('room-item', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'room-item');
+      }
+    },
+  );
 
   it.each([
     ['session', 'room-session', 'Desk: queued'],

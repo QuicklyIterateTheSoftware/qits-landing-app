@@ -84,40 +84,49 @@ describe('SwarmNodeNetworksPage (screenshots)', () => {
   /** The outcomes the test reached, as their marks name them. */
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
-  it('lists the node’s networks, the tab current', async (context) => {
-    if (!(await nodeRecorded())) context.skip();
-    const { opened, view, node } = await render(SWARM);
-    const recordedRows = await goldenMaster(SWARM, 'listNodeNetworks', SYSTEM);
-    await expect.element(node.getByRole('heading', { level: 1 })).toHaveTextContent('fake-host');
-    await expect
-      .element(
-        node
-          .getByRole('navigation', { name: 'Swarm node' })
-          .getByRole('link', { name: 'Networks' }),
-      )
-      .toHaveAttribute('aria-current', 'page');
-    // The tab shows in the Tasks section's place.
-    expect(node.getByRole('heading', { name: 'Tasks' }).elements()).toHaveLength(0);
-    const rows = view.getByRole('table', { name: 'Networks' }).getByRole('row').elements();
-    expect(rows).toHaveLength(recordedRows.length + 1);
-    expect(rows[0].textContent).toMatch(/Name\s*ID\s*Driver\s*Scope\s*Labels\s*Created/);
-    expect(rows[1].textContent).toMatch(
-      /qits-net\s*mulnl3uqqi0h\s*overlay\s*swarm\s*—\s*18 Aug 2026 02:13:24Z/,
-    );
-    await expect
-      .element(view)
-      .toMatchTextContent(`${recordedRows.length} network${recordedRows.length === 1 ? '' : 's'}`);
-    // From the pin that records the runner's lease bridge on: internal, labelled.
-    if (recordedRows.length > 1) {
-      expect(rows[2].textContent).toMatch(
-        /qits-system-runner-leases-d2616b57\s*internal\s*c8c43a515890\s*bridge\s*local\s*qits\.system\.runner=d2616b57-95a8-4e1b-865f-c10d8225ce5d\s*15 Aug 2026 06:44:01Z/,
+  it.for(['networks', 'shell menus'])(
+    'lists the node’s networks, the tab current (%s)',
+    async (picture, context) => {
+      if (!(await nodeRecorded())) context.skip();
+      const { opened, view, node } = await render(SWARM);
+      const recordedRows = await goldenMaster(SWARM, 'listNodeNetworks', SYSTEM);
+      await expect.element(node.getByRole('heading', { level: 1 })).toHaveTextContent('fake-host');
+      await expect
+        .element(
+          node
+            .getByRole('navigation', { name: 'Swarm node' })
+            .getByRole('link', { name: 'Networks' }),
+        )
+        .toHaveAttribute('aria-current', 'page');
+      // The tab shows in the Tasks section's place.
+      expect(node.getByRole('heading', { name: 'Tasks' }).elements()).toHaveLength(0);
+      const rows = view.getByRole('table', { name: 'Networks' }).getByRole('row').elements();
+      expect(rows).toHaveLength(recordedRows.length + 1);
+      expect(rows[0].textContent).toMatch(/Name\s*ID\s*Driver\s*Scope\s*Labels\s*Created/);
+      expect(rows[1].textContent).toMatch(
+        /qits-net\s*mulnl3uqqi0h\s*overlay\s*swarm\s*—\s*18 Aug 2026 02:13:24Z/,
       );
-    }
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('networks', { kind: 'DATA' });
-    await shootShellMenus(opened, 'networks');
-  });
+      await expect
+        .element(view)
+        .toMatchTextContent(
+          `${recordedRows.length} network${recordedRows.length === 1 ? '' : 's'}`,
+        );
+      // From the pin that records the runner's lease bridge on: internal, labelled.
+      if (recordedRows.length > 1) {
+        expect(rows[2].textContent).toMatch(
+          /qits-system-runner-leases-d2616b57\s*internal\s*c8c43a515890\s*bridge\s*local\s*qits\.system\.runner=d2616b57-95a8-4e1b-865f-c10d8225ce5d\s*15 Aug 2026 06:44:01Z/,
+        );
+      }
+      if (picture === 'networks') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('networks', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'networks');
+      }
+    },
+  );
 
   it('says a node listing no networks lists none', async (context) => {
     if (!(await nodeRecorded()) || !(await recorded(NO_NETWORKS))) context.skip();
@@ -152,25 +161,34 @@ describe('SwarmNodeNetworksPage (screenshots)', () => {
       .toMatchScreenshot('remote', { kind: 'NO_DATA' });
   });
 
-  it('marks the tab as loading, then says the networks cannot be read, with Retry', async (context) => {
-    if (!(await nodeRecorded())) context.skip();
-    const { opened, view } = await open();
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    http.expectOne(NETWORKS).flush(null, { status: 503, statusText: 'Service Unavailable' });
-    await opened.settled();
-    await expect.element(view).toMatchTextContent('The node’s networks cannot be read right now.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('unavailable', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    http.expectOne(NETWORKS).flush(await goldenMaster(SWARM, 'listNodeNetworks', SYSTEM));
-    await opened.settled();
-    await expect.element(view.getByRole('table', { name: 'Networks' })).toBeVisible();
-  });
+  it.for(['loading', 'unavailable'])(
+    'marks the tab as loading, then says the networks cannot be read, with Retry (%s)',
+    async (picture, context) => {
+      if (!(await nodeRecorded())) context.skip();
+      const { opened, view } = await open();
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      http.expectOne(NETWORKS).flush(null, { status: 503, statusText: 'Service Unavailable' });
+      await opened.settled();
+      await expect
+        .element(view)
+        .toMatchTextContent('The node’s networks cannot be read right now.');
+      if (picture === 'unavailable') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      http.expectOne(NETWORKS).flush(await goldenMaster(SWARM, 'listNodeNetworks', SYSTEM));
+      await opened.settled();
+      await expect.element(view.getByRole('table', { name: 'Networks' })).toBeVisible();
+    },
+  );
 
   it('reads the networks again on Refresh', async (context) => {
     if (!(await nodeRecorded())) context.skip();

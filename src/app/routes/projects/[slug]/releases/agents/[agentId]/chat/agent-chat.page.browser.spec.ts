@@ -98,38 +98,47 @@ describe('AgentChatPage (screenshots)', () => {
     return { opened, agentId: agent.agentId as string };
   }
 
-  it('shows a running agent’s transcript and its restored prompt draft', async () => {
-    const { opened, agentId } = await render();
-    http
-      .expectOne(`https://workspaces.test/workspaces/agent/${agentId}/log?channel=TRANSCRIPT`)
-      .flush(await goldenMaster(TURNS, 'getCommandLog', 'qits-workspace-daemon'));
-    http
-      .expectOne(`/workspaces/api/agents/${agentId}/prompt-draft`)
-      .flush(await goldenMaster(DRAFTED, 'getAgentPromptDraft', 'qits-workspaces'));
-    await opened.settled();
-    const view = page.elementLocator(opened.page);
-    const layout = page.elementLocator(opened.frame.querySelector('app-agent-layout')!);
-    await expect
-      .element(layout.getByRole('link', { name: 'Chat' }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect.element(view.getByText('Fixed: the user name is trimmed')).toBeVisible();
-    await expect.element(view.getByText('Restored draft from 4m ago')).toBeVisible();
-    await expect
-      .element(view.getByRole('textbox', { name: 'The prompt' }))
-      .toHaveValue('Check the rounding in the invoice totals.');
-    await expect.element(view.getByRole('button', { name: 'Record' })).not.toBeInTheDocument();
-    expect(sockets).toEqual([]);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('transcript', { kind: 'DATA' });
-    // The tab reads the transcript again every 3 s while the agent runs: the same turns.
-    const turns = await goldenMaster(TURNS, 'getCommandLog', 'qits-workspace-daemon');
-    await shootShellMenus(opened, 'transcript', 'DATA', async () => {
-      for (const read of http.match((r) => r.urlWithParams.includes(`/agent/${agentId}/log?`))) {
-        read.flush(turns);
+  it.each(['transcript', 'shell menus'])(
+    'shows a running agent’s transcript and its restored prompt draft (%s)',
+    async (picture) => {
+      const { opened, agentId } = await render();
+      http
+        .expectOne(`https://workspaces.test/workspaces/agent/${agentId}/log?channel=TRANSCRIPT`)
+        .flush(await goldenMaster(TURNS, 'getCommandLog', 'qits-workspace-daemon'));
+      http
+        .expectOne(`/workspaces/api/agents/${agentId}/prompt-draft`)
+        .flush(await goldenMaster(DRAFTED, 'getAgentPromptDraft', 'qits-workspaces'));
+      await opened.settled();
+      const view = page.elementLocator(opened.page);
+      const layout = page.elementLocator(opened.frame.querySelector('app-agent-layout')!);
+      await expect
+        .element(layout.getByRole('link', { name: 'Chat' }))
+        .toHaveAttribute('aria-current', 'page');
+      await expect.element(view.getByText('Fixed: the user name is trimmed')).toBeVisible();
+      await expect.element(view.getByText('Restored draft from 4m ago')).toBeVisible();
+      await expect
+        .element(view.getByRole('textbox', { name: 'The prompt' }))
+        .toHaveValue('Check the rounding in the invoice totals.');
+      await expect.element(view.getByRole('button', { name: 'Record' })).not.toBeInTheDocument();
+      expect(sockets).toEqual([]);
+      if (picture === 'transcript') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('transcript', { kind: 'DATA' });
       }
-    });
-  });
+      // The tab reads the transcript again every 3 s while the agent runs: the same turns.
+      const turns = await goldenMaster(TURNS, 'getCommandLog', 'qits-workspace-daemon');
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'transcript', 'DATA', async () => {
+          for (const read of http.match((r) =>
+            r.urlWithParams.includes(`/agent/${agentId}/log?`),
+          )) {
+            read.flush(turns);
+          }
+        });
+      }
+    },
+  );
 
   /** Answers the transcript and the saved draft, as the tab reads them. */
   async function answerTab(opened: OpenedRoute, agentId: string) {
