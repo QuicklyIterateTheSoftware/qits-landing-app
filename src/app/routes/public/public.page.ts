@@ -57,12 +57,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
             [class.hidden]="edge.state() === 'error'"
           >
             @if (edge.last(); as answer) {
-              <app-public-edge
-                [edge]="answer"
-                [known]="edge.known()"
-                [source]="edge.resource"
-                (changed)="edge.reload()"
-              />
+              <app-public-edge [edge]="answer" [known]="edge.known()" [source]="edge.resource" />
             }
           </ui-spinner>
         }

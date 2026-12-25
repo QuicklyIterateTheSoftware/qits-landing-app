@@ -6,24 +6,11 @@ import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
 import { filter, Subject } from 'rxjs';
 import { client as deploymentsClient } from '../../api/deployments/client.gen';
 import { provideHeyApiClient } from '../../api/deployments/client/client.gen';
-import {
-  EDGE_READ_FORBIDDEN,
-  ENDPOINT_FORBIDDEN,
-  PUBLIC_EDGE_POLL_MS,
-} from '$core/deployments/public-edge';
-import { deploymentsGoldenMasters } from '../../../testing/golden-masters';
+import { EDGE_READ_FORBIDDEN, PUBLIC_EDGE_POLL_MS } from '$core/deployments/public-edge';
 import { EDGE_NOW, PUBLIC_EDGES, type PublicEdgeCase } from '../../../testing/public-edge';
 import { PublicPage } from './public.page';
 
 const EDGE = '/deployments/api/public-edge';
-const ENDPOINT = '/deployments/api/endpoints/00000000-0000-4000-8000-000000000001';
-/** The recorded answers of the two writes; they are for a port, whose fields read are a path's too. */
-const answered = (operationId: string) =>
-  deploymentsGoldenMasters.body('a published port waiting for a person', operationId) as Record<
-    string,
-    unknown
-  >;
-
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -88,8 +75,6 @@ describe('PublicPage', () => {
     [...element().querySelectorAll<HTMLElement>('[data-public-path]')].find((each) =>
       each.dataset['publicPath']!.endsWith(path),
     )!;
-  const buttons = (within: ParentNode) =>
-    [...within.querySelectorAll('button')].map((each) => each.textContent?.trim());
   const press = async (label: string, within: ParentNode = element()) => {
     const found = [...within.querySelectorAll('button')].find(
       (each) => each.textContent?.trim() === label,
@@ -111,7 +96,6 @@ describe('PublicPage', () => {
       [...element().querySelectorAll('[data-host] h2')].map((host) => host.textContent?.trim()),
     ).toEqual(['mail.public.example.test', 'nodes.public.example.test']);
     expect(states()).toEqual([
-      ['/admin', 'refused'],
       ['/hooks', 'down'],
       ['/old', 'undeclared'],
       ['/download', 'live'],
@@ -130,7 +114,7 @@ describe('PublicPage', () => {
       '12,304',
     ]);
     expect(join.querySelector('[data-sentence]')?.textContent).toContain('Live since 24 Dec 2026');
-    expect(row('/admin').textContent).toContain('Refused by ada.');
+    expect(row('/taken').textContent).toContain('another one has it, or a limit is reached.');
   });
 
   it('names what is down and what is undeclared first', async () => {
@@ -160,7 +144,7 @@ describe('PublicPage', () => {
     expect(statement()).toContain(title);
     expect(statement()).toContain(text);
     expect(element().querySelector('[data-differences]')).toBeNull();
-    for (const [, state] of states()) expect(['unknown', 'refused', 'not public']).toContain(state);
+    for (const [, state] of states()) expect(['unknown', 'not public']).toContain(state);
     expect(states()).toContainEqual(['/join', 'unknown']);
   });
 
@@ -175,62 +159,9 @@ describe('PublicPage', () => {
     expect(element().textContent).toContain('No path to show');
   });
 
-  it('refuses a path only after it was confirmed, says what the answer adds, and reads again', async () => {
-    await open('agreeing');
-    await press('Refuse…', row('/join'));
-    const dialog = row('/join').querySelector('[role="alertdialog"]')!;
-    expect(dialog.textContent).toContain('Nobody outside the platform reaches');
-    await press('Keep it open', dialog);
-    expect(row('/join').querySelector('[role="alertdialog"]')).toBeNull();
-
-    await press('Refuse…', row('/join'));
-    await press('Refuse /join', row('/join'));
-    const post = http.expectOne(`${ENDPOINT}/refuse`);
-    expect(post.request.method).toBe('POST');
-    // The recorded answer, with the note of a path that a shorter one serves all the same.
-    post.flush({ ...answered('refuseEndpoint'), note: '/ serves it all the same' });
-    await redraw();
-    await answer('agreeing');
-    expect(row('/join').querySelector('[role="status"]')?.textContent).toBe(
-      'Refused. The edge drops the path within seconds. / serves it all the same',
-    );
-  });
-
-  it('opens a refused path again, and says when it is not public all the same', async () => {
+  it('only shows: no path has a button', async () => {
     await open('differing');
-    expect(buttons(row('/admin'))).toEqual(['Open again']);
-    await press('Open again', row('/admin'));
-    const post = http.expectOne(`${ENDPOINT}/approve`);
-    expect(post.request.method).toBe('POST');
-    // The recorded answer, with another application that has the path by now.
-    post.flush({ ...answered('approveEndpoint'), refused: 'mail-web has /admin' });
-    await redraw();
-    await answer('differing');
-    expect(row('/admin').querySelector('[role="status"]')?.textContent).toBe(
-      'No longer refused, but not public yet: mail-web has /admin',
-    );
-  });
-
-  it('says who may refuse a path when the viewer may not, and keeps it', async () => {
-    await open('agreeing');
-    await press('Refuse…', row('/join'));
-    await press('Refuse /join', row('/join'));
-    http.expectOne(`${ENDPOINT}/refuse`).flush(null, { status: 403, statusText: 'Forbidden' });
-    await redraw();
-    await answer('agreeing');
-    expect(row('/join').querySelector('[role="alert"]')?.textContent).toBe(ENDPOINT_FORBIDDEN);
-    expect(row('/join').dataset['state']).toBe('live');
-  });
-
-  it('offers nothing for a path that cannot be refused', async () => {
-    await open('differing');
-    expect(buttons(row('/old'))).toEqual([]);
-  });
-
-  it('names no person and offers nothing for a path that no person refused', async () => {
-    await open('differing');
-    expect(row('/taken').textContent).not.toContain('Refused by');
-    expect(buttons(row('/taken'))).toEqual([]);
+    expect(element().querySelectorAll('app-public-edge button')).toHaveLength(0);
   });
 
   it('shows a path once for each application during a hand-over', async () => {

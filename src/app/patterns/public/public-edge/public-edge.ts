@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { QitsEntity, QitsField, type QitsResourceRef } from '@qits/angular';
 import type { PublicEdge, PublicPath } from '$core/deployments/deployments.consumes';
 import {
@@ -91,7 +91,7 @@ import { Chip } from '$ui/components/chip/chip';
                 class="mt-1 mb-0 break-words text-fg-soft"
                 [fieldOf]="path"
                 [qitsField]="{
-                  derived: ['live', 'liveSince', 'difference', 'differenceSince', 'refusedBy'],
+                  derived: ['live', 'liveSince', 'difference', 'differenceSince', 'refused'],
                 }"
               >
                 {{ sentenceOf(path) }}
@@ -116,13 +116,7 @@ import { Chip } from '$ui/components/chip/chip';
         </h2>
         <ul class="m-0 grid list-none gap-2 p-0" [attr.aria-label]="'Paths of ' + host.host">
           @for (path of host.paths; track key(path)) {
-            <li
-              app-public-path
-              [path]="path"
-              [known]="known()"
-              [source]="source()"
-              (changed)="changed.emit()"
-            ></li>
+            <li app-public-path [path]="path" [known]="known()" [source]="source()"></li>
           }
         </ul>
       </section>
@@ -139,8 +133,6 @@ export class PublicEdgeView {
   readonly known = input.required<boolean>();
   /** The read the answer is from, for the data marks. */
   readonly source = input.required<Pick<QitsResourceRef<unknown>, 'operation'>>();
-  /** A path was refused or opened again, or that failed. */
-  readonly changed = output<void>();
 
   private readonly paths = computed(() => this.edge().paths ?? []);
   protected readonly hosts = computed(() => byHost(this.paths()));
