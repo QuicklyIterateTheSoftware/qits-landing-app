@@ -17,8 +17,8 @@ import { AgentOverviewPage } from './agent-overview.page';
 const SLUG = 'contract-00000001';
 const AGENT_ID = '00000000-0000-4000-8000-0000000000a1';
 const WORK_URL = `/projects/api/projects/${SLUG}/work?assigneeId=${AGENT_ID}`;
-const requestsUrl = (agent: string) =>
-  `/release/api/projects/${SLUG}/release-requests?state=all&agent=${agent}`;
+const requestsUrl = (agent: string, limit = 21) =>
+  `/release/api/projects/${SLUG}/release-requests?state=all&agent=${agent}&limit=${limit}`;
 const WAITS_URL = `/workspaces/api/agents?projectId=${SLUG}&state=ACTIVE`;
 const FAILED = { status: 500, statusText: 'Server Error' };
 
@@ -207,6 +207,35 @@ describe('AgentOverviewPage', () => {
     more.click();
     await run(fixture);
     expect(rows(work)).toHaveLength(25);
+    expect(more.classList.contains('hidden')).toBe(true);
+  });
+
+  it('reads the release requests of a busy agent a chunk at a time', async () => {
+    const some = (count: number) => ({
+      requests: Array.from({ length: count }, (_, i) => ({
+        qualifiedId: `qapp-rr-${count - i}`,
+        repoName: 'qits-app',
+        state: 'FINALIZED',
+        version: `2026.1.${count - i}`,
+      })),
+    });
+    const fixture = create({ agentId: AGENT_ID, name: 'developer', kind: 'STANDING' });
+    await run(fixture);
+    http.expectOne(requestsUrl('developer')).flush(some(21));
+    await run(fixture);
+    const list = section(fixture, 'agent-requests');
+    const more = [...list.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Show more release requests'),
+    )!;
+    expect(rows(list)).toHaveLength(20);
+    expect(more.classList.contains('hidden')).toBe(false);
+    more.click();
+    await run(fixture);
+    // What showed stays until the longer list is read.
+    expect(rows(list).length).toBeGreaterThanOrEqual(20);
+    http.expectOne(requestsUrl('developer', 41)).flush(some(30));
+    await run(fixture);
+    expect(rows(list)).toHaveLength(30);
     expect(more.classList.contains('hidden')).toBe(true);
   });
 

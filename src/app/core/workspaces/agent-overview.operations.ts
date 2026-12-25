@@ -22,7 +22,8 @@ export const AGENT_WORK = qitsOperation({
 
 /**
  * Every release request an agent takes part in (`listProjectReleaseRequests?state=all&agent=`): it
- * opened or joined it, or added a branch.
+ * opened or joined it, or added a branch. Always with a `limit`: a long-running agent takes part in
+ * more than a thousand, megabytes of them. The open ones come first, then the newest ended ones.
  */
 export const AGENT_RELEASE_REQUESTS = qitsOperation({
   provider: 'qits-release-service',

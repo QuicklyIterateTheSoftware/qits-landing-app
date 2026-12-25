@@ -12,7 +12,7 @@ describe('agent-overview', () => {
       item('qits-100', 'DROPPED'),
       item('qits-7', 'VERIFIED'),
     ]);
-    expect(ordered.map((i) => i.qualifiedId)).toEqual(['qits-3', 'qits-7', 'qits-100', 'qits-9']);
+    expect(ordered.map((i) => i.qualifiedId)).toEqual(['qits-3', 'qits-100', 'qits-9', 'qits-7']);
   });
 
   it('says why an open request stands where it does, and an ended one’s version', () => {

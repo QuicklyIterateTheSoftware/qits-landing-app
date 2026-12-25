@@ -22,6 +22,8 @@ import { AGENT_RELEASE_REQUESTS, AGENT_WORK } from './agent-overview.operations'
  * by its id. So the request is composed ({@link byHolderId}): the same seed and entities, with the id
  * the provider's directory of holders always gives that agent (its `testkit.HolderID`). The answer
  * also holds the agent's closed item there, hence `lists`: one or more, each of the recorded shape.
+ * The release requests are recorded without the `limit` the app sends, so that is added
+ * ({@link withLimit}); it keeps both recorded ones.
  */
 const CONSUMER = 'qits-landing-app';
 const PROJECTS = 'qits-projects-goservice';
@@ -51,6 +53,15 @@ const byHolderId = (masters: GoldenMasters): GoldenMasters => ({
     ...masters.operation(state, operationId),
     query: { assigneeId: DEVELOPER_ID },
   }),
+});
+
+/** `masters` with the read of {@link TAKES_PART} asking for the page's first chunk. */
+const withLimit = (masters: GoldenMasters): GoldenMasters => ({
+  ...masters,
+  operation: (state, operationId) => {
+    const operation = masters.operation(state, operationId);
+    return { ...operation, query: { ...operation.query, limit: '21' } };
+  },
 });
 
 /** Runs `call` in an injection context. */
@@ -113,7 +124,7 @@ describe('qits-landing-app’s pacts: an agent’s Overview', () => {
     }));
 
   it('show-agent-release-requests: every release request an agent takes part in', () =>
-    addGoldenInteraction(releasePact, releaseGoldenMasters, {
+    addGoldenInteraction(releasePact, withLimit(releaseGoldenMasters), {
       provider: 'qits-release-service',
       state: TAKES_PART,
       operationId: AGENT_RELEASE_REQUESTS.operationId,
@@ -128,7 +139,7 @@ describe('qits-landing-app’s pacts: an agent’s Overview', () => {
       const { data, error } = await injected(() =>
         AGENT_RELEASE_REQUESTS.fetch({
           path: { projectId },
-          query: { state: 'all', agent: agentId },
+          query: { state: 'all', agent: agentId, limit: 21 },
         }),
       );
       expect(error).toBeUndefined();

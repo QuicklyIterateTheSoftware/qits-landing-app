@@ -117,7 +117,9 @@ describe('AgentLayout (screenshots)', () => {
       .expectOne(`/projects/api/projects/${slug}/work?assigneeId=${agentId}`)
       .flush(await goldenMaster(HELD, 'listProjectWork'));
     http
-      .expectOne(`/release/api/projects/${slug}/release-requests?state=all&agent=${agentId}`)
+      .expectOne(
+        `/release/api/projects/${slug}/release-requests?state=all&agent=${agentId}&limit=21`,
+      )
       .flush(await goldenMaster(TAKES_PART, 'listProjectReleaseRequests', 'qits-release'));
     await opened.settled();
   }

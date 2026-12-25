@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   inject,
+  linkedSignal,
   PLATFORM_ID,
   signal,
   type Signal,
@@ -49,7 +50,8 @@ import { Tag } from '$ui/components/tag/tag';
 /**
  * An agent's Overview tab, at its bare address (qits-5254): what the `qits` CLI shows above an
  * agent's terminal. The work assigned to the agent (open items first), the release requests it takes
- * part in (as qits-release orders them: open first, then the newest) and its open waits, each with
+ * part in (as qits-release orders them: open first, then the newest; read a chunk at a time, one more
+ * than shows, which says whether there are more) and its open waits, each with
  * since when and until when. A long list shows in chunks (`OVERVIEW_CHUNK`).
  *
  * The agent is the layout's (`OPEN_AGENT`), the waits the project's ACTIVE agents'
@@ -261,6 +263,9 @@ export class AgentOverviewPage {
     return agent && participantOf(agent);
   });
 
+  /** How many requests show. */
+  private readonly requestsLimit = signal(OVERVIEW_CHUNK);
+
   protected readonly work = qitsResource(
     AGENT_WORK,
     () => {
@@ -282,7 +287,7 @@ export class AgentOverviewPage {
       const projectId = this.project();
       const agent = this.participant();
       return projectId && agent
-        ? { path: { projectId }, query: { state: 'all', agent } }
+        ? { path: { projectId }, query: { state: 'all', agent, limit: this.requestsLimit() + 1 } }
         : undefined;
     },
     {
@@ -299,9 +304,18 @@ export class AgentOverviewPage {
   protected readonly items = computed(() =>
     orderedWork(this.work.hasValue() ? (this.work.value()?.entities ?? []) : []),
   );
-  protected readonly taken: Signal<readonly AgentReleaseRequest[]> = computed(() =>
-    this.requests.hasValue() ? (this.requests.value()?.requests ?? []) : [],
-  );
+  /** What was answered last: a longer list keeps the shown rows until it is read. */
+  protected readonly taken: Signal<readonly AgentReleaseRequest[]> = linkedSignal<
+    { readonly agent: string | undefined; readonly read: readonly AgentReleaseRequest[] | null },
+    readonly AgentReleaseRequest[]
+  >({
+    source: () => ({
+      agent: this.participant(),
+      read: this.requests.hasValue() ? (this.requests.value()?.requests ?? []) : null,
+    }),
+    computation: ({ agent, read }, previous) =>
+      read ?? (previous && previous.source.agent === agent ? previous.value : []),
+  });
   protected readonly waits = computed(
     () => this.active.agents().find((a) => a.agentId === this.assigneeId())?.waits ?? [],
   );
@@ -312,7 +326,6 @@ export class AgentOverviewPage {
   protected readonly waitsSource = sourceMark(LIST_PROJECT_ACTIVE_AGENTS);
 
   private readonly workLimit = signal(OVERVIEW_CHUNK);
-  private readonly requestsLimit = signal(OVERVIEW_CHUNK);
   protected readonly shownWork = computed(() => this.items().slice(0, this.workLimit()));
   protected readonly shownRequests = computed(() => this.taken().slice(0, this.requestsLimit()));
 

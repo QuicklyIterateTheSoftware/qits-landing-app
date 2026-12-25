@@ -14,9 +14,15 @@ export const AGENT_WORK_EVENTS: readonly string[] = [
 /** How many rows a list shows at first, and how many more each "Show more" adds. */
 export const OVERVIEW_CHUNK = 20;
 
-const CLOSED_WORK: ReadonlySet<string> = new Set(['DONE', 'DROPPED', 'RESOLVED', 'OBSOLETE']);
+const CLOSED_WORK: ReadonlySet<string> = new Set([
+  'VERIFIED',
+  'DONE',
+  'DROPPED',
+  'RESOLVED',
+  'OBSOLETE',
+]);
 
-/** Whether nothing is left to do on `item`. */
+/** Whether nothing is left to do for the agent on `item`: VERIFIED work waits for a person. */
 export function isClosedWork(item: AgentWorkItem): boolean {
   return CLOSED_WORK.has(item.status ?? '');
 }

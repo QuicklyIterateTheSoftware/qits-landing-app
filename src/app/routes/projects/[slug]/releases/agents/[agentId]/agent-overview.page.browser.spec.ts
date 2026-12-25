@@ -66,7 +66,7 @@ describe('AgentOverviewPage (screenshots)', () => {
       opened,
       work: http.expectOne(`/projects/api/projects/${slug}/work?assigneeId=${agent.agentId}`),
       requests: http.expectOne(
-        `/release/api/projects/${slug}/release-requests?state=all&agent=${agent.agentId}`,
+        `/release/api/projects/${slug}/release-requests?state=all&agent=${agent.agentId}&limit=21`,
       ),
     };
   }
