@@ -166,7 +166,7 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
-      <app-page-layout [title]="title()" [titleMarks]="titleMarks()" [actions]="actions">
+      <app-page-layout [title]="title()" [titleMarks]="titleMarks()" titleUncut [actions]="actions">
         <p class="mt-0 mb-4 text-sm">
           <a
             class="text-accent no-underline hover:underline"
@@ -228,7 +228,7 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
                 <h2 class="m-0 mb-2 text-base font-semibold text-fg" id="deployment-request-facts">
                   The request
                 </h2>
-                <dl class="m-0 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 text-sm">
+                <dl class="m-0 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
                   <dt class="text-fg-muted">Gate</dt>
                   <dd class="m-0 flex flex-col items-start gap-2">
                     <span class="flex flex-wrap items-center gap-2">
@@ -256,10 +256,10 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
                           ></span
                         >
                       }
-                      <div class="flex flex-wrap items-center gap-2">
+                      <div class="flex max-w-full flex-wrap items-center gap-2">
                         <ui-action-button [action]="approve()" />
                         <input
-                          class="h-8 min-w-48 rounded-md border border-line-strong bg-surface px-2 text-sm text-fg"
+                          class="h-8 max-w-full min-w-48 rounded-md border border-line-strong bg-surface px-2 text-sm text-fg"
                           type="text"
                           [value]="note()"
                           [disabled]="inFlight() !== null"

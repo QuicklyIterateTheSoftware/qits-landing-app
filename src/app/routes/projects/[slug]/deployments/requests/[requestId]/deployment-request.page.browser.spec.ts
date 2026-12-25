@@ -192,6 +192,39 @@ describe('DeploymentRequestPage (screenshots)', () => {
     await shoot(opened, 'waits-for-another-project');
   });
 
+  it.each([360, 390])(
+    'cuts nothing off on a phone %i px wide, the heading least of all',
+    async (width) => {
+      const { opened, view } = await answered(WAITS_FOR_REQUEST, true);
+      await page.viewport(width, 844);
+      await opened.idle();
+      const heading = view.getByRole('heading', { level: 1 }).element() as HTMLElement;
+      // The bar the button is in: its background hides what it covers.
+      const actions = opened.page.querySelector('[data-page-actions]')!;
+      /** Each drawn line of the heading: inside the window, and not under the bar. */
+      const check = () => {
+        const bar = actions.getBoundingClientRect();
+        expect(bar.width).toBeGreaterThan(0);
+        const range = document.createRange();
+        range.selectNodeContents(heading);
+        const lines = [...range.getClientRects()].filter((line) => line.width > 0);
+        expect(lines.length).toBeGreaterThan(0);
+        for (const line of lines) {
+          expect(line.right).toBeLessThanOrEqual(width);
+          // A line's box is a little taller than its text: 4 px of overlap are empty.
+          const beside = line.bottom > bar.top + 4 && line.top < bar.bottom - 4;
+          if (beside) expect(line.right).toBeLessThanOrEqual(bar.left);
+        }
+      };
+      expect(heading.textContent?.trim()).toMatch(/^2026\.\d{4}\.\d{6} · /);
+      check();
+      // The longest application name in use, which no recording has.
+      heading.textContent = '2026.1224.101507 · qits-network-access-goservice';
+      check();
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+    },
+  );
+
   it('says which toggle a held deployment waits for', async () => {
     const { opened, view } = await answered(WAITS_FOR_TOGGLE, true);
     await expect
