@@ -27,6 +27,7 @@ import type { ReviewThreads } from '$core/release-requests/release-threads.consu
 import { START_RELEASE_THREAD } from '$core/release-requests/release-threads.operations';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
+import { ImagePaste } from '$ui/components/image-paste/image-paste';
 
 /**
  * What a start box holds while a person writes. A parent that draws the box in a place that moves
@@ -64,11 +65,15 @@ export function threadDraft(): ThreadDraft {
  * than the one on show, so its lines may have moved. A refusal is said as the service words it, and
  * the typed text stays. What is typed and how its write stands is the `draft`, its own unless the
  * parent hands one in.
+ *
+ * An image pasted into the box is stored for `project` (else the request's) and its Markdown written
+ * into the draft (`uiImagePaste`, qits-5210); Comment waits while it uploads, and a refusal is the
+ * draft's `failure`.
  */
 @Component({
   selector: 'app-release-thread-start',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton],
+  imports: [ActionButton, ImagePaste],
   host: { class: 'block min-w-0' },
   template: `
     <div class="flex flex-col gap-2">
@@ -86,6 +91,10 @@ export function threadDraft(): ThreadDraft {
         "
         [value]="draft().body()"
         (input)="typed($event)"
+        [uiImagePaste]="imageProject()"
+        (uiImagePasteText)="draft().body.set($event)"
+        (uiImagePasteFailure)="draft().failure.set($event)"
+        (uiImagePasteBusy)="uploading.set($event)"
       ></textarea>
       <div class="flex flex-wrap justify-end gap-2">
         @if (anchor()) {
@@ -110,6 +119,8 @@ export class ReleaseThreadStart {
   readonly threads = input.required<QitsResourceRef<ReviewThreads>>();
   /** The lines the thread is about; left out for the whole request. */
   readonly anchor = input<AskedAnchor | undefined>(undefined);
+  /** The project's slug: a pasted image is stored for it (qits-5210); else the request's. */
+  readonly project = input<string | undefined>(undefined);
 
   /** What is typed, and how its write stands; its own unless the parent keeps it. */
   readonly draft = input<ThreadDraft>(threadDraft());
@@ -121,10 +132,17 @@ export class ReleaseThreadStart {
 
   protected readonly position = computed(() => anchorLabel(this.anchor()));
 
+  /** An image pasted into the box is being stored. */
+  protected readonly uploading = signal(false);
+
+  protected readonly imageProject = computed(
+    () => this.project() || this.request().projectSlug || undefined,
+  );
+
   protected readonly commentAction = computed((): Action => ({
     label: this.draft().writing() ? 'Commenting…' : 'Comment',
     variant: 'success',
-    disabled: !this.draft().body().trim() || this.draft().writing(),
+    disabled: !this.draft().body().trim() || this.draft().writing() || this.uploading(),
     callback: () => void this.start(),
   }));
 
@@ -143,7 +161,7 @@ export class ReleaseThreadStart {
     // The draft at the press: the parent may hand in another before the answer comes.
     const draft = this.draft();
     const body = draft.body();
-    if (!body.trim() || draft.writing()) return;
+    if (!body.trim() || draft.writing() || this.uploading()) return;
     // The fold the reader chose the lines on, not the one on show by the time the answer comes.
     const request = this.request();
     draft.writing.set(true);

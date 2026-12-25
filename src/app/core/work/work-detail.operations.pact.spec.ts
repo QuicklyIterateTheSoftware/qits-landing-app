@@ -340,7 +340,6 @@ describe('qits-landing-app → qits-projects-goservice pact: the work detail ope
         const { data } = await at(server.url, () =>
           WORK_DOSSIER_ASSETS.fetch({ path: { qualifiedId } }),
         );
-        expect(data?.assets?.[0]?.url).toContain('/content');
         expect(data?.assets?.[0]?.id).toBeTruthy();
       },
     ));

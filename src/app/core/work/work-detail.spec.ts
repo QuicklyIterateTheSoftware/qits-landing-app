@@ -10,6 +10,7 @@ import {
   commentRunRefusal,
   detailState,
   editCommentParams,
+  figureAddress,
   figuresOf,
   withComment,
 } from './work-detail';
@@ -34,17 +35,55 @@ const COMMENTED = 'a ticket with a comment';
 const params = (state: string) => projectsGoldenMasters.operation(state, 'getWork').params;
 
 describe('work detail', () => {
-  it('maps an epic’s figures from the address its pages name to the `/work` content door', () => {
+  it('maps an epic’s figures from their id to the `/work` content door', () => {
     const ref = params(EPIC)['qualifiedId'];
-    const epicId = params(EPIC)['epicId'];
     const asset = params(EPIC)['figureAssetId'];
     const assets = goldenMaster(EPIC, 'listWorkDossierAssets').assets;
-    // The pages name the figure by its stored address; the browser loads it from the `/work` door.
-    const url = `/epics/${epicId}/dossier-assets/${asset}/content`;
     expect(figuresOf('https://projects.test', ref, assets)).toEqual({
-      [url]: `https://projects.test/projects/api/work/${ref}/dossier-assets/${asset}/content`,
+      [asset]: `https://projects.test/projects/api/work/${ref}/dossier-assets/${asset}/content`,
     });
     expect(figuresOf('https://projects.test', ref, [])).toEqual({});
+  });
+
+  describe('figureAddress (qits-5256)', () => {
+    // Spelled out, not read from a recording: stored pages keep the old address for good.
+    const ID = '3f0c1a52-7d0e-4b8e-9a53-0c1d2e3f4a5b';
+    const served = `https://projects.test/projects/api/work/qits-100/dossier-assets/${ID}/content`;
+    const figures = figuresOf('https://projects.test', 'qits-100', [{ id: ID, label: 'Flow' }]);
+
+    it.each([
+      `/epics/11111111-2222-4333-8444-555555555555/dossier-assets/${ID}/content`,
+      `/projects/api/work/qits-100/dossier-assets/${ID}/content`,
+      `https://projects.example.org/projects/api/work/qits-100/dossier-assets/${ID}/content`,
+      // Another host, or a user in front of it: the figure still comes from qits-projects alone.
+      `https://elsewhere.example/projects/api/work/qits-100/dossier-assets/${ID}/content`,
+      `https://projects.test@elsewhere.example/projects/api/work/x/dossier-assets/${ID}/content`,
+    ])('serves a listed figure from this app’s API origin: %s', (url) => {
+      expect(figureAddress(figures, url)).toBe(served);
+    });
+
+    it.each([
+      // An id that is not listed, in each spelling; the last two are names every object has.
+      '/epics/e/dossier-assets/unknown/content',
+      '/projects/api/work/qits-100/dossier-assets/unknown/content',
+      'https://projects.example.org/projects/api/work/qits-100/dossier-assets/unknown/content',
+      '/epics/e/dossier-assets/constructor/content',
+      '/epics/e/dossier-assets/__proto__/content',
+      // Not a figure's address, though it holds a listed id.
+      ID,
+      `/dossier-assets/${ID}/content`,
+      `/epics/e/dossier-assets/${ID}`,
+      `/epics/e/dossier-assets/${ID}/content?x=1`,
+      `/epics/e/f/dossier-assets/${ID}/content`,
+      `https://elsewhere.example/x/projects/api/work/qits-100/dossier-assets/${ID}/content`,
+      `https://elsewhere.example/?u=/projects/api/work/qits-100/dossier-assets/${ID}/content`,
+      `//elsewhere.example/projects/api/work/qits-100/dossier-assets/${ID}/content`,
+      `javascript:/epics/e/dossier-assets/${ID}/content`,
+      'https://elsewhere.example/flow.png',
+      '',
+    ])('leaves any other address as written: %s', (url) => {
+      expect(figureAddress(figures, url)).toBe(url);
+    });
   });
 
   describe('detailState', () => {

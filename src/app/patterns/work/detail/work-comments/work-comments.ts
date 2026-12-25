@@ -39,6 +39,7 @@ import type { WorkEntry } from '$core/work/work.consumes';
 import { ADD_WORK_COMMENT } from '$core/work/work.operations';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
+import { ImagePaste } from '$ui/components/image-paste/image-paste';
 import { Markdown } from '$ui/components/markdown/markdown';
 import { EmptyText } from '$ui/components/spinner/empty-text';
 
@@ -74,11 +75,23 @@ type CommentWrite = 'add' | 'save' | 'delete';
  * `qitsMutation(DELETE_WORK_COMMENT)`; the comment leaves the thread's read at once
  * (`withoutComment`). qits-projects lets an admin or the project's delivery desk delete one, so it
  * shows on every comment and a refusal (a 403) is said below.
+ *
+ * An image pasted into either box is stored for the project and its Markdown written into the box
+ * (`uiImagePaste`, qits-5210); Comment and Save wait while it uploads, and a refusal is said below.
  */
 @Component({
   selector: 'app-work-comments',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, DatePipe, EmptyText, Markdown, QitsEntity, QitsEntityList, QitsField],
+  imports: [
+    ActionButton,
+    DatePipe,
+    EmptyText,
+    ImagePaste,
+    Markdown,
+    QitsEntity,
+    QitsEntityList,
+    QitsField,
+  ],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-3" aria-label="Comments">
@@ -132,6 +145,10 @@ type CommentWrite = 'add' | 'save' | 'delete';
                   aria-label="Edit the comment"
                   [value]="draft()"
                   (input)="draft.set(valueOf($event))"
+                  [uiImagePaste]="imageProject()"
+                  (uiImagePasteText)="draft.set($event)"
+                  (uiImagePasteFailure)="failure.set($event)"
+                  (uiImagePasteBusy)="editUploading.set($event)"
                 ></textarea>
                 <div class="mt-2 flex justify-end gap-2">
                   <ui-action-button [action]="cancelAction()" />
@@ -160,6 +177,10 @@ type CommentWrite = 'add' | 'save' | 'delete';
           [placeholder]="placeholder()"
           [value]="composed()"
           (input)="composed.set(valueOf($event))"
+          [uiImagePaste]="imageProject()"
+          (uiImagePasteText)="composed.set($event)"
+          (uiImagePasteFailure)="failure.set($event)"
+          (uiImagePasteBusy)="uploading.set($event)"
         ></textarea>
         <div class="flex justify-end">
           <ui-action-button [action]="commentAction()" />
@@ -192,6 +213,17 @@ export class WorkComments {
   /** The comment whose Delete was pressed once: the next press deletes it. */
   protected readonly armed = signal<string | null>(null);
   protected readonly failure = signal<string | null>(null);
+  /** An image pasted into the comment box, or into the edited comment's, is being stored. */
+  protected readonly uploading = signal(false);
+  protected readonly editUploading = signal(false);
+
+  /**
+   * The project a pasted image is stored for (qits-5210): `project`, else the project part of the
+   * item's qualified id (`<slug>-<n>`).
+   */
+  protected readonly imageProject = computed(
+    () => this.project() || this.entry().qualifiedId?.replace(/-\d+$/, '') || undefined,
+  );
 
   /** The thread's comments, oldest first; none until it is read. */
   /** The thread as read; none until it is in, and after a failed first read. */
@@ -225,14 +257,14 @@ export class WorkComments {
   protected readonly commentAction = computed((): Action => ({
     label: this.writing() === 'add' ? 'Commenting…' : 'Comment',
     variant: 'success',
-    disabled: !this.composed().trim() || this.writing() !== null,
+    disabled: !this.composed().trim() || this.writing() !== null || this.uploading(),
     callback: () => void this.add(),
   }));
 
   protected readonly saveAction = computed((): Action => ({
     label: this.writing() === 'save' ? 'Saving…' : 'Save',
     variant: 'success',
-    disabled: !this.draft().trim() || this.writing() !== null,
+    disabled: !this.draft().trim() || this.writing() !== null || this.editUploading(),
     callback: () => void this.save(),
   }));
 
@@ -324,12 +356,15 @@ export class WorkComments {
   }
 
   private startEditing(comment: CommentEntry): void {
+    this.editUploading.set(false);
     this.draft.set(comment.body ?? '');
     this.failure.set(null);
     this.editing.set(comment.id ?? null);
   }
 
   private stopEditing(): void {
+    // A box taken away mid-upload tells nothing more.
+    this.editUploading.set(false);
     this.editing.set(null);
     this.draft.set('');
     this.failure.set(null);
@@ -337,7 +372,7 @@ export class WorkComments {
 
   private async add(): Promise<void> {
     const body = this.composed().trim();
-    if (!body || this.writing()) return;
+    if (!body || this.writing() || this.uploading()) return;
     this.writing.set('add');
     this.failure.set(null);
     const refusal = await this.write(() =>
@@ -354,7 +389,7 @@ export class WorkComments {
   private async save(): Promise<void> {
     const commentId = this.editing();
     const body = this.draft().trim();
-    if (!commentId || !body || this.writing()) return;
+    if (!commentId || !body || this.writing() || this.editUploading()) return;
     this.writing.set('save');
     this.failure.set(null);
     const refusal = await this.write(() =>

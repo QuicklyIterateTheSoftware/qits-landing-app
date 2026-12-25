@@ -20,6 +20,7 @@ import {
   sourceMark,
   type QitsResourceRef,
 } from '@qits/angular';
+import { readAsDataUrl } from '$core/images/image-paste';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import type {
@@ -465,14 +466,4 @@ export class RoomChat {
       this.timer = null;
     }
   }
-}
-
-/** A file's bytes as a `data:` URL. */
-function readAsDataUrl(file: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result ?? ''));
-    reader.onerror = () => reject(reader.error ?? new Error('The file could not be read.'));
-    reader.readAsDataURL(file);
-  });
 }

@@ -2254,6 +2254,12 @@
     },
     {
       "provider": "qits-deployments-goservice",
+      "state": "a held deployment request that waits for a release request of another project",
+      "operationId": "getDeploymentRequest",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
+    {
+      "provider": "qits-deployments-goservice",
       "state": "a held deployment request that waits for a toggle",
       "operationId": "getDeploymentRequest",
       "route": "projects/:slug/deployments/requests/:requestId"

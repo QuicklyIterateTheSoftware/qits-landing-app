@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -55,7 +56,8 @@ interface ShownGroup {
  * headings) sits below them instead of under them. The actions float right and come
  * first; the header after them is a box of its own (flex) beside the float, so a long title wraps
  * there first. Once less than 12rem is left beside the actions, the header moves below them: the
- * actions keep line 1. The content clears both. A float's sticky box is bound by this component's
+ * actions keep line 1. With `titleUncut` it moves once the title's longest word does not fit beside
+ * them. The content clears both. A float's sticky box is bound by this component's
  * whole box, not by a row, which is why it is not a flex or grid row. Pinned, the actions keep a
  * surface background.
  * Fallback content (`<ng-content>`'s own children) shows the inputs only when nothing is
@@ -96,7 +98,10 @@ interface ShownGroup {
         }
       </ng-content>
     </div>
-    <div class="flex min-h-10 min-w-[min(12rem,100%)] items-center">
+    <div
+      class="flex min-h-10 min-w-[min(12rem,100%)] items-center"
+      [style.min-width]="titleUncut() ? 'min-content' : null"
+    >
       <ng-content select="[slot=header], [uiPageHeader]">
         <h1
           class="m-0 text-3xl leading-[1.1] font-bold"
@@ -134,6 +139,12 @@ export class PageLayoutComponent {
    * (`<qits-commit-message>`, qits-5272). None (the default) prints the title as it is.
    */
   readonly titleProject = input<string | undefined>(undefined);
+
+  /**
+   * For a title with a word wider than the room a phone leaves beside the actions (a version): the
+   * header then moves below the actions instead of running under them.
+   */
+  readonly titleUncut = input(false, { transform: booleanAttribute });
 
   /** The page's actions, unless actions are projected. */
   readonly actions = input<readonly (Action | ActionGroup)[]>([]);

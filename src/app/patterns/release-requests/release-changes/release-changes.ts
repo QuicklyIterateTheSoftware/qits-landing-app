@@ -404,6 +404,7 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
                         [request]="request()"
                         [threads]="read"
                         [anchor]="anchor()"
+                        [project]="slug()"
                         [draft]="draft()"
                         (started)="close()"
                         (cancelled)="cancel()"
