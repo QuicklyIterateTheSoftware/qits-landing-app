@@ -39,7 +39,13 @@ import { payloadField } from '$core/events/refresh-on';
 import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { ContractsBundles } from '$core/contracts/contracts-bundles';
-import { cutsHighlight } from '$core/ui-builder/frame-highlight';
+import { HIGHLIGHT, highlight, highlightCss } from '$core/ui-builder/frame-highlight';
+import {
+  hoverMark,
+  markCuts,
+  WIREFRAME_LEGEND,
+  wireframeCss,
+} from '$core/ui-builder/frame-wireframe';
 import { callCardinality, joinEntities, type EntityUsage } from '$core/ui-builder/entity-map';
 import { BUILDER_MARKS } from '$core/ui-builder/builder-marks';
 import { ContractsCatalog, type ContractsSite } from '$core/ui-builder/contracts-catalog';
@@ -202,23 +208,6 @@ const CARDINALITY_LABELS = { collection: 'list', single: 'detail' } as const;
 const recordKey = ({ provider, operationId, state }: FreezeRecord) =>
   JSON.stringify([provider, operationId, state]);
 
-/** The attribute the highlighted trigger carries in the frame (qits-2006). */
-const HIGHLIGHT = 'data-qits-builder-highlight';
-
-/**
- * The frame's highlight style, injected as `<style data-qits-builder>` (qits-2006): an outline in the
- * theme's `--color-accent` (qits-2086). The freeze's own value of the token wins, so the outline
- * follows the scheme the freeze was shot in; a freeze whose CSS does not define it (one frozen
- * before the theme) falls back to `accent`, this page's value of the token read at run time. It lies
- * around the element, or inside it where something would cut it (`cutsHighlight`, qits-4765).
- */
-const highlightCss = (accent: string) =>
-  `[${HIGHLIGHT}] { outline: 3px solid var(--color-accent, ${accent || 'currentColor'}) !important; outline-offset: 2px !important; } [${HIGHLIGHT}='inside'] { outline-offset: -3px !important; }`;
-
-/** Highlights `element`: inside its box where an outline around it would be cut. */
-const highlight = (element: Element) =>
-  element.setAttribute(HIGHLIGHT, cutsHighlight(element) ? 'inside' : '');
-
 /** The frame's tabs (qits-2158): the frozen screenshot, or an agent's pitch of it. */
 type FrameTab = 'original' | 'pitched';
 
@@ -235,6 +224,12 @@ const DIFF_STYLE = 'data-qits-builder-diff-style';
 
 /** `value` escaped for a double-quoted CSS attribute value (qits-2006). */
 const quoted = (value: string) => value.replace(/["\\]/g, '\\$&').replace(/\n/g, '\\a ');
+
+/** The mark a click at the pointer's place picks: the nearest element carrying one, or none. */
+function markAt(event: MouseEvent): Element | null {
+  const target = event.target as Element | null;
+  return (target && elementAt(target, event.clientX, event.clientY).closest?.(MARKED)) ?? null;
+}
 
 /** A state's kind on its tab (qits-2047): its words and its chip's tone. */
 const KIND_LABELS: Readonly<
@@ -525,6 +520,10 @@ interface EntityGroup {
  *   group opening for it. The data highlight and the outcome highlight are one selection: either
  *   clears the other, and another freeze that does not mark it clears it. A screenshot without
  *   `dataMarks` says it marks no data, and Pick data is disabled.
+ *   Every mark carries a light outline from the start (qits-4780, `frame-wireframe.ts`), its line
+ *   style naming the kind: list, item or field, as the legend above the frame says. While Pick data
+ *   is on, the mark a click would pick is outlined thicker. With the pitch diff on, only that one
+ *   is outlined and the legend is hidden, so the diff's own outlines read clearly.
  *   Several distinct records of one source (one docs file read twice) split its marks: a call row
  *   lists, and its ◎ outlines, only the marks `recordFor` resolves to its own record, and those it
  *   cannot pin to either; an itemless mark is pinned by the top-level keys its paths start with.
@@ -840,6 +839,28 @@ interface EntityGroup {
                           >
                             Diff
                           </button>
+                        }
+                        <!--
+                          What the outlines in the frame mean (qits-4780), in the same line styles.
+                          It keeps its place while there are none, so the frame does not move.
+                        -->
+                        @if (hasMarks()) {
+                          <ul
+                            aria-label="Data marks in the frame"
+                            class="mark-legend m-0 flex list-none flex-wrap items-center gap-x-3 gap-y-1 p-0 text-xs text-fg-soft"
+                            [class.invisible]="!framed() || diffDrawn()"
+                          >
+                            @for (kind of legend; track kind.label) {
+                              <li class="flex items-center gap-1.5">
+                                <span
+                                  aria-hidden="true"
+                                  class="mark-line mx-0.5 h-2 w-4"
+                                  [style.outline]="kind.outline"
+                                ></span>
+                                {{ kind.label }}
+                              </li>
+                            }
+                          </ul>
                         }
                       </div>
                       @if (frameTab() === 'pitched' && shownPitches().length) {
@@ -2513,6 +2534,9 @@ export class UiBuilderPage {
   /** Whether the Pitched tab's diff is on (qits-2158); off by default and on every reset. */
   protected readonly diffOn = signal(false);
 
+  /** Whether the frame shows the diff now: it then draws no wireframe (qits-4780). */
+  protected readonly diffDrawn = signal(false);
+
   /** What the drawn pitch removed of the original, as the last diff found it. */
   protected readonly removed = signal<readonly RemovedNode[]>([]);
 
@@ -3221,6 +3245,9 @@ export class UiBuilderPage {
   protected readonly hasMarks = computed(() => this.freezeMarks().length > 0);
 
   protected readonly noMarks = NO_MARKS;
+
+  /** The kinds of outline in the frame (qits-4780). */
+  protected readonly legend = WIREFRAME_LEGEND;
 
   /** The selected freeze's marks by source (qits-2144), for the call rows. */
   private readonly marksBySource = computed(() => {
@@ -3971,6 +3998,8 @@ export class UiBuilderPage {
   protected frameLoaded(event: Event): void {
     this.holdLinks(event);
     this.frame = event.target as HTMLIFrameElement;
+    const doc = this.frameDocument();
+    if (doc) markCuts(doc);
     this.drawHighlight();
     this.drawDiff();
   }
@@ -3994,6 +4023,8 @@ export class UiBuilderPage {
       clearDiff(doc);
       style?.remove();
       this.removed.set([]);
+      this.diffDrawn.set(false);
+      this.drawWireframe(doc);
       return;
     }
     clearDiff(doc);
@@ -4002,19 +4033,42 @@ export class UiBuilderPage {
     if (!style) {
       const added = doc.createElement('style');
       added.setAttribute(DIFF_STYLE, '');
-      added.textContent = diffCss(`var(--color-accent, ${this.hostAccent() || 'currentColor'})`);
+      added.textContent = diffCss(
+        `var(--color-accent, ${this.hostToken('--color-accent') || 'currentColor'})`,
+      );
       (doc.head ?? doc.documentElement).append(added);
     }
     this.removed.set(diff.removed);
+    this.diffDrawn.set(true);
+    this.drawWireframe(doc);
+  }
+
+  /** Outlines the data marks of a frame that has any (qits-4780); `drawDiff` decides which. */
+  private drawWireframe(doc: Document): void {
+    if (doc.querySelector(MARKED)) this.drawStyle(doc);
+  }
+
+  /** Puts the one `<style data-qits-builder>` of the highlight and the wireframe in the frame. */
+  private drawStyle(doc: Document): void {
+    let style = doc.querySelector('style[data-qits-builder]');
+    if (!style) {
+      style = doc.createElement('style');
+      style.setAttribute('data-qits-builder', '');
+      (doc.head ?? doc.documentElement).append(style);
+    }
+    style.textContent = [
+      wireframeCss((token) => this.hostToken(token), this.diffDrawn()),
+      highlightCss(this.hostToken('--color-accent')),
+    ].join('\n');
   }
 
   /**
-   * This page's `--color-accent` as the theme resolves it now (qits-2086), the highlight's fallback
-   * for a freeze whose CSS does not define the token; empty without the theme.
+   * This page's value of a colour token as the theme resolves it now (qits-2086), the fallback for a
+   * freeze whose CSS does not define the token; empty without the theme.
    */
-  private hostAccent(): string {
+  private hostToken(token: string): string {
     const root = this.host.nativeElement.ownerDocument.documentElement;
-    return getComputedStyle(root).getPropertyValue('--color-accent').trim();
+    return getComputedStyle(root).getPropertyValue(token).trim();
   }
 
   /** The frame's document when it is the shown freeze's (an `about:srcdoc` one, qits-2072). */
@@ -4047,12 +4101,7 @@ export class UiBuilderPage {
       this.highlightNotice.set(null);
       return;
     }
-    if (!doc.querySelector('style[data-qits-builder]')) {
-      const style = doc.createElement('style');
-      style.setAttribute('data-qits-builder', '');
-      style.textContent = highlightCss(this.hostAccent());
-      (doc.head ?? doc.documentElement).append(style);
-    }
+    this.drawStyle(doc);
     if (data) {
       const elements = this.dataElements(doc, data);
       elements.forEach(highlight);
@@ -4087,15 +4136,23 @@ export class UiBuilderPage {
    * While Pick data is on (qits-2144), a click selects data instead: it is cancelled, follows no
    * link, and picks the nearest element carrying a mark of its own (`MARKED`, the element itself
    * first), below a link stretched over it (`elementAt`, qits-4747); a click on no marked element
-   * says so above the frame.
+   * says so above the frame. The mark under the pointer is hovered by the same rule (qits-4780),
+   * which CSS `:hover` does not know: it matches every ancestor, and the link stretched over.
    */
   protected holdLinks(event: Event): void {
     const frame = event.target as HTMLIFrameElement;
-    frame.contentDocument?.addEventListener('click', (click) => {
+    const doc = frame.contentDocument;
+    doc?.addEventListener('mousemove', (move) =>
+      hoverMark(doc, this.pickActive() ? markAt(move) : null),
+    );
+    doc?.addEventListener('mouseout', (out) => {
+      // Without a related target the pointer left the frame, where no more moves are heard.
+      if (!out.relatedTarget) hoverMark(doc, null);
+    });
+    doc?.addEventListener('click', (click) => {
       if (this.pickActive()) {
         click.preventDefault();
-        const target = click.target as Element | null;
-        const marked = target && elementAt(target, click.clientX, click.clientY).closest?.(MARKED);
+        const marked = markAt(click);
         if (marked) this.pickElement(marked);
         else this.linkNotice.set('No data marked here: design copy, as far as the builder knows.');
         return;

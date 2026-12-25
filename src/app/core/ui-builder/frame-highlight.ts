@@ -24,3 +24,23 @@ export function cutsHighlight(element: Element): boolean {
   }
   return false;
 }
+
+/** The attribute the highlighted trigger carries in the frame (qits-2006). */
+export const HIGHLIGHT = 'data-qits-builder-highlight';
+
+/** The highlight's line, without its colour; the legend draws the same one (qits-4780). */
+export const HIGHLIGHT_LINE = '3px solid';
+
+/**
+ * The frame's highlight style, injected as `<style data-qits-builder>` (qits-2006): an outline in the
+ * theme's `--color-accent` (qits-2086). The freeze's own value of the token wins, so the outline
+ * follows the scheme the freeze was shot in; a freeze whose CSS does not define it (one frozen
+ * before the theme) falls back to `accent`, this page's value of the token read at run time. It lies
+ * around the element, or inside it where something would cut it (`cutsHighlight`, qits-4765).
+ */
+export const highlightCss = (accent: string) =>
+  `[${HIGHLIGHT}] { outline: ${HIGHLIGHT_LINE} var(--color-accent, ${accent || 'currentColor'}) !important; outline-offset: 2px !important; } [${HIGHLIGHT}='inside'] { outline-offset: -3px !important; }`;
+
+/** Highlights `element`: inside its box where an outline around it would be cut. */
+export const highlight = (element: Element) =>
+  element.setAttribute(HIGHLIGHT, cutsHighlight(element) ? 'inside' : '');

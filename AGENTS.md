@@ -2690,6 +2690,15 @@ whole answer. A long list or object shows its size and opens to its JSON (`value
 qits-4765). The highlight lies inside an element where a clipping ancestor would cut it
 (`cutsHighlight`).
 
+Every data mark in the frame is outlined before anything is picked (qits-4780,
+`core/ui-builder/frame-wireframe.ts`, in the same `<style data-qits-builder>` as the highlight): a
+list dashed, an item solid, a field or derived value dotted, with a legend in the same lines beside
+the Original | Pitched tabs. While Pick data is on, a mouse move marks the one element a click would
+pick (`data-qits-builder-hover`, found as the click finds it, not by `:hover`). The highlight's
+`!important` wins over the wireframe. With the pitch diff on, only the hovered mark is outlined and
+the legend is hidden. An attribute the builder writes into the frame must start with
+`data-qits-builder`: the diff leaves those out.
+
 The builder's Agent action (qits-2157) opens `app-agent-dialog` (`patterns/ui-builder/agent-dialog/`),
 a native `<dialog>` for the project's `ui-builder` named agent (qits-2154): its state from
 `NAMED_AGENTS` (`core/named-agents/`, qits-projects' `listAgents`, read again after a

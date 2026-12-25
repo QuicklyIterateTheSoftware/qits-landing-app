@@ -483,6 +483,51 @@ describe('UiBuilderPage (screenshots)', () => {
     expect(fired()).toEqual([]);
   });
 
+  it('outlines the data marks of the frozen page once it is loaded (qits-4780)', async () => {
+    const { opened, sites } = await render('qits-landing-app');
+    await answerBundle(opened, sites);
+    for (const request of http.match((req) => /\/-\/[^/]+$/.test(req.url))) {
+      request.flush(null, { status: 404, statusText: 'Not Found' });
+    }
+    http
+      .expectOne((req) => req.url.endsWith('.html'))
+      .flush(
+        await goldenMasterText('a published routes bundle freeze', 'getDocsFile', 'qits-artifacts'),
+      );
+    await opened.settled();
+    const frame = opened.page.querySelector<HTMLIFrameElement>('iframe')!;
+    await expect
+      .poll(
+        () =>
+          frame.contentDocument?.readyState === 'complete' &&
+          frame.contentDocument.querySelector('a'),
+      )
+      .toBeTruthy();
+    // The recorded page marks no data, so its elements get marks here and the load is told again.
+    const doc = frame.contentDocument!;
+    const [main, heading, link] = ['main', 'h1', 'a'].map((tag) => doc.querySelector(tag)!);
+    const line = (element: Element) => {
+      const { outlineStyle, outlineColor } = getComputedStyle(element);
+      return `${outlineStyle} ${outlineColor}`;
+    };
+    expect(line(link)).toContain('none');
+    main.setAttribute('data-qits-source', 'qits-projects#listProjects');
+    heading.setAttribute('data-qits-item', 'id=1');
+    link.setAttribute('data-qits-field', 'name');
+    frame.dispatchEvent(new Event('load'));
+    // It defines no token either, so the colours are this page's own.
+    const probe = document.createElement('i');
+    opened.page.append(probe);
+    const colour = (token: string) => {
+      probe.style.color = `var(${token})`;
+      return getComputedStyle(probe).color;
+    };
+    expect(line(main)).toBe(`dashed ${colour('--color-warning')}`);
+    expect(line(heading)).toBe(`solid ${colour('--color-success')}`);
+    expect(line(link)).toBe(`dotted ${colour('--color-ocean-deep-300')}`);
+    probe.remove();
+  });
+
   it('scrolls each of the two panels on its own, and never the window', async () => {
     const { opened, sites } = await render('qits-landing-app');
     await answerBundle(opened, sites);

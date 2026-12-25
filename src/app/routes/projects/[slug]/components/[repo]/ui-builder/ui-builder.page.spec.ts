@@ -1906,8 +1906,8 @@ describe('UiBuilderPage', () => {
       ].find((tab) => tab.textContent?.trim() === name)!;
 
     /** The builder on `contract-frontend`'s `error` freeze, its frozen page answered. */
-    async function renderFrontend() {
-      const rendered = await render(REPO, versionsNaming(REPO));
+    async function renderFrontend(manifest?: object) {
+      const rendered = await render(REPO, versionsNaming(REPO), undefined, '', manifest);
       await answerFreeze(ERROR_FREEZE, rendered.fixture);
       return rendered;
     }
@@ -2204,6 +2204,45 @@ describe('UiBuilderPage', () => {
         .flush(goldenMaster(PITCHED, 'getPitchVersion'));
       await drawn(fixture);
     }, 15_000);
+
+    it('hides the wireframes and their legend while the diff is on (qits-4780)', async () => {
+      const recorded = artifacts.body<RoutesManifest>(BUNDLE, 'getDocsFile');
+      const rendered = await renderFrontend({
+        ...recorded,
+        freezes: recorded.freezes.map((freeze): Freeze => ({
+          ...freeze,
+          dataMarks: [{ source: 'p#list', item: 'id=1', field: 'name', derived: [] }],
+        })),
+      });
+      const { element, fixture, page } = rendered;
+      const hidden = () => element.querySelector('.mark-legend')!.classList.contains('invisible');
+      const outlined = (doc: Document) =>
+        doc.querySelector('style[data-qits-builder]')!.textContent!.includes(`${FIELDS} {`);
+      const FIELDS = ':is([data-qits-field], [data-qits-derived])';
+      const marks =
+        '<p data-qits-item="id=1"><a href="/projects/x" data-qits-field="name">x</a></p>';
+      await openPitched(rendered);
+      const doc = loadPitch(page, marks);
+      fixture.detectChanges();
+      expect(outlined(doc)).toBe(true);
+      expect(hidden()).toBe(false);
+
+      const toggle = element.querySelector<HTMLButtonElement>('button.pitch-diff')!;
+      toggle.click();
+      fixture.detectChanges();
+      expect(outlined(doc)).toBe(false);
+      expect(hidden()).toBe(true);
+      // Another version drawn with the diff on has none either.
+      const again = loadPitch(page, marks);
+      fixture.detectChanges();
+      expect(outlined(again)).toBe(false);
+      expect(hidden()).toBe(true);
+
+      toggle.click();
+      fixture.detectChanges();
+      expect(outlined(again)).toBe(true);
+      expect(hidden()).toBe(false);
+    });
 
     it('diffs the pitch against the original on its toggle, off by default, and lists what it removed', async () => {
       const rendered = await renderFrontend();
@@ -3589,6 +3628,48 @@ describe('UiBuilderPage', () => {
       expect(JSON.parse(details.querySelector('pre')!.textContent!)).toEqual(entries);
     });
 
+    it('outlines the marks before anything is picked, and names the kinds (qits-4780)', async () => {
+      const { element, doc, highlighted } = await renderMarked();
+      expect(highlighted()).toEqual([]);
+      const styles = doc.querySelectorAll('style[data-qits-builder]');
+      expect(styles).toHaveLength(1);
+      for (const line of ['1.5px dashed', '1.5px solid', '1px dotted']) {
+        expect(styles[0].textContent).toContain(`outline: ${line} var(--color-`);
+      }
+      const legend = element.querySelector('.mark-legend')!;
+      expect([...legend.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual([
+        'List',
+        'Item',
+        'Field',
+        'Selected',
+      ]);
+      expect(legend.classList.contains('invisible')).toBe(false);
+    });
+
+    it('hovers the one mark a click picks, only while Pick data is on (qits-4780)', async () => {
+      const { fixture, element, doc, click, highlighted } = await renderMarked();
+      const move = (selector: string) =>
+        doc.querySelector(selector)!.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+      const hovered = () =>
+        [...doc.querySelectorAll('[data-qits-builder-hover]')].map((e) => e.outerHTML.slice(0, 40));
+      move('[data-qits-derived]');
+      expect(hovered()).toEqual([]);
+
+      pickData(element, fixture);
+      move('[data-qits-derived]');
+      expect(hovered()).toEqual([expect.stringMatching(/^<span data-qits-derived="slug /)]);
+      click('[data-qits-derived]');
+      expect(highlighted()).toEqual(['slug repositoryCount']);
+      await answerGoldens(fixture, ['listProjects']);
+      move('li');
+      expect(hovered()).toEqual([expect.stringMatching(/^<li data-qits-item="id=p1"/)]);
+      move('p.copy');
+      expect(hovered()).toEqual([]);
+      move('li');
+      doc.querySelector('li')!.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+      expect(hovered()).toEqual([]);
+    });
+
     it('says a click on no marked element is design copy', async () => {
       const { fixture, element, click } = await renderMarked();
       pickData(element, fixture);
@@ -3629,6 +3710,7 @@ describe('UiBuilderPage', () => {
       const pick = element.querySelector<HTMLButtonElement>('button.pick-data')!;
       expect(pick.disabled).toBe(true);
       expect(pick.title).toContain('marks no data');
+      expect(element.querySelector('.mark-legend')).toBeNull();
       expect(element.querySelector('.call-data')).toBeNull();
       expect(element.querySelector('.cardinality')).toBeNull();
     });
