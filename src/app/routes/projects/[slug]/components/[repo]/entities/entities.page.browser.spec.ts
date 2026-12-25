@@ -33,6 +33,9 @@ import type { DatabaseName } from '../../../../../../../testing/database-diagram
  */
 const CONTRACTS = 'a published contracts bundle with an entity map';
 
+/** Higher than the longest page with a graph is on a phone. */
+const PHONE_HEIGHT = 3600;
+
 describe('EntitiesPage (screenshots)', () => {
   let http: HttpTestingController;
 
@@ -91,8 +94,26 @@ describe('EntitiesPage (screenshots)', () => {
     return { opened, view };
   }
 
-  const shoot = (opened: OpenedRoute, name: string) =>
-    expect.element(page.elementLocator(opened.frame)).toMatchScreenshot(name, { kind: 'DATA' });
+  /**
+   * The page in all widths. A picture is drawn only as far down as the window reaches, and on a phone
+   * the page is longer and the canvas at most 80 percent of the window high: so the phone's window
+   * is `PHONE_HEIGHT` high.
+   */
+  async function shoot(opened: OpenedRoute, name: string) {
+    await expect.element(page.elementLocator(opened.frame)).toMatchScreenshot(name, {
+      kind: 'DATA',
+      viewports: ['TABLET', 'DESKTOP'],
+      reason: 'the phone is shot below, in a higher window',
+    });
+    const { innerWidth, innerHeight } = window;
+    await page.viewport(innerWidth, PHONE_HEIGHT);
+    await expect.element(page.elementLocator(opened.frame)).toMatchScreenshot(name, {
+      kind: 'DATA',
+      viewports: ['PHONE'],
+      reason: 'the other widths are shot above, in a lower window',
+    });
+    await page.viewport(innerWidth, innerHeight);
+  }
 
   it('draws the largest unit whole, a card per table', async () => {
     const { opened, view } = await openGraph('projects', '', 1280, 1800);

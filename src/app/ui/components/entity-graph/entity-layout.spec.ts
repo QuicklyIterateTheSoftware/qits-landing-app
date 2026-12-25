@@ -21,6 +21,9 @@ import {
 const WIDE: CardWidths = { card: 184, middle: 232 };
 const EVEN: CardWidths = { card: 184, middle: 184 };
 const NARROW: CardWidths = { card: 148, middle: 148 };
+/** The room for a drawing on a page 390 px wide, and the least size a real one is first shown at there. */
+const PHONE = 316;
+const READABLE = 0.6;
 
 interface Straight {
   readonly line: string;
@@ -129,7 +132,7 @@ describe.each(DATABASE_NAMES)('the tables of qits-%s', (name: DatabaseName) => {
   it.each([
     [1040, WIDE],
     [720, WIDE],
-    [330, NARROW],
+    [PHONE, NARROW],
   ])('draws every table among its own in %i px', (room, widths) => {
     for (const { name: about } of diagram.tables) {
       const { lines, drawing } = drawnAround(diagram, about, widths, room);
@@ -140,13 +143,14 @@ describe.each(DATABASE_NAMES)('the tables of qits-%s', (name: DatabaseName) => {
         return line.from === about || line.to === about;
       });
       expect(at, about).toHaveLength(own.length);
+      if (room === PHONE) expect(room / drawing.width, about).toBeGreaterThan(READABLE);
     }
   });
 
   it.each([
     [1040, EVEN],
     [720, EVEN],
-    [330, NARROW],
+    [PHONE, NARROW],
   ])('draws the whole unit, and all it can be narrowed to, in %i px', (room, widths) => {
     const searches = ['', ...diagram.tables.map((table) => table.name), '_', 'nothing like it'];
     // Half of the tables have another marking, as entities.json may say.
@@ -164,6 +168,9 @@ describe.each(DATABASE_NAMES)('the tables of qits-%s', (name: DatabaseName) => {
           expect(faults(drawing, lines), `${search} ${steps} ${marking}`).toEqual([]);
           expect(drawing.cards).toHaveLength(narrowed.tables.length);
           expect(drawing.lines).toHaveLength(narrowed.relations.length);
+          if (room === PHONE) {
+            expect(room / drawing.width, `${search} ${steps}`).toBeGreaterThan(READABLE);
+          }
         }
       }
     }
@@ -263,6 +270,18 @@ describe('drawUnit', () => {
       'entity_number_sequence',
       'idea_number_sequence',
     ]);
+  });
+
+  it('stands a group in two columns on a phone, however far its tables are from the middle', () => {
+    const own = ['entity', 'dossier_page', 'dossier_asset', 'dossier_page_asset', 'idea'];
+    const lines = linesOf(relations).filter(
+      ({ from, to }) => own.includes(from) && own.includes(to),
+    );
+    const group = cards.filter(({ name }) => own.includes(name));
+    const columns = (widths: CardWidths, room: number) =>
+      new Set(drawUnit(group, lines, widths, room).cards.map(({ x }) => x)).size;
+    expect(columns(NARROW, PHONE)).toBe(2);
+    expect(columns(EVEN, 960)).toBeGreaterThan(2);
   });
 
   it('draws nothing for no table', () => {
