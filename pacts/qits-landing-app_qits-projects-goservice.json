@@ -10435,7 +10435,7 @@
                   {
                     "cause": "tok-workspace-agent-contract",
                     "commentId": null,
-                    "eventId": "00000000-0000-4000-8000-000000000004",
+                    "eventId": "00000000-0000-4000-8000-000000000003",
                     "itemRef": "contract-00000001-1580",
                     "label": "Desk triggers read door",
                     "occurredAt": "2026-01-01T00:00:00Z",
@@ -10444,7 +10444,7 @@
                   {
                     "cause": "tok-workspace-agent-contract",
                     "commentId": null,
-                    "eventId": "00000000-0000-4000-8000-000000000004",
+                    "eventId": "00000000-0000-4000-8000-000000000003",
                     "itemRef": "contract-00000001-1580",
                     "label": "Desk triggers read door",
                     "occurredAt": "2026-01-01T00:00:00Z",
@@ -10712,8 +10712,8 @@
                 "events": [
                   {
                     "cause": "comment 16600000",
-                    "commentId": "00000000-0000-4000-8000-000000000004",
-                    "eventId": "00000000-0000-4000-8000-000000000005",
+                    "commentId": "00000000-0000-4000-8000-000000000003",
+                    "eventId": "00000000-0000-4000-8000-000000000004",
                     "itemRef": "contract-00000001-1",
                     "label": "Desk mentions carry their comment; from contract-seeder",
                     "occurredAt": "2026-01-01T00:00:00Z",
