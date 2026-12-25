@@ -335,12 +335,19 @@ export class EntitiesPage {
   private readonly diagrams = computed(() => {
     const read = this.unitsRead();
     if (read?.status !== 'loaded') return null;
-    return read.units.map(({ unit, entities, diagram }) => {
-      if (diagram.status !== 'loaded') return { unit, status: diagram.status } as const;
-      const parsed = parseErDiagram(diagram.definition);
-      if (!parsed.tables.length) return { unit, status: 'empty' } as const;
-      const entityOf = tableEntities(entities, parsed.tables);
-      return { unit, status: 'loaded', diagram: parsed, entityOf } as const;
+    const map = this.mapRead();
+    const parsed = read.units.map(({ diagram }) =>
+      diagram.status === 'loaded' ? parseErDiagram(diagram.definition) : null,
+    );
+    const entityOf = tableEntities(
+      map?.status === 'loaded' ? map.map.entities : [],
+      parsed.map((diagram) => diagram?.tables ?? []),
+    );
+    return read.units.map(({ unit, diagram: { status } }, index) => {
+      const diagram = parsed[index];
+      if (status !== 'loaded') return { unit, status };
+      if (!diagram?.tables.length) return { unit, status: 'empty' } as const;
+      return { unit, status, diagram, entityOf: entityOf[index] };
     });
   });
 

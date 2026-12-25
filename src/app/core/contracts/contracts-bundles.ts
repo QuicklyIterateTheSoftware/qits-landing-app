@@ -14,9 +14,6 @@ import { isMissing, ResourceFamily } from '$core/resources/resource-family';
 import {
   asDatabaseIndex,
   mermaidOf,
-  tableOf,
-  unitOf,
-  type DatabaseEntity,
   type DatabaseIndex,
   type DatabaseUnit,
 } from './database-diagram';
@@ -91,43 +88,25 @@ export type UnitDiagramRead =
   | { readonly status: 'loading' }
   | { readonly status: 'error' }
   /**
-   * The version publishes no `database/index.json` or no such diagram (a 404), or no unit holds
-   * the entity: no diagram published, not an error.
+   * The version publishes no `database/index.json` or no such diagram (a 404): no diagram
+   * published, not an error.
    */
   | { readonly status: 'none' }
   /** `definition` is the mermaid block's body, without the fence; empty when the file has none. */
   | { readonly status: 'loaded'; readonly definition: string };
 
-/**
- * The ER diagram of the persistence unit holding one entity. `table` is the entity's own table as
- * the index names it (null when it names none), `entities` what the index lists for the unit.
- */
-export type DiagramRead =
-  | Exclude<UnitDiagramRead, { readonly status: 'loaded' }>
-  | {
-      readonly status: 'loaded';
-      readonly unit: string;
-      readonly table: string | null;
-      readonly entities: readonly DatabaseEntity[];
-      readonly definition: string;
-    };
-
 /** One persistence unit of a version, with where its diagram's read stands (qits-5221). */
 export interface UnitRead {
   readonly unit: string;
-  readonly entities: readonly DatabaseEntity[];
   readonly diagram: UnitDiagramRead;
 }
 
-/** Every persistence unit a version publishes. */
+/** Every persistence unit a version publishes; at least one. */
 export type UnitsRead =
   | Exclude<UnitDiagramRead, { readonly status: 'loaded' }>
   | { readonly status: 'loaded'; readonly units: readonly UnitRead[] };
 
 const fileKey = ({ site, version }: ContractsSite, path: string) => `${site}@${version}/${path}`;
-const diagramKey = ({ site, version }: ContractsSite, entity: string) =>
-  `${site}@${version}#${entity}`;
-
 /** A recorded response, pretty-printed. */
 const pretty = (value: unknown): string => JSON.stringify(value, null, 2);
 
@@ -150,12 +129,11 @@ const pretty = (value: unknown): string => JSON.stringify(value, null, 2);
  * - `readRecording(site, operation)` reads one recorded response, never a file outside the index's
  *   own tree (`recordedFilePath`, `safeRecordedFile`) nor one the index records none for (a byte
  *   answer, qits-1934), nor a 204's.
- * - `readDiagram(site, entity)` (qits-2014) reads the version's `database/index.json` (once per
- *   version), finds the unit whose `entities[].entity` is `entity` (`unitOf`), reads that unit's
- *   `database/<file>` as text and keeps its fenced mermaid block (`mermaidOf`). A 404 on either
- *   file, or no unit holding the entity, is `none`; a file that is not an index is `error`. A
- *   diagram file without a mermaid block is an empty definition.
- * - `readUnits(site)` (qits-5221) reads the same index and every unit's diagram.
+ * - `readUnits(site)` (qits-2014, qits-5221) reads the version's `database/index.json` and, as text,
+ *   every unit's `database/<file>`, of which it keeps the fenced mermaid block (`mermaidOf`). A 404
+ *   on either file is `none`; a file that is not an index is `error`. A diagram file without a
+ *   mermaid block is an empty definition. Which unit holds an entity only the diagrams say
+ *   (`tableEntities`), so an entity's page reads them all too; a service has one, rarely two.
  *
  * Every read is `getDocsFile` of qits-artifacts' docs store, in the browser only (the pages and the
  * popover ask from the browser). A failed read is read again on the next ask.
@@ -168,11 +146,6 @@ export class ContractsBundles {
   /** Every file read, by `fileKey`. */
   private readonly files = new ResourceFamily(DOCS_FILE, inject(Injector));
 
-  /** The diagrams asked for, by `diagramKey`. */
-  private readonly diagrams = signal<ReadonlyMap<string, { site: ContractsSite; entity: string }>>(
-    new Map(),
-  );
-
   /** The sites whose every unit is asked for, by site and version. */
   private readonly whole = signal<ReadonlyMap<string, ContractsSite>>(new Map());
 
@@ -180,12 +153,8 @@ export class ContractsBundles {
   private readonly checked = new Map<(value: unknown) => unknown, WeakMap<object, unknown>>();
 
   constructor() {
-    // A diagram's file, read once its unit's index names it.
+    // The diagrams' files, read once their index names them.
     effect(() => {
-      for (const { site, entity } of this.diagrams().values()) {
-        const file = this.unitFile(site, entity);
-        if (file) untracked(() => this.readFile(site, file, true));
-      }
       for (const site of this.whole().values()) {
         const files = this.unitFiles(site);
         untracked(() => files.forEach((file) => this.readFile(site, file, true)));
@@ -286,37 +255,6 @@ export class ContractsBundles {
     return body === undefined || typeof body === 'string' ? NO_ANSWER : { status: 'loaded', body };
   }
 
-  /** Starts reading the ER diagram of `entity`'s unit, unless held (again after an error). */
-  readDiagram(site: ContractsSite, entity: string): void {
-    this.readFile(site, DATABASE_INDEX);
-    const key = diagramKey(site, entity);
-    if (!untracked(this.diagrams).has(key)) {
-      this.diagrams.update((diagrams) => new Map(diagrams).set(key, { site, entity }));
-    }
-    const file = untracked(() => this.unitFile(site, entity));
-    if (file) this.readFile(site, file, true);
-  }
-
-  /** What is held for the ER diagram of `entity`'s unit. */
-  diagramRead(site: ContractsSite, entity: string): DiagramRead | undefined {
-    if (!this.diagrams().has(diagramKey(site, entity))) return undefined;
-    const index = this.databaseIndex(site);
-    if (index === 'loading' || index === 'none' || index === 'error') {
-      return { status: index };
-    }
-    const unit = unitOf(index, entity);
-    if (!unit) return { status: 'none' };
-    const diagram = this.unitDiagram(site, unit);
-    if (diagram.status !== 'loaded') return diagram;
-    return {
-      status: 'loaded',
-      unit: unit.unit,
-      table: tableOf(unit, entity),
-      entities: unit.entities,
-      definition: diagram.definition,
-    };
-  }
-
   /** Starts reading every unit's ER diagram, unless held (again after an error). */
   readUnits(site: ContractsSite): void {
     this.readFile(site, DATABASE_INDEX);
@@ -332,11 +270,11 @@ export class ContractsBundles {
     if (!this.whole().has(fileKey(site, ''))) return undefined;
     const index = this.databaseIndex(site);
     if (typeof index === 'string') return { status: index };
+    if (!index.units.length) return { status: 'none' };
     return {
       status: 'loaded',
       units: index.units.map((unit) => ({
         unit: unit.unit,
-        entities: unit.entities,
         diagram: this.unitDiagram(site, unit),
       })),
     };
@@ -367,14 +305,6 @@ export class ContractsBundles {
     const index = this.databaseIndex(site);
     if (typeof index === 'string') return [];
     return index.units.flatMap(({ file }) => (safeRecordedFile(file) ? [`database/${file}`] : []));
-  }
-
-  /** The diagram file of `entity`'s unit, once the index names a safe one. */
-  private unitFile(site: ContractsSite, entity: string): string | null {
-    const index = this.databaseIndex(site);
-    if (typeof index === 'string') return null;
-    const unit = unitOf(index, entity);
-    return unit && safeRecordedFile(unit.file) ? `database/${unit.file}` : null;
   }
 
   /**

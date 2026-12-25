@@ -119,6 +119,7 @@ describe('EntitiesPage (screenshots)', () => {
     const { opened, view } = await openGraph('projects', '', 1280, 1800);
     await expect.element(view.getByText('Persistence unit projects: 35 tables.')).toBeVisible();
     expect(opened.page.querySelectorAll('[data-table]')).toHaveLength(35);
+    expect(opened.page.querySelectorAll('[data-table] a')).toHaveLength(35);
     expect(opened.page.querySelectorAll('[data-line]')).toHaveLength(33);
     expect(opened.page.textContent).not.toContain('erDiagram');
     await shoot(opened, 'graph');

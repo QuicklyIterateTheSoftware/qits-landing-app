@@ -1,14 +1,19 @@
 import { fromGoldenMasterTexts, recorded } from '@qits/angular/testing/browser';
 import type { EntityMap } from '$core/ui-builder/entity-map';
-import { DATABASE_DIAGRAMS, databaseDiagram, type DatabaseName } from '../database-diagrams';
+import {
+  DATABASE_DIAGRAMS,
+  DATABASE_INDEXES,
+  databaseDiagram,
+  type DatabaseName,
+} from '../database-diagrams';
 import { ENTITY_MAP } from './contracts-bundles';
 import { goldenMaster } from './golden-master';
 
 /**
  * A bundle's `database/` files for the browser specs (qits-5221). No recording of qits-artifacts
- * holds one yet, so these are the files services really publish: the diagram is a copy of the
- * service's own (`src/testing/database/`), the index lists its tables as `qits database diagram`
- * does, and the entity map is the recorded one with that service's entities in place of its four.
+ * holds one yet, so these are the files services really publish: the diagram and the index are copies
+ * of the service's own (`src/testing/database/`; the index's `entities` is null, as in every
+ * bundle of today), and the entity map is the recorded one with that service's entities in place of its four.
  * All three are registered as recordings of `getDocsFile` in the state whose bundle they stand in
  * for, which is where the route ledger and a freeze's calls name them. A case moves to
  * `goldenMaster(…)` once qits-artifacts records a bundle with a diagram.
@@ -38,8 +43,11 @@ export const databaseDiagramAnswer = fromGoldenMasterTexts(
   () => SOURCE,
 );
 
-/** `database/index.json`, listing the one unit `name`. */
-export const databaseIndexAnswer = (name: DatabaseName) =>
+/** `database/index.json`, as the service publishes it. */
+export const databaseIndexAnswer = (name: DatabaseName) => recorded(DATABASE_INDEXES[name], SOURCE);
+
+/** The same as bundles held it before: each unit with the list of its entities. */
+export const databaseListIndexAnswer = (name: DatabaseName) =>
   recorded(
     {
       formatVersion: 1,
@@ -47,9 +55,9 @@ export const databaseIndexAnswer = (name: DatabaseName) =>
         {
           unit: name,
           file: `${name}.md`,
-          entities: databaseDiagram(name).tables.map((table) => ({
-            entity: table.entity,
-            table: table.name,
+          entities: databaseDiagram(name).tables.map(({ entity, name: table }) => ({
+            entity,
+            table,
           })),
         },
       ],

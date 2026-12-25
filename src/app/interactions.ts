@@ -1793,10 +1793,10 @@ export const INTERACTIONS = {
   'show-repository-entities': 'The entities page lists a service’s persisted entities by marking',
   /**
    * `entity.page.ts` via `ContractsCatalog.readMap`, `ContractsBundles.readIndex` and
-   * `readDiagram` (qits-1994, qits-2014): reads the bundle's `entities.json` (and a projected
+   * `readUnits` (qits-1994, qits-2014): reads the bundle's `entities.json` (and a projected
    * application's), its `golden-masters/index.json` for the states recording each operation, and
-   * for the graph of related tables (qits-5221) its `database/index.json` and the
-   * `database/<file>.md` of the unit holding the entity.
+   * for the graph of related tables (qits-5221) its `database/index.json` and each unit's
+   * `database/<file>.md`.
    */
   'show-entity': 'An entity’s page shows its DTOs, operations and the states recording them',
   /**

@@ -3,7 +3,7 @@
  * `qits database diagram` writes in one regular form (its `MermaidEntityDiagramFormat`):
  *
  * - `%% <table>: <fully qualified entity> (<marking>)` before each table,
- * - `<table> {`, one line `<type> <column> [PK][, FK][, UK] ["<note>"]` per column, `}`,
+ * - `<table> {` (or Mermaid's `<table>["<title>"] {`, whose title is not kept), one line `<type> <column> [PK][, FK][, UK] ["<note>"]` per column, `}`,
  * - `<table> }o--|| <table> : "<column>[, <column>]"` per foreign key, `}o--o|` when it may be empty.
  *
  * Any other line (`%% not drawn: …`, a form of a later version) is skipped, and what follows it is
@@ -43,8 +43,8 @@ export interface ErDiagram {
   readonly relations: readonly DiagramRelation[];
 }
 
-const COMMENT = /^%%\s*([^\s:]+):\s*(\S+)\s*(?:\(([^()]*)\))?$/;
-const OPEN = /^([^\s{}%"]+)\s*\{$/;
+const COMMENT = /^%%\s*([^\s:]+):\s*([^\s()]\S*)\s*(?:\(([^()]*)\))?$/;
+const OPEN = /^([^\s{}%"[\]]+)\s*(?:\[[^\]]*\]\s*)?\{$/;
 const COLUMN =
   /^([^\s"]+)\s+([^\s",]+)(?:\s+((?:PK|FK|UK)(?:\s*,\s*(?:PK|FK|UK))*))?(?:\s+"([^"]*)")?$/;
 const RELATION = /^([^\s{}%"]+)\s+\}o--(\|\||o\|)\s+([^\s{}%":]+)\s*:\s*"([^"]+)"$/;

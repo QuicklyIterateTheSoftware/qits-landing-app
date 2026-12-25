@@ -1,67 +1,78 @@
-import { asDatabaseIndex, mermaidOf, tableOf, unitOf } from './database-diagram';
-
-/**
- * The ER diagrams' files (qits-2014), in the shape `qits database diagram` publishes them
- * (qits-projects-service's `docs/database/`): no recording of qits-artifacts holds them yet.
- */
-const INDEX = {
-  formatVersion: 1,
-  units: [
-    {
-      unit: 'epics',
-      file: 'epics.md',
-      entities: [{ entity: 'eu.wohlben.qits.entities.entity.AuditEntry', table: 'AuditEntry' }],
-    },
-    {
-      unit: 'projects',
-      file: 'projects.md',
-      entities: [{ entity: 'eu.wohlben.qits.entities.domain.Project' }],
-    },
-  ],
-};
+import {
+  DATABASE_INDEXES,
+  DATABASE_NAMES,
+  databaseDiagram,
+  EGRESS_BUNDLE,
+} from '../../../testing/database-diagrams';
+import { asEntityMap } from '$core/ui-builder/entity-map';
+import { asDatabaseIndex, mermaidOf, tableEntities } from './database-diagram';
+import { parseErDiagram } from './er-diagram';
 
 describe('asDatabaseIndex', () => {
-  it('keeps an index, a missing table as null', () => {
-    expect(asDatabaseIndex(INDEX)?.units[1]).toEqual({
-      unit: 'projects',
-      file: 'projects.md',
-      entities: [{ entity: 'eu.wohlben.qits.entities.domain.Project', table: null }],
+  it.each(DATABASE_NAMES)('reads the index qits-%s publishes, its entities null', (name) => {
+    expect(JSON.stringify(DATABASE_INDEXES[name])).toContain('"entities":null');
+    expect(asDatabaseIndex(DATABASE_INDEXES[name])).toEqual({
+      formatVersion: 1,
+      units: [{ unit: name, file: `${name}.md` }],
     });
+  });
+
+  it('reads an index with and without a list of entities alike', () => {
+    const { index, listIndex } = EGRESS_BUNDLE;
+    expect(listIndex.units[0].entities).toHaveLength(1);
+    const read = { formatVersion: 1, units: [{ unit: 'egress', file: 'egress.md' }] };
+    expect(asDatabaseIndex(index)).toEqual(read);
+    expect(asDatabaseIndex(listIndex)).toEqual(read);
+    expect(asDatabaseIndex(read)).toEqual(read);
+    expect(asDatabaseIndex({ ...read, units: [{ ...read.units[0], entities: [] }] })).toEqual(read);
   });
 
   it('refuses what is not an index', () => {
     expect(asDatabaseIndex(null)).toBeNull();
     expect(asDatabaseIndex({ units: [] })).toBeNull();
-    expect(asDatabaseIndex({ formatVersion: 1, entities: [] })).toBeNull();
+    expect(asDatabaseIndex(EGRESS_BUNDLE.entities)).toBeNull();
     expect(asDatabaseIndex({ formatVersion: 1, units: [{ unit: 'x', entities: [] }] })).toBeNull();
-    expect(
-      asDatabaseIndex({ formatVersion: 1, units: [{ unit: 'x', file: 'x.md', entities: [{}] }] }),
-    ).toBeNull();
+    expect(asDatabaseIndex({ formatVersion: 1, units: [null] })).toBeNull();
   });
 });
 
-describe('unitOf', () => {
-  const index = asDatabaseIndex(INDEX)!;
-
-  it('finds the unit listing the entity', () => {
-    expect(unitOf(index, 'eu.wohlben.qits.entities.entity.AuditEntry')?.unit).toBe('epics');
+describe('tableEntities', () => {
+  it('finds every table of a published bundle in its entity map', () => {
+    const map = asEntityMap(EGRESS_BUNDLE.entities)!;
+    const { tables } = parseErDiagram(mermaidOf(EGRESS_BUNDLE.diagram)!);
+    const [entityOf] = tableEntities(map.entities, [tables]);
+    expect([...entityOf]).toEqual(map.entities.map(({ entity, table }) => [table, entity]));
+    expect(entityOf.size).toBe(2);
   });
 
-  it('is null for an entity no unit lists', () => {
-    expect(unitOf(index, 'eu.wohlben.qits.entities.domain.Nothing')).toBeNull();
-  });
-});
-
-describe('tableOf', () => {
-  const [epics, projects] = asDatabaseIndex(INDEX)!.units;
-
-  it('is the table the unit names for the entity', () => {
-    expect(tableOf(epics, 'eu.wohlben.qits.entities.entity.AuditEntry')).toBe('AuditEntry');
+  it('knows no entity of a table the map does not hold', () => {
+    const { tables } = databaseDiagram('workspaces');
+    expect(tableEntities([], [tables])).toEqual([new Map()]);
   });
 
-  it('is null when the unit names no table for it, or does not list it', () => {
-    expect(tableOf(projects, 'eu.wohlben.qits.entities.domain.Project')).toBeNull();
-    expect(tableOf(epics, 'eu.wohlben.qits.entities.domain.Project')).toBeNull();
+  it('goes by the class first, and by the table where no unit names the class', () => {
+    const table = (name: string, entity: string | null) => ({ name, entity });
+    const units = [
+      [table('note', 'a.Note'), table('note_tags', 'a.Note.tags'), table('plain', null)],
+      [table('note', 'b.Note'), table('renamed', 'b.Old')],
+    ];
+    const entities = [
+      { entity: 'a.Note', table: 'note' },
+      { entity: 'b.Note', table: null },
+      { entity: 'a.Plain', table: 'plain' },
+      { entity: 'b.New', table: 'renamed' },
+      { entity: 'b.Nowhere', table: null },
+    ];
+    expect(tableEntities(entities, units).map((each) => [...each])).toEqual([
+      [
+        ['note', 'a.Note'],
+        ['plain', 'a.Plain'],
+      ],
+      [
+        ['note', 'b.Note'],
+        ['renamed', 'b.New'],
+      ],
+    ]);
   });
 });
 

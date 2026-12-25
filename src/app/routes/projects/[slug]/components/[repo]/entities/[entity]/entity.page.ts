@@ -45,11 +45,11 @@ import { EntityGraph } from '$ui/components/entity-graph/entity-graph';
  * its map, matched by simple name); its known gap; the DTOs that carry it, most direct link first,
  * each kind explained; and the operations that hand it out, each linked to the states of the same
  * bundle that record that operationId (its `golden-masters/index.json`); and its table among
- * those it is related to (`<ui-entity-graph>`, qits-5221), read from the ER diagram of the persistence
- * unit holding it (qits-2014: the bundle's `database/index.json` names the unit, its
- * `database/<file>.md` holds the diagram, `ContractsBundles.readDiagram`; `parseErDiagram`). A
- * related table's card opens its entity's page. A bundle publishing no diagram, or none for this
- * entity's unit, says so in a line; it is not an error.
+ * those it is related to (`<ui-entity-graph>`, qits-5221), read from the bundle's ER diagrams
+ * (qits-2014, `ContractsBundles.readUnits`; `parseErDiagram`): the persistence unit whose diagram
+ * shows the entity's table (`tableEntities`) is drawn. A related table's card opens its entity's
+ * page. A bundle publishing no diagram, or none that shows this entity's table, says so in a line;
+ * it is not an error.
  *
  * A class the map does not list says so, with a link back to the list.
  *
@@ -139,9 +139,9 @@ import { EntityGraph } from '$ui/components/entity-graph/entity-graph';
 
               <section class="er-diagram">
                 <h2 class="m-0 mb-1 text-base font-semibold">Related tables</h2>
-                @let diagram = diagramRead();
-                @if (diagram?.status === 'loaded') {
-                  @if (graph(); as g) {
+                @let g = graph();
+                @switch (g.status) {
+                  @case ('loaded') {
                     <p class="unit m-0 mb-2 text-xs text-fg-soft">
                       @if (g.alone) {
                         No foreign key leads to or from this table.
@@ -149,7 +149,7 @@ import { EntityGraph } from '$ui/components/entity-graph/entity-graph';
                         A line leads from a foreign key to the table it points at. A dashed one may
                         be empty.
                       }
-                      Persistence unit <span class="font-mono">{{ diagram.unit }}</span
+                      Persistence unit <span class="font-mono">{{ g.unit }}</span
                       >.
                     </p>
                     <ui-entity-graph
@@ -173,20 +173,26 @@ import { EntityGraph } from '$ui/components/entity-graph/entity-graph';
                         >{{ table }}</a
                       >
                     </ng-template>
-                  } @else {
+                  }
+                  @case ('absent') {
                     <p class="no-graph m-0 text-fg-soft">
-                      There is no graph for this entity: the database diagram of its persistence
-                      unit does not show its table.
+                      There is no graph for this entity: no database diagram of this version shows
+                      its table.
                     </p>
                   }
-                } @else if (diagram?.status === 'none') {
-                  <p class="no-diagram m-0 text-fg-soft">
-                    No database diagram is published for this entity.
-                  </p>
-                } @else if (diagram?.status === 'error') {
-                  <p class="diagram-error m-0 text-danger">Could not read the database diagram.</p>
-                } @else {
-                  <p class="m-0 text-fg-soft">Reading the database diagram…</p>
+                  @case ('none') {
+                    <p class="no-diagram m-0 text-fg-soft">
+                      No database diagram is published for this entity.
+                    </p>
+                  }
+                  @case ('error') {
+                    <p class="diagram-error m-0 text-danger">
+                      Could not read the database diagram.
+                    </p>
+                  }
+                  @default {
+                    <p class="m-0 text-fg-soft">Reading the database diagram…</p>
+                  }
                 }
               </section>
 
@@ -393,32 +399,48 @@ export class EntityPage {
     return site ? this.bundles.indexRead(site) : undefined;
   });
 
-  /** The ER diagram of the unit holding the page's entity, from the same bundle. */
-  protected readonly diagramRead = computed(() => {
+  /** The bundle's persistence units, each with its ER diagram. */
+  private readonly unitsRead = computed(() => {
     const site = this.site();
-    return site ? this.bundles.diagramRead(site, this.routeParams().entity) : undefined;
+    return site ? this.bundles.unitsRead(site) : undefined;
   });
 
   /**
-   * The unit's tables and foreign keys with the entity's own table; null when the diagram does not
-   * show it. A table opens the page of the entity the index names for it.
+   * The tables and foreign keys of the unit whose diagram shows the entity's own table; `absent`
+   * when every diagram is read and none does. A unit that cannot be read matters only while the
+   * entity is in none of the others.
    */
   protected readonly graph = computed(() => {
-    const read = this.diagramRead();
-    if (read?.status !== 'loaded') return null;
-    const { tables, relations } = parseErDiagram(read.definition);
-    const entity = this.routeParams().entity;
-    const table = read.table ?? tables.find((each) => each.entity === entity)?.name;
-    if (!table || !tables.some(({ name }) => name === table)) return null;
-    const entityOf = tableEntities(read.entities, tables);
-    return {
-      table,
-      tables,
-      relations,
-      entityOf,
-      linked: new Set([...entityOf.keys()].filter((name) => name !== table)),
-      alone: !relations.some(({ from, to }) => from === table || to === table),
-    };
+    const read = this.unitsRead();
+    if (read?.status !== 'loaded') return { status: read?.status ?? 'loading' } as const;
+    const map = this.mapRead();
+    const units = read.units.flatMap(({ unit, diagram }) =>
+      diagram.status === 'loaded' ? [{ unit, ...parseErDiagram(diagram.definition) }] : [],
+    );
+    const entities = tableEntities(
+      map?.status === 'loaded' ? map.map.entities : [],
+      units.map(({ tables }) => tables),
+    );
+    const own = this.routeParams().entity;
+    for (const [index, { unit, tables, relations }] of units.entries()) {
+      const entityOf = entities[index];
+      const table = [...entityOf].find(([, entity]) => entity === own)?.[0];
+      if (!table) continue;
+      return {
+        status: 'loaded',
+        unit,
+        table,
+        tables,
+        relations,
+        entityOf,
+        linked: new Set([...entityOf.keys()].filter((name) => name !== table)),
+        alone: !relations.some(({ from, to }) => from === table || to === table),
+      } as const;
+    }
+    const left = new Set(read.units.map(({ diagram }) => diagram.status));
+    if (left.has('loading')) return { status: 'loading' } as const;
+    if (left.has('error')) return { status: 'error' } as const;
+    return { status: left.has('loaded') ? 'absent' : 'none' } as const;
   });
 
   /** Why no operation names its states: the index is being read, or could not be. */
@@ -437,14 +459,8 @@ export class EntityPage {
         untracked(() => {
           this.entityMaps.readMap(site);
           this.bundles.readIndex(site);
+          this.bundles.readUnits(site);
         });
-      }
-    });
-    effect(() => {
-      const site = this.site();
-      const entity = this.routeParams().entity;
-      if (browser && site && entity) {
-        untracked(() => this.bundles.readDiagram(site, entity));
       }
     });
     effect(() => {

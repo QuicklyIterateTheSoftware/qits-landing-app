@@ -2656,9 +2656,12 @@ The two entities pages draw a graph of tables (qits-5221), read from the bundle'
 `database/index.json` (`asDatabaseIndex`, `core/contracts/database-diagram.ts`) and the
 `database/<file>.md` of a unit, whose fenced `erDiagram` text `parseErDiagram`
 (`core/contracts/er-diagram.ts`) reads into tables, columns and relations. It knows the form
-`qits database diagram` writes and skips any other line. The entity page reads the unit holding its
-entity (`ContractsBundles.readDiagram`) and draws the entity's table among the ones a foreign key
-joins it to; the entities page reads every unit (`readUnits`) and narrows it by the URL's `table`,
+`qits database diagram` writes and skips any other line. Both pages read every unit
+(`ContractsBundles.readUnits`). Which entity a table stores is what the diagram's comment and
+`entities.json` say (`tableEntities`: the class, else the table's name), never the index: its
+`entities` list is `null` in many published bundles, which stay as they are. The entity page draws
+its entity's table, from the unit that shows it, among the ones a foreign key joins it to; the
+entities page draws every unit and narrows it by the URL's `table`,
 `steps` and `marking` (`narrowTables`; the marking is the entity map's, the diagram file knows only
 `service`). `<ui-entity-graph>` (`ui/components/entity-graph/`) draws both on an `ngx-vflow` canvas
 for reading. `entity-layout.ts` computes every place from the cards' rows; nothing is measured but
@@ -2669,11 +2672,12 @@ always shows the drawing's whole width. Lines run in the channels between column
 over a card or along another line: `entity-layout.spec.ts` holds that for each table of the real
 files in `src/testing/database/` (copies of services' `docs/database/`, never edited), and for each
 narrowing. A row's height is in the layout and in the template: change both. A card without an
-entity page has a dashed border and no link. A 404 on the index, no unit listing the entity or a
-file that draws no table is a sentence, never the file's text. No qits-artifacts recording holds a
-bundle's `database/` files yet: the pact binds the index as the JSON `entities.json` read and the
+entity page has a dashed border and no link. A 404 on the index, no unit showing the entity or a
+file that draws no table is a sentence, never the file's text; a unit that
+cannot be read leaves the others as they are. No qits-artifacts recording holds a bundle's `database/` files yet: the pact binds the index as the JSON `entities.json` read and the
 diagram as the docs store's Markdown answer (`a repository with published changelogs`), and the
 browser specs answer them with the real files (`testing/browser/database-files.ts`).
+A test's bundle file is a copy of a published one, not made up in the shape the code expects.
 
 Every release publishes the freezes as the docs site `@routes/qits-landing` (ticket qits-1948,
 `contracts.routes` in `.config/qits/release.yml`), only when they changed: the release step hashes
