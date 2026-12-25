@@ -2869,6 +2869,8 @@ shell-menus.ts`) once, which shoots the page with each shell menu (the top bar's
   loaded before the first test (`src/testing/browser/app-route.ts`), and nothing waits for a real clock:
   `movableClock()` (`src/testing/browser/clock.ts`) moves the timers and `Date` instead. Never raise a
   limit for a slow test. A workspace container sets `VITEST_MAX_WORKERS=2`, which wins over the config.
+  `--max-old-space-size` there is also the Angular compiler's, whose worker inherits it: it needs about
+  1.5 GB (December 2026) and has 3 GB, so that the build does not fail as the app grows.
 - **The same pixels on every machine**: the font is Inter from `src/testing/browser/fonts/`, never a
   system font; animations and transitions are off (`src/testing/browser/setup.ts`); the viewport is
   800x600 (`angular.json`, target `test-browser`).
