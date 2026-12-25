@@ -158,6 +158,10 @@ export type Claim = {
     deployedVersion: string | null;
     prefix: string;
     cookies?: Array<string>;
+    /**
+     * open: qits-public forwards any request on the prefix. key: only one that carries a valid download key (qits-5197). The `access` of the claim in public.yml, open when it says none
+     */
+    access: 'open' | 'key';
 };
 
 export type CreateEnvironmentRequest = {
@@ -341,6 +345,10 @@ export type PdAutoResolveDto = {
      * The qualified id of the release request that has to be FINALIZED
      */
     releaseRequest: string | null;
+    /**
+     * The project of that release request, which can be another one than the deployment's. The one that took its place is of the same project. Null for a toggle, and when it is not known
+     */
+    releaseRequestProjectSlug: string | null;
     /**
      * The release request that took its place, when it was replaced. This one counts
      */
@@ -570,6 +578,10 @@ export type PublicClaimTableDto = {
     version: number;
     claims: Array<Claim>;
     refused: Array<Refused1>;
+    /**
+     * The principals whose granted claims come from a public.yml with `issuer: true`, sorted. qits-public takes their download-key lines and nobody else's
+     */
+    issuers: Array<string>;
 };
 
 export type PurgeOutcome = 'PURGED' | 'FAILED';

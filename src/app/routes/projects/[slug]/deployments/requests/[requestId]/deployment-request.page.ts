@@ -293,7 +293,6 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
                     <dd class="m-0 max-sm:col-span-2 max-sm:pb-2 sm:py-2">
                       <app-deployment-auto-start
                         [request]="request"
-                        [slug]="slug()"
                         [locked]="inFlight() !== null"
                         [(busy)]="settingAutoStart"
                         [(refused)]="autoStartRefused"

@@ -56,6 +56,8 @@ describe('DeploymentRequestPage (screenshots)', () => {
   const FREE = 'a held deployment request that can wait for a release request';
   const FREE_FOR_TOGGLE = 'a held deployment request that can wait for a toggle';
   const WAITS_FOR_REQUEST = 'a held deployment request that waits for a release request';
+  const WAITS_FOR_OTHER_PROJECT =
+    'a held deployment request that waits for a release request of another project';
   const WAITS_FOR_TOGGLE = 'a held deployment request that waits for a toggle';
   const UNREAD = 'a held deployment request whose criterion could not be read';
   const IMPOSSIBLE = 'a held deployment request whose criterion can no longer be met';
@@ -177,6 +179,19 @@ describe('DeploymentRequestPage (screenshots)', () => {
     await expect.element(part).toHaveFocus();
   });
 
+  it('names the project of a release request of another project, and opens it there', async () => {
+    const { opened, view } = await answered(WAITS_FOR_OTHER_PROJECT, true);
+    await expect
+      .element(autoStart(view))
+      .toMatchTextContent(
+        'Starts by itself when release request shop-web-rr-12 in shop is FINALIZED.',
+      );
+    await expect
+      .element(autoStart(view).getByRole('link', { name: 'shop-web-rr-12' }))
+      .toHaveAttribute('href', '/projects/shop/releases/requests/shop-web-rr-12');
+    await shoot(opened, 'waits-for-another-project');
+  });
+
   it('says which toggle a held deployment waits for', async () => {
     const { opened, view } = await answered(WAITS_FOR_TOGGLE, true);
     await expect
@@ -294,9 +309,8 @@ describe('DeploymentRequestPage (screenshots)', () => {
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-auto-resolve-condition:releaseRequest',
     ]);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/requests/qprgs-rr-203`,
-    );
+    // The release request's own project, not the open one.
+    expect(TestBed.inject(Router).url).toBe('/projects/qits/releases/requests/qprgs-rr-203');
   });
 
   it('open-auto-resolve-condition toggle: the toggle opens its page', async () => {

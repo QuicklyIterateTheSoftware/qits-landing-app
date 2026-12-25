@@ -82,6 +82,8 @@ const RELEASE_WITH_ONE = 'a release with one deployment request asked for by its
 const CAN_WAIT_FOR_REQUEST = 'a held deployment request that can wait for a release request';
 const CAN_WAIT_FOR_TOGGLE = 'a held deployment request that can wait for a toggle';
 const WAITS_FOR_REQUEST = 'a held deployment request that waits for a release request';
+const WAITS_FOR_OTHER_PROJECT =
+  'a held deployment request that waits for a release request of another project';
 const WAITS_FOR_TOGGLE = 'a held deployment request that waits for a toggle';
 const WAITS_FOR_SUCCESSOR = 'a held deployment request that waits for a successor';
 const UNREAD = 'a held deployment request whose criterion could not be read';
@@ -348,8 +350,28 @@ describe('qits-landing-app → qits-deployments-goservice pact: the Deployments 
 
   it.each([
     [CAN_WAIT_FOR_REQUEST, null],
-    [WAITS_FOR_REQUEST, { releaseRequest: 'qprgs-rr-203', follows: null, state: 'WAITING' }],
-    [WAITS_FOR_SUCCESSOR, { follows: 'qprgs-rr-207', state: 'WAITING' }],
+    [
+      WAITS_FOR_REQUEST,
+      {
+        releaseRequest: 'qprgs-rr-203',
+        releaseRequestProjectSlug: 'qits',
+        follows: null,
+        state: 'WAITING',
+      },
+    ],
+    [
+      WAITS_FOR_OTHER_PROJECT,
+      {
+        releaseRequest: 'shop-web-rr-12',
+        releaseRequestProjectSlug: 'shop',
+        follows: null,
+        state: 'WAITING',
+      },
+    ],
+    [
+      WAITS_FOR_SUCCESSOR,
+      { releaseRequestProjectSlug: 'qits', follows: 'qprgs-rr-207', state: 'WAITING' },
+    ],
     [WAITS_FOR_TOGGLE, { toggle: 'new-ui', value: true, state: 'WAITING' }],
     [UNREAD, { state: 'WAITING', detail: expect.stringContaining('could not be read') }],
     [IMPOSSIBLE, { state: 'IMPOSSIBLE', detail: expect.stringContaining('was withdrawn') }],

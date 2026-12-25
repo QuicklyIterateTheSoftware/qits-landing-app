@@ -2161,8 +2161,9 @@ is the read's envelope; a refusal is shown in the service's own `message`, and a
 reads the request again and keeps the message, also when the request is no longer held. The toggles to
 choose from are `TOGGLE_LIST`, read only when the toggle is chosen; a 403 there leaves the release
 request possible. A toggle is read for "everybody else", so rules that name users do not count, which
-the page says. A release request's link opens in the open project, as every text reference does: the
-answer does not name its project. `gateLabel` reads "Held, starts by itself" while it waits, on the
+the page says. A release request's link opens in the release request's own project
+(`releaseRequestProjectSlug`, the successor's too), which the text names when it is not the
+deployment's ("shop-web-rr-12 in shop"); while it is `null` the id is no link. `gateLabel` reads "Held, starts by itself" while it waits, on the
 lists too. A start by itself sends `DeploymentQueued`, which the pages follow; no event says that a
 condition was set or became impossible (Refresh).
 
