@@ -370,13 +370,10 @@ export default defineConfig({
     maxWorkers: 4,
     // Vitest gives `expect.poll` and `expect.element` one second, which a busy node exceeds now and
     // then: one late image failed a whole release run (qits-4748). A pass takes no longer.
-    // A test takes at most about 2 s on a quiet machine (qits-5204). One that needs this limit there is
-    // broken, or waits for a real clock: move the clock instead (`movableClock()`,
-    // `src/testing/browser/clock.ts`). The room above that is for busy build machines: the same tests
-    // took up to 5.4 s there, and most runs were red at 5 s per test and 4 s per poll.
-    // The poll ends before the test, so a failure names what was awaited.
-    testTimeout: 15_000,
-    expect: { poll: { timeout: 12_000 } },
+    // A test takes at most about 2 s (qits-5204). One that needs this limit is broken, or waits for
+    // a real clock: move the clock instead (`movableClock()`, `src/testing/browser/clock.ts`).
+    testTimeout: 5_000,
+    expect: { poll: { timeout: 4_000 } },
     browser: {
       commands: {
         goldenMaster,
