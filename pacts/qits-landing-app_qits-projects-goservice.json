@@ -29637,8 +29637,7 @@
             "assets": [
               {
                 "id": "00000000-0000-4000-8000-000000000007",
-                "label": "Export data flow",
-                "url": "/epics/00000000-0000-4000-8000-000000000005/dossier-assets/00000000-0000-4000-8000-000000000007/content"
+                "label": "Export data flow"
               }
             ]
           },
@@ -29672,14 +29671,6 @@
               ]
             },
             "$.assets[*].label": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.assets[*].url": {
               "combine": "AND",
               "matchers": [
                 {

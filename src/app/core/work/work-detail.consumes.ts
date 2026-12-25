@@ -144,12 +144,12 @@ export type DossierPage = NonNullable<
 >[number];
 
 /**
- * `listWorkDossierAssets`, by qualified id: the figures an epic's pages inline, by the address the
- * pages name them with (`url`, relative to qits-projects' API: the stored
- * `/epics/{epicId}/dossier-assets/{assetId}/content`, which is data in the page bodies), their id
- * (the browser loads each from `/work/{qualifiedId}/dossier-assets/{id}/content`) and their label.
+ * `listWorkDossierAssets`, by qualified id: the figures an epic's pages inline, by their id (the
+ * browser loads each from `/work/{qualifiedId}/dossier-assets/{id}/content`, and finds the id in
+ * the address a page names it with: `figureAddress`) and their label. Not their `url`: stored pages
+ * keep an older spelling than the one listed (qits-5256).
  */
-export const LIST_WORK_DOSSIER_ASSETS = ['assets[].id', 'assets[].url', 'assets[].label'] as const;
+export const LIST_WORK_DOSSIER_ASSETS = ['assets[].id', 'assets[].label'] as const;
 
 /** One figure, cut to what the store reads. */
 export type DossierAsset = NonNullable<

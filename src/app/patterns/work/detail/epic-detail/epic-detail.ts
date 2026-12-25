@@ -84,7 +84,7 @@ export class EpicDetail {
   });
   /** Its dossier's pages (`WORK_DOSSIER`): the page's read. */
   readonly pages = input.required<QitsResourceRef<DossierPages>>();
-  /** Where each figure its pages name loads from (`figuresOf`). */
+  /** Where each of its figures loads from, by the figure's id (`figuresOf`). */
   readonly figures = input<Readonly<Record<string, string>>>({});
 
   /** The project's slug: the work ids the text names link with their briefs (qits-1898). */
