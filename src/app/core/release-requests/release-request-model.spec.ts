@@ -1,3 +1,4 @@
+import type { ReleaseRequestState } from '../../api/release';
 import { releaseRequest } from '../../../testing/release-request';
 import { isOpenRequest, RELEASE_REQUEST_STATES } from '$core/projects/release-request-states';
 import type { ReleaseRequest, ReleaseSource } from './release-request.consumes';
@@ -58,7 +59,7 @@ function request(overrides: Partial<ReleaseRequest> = {}): ReleaseRequest {
     sources: [source(), source({ name: 'adhoc-changes', ref: 'refs/heads/adhoc-changes' })],
     mergedSha: '20c377ee71fabe6f32429d1506989efecec7798b',
     state: 'PENDING',
-    participants: ['someone'],
+    participantDetails: [{ name: 'someone', agentId: null }],
     retryable: false,
     createdAt: '2026-09-01T13:34:59.888123Z',
     updatedAt: '2026-09-01T13:34:59.888123Z',
@@ -66,7 +67,7 @@ function request(overrides: Partial<ReleaseRequest> = {}): ReleaseRequest {
   });
 }
 
-const ALL_STATES = Object.keys(RELEASE_REQUEST_STATES);
+const ALL_STATES = Object.keys(RELEASE_REQUEST_STATES) as ReleaseRequestState[];
 const OPEN_STATES = ALL_STATES.filter((state) => isOpenRequest({ state }));
 
 describe('release request model', () => {
@@ -115,13 +116,13 @@ describe('release request model', () => {
         'SOURCE_MISSING',
         'WITHDRAWN',
         'OBSOLETE',
-      ]) {
+      ] as const) {
         expect(isSettled(request({ state }))).toBe(true);
       }
     });
 
     it('watches the states the gates and the worker are still working on, released included', () => {
-      for (const state of ['QUEUED', 'PENDING', 'FOLDED', 'READY', 'RELEASED']) {
+      for (const state of ['QUEUED', 'PENDING', 'FOLDED', 'READY', 'RELEASED'] as const) {
         expect(isSettled(request({ state }))).toBe(false);
       }
     });
@@ -132,7 +133,7 @@ describe('release request model', () => {
     });
 
     it('treats an unknown state as still moving', () => {
-      expect(isSettled(request({ state: 'RECONCILING' }))).toBe(false);
+      expect(isSettled(request({ state: 'RECONCILING' as ReleaseRequestState }))).toBe(false);
     });
   });
 
@@ -219,7 +220,7 @@ describe('release request model', () => {
     });
 
     it('does not hold once the request is past changing or not yet open to it', () => {
-      for (const state of ['RELEASED', 'FINALIZED', 'WITHDRAWN', 'OBSOLETE', undefined]) {
+      for (const state of ['RELEASED', 'FINALIZED', 'WITHDRAWN', 'OBSOLETE', undefined] as const) {
         expect(canMoveSource(shared({ state }), one)).toBe(false);
       }
     });
@@ -254,6 +255,7 @@ describe('release request model', () => {
         fromQualifiedId: 'qits-ci-rr-1',
         toQualifiedId: 'qits-ci-rr-2',
         movedBy: 'someone',
+        movedByAgentId: null,
         reason: 'not ready',
       };
       const later = { ...move, branch: 'ticket/b', movedAt: '2026-10-02T00:00:00Z' };
@@ -342,7 +344,9 @@ describe('release request model', () => {
 
     it('is the conflict when the read carries one, whatever the state is called', () => {
       expect(releaseConflict(request({ state: 'CONFLICTED', conflict }))).toBe(conflict);
-      expect(releaseConflict(request({ state: 'RECONCILING', conflict }))).toBe(conflict);
+      expect(
+        releaseConflict(request({ state: 'RECONCILING' as ReleaseRequestState, conflict })),
+      ).toBe(conflict);
     });
 
     it('is nothing when there is none, or one with no paths in it', () => {

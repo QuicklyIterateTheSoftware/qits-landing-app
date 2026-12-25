@@ -27,8 +27,7 @@ interface StateFacts {
  * (qits-5171). The only list of them: every other rule asks the functions below, so a new state is
  * one entry here, which does not compile until each fact is given.
  *
- * The contract still types `state` as a string. Once it is an enum, `satisfies` fails the build for
- * each state missing here; until then `release-request-states.spec.ts` fails on a recorded one.
+ * The contract types `state` as an enum, so `satisfies` fails the build for each state missing here.
  */
 export const RELEASE_REQUEST_STATES = {
   /** Waits behind a frozen request and folds nothing. */

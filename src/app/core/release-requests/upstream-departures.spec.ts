@@ -1,3 +1,4 @@
+import type { ReleaseRequestState } from '../../api/release';
 import { releaseGoldenMasters } from '../../../testing/golden-masters';
 import { recordedRequest, releaseRequest } from '../../../testing/release-request';
 import type { ReleaseRequest } from './release-request.consumes';
@@ -100,7 +101,7 @@ describe('goneUpstreams', () => {
 });
 
 describe('departureReason', () => {
-  const upstream = (state: string, build: string | null = null) => ({
+  const upstream = (state: ReleaseRequestState, build: string | null = null) => ({
     ...releaseRequest(),
     state,
     buildVerdict: build === null ? null : verdict(build),
@@ -123,7 +124,7 @@ describe('departureReason', () => {
     ['FAILED', 'GREEN', 'was failed'],
     ['WITHDRAWN', null, 'was withdrawn'],
     ['OBSOLETE', null, 'was obsolete'],
-  ])('words an upstream %s (build %s): %s', (state, build, reason) => {
+  ] as const)('words an upstream %s (build %s): %s', (state, build, reason) => {
     expect(departureReason(upstream(state, build), false)).toBe(reason);
   });
 

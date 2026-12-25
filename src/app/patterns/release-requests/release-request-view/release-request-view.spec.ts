@@ -378,7 +378,7 @@ describe('ReleaseRequestView', () => {
     ['REJECTED', true, true],
     ['FOLDED', true, false],
     ['REJECTED', false, false],
-  ])(
+  ] as const)(
     'a %s request with automatic %s says nobody is watching: %s',
     async (state, automatic, says) => {
       const { element } = await open(releaseRequest({ state, automatic }));

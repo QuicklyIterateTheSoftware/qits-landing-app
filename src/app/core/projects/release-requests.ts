@@ -166,8 +166,8 @@ export function freezeFact(request: FreezeFields): string | null {
 
 /**
  * What a request says of what it carries and who asked: its source branches, `main` among them, and
- * its `participants` (everyone who asked, sorted). The lists' entries and a request's own page both
- * carry the sources; a repository's list has no participants.
+ * its `participantDetails` (everyone who asked, sorted). The lists' entries and a request's own page
+ * both carry the sources; a repository's list has no participants.
  */
 export interface AttributionFields {
   readonly sources: readonly { readonly name: string }[];
@@ -222,11 +222,9 @@ export function requestTitle(request: AttributionFields): string {
     .join(', ');
 }
 
-/** Who asked for `request`: its participants, comma-joined; `none` when it names nobody. */
+/** Who asked for `request`, an agent once, with its id: `app-agent-name` shows each. */
 export function participantsOf(
-  request: Pick<ReleaseRequestEntry, 'participants'>,
-  none = '–',
-): string {
-  const participants = request.participants.filter(Boolean);
-  return participants.length ? participants.join(', ') : none;
+  request: Pick<ReleaseRequestEntry, 'participantDetails'>,
+): ReleaseRequestEntry['participantDetails'] {
+  return request.participantDetails.filter((participant) => participant.name);
 }

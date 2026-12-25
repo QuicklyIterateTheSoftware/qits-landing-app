@@ -12,6 +12,7 @@ import {
   GET_ACTIVE_PROCESS,
   GET_AGENT,
   GET_AGENT_ACTIVE_PROCESS,
+  GET_NAMED_AGENT,
   GET_SLOT,
   LIST_ITEM_AGENTS,
   LIST_REFERABLE_AGENTS,
@@ -87,6 +88,18 @@ export const AGENT_DETAIL = qitsOperation({
   method: 'GET',
   call: getAgent,
   consumes: GET_AGENT,
+});
+
+/**
+ * One agent by its id, as far as its name shows (`AgentNames`, qits-5274): in any state, a removed
+ * one too.
+ */
+export const NAMED_AGENT = qitsOperation({
+  provider: 'qits-workspaces-goservice',
+  operationId: 'getAgent',
+  method: 'GET',
+  call: getAgent,
+  consumes: GET_NAMED_AGENT,
 });
 
 /**

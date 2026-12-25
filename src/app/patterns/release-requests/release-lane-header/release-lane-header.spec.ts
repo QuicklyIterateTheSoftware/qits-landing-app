@@ -1,3 +1,4 @@
+import type { ReleaseRequestState } from '../../../api/release';
 import { releaseUrl } from '../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -118,7 +119,7 @@ describe('ReleaseLaneHeader', () => {
     });
 
     it('is offered while a source is missing, never on a queued request (qits-5171)', () => {
-      const offered = (state: string) =>
+      const offered = (state: ReleaseRequestState) =>
         header({ ...frozen, state }, 'ticket/qits-12').button('Move to next request');
       expect(offered('SOURCE_MISSING')).toBeDefined();
       expect(offered('QUEUED')).toBeUndefined();

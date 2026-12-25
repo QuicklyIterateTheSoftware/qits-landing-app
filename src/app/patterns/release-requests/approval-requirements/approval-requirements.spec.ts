@@ -28,6 +28,7 @@ describe('ApprovalRequirements', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(ApprovalRequirements);
     fixture.componentRef.setInput('lines', lines);
+    fixture.componentRef.setInput('project', 'contract');
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     const text = (id: string) =>

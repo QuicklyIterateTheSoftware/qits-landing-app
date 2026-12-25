@@ -296,6 +296,14 @@ first one that knows the word wins, in this order:
 A work item becomes a `<qits-work-ref>`, the rest are `<qits-text-ref>` links. Following one does not
 press the row around it. Do not put `<qits-commit-message>` inside a link: it draws links.
 
+An agent that acted on a release request (qits-5274: asked, moved a source, approved, holds the
+deploy, commented, resolved a thread) shows as `<app-agent-name>` (`patterns/agents/agent-name/`):
+its readable name, linked to its page, the stored name as the tooltip. It is found by the `…AgentId`
+beside the name, never by the name. `AgentNames` (`core/workspaces/agent-names.ts`) reads each agent
+once (`NAMED_AGENT`), 4 at a time, in the browser, when it is first shown. Without an id, while it is
+read, and when that fails, the stored name shows as text. Inside a link or a button set
+`[linked]="false"`.
+
 The ids with a number, `idea:<uuid>` and the mentions are found with `scanRefs`
 (`core/refs/scan-refs.ts`, qits-3668, qits-4982), the port of the Go parser `refs/refs.go` in
 qits-integrations-golib. The grammar is changed there first; its cases are copied byte for byte to

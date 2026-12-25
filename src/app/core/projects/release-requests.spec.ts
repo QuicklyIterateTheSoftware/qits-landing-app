@@ -1,3 +1,4 @@
+import type { ReleaseRequestState } from '../../api/release';
 import { listedRequest } from '../../../testing/release-request';
 import type { ReleaseRequestEntry } from './projects.consumes';
 import {
@@ -21,7 +22,7 @@ import { requestTone } from './release-request-states';
 
 /** The recorded request in each state, the finalized one last, as the list answers them. */
 const recorded = (): readonly ReleaseRequestEntry[] =>
-  ['PENDING', 'RELEASED', 'READY', 'REJECTED', 'CONFLICTED', 'FINALIZED'].map((state) =>
+  (['PENDING', 'RELEASED', 'READY', 'REJECTED', 'CONFLICTED', 'FINALIZED'] as const).map((state) =>
     listedRequest({ state }),
   );
 
@@ -56,7 +57,7 @@ describe('release requests', () => {
       label: 'source missing',
       tone: 'failed',
     });
-    expect(requestBadge({ ...asked, state: 'RECONCILING' })).toEqual({
+    expect(requestBadge({ ...asked, state: 'RECONCILING' as ReleaseRequestState })).toEqual({
       label: 'reconciling',
       tone: 'neutral',
     });
@@ -209,9 +210,11 @@ describe('what a request carries and who asked (qits-1673, qits-5158)', () => {
     expect(requestTitle(carrying())).toBe('');
   });
 
-  it('joins the participants, or says nobody', () => {
-    expect(participantsOf({ participants: ['agent@qits', 'dev'] })).toBe('agent@qits, dev');
-    expect(participantsOf({ participants: [] })).toBe('–');
-    expect(participantsOf({ participants: [] }, '—')).toBe('—');
+  it('lists who asked, without a blank name', () => {
+    const agent = { name: 'tok-workspace-agent-a', agentId: 'a' };
+    const person = { name: 'dev', agentId: null };
+    expect(
+      participantsOf({ participantDetails: [agent, { name: '', agentId: null }, person] }),
+    ).toEqual([agent, person]);
   });
 });

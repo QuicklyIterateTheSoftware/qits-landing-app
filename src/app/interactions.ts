@@ -1500,6 +1500,16 @@ export const INTERACTIONS = {
    */
   'show-agent': 'An agent’s page shows the agent, what it waits on and its workspace',
   /**
+   * `agent-name.ts` via `AgentNames` (`NAMED_AGENT`, qits-5274): who asked for, moved, approved, held
+   * or commented on a release request is read by the stored agent id, each agent once, to show its
+   * readable name.
+   */
+  'show-acting-agent': 'An agent that acted on a release request shows by its readable name',
+  /**
+   * `agent-name.ts`: that name opens the agent's page. Navigates only, and names no pact (qits-5274).
+   */
+  'open-acting-agent': 'The name of an agent that acted on a release request opens its page',
+  /**
    * `adhoc-lead.ts` and `agents-menu.ts` via `AdhocLeaders` (`USER_SUBJECTS`, qits-4758): an ad-hoc
    * agent or workspace is marked with who leads it, by username. Read only while one led by
    * somebody else shows; refused (403) for all but qits:admin, who then see "another person".

@@ -17,6 +17,7 @@ const RELEASE_REQUEST_ANSWERS = [
   'releaseRequestAnswer',
   'repositoryReleaseRequests',
   'threadOnEarlierFoldAnswer',
+  'threadsByAgentsAnswer',
 ];
 
 /**

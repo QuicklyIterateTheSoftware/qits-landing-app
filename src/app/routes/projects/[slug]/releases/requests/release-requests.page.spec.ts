@@ -89,7 +89,9 @@ describe('ReleaseRequestsPage', () => {
     expect(first.textContent).not.toContain('Waiting on its gates');
     expect(first.querySelectorAll('[data-item]')).toHaveLength(requestItems(recordedFirst).length);
     expect(first.querySelector('[data-participants]')?.textContent?.trim()).toBe(
-      participantsOf(recordedFirst),
+      participantsOf(recordedFirst)
+        .map(({ name }) => name)
+        .join(', '),
     );
     expect(first.textContent).toContain('2026-01-01 00:00 UTC');
     expect(first.querySelector('ui-lifecycle-line [title="Test: pending"]')).not.toBeNull();
@@ -159,7 +161,10 @@ describe('ReleaseRequestsPage', () => {
     const { element, request, answered } = await render();
     // Derived from the recorded request: a ticket's branch and a plain one beside main.
     const carrying = listedRequest({
-      participants: ['agent@qits', 'dev'],
+      participantDetails: [
+        { name: 'agent@qits', agentId: null },
+        { name: 'dev', agentId: null },
+      ],
       sources: [mainSource(), branchSource('ticket/qits-1673'), branchSource('fix/rounding')],
     });
     request.flush({ requests: [carrying] });
@@ -183,7 +188,7 @@ describe('ReleaseRequestsPage', () => {
     const { element, request, answered } = await render();
     // Derived from the recorded request: two plain branches, no participants.
     const older = listedRequest({
-      participants: [],
+      participantDetails: [],
       sources: [branchSource('feature/export'), branchSource('fix/rounding')],
     });
     request.flush({ requests: [older] });

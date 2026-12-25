@@ -99,6 +99,7 @@
                   "satisfied": true,
                   "satisfiedBy": {
                     "approver": "a-person",
+                    "approverAgentId": null,
                     "at": "2026-01-01T00:00:00Z",
                     "kind": "SHA",
                     "mergedSha": "0000000000000000000000000000000000000001",
@@ -111,6 +112,7 @@
               "approvalState": "APPROVED",
               "approvedAt": "2026-01-01T00:00:00Z",
               "approvedBy": "a-person",
+              "approvedByAgentId": null,
               "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "buildVerdict": {
@@ -122,6 +124,7 @@
               "deployHold": false,
               "deployHoldAt": null,
               "deployHoldBy": null,
+              "deployHoldByAgentId": null,
               "deployHoldReason": null,
               "detail": null,
               "featureFreeze": {
@@ -133,8 +136,11 @@
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
-              "participants": [
-                "a-person"
+              "participantDetails": [
+                {
+                  "agentId": null,
+                  "name": "a-person"
+                }
               ],
               "pipeline": {
                 "gates": [
@@ -519,7 +525,7 @@
                 }
               ]
             },
-            "$.request.participants": {
+            "$.request.participantDetails": {
               "combine": "AND",
               "matchers": [
                 {
@@ -527,7 +533,7 @@
                 }
               ]
             },
-            "$.request.participants[*]": {
+            "$.request.participantDetails[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -1421,6 +1427,7 @@
               "approvalState": "DECLINED",
               "approvedAt": null,
               "approvedBy": null,
+              "approvedByAgentId": null,
               "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "buildVerdict": {
@@ -1432,6 +1439,7 @@
               "deployHold": false,
               "deployHoldAt": null,
               "deployHoldBy": null,
+              "deployHoldByAgentId": null,
               "deployHoldReason": null,
               "detail": "Declined by a-person: The migration drops a column still read.",
               "featureFreeze": {
@@ -1443,8 +1451,11 @@
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
-              "participants": [
-                "a-person"
+              "participantDetails": [
+                {
+                  "agentId": null,
+                  "name": "a-person"
+                }
               ],
               "pipeline": {
                 "gates": [
@@ -1761,7 +1772,7 @@
                 }
               ]
             },
-            "$.request.participants": {
+            "$.request.participantDetails": {
               "combine": "AND",
               "matchers": [
                 {
@@ -1769,7 +1780,7 @@
                 }
               ]
             },
-            "$.request.participants[*]": {
+            "$.request.participantDetails[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -2273,6 +2284,7 @@
         "body": {
           "content": {
             "author": "a-person",
+            "authorAgentId": null,
             "body": "Why does the handler not check the caller itself?",
             "createdAt": "2026-01-01T00:00:00Z",
             "editedAt": "2026-01-01T00:00:00Z",
@@ -3172,12 +3184,14 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "approvedByAgentId": null,
               "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
               "deployHoldAt": null,
               "deployHoldBy": null,
+              "deployHoldByAgentId": null,
               "deployHoldReason": null,
               "detail": null,
               "featureFreeze": {
@@ -3189,8 +3203,11 @@
               "mergedSha": "0000000000000000000000000000000000000004",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
-              "participants": [
-                "a-person"
+              "participantDetails": [
+                {
+                  "agentId": null,
+                  "name": "a-person"
+                }
               ],
               "pipeline": {
                 "gates": [],
@@ -3248,6 +3265,7 @@
                   "fromQualifiedId": "csa-rr-1",
                   "movedAt": "2026-01-01T00:00:00Z",
                   "movedBy": "a-person",
+                  "movedByAgentId": null,
                   "reason": "It waits for its migration to be reviewed.",
                   "toQualifiedId": "csa-rr-2"
                 }
@@ -3289,12 +3307,14 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "approvedByAgentId": null,
               "automatic": false,
               "backingBranch": "rel/csa-rr-2/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
               "deployHoldAt": null,
               "deployHoldBy": null,
+              "deployHoldByAgentId": null,
               "deployHoldReason": null,
               "detail": null,
               "featureFreeze": {
@@ -3306,8 +3326,11 @@
               "mergedSha": null,
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
-              "participants": [
-                "a-person"
+              "participantDetails": [
+                {
+                  "agentId": null,
+                  "name": "a-person"
+                }
               ],
               "placement": {
                 "detail": "Queued behind csa-rr-1: it folds when that request ends or takes no more branches.",
@@ -3344,6 +3367,7 @@
                   "fromQualifiedId": "csa-rr-1",
                   "movedAt": "2026-01-01T00:00:00Z",
                   "movedBy": "a-person",
+                  "movedByAgentId": null,
                   "reason": "It waits for its migration to be reviewed.",
                   "toQualifiedId": "csa-rr-2"
                 }
@@ -3470,7 +3494,7 @@
                 }
               ]
             },
-            "$.from.participants": {
+            "$.from.participantDetails": {
               "combine": "AND",
               "matchers": [
                 {
@@ -3478,7 +3502,7 @@
                 }
               ]
             },
-            "$.from.participants[*]": {
+            "$.from.participantDetails[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -3857,7 +3881,7 @@
                 }
               ]
             },
-            "$.to.participants": {
+            "$.to.participantDetails": {
               "combine": "AND",
               "matchers": [
                 {
@@ -3865,7 +3889,7 @@
                 }
               ]
             },
-            "$.to.participants[*]": {
+            "$.to.participantDetails[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -4201,6 +4225,7 @@
                 "approvalState": "APPROVED",
                 "approvedAt": "2026-01-01T00:00:00Z",
                 "approvedBy": "a-person",
+                "approvedByAgentId": "",
                 "automatic": false,
                 "backingBranch": "rel/csa-rr-1/fold",
                 "detail": "",
@@ -4213,8 +4238,11 @@
                 "mergedSha": "0000000000000000000000000000000000000003",
                 "mergedToMainAt": "2026-01-01T00:00:00Z",
                 "p95ReleaseSeconds": 1800,
-                "participants": [
-                  "a-person"
+                "participantDetails": [
+                  {
+                    "agentId": "",
+                    "name": "a-person"
+                  }
                 ],
                 "pipeline": {
                   "gates": [
@@ -4369,7 +4397,7 @@
                             }
                           ]
                         },
-                        "$.participants": {
+                        "$.participantDetails": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -4378,7 +4406,18 @@
                             }
                           ]
                         },
-                        "$.participants[*]": {
+                        "$.participantDetails[*].name": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.participantDetails[*].agentId": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -4507,6 +4546,17 @@
                           ]
                         },
                         "$.approvedBy": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.approvedByAgentId": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -5129,12 +5179,14 @@
               "approvalState": "NOT_REQUIRED",
               "approvedAt": null,
               "approvedBy": null,
+              "approvedByAgentId": null,
               "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
               "deployHoldAt": null,
               "deployHoldBy": null,
+              "deployHoldByAgentId": null,
               "deployHoldReason": null,
               "detail": "Waiting for the build of fdc11df77b to start.",
               "featureFreeze": {
@@ -5146,8 +5198,11 @@
               "mergedSha": "0000000000000000000000000000000000000003",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
-              "participants": [
-                "a-person"
+              "participantDetails": [
+                {
+                  "agentId": null,
+                  "name": "a-person"
+                }
               ],
               "pipeline": {
                 "gates": [
@@ -5380,7 +5435,7 @@
                 }
               ]
             },
-            "$.request.participants": {
+            "$.request.participantDetails": {
               "combine": "AND",
               "matchers": [
                 {
@@ -5388,7 +5443,7 @@
                 }
               ]
             },
-            "$.request.participants[*]": {
+            "$.request.participantDetails[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -5941,6 +5996,7 @@
         "body": {
           "content": {
             "author": "a-person",
+            "authorAgentId": null,
             "body": "The router checks it before the handler runs.",
             "createdAt": "2026-01-01T00:00:00Z",
             "editedAt": null,
@@ -5957,6 +6013,147 @@
         "matchingRules": {
           "body": {
             "$.author": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.body": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
+            "operationId": "addReleaseRequestThreadComment"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "reply-release-thread",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "reply-release-thread: addReleaseRequestThreadComment",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a release request with a review thread on a line its branch changed",
+          "params": {
+            "commentId": "00000000-0000-4000-8000-000000000032",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000011",
+            "threadId": "00000000-0000-4000-8000-000000000031"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "body": "@desk @tok-workspace-agent-1 The router checks it before the handler runs."
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/release/api/repositories/${repoId}/release-requests/${requestId}/threads/${threadId}/comments",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/threads/00000000-0000-4000-8000-000000000031/comments$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/threads/00000000-0000-4000-8000-000000000031/comments"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "author": "tok-workspace-agent-2",
+            "authorAgentId": "00000000-0000-4000-8000-000000000034",
+            "body": "@desk @tok-workspace-agent-1 The router checks it before the handler runs.",
+            "createdAt": "2026-01-01T00:00:00Z",
+            "editedAt": null,
+            "id": "00000000-0000-4000-8000-000000000033"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.author": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.authorAgentId": {
               "combine": "AND",
               "matchers": [
                 {
@@ -6120,6 +6317,7 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "approvedByAgentId": null,
               "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "buildVerdict": {
@@ -6131,6 +6329,7 @@
               "deployHold": false,
               "deployHoldAt": null,
               "deployHoldBy": null,
+              "deployHoldByAgentId": null,
               "deployHoldReason": null,
               "detail": "The build of a1b2c3d4e5 failed (MEMORY): build/npm test failed: The kernel stopped the step: it used more than 2048 MB.",
               "featureFreeze": {
@@ -6142,8 +6341,11 @@
               "mergedSha": "0000000000000000000000000000000000000003",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
-              "participants": [
-                "a-person"
+              "participantDetails": [
+                {
+                  "agentId": null,
+                  "name": "a-person"
+                }
               ],
               "pipeline": {
                 "gates": [
@@ -6402,7 +6604,7 @@
                 }
               ]
             },
-            "$.request.participants": {
+            "$.request.participantDetails": {
               "combine": "AND",
               "matchers": [
                 {
@@ -6410,7 +6612,7 @@
                 }
               ]
             },
-            "$.request.participants[*]": {
+            "$.request.participantDetails[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -7265,6 +7467,7 @@
             "comments": [
               {
                 "author": "a-person",
+                "authorAgentId": null,
                 "body": "Why does the handler not check the caller?",
                 "createdAt": "2026-01-01T00:00:00Z",
                 "editedAt": null,
@@ -7275,6 +7478,7 @@
             "resolved": false,
             "resolvedAt": null,
             "resolvedBy": null,
+            "resolvedByAgentId": null,
             "startedAt": "2026-01-01T00:00:00Z"
           },
           "contentType": "application/json",
@@ -7490,6 +7694,7 @@
             "comments": [
               {
                 "author": "a-person",
+                "authorAgentId": null,
                 "body": "Why does the handler not check the caller?",
                 "createdAt": "2026-01-01T00:00:00Z",
                 "editedAt": null,
@@ -7500,6 +7705,7 @@
             "resolved": true,
             "resolvedAt": "2026-01-01T00:00:00Z",
             "resolvedBy": "a-person",
+            "resolvedByAgentId": null,
             "startedAt": "2026-01-01T00:00:00Z"
           },
           "contentType": "application/json",
@@ -7730,12 +7936,14 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "approvedByAgentId": null,
               "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": true,
               "deployHoldAt": "2026-01-01T00:00:00Z",
               "deployHoldBy": "a-person",
+              "deployHoldByAgentId": null,
               "deployHoldReason": "Hold it for the maintenance window.",
               "detail": null,
               "featureFreeze": {
@@ -7747,8 +7955,11 @@
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
-              "participants": [
-                "a-person"
+              "participantDetails": [
+                {
+                  "agentId": null,
+                  "name": "a-person"
+                }
               ],
               "pipeline": {
                 "gates": [],
@@ -7958,7 +8169,7 @@
                 }
               ]
             },
-            "$.request.participants": {
+            "$.request.participantDetails": {
               "combine": "AND",
               "matchers": [
                 {
@@ -7966,7 +8177,7 @@
                 }
               ]
             },
-            "$.request.participants[*]": {
+            "$.request.participantDetails[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -8321,12 +8532,14 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "approvedByAgentId": null,
               "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
               "deployHoldAt": null,
               "deployHoldBy": null,
+              "deployHoldByAgentId": null,
               "deployHoldReason": null,
               "detail": null,
               "featureFreeze": {
@@ -8338,8 +8551,11 @@
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
-              "participants": [
-                "a-person"
+              "participantDetails": [
+                {
+                  "agentId": null,
+                  "name": "a-person"
+                }
               ],
               "pipeline": {
                 "gates": [],
@@ -8524,7 +8740,7 @@
                 }
               ]
             },
-            "$.request.participants": {
+            "$.request.participantDetails": {
               "combine": "AND",
               "matchers": [
                 {
@@ -8532,7 +8748,7 @@
                 }
               ]
             },
-            "$.request.participants[*]": {
+            "$.request.participantDetails[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -11060,6 +11276,7 @@
                 "approvalState": "APPROVED",
                 "approvedAt": "2026-01-01T00:00:00Z",
                 "approvedBy": "a-person",
+                "approvedByAgentId": "",
                 "automatic": false,
                 "backingBranch": "rel/csa-rr-1/fold",
                 "detail": "",
@@ -11072,8 +11289,11 @@
                 "mergedSha": "0000000000000000000000000000000000000003",
                 "mergedToMainAt": "2026-01-01T00:00:00Z",
                 "p95ReleaseSeconds": 1800,
-                "participants": [
-                  "a-person"
+                "participantDetails": [
+                  {
+                    "agentId": "",
+                    "name": "a-person"
+                  }
                 ],
                 "pipeline": {
                   "gates": [
@@ -11228,7 +11448,7 @@
                             }
                           ]
                         },
-                        "$.participants": {
+                        "$.participantDetails": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -11237,7 +11457,18 @@
                             }
                           ]
                         },
-                        "$.participants[*]": {
+                        "$.participantDetails[*].name": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.participantDetails[*].agentId": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -11366,6 +11597,17 @@
                           ]
                         },
                         "$.approvedBy": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.approvedByAgentId": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -11960,6 +12202,7 @@
                 "approvalState": "",
                 "approvedAt": "",
                 "approvedBy": "",
+                "approvedByAgentId": "",
                 "automatic": false,
                 "backingBranch": "rel/csa-rr-2/fold",
                 "detail": "",
@@ -11972,8 +12215,11 @@
                 "mergedSha": "0000000000000000000000000000000000000003",
                 "mergedToMainAt": "",
                 "p95ReleaseSeconds": "",
-                "participants": [
-                  "a-person"
+                "participantDetails": [
+                  {
+                    "agentId": "",
+                    "name": "a-person"
+                  }
                 ],
                 "pipeline": {
                   "gates": [],
@@ -12111,7 +12357,7 @@
                             }
                           ]
                         },
-                        "$.participants": {
+                        "$.participantDetails": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -12120,7 +12366,18 @@
                             }
                           ]
                         },
-                        "$.participants[*]": {
+                        "$.participantDetails[*].name": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.participantDetails[*].agentId": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -12249,6 +12506,17 @@
                           ]
                         },
                         "$.approvedBy": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.approvedByAgentId": {
                           "combine": "OR",
                           "matchers": [
                             {
@@ -16275,6 +16543,7 @@
                 "comments": [
                   {
                     "author": "a-person",
+                    "authorAgentId": null,
                     "body": "Why does the handler not check the caller?",
                     "createdAt": "2026-01-01T00:00:00Z",
                     "editedAt": null,
@@ -16285,6 +16554,7 @@
                 "resolved": false,
                 "resolvedAt": null,
                 "resolvedBy": null,
+                "resolvedByAgentId": null,
                 "startedAt": "2026-01-01T00:00:00Z"
               }
             ]
@@ -16500,12 +16770,14 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "approvedByAgentId": null,
               "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
               "deployHoldAt": null,
               "deployHoldBy": null,
+              "deployHoldByAgentId": null,
               "deployHoldReason": null,
               "detail": null,
               "featureFreeze": {
@@ -16517,8 +16789,11 @@
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
-              "participants": [
-                "a-person"
+              "participantDetails": [
+                {
+                  "agentId": null,
+                  "name": "a-person"
+                }
               ],
               "pipeline": {
                 "gates": [],
@@ -16713,7 +16988,7 @@
                 }
               ]
             },
-            "$.request.participants": {
+            "$.request.participantDetails": {
               "combine": "AND",
               "matchers": [
                 {
@@ -16721,7 +16996,7 @@
                 }
               ]
             },
-            "$.request.participants[*]": {
+            "$.request.participantDetails[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -17088,12 +17363,14 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "approvedByAgentId": null,
               "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
               "deployHoldAt": null,
               "deployHoldBy": null,
+              "deployHoldByAgentId": null,
               "deployHoldReason": null,
               "detail": null,
               "featureFreeze": {
@@ -17105,8 +17382,11 @@
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
-              "participants": [
-                "a-person"
+              "participantDetails": [
+                {
+                  "agentId": null,
+                  "name": "a-person"
+                }
               ],
               "pipeline": {
                 "gates": [],
@@ -17291,7 +17571,7 @@
                 }
               ]
             },
-            "$.request.participants": {
+            "$.request.participantDetails": {
               "combine": "AND",
               "matchers": [
                 {
@@ -17299,7 +17579,7 @@
                 }
               ]
             },
-            "$.request.participants[*]": {
+            "$.request.participantDetails[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -17640,6 +17920,7 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "approvedByAgentId": null,
               "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "buildVerdict": {
@@ -17651,6 +17932,7 @@
               "deployHold": false,
               "deployHoldAt": null,
               "deployHoldBy": null,
+              "deployHoldByAgentId": null,
               "deployHoldReason": null,
               "detail": "Building a1b2c3d4e5.",
               "featureFreeze": {
@@ -17662,8 +17944,11 @@
               "mergedSha": "0000000000000000000000000000000000000003",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
-              "participants": [
-                "a-person"
+              "participantDetails": [
+                {
+                  "agentId": null,
+                  "name": "a-person"
+                }
               ],
               "pipeline": {
                 "gates": [
@@ -17914,7 +18199,7 @@
                 }
               ]
             },
-            "$.request.participants": {
+            "$.request.participantDetails": {
               "combine": "AND",
               "matchers": [
                 {
@@ -17922,7 +18207,7 @@
                 }
               ]
             },
-            "$.request.participants[*]": {
+            "$.request.participantDetails[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -18450,6 +18735,7 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "approvedByAgentId": null,
               "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "buildVerdict": {
@@ -18461,6 +18747,7 @@
               "deployHold": false,
               "deployHoldAt": null,
               "deployHoldBy": null,
+              "deployHoldByAgentId": null,
               "deployHoldReason": null,
               "detail": "Building a1b2c3d4e5.",
               "featureFreeze": {
@@ -18472,8 +18759,11 @@
               "mergedSha": "0000000000000000000000000000000000000003",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
-              "participants": [
-                "a-person"
+              "participantDetails": [
+                {
+                  "agentId": null,
+                  "name": "a-person"
+                }
               ],
               "pipeline": {
                 "gates": [
@@ -18724,7 +19014,7 @@
                 }
               ]
             },
-            "$.request.participants": {
+            "$.request.participantDetails": {
               "combine": "AND",
               "matchers": [
                 {
@@ -18732,7 +19022,7 @@
                 }
               ]
             },
-            "$.request.participants[*]": {
+            "$.request.participantDetails[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -21442,6 +21732,7 @@
                 "approvalState": null,
                 "approvedAt": null,
                 "approvedBy": null,
+                "approvedByAgentId": null,
                 "mergedSha": "0000000000000000000000000000000000000001",
                 "projectSlug": "contract",
                 "qualifiedId": "csa-rr-1",
@@ -21663,6 +21954,7 @@
                 "approvalState": null,
                 "approvedAt": null,
                 "approvedBy": null,
+                "approvedByAgentId": null,
                 "mergedSha": "0000000000000000000000000000000000000003",
                 "projectSlug": "contract",
                 "qualifiedId": "csa-rr-2",
@@ -21692,6 +21984,7 @@
                 "approvalState": null,
                 "approvedAt": null,
                 "approvedBy": null,
+                "approvedByAgentId": null,
                 "mergedSha": "0000000000000000000000000000000000000003",
                 "projectSlug": "contract",
                 "qualifiedId": "csa-rr-3",
@@ -21721,6 +22014,7 @@
                 "approvalState": null,
                 "approvedAt": null,
                 "approvedBy": null,
+                "approvedByAgentId": null,
                 "mergedSha": null,
                 "projectSlug": "contract",
                 "qualifiedId": "csa-rr-4",
@@ -22844,6 +23138,7 @@
             "comments": [
               {
                 "author": "a-person",
+                "authorAgentId": null,
                 "body": "Why does the handler not check the caller?",
                 "createdAt": "2026-01-01T00:00:00Z",
                 "editedAt": null,
@@ -22854,6 +23149,7 @@
             "resolved": false,
             "resolvedAt": null,
             "resolvedBy": null,
+            "resolvedByAgentId": null,
             "startedAt": "2026-01-01T00:00:00Z"
           },
           "contentType": "application/json",
@@ -23150,12 +23446,14 @@
               "approvalState": "NOT_REQUIRED",
               "approvedAt": null,
               "approvedBy": null,
+              "approvedByAgentId": null,
               "automatic": true,
               "backingBranch": "rel/csa-rr-1/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
               "deployHoldAt": null,
               "deployHoldBy": null,
+              "deployHoldByAgentId": null,
               "deployHoldReason": null,
               "detail": "Waiting for the build of baf04cab5e to start.",
               "featureFreeze": {
@@ -23167,8 +23465,11 @@
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
-              "participants": [
-                "a-person"
+              "participantDetails": [
+                {
+                  "agentId": null,
+                  "name": "a-person"
+                }
               ],
               "pipeline": {
                 "gates": [
@@ -23419,7 +23720,7 @@
                 }
               ]
             },
-            "$.request.participants": {
+            "$.request.participantDetails": {
               "combine": "AND",
               "matchers": [
                 {
@@ -23427,7 +23728,7 @@
                 }
               ]
             },
-            "$.request.participants[*]": {
+            "$.request.participantDetails[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -23944,12 +24245,14 @@
               "approvalState": null,
               "approvedAt": null,
               "approvedBy": null,
+              "approvedByAgentId": null,
               "automatic": false,
               "backingBranch": "rel/csa-rr-1/fold",
               "createdAt": "2026-01-01T00:00:00Z",
               "deployHold": false,
               "deployHoldAt": null,
               "deployHoldBy": null,
+              "deployHoldByAgentId": null,
               "deployHoldReason": null,
               "detail": "Superseded by a smaller change.",
               "featureFreeze": {
@@ -23961,8 +24264,11 @@
               "mergedSha": "0000000000000000000000000000000000000001",
               "mergedToMainAt": null,
               "p95ReleaseSeconds": null,
-              "participants": [
-                "a-person"
+              "participantDetails": [
+                {
+                  "agentId": null,
+                  "name": "a-person"
+                }
               ],
               "pipeline": {
                 "gates": [],
@@ -24155,7 +24461,7 @@
                 }
               ]
             },
-            "$.request.participants": {
+            "$.request.participantDetails": {
               "combine": "AND",
               "matchers": [
                 {
@@ -24163,7 +24469,7 @@
                 }
               ]
             },
-            "$.request.participants[*]": {
+            "$.request.participantDetails[*].name": {
               "combine": "AND",
               "matchers": [
                 {

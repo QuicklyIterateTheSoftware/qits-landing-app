@@ -37,6 +37,7 @@ import {
   REPLY_RELEASE_THREAD,
   RESOLVE_RELEASE_THREAD,
 } from '$core/release-requests/release-threads.operations';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Chip } from '$ui/components/chip/chip';
@@ -48,7 +49,8 @@ type ThreadWrite = 'reply' | 'save' | 'resolve';
 
 /**
  * One review thread of a release request (qits-3668): where it is anchored, whether it is outdated
- * or resolved (by whom and when, UTC), its comments, oldest first (author, time in UTC, "edited",
+ * or resolved (by whom and when, UTC), its comments, oldest first (author, an agent linked by its
+ * readable name (`app-agent-name`), time in UTC, "edited",
  * the body as Markdown with the work ids linked), and a box to reply. The Comments tab
  * lists it and a file's diff draws it under its lines, so it is compact and wraps in a narrow
  * column. Its element has the id `thread-<id>` (`threadAnchor`); `targeted` outlines it.
@@ -71,7 +73,17 @@ type ThreadWrite = 'reply' | 'save' | 'resolve';
 @Component({
   selector: 'app-release-thread',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, Chip, DatePipe, ImagePaste, Markdown, QitsEntity, QitsField, RouterLink],
+  imports: [
+    ActionButton,
+    AgentName,
+    Chip,
+    DatePipe,
+    ImagePaste,
+    Markdown,
+    QitsEntity,
+    QitsField,
+    RouterLink,
+  ],
   host: {
     class: 'block min-w-0 scroll-mt-24 rounded-md border bg-surface px-3 py-2 text-sm',
     '[class]': "targeted() ? 'border-accent ring-2 ring-accent-soft' : 'border-line'",
@@ -138,7 +150,12 @@ type ThreadWrite = 'reply' | 'save' | 'resolve';
           [qitsField]="marks.resolution"
           data-resolution
         >
-          Resolved by {{ thread().resolvedBy }}
+          Resolved by
+          <app-agent-name
+            [name]="thread().resolvedBy ?? ''"
+            [agentId]="thread().resolvedByAgentId"
+            [project]="ownProject()"
+          />
           @if (thread().resolvedAt; as at) {
             · <span [title]="instant(at)">{{ at | date: 'd MMM y, HH:mm' : 'UTC' }}</span>
           }
@@ -155,9 +172,16 @@ type ThreadWrite = 'reply' | 'save' | 'resolve';
           >
             <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
               <p class="m-0 min-w-0 text-xs break-words text-fg-soft">
-                <span class="font-semibold text-fg" [fieldOf]="comment" qitsField="author">{{
-                  comment.author
-                }}</span>
+                <span
+                  class="font-semibold text-fg"
+                  [fieldOf]="comment"
+                  [qitsField]="marks.commenter"
+                  data-author
+                  ><app-agent-name
+                    [name]="comment.author"
+                    [agentId]="comment.authorAgentId"
+                    [project]="ownProject()"
+                /></span>
                 ·
                 <span
                   [title]="instant(comment.createdAt)"
@@ -187,7 +211,7 @@ type ThreadWrite = 'reply' | 'save' | 'resolve';
                 aria-label="Edit the comment"
                 [value]="draft()"
                 (input)="draft.set(valueOf($event))"
-                [uiImagePaste]="imageProject()"
+                [uiImagePaste]="ownProject()"
                 (uiImagePasteText)="draft.set($event)"
                 (uiImagePasteFailure)="failure.set($event)"
                 (uiImagePasteBusy)="editUploading.set($event)"
@@ -217,7 +241,7 @@ type ThreadWrite = 'reply' | 'save' | 'resolve';
             placeholder="Reply"
             [value]="reply()"
             (input)="reply.set(valueOf($event))"
-            [uiImagePaste]="imageProject()"
+            [uiImagePaste]="ownProject()"
             (uiImagePasteText)="reply.set($event)"
             (uiImagePasteFailure)="failure.set($event)"
             (uiImagePasteBusy)="uploading.set($event)"
@@ -264,8 +288,8 @@ export class ReleaseThreadView {
   protected readonly uploading = signal(false);
   protected readonly editUploading = signal(false);
 
-  /** The project a pasted image is stored for (qits-5210): `project`, else the request's. */
-  protected readonly imageProject = computed(
+  /** The project a pasted image is stored for (qits-5210), and of an agent that names none. */
+  protected readonly ownProject = computed(
     () => this.project() || this.request().projectSlug || undefined,
   );
 
@@ -421,8 +445,9 @@ export class ReleaseThreadView {
 const MARKS = {
   anchor: { derived: ['anchor'] },
   resolved: { derived: ['resolved'] },
-  resolution: { derived: ['resolvedBy', 'resolvedAt'] },
+  resolution: { derived: ['resolvedBy', 'resolvedByAgentId', 'resolvedAt'] },
   author: { derived: ['author'] },
+  commenter: { derived: ['author', 'authorAgentId'] },
   created: { derived: ['createdAt'] },
   edited: { derived: ['editedAt'] },
 } as const;

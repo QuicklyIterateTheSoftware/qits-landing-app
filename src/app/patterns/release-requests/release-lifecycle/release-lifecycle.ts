@@ -40,6 +40,7 @@ import {
   approvalOffer,
   type EligibilityRead,
 } from '$core/release-requests/approval-requirements';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { ApprovalRequirements } from '$patterns/release-requests/approval-requirements/approval-requirements';
 import type {
   ReleaseAutomationsAnswer,
@@ -120,6 +121,7 @@ const RAIL: Readonly<Record<StepState, string>> = {
     QitsField,
     RouterLink,
     ActionButton,
+    AgentName,
     AutomationCog,
     Chip,
     FailureList,
@@ -243,7 +245,16 @@ const RAIL: Readonly<Record<StepState, string>> = {
                       <ui-action-button [action]="rerunAction(step.phase)" />
                     }
                   </div>
-                  @if (step.detail) {
+                  @if (step.decision; as decision) {
+                    <p class="m-0 mt-0.5 break-words text-fg-soft" data-decision>
+                      {{ decision.verb }}
+                      <app-agent-name
+                        [name]="decision.name"
+                        [agentId]="decision.agentId"
+                        [project]="slug()"
+                      />{{ decision.when }} {{ plain(step.detail) }}
+                    </p>
+                  } @else if (step.detail) {
                     <p class="m-0 mt-0.5 break-words text-fg-soft">{{ plain(step.detail) }}</p>
                   }
                   <!-- A red build: its failing tests or compiler errors (qits-4026). -->
@@ -303,7 +314,11 @@ const RAIL: Readonly<Record<StepState, string>> = {
                     }
                   }
                   @if (step.kind === 'approval' && requirementLines()?.length) {
-                    <app-approval-requirements class="mt-1" [lines]="requirementLines() ?? []" />
+                    <app-approval-requirements
+                      class="mt-1"
+                      [lines]="requirementLines() ?? []"
+                      [project]="slug()"
+                    />
                   }
                   @if (step.kind === 'approval' && step.asks) {
                     <app-release-approval class="mt-1" [request]="request()" [offer]="offer()" />
@@ -467,6 +482,7 @@ const MARKS = {
       'qualityGates',
       'approvalRequired',
       'approvalState',
+      'approvedByAgentId',
       'approvalRequirements',
       'version',
       'mergedToMainAt',

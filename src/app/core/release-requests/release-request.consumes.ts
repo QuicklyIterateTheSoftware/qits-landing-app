@@ -19,7 +19,7 @@ import type { Consumed } from '@qits/angular';
  * The request itself, as its page shows it: the head (state, priority, what it carries), the facts,
  * the sources, the conflict, the pipeline with its gates, the quality gates, the approval and the
  * release. What the request carries is its `sources` (`requestItems`, qits-5158), who asked is its
- * `participants`, and `automatic` says that nobody did. Its automations have a door of their own
+ * `participantDetails`, and `automatic` says that nobody did. Its automations have a door of their own
  * ({@link LIST_RELEASE_REQUEST_AUTOMATIONS}).
  * Epic qits-1580 (the soft feature freeze): the freeze in force (`featureFreeze`), the request it
  * is queued behind or the one queued behind it (`queuedBehindQualifiedId`, `queuedNextQualifiedId`,
@@ -43,6 +43,8 @@ import type { Consumed } from '@qits/angular';
  * fold alone, or REQUEST, every later fold too) and the fold it was given at
  * (`satisfiedBy.mergedSha`), which differs from the request's own `mergedSha` when a REQUEST
  * approval was carried from an earlier fold. An older qits-release answers neither.
+ * qits-5274: beside each name of who acted, the id of the agent it names (`…AgentId`), null for a
+ * person, a service and an entry from before the service stored it. `app-agent-name` shows them.
  */
 export const GET_RELEASE_REQUEST = [
   'request.qualifiedId',
@@ -60,12 +62,14 @@ export const GET_RELEASE_REQUEST = [
   'request.priority',
   'request.mergedSha',
   'request.state',
-  'request.participants[]',
+  'request.participantDetails[].name',
+  'request.participantDetails[].agentId',
   'request.automatic',
   'request.detail',
   'request.approvalRequired',
   'request.approvalState',
   'request.approvedBy',
+  'request.approvedByAgentId',
   'request.approvedAt',
   'request.approvalNote',
   'request.approvalRequirements[].id',
@@ -75,6 +79,7 @@ export const GET_RELEASE_REQUEST = [
   'request.approvalRequirements[].detail',
   'request.approvalRequirements[].satisfied',
   'request.approvalRequirements[].satisfiedBy.approver',
+  'request.approvalRequirements[].satisfiedBy.approverAgentId',
   'request.approvalRequirements[].satisfiedBy.roles',
   'request.approvalRequirements[].satisfiedBy.at',
   'request.approvalRequirements[].satisfiedBy.kind',
@@ -124,10 +129,12 @@ export const GET_RELEASE_REQUEST = [
   'request.sourceMoves[].fromQualifiedId',
   'request.sourceMoves[].toQualifiedId',
   'request.sourceMoves[].movedBy',
+  'request.sourceMoves[].movedByAgentId',
   'request.sourceMoves[].reason',
   'request.sourceMoves[].movedAt',
   'request.deployHold',
   'request.deployHoldBy',
+  'request.deployHoldByAgentId',
   'request.deployHoldAt',
   'request.deployHoldReason',
   'request.queue.group',

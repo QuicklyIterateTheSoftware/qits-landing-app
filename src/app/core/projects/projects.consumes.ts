@@ -30,8 +30,8 @@ export const GET_PROJECT = ['project.name', 'project.slug'] as const;
  * also shows the soft feature freeze (epic qits-1580): a frozen request's count (`featureFreeze`)
  * and the request a queued one waits behind (`queuedBehind*`; `queuedNext*` names the other way).
  * What a request carries is its `sources` (`requestItems`, qits-5158), who asked is its
- * `participants`, and `automatic` says that nobody did.
- * qits-3953: the answer comes in the order the platform runs the work (running, next, waiting,
+ * `participantDetails` (each with the id of its agent, qits-5274), and `automatic` says that nobody
+ * did. qits-3953: the answer comes in the order the platform runs the work (running, next, waiting,
  * ended), which every reader keeps, and each request's `queue` says where it stands: `running`,
  * `next #2`, `waiting` with its reason, and the predicted finish. qits-3961: `placement` says
  * where it runs and what it does there: its node and its container's memory, and the step it runs
@@ -44,7 +44,8 @@ export const LIST_PROJECT_RELEASE_REQUESTS = [
   'requests[].priority',
   'requests[].version',
   'requests[].mergedSha',
-  'requests[].participants[]',
+  'requests[].participantDetails[].name',
+  'requests[].participantDetails[].agentId',
   'requests[].detail',
   'requests[].automatic',
   'requests[].approvalRequired',
@@ -55,6 +56,7 @@ export const LIST_PROJECT_RELEASE_REQUESTS = [
   'requests[].sources[].name',
   'requests[].conflict.conflicts[].path',
   'requests[].approvedBy',
+  'requests[].approvedByAgentId',
   'requests[].approvedAt',
   'requests[].approvalNote',
   'requests[].releasedSha',

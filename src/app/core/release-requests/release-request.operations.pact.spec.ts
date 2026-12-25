@@ -91,7 +91,7 @@ const RELEASE_OPERATIONS: readonly OwnedOperation[] = [
 const GROWING_ARRAYS = [
   'qualityGates',
   'qualityGates[*].checks',
-  'participants',
+  'participantDetails',
   'sourceMoves',
   'approvalRequirements',
   'sources',

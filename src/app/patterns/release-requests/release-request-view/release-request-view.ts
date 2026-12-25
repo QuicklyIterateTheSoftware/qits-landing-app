@@ -84,6 +84,7 @@ import {
 import { artifactLinks, releaseLinks, type AppLink } from '$core/release-requests/release-links';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { Chip } from '$ui/components/chip/chip';
 import { BranchBoxesView, type CommitEntry } from '$ui/components/branch-boxes/branch-boxes';
 import { branchBoxes, hasParents, unsortedBoxes } from '$core/release-requests/branch-boxes';
@@ -162,7 +163,8 @@ const UNATTENDED_TITLE =
  * follow. The head names
  * the request by its logical id, and its title says what the request carries (`requestItems`: its
  * source branches, each work item one names linked). The facts say who asked:
- * its participants, comma-joined. A request the project does not have (404) is "not found" here; a
+ * its participants, comma-joined. An agent that asked, moved a source, approved, held the deploy or
+ * commented is linked by its readable name (`app-agent-name`, qits-5274). A request the project does not have (404) is "not found" here; a
  * read that fails otherwise says so, with Retry. A read again that fails keeps what is shown, and a
  * note over it says when that was read and why the read again failed, with Retry (qits-5166); it
  * goes once a read answers.
@@ -269,6 +271,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
   providers: [{ provide: OPEN_RELEASE_REQUEST, useExisting: ReleaseRequestView }],
   imports: [
     ActionButton,
+    AgentName,
     Chip,
     CommitChangesView,
     BranchBoxesView,
@@ -694,9 +697,21 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                   <span
                     data-participants
                     [fieldOf]="request"
-                    [qitsField]="{ derived: ['participants', 'sources'] }"
-                    >asked by {{ participants(request) }}</span
-                  >
+                    [qitsField]="{ derived: ['participantDetails', 'sources'] }"
+                    >asked by
+                    @for (who of participants(request); track $index) {
+                      <app-agent-name
+                        [name]="who.name"
+                        [agentId]="who.agentId"
+                        [project]="slug()"
+                      />
+                      @if (!$last) {
+                        <span>, </span>
+                      }
+                    } @empty {
+                      {{ none }}
+                    }
+                  </span>
                   <span
                     [title]="instant(request.createdAt)"
                     [fieldOf]="request"
@@ -887,9 +902,13 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                           <span
                             class="text-xs text-fg-muted"
                             [fieldOf]="move"
-                            [qitsField]="{ derived: ['movedBy'] }"
-                            >by {{ move.movedBy || none }}</span
-                          >
+                            [qitsField]="{ derived: ['movedBy', 'movedByAgentId'] }"
+                            >by
+                            <app-agent-name
+                              [name]="move.movedBy || none"
+                              [agentId]="move.movedByAgentId"
+                              [project]="slug()"
+                          /></span>
                           <span
                             class="text-xs text-fg-muted"
                             [title]="instant(move.movedAt)"
@@ -1179,7 +1198,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   protected readonly frozenTitle = FROZEN_TITLE;
   protected readonly behind = queuedBehind;
   protected readonly next = queuedNext;
-  protected readonly participants = (request: ReleaseRequest) => participantsOf(request, NONE);
+  protected readonly participants = participantsOf;
   /** The sources moved into or out of the request (qits-1665); none on an older answer. */
   protected readonly moves = sourceMoves;
   /** What the request carries, as the head names it (qits-1673). */

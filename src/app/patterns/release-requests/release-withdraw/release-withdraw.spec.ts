@@ -78,7 +78,7 @@ describe('ReleaseWithdraw', () => {
     ['QUEUED', true],
     ['SOURCE_MISSING', true],
     ['RELEASED', false],
-  ])('is offered on a %s request: %s', (state, offered) => {
+  ] as const)('is offered on a %s request: %s', (state, offered) => {
     const { element } = render({ ...listed, state });
     expect(element.classList.contains('hidden')).toBe(!offered);
   });

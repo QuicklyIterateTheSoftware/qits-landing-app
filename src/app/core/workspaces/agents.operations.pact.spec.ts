@@ -19,6 +19,7 @@ import {
   LIST_PROJECT_ACTIVE_AGENTS,
   LIST_WRAPPER_AGENTS,
   LIST_WRAPPER_SLOTS,
+  NAMED_AGENT,
   REFERABLE_AGENTS,
   SLOT_AGENTS,
   SLOT_DETAIL,
@@ -72,6 +73,9 @@ import { LEFT_OUT_FIELDS } from './agents.consumes';
  * - "an agent with a saved prompt draft" and "no agent with that id" (`show-agent`): the agent
  *   page's agent, read by its id, and one the service does not know;
  * - "a running standing agent" (`show-agent`, qits-4758): one with no item, by its `name`.
+ *
+ * `show-acting-agent` (qits-5274): the same three `getAgent` states, for what names an agent that
+ * acted on a release request. No state records a removed agent.
  *
  * The slot's row id is a param (`workspaceId`, frozen to its place in the state's write order); the
  * provider names its real value, so the path and the query take it as a provider-state expression.
@@ -373,6 +377,20 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
       const { response } = await at(server.url, () => AGENT_DETAIL.fetch({ path: { id } }));
       expect(response?.status).toBe(404);
     }));
+
+  for (const [state, consumes] of [
+    [STANDING, ['name', 'projectSlug', 'repositoryProjectSlug']],
+    [AGENT, ['entityId', 'repositoryProjectSlug']],
+    [NO_AGENT, []],
+  ] as const) {
+    it(`show-acting-agent: what names the agent of "${state}"`, () =>
+      given(NAMED_AGENT, state, 'show-acting-agent', consumes).executeTest(async (server) => {
+        const id = param(state, 'getAgent', 'agentId');
+        const { data, response } = await at(server.url, () => NAMED_AGENT.fetch({ path: { id } }));
+        expect(response?.status).toBe(state === NO_AGENT ? 404 : 200);
+        for (const field of consumes) expect(data?.[field]).toBeTruthy();
+      }));
+  }
 
   it('show-workspace-slot: a slot whose container is coming up', () =>
     given(SLOT_DETAIL, STARTING, 'show-workspace-slot').executeTest(async (server) => {

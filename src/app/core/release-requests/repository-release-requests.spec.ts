@@ -1,3 +1,4 @@
+import type { ReleaseRequestState } from '../../api/release';
 import { repositoryHistory } from '../../../testing/release-request';
 import { RELEASE_REQUEST_STATES } from '$core/projects/release-request-states';
 import { filterRequests, requestFilterOf, stateQueryOf } from './repository-release-requests';
@@ -30,7 +31,7 @@ describe('repository release request filters', () => {
     const [request] = repositoryHistory();
     const all = [...Object.keys(RELEASE_REQUEST_STATES), 'RECONCILING'].map((state) => ({
       ...request,
-      state,
+      state: state as ReleaseRequestState,
     }));
     const states = (filter: Parameters<typeof filterRequests>[1]) =>
       filterRequests(all, filter).map(({ state }) => state);

@@ -1,3 +1,4 @@
+import type { ReleaseRequestState } from '../../../api/release';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, inject, PLATFORM_ID, signal } from '@angular/core';
@@ -116,7 +117,9 @@ describe('ReleaseMenu', () => {
     await settle();
     const read = () => http.expectOne(`/release/api/projects/${recorded.slug}/release-requests`);
     const list = (...states: string[]) => ({
-      requests: states.map((state, i) => listedRequest({ qualifiedId: `csa-rr-${i}`, state })),
+      requests: states.map((state, i) =>
+        listedRequest({ qualifiedId: `csa-rr-${i}`, state: state as ReleaseRequestState }),
+      ),
     });
     read().flush(list('QUEUED', 'RECONCILING', 'SOURCE_MISSING', 'WITHDRAWN'));
     await settle();

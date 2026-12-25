@@ -14,6 +14,7 @@ import {
   changeOutcome,
   deployHoldParams,
 } from '$core/release-requests/release-request-writes';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 
 /**
  * Whether a release is deployed by hand rather than by itself (qits-2268), and the switch for it
@@ -31,7 +32,7 @@ import {
 @Component({
   selector: 'app-release-deploy-hold',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QitsEntity, QitsField],
+  imports: [AgentName, QitsEntity, QitsField],
   host: { class: 'block', '[class.hidden]': '!offered()' },
   template: `
     <section
@@ -69,9 +70,20 @@ import {
           [attr.title]="instant(request().deployHoldAt)"
           [fieldOf]="request()"
           [qitsField]="{
-            derived: ['deployHold', 'deployHoldBy', 'deployHoldAt', 'deployHoldReason'],
+            derived: [
+              'deployHold',
+              'deployHoldBy',
+              'deployHoldByAgentId',
+              'deployHoldAt',
+              'deployHoldReason',
+            ],
           }"
-          >{{ byline() }}</span
+          >switched {{ request().deployHold ? 'on' : 'off' }} by
+          <app-agent-name
+            [name]="by"
+            [agentId]="request().deployHoldByAgentId"
+            [project]="request().projectSlug"
+          />{{ since() }}</span
         >
       }
       @if (failure(); as failure) {
@@ -99,8 +111,8 @@ export class ReleaseDeployHold {
       : 'The hold is read when the request releases, so it can only be switched before then',
   );
 
-  /** Who last switched the hold, which way, when and why. */
-  protected readonly byline = computed(() => bylineOf(this.request()));
+  /** When the hold was last switched, and why. */
+  protected readonly since = computed(() => holdSince(this.request()));
 
   protected readonly busy = signal(false);
   protected readonly failure = signal<string | null>(null);
@@ -136,15 +148,11 @@ export class ReleaseDeployHold {
   }
 }
 
-/** "switched on by dana.weber 2 hours ago — <reason>", or `''` when nobody switched it yet. */
-export function bylineOf(
-  request: Pick<
-    ReleaseRequest,
-    'deployHold' | 'deployHoldBy' | 'deployHoldAt' | 'deployHoldReason'
-  >,
+/** ` 2 hours ago — <reason>`: what follows the name of who switched the hold. */
+export function holdSince(
+  request: Pick<ReleaseRequest, 'deployHoldAt' | 'deployHoldReason'>,
 ): string {
-  if (!request.deployHoldBy) return '';
   const when = request.deployHoldAt ? ` ${formatRelativeTime(request.deployHoldAt)}` : '';
   const why = request.deployHoldReason?.trim() ? ` — ${request.deployHoldReason.trim()}` : '';
-  return `switched ${request.deployHold ? 'on' : 'off'} by ${request.deployHoldBy}${when}${why}`;
+  return `${when}${why}`;
 }

@@ -1,3 +1,4 @@
+import type { ReleaseRequestState } from '../../api/release';
 import { addressOf } from './release-request-writes';
 import { QitsApiError } from '@qits/angular';
 import type { ReleaseRequest } from './release-request.consumes';
@@ -30,6 +31,7 @@ const EARLIER = 'f01d000000000000000000000000000000000002';
 const comment = (id: string, body = 'Why?'): ReviewThread['comments'][number] => ({
   id,
   author: 'dana',
+  authorAgentId: null,
   body,
   createdAt: '2026-01-01T00:00:00Z',
   editedAt: null,
@@ -40,6 +42,7 @@ const thread = (id: string, more: Partial<ReviewThread> = {}): ReviewThread => (
   startedAt: '2026-01-01T00:00:00Z',
   resolved: false,
   resolvedBy: null,
+  resolvedByAgentId: null,
   resolvedAt: null,
   anchor: null,
   comments: [comment(`${id}-1`)],
@@ -78,9 +81,9 @@ describe('review threads', () => {
   });
 
   it('takes none in a state it does not know', () => {
-    expect(closedToComments({ state: 'SOME_NEW_STATE', version: null })).toBe(
-      'This request is some new state, so it takes no new comments.',
-    );
+    expect(
+      closedToComments({ state: 'SOME_NEW_STATE' as ReleaseRequestState, version: null }),
+    ).toBe('This request is some new state, so it takes no new comments.');
   });
 
   it('says why a request takes no comments', () => {
@@ -91,7 +94,7 @@ describe('review threads', () => {
     expect(closedToComments({ state: 'RELEASED', version: '2026.101.1' })).toBe(
       'This request was released as 2026.101.1, so it takes no new comments.',
     );
-    expect(closedToComments({ state: '', version: null })).toBe(
+    expect(closedToComments({ state: '' as ReleaseRequestState, version: null })).toBe(
       'This request is not open, so it takes no new comments.',
     );
   });

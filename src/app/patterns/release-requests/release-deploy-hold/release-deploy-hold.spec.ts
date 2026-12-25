@@ -9,7 +9,7 @@ import { releaseGoldenMasters } from '../../../../testing/golden-masters';
 import { answerWithGaps, recordedRequest } from '../../../../testing/release-request';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
-import { bylineOf, ReleaseDeployHold } from './release-deploy-hold';
+import { ReleaseDeployHold } from './release-deploy-hold';
 
 /** The recorded switch: a-person held the deploy of the FOLDED request, saying why. */
 const switched = () =>
@@ -67,11 +67,14 @@ describe('ReleaseDeployHold', () => {
     expect(reason).not.toBeNull();
   });
 
-  it.each(['QUEUED', 'SOURCE_MISSING'])('offers the switch on a %s request too', (state) => {
-    const { box, reason } = render({ ...pending, state });
-    expect(box.disabled).toBe(false);
-    expect(reason).not.toBeNull();
-  });
+  it.each(['QUEUED', 'SOURCE_MISSING'] as const)(
+    'offers the switch on a %s request too',
+    (state) => {
+      const { box, reason } = render({ ...pending, state });
+      expect(box.disabled).toBe(false);
+      expect(reason).not.toBeNull();
+    },
+  );
 
   it('says who held the deploy, when and why', () => {
     const { box, element } = render(held);
@@ -143,17 +146,13 @@ describe('ReleaseDeployHold', () => {
     const older = answerWithGaps(pending, { deployHold: undefined });
     const { element } = render(older);
     expect(element.classList.contains('hidden')).toBe(true);
-    expect(bylineOf(older)).toBe('');
+    expect(element.querySelector('[data-deploy-hold-byline]')).toBeNull();
   });
 
   it('writes the byline of a hold switched off', () => {
+    const { element } = render({ ...released.request, deployHoldAt: null });
     expect(
-      bylineOf({
-        deployHold: false,
-        deployHoldBy: 'dev',
-        deployHoldAt: null,
-        deployHoldReason: null,
-      }),
-    ).toBe('switched off by dev');
+      element.querySelector('[data-deploy-hold-byline]')?.textContent?.replace(/\s+/g, ' ').trim(),
+    ).toBe('switched off by a-person');
   });
 });

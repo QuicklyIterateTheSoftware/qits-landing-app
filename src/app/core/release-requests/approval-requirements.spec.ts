@@ -12,6 +12,7 @@ const OPEN = manualReview();
 /** An approval of the whole fold by an agent. */
 const APPROVED = {
   approver: 'agent-7',
+  approverAgentId: null,
   roles: ['agent', 'agent@shop'],
   at: '2026-01-01T00:00:00Z',
   kind: 'SHA' as const,
@@ -80,6 +81,7 @@ describe('approval requirements', () => {
       expect(satisfied.detail).toEqual(['src/app/__screenshots__/home.png']);
       expect(satisfied.satisfiedBy).toEqual({
         approver: 'agent-7',
+        agentId: null,
         roles: 'agent, agent@shop',
         when: '3h ago',
         at: '1 Jan 2026 00:00:00Z',

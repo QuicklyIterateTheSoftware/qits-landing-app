@@ -25,6 +25,7 @@ import {
 import { ticking } from '$core/time/clock';
 import { formatSeconds } from '$core/time/duration';
 import { attentionOf, lifecycleSummary } from '$core/release-requests/release-lifecycle';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { Chip, chipClass } from '$ui/components/chip/chip';
 import { LifecycleLine } from '$ui/components/lifecycle-line/lifecycle-line';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
@@ -36,9 +37,10 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
  * It shows the request's state (or "awaiting approval"), its priority, "nobody watching" for a
  * stopped request the platform opened by itself, its logical id (`<repository>-rr-<n>`; the repository where
  * an older answer has none), what it carries (`requestItems`: per source branch, the work item it
- * names, linked to the item's page, else the branch), when it last changed, its version, its merged commit, who asked (its
- * participants, comma-joined, or `–`), the service's detail, and its lifecycle as a line (cog,
- * phase chips, gate shields). The soft feature freeze (epic qits-1580): a frozen request has a
+ * names, linked to the item's page, else the branch), when it last changed, its version, its merged
+ * commit, who asked (its participants, comma-joined, each agent linked by its readable name,
+ * `app-agent-name`, or `–`), the service's detail, and its lifecycle as a line (cog, phase chips,
+ * gate shields). The soft feature freeze (epic qits-1580): a frozen request has a
  * `frozen 3/3` chip, a queued one `queued behind <id>` (a link to that request), and an open one
  * that is neither a quiet count of its counted branches (`1/3`). A request that needs a person is
  * ringed, with a link to that check. The logical id and each other branch link to the request's own
@@ -57,7 +59,7 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
 @Component({
   selector: 'li[app-release-request-row]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, LifecycleLine, QitsEntity, QitsExit, QitsField, ReleaseWithdraw],
+  imports: [AgentName, Chip, LifecycleLine, QitsEntity, QitsExit, QitsField, ReleaseWithdraw],
   host: {
     class: 'rounded-md border px-3 py-2',
     '[class]':
@@ -187,9 +189,17 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
           title="Who asked for this release"
           data-participants
           [fieldOf]="row"
-          [qitsField]="{ derived: ['participants', 'sources'] }"
-          >{{ participants(row) }}</span
+          [qitsField]="{ derived: ['participantDetails', 'sources'] }"
         >
+          @for (who of participants(row); track $index) {
+            <app-agent-name [name]="who.name" [agentId]="who.agentId" [project]="slug()" />
+            @if (!$last) {
+              <span>, </span>
+            }
+          } @empty {
+            –
+          }
+        </span>
         @let elapsed = elapsedSeconds();
         @let p95 = timing().p95Seconds;
         @if (elapsed !== undefined || p95 !== undefined) {
@@ -319,7 +329,7 @@ export class ReleaseRequestRow {
   protected readonly behind = queuedBehind;
   protected readonly queuedTone = chipClass('waiting');
   protected readonly items = requestItems;
-  protected readonly participants = (request: ReleaseRequestEntry) => participantsOf(request);
+  protected readonly participants = participantsOf;
   protected readonly place = queueChip;
   protected readonly forecast = queueForecastAt;
   protected readonly node = placementNode;

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page, userEvent } from 'vitest/browser';
+import { answerActingAgents } from '../../../../../../../testing/browser/acting-agents';
 import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -174,6 +175,18 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
         'ul[aria-label="Release requests"] app-release-withdraw:not(.hidden)',
       ).length,
     ).toBe(0);
+  });
+
+  it('names the agent that approved, a link', async () => {
+    const opened = await render('', 'by agents');
+    await answerActingAgents(http, ['standing']);
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    await expect.element(view).toMatchTextContent('approved by developer, ');
+    await expect.element(view.getByRole('link', { name: 'developer', exact: true })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('by-agents', { kind: 'DATA' });
   });
 
   it('says when nothing matches the filter', async () => {

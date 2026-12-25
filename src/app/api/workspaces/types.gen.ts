@@ -16,20 +16,22 @@ export type AgentActivityState = 'IDLE' | 'BUSY' | 'WAITING' | 'ENDED';
 export type AgentDto = {
     agentId: string;
     workspaceRowId: number | null;
-    repositoryId: string;
     /**
      * The repository's name. Left out while it cannot be looked up.
      */
     repositoryName?: string;
     /**
-     * The work item's technical id; entityId is its readable one.
+     * The slug of the project the repository belongs to, from the same lookup as repositoryName, so that both are at most ten minutes old while the git host answers. Left out with it, and when the git host names no project. For an agent of a project, projectSlug is that project instead.
      */
-    workId: string;
+    repositoryProjectSlug?: string;
     /**
-     * The work item's qualified id (qits-123), as qits-projects named it at the dispatch. Null when it could not be told then: such an agent is known by workId alone.
+     * True when the git host just answered, with its own code no-such-repository, that it has no such repository any more: it was deleted. repositoryName and repositoryProjectSlug are left out then. Left out otherwise, also when the git host could not be asked, failed or answered any other 404: with neither repositoryName nor repositoryGone it is not known whether the repository exists. A deletion shows up to ten minutes late, and later when the git host is away.
+     */
+    repositoryGone?: boolean;
+    /**
+     * The work item's qualified id (qits-123), as qits-projects named it at the dispatch or, when it could not be told then, a minute or so later. An answer to a question for the agents of an item by its qualified id always has it. Null in others until it could be told, for good when qits-projects knows no such item, and for an agent that works on no one item: null does not prove that there is no item.
      */
     entityId: string | null;
-    epicId: string | null;
     wrapperBranch: string;
     branches: Array<Branch>;
     state: AgentState;
@@ -51,6 +53,10 @@ export type AgentDto = {
      * True while a message for the agent was not heard yet, also while it works or is stopped; `waitingOn` names the message only once the agent waits. Left out otherwise.
      */
     messageUnheard?: boolean;
+    /**
+     * Why its daemon holds that message, as it last answered: STARTING, DIALOG, DRAFT, LINE_BUSY, WORKING, MENU or BACKGROUND_WORK; a newer daemon may answer others. Left out when the message is not held or no reason is known.
+     */
+    messageHeldReason?: string;
     lastActivityAt: string | null;
     createdAt: Instant;
     obsoleteAt: string | null;
@@ -67,7 +73,6 @@ export type AgentDto = {
     slot: AgentSlot;
     kind?: AgentKind;
     name?: string;
-    projectId?: string;
     projectSlug?: string;
     surface?: string;
     /**
@@ -232,9 +237,7 @@ export type DeclareWaitRequest = {
      */
     work?: string;
     /**
-     * Ignored: a branch wait is not scoped by project. Narrow it with `repository`.
-     *
-     * @deprecated
+     * With `branch`: only deliveries in this project's repositories, by its slug (qits). Repositories of two projects may have the same name. Default: every project counts. The holder's or the item's project is never taken for it.
      */
     project?: string;
 };
@@ -267,8 +270,10 @@ export type InstalledPlugin = {
 export type MeDto = {
     id: string;
     kind: AgentKind;
+    /**
+     * The slug of the agent's project. Left out for an agent that was dispatched onto one work item, and while the slug is not known.
+     */
     project?: string;
-    projectId?: string;
     name?: string;
     /**
      * The work item's qualified id (qits-123).
@@ -429,11 +434,18 @@ export type Attention = {
 };
 
 export type Branch = {
-    repositoryId: string;
     /**
      * The repository's name. Left out while it cannot be looked up.
      */
     repositoryName?: string;
+    /**
+     * The slug of the project the repository belongs to, from the same lookup as repositoryName, so that both are at most ten minutes old while the git host answers. Left out with it, and when the git host names no project.
+     */
+    repositoryProjectSlug?: string;
+    /**
+     * True when the git host just answered, with its own code no-such-repository, that it has no such repository any more: it was deleted. repositoryName and repositoryProjectSlug are left out then. Left out otherwise, also when the git host could not be asked, failed or answered any other 404: with neither repositoryName nor repositoryGone it is not known whether the repository exists. A deletion shows up to ten minutes late, and later when the git host is away.
+     */
+    repositoryGone?: boolean;
     branch: string;
     sha: string | null;
     pushedAt: string | null;
@@ -746,7 +758,7 @@ export type ProjectAgentWaitView = {
      */
     subjectRef: string | null;
     /**
-     * The subject's qualified id, once resolved; null for a run
+     * The subject's qualified id, once resolved; null for a run, whose number subjectRef is
      */
     subjectQualifiedId: string | null;
     /**
@@ -956,7 +968,6 @@ export type SweepBranchesRequest = {
 };
 
 export type SweepError = {
-    repositoryId: string;
     /**
      * The repository's name as the request gave it; null when it gave none.
      */
@@ -996,7 +1007,7 @@ export type UpdateHistoryRequest = {
 };
 
 /**
- * A wait as its holder's own API shows it: an agent's or a desk's has subjectId, and an agent's has work when it named an item; that of a project's long-running agent always has work.
+ * A wait as its holder's own API shows it: an agent's has work when it named an item; that of a project's long-running agent always has work.
  */
 export type HeldWait = {
     id: string;
@@ -1020,11 +1031,7 @@ export type HeldWait = {
      */
     subjectRef: string | null;
     /**
-     * The subject's id at its service, once resolved: a work item's uuid, a step run's number; null for a release request, which subjectQualifiedId names
-     */
-    subjectId?: string | null;
-    /**
-     * The subject's qualified id, once resolved; null for a run
+     * The subject's qualified id, once resolved; null for a run, whose number subjectRef is
      */
     subjectQualifiedId: string | null;
     /**
@@ -1162,15 +1169,11 @@ export type WaitView = {
      */
     subjectKind: WaitSubjectKind | null;
     /**
-     * The subject's id as the selection names it; null for OTHER and TIMER
+     * The subject's id as the selection names it, a step run's number for a run; null for OTHER and TIMER
      */
     subjectRef: string | null;
     /**
-     * The subject's id at its service, once resolved: a work item's uuid, a step run's number; null for a release request, which subjectQualifiedId names
-     */
-    subjectId: string | null;
-    /**
-     * The subject's qualified id, once resolved; null for a run
+     * The subject's qualified id, once resolved; until then, and for a run or a branch, null: subjectRef names it
      */
     subjectQualifiedId: string | null;
     /**
@@ -1205,7 +1208,9 @@ export type WaitView = {
 
 export type WorkItemWorkspaceDto = {
     id: number;
-    workId: string | null;
+    /**
+     * The qualified id of the agent's work item (qits-123). Null for an agent that works on no one item, and until the id could be told: null does not prove that there is no item.
+     */
     qualifiedId: string | null;
     /**
      * The repository's name. Left out while it cannot be looked up.
@@ -1259,14 +1264,17 @@ export type WorkspaceDto = {
     admin: boolean;
     placement: WorkspacePlacement;
     leaseId: Uuid | null;
-    targetId: Uuid | null;
     /**
-     * The name of targetId's target. Left out without a target, and until qits-system has told it.
+     * The name of the target the workspace is placed on, as qits-system last told it. Left out without a target, and while the name is not known: a missing name never proves that there is no target.
      */
     targetName?: string;
     oomKills: number | null;
     oomScope: string | null;
     queuedAt: string | null;
+    /**
+     * When an agent of the workspace asked for a new container (recreate-container). It is replaced once every agent there rests; null when nothing is asked for, or it is done.
+     */
+    recreateRequestedAt: string | null;
     affectedAgentIds: Array<string>;
     /**
      * True for a workspace on a person's own machine. Left out otherwise.
@@ -1608,11 +1616,20 @@ export type ReplaceAdhocAgentData = {
          */
         id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Replace it also while an agent is mid-turn. The turn is cut off, what ran in the background is gone, and the agent is told to go on once it runs again. A daemon that is not outdated is still refused.
+         */
+        force?: boolean;
+    };
     url: '/workspaces/api/adhoc/agents/{id}/replace';
 };
 
 export type ReplaceAdhocAgentErrors = {
+    /**
+     * A malformed request
+     */
+    400: ApiError;
     /**
      * Not Authorized
      */
@@ -1626,7 +1643,7 @@ export type ReplaceAdhocAgentErrors = {
      */
     404: ApiError;
     /**
-     * ADHOC_DAEMON_CURRENT: the daemon is not outdated, or none is connected; there is nothing to replace. ADHOC_AGENT_BUSY: an agent of the workspace is mid-turn, or has not said that it is idle; ask again once it is. ADHOC_STILL_STOPPING: the old container is still stopping; ask again in a moment, and the replace goes on.
+     * ADHOC_DAEMON_CURRENT: the daemon is not outdated, or none is connected; there is nothing to replace. ADHOC_AGENT_BUSY: an agent of the workspace is mid-turn, or has not said that it is idle; ask again once it is, or send force=true to cut its turn off. ADHOC_STILL_STOPPING: the old container is still stopping; ask again in a moment, and the replace goes on.
      */
     409: ApiError;
     /**
@@ -2287,7 +2304,7 @@ export type DiscardAgentErrors = {
      */
     404: ApiError;
     /**
-     * AGENT_BUSY (harness still working in the background), AGENT_HAS_LEFTOVER_WORK (uncommitted or unpushed work, named) or AGENT_DAEMON_UNREACHABLE; nothing was removed. Send `force: true` to remove anyway.
+     * AGENT_BUSY (the agent is in a turn or has background work running; the message says which), AGENT_HAS_LEFTOVER_WORK (uncommitted or unpushed work, named) or AGENT_DAEMON_UNREACHABLE; nothing was removed. Send `force: true` to remove anyway.
      */
     409: ApiError;
     /**
@@ -4548,7 +4565,7 @@ export type RecreateWorkspaceContainerData = {
 
 export type RecreateWorkspaceContainerErrors = {
     /**
-     * An agent in the workspace holds work that never reached the git host, is still busy, or cannot be checked because the daemon is not connected. `code` says which. Nothing was changed.
+     * An agent in the workspace holds work that never reached the git host (AGENT_HAS_LEFTOVER_WORK), is in a turn or has background work running (AGENT_BUSY; the message says which, per agent), or cannot be checked because the daemon is not connected (AGENT_DAEMON_UNREACHABLE). A project's agent that asks for its own workspace never gets AGENT_BUSY. Nothing was changed.
      */
     400: ApiError;
     /**
@@ -4577,7 +4594,7 @@ export type RecreateWorkspaceContainerError = RecreateWorkspaceContainerErrors[k
 
 export type RecreateWorkspaceContainerResponses = {
     /**
-     * The recreate this call started.
+     * The recreate this call started, narrated by `technicalProcessId`. For a project's agent that asks for its own workspace, the request that is now recorded (or was already) - `workspace.recreateRequestedAt` is set, `technicalProcessId` is null, and nothing ended yet.
      */
     200: Response7;
 };

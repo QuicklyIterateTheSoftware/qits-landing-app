@@ -1864,8 +1864,20 @@
     },
     {
       "provider": "qits-workspaces-goservice",
+      "state": "a running standing agent",
+      "operationId": "getAgent",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "an agent with a saved prompt draft",
+      "operationId": "getAgent",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     }
   ],
@@ -1904,6 +1916,12 @@
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
+      "route": "projects/:slug/components/:repo/release-requests"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a running standing agent",
+      "operationId": "getAgent",
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
@@ -3756,8 +3774,20 @@
     },
     {
       "provider": "qits-workspaces-goservice",
+      "state": "a running standing agent",
+      "operationId": "getAgent",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "an agent with a saved prompt draft",
+      "operationId": "getAgent",
       "route": "projects/:slug/releases/requests/:requestId"
     }
   ],
@@ -3794,8 +3824,20 @@
     },
     {
       "provider": "qits-workspaces-goservice",
+      "state": "a running standing agent",
+      "operationId": "getAgent",
+      "route": "projects/:slug/releases/requests"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
+      "route": "projects/:slug/releases/requests"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "an agent with a saved prompt draft",
+      "operationId": "getAgent",
       "route": "projects/:slug/releases/requests"
     }
   ],

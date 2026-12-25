@@ -91,7 +91,7 @@ export const stopAdhocAgent = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Replace an ad-hoc agent's container
  *
- * Replaces the container of the agent's workspace with one of the current image, when its daemon is outdated: the lease ends and a new one, on the current image, waits to be claimed. Every agent of the workspace that runs stays RUNNING, and the new container's daemon starts each again on its session, with what it still had to hear. Refused while any of them is mid-turn. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * Replaces the container of the agent's workspace with one of the current image, when its daemon is outdated: the lease ends and a new one, on the current image, waits to be claimed. Every agent of the workspace that runs stays RUNNING, and the new container's daemon starts each again on its session, with what it still had to hear. Without force it is refused while any of them is mid-turn. Only a person signed in with the qits CLI, and only for the agents they lead.
  */
 export const replaceAdhocAgent = <ThrowOnError extends boolean = false>(options: Options<ReplaceAdhocAgentData, ThrowOnError>): RequestResult<ReplaceAdhocAgentResponses, ReplaceAdhocAgentErrors, ThrowOnError> => (options.client ?? client).post<ReplaceAdhocAgentResponses, ReplaceAdhocAgentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

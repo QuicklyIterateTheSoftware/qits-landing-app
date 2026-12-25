@@ -3505,6 +3505,258 @@
         "references": {
           "qits-call": {
             "app": "qits-workspaces-goservice",
+            "operationId": "getAgent"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-acting-agent",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId"
+          }
+        }
+      },
+      "description": "show-acting-agent: getAgent",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a running standing agent",
+          "params": {
+            "agentId": "00000000-0000-4000-8000-0000000000a0",
+            "authorization": "Bearer contract-project-agent-token"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/workspaces/api/agents/${agentId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/workspaces/api/agents/00000000-0000-4000-8000-0000000000a0$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/workspaces/api/agents/00000000-0000-4000-8000-0000000000a0"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "name": "developer",
+            "projectSlug": "qits",
+            "repositoryProjectSlug": "contract-qits"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositoryProjectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-workspaces-goservice",
+            "operationId": "getAgent"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-acting-agent",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId"
+          }
+        }
+      },
+      "description": "show-acting-agent: getAgent",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "an agent with a saved prompt draft",
+          "params": {
+            "agentId": "00000000-0000-4000-8000-0000000000a1",
+            "bugTicketId": "00000000-0000-4000-8000-000000000001",
+            "workspaceId": "1"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/workspaces/api/agents/${agentId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/workspaces/api/agents/00000000-0000-4000-8000-0000000000a1$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/workspaces/api/agents/00000000-0000-4000-8000-0000000000a1"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "entityId": "contract-00000001-9",
+            "repositoryProjectSlug": "contract-qits"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.entityId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositoryProjectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-workspaces-goservice",
+            "operationId": "getAgent"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-acting-agent",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-acting-agent: getAgent",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no agent with that id",
+          "params": {
+            "agentId": "00000000-0000-4000-8000-0000000000a9"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/workspaces/api/agents/${agentId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/workspaces/api/agents/00000000-0000-4000-8000-0000000000a9$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/workspaces/api/agents/00000000-0000-4000-8000-0000000000a9"
+      },
+      "response": {
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-workspaces-goservice",
             "operationId": "getAgentPromptDraft"
           },
           "qits-trigger": {
@@ -3755,7 +4007,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-agent",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -3921,7 +4174,7 @@
             "app": "qits-landing-app",
             "interaction": "show-agent",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal"
+            "route": "projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId"
           }
         }
       },

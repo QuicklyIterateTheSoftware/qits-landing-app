@@ -171,7 +171,13 @@ export function phaseRerunnable(
 /** What the sentences about a request's gates read of it; a list's row has it as a page's answer. */
 export type GatedRequest = Pick<
   ReleaseRequest,
-  'state' | 'approvalRequired' | 'approvalState' | 'approvedBy' | 'approvedAt' | 'approvalNote'
+  | 'state'
+  | 'approvalRequired'
+  | 'approvalState'
+  | 'approvedBy'
+  | 'approvedByAgentId'
+  | 'approvedAt'
+  | 'approvalNote'
 >;
 
 /** What an automation's row says in words. */
@@ -190,15 +196,28 @@ export function automationsOf(
   return answer.automations;
 }
 
-/** Who decided the approval, and when: `approved by x, 3h ago` or `declined by x`. */
+/** A decision on the approval, around the name of who made it, which may link an agent. */
+export interface ApprovalDecision {
+  /** `approved by` or `declined by`. */
+  readonly verb: string;
+  readonly name: string;
+  readonly agentId: string | null;
+  /** `, 3h ago` after an approval, else empty. */
+  readonly when: string;
+}
+
+/** Who decided the approval, and when. */
 export function approvalDecision(
-  request: Pick<GatedRequest, 'approvalState' | 'approvedBy' | 'approvedAt'>,
+  request: Pick<GatedRequest, 'approvalState' | 'approvedBy' | 'approvedByAgentId' | 'approvedAt'>,
   now = Date.now(),
-): string {
-  const who = request.approvedBy || NONE;
-  return request.approvalState === 'DECLINED'
-    ? `declined by ${who}`
-    : `approved by ${who}, ${formatRelativeTime(request.approvedAt, now)}`;
+): ApprovalDecision {
+  const declined = request.approvalState === 'DECLINED';
+  return {
+    verb: declined ? 'declined by' : 'approved by',
+    name: request.approvedBy || NONE,
+    agentId: request.approvedByAgentId,
+    when: declined ? '' : `, ${formatRelativeTime(request.approvedAt, now)}`,
+  };
 }
 
 function automationsSentence(rows: readonly WordedAutomation[], tone: GateTone): string | null {
@@ -230,7 +249,8 @@ export function gateSentence(
   automations: readonly WordedAutomation[] = [],
 ): string {
   if (gate.kind === 'APPROVAL' && (tone === 'passed' || tone === 'failed')) {
-    return `— ${approvalDecision(request, now)}`;
+    const { verb, name, when } = approvalDecision(request, now);
+    return `— ${verb} ${name}${when}`;
   }
   // A release of a retired application is not deployed (qits-5142).
   if (gate.kind === 'DEPLOYMENT' && gate.state === 'SKIPPED') {

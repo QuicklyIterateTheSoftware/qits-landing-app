@@ -11,9 +11,17 @@ export type ReleaseThreadsDto = {
 export type ReleaseThreadDto = {
     id: string;
     startedBy: string;
+    /**
+     * The id of the agent startedBy names; null when that is no agent, or its id is not known.
+     */
+    startedByAgentId: string | null;
     startedAt: string;
     resolved: boolean;
     resolvedBy: string | null;
+    /**
+     * The id of the agent resolvedBy names; null when that is no agent, or its id is not known.
+     */
+    resolvedByAgentId: string | null;
     resolvedAt: string | null;
     anchor: ReleaseThreadAnchorDto | null;
     original: ReleaseThreadOriginalDto | null;
@@ -39,6 +47,10 @@ export type ReleaseThreadOriginalDto = {
 export type ReleaseThreadCommentDto = {
     id: string;
     author: string;
+    /**
+     * The id of the agent author names; null when that is no agent, or its id is not known.
+     */
+    authorAgentId: string | null;
     body: string;
     createdAt: string;
     editedAt: string | null;
@@ -153,7 +165,7 @@ export type ReleaseQueueDto = {
 };
 
 /**
- * Where an open release request runs and what it does there (qits-3961). Flat: every field a value or null; every field is null once the request ended. The node is the qits-system target that holds its work volume, else the one its running step or container runs on. While a step runs, wait is null and phase, step and since name it; while the request waits, wait is the kind of what it waits for and detail says it, and phase and step name the step that waits, if one does. wait: MEMORY (release memory on waitNode, or on any node when it is null), NODE (a node to hold its volume, place its container or start its command), BUILDER (an image builder), PREPARER (its node's preparer), TURN (its turn in the scheduler's queue), STEP (the step before it), REQUEST (a request it is queued behind), FOLD, SOURCES (a source conflicts or is missing), BUILD (its build has not started), GATE (a gate pending or failed), UPSTREAM (an upstream request in flight), APPROVAL (a person), RELEASE, DEPLOY, PUSH (a push or rerun after a failure), RETRY (a failed release tried again).
+ * Where an open release request runs and what it does there (qits-3961). Flat: every field a value or null; every field is null once the request ended. The node is the qits-system target that holds its work volume, else the one its running step or container runs on. While a step runs, wait is null and phase, step and since name it; while the request waits, wait is the kind of what it waits for and detail says it, and phase and step name the step that waits, if one does. While a release image builds, step names that build and stepRunId the publish artifacts step that waits for it, whose log read answers the build's log (qits-5234). wait: MEMORY (release memory on waitNode, or on any node when it is null), NODE (a node to hold its volume, place its container or start its command), BUILDER (an image builder), PREPARER (its node's preparer), TURN (its turn in the scheduler's queue), STEP (the step before it), REQUEST (a request it is queued behind), FOLD, SOURCES (a source conflicts or is missing), BUILD (its build has not started), GATE (a gate pending or failed), UPSTREAM (an upstream request in flight), APPROVAL (a person), RELEASE, DEPLOY, PUSH (a push or rerun after a failure), RETRY (a failed release tried again).
  */
 export type ReleasePlacementDto = {
     targetId: string | null;
@@ -265,12 +277,11 @@ export type ReleaseProjectStepRunDto = {
     requestId: string;
     requestQualifiedId: string;
     /**
-     * The request's state (QUEUED, PENDING, FOLDED, REJECTED, …): a STOPPED step's request is one that does not move by itself (qits-3973).
+     * The request's state: a STOPPED step's request is one that does not move by itself (qits-3973).
      */
-    requestState: string;
-    projectId: string;
+    requestState: ReleaseRequestState;
     /**
-     * That project's slug; null when it is not known.
+     * The project's slug; null when it is not known.
      */
     projectSlug: string | null;
     repoId: string;
@@ -427,11 +438,11 @@ export type ReleaseStepLogPageDto = {
      */
     truncated: boolean;
     /**
-     * The after of the next page, opaque (a byte offset, an RFC 3339 instant or stored:<offset>); empty when there is none.
+     * The after of the next page, opaque (a byte offset, an RFC 3339 instant, image:<command>:<offset> or stored:<offset>); empty when there is none.
      */
     next: string;
     /**
-     * LEASE: read from the step's container now, the page after the cursor asked. STORED: the log kept when the step ended, paged by stored:<offset>; its first page for any other cursor, never a continuation of LEASE pages (qits-4003).
+     * LEASE: read from the step's container now, or from the image build the step waits for, the page after the cursor asked. STORED: the log kept when the step ended, paged by stored:<offset>; its first page for any other cursor, never a continuation of LEASE pages (qits-4003).
      */
     source: 'LEASE' | 'STORED';
     /**
@@ -681,7 +692,7 @@ export type ApproveReleaseRequest = {
 };
 
 /**
- * What an approval holds for (qits-4032). SHA, the default when absent: the fold mergedSha names only; the request folds again (a join, a dependency bump, an automation commit) and the approval lapses. REQUEST: that fold and every later fold of the same release request, for as long as the service's approval carry policy keeps it (today it always does); the requirement config-directory asks again once the changes under .config/qits/ are not the approved ones (qits-5125). Only the approval decision carries: the build, the automations and every other gate run again on each fold. A decline is always SHA.
+ * What an approval holds for (qits-4032). SHA, the default when absent: the fold mergedSha names only; the request folds again (a join, a dependency bump, an automation commit) and the approval lapses. REQUEST: that fold and every later fold of the same release request, for as long as the service's approval carry policy keeps it (today it always does). Either kind covers what it was given on (qits-5220): a requirement that was not there, or a new path in one, asks for an approval again, on a later fold and on the same one; a shorter list does not. Under .config/qits/ an approved file that changes again asks again too (qits-5125). Only the approval decision carries: the build, the automations and every other gate run again on each fold. A decline is always SHA.
  */
 export type ApprovalKind = 'SHA' | 'REQUEST';
 
@@ -1005,9 +1016,8 @@ export type ParityActionDto = {
     kind: 'add' | 'remove' | 'ignore';
     state: 'pending' | 'done';
     ticket: string | null;
-    repoId: string | null;
     /**
-     * The name of the repository repoId names, as the request that carries the ignore has it. Null for add and remove, while the state is pending, and when that repository had no name at the githost.
+     * The name of the repository an ignore changed, as the request that carries it has it. Null for add and remove, while the state is pending, and when that repository had no name at the githost.
      */
     repoName: string | null;
     branch: string | null;
@@ -1191,6 +1201,10 @@ export type ReleaseRequestApprovalDto = {
     mergedSha: string;
     decision: string;
     actor: string;
+    /**
+     * The id of the agent actor names; null when that is no agent, or its id is not known.
+     */
+    actorAgentId: string | null;
     note: string | null;
     decidedAt: Instant;
     roles: Array<string>;
@@ -1221,6 +1235,11 @@ export type ReleaseRequestDependencyChangesDto = {
     detail: string | null;
 };
 
+/**
+ * Where a release request stands. QUEUED: it waits behind a frozen request and folds nothing. PENDING: no fold has landed since its sources changed. FOLDED: its fold is made. CONFLICTED: its branches do not merge. SOURCE_MISSING: one of its branches is not in the githost; a push of it folds again. REJECTED: a build or an automation of its fold failed, or an approver declined it. READY: its fold passed every gate and waits for its release. FAILED: its release failed. RELEASED: its tag is cut; publish, deploy or the merge into main are still to come. FINALIZED: it is in main, done. OBSOLETE: a later request of the repository superseded it. WITHDRAWN: taken back. A later version may add a state: take one you do not know as it comes.
+ */
+export type ReleaseRequestState = 'QUEUED' | 'PENDING' | 'FOLDED' | 'CONFLICTED' | 'SOURCE_MISSING' | 'REJECTED' | 'READY' | 'FAILED' | 'RELEASED' | 'FINALIZED' | 'OBSOLETE' | 'WITHDRAWN';
+
 export type ReleaseRequestDto = {
     id: string;
     qualifiedId: string;
@@ -1237,7 +1256,7 @@ export type ReleaseRequestDto = {
     sources: Array<ReleaseRequestSourceDto>;
     priority: string;
     mergedSha: string | null;
-    state: string;
+    state: ReleaseRequestState;
     detail: string | null;
     conflict: MergeConflictDto | null;
     queuedBehind: string | null;
@@ -1250,13 +1269,16 @@ export type ReleaseRequestDto = {
      * The qualified id of the request queuedNext names; null when that is.
      */
     queuedNextQualifiedId: string | null;
-    supersededBy?: string;
     /**
-     * The qualified id of the request supersededBy names; left out when that is.
+     * The qualified id of the later request that supersedes this one; left out when none does.
      */
     supersededByQualifiedId?: string;
     featureFreeze: FeatureFreezeDto;
     participants: Array<string>;
+    /**
+     * The participants, each with the id of its agent. An agent that takes part under the names of several tokens is listed once, under the first of them.
+     */
+    participantDetails: Array<ReleaseRequestParticipantDto>;
     /**
      * Nobody asked for this request: it has a participant, and the platform opened or joined it by itself for every one of them (a dependency bump, a memory limit). False as soon as anybody asks for it or adds a branch to it. qits-deployments does not deploy an automatic release of a retired application.
      */
@@ -1280,6 +1302,10 @@ export type ReleaseRequestDto = {
     approvalRequired: boolean;
     approvalState: string | null;
     approvedBy: string | null;
+    /**
+     * The id of the agent approvedBy names; null when that is no agent, or its id is not known.
+     */
+    approvedByAgentId: string | null;
     approvedAt: Instant | null;
     approvalNote: string | null;
     approvalRequirements: Array<ApprovalRequirementDto>;
@@ -1289,6 +1315,10 @@ export type ReleaseRequestDto = {
     retryable: boolean;
     deployHold: boolean;
     deployHoldBy: string | null;
+    /**
+     * The id of the agent deployHoldBy names; null when that is no agent, or its id is not known.
+     */
+    deployHoldByAgentId: string | null;
     deployHoldAt: Instant | null;
     deployHoldReason: string | null;
     release: ReleaseDto | null;
@@ -1369,6 +1399,14 @@ export type ReleaseBuildVerdictDto = {
     updatedAt: Instant;
 };
 
+export type ReleaseRequestParticipantDto = {
+    name: string;
+    /**
+     * The id of the agent name names; null when that is no agent, or its id is not known.
+     */
+    agentId: string | null;
+};
+
 export type ReleaseRequestSourceDto = {
     kind: string;
     name: string;
@@ -1376,6 +1414,10 @@ export type ReleaseRequestSourceDto = {
     implicit: boolean;
     priority: string;
     addedBy: string | null;
+    /**
+     * The id of the agent addedBy names; null when that is no agent, or its id is not known.
+     */
+    addedByAgentId: string | null;
     feature: boolean;
     explicitJoin: boolean;
     /**
@@ -1389,6 +1431,10 @@ export type ReleaseRequestSourceMoveDto = {
     fromQualifiedId: string;
     toQualifiedId: string;
     movedBy: string | null;
+    /**
+     * The id of the agent movedBy names; null when that is no agent, or its id is not known.
+     */
+    movedByAgentId: string | null;
     reason: string;
     movedAt: Instant;
 };
@@ -1460,6 +1506,10 @@ export type Response25 = {
 
 export type SatisfiedBy = {
     approver: string;
+    /**
+     * The id of the agent approver names; null when that is no agent, or its id is not known.
+     */
+    approverAgentId: string | null;
     roles: Array<string>;
     at: Instant;
     kind: ApprovalKind;
@@ -1545,7 +1595,6 @@ export type SigningKeyExportDto = {
 
 export type SubmoduleChangesDto = {
     path: string;
-    repositoryId: string | null;
     /**
      * The submodule's repository in the request's project, by the name the githost has for it. Null when the path names no repository of the project; detail then says why.
      */
@@ -1809,15 +1858,19 @@ export type ListProjectReleaseRequestsData = {
          */
         repository?: string;
         /**
+         * Only the requests this agent takes part in: it opened or joined them, or added a branch. The agent's id at qits-workspaces, or the name of one of the project's long-running agents. An agent that takes part in none, or that nobody knows, has an empty list. Not with last.
+         */
+        agent?: string;
+        /**
          * true lists each repository's last release request instead: its open one, else its newest released one. Not with state.
          */
         last?: boolean;
         /**
-         * At most this many requests, the first of the list's order. Left out: all, except that a list of the whole project (no repository) answers at most the 200 newest ended requests (FINALIZED, OBSOLETE, WITHDRAWN), and every open one.
+         * At most this many requests, the first of the list's order. Left out: all, except that a list of the whole project (no repository, no agent) answers at most the 200 newest ended requests (FINALIZED, OBSOLETE, WITHDRAWN), and every open one.
          */
         limit?: number;
         /**
-         * Only this state (PENDING, READY, RELEASED, FINALIZED, REJECTED, FAILED, CONFLICTED, WITHDRAWN, OBSOLETE), or all for every request. Left out: the open ones, and without repository the last 10 FINALIZED too.
+         * Only this state (QUEUED, PENDING, FOLDED, CONFLICTED, SOURCE_MISSING, REJECTED, READY, FAILED, RELEASED, FINALIZED, OBSOLETE, WITHDRAWN), or all for every request. Left out: the open ones, and without repository the last 10 FINALIZED too.
          */
         state?: string;
     };
@@ -2193,7 +2246,7 @@ export type ListRepositoryReleaseRequestsData = {
          */
         project?: string;
         /**
-         * Only this state (PENDING, READY, RELEASED, FINALIZED, REJECTED, FAILED, CONFLICTED, WITHDRAWN, OBSOLETE), or all for every request. Left out: the open ones.
+         * Only this state (QUEUED, PENDING, FOLDED, CONFLICTED, SOURCE_MISSING, REJECTED, READY, FAILED, RELEASED, FINALIZED, OBSOLETE, WITHDRAWN), or all for every request. Left out: the open ones.
          */
         state?: string;
     };
@@ -3355,7 +3408,7 @@ export type RerunReleaseRequestStepErrors = {
      */
     404: ApiError;
     /**
-     * Its pipeline still runs, the step is of an older move, or the request is queued or ended
+     * Its pipeline still runs, the step is of an older move, or the request is queued, ended, SOURCE_MISSING or CONFLICTED
      */
     409: ApiError;
     /**

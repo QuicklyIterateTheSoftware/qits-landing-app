@@ -81,7 +81,7 @@ export const stopAdhocAgentRequest = <ThrowOnError extends boolean = false>(opti
 /**
  * Replace an ad-hoc agent's container
  *
- * Replaces the container of the agent's workspace with one of the current image, when its daemon is outdated: the lease ends and a new one, on the current image, waits to be claimed. Every agent of the workspace that runs stays RUNNING, and the new container's daemon starts each again on its session, with what it still had to hear. Refused while any of them is mid-turn. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * Replaces the container of the agent's workspace with one of the current image, when its daemon is outdated: the lease ends and a new one, on the current image, waits to be claimed. Every agent of the workspace that runs stays RUNNING, and the new container's daemon starts each again on its session, with what it still had to hear. Without force it is refused while any of them is mid-turn. Only a person signed in with the qits CLI, and only for the agents they lead.
  */
 export const replaceAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<ReplaceAdhocAgentData, ThrowOnError>): HttpRequest<ReplaceAdhocAgentResponse> => (options?.client ?? client).requestOptions<ReplaceAdhocAgentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -944,7 +944,7 @@ export const stopAdhocAgentResource = <ThrowOnError extends boolean = false>(opt
 /**
  * Replace an ad-hoc agent's container
  *
- * Replaces the container of the agent's workspace with one of the current image, when its daemon is outdated: the lease ends and a new one, on the current image, waits to be claimed. Every agent of the workspace that runs stays RUNNING, and the new container's daemon starts each again on its session, with what it still had to hear. Refused while any of them is mid-turn. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * Replaces the container of the agent's workspace with one of the current image, when its daemon is outdated: the lease ends and a new one, on the current image, waits to be claimed. Every agent of the workspace that runs stays RUNNING, and the new container's daemon starts each again on its session, with what it still had to hear. Without force it is refused while any of them is mid-turn. Only a person signed in with the qits CLI, and only for the agents they lead.
  */
 export const replaceAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<ReplaceAdhocAgentData, ThrowOnError> | undefined) => httpResource<ReplaceAdhocAgentResponse>(() => {
     const opts = options ? options() : undefined;

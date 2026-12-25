@@ -9,6 +9,7 @@ import { client as projectsClient } from '../../../../../../api/projects/client.
 import { client as githostClient } from '../../../../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../../../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../../../../../api/release/client.gen';
+import { client as workspacesClient } from '../../../../../../api/workspaces/client.gen';
 import type {
   OverrideReleaseRequestUpstreamResponse,
   ReleaseRequestDto,
@@ -25,6 +26,7 @@ import {
   githostGoldenMaster,
   goldenMaster,
   releaseGoldenMasters,
+  workspacesGoldenMaster,
 } from '../../../../../../../testing/golden-masters';
 import {
   branchSource,
@@ -115,6 +117,7 @@ describe('ReleaseRequestPage', () => {
         provideHeyApiClient(githostClient),
         provideHeyApiClient(releaseClient),
         provideHeyApiClient(systemClient),
+        provideHeyApiClient(workspacesClient),
         // The page's resources (qits-2146) follow the one stream through their `refreshOn`.
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
         {
@@ -406,7 +409,10 @@ describe('ReleaseRequestPage', () => {
       const carrying = {
         request: {
           ...request,
-          participants: ['agent@qits', 'dev'],
+          participantDetails: [
+            { name: 'agent@qits', agentId: null },
+            { name: 'dev', agentId: null },
+          ],
           sources: [
             mainSource(),
             branchSource('ticket/qits-1673'),
@@ -431,7 +437,7 @@ describe('ReleaseRequestPage', () => {
       // An explicit fixture: the recording itself carries a participant from 2026.1028.230057 on,
       // so relying on it bare would make this test track the pin rather than the "nobody asked"
       // case it means to cover.
-      const nobody = { request: { ...request, participants: [] } };
+      const nobody = { request: { ...request, participantDetails: [] } };
       const { element, answered } = await render(request.qualifiedId);
       read(request.qualifiedId).flush(nobody);
       await answered();
@@ -440,13 +446,75 @@ describe('ReleaseRequestPage', () => {
 
     it('is a plain "Release request" when it names no sources', async () => {
       // Derived from the recording: participants empty, no sources.
-      const bare = { request: { ...request, participants: [], sources: [] } };
+      const bare = { request: { ...request, participantDetails: [], sources: [] } };
       const { element, answered } = await render(request.qualifiedId);
       read(request.qualifiedId).flush(bare);
       await answered();
       expect(element.querySelector('h1')?.textContent?.trim()).toBe('Release request');
       expect(askedBy(element)).toBe('asked by —');
     });
+  });
+
+  it('links the agent that asked, moved, approved and held, after one read (qits-5274)', async () => {
+    const agent = workspacesGoldenMaster('a running standing agent', 'getAgent');
+    const { agentId } = agent;
+    const token = (n: number) => `tok-project-agent-contract-developer-${n}`;
+    const at = '2026-01-01T00:00:00Z';
+    // Derived from the recordings: qits-release records no request on which an agent did all this.
+    const acted: ReleaseRequest = {
+      ...request,
+      participantDetails: [
+        { name: 'a-person', agentId: null },
+        { name: token(1), agentId },
+      ],
+      sourceMoves: [
+        { ...recordedMove().from.sourceMoves[0], movedBy: token(2), movedByAgentId: agentId },
+      ],
+      deployHold: true,
+      deployHoldBy: token(3),
+      deployHoldByAgentId: agentId,
+      deployHoldAt: at,
+      approvalRequired: true,
+      approvalState: 'APPROVED',
+      approvedBy: token(4),
+      approvedByAgentId: agentId,
+      approvedAt: at,
+      approvalNote: 'Fine.',
+      approvalRequirements: [
+        manualReview({
+          satisfied: true,
+          satisfiedBy: {
+            approver: token(4),
+            approverAgentId: agentId,
+            roles: ['agent'],
+            at,
+            kind: 'SHA',
+            mergedSha: request.mergedSha!,
+          },
+        }),
+      ],
+    };
+    const { element, answered } = await render(request.qualifiedId);
+    read(request.qualifiedId).flush({ request: acted });
+    await answered();
+    for (const call of http.match((r) => r.url.endsWith('/approval-eligibility'))) {
+      call.flush({ eligibility: { eligibleRequirementIds: [] } });
+    }
+    const text = (selector: string) =>
+      element.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
+    expect(text('[data-participants]')).toBe(`asked by a-person, ${token(1)}`);
+    http.expectOne(`/workspaces/api/agents/${agentId}`).flush(agent);
+    await answered();
+    expect(text('[data-participants]')).toBe('asked by a-person, developer');
+    expect(text('[data-source-move]')).toContain('by developer');
+    expect(text('[data-deploy-hold-byline]')).toMatch(/^switched on by developer \S/);
+    expect(text('[data-decision]')).toMatch(/^Approved by developer, .+ — “Fine\.”$/);
+    expect(text('[data-requirement]')).toContain('Satisfied by developer (agent)');
+    const links = [...element.querySelectorAll('app-agent-name a')];
+    expect(links).toHaveLength(5);
+    expect(new Set(links.map((link) => link.getAttribute('href')))).toEqual(
+      new Set([`/projects/${agent.projectSlug}/releases/agents/${agentId}`]),
+    );
   });
 
   describe('the soft feature freeze (epic qits-1580)', () => {
@@ -554,6 +622,7 @@ describe('ReleaseRequestPage', () => {
 
     const APPROVED = {
       approver: 'agent-7',
+      approverAgentId: null,
       roles: ['agent'],
       at: '2026-01-01T00:00:00Z',
       kind: 'SHA' as const,

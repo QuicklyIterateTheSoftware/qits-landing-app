@@ -9,8 +9,10 @@ import type {
   ReleaseRequestCommitsDto,
   ReleaseRequestDto,
   ReleaseRequestSourceDto,
+  ListReleaseRequestThreadsResponses,
   StartReleaseRequestThreadResponses,
 } from '../../app/api/release';
+import { actingAgent } from './acting-agents';
 import { goldenMaster } from './golden-master';
 
 /**
@@ -139,6 +141,59 @@ async function deployHeld(): Promise<ReleaseRequestDto> {
   return over(request, { deployHold, deployHoldBy, deployHoldAt, deployHoldReason });
 }
 
+/** The names qits-release stored for the agents of `acting-agents.ts`, as it words them. */
+const STORED = {
+  standing: 'tok-project-agent-contract-developer',
+  onItem: 'tok-workspace-agent-00000000-0000-4000-sHaoh_5sgQq4iNj6TLG3lg',
+};
+
+/**
+ * READY, all of it by agents (qits-5274): the standing one asked beside a person and an item's agent,
+ * approved, and holds the deploy; the item's agent moved a source here.
+ */
+async function byAgents(): Promise<ReleaseRequestDto> {
+  const [request, fold, held, { from }, standing, onItem] = await Promise.all([
+    ready(),
+    folded(),
+    requestIn(FOLDED, 'setReleaseRequestDeployHold'),
+    move(),
+    actingAgent('standing'),
+    actingAgent('onItem'),
+  ]);
+  const participantDetails = [
+    ...request.participantDetails,
+    { name: STORED.standing, agentId: standing.agentId },
+    { name: STORED.onItem, agentId: onItem.agentId },
+  ];
+  return over(request, {
+    sources: fold.sources,
+    mergedSha: fold.mergedSha,
+    participants: participantDetails.map(({ name }) => name),
+    participantDetails,
+    sourceMoves: from.sourceMoves.map((moved) => ({
+      ...moved,
+      movedBy: STORED.onItem,
+      movedByAgentId: onItem.agentId,
+    })),
+    approvedBy: STORED.standing,
+    approvedByAgentId: standing.agentId,
+    approvalRequirements: request.approvalRequirements.map((requirement) => ({
+      ...requirement,
+      satisfiedBy: requirement.satisfiedBy && {
+        ...requirement.satisfiedBy,
+        approver: STORED.standing,
+        approverAgentId: standing.agentId,
+        roles: ['agent'],
+      },
+    })),
+    deployHold: true,
+    deployHoldBy: STORED.standing,
+    deployHoldByAgentId: standing.agentId,
+    deployHoldAt: held.deployHoldAt,
+    deployHoldReason: held.deployHoldReason,
+  });
+}
+
 /** {@link deployHeld} let go by the same person. */
 const deployLetGo = async () =>
   over(await deployHeld(), { deployHold: false, deployHoldReason: null });
@@ -187,7 +242,6 @@ async function obsolete(): Promise<ReleaseRequestDto> {
     detail:
       `Superseded by release request csa-rr-2, which folds ${request.version} in and releases ` +
       'past it',
-    supersededBy: '00000000-0000-4000-8000-000000000012',
     supersededByQualifiedId: 'csa-rr-2',
     release: null,
     qualityGates: withGate(request.qualityGates, 'publish', { state: 'PENDING' }),
@@ -311,6 +365,8 @@ const REQUESTS = {
   deployHeld,
   /** {@link awaitingApproval}, its deploy no longer held. */
   deployLetGo,
+  /** READY: agents asked, moved a source, approved and hold its deploy. */
+  byAgents,
   /** RELEASED, its deploy running; it published packages. */
   released: () => released(),
   /** {@link released}, an image published beside its packages (qits-2146). */
@@ -371,6 +427,8 @@ const LISTS = {
     ),
   /** One whose only branch names no work item, as recorded. */
   'dependency bump': async () => [await bumped()],
+  /** {@link byAgents}. */
+  'by agents': async () => [await byAgents()],
   /** csa-rr-3 WITHDRAWN, csa-rr-2 RELEASED, csa-rr-1 FINALIZED. */
   ended: async () =>
     (await Promise.all([withdrawn(), released('2026.1210.90000'), finalized()])).map((request, i) =>
@@ -431,6 +489,32 @@ export async function threadOnEarlierFoldAnswer(): Promise<
       ...thread.anchor,
       sha: '0000000000000000000000000000000000000009',
     },
+  });
+}
+
+/** The recorded thread, written by the item's agent and resolved by the standing one (qits-5274). */
+export async function threadsByAgentsAnswer(): Promise<ListReleaseRequestThreadsResponses[200]> {
+  const state = 'a release request with a review thread';
+  const operationId = 'listReleaseRequestThreads';
+  const [answer, standing, onItem] = await Promise.all([
+    read<ListReleaseRequestThreadsResponses[200]>(state, operationId),
+    actingAgent('standing'),
+    actingAgent('onItem'),
+  ]);
+  return register(state, operationId, {
+    ...answer,
+    threads: answer.threads.map((thread) => ({
+      ...thread,
+      resolved: true,
+      resolvedBy: STORED.standing,
+      resolvedByAgentId: standing.agentId,
+      resolvedAt: thread.startedAt,
+      comments: thread.comments.map((comment) => ({
+        ...comment,
+        author: STORED.onItem,
+        authorAgentId: onItem.agentId,
+      })),
+    })),
   });
 }
 

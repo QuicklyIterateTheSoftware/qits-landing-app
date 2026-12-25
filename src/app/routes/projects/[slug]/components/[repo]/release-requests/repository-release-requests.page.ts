@@ -45,6 +45,7 @@ import type { Action } from '$ui/components/action-button/action';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
 
 /** No requests yet. */
@@ -80,6 +81,7 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
   selector: 'app-repository-release-requests-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AgentName,
     Chip,
     LoadFailure,
     PageLayoutComponent,
@@ -199,9 +201,24 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
                   class="text-xs text-fg-muted"
                   [attr.title]="instant(request.approvedAt)"
                   [fieldOf]="request"
-                  [qitsField]="{ derived: ['approvalState', 'approvedBy', 'approvedAt'] }"
-                  >{{ approval(request) }}</span
-                >
+                  [qitsField]="{
+                    derived: ['approvalState', 'approvedBy', 'approvedByAgentId', 'approvedAt'],
+                  }"
+                  >{{ approval(request) }}
+                  @if (request.approvalState === 'APPROVED') {
+                    @if (request.approvedBy; as by) {
+                      by
+                      <app-agent-name
+                        [name]="by"
+                        [agentId]="request.approvedByAgentId"
+                        [project]="slug()"
+                      />
+                    }
+                    @if (request.approvedAt; as at) {
+                      <span>, {{ ago(at) }}</span>
+                    }
+                  }
+                </span>
                 <span
                   class="text-xs text-fg-muted tabular-nums md:text-right"
                   [attr.title]="instant(request.updatedAt)"
@@ -383,11 +400,6 @@ export class RepositoryReleaseRequestsPage {
   }
 
   protected approval(request: RepositoryReleaseRequest): string {
-    if (request.approvalState === 'APPROVED') {
-      const by = request.approvedBy ? ` by ${request.approvedBy}` : '';
-      const when = request.approvedAt ? `, ${formatRelativeTime(request.approvedAt)}` : '';
-      return `approved${by}${when}`;
-    }
     if (request.approvalState === 'NOT_REQUIRED' || !request.approvalState) return 'no approval';
     return request.approvalState.toLowerCase().replace(/_/g, ' ');
   }

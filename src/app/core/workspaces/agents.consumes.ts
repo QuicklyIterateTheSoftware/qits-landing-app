@@ -218,6 +218,20 @@ export const GET_AGENT = [
 export type AgentDetail = Consumed<GetAgentResponses[200], typeof GET_AGENT>;
 
 /**
+ * `NAMED_AGENT`: what a name of an agent shows and links (`core/workspaces/agent-names.ts`,
+ * qits-5274): its own name, or the work item it works on, and the project its page is in.
+ */
+export const GET_NAMED_AGENT = [
+  'name',
+  'entityId',
+  'projectSlug',
+  'repositoryProjectSlug',
+] as const;
+
+/** One agent, by what names it. */
+export type NamedAgent = Consumed<GetAgentResponses[200], typeof GET_NAMED_AGENT>;
+
+/**
  * `LIST_PROJECT_ACTIVE_AGENTS` (`agents.operations.ts`: the Agents page, and `ProjectActiveAgents`
  * for the agents menu and the agent page), the project's agents with what each waits on and what it
  * needs a person for (epic qits-1681): `listAgents?projectId=&state=ACTIVE`, every ACTIVE agent

@@ -44,7 +44,7 @@ const TYPE_OR_NULL: Rule = { combine: 'OR', matchers: [{ match: 'type' }, { matc
  * by type or null (most are null on some request: no version before the tag, no conflict, no
  * approver), and every array open-ended (`type`, min 0, no max). Arrays grow as qits-release learns
  * gates and phases, so none may be pinned to the length it was recorded with (the trap qits-1075
- * hit with the archetype flows). `participants[]` and `sources[]` grow with every ask.
+ * hit with the archetype flows). `participantDetails[]` and `sources[]` grow with every ask.
  */
 const REQUEST_RULES: Rules = Object.fromEntries(
   LIST_PROJECT_RELEASE_REQUESTS.flatMap((path) => {

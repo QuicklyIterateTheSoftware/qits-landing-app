@@ -13,13 +13,15 @@ import type { Consumed } from '@qits/angular';
 /**
  * One thread, as starting, resolving and reopening it answer it: its comments, oldest first, whether
  * it is resolved, by whom and when, and its anchor (null for one about the request as a whole). The
- * anchor's lines are on the new side of the file at `anchor.sha`, and at no other fold.
+ * anchor's lines are on the new side of the file at `anchor.sha`, and at no other fold. Beside each
+ * name, the id of the agent it names (qits-5274), null for anybody else.
  */
 export const RELEASE_THREAD = [
   'id',
   'startedAt',
   'resolved',
   'resolvedBy',
+  'resolvedByAgentId',
   'resolvedAt',
   'anchor.path',
   'anchor.lineStart',
@@ -28,6 +30,7 @@ export const RELEASE_THREAD = [
   'anchor.outdated',
   'comments[].id',
   'comments[].author',
+  'comments[].authorAgentId',
   'comments[].body',
   'comments[].createdAt',
   'comments[].editedAt',
@@ -39,6 +42,7 @@ export const LIST_RELEASE_THREADS = [
   'threads[].startedAt',
   'threads[].resolved',
   'threads[].resolvedBy',
+  'threads[].resolvedByAgentId',
   'threads[].resolvedAt',
   'threads[].anchor.path',
   'threads[].anchor.lineStart',
@@ -47,13 +51,21 @@ export const LIST_RELEASE_THREADS = [
   'threads[].anchor.outdated',
   'threads[].comments[].id',
   'threads[].comments[].author',
+  'threads[].comments[].authorAgentId',
   'threads[].comments[].body',
   'threads[].comments[].createdAt',
   'threads[].comments[].editedAt',
 ] as const;
 
 /** One comment, as a reply and an edit answer it. */
-export const RELEASE_THREAD_COMMENT = ['id', 'author', 'body', 'createdAt', 'editedAt'] as const;
+export const RELEASE_THREAD_COMMENT = [
+  'id',
+  'author',
+  'authorAgentId',
+  'body',
+  'createdAt',
+  'editedAt',
+] as const;
 
 /** The threads' answer, cut to what the app reads. */
 export type ReviewThreads = Consumed<

@@ -22,6 +22,8 @@ import { THREADS_RESOLVED } from './release-threads';
 /** Who satisfied a requirement: the approver, the roles they held, and when. */
 export interface SatisfiedBy {
   readonly approver: string;
+  /** The approver's agent id; null when no agent approved. */
+  readonly agentId: string | null;
   /** The roles as a person reads them, `person, agent of qits`; empty when none were named. */
   readonly roles: string;
   /** `3h ago`; empty when the answer named no time. */
@@ -124,6 +126,7 @@ export function approvalLines(
         requirement.satisfied === true && by
           ? {
               approver: by.approver?.trim() || 'someone',
+              agentId: by.approverAgentId,
               roles: rolesList(by.roles),
               when: by.at ? formatRelativeTime(by.at, now) : '',
               at: by.at ? formatInstant(by.at) : '',

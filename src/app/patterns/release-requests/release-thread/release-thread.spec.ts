@@ -8,12 +8,14 @@ import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/release/client/client.gen';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient as provideProjectsClient } from '../../../api/projects/client/client.gen';
+import { client as workspacesClient } from '../../../api/workspaces/client.gen';
+import { provideHeyApiClient as provideWorkspacesClient } from '../../../api/workspaces/client/client.gen';
 import { UPLOADING } from '$core/images/image-paste';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
 import type { ReviewThread, ReviewThreads } from '$core/release-requests/release-threads.consumes';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
-import { releaseGoldenMasters } from '../../../../testing/golden-masters';
+import { releaseGoldenMasters, workspacesGoldenMaster } from '../../../../testing/golden-masters';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { releaseRequest } from '../../../../testing/release-request';
 import { resourceStub } from '../../../../testing/resource-stub';
@@ -58,6 +60,7 @@ describe('ReleaseThreadView', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(releaseClient),
         provideProjectsClient(projectsClient),
+        provideWorkspacesClient(workspacesClient),
         provideTestPlatformOrigins(),
         testWorkLink,
         provideQitsWorkBriefs(async () => []),
@@ -119,6 +122,33 @@ describe('ReleaseThreadView', () => {
     expect(comment.textContent).toContain('1 Jan 2026, 00:00');
     expect(comment.textContent).not.toContain('edited');
     expect(chips()).toEqual([]);
+  });
+
+  it('links the agent that commented and resolved, and offers it no Edit (qits-5274)', async () => {
+    const agent = workspacesGoldenMaster('a running standing agent', 'getAgent');
+    const { agentId } = agent;
+    const thread = recorded();
+    const stored = 'tok-project-agent-contract-developer';
+    const { element, button, drawn } = render({
+      thread: {
+        ...thread,
+        resolved: true,
+        resolvedBy: stored,
+        resolvedByAgentId: agentId,
+        comments: [{ ...thread.comments[0], author: stored, authorAgentId: agentId }],
+      },
+    });
+    await drawn();
+    http.expectOne(`/workspaces/api/agents/${agentId}`).flush(agent);
+    await drawn();
+    for (const place of ['[data-author]', '[data-resolution]']) {
+      const link = element.querySelector(`${place} a`)!;
+      expect(link.textContent).toBe('developer');
+      expect(link.getAttribute('href')).toBe(
+        `/projects/${agent.projectSlug}/releases/agents/${agentId}`,
+      );
+    }
+    expect(button('Edit')).toBeUndefined();
   });
 
   it('links its lines to the file on the Changes tab when asked to', () => {

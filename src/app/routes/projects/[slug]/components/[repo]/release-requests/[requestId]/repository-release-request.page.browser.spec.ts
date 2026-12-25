@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page } from 'vitest/browser';
 import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
+import { answerActingAgents } from '../../../../../../../../testing/browser/acting-agents';
 import { goldenMaster } from '../../../../../../../../testing/browser/golden-master';
 import { answerNamedRepositories } from '../../../../../../../../testing/browser/named-repositories';
 import {
@@ -147,6 +148,18 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('obsolete', { kind: 'DATA' });
     await shootShellMenus(opened, 'obsolete');
+  });
+
+  it('names the agents that acted on the request', async () => {
+    const { opened, view } = await shown('byAgents');
+    await answerActingAgents(http);
+    await opened.settled();
+    await expect
+      .element(view.getByRole('link', { name: 'developer', exact: true }).first())
+      .toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('by-agents', { kind: 'DATA' });
   });
 
   it('leave-repository-release-request list: “← Release requests” opens the repository’s list', async () => {

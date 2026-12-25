@@ -37,6 +37,7 @@ const PROVIDER = 'qits-release-service';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const STATES = {
+  agents: 'a release request with a review thread on a line its branch changed',
   open: 'a release request with a review thread',
   resolved: 'a release request with a resolved review thread',
   /** Its request has no thread. */
@@ -201,6 +202,17 @@ describe('qits-landing-app → qits-release-service pact: review threads', () =>
       expect(error).toBeUndefined();
       expect(data?.body).toBeTruthy();
     }));
+
+  it('reply-release-thread: an agent’s reply, with the agent’s id (qits-5274)', () =>
+    given('reply-release-thread', STATES.agents, REPLY_RELEASE_THREAD).executeTest(
+      async (server) => {
+        const { address, threadId, body } = asked(STATES.agents, 'addReleaseRequestThreadComment');
+        const { data } = await at(server.url, () =>
+          REPLY_RELEASE_THREAD.fetch(replyThreadParams(address, threadId, body.body)),
+        );
+        expect(data?.authorAgentId).toBeTruthy();
+      },
+    ));
 
   it('edit-release-thread-comment: the author changes a comment', () =>
     given('edit-release-thread-comment', STATES.open, EDIT_RELEASE_THREAD_COMMENT).executeTest(

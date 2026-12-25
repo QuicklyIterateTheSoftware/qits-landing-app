@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page } from 'vitest/browser';
 import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
+import { answerActingAgents } from '../../../../../../../testing/browser/acting-agents';
 import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
 import { answerNamedRepositories } from '../../../../../../../testing/browser/named-repositories';
 import {
@@ -19,6 +20,7 @@ import {
   releaseArtifactsAnswer,
   releaseRequestAnswer,
   threadOnEarlierFoldAnswer,
+  threadsByAgentsAnswer,
   type ReleaseRequestCase,
 } from '../../../../../../../testing/browser/release-requests';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
@@ -118,7 +120,12 @@ describe('ReleaseRequestPage (screenshots)', () => {
    * `automations` gate) and, once released, what it published. Comments and Changes
    * also read the review threads (qits-3668), answered as `threads` records them: none, unless named.
    */
-  async function shown(name: ReleaseRequestCase, tab?: string, width = 1140, threads = NO_THREADS) {
+  async function shown(
+    name: ReleaseRequestCase,
+    tab?: string,
+    width = 1140,
+    threads: string | object = NO_THREADS,
+  ) {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     const recorded = await releaseRequestAnswer(name);
     const { opened, read } = await render(recorded.request.qualifiedId, width, tab);
@@ -153,7 +160,11 @@ describe('ReleaseRequestPage (screenshots)', () => {
     if (tab === 'comments' || tab?.startsWith('changes')) {
       http
         .expectOne(at('/threads', { includeRead: 'true' }))
-        .flush(await goldenMaster(threads, 'listReleaseRequestThreads', 'qits-release'));
+        .flush(
+          typeof threads === 'string'
+            ? await goldenMaster(threads, 'listReleaseRequestThreads', 'qits-release')
+            : threads,
+        );
     }
     if (recorded.request.version) {
       http
@@ -763,6 +774,22 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect.element(hold).toMatchTextContent(/switched off by a-person/);
   });
 
+  it('names the agents that asked, moved a source, approved and hold the deploy', async () => {
+    const { opened, view } = await shown('byAgents');
+    await answerActingAgents(http);
+    await opened.settled();
+    const links = view.getByRole('link', { name: 'developer', exact: true });
+    // Asked, approved, satisfied the requirement, holds the deploy.
+    expect(links.elements()).toHaveLength(4);
+    expect(
+      view.getByRole('link', { name: "contract-00000001-9's agent", exact: true }).elements(),
+    ).toHaveLength(2);
+    await expect.element(view).not.toMatchTextContent('tok-');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('by-agents', { kind: 'DATA' });
+  });
+
   it('counts the commits its fold brought in on the Commits tab', async () => {
     const { view } = await shown('awaitingApproval');
     const tabs = view.getByRole('navigation', { name: 'Release request views' });
@@ -985,6 +1012,25 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('comments', { kind: 'DATA' });
+  });
+
+  it('names the agents that commented and resolved a thread', async () => {
+    const { opened, view } = await shown(
+      'awaitingApproval',
+      'comments',
+      1140,
+      await threadsByAgentsAnswer(),
+    );
+    await page.viewport(1140, 1200);
+    await answerActingAgents(http);
+    await opened.settled();
+    await expect.element(view).toMatchTextContent('Resolved by developer');
+    await expect
+      .element(view.getByRole('link', { name: "contract-00000001-9's agent", exact: true }))
+      .toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('comments-by-agents', { kind: 'DATA' });
   });
 
   it('says a request has no comments yet', async () => {

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page } from 'vitest/browser';
 import type { ListProjectReleaseRequestsResponses } from '../../../../../api/release';
+import { answerActingAgents } from '../../../../../../testing/browser/acting-agents';
 import { goldenMaster } from '../../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -24,7 +25,7 @@ import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
  *
  * A row's links are declared exits (`open-listed-release-request`, epic qits-2000), each followed
  * once: the request's name (`request`, as an item's text is), `queued behind` on `frozen`
- * (`queuedBehind`), and on `awaiting approval` the check that needs a person (`attention`, at the
+ * (`queuedBehind`), an agent's name on `by agents` (`open-acting-agent`), and on `awaiting approval` the check that needs a person (`attention`, at the
  * check's anchor) and an item's work item (`workItem`, qits-2039). The page each leaves for is its own spec's: its reads are answered with
  * an error (`leftFor`).
  */
@@ -155,6 +156,36 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-listed-release-request:workItem']);
     expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/work/detail/qits-13`);
+  });
+
+  /** The page of a request agents acted on, each agent named by qits-workspaces' recording of it. */
+  async function renderByAgents() {
+    const opened = await render('by agents');
+    await answerActingAgents(http);
+    await opened.settled();
+    return { opened, view: page.elementLocator(opened.page) };
+  }
+
+  it('names the agents that asked, each a link', async () => {
+    const { opened, view } = await renderByAgents();
+    await expect
+      .element(view)
+      .toMatchTextContent("a-person, developer, contract-00000001-9's agent");
+    await expect.element(view.getByRole('link', { name: 'developer', exact: true })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('by-agents', { kind: 'DATA' });
+  });
+
+  it('open-acting-agent agent: the name of an agent that asked opens its page', async () => {
+    const { opened, view } = await renderByAgents();
+    const link = view.getByRole('link', { name: 'developer', exact: true });
+    const href = (link.element() as HTMLAnchorElement).getAttribute('href');
+    await link.click();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-acting-agent:agent']);
+    expect(TestBed.inject(Router).url).toBe(href);
+    expect(href).toMatch(/^\/projects\/qits\/releases\/agents\/[0-9a-f-]+$/);
   });
 
   // Where an open request runs and what it does there (qits-3961, the service's `placement`):

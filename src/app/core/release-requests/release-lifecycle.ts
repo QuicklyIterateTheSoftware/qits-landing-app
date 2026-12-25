@@ -3,6 +3,7 @@ import { isDecidableState, isRerunnableState } from '$core/projects/release-requ
 import type { ReleaseAutomation, ReleaseRequest } from './release-request.consumes';
 import {
   approvalDecision,
+  type ApprovalDecision,
   automationSetAside,
   CHECKED_BY_QA,
   gateSentence,
@@ -41,6 +42,7 @@ export type LifecycleRequest = Pick<
   | 'approvalRequired'
   | 'approvalState'
   | 'approvedBy'
+  | 'approvedByAgentId'
   | 'approvedAt'
   | 'approvalNote'
   | 'version'
@@ -82,6 +84,8 @@ export interface Step {
   /** The backend's own word for the state, for the chip. */
   readonly word: string;
   readonly detail: string | null;
+  /** Who decided the approval, shown before the detail (qits-5274). */
+  readonly decision?: ApprovalDecision;
   readonly checks: readonly SubCheck[];
   /**
    * A red build gate's failing tests or compiler errors (qits-4026), read from the failed step's
@@ -295,10 +299,13 @@ function approvalStep(request: LifecycleRequest, gate: Step | undefined): Step {
   const required = request.approvalRequired;
   const decided = word === 'APPROVED' || word === 'DECLINED';
   const note = request.approvalNote?.trim();
+  const decision = required && decided ? approvalDecision(request) : undefined;
   const detail = !required
     ? 'This repository needs no person to approve its releases.'
     : decided
-      ? `${approvalDecision(request).replace(/^./, (c) => c.toUpperCase())}${note ? ` — “${note}”` : ''}`
+      ? note
+        ? `— “${note}”`
+        : null
       : (gate?.detail ?? 'Waiting for a person.');
   return {
     key: gate?.key ?? 'approval',
@@ -306,6 +313,9 @@ function approvalStep(request: LifecycleRequest, gate: Step | undefined): Step {
     state: required ? (gate?.state ?? stepStateOf(word)) : 'skipped',
     word: required ? wordOf(word ?? gate?.word) : 'not required',
     detail,
+    ...(decision
+      ? { decision: { ...decision, verb: decision.verb.replace(/^./, (c) => c.toUpperCase()) } }
+      : {}),
     checks: gate?.checks ?? [],
     runId: gate?.runId ?? null,
     kind: 'approval',

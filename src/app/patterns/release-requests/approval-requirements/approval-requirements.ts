@@ -6,6 +6,7 @@ import {
   THREADS_RESOLVED,
   unresolvedThread,
 } from '$core/release-requests/release-threads';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { Chip } from '$ui/components/chip/chip';
 
 /**
@@ -22,7 +23,7 @@ import { Chip } from '$ui/components/chip/chip';
 @Component({
   selector: 'app-approval-requirements',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, RouterLink],
+  imports: [AgentName, Chip, RouterLink],
   host: { class: 'block' },
   template: `
     <ul class="m-0 flex list-none flex-col gap-1 p-0" aria-label="Approval requirements">
@@ -87,9 +88,10 @@ import { Chip } from '$ui/components/chip/chip';
             }
             @if (line.satisfiedBy; as by) {
               <p class="m-0 mt-0.5 text-xs text-success">
-                Satisfied by {{ by.approver }}
+                Satisfied by
+                <app-agent-name [name]="by.approver" [agentId]="by.agentId" [project]="project()" />
                 @if (by.roles) {
-                  <span>({{ by.roles }})</span>
+                  <span> ({{ by.roles }})</span>
                 }
                 @if (by.when) {
                   <span [title]="by.at">, {{ by.when }}</span>
@@ -114,6 +116,8 @@ import { Chip } from '$ui/components/chip/chip';
 })
 export class ApprovalRequirements {
   readonly lines = input.required<readonly ApprovalLine[]>();
+  /** The slug of the request's project. */
+  readonly project = input.required<string>();
 
   protected readonly threadsResolved = THREADS_RESOLVED;
   protected readonly thread = unresolvedThread;
