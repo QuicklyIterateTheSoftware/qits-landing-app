@@ -9,7 +9,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 export type HarnessReportRead = QitsResourceRef<HarnessReport>;
 
 /** The report before it is read, or when it failed: no harness, so no notice. */
-const NO_REPORT: HarnessReport = { capabilities: [] };
+const NO_REPORT: Pick<HarnessReport, 'capabilities'> = { capabilities: [] };
 
 /**
  * "Nobody is signed in", said plainly, with the sign-in terminal offered as the next step (epic

@@ -47,7 +47,8 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
  *   offers the sign-in terminal (`qitsMutation(SIGN_IN_TERMINAL)`, once: a second press keeps the
  *   one that is open); once it is open, the screen attaches to it (`containerTerminalSocketUrl`, a
  *   command of the slot's own) until its command ends, when the report is read again.
- * - The plugins on the shared agent home (`app-plugins-section`, which reads them itself).
+ * - The plugins on the shared agent home (`app-plugins-section`, which reads them itself), for the
+ *   report's `defaultAgent`: the harness the daemon installs for, which `harness` may differ from.
  *
  * Staleness (qits-1270): `WorkspaceStarted` (a new container, a new daemon) and `AgentStartRefused`
  * (a daemon refusing a start, often a harness nobody signed in) naming the slot (`workspaceId`) →
@@ -99,7 +100,12 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
           (resized)="socket()?.resize($event.cols, $event.rows)"
         />
       }
-      <app-plugins-section class="mt-2" [workspaceRowId]="workspaceRowId()" [adhoc]="adhoc()" />
+      <app-plugins-section
+        class="mt-2"
+        [workspaceRowId]="workspaceRowId()"
+        [adhoc]="adhoc()"
+        [harness]="defaultAgent()"
+      />
     </section>
   `,
 })
@@ -139,6 +145,11 @@ export class HarnessSetup {
         debounceMs: WORKSPACE_REFRESH_DEBOUNCE_MS,
       },
     },
+  );
+
+  /** The workspace's default harness; null until the report answered, or when its read failed. */
+  protected readonly defaultAgent = computed(
+    () => (this.report.hasValue() ? this.report.value()?.defaultAgent : undefined) ?? null,
   );
 
   /** The sign-in terminal somebody opened in the slot's container, while it is open. */

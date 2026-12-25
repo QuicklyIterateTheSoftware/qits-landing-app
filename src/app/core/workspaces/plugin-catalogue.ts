@@ -9,11 +9,8 @@ export interface PluginOffer {
   readonly summary: string;
 }
 
-/**
- * The curated set, ported from qits-workspaces-frontend. The list is the client's curation and the
- * marketplace is the authority: an id it gets wrong fails with the marketplace's own words.
- */
-export const PLUGIN_CATALOGUE: readonly PluginOffer[] = [
+/** Claude Code's curated set, ported from qits-workspaces-frontend. */
+const CLAUDE_PLUGINS: readonly PluginOffer[] = [
   {
     pluginId: 'jdtls-lsp',
     name: 'Java language server',
@@ -36,6 +33,35 @@ export const PLUGIN_CATALOGUE: readonly PluginOffer[] = [
   },
 ];
 
+/** Antigravity's curated set. */
+const AGY_PLUGINS: readonly PluginOffer[] = [
+  {
+    pluginId: 'chrome-devtools-plugin',
+    name: 'Chrome DevTools',
+    summary: 'Automation, debugging and performance analysis in Chrome.',
+  },
+  {
+    pluginId: 'modern-web-guidance-plugin',
+    name: 'Modern web guidance',
+    summary: 'Current web best practices for the agent.',
+  },
+  {
+    pluginId: 'android-cli-plugin',
+    name: 'Android CLI',
+    summary: 'Core tools and knowledge for Android development.',
+  },
+];
+
+/**
+ * The curated set per harness; a harness not named here is offered nothing. The lists are the
+ * client's curation and the harness's marketplace is the authority: an id one gets wrong fails with
+ * the marketplace's own words.
+ */
+export const PLUGIN_CATALOGUES: ReadonlyMap<string, readonly PluginOffer[]> = new Map([
+  ['CLAUDE', CLAUDE_PLUGINS],
+  ['AGY', AGY_PLUGINS],
+]);
+
 /** `jdtls-lsp@claude-plugins-official` → `jdtls-lsp`: the id the install takes. */
 export function barePluginId(pluginId: string): string {
   const at = pluginId.indexOf('@');
@@ -52,17 +78,22 @@ export interface PluginRow {
 }
 
 /**
- * The section's rows: the catalogue, each with what the shared agent home says of it, then every
- * installed plugin the catalogue does not name, so the list never claims less than the home holds.
+ * The section's rows: the harness's catalogue (none while the harness is unknown), each with what
+ * the shared agent home says of it, then every installed plugin the catalogue does not name, so the
+ * list never claims less than the home holds.
  */
-export function pluginRows(installed: readonly InstalledPlugin[]): readonly PluginRow[] {
+export function pluginRows(
+  installed: readonly InstalledPlugin[],
+  harness: string | null,
+): readonly PluginRow[] {
+  const catalogue = PLUGIN_CATALOGUES.get(harness ?? '') ?? [];
   const byId = new Map(installed.map((entry) => [barePluginId(entry.pluginId), entry]));
-  const known = PLUGIN_CATALOGUE.map((offer) => {
+  const known = catalogue.map((offer) => {
     const entry = byId.get(offer.pluginId);
     return { ...offer, installed: !!entry, enabled: entry?.enabled ?? false };
   });
   const extra = installed
-    .filter((entry) => !PLUGIN_CATALOGUE.some((o) => o.pluginId === barePluginId(entry.pluginId)))
+    .filter((entry) => !catalogue.some((o) => o.pluginId === barePluginId(entry.pluginId)))
     .map((entry) => ({
       pluginId: barePluginId(entry.pluginId),
       name: entry.pluginId,

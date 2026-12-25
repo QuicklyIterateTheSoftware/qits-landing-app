@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { client as workspaceDaemonClient } from '../../../api/workspace-daemon/client.gen';
 import { provideHeyApiClient } from '../../../api/workspace-daemon/client/client.gen';
@@ -18,9 +18,11 @@ const BASE = `${ORIGIN}/workspaces/container/1`;
 
 @Component({
   imports: [PluginsSection],
-  template: `<app-plugins-section [workspaceRowId]="1" />`,
+  template: `<app-plugins-section [workspaceRowId]="1" [harness]="harness()" />`,
 })
-class Host {}
+class Host {
+  readonly harness = signal<string | null>('CLAUDE');
+}
 
 describe('PluginsSection', () => {
   let http: HttpTestingController;
@@ -42,8 +44,9 @@ describe('PluginsSection', () => {
   afterEach(() => http.verify());
 
   /** Renders the section, which reads the plugins from the slot's daemon, and answers the read. */
-  async function render() {
+  async function render(harness: string | null = 'CLAUDE') {
     const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.harness.set(harness);
     fixture.detectChanges();
     await settle();
     http
@@ -92,5 +95,34 @@ describe('PluginsSection', () => {
     expect(element.querySelector('[role=alert]')?.textContent).toContain(
       'rust-analyzer-lsp was not installed — 400 Unknown plugin.',
     );
+  });
+
+  it('offers Antigravity its own plugins, none of Claude’s, and installs by the bare id', async () => {
+    const { fixture, element, row } = await render('AGY');
+    for (const name of ['Chrome DevTools', 'Modern web guidance', 'Android CLI']) {
+      expect(row(name).querySelector('button')?.textContent).toContain('Install');
+    }
+    expect(element.textContent).not.toContain('Python language server');
+    expect(element.textContent).not.toContain('Rust language server');
+    row('Chrome DevTools').querySelector('button')!.click();
+    await settle();
+    http
+      .expectOne(`${BASE}/agent-plugins/chrome-devtools-plugin/install`)
+      .flush(workspaceDaemonGoldenMaster(INSTALLED, 'installPlugin'));
+    await settle();
+    fixture.detectChanges();
+  });
+
+  it('says Kimi Code has no plugins, and reads none', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.harness.set('KIMI');
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+    http.expectNone(`${BASE}/agent-plugins`);
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).toContain('Kimi Code has no plugins.');
+    expect(element.textContent).not.toContain('shared agent home');
+    expect(element.querySelector('li')).toBeNull();
   });
 });

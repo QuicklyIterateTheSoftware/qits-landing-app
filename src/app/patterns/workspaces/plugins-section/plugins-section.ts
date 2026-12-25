@@ -28,17 +28,18 @@ const NOTHING_INSTALLED: InstalledPlugins = { installed: [] };
 /**
  * The plugins section (epic qits-1230), ported from qits-workspaces-frontend: what the shared agent
  * home has (its own `qitsResource` over `HOME_PLUGINS`, qits-2146, from the slot's daemon through
- * qits-workspaces' container proxy), the curated plugins with Install on those not installed yet,
- * then anything installed that the catalogue does not name. The home is the shared credential
- * volume's, so an install here turns the plugin on in every workspace; the copy says so. An install
- * (`qitsMutation(PLUGIN_INSTALL)`) answers the refreshed list, which replaces the read's value
- * without a read. Why one failed is said in the daemon's words. (The microfrontend floated the
+ * qits-workspaces' container proxy), the plugins curated for the `harness` with Install on those
+ * not installed yet, then anything installed that its catalogue does not name. With no harness known
+ * nothing is offered; Kimi Code has no plugins, so for it nothing is read. The home is the shared
+ * credential volume's, so an install here turns the plugin on in every workspace; the copy says so.
+ * An install (`qitsMutation(PLUGIN_INSTALL)`) answers the refreshed list, which replaces the read's
+ * value without a read. Why one failed is said in the daemon's words. (The microfrontend floated the
  * plugins a checkout's detected frameworks would use to the top; this section lists the catalogue
  * in its own order.)
  *
  * It marks what it shows (qits-2141): the list names the read as its source, each row is a plugin
- * (`qitsEntity`, by `pluginId`; `pluginRows` joins the catalogue to the installed set), its name
- * and summary its fields, its chips and Install derived from whether it is installed and on.
+ * (`qitsEntity`, by `pluginId`; `pluginRows` joins the harness's catalogue to the installed set),
+ * its name and summary its fields, its chips and Install derived from whether it is installed and on.
  *
  * Staleness (qits-1270): `WorkspaceStarted` naming the slot (`workspaceId`: a new container, a new
  * daemon) → the installed set (the resource's `refreshOn`). Not announced: an install from another
@@ -52,59 +53,63 @@ const NOTHING_INSTALLED: InstalledPlugins = { installed: [] };
   template: `
     <section class="flex flex-col gap-2 text-sm" aria-labelledby="agent-plugins">
       <h3 id="agent-plugins" class="m-0 text-sm font-semibold text-fg">Plugins</h3>
-      <ui-spinner [state]="state()" class="min-h-12">
-        <ul class="m-0 flex list-none flex-col p-0" [qitsEntityList]="plugins">
-          @for (row of rows(); track row.pluginId) {
-            <li
-              class="flex items-center gap-3 border-t border-line-subtle py-1.5 first:border-t-0"
-              [qitsEntity]="row"
-              entityKey="pluginId"
-            >
-              <div class="flex flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span class="font-semibold text-fg" [fieldOf]="row" qitsField="name">{{
-                  row.name
-                }}</span>
-                @if (row.installed && row.enabled) {
-                  <ui-chip
-                    label="installed"
-                    tone="ok"
+      @if (harness() === 'KIMI') {
+        <p class="m-0 text-fg-muted">Kimi Code has no plugins.</p>
+      } @else {
+        <ui-spinner [state]="state()" class="min-h-12">
+          <ul class="m-0 flex list-none flex-col p-0" [qitsEntityList]="plugins">
+            @for (row of rows(); track row.pluginId) {
+              <li
+                class="flex items-center gap-3 border-t border-line-subtle py-1.5 first:border-t-0"
+                [qitsEntity]="row"
+                entityKey="pluginId"
+              >
+                <div class="flex flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span class="font-semibold text-fg" [fieldOf]="row" qitsField="name">{{
+                    row.name
+                  }}</span>
+                  @if (row.installed && row.enabled) {
+                    <ui-chip
+                      label="installed"
+                      tone="ok"
+                      [fieldOf]="row"
+                      [qitsField]="{ derived: ['installed', 'enabled'] }"
+                    />
+                  } @else if (row.installed) {
+                    <ui-chip
+                      label="installed, switched off"
+                      [fieldOf]="row"
+                      [qitsField]="{ derived: ['installed', 'enabled'] }"
+                    />
+                  }
+                  <span class="text-fg-muted" [fieldOf]="row" qitsField="summary">{{
+                    row.summary
+                  }}</span>
+                </div>
+                @if (!row.installed) {
+                  <ui-action-button
+                    [action]="install(row)"
                     [fieldOf]="row"
-                    [qitsField]="{ derived: ['installed', 'enabled'] }"
-                  />
-                } @else if (row.installed) {
-                  <ui-chip
-                    label="installed, switched off"
-                    [fieldOf]="row"
-                    [qitsField]="{ derived: ['installed', 'enabled'] }"
+                    [qitsField]="{ derived: ['pluginId', 'installed'] }"
                   />
                 }
-                <span class="text-fg-muted" [fieldOf]="row" qitsField="summary">{{
-                  row.summary
-                }}</span>
-              </div>
-              @if (!row.installed) {
-                <ui-action-button
-                  [action]="install(row)"
-                  [fieldOf]="row"
-                  [qitsField]="{ derived: ['pluginId', 'installed'] }"
-                />
-              }
-            </li>
-          }
-        </ul>
-        <p class="m-0 mt-1 text-xs text-fg-muted">
-          @if (adhoc()) {
-            Installing one here turns it on in this workspace only. There is no uninstall here.
-          } @else {
-            The plugin store is the shared agent home, so installing one here turns it on in every
-            workspace on this platform. There is no uninstall here.
-          }
-        </p>
-      </ui-spinner>
-      @if (problem(); as problem) {
-        <p class="m-0 text-danger" role="alert">
-          {{ problem }} The agent has to be signed in and its container running for an install.
-        </p>
+              </li>
+            }
+          </ul>
+          <p class="m-0 mt-1 text-xs text-fg-muted">
+            @if (adhoc()) {
+              Installing one here turns it on in this workspace only. There is no uninstall here.
+            } @else {
+              The plugin store is the shared agent home, so installing one here turns it on in every
+              workspace on this platform. There is no uninstall here.
+            }
+          </p>
+        </ui-spinner>
+        @if (problem(); as problem) {
+          <p class="m-0 text-danger" role="alert">
+            {{ problem }} The agent has to be signed in and its container running for an install.
+          </p>
+        }
       }
     </section>
   `,
@@ -118,6 +123,8 @@ export class PluginsSection {
   readonly workspaceRowId = input.required<number>();
   /** An ad-hoc workspace (qits-4758): it has an agent home of its own, on its leader's machine. */
   readonly adhoc = input(false);
+  /** The workspace's default harness, which the daemon lists and installs for; null until known. */
+  readonly harness = input<string | null>(null);
 
   /** The slot's daemon, through the container proxy; none for no slot. */
   private readonly slot = computed(() => {
@@ -127,18 +134,25 @@ export class PluginsSection {
       : undefined;
   });
 
-  /** The installed set, in the browser only; again once the slot's container started anew. */
-  protected readonly plugins = qitsResource(
-    HOME_PLUGINS,
-    () => (this.browser ? this.slot() : undefined),
-    {
-      refreshOn: {
-        names: ['WorkspaceStarted'],
-        when: (event) => concerns(event, { workspaceId: String(this.workspaceRowId()) }),
-        debounceMs: WORKSPACE_REFRESH_DEBOUNCE_MS,
-      },
-    },
+  /**
+   * The slot to read from. A signal of its own, so that the harness becoming known reads nothing
+   * again.
+   */
+  private readonly readFrom = computed(() =>
+    this.browser && this.harness() !== 'KIMI' ? this.slot() : undefined,
   );
+
+  /**
+   * The installed set, in the browser only and not for Kimi (the daemon answers 400); again once the
+   * slot's container started anew.
+   */
+  protected readonly plugins = qitsResource(HOME_PLUGINS, () => this.readFrom(), {
+    refreshOn: {
+      names: ['WorkspaceStarted'],
+      when: (event) => concerns(event, { workspaceId: String(this.workspaceRowId()) }),
+      debounceMs: WORKSPACE_REFRESH_DEBOUNCE_MS,
+    },
+  });
 
   /** The installed set; none until it answered. */
   protected readonly answer = computed(
@@ -147,7 +161,7 @@ export class PluginsSection {
 
   protected readonly state = computed((): LoadState => loadState(this.plugins));
 
-  protected readonly rows = computed(() => pluginRows(this.answer().installed));
+  protected readonly rows = computed(() => pluginRows(this.answer().installed, this.harness()));
 
   /** The bare id of the plugin being installed. */
   protected readonly pending = signal<string | null>(null);

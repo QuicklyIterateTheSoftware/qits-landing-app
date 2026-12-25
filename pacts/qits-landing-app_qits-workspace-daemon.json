@@ -1347,7 +1347,8 @@
                 "authenticated": false,
                 "harness": "CLAUDE"
               }
-            ]
+            ],
+            "defaultAgent": "CLAUDE"
           },
           "contentType": "application/json",
           "encoded": false
@@ -1386,6 +1387,14 @@
               ]
             },
             "$.capabilities[*].harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.defaultAgent": {
               "combine": "AND",
               "matchers": [
                 {
@@ -1466,7 +1475,8 @@
                 "authenticated": true,
                 "harness": "CLAUDE"
               }
-            ]
+            ],
+            "defaultAgent": "CLAUDE"
           },
           "contentType": "application/json",
           "encoded": false
@@ -1505,6 +1515,14 @@
               ]
             },
             "$.capabilities[*].harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.defaultAgent": {
               "combine": "AND",
               "matchers": [
                 {

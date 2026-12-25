@@ -14,12 +14,14 @@ import type {
 /**
  * `HARNESS_REPORT`: the daemon's harness report
  * (`availableAgents`), for whether anybody signed each harness in on the shared credential volume,
- * and the daemon's own hint when nobody did.
+ * the daemon's own hint when nobody did, and the workspace's default harness, which the daemon
+ * lists and installs plugins for.
  */
 export const AVAILABLE_AGENTS = [
   'capabilities[].harness',
   'capabilities[].authenticated',
   'capabilities[].authDetail',
+  'defaultAgent',
 ] as const;
 
 /** The harness report, cut to what the page reads. */

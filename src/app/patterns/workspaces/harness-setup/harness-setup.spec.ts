@@ -191,6 +191,61 @@ describe('HarnessSetup', () => {
     expect(row.querySelector('button')).toBeNull();
   });
 
+  describe('the plugins of the workspace’s default harness', () => {
+    /** Renders, with the plugins read before the report answers; `harness` stays CLAUDE. */
+    async function openPending() {
+      fixture = TestBed.createComponent(Host);
+      fixture.detectChanges();
+      await settle();
+      const report = http.expectOne(`${BASE}/agents/available`);
+      const plugins = http.expectOne(`${BASE}/agent-plugins`);
+      return { report, plugins };
+    }
+
+    /** The recorded report names CLAUDE only, so another default overrides that field. */
+    const reportFor = (defaultAgent: string) => ({
+      ...workspaceDaemonGoldenMaster(SIGNED_IN, 'availableAgents'),
+      defaultAgent,
+    });
+
+    async function shown() {
+      await settle();
+      fixture.detectChanges();
+    }
+
+    it('follows the report, not the harness input', async () => {
+      const { report, plugins } = await openPending();
+      plugins.flush(workspaceDaemonGoldenMaster(PLUGINS, 'listPlugins'));
+      await shown();
+      expect(text()).not.toContain('Chrome DevTools');
+      expect(text()).not.toContain('Python language server');
+      report.flush(reportFor('AGY'));
+      await shown();
+      expect(text()).toContain('Chrome DevTools');
+      expect(text()).not.toContain('Python language server');
+    });
+
+    it('offers nothing when the report failed', async () => {
+      const { report, plugins } = await openPending();
+      plugins.flush(workspaceDaemonGoldenMaster(PLUGINS, 'listPlugins'));
+      report.flush({ message: 'No.' }, { status: 503, statusText: 'No' });
+      await shown();
+      expect(text()).toContain('installed, switched off');
+      expect(button('Install')).toBeUndefined();
+    });
+
+    it('drops a refused plugins read once the report says Kimi', async () => {
+      const { report, plugins } = await openPending();
+      plugins.flush({ message: 'No plugins.' }, { status: 400, statusText: 'Bad Request' });
+      await shown();
+      report.flush(reportFor('KIMI'));
+      await shown();
+      expect(text()).toContain('Kimi Code has no plugins.');
+      expect(element().querySelector('app-plugins-section ui-spinner')).toBeNull();
+      expect(element().querySelector('app-plugins-section [role=alert]')).toBeNull();
+    });
+  });
+
   describe('after lifecycle events (qits-1270)', () => {
     /** Sends `name` about `workspaceId` (the slot's, by default), and lets its burst settle. */
     async function burst(name: string, workspaceId = String(ROW)) {
