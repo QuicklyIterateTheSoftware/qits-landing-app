@@ -12,6 +12,13 @@ import { goldenMaster, projectsGoldenMasters } from '../../../../../testing/gold
 import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
 import { WorkComments } from './work-comments';
 import { testWorkLink } from '../../../../../testing/work-link';
+import {
+  imageUploads,
+  pastedImageMarkdown,
+  pasteFiles,
+  pngFile,
+} from '../../../../../testing/image-paste';
+import { UPLOADING } from '$core/images/image-paste';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -262,6 +269,80 @@ describe('WorkComments', () => {
       'Could not delete the comment — 403.',
     );
     expect(element.querySelectorAll('li').length).toBe(thread().length);
+  });
+
+  // qits-5210: an image pasted into either box is stored for the project, its Markdown put in.
+  it('stores a pasted image for the project, and Comment waits for its Markdown', async () => {
+    const { fixture, box, button, type } = render();
+    type('Look: ');
+    expect(pasteFiles(box, [pngFile()]).defaultPrevented).toBe(true);
+    fixture.detectChanges();
+    expect(box.value).toBe(`Look: ${UPLOADING}`);
+    expect(button().disabled).toBe(true);
+    const [upload] = await imageUploads(http, slug);
+    expect(upload.request.body).toEqual({ dataBase64: 'iVBORw==', label: 'image.png' });
+    upload.flush({ markdown: pastedImageMarkdown() }, { status: 201, statusText: 'Created' });
+    await settle();
+    fixture.detectChanges();
+    expect(box.value).toBe(`Look: ${pastedImageMarkdown()}`);
+    expect(button().disabled).toBe(false);
+    button().click();
+    await settle();
+    const post = http.expectOne(`/projects/api/work/${ref}/comments`);
+    expect(post.request.body).toEqual({ body: `Look: ${pastedImageMarkdown()}` });
+    post.flush(goldenMaster(COMMENTED, 'addWorkComment'));
+    await settle();
+  });
+
+  it('says why a pasted image was refused, and takes its placeholder away', async () => {
+    const { fixture, element, box } = render();
+    pasteFiles(box, [pngFile()]);
+    const [upload] = await imageUploads(http, slug);
+    upload.flush({ message: 'not an image' }, { status: 400, statusText: 'Bad Request' });
+    await settle();
+    fixture.detectChanges();
+    expect(box.value).toBe('');
+    expect(element.querySelector('[role="alert"]')?.textContent?.trim()).toBe(
+      'The image was not attached: not an image',
+    );
+  });
+
+  it('stores an image pasted into an edited comment, and Save waits for it', async () => {
+    const { fixture, element } = render();
+    const first = thread()[0];
+    [...element.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Edit')!.click();
+    fixture.detectChanges();
+    const draft = element.querySelector<HTMLTextAreaElement>(
+      'textarea[aria-label="Edit the comment"]',
+    )!;
+    pasteFiles(draft, [pngFile()]);
+    fixture.detectChanges();
+    const save = () =>
+      [...element.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Save')!;
+    expect(save().disabled).toBe(true);
+    const [upload] = await imageUploads(http, slug);
+    upload.flush({ markdown: pastedImageMarkdown() }, { status: 201, statusText: 'Created' });
+    await settle();
+    fixture.detectChanges();
+    expect(draft.value).toBe(`${first.body}${pastedImageMarkdown()}`);
+    expect(save().disabled).toBe(false);
+  });
+
+  it('stores a pasted image for the item’s own project when no project is given', async () => {
+    const { fixture, box } = render();
+    fixture.componentRef.setInput('project', undefined);
+    fixture.detectChanges();
+    pasteFiles(box, [pngFile()]);
+    const [upload] = await imageUploads(http, slug);
+    expect(upload).toBeDefined();
+    upload.flush({ markdown: pastedImageMarkdown() }, { status: 201, statusText: 'Created' });
+    await settle();
+  });
+
+  it('leaves a paste of text to the browser', () => {
+    const { box } = render();
+    expect(pasteFiles(box, []).defaultPrevented).toBe(false);
+    expect(box.value).toBe('');
   });
 });
 

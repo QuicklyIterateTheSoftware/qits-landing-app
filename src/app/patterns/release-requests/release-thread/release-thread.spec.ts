@@ -6,6 +6,9 @@ import { provideRouter } from '@angular/router';
 import { QITS_SIGN_IN, QitsTokens } from '@qits/angular';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/release/client/client.gen';
+import { client as projectsClient } from '../../../api/projects/client.gen';
+import { provideHeyApiClient as provideProjectsClient } from '../../../api/projects/client/client.gen';
+import { UPLOADING } from '$core/images/image-paste';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
 import type { ReviewThread, ReviewThreads } from '$core/release-requests/release-threads.consumes';
@@ -15,6 +18,12 @@ import { provideTestPlatformOrigins } from '../../../../testing/platform-origins
 import { releaseRequest } from '../../../../testing/release-request';
 import { resourceStub } from '../../../../testing/resource-stub';
 import { testWorkLink } from '../../../../testing/work-link';
+import {
+  imageUploads,
+  pastedImageMarkdown,
+  pasteFiles,
+  pngFile,
+} from '../../../../testing/image-paste';
 import { ReleaseThreadView } from './release-thread';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -48,6 +57,7 @@ describe('ReleaseThreadView', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(releaseClient),
+        provideProjectsClient(projectsClient),
         provideTestPlatformOrigins(),
         testWorkLink,
         provideQitsWorkBriefs(async () => []),
@@ -281,5 +291,53 @@ describe('ReleaseThreadView', () => {
     );
     expect(chips()).toEqual([]);
     expect(button('Resolve')!.disabled).toBe(false);
+  });
+
+  // qits-5210: an image pasted into the reply or the edit box is stored for the project.
+  it('stores an image pasted into the reply, and Reply waits for its Markdown', async () => {
+    const { button, type, drawn, replyBox, fixture } = render();
+    type(replyBox()!, 'Here: ');
+    expect(pasteFiles(replyBox()!, [pngFile()]).defaultPrevented).toBe(true);
+    fixture.detectChanges();
+    expect(replyBox()!.value).toBe(`Here: ${UPLOADING}`);
+    expect(button('Reply')!.disabled).toBe(true);
+    const [upload] = await imageUploads(http, 'qits');
+    expect(upload.request.body).toEqual({ dataBase64: 'iVBORw==', label: 'image.png' });
+    upload.flush({ markdown: pastedImageMarkdown() }, { status: 201, statusText: 'Created' });
+    await drawn();
+    expect(replyBox()!.value).toBe(`Here: ${pastedImageMarkdown()}`);
+    expect(button('Reply')!.disabled).toBe(false);
+  });
+
+  it('says why an image pasted into the edit box was refused, and Save waits meanwhile', async () => {
+    const { button, drawn, editBox, alert, fixture } = render();
+    button('Edit')!.click();
+    fixture.detectChanges();
+    const before = editBox()!.value;
+    pasteFiles(editBox()!, [pngFile()]);
+    fixture.detectChanges();
+    expect(button('Save')!.disabled).toBe(true);
+    const [upload] = await imageUploads(http, 'qits');
+    upload.flush(
+      { message: 'the image belongs to another project' },
+      { status: 403, statusText: 'Forbidden' },
+    );
+    await drawn();
+    expect(editBox()!.value).toBe(before);
+    expect(alert()).toBe('The image was not attached: the image belongs to another project');
+    expect(button('Save')!.disabled).toBe(false);
+  });
+
+  it('stores a pasted image for the request’s project when no project is given', async () => {
+    const { replyBox, fixture, drawn } = render({
+      request: { ...REQUEST, projectSlug: 'elsewhere' },
+    });
+    fixture.componentRef.setInput('project', undefined);
+    fixture.detectChanges();
+    pasteFiles(replyBox()!, [pngFile()]);
+    const [upload] = await imageUploads(http, 'elsewhere');
+    expect(upload).toBeDefined();
+    upload.flush({ markdown: pastedImageMarkdown() }, { status: 201, statusText: 'Created' });
+    await drawn();
   });
 });

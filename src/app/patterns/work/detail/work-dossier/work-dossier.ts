@@ -7,6 +7,7 @@ import {
   type QitsResourceRef,
 } from '@qits/angular';
 import { loadState } from '$core/resources/load-state';
+import { figureAddress } from '$core/work/work-detail';
 import type { DossierPage, DossierPages } from '$core/work/work-detail.consumes';
 import {
   addPageParams,
@@ -32,8 +33,8 @@ type PageWrite = 'add' | 'save' | 'move' | 'delete';
 
 /**
  * A work item's dossier (an epic's or a ticket's): each page a collapsible section, open at first,
- * its title the summary and its body Markdown. A figure the page names by one of `figures`' keys
- * loads from that key's value (an epic's figures, from qits-projects' API). "No pages yet" for
+ * its title the summary and its body Markdown. A figure the page names, by any of its
+ * addresses (`figureAddress`), loads from where `figures` says (an epic's, from qits-projects' API). "No pages yet" for
  * none. A region named "Dossier". `pages` is the work item page's read (`WORK_DOSSIER`, qits-2146);
  * each page marks itself (`qitsEntity` by `id`), its title and its body.
  *
@@ -161,12 +162,12 @@ export class WorkDossier {
     this.pages().status() === 'idle' ? '' : loadState(this.pages()),
   );
 
-  /** Where each figure loads from, by the address the pages name it with. */
+  /** Where each figure loads from, by the figure's id (`figuresOf`). */
   readonly figures = input<Readonly<Record<string, string>>>({});
 
   protected readonly resolve = computed(() => {
     const figures = this.figures();
-    return (url: string) => figures[url] ?? url;
+    return (url: string) => figureAddress(figures, url);
   });
 
   /** The ticket whose dossier this is, when it can be edited; unset for a read-only one. */

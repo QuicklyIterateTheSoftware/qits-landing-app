@@ -386,6 +386,104 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-goservice",
+            "operationId": "addImage"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "attach-pasted-image",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "attach-pasted-image: addImage",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project exists",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+            "label": "Login page"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/projects/${projectId}/images",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000001/images$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/images"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "markdown": "![Login page](https://projects.qits.example.test/projects/api/images/00000000-0000-4000-8000-000000000002/content)"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.markdown": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
             "operationId": "setWorkBlocked"
           },
           "qits-trigger": {
@@ -29768,8 +29866,7 @@
             "assets": [
               {
                 "id": "00000000-0000-4000-8000-000000000007",
-                "label": "Export data flow",
-                "url": "/epics/00000000-0000-4000-8000-000000000005/dossier-assets/00000000-0000-4000-8000-000000000007/content"
+                "label": "Export data flow"
               }
             ]
           },
@@ -29803,14 +29900,6 @@
               ]
             },
             "$.assets[*].label": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.assets[*].url": {
               "combine": "AND",
               "matchers": [
                 {

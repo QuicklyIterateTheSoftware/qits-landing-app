@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { client as projectsClient } from '../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
+import { figuresOf } from '$core/work/work-detail';
 import type { DossierPages } from '$core/work/work-detail.consumes';
 import { resourceStub } from '../../../../../testing/resource-stub';
 import { goldenMaster, projectsGoldenMasters } from '../../../../../testing/golden-masters';
@@ -154,5 +155,58 @@ describe('WorkDossier', () => {
     call.flush(goldenMaster(DETAIL, 'deleteWorkDossierPage'));
     await settle();
     expect(pages.reloads()).toBe(1);
+  });
+
+  // Both addresses are spelled out, and either may be the one qits-projects lists: a stored page
+  // keeps the old one after the recorded answers changed to the new one.
+  describe.each([
+    ['the old address', (id: string) => `/epics/e-1/dossier-assets/${id}/content`],
+    [
+      'the new address',
+      (id: string) =>
+        `https://projects.example.org/projects/api/work/qits-100/dossier-assets/${id}/content`,
+    ],
+  ])('a figure listed by %s (qits-5256)', (_listed, listedUrl) => {
+    const ID = '3f0c1a52-7d0e-4b8e-9a53-0c1d2e3f4a5b';
+    const SERVED = `https://projects.test/projects/api/work/qits-100/dossier-assets/${ID}/content`;
+
+    /** The `src` of the image a page names by `address`; the page is a recorded one's, its body ours. */
+    async function srcOf(address: string) {
+      const assets = [{ id: ID, url: listedUrl(ID), label: 'Data flow' }];
+      const [first] = recorded().pages ?? [];
+      const pages: DossierPages = { pages: [{ ...first, body: `![Data flow](${address})` }] };
+      const fixture = TestBed.createComponent(WorkDossier);
+      fixture.componentRef.setInput('pages', resourceStub<DossierPages>(pages));
+      fixture.componentRef.setInput(
+        'figures',
+        figuresOf('https://projects.test', 'qits-100', assets),
+      );
+      fixture.detectChanges();
+      const image = () => (fixture.nativeElement as HTMLElement).querySelector('img');
+      // The Markdown parser loads on first use.
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(image()).not.toBeNull();
+      });
+      return image()?.getAttribute('src');
+    }
+
+    it.each([
+      `/epics/e-1/dossier-assets/${ID}/content`,
+      `/projects/api/work/qits-100/dossier-assets/${ID}/content`,
+      `https://projects.example.org/projects/api/work/qits-100/dossier-assets/${ID}/content`,
+      `https://elsewhere.example/projects/api/work/qits-100/dossier-assets/${ID}/content`,
+    ])('shows it for a page naming %s', async (address) => {
+      expect(await srcOf(address)).toBe(SERVED);
+    });
+
+    it.each([
+      '/epics/e-1/dossier-assets/unknown/content',
+      '/projects/api/work/qits-100/dossier-assets/unknown/content',
+      'https://projects.example.org/projects/api/work/qits-100/dossier-assets/unknown/content',
+      'https://elsewhere.example/flow.png',
+    ])('leaves %s as written', async (address) => {
+      expect(await srcOf(address)).toBe(address);
+    });
   });
 });

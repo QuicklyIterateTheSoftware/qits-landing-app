@@ -73,7 +73,8 @@ export type ReleaseDeploymentRequestRow = NonNullable<
  * hold and who settled it, the package, the variant it deploys and the ones the release declares)
  * and the deployment's (status, commit, container, when it started and finished, the detail). A
  * request that queued nothing answers `deployment: null`, and one that was never told to start by
- * itself `autoResolve: null` (qits-5209). Every write answers the same envelope
+ * itself `autoResolve: null` (qits-5209); its `releaseRequestProjectSlug` is the project of the
+ * release request it waits for, `null` while that is not known. Every write answers the same envelope
  * ({@link CHANGED_DEPLOYMENT_REQUEST}).
  */
 export const GET_DEPLOYMENT_REQUEST = [
@@ -98,6 +99,7 @@ export const GET_DEPLOYMENT_REQUEST = [
   'deploymentRequest.declinedBy',
   'deploymentRequest.declinedAt',
   'deploymentRequest.autoResolve.releaseRequest',
+  'deploymentRequest.autoResolve.releaseRequestProjectSlug',
   'deploymentRequest.autoResolve.follows',
   'deploymentRequest.autoResolve.toggle',
   'deploymentRequest.autoResolve.value',

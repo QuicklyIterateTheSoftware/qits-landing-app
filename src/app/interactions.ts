@@ -115,6 +115,12 @@ export const INTERACTIONS = {
   /** `work-comments.ts` via `EDIT_WORK_COMMENT` (qits-2146): Save on a comment being edited. */
   'edit-comment': 'Save on an edited comment rewrites its text',
   /**
+   * `image-paste.ts` (`uiImagePaste`) via `ADD_IMAGE` (qits-5210): an image pasted into a comment
+   * box (a work item's comment or its edit, a release request thread's start, reply or edit) is
+   * stored for the project, and its Markdown takes the place of the upload's placeholder.
+   */
+  'attach-pasted-image': 'Pasting an image into a comment box attaches it to the comment',
+  /**
    * `work-item.page.ts` via `WorkMoves` (`MOVE_WORK`, qits-2146): a Status action (Mark …, Skip to
    * …, Back to …, Drop, Reopen). The Desk's Resolve sends the same move through `MOVE_WORK`
    * (`open-issues.ts`, qits-2146).

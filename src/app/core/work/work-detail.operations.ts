@@ -50,7 +50,7 @@ export const WORK_DOSSIER = qitsOperation({
   consumes: LIST_DOSSIER_PAGES,
 });
 
-/** An epic's dossier figures (`listWorkDossierAssets`): each figure's id and stored address. */
+/** An epic's dossier figures (`listWorkDossierAssets`): each figure's id and label. */
 export const WORK_DOSSIER_ASSETS = qitsOperation({
   provider: 'qits-projects-goservice',
   operationId: 'listWorkDossierAssets',
