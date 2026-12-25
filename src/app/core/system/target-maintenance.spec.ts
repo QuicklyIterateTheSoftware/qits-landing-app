@@ -46,9 +46,11 @@ const upcoming = (): TargetRow => {
   const row = systemGoldenMaster<TargetRow>(IN_MAINTENANCE, 'getTarget');
   return {
     ...row,
-    maintenance: { active: false },
+    maintenance: outOfWindow().maintenance,
     maintenanceWindow: {
-      ...row.maintenanceWindow,
+      reason: row.maintenanceWindow?.reason ?? null,
+      setBy: row.maintenanceWindow?.setBy ?? null,
+      setAt: row.maintenanceWindow?.setAt ?? null,
       active: false,
       startsAt: '2026-01-02T22:00:00Z',
       until: '2026-01-03T06:00:00Z',

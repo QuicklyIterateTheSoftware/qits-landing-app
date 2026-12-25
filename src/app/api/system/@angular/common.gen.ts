@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddTargetMaintenanceScheduleData, AddTargetMaintenanceScheduleResponse, CancelLeaseExecData, CancelLeaseExecResponse, CancelTargetSignInData, CancelTargetSignInResponse, CheckTargetRegistrationData, CheckTargetRegistrationResponse, ClearTargetMaintenanceData, ClearTargetMaintenanceResponse, CloseTerminalData, CloseTerminalResponse, CreateLeaseData, CreateLeaseResponse, CreateTargetData, CreateTargetResponse, DeleteReleasePreparerData, DeleteReleasePreparerResponse, DeleteTargetData, DeleteTargetResponse, EndLeaseData, EndLeaseResponse, ExecInTargetContainerData, ExecInTargetContainerResponse, GetContainerLogsData, GetContainerLogsResponse, GetLeaseData, GetLeaseExecData, GetLeaseExecResponse, GetLeaseResponse, GetNodeContainerData, GetNodeContainerResponse, GetOverviewData, GetOverviewResponse, GetReleasePreparerData, GetReleasePreparerResponse, GetSwarmConfigData, GetSwarmConfigResponse, GetSwarmNodeData, GetSwarmNodeResponse, GetSwarmServiceData, GetSwarmServiceResponse, GetTargetCapacityData, GetTargetCapacityResponse, GetTargetData, GetTargetHealthData, GetTargetHealthResponse, GetTargetInstallScriptData, GetTargetInstallScriptResponse, GetTargetResponse, GetTargetSignInData, GetTargetSignInResponse, GetTargetsUsageData, GetTargetsUsageResponse, GetTerminalData, GetTerminalResponse, GreenlightTargetData, GreenlightTargetResponse, HoldWorkVolumeData, HoldWorkVolumeResponse, InspectTargetContainerData, InspectTargetContainerResponse, InspectTargetVolumeData, InspectTargetVolumeResponse, LeaseExecLogPageData, LeaseExecLogPageResponse, LeaseLogPageData, LeaseLogPageResponse, LeaseLogsData, ListLeaseExecsData, ListLeaseExecsResponse, ListLeasesData, ListLeasesResponse, ListNodeContainersData, ListNodeContainersResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodeNetworksData, ListNodeNetworksResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListSwarmConfigsData, ListSwarmConfigsResponse, ListSwarmNodesData, ListSwarmNodesResponse, ListSwarmNodeTasksData, ListSwarmNodeTasksResponse, ListSwarmSecretsData, ListSwarmSecretsResponse, ListSwarmServicesData, ListSwarmServicesResponse, ListTargetContainersData, ListTargetContainersResponse, ListTargetMaintenanceSchedulesData, ListTargetMaintenanceSchedulesResponse, ListTargetsData, ListTargetsResponse, ListTargetVolumesData, ListTargetVolumesResponse, ListTerminalsData, ListTerminalsResponse, ListWarmImagesData, ListWarmImagesResponse, ListWorkVolumesData, ListWorkVolumesResponse, OpenTerminalData, OpenTerminalResponse, PatchTargetData, PatchTargetResponse, PurgeWorkVolumeAsOperatorData, PurgeWorkVolumeAsOperatorResponse, PurgeWorkVolumeData, PurgeWorkVolumeResponse, PutReleasePreparerData, PutReleasePreparerResponse, RecalculateTargetSlotsData, RecalculateTargetSlotsResponse, RefreshLeaseData, RefreshLeaseResponse, RegisterTargetData, RegisterTargetResponse, RemoveTargetContainerData, RemoveTargetContainerResponse, RemoveTargetMaintenanceScheduleData, RemoveTargetMaintenanceScheduleResponse, ReplaceLeaseSpecData, ReplaceLeaseSpecResponse, RequestTargetHealthCheckData, RequestTargetHealthCheckResponse, RequestTargetLoginCheckData, ResetTargetNodeMirrorData, ResetTargetNodeMirrorResponse, ResizeLeaseMemoryData, ResizeLeaseMemoryResponse, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenResponse, SetLeasePriorityData, SetLeasePriorityResponse, SetTargetMaintenanceData, SetTargetMaintenanceResponse, StartLeaseExecData, StartLeaseExecResponse, StartTargetSignInData, StartTargetSignInResponse, StopTargetContainerData, StopTargetContainerResponse, SubmitTargetSignInCodeData, SubmitTargetSignInCodeResponse, TargetAuditData, TargetAuditResponse, TargetContainerLogsData, TargetDiskUsageData, TargetDiskUsageResponse, TargetVolumeSizesData, TargetVolumeSizesResponse } from '../types.gen';
+import type { AddTargetMaintenanceScheduleData, AddTargetMaintenanceScheduleResponse, CancelLeaseExecData, CancelLeaseExecResponse, CancelTargetSignInData, CancelTargetSignInResponse, CheckTargetRegistrationData, CheckTargetRegistrationResponse, ClaimLeaseData, ClaimLeaseResponse, ClearTargetMaintenanceData, ClearTargetMaintenanceResponse, ClearTargetMirrorImageData, ClearTargetMirrorImageResponse, ClearTargetRunnerImageData, ClearTargetRunnerImageResponse, CloseTerminalData, CloseTerminalResponse, CreateLeaseData, CreateLeaseResponse, CreateTargetData, CreateTargetResponse, DeleteReleasePreparerData, DeleteReleasePreparerResponse, DeleteTargetData, DeleteTargetResponse, EndLeaseData, EndLeaseResponse, ExecInTargetContainerData, ExecInTargetContainerResponse, GcTargetBuildCacheData, GcTargetBuildCacheResponse, GcTargetImagesData, GcTargetImagesResponse, GcTargetVolumesData, GcTargetVolumesResponse, GetContainerLogsData, GetContainerLogsResponse, GetLeaseData, GetLeaseExecData, GetLeaseExecResponse, GetLeaseResponse, GetNodeContainerData, GetNodeContainerResponse, GetOverviewData, GetOverviewResponse, GetReleasePreparerData, GetReleasePreparerResponse, GetSwarmConfigData, GetSwarmConfigResponse, GetSwarmNodeData, GetSwarmNodeResponse, GetSwarmServiceData, GetSwarmServiceResponse, GetTargetCapacityData, GetTargetCapacityResponse, GetTargetData, GetTargetHealthData, GetTargetInstallScriptData, GetTargetInstallScriptResponse, GetTargetResponse, GetTargetSignInData, GetTargetSignInResponse, GetTargetsUsageData, GetTargetsUsageResponse, GetTerminalData, GetTerminalResponse, GreenlightTargetData, GreenlightTargetResponse, HoldWorkVolumeData, HoldWorkVolumeResponse, InspectTargetContainerData, InspectTargetContainerResponse, InspectTargetVolumeData, InspectTargetVolumeResponse, LeaseExecLogPageData, LeaseExecLogPageResponse, LeaseLogPageData, LeaseLogPageResponse, LeaseLogsData, ListLeaseExecsData, ListLeaseExecsResponse, ListLeasesData, ListLeasesResponse, ListNodeContainersData, ListNodeContainersResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodeNetworksData, ListNodeNetworksResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListRunnerImagePinsData, ListRunnerImagePinsResponse, ListSwarmConfigsData, ListSwarmConfigsResponse, ListSwarmNodesData, ListSwarmNodesResponse, ListSwarmNodeTasksData, ListSwarmNodeTasksResponse, ListSwarmSecretsData, ListSwarmSecretsResponse, ListSwarmServicesData, ListSwarmServicesResponse, ListTargetContainersData, ListTargetContainersResponse, ListTargetMaintenanceSchedulesData, ListTargetMaintenanceSchedulesResponse, ListTargetsData, ListTargetsResponse, ListTargetVolumesData, ListTargetVolumesResponse, ListTerminalsData, ListTerminalsResponse, ListWarmImagesData, ListWarmImagesResponse, ListWorkVolumesData, ListWorkVolumesResponse, OpenTerminalData, OpenTerminalResponse, PatchTargetData, PatchTargetResponse, PurgeWorkVolumeAsOperatorData, PurgeWorkVolumeAsOperatorResponse, PurgeWorkVolumeData, PurgeWorkVolumeResponse, PutReleasePreparerData, PutReleasePreparerResponse, RecalculateTargetSlotsData, RecalculateTargetSlotsResponse, RefreshLeaseData, RefreshLeaseResponse, RegisterTargetData, RegisterTargetResponse, RemoveTargetContainerData, RemoveTargetContainerResponse, RemoveTargetMaintenanceScheduleData, RemoveTargetMaintenanceScheduleResponse, ReplaceLeaseSpecData, ReplaceLeaseSpecResponse, ReportLeaseData, ReportLeaseResponse, RequestTargetHealthCheckData, RequestTargetHealthCheckResponse, RequestTargetLoginCheckData, ResetTargetNodeMirrorData, ResetTargetNodeMirrorResponse, ResizeLeaseMemoryData, ResizeLeaseMemoryResponse, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenResponse, SetLeasePriorityData, SetLeasePriorityResponse, SetTargetMaintenanceData, SetTargetMaintenanceResponse, SetTargetMirrorImageData, SetTargetMirrorImageResponse, SetTargetRunnerImageData, SetTargetRunnerImageResponse, StartLeaseExecData, StartLeaseExecResponse, StartTargetSignInData, StartTargetSignInResponse, StopTargetContainerData, StopTargetContainerResponse, SubmitTargetSignInCodeData, SubmitTargetSignInCodeResponse, TargetAuditData, TargetAuditResponse, TargetContainerLogsData, TargetDiskUsageData, TargetDiskUsageResponse, TargetVolumeSizesData, TargetVolumeSizesResponse } from '../types.gen';
 
 /**
  * Leases, oldest first; a service sees its own
@@ -19,7 +19,7 @@ export const listLeasesRequest = <ThrowOnError extends boolean = false>(options?
 });
 
 /**
- * Ask for a slot of the caller's type; QUEUED until granted
+ * Ask for a slot of the caller's type; QUEUED until granted. An ADHOC lease waits QUEUED without a limit until its holder claims it (qits-4754)
  */
 export const createLeaseRequest = <ThrowOnError extends boolean = false>(options: Options<CreateLeaseData, ThrowOnError>): HttpRequest<CreateLeaseResponse> => (options?.client ?? client).requestOptions<CreateLeaseResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -145,6 +145,26 @@ export const refreshLeaseRequest = <ThrowOnError extends boolean = false>(option
     responseStyle: 'data',
     method: 'POST',
     url: '/system/api/leases/{id}/refresh',
+    ...options
+});
+
+/**
+ * Claim an ADHOC lease and get its spec (qits-4754). Only its holder may, with the token they got by signing in: no role alone opens it, not an operator's and not the owner app's, nor a token of an agent, a desk or a service. The lease becomes GRANTED. The same claimant may claim again while it is GRANTED or RUNNING and gets the same answer. Report RUNNING within the grace time (10 minutes), and keep reporting
+ */
+export const claimLeaseRequest = <ThrowOnError extends boolean = false>(options: Options<ClaimLeaseData, ThrowOnError>): HttpRequest<ClaimLeaseResponse> => (options?.client ?? client).requestOptions<ClaimLeaseResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/system/api/leases/{id}/claim',
+    ...options
+});
+
+/**
+ * Say what a claimed ADHOC lease's container does (qits-4754). Only its holder may, with the claimant of the claim. Without a report for the grace time (QITS_SYSTEM_LEASES_ADHOC_REPORT_GRACE, 10 minutes) the lease ends. Read the answer's state: ENDING asks for the container to be stopped and ENDED to be reported
+ */
+export const reportLeaseRequest = <ThrowOnError extends boolean = false>(options: Options<ReportLeaseData, ThrowOnError>): HttpRequest<ReportLeaseResponse> => (options?.client ?? client).requestOptions<ReportLeaseResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/system/api/leases/{id}/report',
     ...options
 });
 
@@ -339,6 +359,18 @@ export const getSwarmServiceRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * The runner and node mirror image tags the registry gc must keep (qits-4786, qits-5049)
+ *
+ * For every stored target, whatever its connection or quarantine: its effective runner pin (PINNED), the version its runner last reported (RUNNING) and its effective node mirror pin (PINNED), whether or not a mirror is on; and both service pins themselves (service true). qits-orchestrator's registry gc keeps every tag listed, and qits-maintenance counts the versions as deployed. A target whose pin does not parse is logged and left out; it never fails the answer
+ */
+export const listRunnerImagePinsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListRunnerImagePinsData, ThrowOnError>): HttpRequest<ListRunnerImagePinsResponse> => (options?.client ?? client).requestOptions<ListRunnerImagePinsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/system/api/pins',
+    ...options
+});
+
+/**
  * Every target, by name
  */
 export const listTargetsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListTargetsData, ThrowOnError>): HttpRequest<ListTargetsResponse> => (options?.client ?? client).requestOptions<ListTargetsResponse, ThrowOnError>({
@@ -421,7 +453,7 @@ export const getTargetRequest = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * Change a target's description, reservations, maximums, node memory reserve, slots setting, node mirror or release memory
+ * Change a target's name, description, reservations, maximums, node memory reserve, slots setting, node mirror, release memory or host cleanup scope
  */
 export const patchTargetRequest = <ThrowOnError extends boolean = false>(options: Options<PatchTargetData, ThrowOnError>): HttpRequest<PatchTargetResponse> => (options?.client ?? client).requestOptions<PatchTargetResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -511,6 +543,36 @@ export const targetDiskUsageRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * Prune the target's build cache (host cleanup, qits-4262)
+ */
+export const gcTargetBuildCacheRequest = <ThrowOnError extends boolean = false>(options: Options<GcTargetBuildCacheData, ThrowOnError>): HttpRequest<GcTargetBuildCacheResponse> => (options?.client ?? client).requestOptions<GcTargetBuildCacheResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/system/api/targets/{id}/docker/gc/build-cache',
+    ...options
+});
+
+/**
+ * Remove the target's unused images within its host cleanup scope (qits-4262)
+ */
+export const gcTargetImagesRequest = <ThrowOnError extends boolean = false>(options: Options<GcTargetImagesData, ThrowOnError>): HttpRequest<GcTargetImagesResponse> => (options?.client ?? client).requestOptions<GcTargetImagesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/system/api/targets/{id}/docker/gc/images',
+    ...options
+});
+
+/**
+ * Remove the target's anonymous unused volumes within its host cleanup scope (qits-4262)
+ */
+export const gcTargetVolumesRequest = <ThrowOnError extends boolean = false>(options: Options<GcTargetVolumesData, ThrowOnError>): HttpRequest<GcTargetVolumesResponse> => (options?.client ?? client).requestOptions<GcTargetVolumesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/system/api/targets/{id}/docker/gc/volumes',
+    ...options
+});
+
+/**
  * The sizes of the runner's own volumes, as docker measures them (docker system df -v)
  */
 export const targetVolumeSizesRequest = <ThrowOnError extends boolean = false>(options: Options<TargetVolumeSizesData, ThrowOnError>): HttpRequest<TargetVolumeSizesResponse> => (options?.client ?? client).requestOptions<TargetVolumeSizesResponse, ThrowOnError>({
@@ -553,7 +615,7 @@ export const greenlightTargetRequest = <ThrowOnError extends boolean = false>(op
 /**
  * A target's newest settled health check
  */
-export const getTargetHealthRequest = <ThrowOnError extends boolean = false>(options: Options<GetTargetHealthData, ThrowOnError>): HttpRequest<GetTargetHealthResponse> => (options?.client ?? client).requestOptions<GetTargetHealthResponse, ThrowOnError>({
+export const getTargetHealthRequest = <ThrowOnError extends boolean = false>(options: Options<GetTargetHealthData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/system/api/targets/{id}/health',
@@ -675,9 +737,49 @@ export const rotateTargetRegistrationTokenRequest = <ThrowOnError extends boolea
 });
 
 /**
+ * Clear one target's own runner image: it follows the service pin again (qits-4294)
+ */
+export const clearTargetRunnerImageRequest = <ThrowOnError extends boolean = false>(options: Options<ClearTargetRunnerImageData, ThrowOnError>): HttpRequest<ClearTargetRunnerImageResponse> => (options?.client ?? client).requestOptions<ClearTargetRunnerImageResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/system/api/targets/{id}/runner-image',
+    ...options
+});
+
+/**
+ * Pin one target's runner to its own image instead of the service pin (qits-4294)
+ */
+export const setTargetRunnerImageRequest = <ThrowOnError extends boolean = false>(options: Options<SetTargetRunnerImageData, ThrowOnError>): HttpRequest<SetTargetRunnerImageResponse> => (options?.client ?? client).requestOptions<SetTargetRunnerImageResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/system/api/targets/{id}/runner-image',
+    ...options
+});
+
+/**
+ * Clear one target's own node mirror image: it follows the service pin again (qits-5049)
+ */
+export const clearTargetMirrorImageRequest = <ThrowOnError extends boolean = false>(options: Options<ClearTargetMirrorImageData, ThrowOnError>): HttpRequest<ClearTargetMirrorImageResponse> => (options?.client ?? client).requestOptions<ClearTargetMirrorImageResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/system/api/targets/{id}/mirror-image',
+    ...options
+});
+
+/**
+ * Pin one target's node mirror to its own image instead of the service pin (qits-5049)
+ */
+export const setTargetMirrorImageRequest = <ThrowOnError extends boolean = false>(options: Options<SetTargetMirrorImageData, ThrowOnError>): HttpRequest<SetTargetMirrorImageResponse> => (options?.client ?? client).requestOptions<SetTargetMirrorImageResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/system/api/targets/{id}/mirror-image',
+    ...options
+});
+
+/**
  * Sign a connected target in to a harness: its runner runs the harness's own login
  *
- * Poll the sign-in until it is AWAITING_CODE (claude: open its url, then post the code the browser shows) or AWAITING_BROWSER (kimi: open its url and approve its userCode), and then until it settles. It expires after 10 minutes.
+ * Poll the sign-in until it is AWAITING_CODE (claude or agy: open its url, then post the code the browser shows) or AWAITING_BROWSER (kimi: open its url and approve its userCode), and then until it settles. It expires after 10 minutes.
  */
 export const startTargetSignInRequest = <ThrowOnError extends boolean = false>(options: Options<StartTargetSignInData, ThrowOnError>): HttpRequest<StartTargetSignInResponse> => (options?.client ?? client).requestOptions<StartTargetSignInResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -817,7 +919,7 @@ export const listLeasesResource = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Ask for a slot of the caller's type; QUEUED until granted
+ * Ask for a slot of the caller's type; QUEUED until granted. An ADHOC lease waits QUEUED without a limit until its holder claims it (qits-4754)
  */
 export const createLeaseResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateLeaseData, ThrowOnError> | undefined) => httpResource<CreateLeaseResponse>(() => {
     const opts = options ? options() : undefined;
@@ -918,6 +1020,22 @@ export const setLeasePriorityResource = <ThrowOnError extends boolean = false>(o
 export const refreshLeaseResource = <ThrowOnError extends boolean = false>(options: () => Options<RefreshLeaseData, ThrowOnError> | undefined) => httpResource<RefreshLeaseResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? refreshLeaseRequest(opts) : undefined;
+});
+
+/**
+ * Claim an ADHOC lease and get its spec (qits-4754). Only its holder may, with the token they got by signing in: no role alone opens it, not an operator's and not the owner app's, nor a token of an agent, a desk or a service. The lease becomes GRANTED. The same claimant may claim again while it is GRANTED or RUNNING and gets the same answer. Report RUNNING within the grace time (10 minutes), and keep reporting
+ */
+export const claimLeaseResource = <ThrowOnError extends boolean = false>(options: () => Options<ClaimLeaseData, ThrowOnError> | undefined) => httpResource<ClaimLeaseResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? claimLeaseRequest(opts) : undefined;
+});
+
+/**
+ * Say what a claimed ADHOC lease's container does (qits-4754). Only its holder may, with the claimant of the claim. Without a report for the grace time (QITS_SYSTEM_LEASES_ADHOC_REPORT_GRACE, 10 minutes) the lease ends. Read the answer's state: ENDING asks for the container to be stopped and ENDED to be reported
+ */
+export const reportLeaseResource = <ThrowOnError extends boolean = false>(options: () => Options<ReportLeaseData, ThrowOnError> | undefined) => httpResource<ReportLeaseResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? reportLeaseRequest(opts) : undefined;
 });
 
 /**
@@ -1073,6 +1191,16 @@ export const getSwarmServiceResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
+ * The runner and node mirror image tags the registry gc must keep (qits-4786, qits-5049)
+ *
+ * For every stored target, whatever its connection or quarantine: its effective runner pin (PINNED), the version its runner last reported (RUNNING) and its effective node mirror pin (PINNED), whether or not a mirror is on; and both service pins themselves (service true). qits-orchestrator's registry gc keeps every tag listed, and qits-maintenance counts the versions as deployed. A target whose pin does not parse is logged and left out; it never fails the answer
+ */
+export const listRunnerImagePinsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListRunnerImagePinsData, ThrowOnError> | undefined) => httpResource<ListRunnerImagePinsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listRunnerImagePinsRequest(opts) : undefined;
+});
+
+/**
  * Every target, by name
  */
 export const listTargetsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListTargetsData, ThrowOnError> | undefined) => httpResource<ListTargetsResponse>(() => {
@@ -1139,7 +1267,7 @@ export const getTargetResource = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
- * Change a target's description, reservations, maximums, node memory reserve, slots setting, node mirror or release memory
+ * Change a target's name, description, reservations, maximums, node memory reserve, slots setting, node mirror, release memory or host cleanup scope
  */
 export const patchTargetResource = <ThrowOnError extends boolean = false>(options: () => Options<PatchTargetData, ThrowOnError> | undefined) => httpResource<PatchTargetResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1211,6 +1339,30 @@ export const targetDiskUsageResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
+ * Prune the target's build cache (host cleanup, qits-4262)
+ */
+export const gcTargetBuildCacheResource = <ThrowOnError extends boolean = false>(options: () => Options<GcTargetBuildCacheData, ThrowOnError> | undefined) => httpResource<GcTargetBuildCacheResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? gcTargetBuildCacheRequest(opts) : undefined;
+});
+
+/**
+ * Remove the target's unused images within its host cleanup scope (qits-4262)
+ */
+export const gcTargetImagesResource = <ThrowOnError extends boolean = false>(options: () => Options<GcTargetImagesData, ThrowOnError> | undefined) => httpResource<GcTargetImagesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? gcTargetImagesRequest(opts) : undefined;
+});
+
+/**
+ * Remove the target's anonymous unused volumes within its host cleanup scope (qits-4262)
+ */
+export const gcTargetVolumesResource = <ThrowOnError extends boolean = false>(options: () => Options<GcTargetVolumesData, ThrowOnError> | undefined) => httpResource<GcTargetVolumesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? gcTargetVolumesRequest(opts) : undefined;
+});
+
+/**
  * The sizes of the runner's own volumes, as docker measures them (docker system df -v)
  */
 export const targetVolumeSizesResource = <ThrowOnError extends boolean = false>(options: () => Options<TargetVolumeSizesData, ThrowOnError> | undefined) => httpResource<TargetVolumeSizesResponse>(() => {
@@ -1245,7 +1397,7 @@ export const greenlightTargetResource = <ThrowOnError extends boolean = false>(o
 /**
  * A target's newest settled health check
  */
-export const getTargetHealthResource = <ThrowOnError extends boolean = false>(options: () => Options<GetTargetHealthData, ThrowOnError> | undefined) => httpResource<GetTargetHealthResponse>(() => {
+export const getTargetHealthResource = <ThrowOnError extends boolean = false>(options: () => Options<GetTargetHealthData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
     const opts = options ? options() : undefined;
     return opts ? getTargetHealthRequest(opts) : undefined;
 });
@@ -1343,9 +1495,41 @@ export const rotateTargetRegistrationTokenResource = <ThrowOnError extends boole
 });
 
 /**
+ * Clear one target's own runner image: it follows the service pin again (qits-4294)
+ */
+export const clearTargetRunnerImageResource = <ThrowOnError extends boolean = false>(options: () => Options<ClearTargetRunnerImageData, ThrowOnError> | undefined) => httpResource<ClearTargetRunnerImageResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? clearTargetRunnerImageRequest(opts) : undefined;
+});
+
+/**
+ * Pin one target's runner to its own image instead of the service pin (qits-4294)
+ */
+export const setTargetRunnerImageResource = <ThrowOnError extends boolean = false>(options: () => Options<SetTargetRunnerImageData, ThrowOnError> | undefined) => httpResource<SetTargetRunnerImageResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? setTargetRunnerImageRequest(opts) : undefined;
+});
+
+/**
+ * Clear one target's own node mirror image: it follows the service pin again (qits-5049)
+ */
+export const clearTargetMirrorImageResource = <ThrowOnError extends boolean = false>(options: () => Options<ClearTargetMirrorImageData, ThrowOnError> | undefined) => httpResource<ClearTargetMirrorImageResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? clearTargetMirrorImageRequest(opts) : undefined;
+});
+
+/**
+ * Pin one target's node mirror to its own image instead of the service pin (qits-5049)
+ */
+export const setTargetMirrorImageResource = <ThrowOnError extends boolean = false>(options: () => Options<SetTargetMirrorImageData, ThrowOnError> | undefined) => httpResource<SetTargetMirrorImageResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? setTargetMirrorImageRequest(opts) : undefined;
+});
+
+/**
  * Sign a connected target in to a harness: its runner runs the harness's own login
  *
- * Poll the sign-in until it is AWAITING_CODE (claude: open its url, then post the code the browser shows) or AWAITING_BROWSER (kimi: open its url and approve its userCode), and then until it settles. It expires after 10 minutes.
+ * Poll the sign-in until it is AWAITING_CODE (claude or agy: open its url, then post the code the browser shows) or AWAITING_BROWSER (kimi: open its url and approve its userCode), and then until it settles. It expires after 10 minutes.
  */
 export const startTargetSignInResource = <ThrowOnError extends boolean = false>(options: () => Options<StartTargetSignInData, ThrowOnError> | undefined) => httpResource<StartTargetSignInResponse>(() => {
     const opts = options ? options() : undefined;

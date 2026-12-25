@@ -20,6 +20,12 @@ describe('runner slots', () => {
     expect([slots.used, slots.total]).toEqual([1, 8]);
   });
 
+  it('counts a type without a count (null) as 0', () => {
+    const slots = nodeSlots(target(4, { workspace: 1, desk: null }, { workspace: null }));
+    expect(column(slots)).toEqual(['workspaces 1/0', 'desk 0/0']);
+    expect(slots.used).toBe(1);
+  });
+
   it('shows a type above its reservation as it is', () => {
     const slots = nodeSlots(target(4, { workspace: 3, desk: 1 }, { workspace: 1 }));
     expect(column(slots)).toEqual(['workspaces 3/1', 'desk 1/0']);

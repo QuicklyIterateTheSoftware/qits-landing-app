@@ -32,5 +32,6 @@ describe('node volumes (qits-2355)', () => {
     ).toBe('3f49f7508f53');
     expect(shortVolumeName('short')).toBe('short');
     expect(shortVolumeName(undefined)).toBe('');
+    expect(shortVolumeName(null)).toBe('');
   });
 });

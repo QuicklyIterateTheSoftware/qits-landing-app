@@ -60,6 +60,7 @@ describe('node container rows (qits-2352)', () => {
     ['dead', 'failed'],
     ['removing', 'neutral'],
     [undefined, 'neutral'],
+    [null, 'neutral'],
   ] as const)('tones state %j as %s', (state, tone) => {
     expect(containerStateTone(state)).toBe(tone);
   });
@@ -83,6 +84,7 @@ describe('node container rows (qits-2352)', () => {
   it('shortens a container id to docker’s 12 characters', () => {
     expect(shortContainerId(RUNNING.id)).toBe('aaaaaaaaaaaa');
     expect(shortContainerId(undefined)).toBe('');
+    expect(shortContainerId(null)).toBe('');
   });
 
   it('reads a 409 NODE_REMOTE as the remote node, with the service’s message', () => {

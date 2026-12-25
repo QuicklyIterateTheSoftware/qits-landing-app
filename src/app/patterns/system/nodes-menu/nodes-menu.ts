@@ -31,7 +31,7 @@ import {
   type UsageSample,
   type UsageTone,
 } from '$core/system/target-usage';
-import type { TargetEntry, TargetUsage } from '$core/system/targets.consumes';
+import type { TargetEntry, TargetsUsage, TargetUsage } from '$core/system/targets.consumes';
 import { TARGET_LIST, TARGETS_USAGE } from '$core/system/targets.operations';
 import { Dropdown } from '$ui/components/dropdown/dropdown';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
@@ -377,7 +377,7 @@ export class NodesMenu {
 
   /** The use read; an empty one until it answered, and after a failure (`value()` throws then). */
   protected readonly answer = computed(
-    () => (this.usage.hasValue() ? this.usage.value() : undefined) ?? {},
+    (): Partial<TargetsUsage> => (this.usage.hasValue() ? this.usage.value() : undefined) ?? {},
   );
 
   /** The nodes, by name as qits-system lists them, each with its newest figures. */

@@ -10,6 +10,7 @@ import { provideHeyApiClient } from '../../../api/system/client/client.gen';
 import type { TargetRow } from '$core/system/targets.consumes';
 import { systemGoldenMaster } from '../../../../testing/golden-masters';
 import { CONNECTED_WITH_LEASES, RUNNING_RELEASE_LEASE } from '../../../../testing/system-states';
+import { targetReleaseMemory } from '../../../../testing/target-release-memory';
 import { SystemTargetsPage } from './system-targets.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -22,7 +23,7 @@ const CAPACITY = '/system/api/targets/capacity?slotType=RELEASE';
 const full = (): TargetRow[] => [
   {
     ...systemGoldenMaster<TargetRow[]>(CONNECTED_WITH_LEASES, 'listTargets')[0],
-    releaseMemory: { total: 8000, used: 8000, free: 0 },
+    releaseMemory: targetReleaseMemory(8000, 8000),
   },
 ];
 

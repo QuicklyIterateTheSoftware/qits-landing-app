@@ -28,6 +28,6 @@ export function volumeLabelPairs(labels: Labels): string[] {
 }
 
 /** An anonymous volume's name as the table shows it: its first 12 characters. */
-export function shortVolumeName(name: string | undefined): string {
+export function shortVolumeName(name: string | null | undefined): string {
   return (name ?? '').slice(0, SHORT_NAME);
 }
