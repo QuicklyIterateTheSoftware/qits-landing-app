@@ -26,7 +26,7 @@ import { fixedWireGuardKeys } from '../../../testing/wireguard-keys';
  */
 describe('NetworkAccessPage (screenshots)', () => {
   let http: HttpTestingController;
-  /** The public host's `latest.json`: a 404 (no version shown, the link still is), unless a test says so. */
+  /** qits-artifacts' `latest.json`: a 404 (no version shown, the link still is), unless a test says so. */
   let latest: () => Response;
 
   beforeEach(() => {
@@ -36,8 +36,8 @@ describe('NetworkAccessPage (screenshots)', () => {
         provideAppRoute(),
         { provide: WIREGUARD_KEYS, useValue: fixedWireGuardKeys },
         { provide: ANDROID_APP_FETCH, useValue: async () => latest() },
-        // The public host's page origin, so the Android block has a link to offer; provided
-        // after provideAppRoute's, which names idp and artifacts only.
+        // The page origins, so the Android block has a link to offer (artifacts, qits-5197);
+        // provided after provideAppRoute's, which names idp and artifacts only.
         provideTestPlatformOrigins(
           {},
           {
