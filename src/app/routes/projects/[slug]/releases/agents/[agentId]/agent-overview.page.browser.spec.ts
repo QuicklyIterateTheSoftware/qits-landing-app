@@ -9,6 +9,7 @@ import {
   type OpenedRoute,
 } from '../../../../../../../testing/browser/app-route';
 import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
+import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
 /**
  * Screenshots of an agent's Overview tab (qits-5254) inside the shell and the agent's layout
@@ -90,6 +91,7 @@ describe('AgentOverviewPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('overview', { kind: 'DATA' });
+    await shootShellMenus(opened, 'overview');
   });
 
   it('fits a phone without scrolling sideways', async () => {
