@@ -2749,8 +2749,9 @@ shell-menus.ts`) once, which shoots the page with each shell menu (the top bar's
   `screenshots:check` after it.
 - **A test is short, the run is parallel** (qits-5204): four browser pages run spec files side by
   side, each with a browser of its own (`maxWorkers`, `BrowserPerPage` in `vitest-browser.config.ts`),
-  under 5 GB with the memory limits `test:browser` sets. A test has 5 s (`testTimeout`) and takes at
-  most about 2 s; on a machine with every processor busy it takes up to three times as long. So a
+  under 5 GB with the memory limits `test:browser` sets. A test takes at
+  most about 2 s; on a machine with every processor busy it takes up to three times as long, so the
+  limit is 15 s (`testTimeout`), and 12 s for one `expect.poll`. So a
   test shows one state, a second state is a second test, and nothing waits for a real clock:
   `movableClock()` (`src/testing/browser/clock.ts`) moves the timers and `Date` instead. Never raise a
   limit for a slow test. A workspace container sets `VITEST_MAX_WORKERS=2`, which wins over the config.
