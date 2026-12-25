@@ -6,10 +6,27 @@ export const ANDROID_APP_LATEST_PATH = '/artifacts/public/apk/qits-landing-kotli
 /**
  * The Android app's download link on `origin` (the `public` host, `PlatformOrigins.page('public')`):
  * the fixed `latest` URL, or '' while the origin is not known (the server render). The Network
- * access page's Android app box and the Onboarding page's install step both offer it.
+ * access page's Android app box and the Onboarding page's install step both offer it. With `key`,
+ * a download key (qits-5197), the link carries it as `?k=<key>`: the public host lets a phone that
+ * has not joined download only with the key of the token it was given.
  */
-export function androidAppUrl(origin: string): string {
-  return origin ? `${origin}${ANDROID_APP_LATEST_PATH}` : '';
+export function androidAppUrl(origin: string, key?: string | null): string {
+  if (!origin) return '';
+  const url = `${origin}${ANDROID_APP_LATEST_PATH}`;
+  return key ? `${url}?k=${encodeURIComponent(key)}` : url;
+}
+
+/** A download key: `qk1.<kid>.<payload>.<sig>`, 135 characters of unpadded base64url (qits-5197). */
+const DOWNLOAD_KEY = /^qk1\.[A-Za-z0-9_-]{11}\.[A-Za-z0-9_-]{32}\.[A-Za-z0-9_-]{86}$/;
+
+/**
+ * The download key an onboarding token carries, the part between `qits_onb_<kind>_` and `~`
+ * (`qits_onb_<kind>_<key>~<secret>`); null for a token minted before qits-5197, which has none,
+ * and for anything else.
+ */
+export function downloadKeyOf(token: string | null | undefined): string | null {
+  const match = /^qits_onb_[pdwt]_([^~]+)~[A-Za-z0-9_-]{43}$/.exec(token ?? '');
+  return match && DOWNLOAD_KEY.test(match[1]) ? match[1] : null;
 }
 
 /**

@@ -12,6 +12,7 @@ import { provideHeyApiClient } from '../../api/onboarding/client/client.gen';
 import type { MintTokenRequest } from '../../api/onboarding';
 import type { InteractionSlug } from '../../interactions';
 import { onboardingGoldenMasters as masters } from '../../../testing/golden-masters';
+import { downloadKeyOf } from '$core/network-access/android-app';
 import { mintRefusal, revokeRefusal } from './onboarding';
 import { AUDIT_LIST, TOKEN_LIST, TOKEN_MINT, TOKEN_REVOKE } from './onboarding.operations';
 
@@ -117,6 +118,12 @@ describe('qits-landing-app → qits-onboarding-goservice pact: the Onboarding pa
       expect(data?.token).toMatch(/^qits_onb_d_/);
       expect(data?.pageUrl).toContain(`#t=${data?.token}`);
       expect(data?.line).toContain('curl -fsSL');
+      // Since qits-5197 the token carries a download key, which the page's address and the line send.
+      const key = downloadKeyOf(data?.token);
+      if (key) {
+        expect(data?.pageUrl).toContain(`?k=${key}#t=${data?.token}`);
+        expect(data?.line).toContain(`-H 'Qits-Key: ${key}'`);
+      }
     }));
 
   it('mint-onboarding-token: a TARGET token for a target qits-system knows', () =>
@@ -126,7 +133,8 @@ describe('qits-landing-app → qits-onboarding-goservice pact: the Onboarding pa
       const { data, error } = await at(server.url, () => TOKEN_MINT.fetch({ body }));
       expect(error).toBeUndefined();
       expect(data?.kind).toBe('TARGET');
-      expect(data?.line).toContain(`QITS_ONBOARDING_TOKEN=${data?.token}`);
+      // Quoted since qits-5197: `QITS_ONBOARDING_TOKEN='<token>'`.
+      expect(data?.line?.replaceAll("'", '')).toContain(`QITS_ONBOARDING_TOKEN=${data?.token}`);
     }));
 
   it('mint-onboarding-token: a target qits-system does not know is refused in its own words', () =>

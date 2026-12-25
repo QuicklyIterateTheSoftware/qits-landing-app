@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { QitsApiError, QitsEntity, QitsField, qitsMutation, qitsResource } from '@qits/angular';
 import type { Kind, State } from '../../api/onboarding';
-import { androidAppUrl } from '$core/network-access/android-app';
+import { androidAppUrl, downloadKeyOf } from '$core/network-access/android-app';
 import {
   DEFAULT_DEVICE_APP,
   DEFAULT_TTL,
@@ -82,7 +82,8 @@ function outcomeTone(outcome: string | undefined): ChipTone {
 
 /**
  * The one line to show and copy. A TARGET's comes from qits-system with its token already in it;
- * any other kind's is the service's `curl ... | sh`, which gets the token as
+ * any other kind's is the service's `curl -fsSL -H 'Qits-Key: <key>' <base> | sh` (the download key
+ * since qits-5197), which gets the token as
  * `QITS_ONBOARDING_TOKEN='<token>'` before `sh`, so the script does not ask for it.
  */
 function oneLineOf(minted: MintedToken): string {
@@ -124,7 +125,8 @@ function forbidden(read: { status(): string; error(): unknown }): boolean {
  *   QR code, the one-line command (`line`), each with Copy, and for a WireGuard app's DEVICE "or
  *   scan with the qits app". A qits app's DEVICE gets a two-step wizard instead, which does not
  *   assume the app is installed (qits-2749): step 1 "Install the qits app", the public APK
- *   download's QR code and link (`androidAppUrl`, as the Network access page's Android app box),
+ *   download's QR code and link (`androidAppUrl`, as the Network access page's Android app box,
+ *   with the minted token's download key as `?k=`, qits-5197),
  *   then "I have the app"; step 2 "Enroll the app", the QR code of `pageUrl` to scan from inside
  *   the app, and the token with Copy to paste, with Back and Done. The step is the card's own
  *   (`step`); a new mint starts at step 1. Done and leaving the page drop the answer; it is never
@@ -769,10 +771,15 @@ export class OnboardingPage {
 
   /**
    * The qits app's download link on the public host (the fixed `latest` URL, as the Network access
-   * page's Android app box), for the wizard's install step; '' on the server render.
+   * page's Android app box), for the wizard's install step; '' on the server render. It carries
+   * the minted token's download key as `?k=` (qits-5197): the phone that scans it has not joined,
+   * and the public host lets it download only with that key.
    */
   protected readonly androidUrl = computed(() =>
-    androidAppUrl(this.browser ? this.origins.page('public') : ''),
+    androidAppUrl(
+      this.browser ? this.origins.page('public') : '',
+      downloadKeyOf(this.minted()?.token),
+    ),
   );
 
   /** qits-system's targets, for a TARGET token's picker: read once TARGET is chosen. */
