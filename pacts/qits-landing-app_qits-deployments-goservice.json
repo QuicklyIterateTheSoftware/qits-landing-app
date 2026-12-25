@@ -337,6 +337,7 @@
                 "endedAt": null,
                 "follows": null,
                 "releaseRequest": "qprgs-rr-203",
+                "releaseRequestProjectSlug": "qits",
                 "setAt": "2026-01-01T00:00:00Z",
                 "setBy": "an-operator",
                 "state": "NOT_USED",
@@ -432,6 +433,14 @@
               ]
             },
             "$.deploymentRequest.autoResolve.releaseRequest": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.autoResolve.releaseRequestProjectSlug": {
               "combine": "AND",
               "matchers": [
                 {
@@ -1758,6 +1767,7 @@
                 "endedAt": null,
                 "follows": null,
                 "releaseRequest": "qprgs-rr-203",
+                "releaseRequestProjectSlug": "qits",
                 "setAt": "2026-01-01T00:00:00Z",
                 "setBy": "an-operator",
                 "state": "WAITING",
@@ -1802,6 +1812,14 @@
               ]
             },
             "$.deploymentRequest.autoResolve.releaseRequest": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.autoResolve.releaseRequestProjectSlug": {
               "combine": "AND",
               "matchers": [
                 {
@@ -2013,6 +2031,7 @@
                 "endedAt": null,
                 "follows": null,
                 "releaseRequest": null,
+                "releaseRequestProjectSlug": null,
                 "setAt": "2026-01-01T00:00:00Z",
                 "setBy": "an-operator",
                 "state": "WAITING",
@@ -2275,6 +2294,7 @@
                 "endedAt": null,
                 "follows": null,
                 "releaseRequest": null,
+                "releaseRequestProjectSlug": null,
                 "setAt": "2026-01-01T00:00:00Z",
                 "setBy": "an-operator",
                 "state": "WAITING",
@@ -3258,6 +3278,7 @@
                 "endedAt": "2026-01-01T00:00:00Z",
                 "follows": null,
                 "releaseRequest": "qprgs-rr-203",
+                "releaseRequestProjectSlug": "qits",
                 "setAt": "2026-01-01T00:00:00Z",
                 "setBy": "an-operator",
                 "state": "MET",
@@ -3362,6 +3383,14 @@
               ]
             },
             "$.deploymentRequest.autoResolve.releaseRequest": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.autoResolve.releaseRequestProjectSlug": {
               "combine": "AND",
               "matchers": [
                 {
@@ -4027,6 +4056,7 @@
                 "endedAt": null,
                 "follows": null,
                 "releaseRequest": "qprgs-rr-203",
+                "releaseRequestProjectSlug": "qits",
                 "setAt": "2026-01-01T00:00:00Z",
                 "setBy": "an-operator",
                 "state": "WAITING",
@@ -4071,6 +4101,265 @@
               ]
             },
             "$.deploymentRequest.autoResolve.releaseRequest": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.autoResolve.releaseRequestProjectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.autoResolve.setAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.deploymentRequest.autoResolve.setBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.autoResolve.state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.deploymentRequest.deployHold": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.environmentName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.gateDetail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.deploymentRequest.packageName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.qualityGate": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.releaseRequestQualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.repositoryName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-deployments-goservice",
+            "operationId": "getDeploymentRequest"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-deployment-request",
+            "kind": "ui",
+            "route": "projects/:slug/deployments/requests/:requestId"
+          }
+        }
+      },
+      "description": "show-deployment-request: getDeploymentRequest",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a held deployment request that waits for a release request of another project",
+          "params": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "projectSlug": "qits"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/deployments/api/deployment-requests/${id}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/deployments/api/deployment-requests/00000000-0000-4000-8000-000000000001$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/deployments/api/deployment-requests/00000000-0000-4000-8000-000000000001"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "deploymentRequest": {
+              "applicationName": "qits-landing-app",
+              "approvedAt": null,
+              "approvedBy": null,
+              "autoResolve": {
+                "detail": null,
+                "endedAt": null,
+                "follows": null,
+                "releaseRequest": "shop-web-rr-12",
+                "releaseRequestProjectSlug": "shop",
+                "setAt": "2026-01-01T00:00:00Z",
+                "setBy": "an-operator",
+                "state": "WAITING",
+                "toggle": null,
+                "value": null
+              },
+              "createdAt": "2026-01-01T00:00:00Z",
+              "declinedAt": null,
+              "declinedBy": null,
+              "deployHold": true,
+              "deploymentStatus": null,
+              "environmentName": "dev",
+              "gateDetail": "held for manual deployment on qlana-rr-141",
+              "gateSettledAt": null,
+              "id": "00000000-0000-4000-8000-000000000001",
+              "packageName": "qits/qits-landing-app",
+              "projectSlug": "qits",
+              "qualityGate": "UNMET",
+              "releaseRequestQualifiedId": "qlana-rr-141",
+              "repositoryName": "qits-landing-app",
+              "variant": null,
+              "variants": [],
+              "version": "2026.1224.101500"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.deploymentRequest.applicationName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.autoResolve.releaseRequest": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.autoResolve.releaseRequestProjectSlug": {
               "combine": "AND",
               "matchers": [
                 {
@@ -4268,6 +4557,7 @@
                 "endedAt": null,
                 "follows": "qprgs-rr-207",
                 "releaseRequest": "qprgs-rr-203",
+                "releaseRequestProjectSlug": "qits",
                 "setAt": "2026-01-01T00:00:00Z",
                 "setBy": "an-operator",
                 "state": "WAITING",
@@ -4320,6 +4610,14 @@
               ]
             },
             "$.deploymentRequest.autoResolve.releaseRequest": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.autoResolve.releaseRequestProjectSlug": {
               "combine": "AND",
               "matchers": [
                 {
@@ -4518,6 +4816,7 @@
                 "endedAt": null,
                 "follows": null,
                 "releaseRequest": null,
+                "releaseRequestProjectSlug": null,
                 "setAt": "2026-01-01T00:00:00Z",
                 "setBy": "an-operator",
                 "state": "WAITING",
@@ -4768,6 +5067,7 @@
                 "endedAt": "2026-01-01T00:00:00Z",
                 "follows": null,
                 "releaseRequest": "qprgs-rr-203",
+                "releaseRequestProjectSlug": "qits",
                 "setAt": "2026-01-01T00:00:00Z",
                 "setBy": "an-operator",
                 "state": "IMPOSSIBLE",
@@ -4829,6 +5129,14 @@
               ]
             },
             "$.deploymentRequest.autoResolve.releaseRequest": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.autoResolve.releaseRequestProjectSlug": {
               "combine": "AND",
               "matchers": [
                 {
@@ -5027,6 +5335,7 @@
                 "endedAt": null,
                 "follows": null,
                 "releaseRequest": "qprgs-rr-203",
+                "releaseRequestProjectSlug": "qits",
                 "setAt": "2026-01-01T00:00:00Z",
                 "setBy": "an-operator",
                 "state": "WAITING",
@@ -5079,6 +5388,14 @@
               ]
             },
             "$.deploymentRequest.autoResolve.releaseRequest": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deploymentRequest.autoResolve.releaseRequestProjectSlug": {
               "combine": "AND",
               "matchers": [
                 {

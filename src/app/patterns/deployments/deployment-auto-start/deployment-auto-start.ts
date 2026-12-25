@@ -62,7 +62,10 @@ const FIELD =
  *   possible.
  * - WAITING: what it waits for, linked, who set it and when, and why the last check failed when it
  *   did; Change opens the form with what is set, Remove takes it back. A release request that was
- *   replaced is shown by the one that took its place (`follows`), which is the one that counts.
+ *   replaced is shown by the one that took its place (`follows`), which is the one that counts. The
+ *   link opens it in its own project (`releaseRequestProjectSlug`, the successor's too), named beside
+ *   it when it is not the deployment's. While that project is not known the id is no link: its prefix
+ *   (a repository's short slug) can be given to another repository, so it does not say whose it is.
  * - IMPOSSIBLE: why it can no longer happen, and the form.
  * - MET: "Started by itself: …". NOT_USED, or a request that is not held: nothing, the page says who
  *   settled it.
@@ -289,12 +292,19 @@ const FIELD =
         is {{ set.value }}{{ end }}
       } @else {
         release request
-        <a
-          class="inline-block max-w-full font-mono break-words text-accent hover:underline"
-          [qitsExit]="opening.releaseRequest"
-          [exitParams]="{ slug: slug(), requestId: counting(set) }"
-          >{{ counting(set) }}</a
-        >
+        @if (set.releaseRequestProjectSlug; as project) {
+          <a
+            class="inline-block max-w-full font-mono break-words text-accent hover:underline"
+            [qitsExit]="opening.releaseRequest"
+            [exitParams]="{ slug: project, requestId: counting(set) }"
+            >{{ counting(set) }}</a
+          >
+          @if (project !== request().projectSlug) {
+            in {{ project }}
+          }
+        } @else {
+          <span class="font-mono break-words" data-unlinked>{{ counting(set) }}</span>
+        }
         is FINALIZED{{ end }}
       }
     </ng-template>
@@ -322,8 +332,6 @@ export class DeploymentAutoStart {
   private readonly removing = qitsMutation(REMOVE_AUTO_RESOLVE);
 
   readonly request = input.required<DeploymentRequestDetail>();
-  /** The slug of the open project, which a release request's link opens in. */
-  readonly slug = input.required<string>();
   /** The page sends a write of its own: nothing here can be pressed. */
   readonly locked = input(false);
   /** Why the last write was not taken. The page keeps it when the request is no longer held. */

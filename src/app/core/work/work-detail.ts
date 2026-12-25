@@ -66,9 +66,9 @@ export function editCommentParams(qualifiedId: string, commentId: string, body: 
 }
 
 /**
- * An epic's figures: each address its pages name a figure with (`url`, data in their bodies),
- * mapped to where the browser loads it, qits-projects' `/work` content door by the item's
- * qualified id and the figure's id (`apiOrigin` is qits-projects' API origin).
+ * An epic's figures: each figure's id, mapped to where the browser loads it, qits-projects' `/work`
+ * content door by the item's qualified id and the figure's id (`apiOrigin` is qits-projects' API
+ * origin). {@link figureAddress} looks a page's address up in it.
  */
 export function figuresOf(
   apiOrigin: string,
@@ -78,9 +78,28 @@ export function figuresOf(
   const work = `${apiOrigin}/projects/api/work/${encodeURIComponent(qualifiedId)}`;
   return Object.fromEntries(
     assets.flatMap((a) =>
-      a.url && a.id ? [[a.url, `${work}/dossier-assets/${encodeURIComponent(a.id)}/content`]] : [],
+      a.id ? [[a.id, `${work}/dossier-assets/${encodeURIComponent(a.id)}/content`]] : [],
     ),
   );
+}
+
+/**
+ * The addresses a dossier page names a figure with, the figure's id captured (qits-5256): the old
+ * `/epics/{epicId}/dossier-assets/{id}/content`, which stored pages keep for good, and
+ * `/projects/api/work/{qualifiedId}/dossier-assets/{id}/content`, with a scheme and host or without.
+ */
+const FIGURE_ADDRESS =
+  /^(?:\/epics|(?:https?:\/\/[^/?#\\]+)?\/projects\/api\/work)\/[^/?#\\]+\/dossier-assets\/([^/?#\\]+)\/content$/;
+
+/**
+ * Where the image a dossier page names by `url` loads from: a figure of `figures`
+ * ({@link figuresOf}) from its served address, whichever way the page spells it; anything else,
+ * an id that is not listed included, as written. Only the id is taken from `url`: its host and its
+ * item are never used, so a figure named on another host still loads from qits-projects alone.
+ */
+export function figureAddress(figures: Readonly<Record<string, string>>, url: string): string {
+  const id = FIGURE_ADDRESS.exec(url)?.[1];
+  return id !== undefined && Object.hasOwn(figures, id) ? figures[id] : url;
 }
 
 /** What {@link detailState} reads of a resource. */

@@ -1014,6 +1014,40 @@ export type IdeaReprioritize = {
     below?: string;
 };
 
+/**
+ * An image of the image store, without its bytes.
+ */
+export type ImageDto = {
+    id: string;
+    projectId: string;
+    /**
+     * The project's slug, beside its id.
+     */
+    projectSlug: string;
+    label: string | null;
+    /**
+     * image/png, image/jpeg, image/gif or image/webp, read from the bytes.
+     */
+    mimeType: string;
+    /**
+     * The image's size in bytes.
+     */
+    size: number;
+    createdAt: Instant;
+    /**
+     * Where its bytes are served: /projects/api/images/{id}/content.
+     */
+    path: string;
+    /**
+     * The path on the service's public address.
+     */
+    url: string;
+    /**
+     * The Markdown line that shows the image: ![<label or image>](<url>).
+     */
+    markdown: string;
+};
+
 export type Instant = string;
 
 /**
@@ -1249,6 +1283,17 @@ export type NewAttachment = {
     label: string;
     source: string;
     dataBase64: string;
+};
+
+export type NewImage = {
+    /**
+     * The image's bytes, standard base64: padding optional, no line breaks.
+     */
+    dataBase64: string;
+    /**
+     * One line; blank is none.
+     */
+    label?: string | null;
 };
 
 export type NewDesign = {
@@ -3266,6 +3311,118 @@ export type UnarchiveIdeaResponses = {
 
 export type UnarchiveIdeaResponse = UnarchiveIdeaResponses[keyof UnarchiveIdeaResponses];
 
+export type DeleteImageData = {
+    body?: never;
+    path: {
+        /**
+         * The image: its id.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/projects/api/images/{id}';
+};
+
+export type DeleteImageErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Neither the image's uploader nor qits:admin
+     */
+    403: Refusal;
+    /**
+     * No such image, or one of a project the caller is not bound to
+     */
+    404: Refusal;
+};
+
+export type DeleteImageError = DeleteImageErrors[keyof DeleteImageErrors];
+
+export type DeleteImageResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteImageResponse = DeleteImageResponses[keyof DeleteImageResponses];
+
+export type GetImageData = {
+    body?: never;
+    path: {
+        /**
+         * The image: its id.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/projects/api/images/{id}';
+};
+
+export type GetImageErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such image, or one of a project the caller is not bound to
+     */
+    404: Refusal;
+};
+
+export type GetImageError = GetImageErrors[keyof GetImageErrors];
+
+export type GetImageResponses = {
+    /**
+     * The image
+     */
+    200: ImageDto;
+};
+
+export type GetImageResponse = GetImageResponses[keyof GetImageResponses];
+
+export type GetImageContentData = {
+    body?: never;
+    path: {
+        /**
+         * The image: its id.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/projects/api/images/{id}/content';
+};
+
+export type GetImageContentErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such image, or one of a project the caller is not bound to
+     */
+    404: Refusal;
+};
+
+export type GetImageContentError = GetImageContentErrors[keyof GetImageContentErrors];
+
+export type GetImageContentResponses = {
+    /**
+     * The image's bytes
+     */
+    200: unknown;
+};
+
 export type ListLaunchPinsData = {
     body?: never;
     path?: never;
@@ -4285,6 +4442,56 @@ export type PromptFrontDeskResponses = {
 };
 
 export type PromptFrontDeskResponse = PromptFrontDeskResponses[keyof PromptFrontDeskResponses];
+
+export type AddImageData = {
+    body: NewImage;
+    path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/api/projects/{projectId}/images';
+};
+
+export type AddImageErrors = {
+    /**
+     * Not a PNG, JPEG, GIF or WebP image, no valid base64, or a label of more than one line
+     */
+    400: Refusal;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * An agent or a desk outside its own project
+     */
+    403: Refusal;
+    /**
+     * No such project
+     */
+    404: Refusal;
+    /**
+     * The name names several projects
+     */
+    409: Refusal;
+    /**
+     * The image is larger than 5 MiB, or the body larger than 64 MiB
+     */
+    413: Refusal;
+};
+
+export type AddImageError = AddImageErrors[keyof AddImageErrors];
+
+export type AddImageResponses = {
+    /**
+     * The image as stored
+     */
+    201: ImageDto;
+};
+
+export type AddImageResponse = AddImageResponses[keyof AddImageResponses];
 
 export type ReconcileProjectData = {
     body?: never;

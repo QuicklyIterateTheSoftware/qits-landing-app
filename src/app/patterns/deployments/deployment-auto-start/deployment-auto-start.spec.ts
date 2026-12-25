@@ -13,6 +13,8 @@ import { DeploymentAutoStart } from './deployment-auto-start';
 const FREE = 'a held deployment request that can wait for a release request';
 const FREE_FOR_TOGGLE = 'a held deployment request that can wait for a toggle';
 const WAITS_FOR_REQUEST = 'a held deployment request that waits for a release request';
+const WAITS_FOR_OTHER_PROJECT =
+  'a held deployment request that waits for a release request of another project';
 const WAITS_FOR_TOGGLE = 'a held deployment request that waits for a toggle';
 const WAITS_FOR_SUCCESSOR = 'a held deployment request that waits for a successor';
 const UNREAD = 'a held deployment request whose criterion could not be read';
@@ -54,11 +56,14 @@ describe('DeploymentAutoStart', () => {
 
   afterEach(() => http.verify());
 
-  async function render(state: string, operation = 'getDeploymentRequest') {
-    const { deploymentRequest } = deploymentsGoldenMaster(state, operation);
+  /** The recorded request of `state`; `criterion` over what it waits for. */
+  async function render(state: string, operation = 'getDeploymentRequest', criterion?: object) {
+    const recorded = deploymentsGoldenMaster(state, operation).deploymentRequest;
+    const deploymentRequest = criterion
+      ? { ...recorded, autoResolve: { ...recorded.autoResolve, ...criterion } }
+      : recorded;
     const fixture = TestBed.createComponent(DeploymentAutoStart);
     fixture.componentRef.setInput('request', deploymentRequest);
-    fixture.componentRef.setInput('slug', 'qits');
     const changed: DeploymentRequestAnswer[] = [];
     const stale = vi.fn();
     fixture.componentInstance.changed.subscribe((answer) => {
@@ -190,6 +195,53 @@ describe('DeploymentAutoStart', () => {
     expect(element.querySelector('a')?.getAttribute('href')).toBe(
       '/projects/qits/releases/requests/qprgs-rr-207',
     );
+  });
+
+  it('links a release request of its own project, without naming the project', async () => {
+    const { element } = await render(WAITS_FOR_REQUEST);
+    expect(words(element)).toContain('when release request qprgs-rr-203 is FINALIZED.');
+    expect(element.querySelector('a')?.getAttribute('href')).toBe(
+      '/projects/qits/releases/requests/qprgs-rr-203',
+    );
+  });
+
+  it('links a release request of another project there, and names that project', async () => {
+    const { element } = await render(WAITS_FOR_OTHER_PROJECT);
+    expect(words(element)).toContain(
+      'Starts by itself when release request shop-web-rr-12 in shop is FINALIZED.',
+    );
+    expect(element.querySelector('a')?.getAttribute('href')).toBe(
+      '/projects/shop/releases/requests/shop-web-rr-12',
+    );
+  });
+
+  it('links the successor in the project of the one it took the place of', async () => {
+    const { element } = await render(WAITS_FOR_OTHER_PROJECT, undefined, {
+      follows: 'shop-web-rr-13',
+    });
+    expect(words(element)).toContain(
+      'when release request shop-web-rr-13 in shop is FINALIZED. ' +
+        'shop-web-rr-13 took the place of shop-web-rr-12.',
+    );
+    expect(element.querySelector('a')?.getAttribute('href')).toBe(
+      '/projects/shop/releases/requests/shop-web-rr-13',
+    );
+  });
+
+  // No recording has a release request of an unknown project, so the slug alone is taken out.
+  it.each([
+    [WAITS_FOR_REQUEST, {}, 'when release request qprgs-rr-203 is FINALIZED.'],
+    [WAITS_FOR_SUCCESSOR, {}, 'when release request qprgs-rr-207 is FINALIZED.'],
+    [STARTED, {}, 'Started by itself: release request qprgs-rr-203 is FINALIZED'],
+    // The prefix of the deployment's own release request makes no difference.
+    [WAITS_FOR_REQUEST, { releaseRequest: 'qlana-rr-150' }, 'qlana-rr-150 is FINALIZED.'],
+  ])('is no link while the project is not known: %s %o', async (state, criterion, text) => {
+    const { element } = await render(state, undefined, {
+      ...criterion,
+      releaseRequestProjectSlug: null,
+    });
+    expect(words(element)).toContain(text);
+    expect(element.querySelector('a')).toBeNull();
   });
 
   it('says why the last try failed', async () => {
