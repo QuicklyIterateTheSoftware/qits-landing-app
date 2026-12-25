@@ -1786,15 +1786,17 @@ export const INTERACTIONS = {
   'show-contract-state': 'A provider state’s page shows its operations and recorded responses',
   /**
    * `entities.page.ts` via `ContractsCatalog.load` and `readMap` (qits-1994): finds the repository's
-   * `@contracts/` docs site and reads its `entities.json`, to list its entities by marking.
+   * `@contracts/` docs site and reads its `entities.json`, to list its entities by marking, and via
+   * `ContractsBundles.readUnits` (qits-5221) its `database/index.json` and each unit's
+   * `database/<file>.md`, to draw the tables and their foreign keys.
    */
   'show-repository-entities': 'The entities page lists a service’s persisted entities by marking',
   /**
    * `entity.page.ts` via `ContractsCatalog.readMap`, `ContractsBundles.readIndex` and
    * `readDiagram` (qits-1994, qits-2014): reads the bundle's `entities.json` (and a projected
    * application's), its `golden-masters/index.json` for the states recording each operation, and
-   * for the ER diagram its `database/index.json` and the `database/<file>.md` of the unit holding
-   * the entity.
+   * for the graph of related tables (qits-5221) its `database/index.json` and the
+   * `database/<file>.md` of the unit holding the entity.
    */
   'show-entity': 'An entity’s page shows its DTOs, operations and the states recording them',
   /**
@@ -1904,7 +1906,8 @@ export const INTERACTIONS = {
    */
   'open-state-dependency': 'A dependency on a provider state’s page opens the state it names',
   /**
-   * `entities.page.ts`: an entity's name in a repository's entity map opens the entity's page.
+   * `entities.page.ts`: an entity's name in a repository's entity map, or its table's card in the
+   * graph, opens the entity's page.
    * Navigates only, and names no pact (epic qits-2000).
    */
   'open-listed-entity': 'An entity’s name on the entities page opens the entity’s page',
@@ -1915,8 +1918,8 @@ export const INTERACTIONS = {
   'leave-entity': '“← All entities” on an entity’s page goes back to the list',
   /**
    * `entity.page.ts`: an entity's page opens the entity a projection projects (`projectionOf`, in
-   * that application's repository) or a state that records an operation handing it out
-   * (`recordedIn`). Navigates only, and names no pact (epic qits-2000).
+   * that application's repository), a state that records an operation handing it out
+   * (`recordedIn`) or the entity of a related table (its card in the graph). Navigates only, and names no pact (epic qits-2000).
    */
   'open-entity-relation':
     'An entity’s page opens the entity it projects, or a state recording its operation',

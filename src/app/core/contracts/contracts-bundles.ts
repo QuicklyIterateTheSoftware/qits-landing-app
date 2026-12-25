@@ -16,7 +16,9 @@ import {
   mermaidOf,
   tableOf,
   unitOf,
+  type DatabaseEntity,
   type DatabaseIndex,
+  type DatabaseUnit,
 } from './database-diagram';
 import {
   asExcludedReport,
@@ -84,8 +86,8 @@ export type RecordedAnswerRead =
 
 const NO_ANSWER: RecordedAnswerRead = { status: 'loaded', body: null };
 
-/** The ER diagram of the persistence unit holding one entity (qits-2014). */
-export type DiagramRead =
+/** The ER diagram of one persistence unit (qits-2014). */
+export type UnitDiagramRead =
   | { readonly status: 'loading' }
   | { readonly status: 'error' }
   /**
@@ -93,16 +95,34 @@ export type DiagramRead =
    * the entity: no diagram published, not an error.
    */
   | { readonly status: 'none' }
-  /**
-   * `definition` is the mermaid block's body, without the fence; `table` is the entity's own table
-   * as the index names it (null when it names none), which the diagram draws as one of its boxes.
-   */
+  /** `definition` is the mermaid block's body, without the fence; empty when the file has none. */
+  | { readonly status: 'loaded'; readonly definition: string };
+
+/**
+ * The ER diagram of the persistence unit holding one entity. `table` is the entity's own table as
+ * the index names it (null when it names none), `entities` what the index lists for the unit.
+ */
+export type DiagramRead =
+  | Exclude<UnitDiagramRead, { readonly status: 'loaded' }>
   | {
       readonly status: 'loaded';
       readonly unit: string;
       readonly table: string | null;
+      readonly entities: readonly DatabaseEntity[];
       readonly definition: string;
     };
+
+/** One persistence unit of a version, with where its diagram's read stands (qits-5221). */
+export interface UnitRead {
+  readonly unit: string;
+  readonly entities: readonly DatabaseEntity[];
+  readonly diagram: UnitDiagramRead;
+}
+
+/** Every persistence unit a version publishes. */
+export type UnitsRead =
+  | Exclude<UnitDiagramRead, { readonly status: 'loaded' }>
+  | { readonly status: 'loaded'; readonly units: readonly UnitRead[] };
 
 const fileKey = ({ site, version }: ContractsSite, path: string) => `${site}@${version}/${path}`;
 const diagramKey = ({ site, version }: ContractsSite, entity: string) =>
@@ -133,8 +153,9 @@ const pretty = (value: unknown): string => JSON.stringify(value, null, 2);
  * - `readDiagram(site, entity)` (qits-2014) reads the version's `database/index.json` (once per
  *   version), finds the unit whose `entities[].entity` is `entity` (`unitOf`), reads that unit's
  *   `database/<file>` as text and keeps its fenced mermaid block (`mermaidOf`). A 404 on either
- *   file, or no unit holding the entity, is `none`; a file that is not an index, or a diagram file
- *   without a mermaid block, is `error`.
+ *   file, or no unit holding the entity, is `none`; a file that is not an index is `error`. A
+ *   diagram file without a mermaid block is an empty definition.
+ * - `readUnits(site)` (qits-5221) reads the same index and every unit's diagram.
  *
  * Every read is `getDocsFile` of qits-artifacts' docs store, in the browser only (the pages and the
  * popover ask from the browser). A failed read is read again on the next ask.
@@ -152,6 +173,9 @@ export class ContractsBundles {
     new Map(),
   );
 
+  /** The sites whose every unit is asked for, by site and version. */
+  private readonly whole = signal<ReadonlyMap<string, ContractsSite>>(new Map());
+
   /** Each published file checked once per check, by the answer it was read from. */
   private readonly checked = new Map<(value: unknown) => unknown, WeakMap<object, unknown>>();
 
@@ -161,6 +185,10 @@ export class ContractsBundles {
       for (const { site, entity } of this.diagrams().values()) {
         const file = this.unitFile(site, entity);
         if (file) untracked(() => this.readFile(site, file, true));
+      }
+      for (const site of this.whole().values()) {
+        const files = this.unitFiles(site);
+        untracked(() => files.forEach((file) => this.readFile(site, file, true)));
       }
     });
   }
@@ -278,15 +306,52 @@ export class ContractsBundles {
     }
     const unit = unitOf(index, entity);
     if (!unit) return { status: 'none' };
+    const diagram = this.unitDiagram(site, unit);
+    if (diagram.status !== 'loaded') return diagram;
+    return {
+      status: 'loaded',
+      unit: unit.unit,
+      table: tableOf(unit, entity),
+      entities: unit.entities,
+      definition: diagram.definition,
+    };
+  }
+
+  /** Starts reading every unit's ER diagram, unless held (again after an error). */
+  readUnits(site: ContractsSite): void {
+    this.readFile(site, DATABASE_INDEX);
+    const key = fileKey(site, '');
+    if (!untracked(this.whole).has(key)) {
+      this.whole.update((whole) => new Map(whole).set(key, site));
+    }
+    untracked(() => this.unitFiles(site)).forEach((file) => this.readFile(site, file, true));
+  }
+
+  /** What is held for the version's persistence units. */
+  unitsRead(site: ContractsSite): UnitsRead | undefined {
+    if (!this.whole().has(fileKey(site, ''))) return undefined;
+    const index = this.databaseIndex(site);
+    if (typeof index === 'string') return { status: index };
+    return {
+      status: 'loaded',
+      units: index.units.map((unit) => ({
+        unit: unit.unit,
+        entities: unit.entities,
+        diagram: this.unitDiagram(site, unit),
+      })),
+    };
+  }
+
+  /** What is held for one unit's diagram. */
+  private unitDiagram(site: ContractsSite, unit: DatabaseUnit): UnitDiagramRead {
     if (!safeRecordedFile(unit.file)) return { status: 'error' };
     const read = this.files.get(fileKey(site, `database/${unit.file}`));
     if (!read || (!read.hasValue() && read.status() !== 'error')) return { status: 'loading' };
     if (!read.hasValue()) return { status: isMissing(read) ? 'none' : 'error' };
     const markdown: unknown = read.value();
-    const definition = typeof markdown === 'string' ? mermaidOf(markdown) : null;
-    return definition === null
-      ? { status: 'error' }
-      : { status: 'loaded', unit: unit.unit, table: tableOf(unit, entity), definition };
+    return typeof markdown === 'string'
+      ? { status: 'loaded', definition: mermaidOf(markdown) ?? '' }
+      : { status: 'error' };
   }
 
   /** The version's database index, or where its read stands. */
@@ -295,6 +360,13 @@ export class ContractsBundles {
     if (!read || (!read.hasValue() && read.status() !== 'error')) return 'loading';
     if (!read.hasValue()) return isMissing(read) ? 'none' : 'error';
     return this.check(read.value(), asDatabaseIndex) ?? 'error';
+  }
+
+  /** The diagram files of the version, once the index names them. */
+  private unitFiles(site: ContractsSite): readonly string[] {
+    const index = this.databaseIndex(site);
+    if (typeof index === 'string') return [];
+    return index.units.flatMap(({ file }) => (safeRecordedFile(file) ? [`database/${file}`] : []));
   }
 
   /** The diagram file of `entity`'s unit, once the index names a safe one. */

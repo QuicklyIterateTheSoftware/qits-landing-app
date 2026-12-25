@@ -2652,19 +2652,27 @@ tab when above zero. Their recordings are qits-artifacts-goservice's
 (`@qits/artifacts-goservice-golden-masters`), read through `artifactsGoldenMasters` only for the
 states the older `@qits/artifacts-golden-masters` does not record (`stateByState`).
 
-The entity page also draws the ER diagram of the persistence unit holding the entity (qits-2014):
-`ContractsBundles.readDiagram` reads the bundle's `database/index.json` (
-checked by `asDatabaseIndex` in `core/contracts/database-diagram.ts`), finds the unit listing the
-entity, reads its `database/<file>.md` as text and hands the fenced mermaid block
-to `<qits-mermaid-diagram>` (`provideQitsMermaid()` in `app.config.ts` loads mermaid lazily),
-inside `ErDiagramBox` (`patterns/contracts/er-diagram-box/`): the library fits the svg to its width,
-so once drawn (and on each redraw) the box sets its size from its `viewBox` and scrolls itself, never
-the window, to the group mermaid names `…-entity-<table>-<n>` for the entity's table. A 404
-on either file, or no unit listing the entity, is the line "No ER diagram published for this
-entity.", not an error. No qits-artifacts recording holds a bundle's `database/` files yet: the pact
-binds the index as the JSON `entities.json` read and the diagram as the docs store's Markdown answer
-(`a repository with published changelogs`), the plain spec draws one from hand-written files, and the
-browser spec answers the index 404.
+The two entities pages draw a graph of tables (qits-5221), read from the bundle's
+`database/index.json` (`asDatabaseIndex`, `core/contracts/database-diagram.ts`) and the
+`database/<file>.md` of a unit, whose fenced `erDiagram` text `parseErDiagram`
+(`core/contracts/er-diagram.ts`) reads into tables, columns and relations. It knows the form
+`qits database diagram` writes and skips any other line. The entity page reads the unit holding its
+entity (`ContractsBundles.readDiagram`) and draws the entity's table among the ones a foreign key
+joins it to; the entities page reads every unit (`readUnits`) and narrows it by the URL's `table`,
+`steps` and `marking` (`narrowTables`; the marking is the entity map's, the diagram file knows only
+`service`). `<ui-entity-graph>` (`ui/components/entity-graph/`) draws both on an `ngx-vflow` canvas
+for reading. `entity-layout.ts` computes every place from the cards' rows; nothing is measured but
+the canvas's width. Tables stand in columns by their distance from a middle table, shared between its
+two sides by height, whichever way the foreign keys point (`sharedSides`, one rule for both pages; one
+side on a phone), and lines run in the channels between columns, each on a track of its own. No card overlaps another, no line runs
+over a card or along another line: `entity-layout.spec.ts` holds that for each table of the real
+files in `src/testing/database/` (copies of services' `docs/database/`, never edited), and for each
+narrowing. A row's height is in the layout and in the template: change both. A card without an
+entity page has a dashed border and no link. A 404 on the index, no unit listing the entity or a
+file that draws no table is a sentence, never the file's text. No qits-artifacts recording holds a
+bundle's `database/` files yet: the pact binds the index as the JSON `entities.json` read and the
+diagram as the docs store's Markdown answer (`a repository with published changelogs`), and the
+browser specs answer them with the real files (`testing/browser/database-files.ts`).
 
 Every release publishes the freezes as the docs site `@routes/qits-landing` (ticket qits-1948,
 `contracts.routes` in `.config/qits/release.yml`), only when they changed: the release step hashes

@@ -76,6 +76,22 @@ export function tableOf(unit: DatabaseUnit, entity: string): string | null {
 }
 
 /**
+ * The entity (its fully qualified class name) whose page a table opens, by table: those `entities`,
+ * an index's list, holds. An entry without a table is found by the class the diagram's `tables` name.
+ */
+export function tableEntities(
+  entities: readonly DatabaseEntity[],
+  tables: readonly { readonly name: string; readonly entity: string | null }[],
+): ReadonlyMap<string, string> {
+  return new Map(
+    entities.flatMap(({ entity, table }) => {
+      const name = table ?? tables.find((each) => each.entity === entity)?.name;
+      return name ? [[name, entity] as const] : [];
+    }),
+  );
+}
+
+/**
  * The body of the first fenced `mermaid` block in `markdown` (the definition, without the fence),
  * trimmed; null when it holds none.
  */
