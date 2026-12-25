@@ -5,7 +5,11 @@ import { client as onboardingClient } from '../../api/onboarding/client.gen';
 import { provideHeyApiClient } from '../../api/onboarding/client/client.gen';
 import { client as systemClient } from '../../api/system/client.gen';
 import { onboardingGoldenMaster, systemGoldenMaster } from '../../../testing/golden-masters';
-import { ANDROID_APP_LATEST_PATH } from '$core/network-access/android-app';
+import {
+  ANDROID_APP_LATEST_PATH,
+  androidAppUrl,
+  downloadKeyOf,
+} from '$core/network-access/android-app';
 import { MINT_FORBIDDEN, READ_FORBIDDEN, REVOKE_FORBIDDEN } from '$core/onboarding/onboarding';
 import { DomainPlatformOrigins, PlatformOrigins } from '$core/platform/platform-origins';
 import { qrDrawing } from '$ui/components/qr-code/qr-code';
@@ -224,7 +228,9 @@ describe('OnboardingPage', () => {
     await mintDevice();
     const recorded = recordedMint();
     const wizard = () => element().querySelector('[data-wizard]');
-    // Step 1: install the app, from the public download; the token is not shown yet.
+    // Step 1: install the app, from the public download with the token's download key (qits-5197;
+    // a recording from before it has no key, and the link none); the token is not shown yet.
+    const apk = androidAppUrl('https://public.qits.example.test', downloadKeyOf(recorded.token));
     expect(wizard()?.getAttribute('data-step')).toBe('1');
     expect(wizard()?.querySelector('[data-step-indicator]')?.textContent?.trim()).toBe(
       'Step 1 of 2',
@@ -233,8 +239,9 @@ describe('OnboardingPage', () => {
     expect(wizard()?.textContent).toContain(
       'Scan with the phone’s camera to download and install the qits app. Skip this if it is already installed.',
     );
-    expect(wizard()?.querySelector('a[data-android-link]')?.getAttribute('href')).toBe(APK);
-    expect(qrPath(wizard())).toBe(qrDrawing(APK)?.path);
+    expect(wizard()?.querySelector('a[data-android-link]')?.getAttribute('href')).toBe(apk);
+    expect(apk.startsWith(APK)).toBe(true);
+    expect(qrPath(wizard())).toBe(qrDrawing(apk)?.path);
     expect(wizard()?.querySelector('ui-qr-code svg')?.getAttribute('aria-label')).toBe(
       'Download link of the qits app',
     );
@@ -252,6 +259,7 @@ describe('OnboardingPage', () => {
     expect(wizard()?.querySelector('[data-app-hint]')?.textContent).toContain(
       'In the qits app, tap Scan and scan this code.',
     );
+    expect(qrDrawing(recorded.pageUrl)).toBeDefined();
     expect(qrPath(wizard())).toBe(qrDrawing(recorded.pageUrl)?.path);
     expect(wizard()?.querySelector('[data-minted-token]')?.textContent).toContain(recorded.token);
     expect(wizard()?.querySelector('a[data-android-link]')).toBeNull();

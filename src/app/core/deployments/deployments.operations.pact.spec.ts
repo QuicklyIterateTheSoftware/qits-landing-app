@@ -22,13 +22,17 @@ import {
   startsByItself,
   variantsToCome,
 } from './deployment-requests';
+import { pathState } from './public-edge';
 import {
   APPROVE_DEPLOYMENT_REQUEST,
+  APPROVE_ENDPOINT,
   DECLINE_DEPLOYMENT_REQUEST,
   DEPLOYMENT_REQUEST,
   APPLICATION_CONTAINERS,
   DEPLOYED_APPLICATIONS,
   PROJECT_DEPLOYMENT_REQUESTS,
+  PUBLIC_EDGE,
+  REFUSE_ENDPOINT,
   RELEASE_DEPLOYMENT_REQUESTS,
   REMOVE_AUTO_RESOLVE,
   SET_AUTO_RESOLVE,
@@ -60,6 +64,9 @@ import {
  * `private` variant both deployed, a release none was asked for, and a release that produced
  * exactly one request, which the page opens in its own place.
  *
+ * The Public page (qits-5261): what the public ingress serves, once a pinned recording holds it, and the
+ * refusal of an endpoint and its way back.
+ *
  * Each interaction comes from the operation itself (`OP.operationId`, `OP.consumes`; `OP.provider`
  * checked against the spec's literal provider), and each test runs the operation's own `fetch`.
  */
@@ -90,6 +97,13 @@ const STARTED = 'a deployment request started by its criterion';
 const OWN_REQUEST = 'a held deployment request whose own release request is asked for';
 const CIRCLE = 'a held deployment request that another one waits for';
 const UNKNOWN_REQUEST = 'a held deployment request and a release request nobody knows';
+/** The two answers a person gives to a public endpoint (qits-5261). */
+const ENDPOINT = 'a published port waiting for a person';
+/**
+ * What the public ingress serves (qits-5261), with a path of each kind. The pinned recordings may not
+ * hold it yet: the interaction skips itself until they do.
+ */
+const PUBLIC_INGRESS = 'a public ingress with a path that is down';
 const LIST = PROJECT_DEPLOYMENT_REQUESTS.operationId;
 /** Whether the pinned golden masters record any state; until then the spec writes no pact. */
 const RECORDED =
@@ -464,4 +478,33 @@ describe('qits-landing-app → qits-deployments-goservice pact: the Deployments 
       expect(deployment?.environmentName).toBe(environmentId);
       expect(deployment?.containerName).toBeTruthy();
     }));
+
+  it.skipIf(!isRecorded(PUBLIC_INGRESS, PUBLIC_EDGE.operationId, masters))(
+    'show-public-edge: a path that is live, down, undeclared and refused',
+    () =>
+      given(PUBLIC_EDGE, PUBLIC_INGRESS, 'show-public-edge').executeTest(async (server) => {
+        const { data, error } = await at(server.url, () => PUBLIC_EDGE.fetch({}));
+        expect(error).toBeUndefined();
+        expect(data?.state).toBe('ok');
+        expect(data?.paths.map((path) => pathState(path, true))).toEqual([
+          'refused',
+          'down',
+          'live',
+          'undeclared',
+        ]);
+      }),
+  );
+
+  it.each([
+    ['refuse-public-path', REFUSE_ENDPOINT, 'was refused by'],
+    ['reopen-public-path', APPROVE_ENDPOINT, null],
+  ] as const)('%s: a person’s answer to an endpoint', (interaction, operation, refused) =>
+    given(operation, ENDPOINT, interaction).executeTest(async (server) => {
+      const id = requestOf(ENDPOINT, operation.operationId);
+      const { data, error } = await at(server.url, () => operation.fetch({ path: { id } }));
+      expect(error).toBeUndefined();
+      if (refused) expect(data?.refused).toContain(refused);
+      else expect(data?.refused).toBeNull();
+    }),
+  );
 });

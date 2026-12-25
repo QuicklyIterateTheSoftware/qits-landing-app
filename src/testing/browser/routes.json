@@ -5005,6 +5005,26 @@
       "route": "projects"
     }
   ],
+  "src/app/routes/public/public.page.browser.spec.ts": [
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "a published port waiting for a person",
+      "operationId": "approveEndpoint",
+      "route": "public"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "a published port waiting for a person",
+      "operationId": "refuseEndpoint",
+      "route": "public"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "public"
+    }
+  ],
   "src/app/routes/system/signing-keys/system-signing-keys.page.browser.spec.ts": [
     {
       "provider": "qits-release-service",

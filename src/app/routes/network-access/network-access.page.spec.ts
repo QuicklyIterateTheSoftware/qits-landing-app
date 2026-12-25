@@ -51,15 +51,18 @@ describe('NetworkAccessPage', () => {
   let sent: HttpRequest<unknown>[];
   /** What `WIREGUARD_KEYS` makes: the fixed pair, unless a test says otherwise. */
   let makeKeys: WireGuardKeyMaker;
-  /** What the public host's `latest.json` answers; the 404 of a store with no APK yet. */
+  /** What qits-artifacts' `latest.json` answers; the 404 of a store with no APK yet. */
   let latest: () => Response;
   let latestRequests: string[];
+  /** Each read's `credentials`: the session cookie must go with it. */
+  let latestCredentials: (RequestCredentials | undefined)[];
 
   beforeEach(() => {
     sent = [];
     makeKeys = fixedWireGuardKeys;
     latest = () => new Response('not found', { status: 404 });
     latestRequests = [];
+    latestCredentials = [];
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(
@@ -76,8 +79,9 @@ describe('NetworkAccessPage', () => {
         { provide: PlatformOrigins, useValue: new DomainPlatformOrigins('qits.example.test') },
         {
           provide: ANDROID_APP_FETCH,
-          useValue: async (input: RequestInfo | URL) => {
+          useValue: async (input: RequestInfo | URL, init?: RequestInit) => {
             latestRequests.push(String(input));
+            latestCredentials.push(init?.credentials);
             return latest();
           },
         },
@@ -509,25 +513,29 @@ describe('NetworkAccessPage', () => {
 
   describe('the Android app block', () => {
     const block = () => element().querySelector('[data-android-app]');
+    /** qits-artifacts' newest APK on the inside (qits-5197): the session opens it, no key, no token. */
+    const LINK = 'https://registry.qits.example.test/artifacts/apk/qits-landing-kotlinapp/latest';
 
-    it('shows the public link, its QR code and the version when latest.json is read', async () => {
+    it('shows the link on the inside, its QR code and the version when latest.json is read with the session', async () => {
       latest = () =>
         new Response(JSON.stringify({ name: 'qits.apk', version: '2026.1218.1', versionCode: 7 }));
       await render();
       expect(latestRequests).toEqual([
-        'https://public.qits.example.test/artifacts/public/apk/qits-landing-kotlinapp/latest.json',
+        'https://registry.qits.example.test/artifacts/apk/qits-landing-kotlinapp/latest.json',
       ]);
+      expect(latestCredentials).toEqual(['include']);
       expect(block()?.querySelector('[data-android-version]')?.textContent).toBe('2026.1218.1');
-      expect(block()?.querySelector('a[data-android-link]')?.getAttribute('href')).toBe(
-        'https://public.qits.example.test/artifacts/public/apk/qits-landing-kotlinapp/latest',
+      expect(block()?.querySelector('a[data-android-link]')?.getAttribute('href')).toBe(LINK);
+      expect(block()?.querySelector('a[data-android-link]')?.getAttribute('href')).not.toContain(
+        'k=',
+      );
+      expect(block()?.querySelector('[data-android-sign-in]')?.textContent).toContain(
+        'The link needs your sign-in.',
       );
       expect(block()?.querySelector('ui-qr-code')).not.toBeNull();
       expect(block()?.textContent).not.toContain('The newest version downloads');
       expect(block()?.textContent).toContain('Install, then enroll the app with a device token.');
     });
-
-    const LINK =
-      'https://public.qits.example.test/artifacts/public/apk/qits-landing-kotlinapp/latest';
 
     it('still offers the link and QR code, without a version, while latest.json answers 404', async () => {
       await render();
@@ -537,6 +545,14 @@ describe('NetworkAccessPage', () => {
       expect(block()?.querySelector('[data-android-version]')).toBeNull();
       expect(block()?.textContent).toContain('The newest version downloads from this link.');
       expect(block()?.textContent).toContain('Install, then enroll the app with a device token.');
+    });
+
+    it('still offers the link, without a version, when the session is gone (a 401)', async () => {
+      latest = () => new Response('401 a sign-in is required', { status: 401 });
+      await render();
+      expect(block()?.querySelector('a[data-android-link]')?.getAttribute('href')).toBe(LINK);
+      expect(block()?.querySelector('[data-android-version]')).toBeNull();
+      expect(block()?.textContent).toContain('The newest version downloads from this link.');
     });
 
     it('still offers the link and QR code when the read fails (a browser behind the private edge)', async () => {

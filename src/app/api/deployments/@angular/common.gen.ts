@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AlignResolversData, AlignResolversResponse, ApproveDeploymentRequestData, ApproveDeploymentRequestResponse, ApproveEndpointData, ApproveEndpointResponse, CheckHostClaimsData, CheckHostClaimsResponse, CreateEnvironmentData, CreateEnvironmentResponse, DeclineDeploymentRequestData, DeclineDeploymentRequestResponse, DecommissionApplicationData, DecommissionApplicationResponse, DeleteEnvironmentData, DeleteEnvironmentResponse, DeleteServiceData, DeleteServiceResponse, DeleteSettingData, DeleteSettingResponse, GetDeploymentRequestData, GetDeploymentRequestResponse, GetEgressGrantsData, GetEgressGrantsResponse, GetEnvironmentData, GetEnvironmentResponse, GetPublicClaimsData, GetPublicClaimsResponse, GetRepositoryActiveDeploymentsData, GetRepositoryActiveDeploymentsResponse, GetResolverDriftData, GetResolverDriftResponse, GetSplitCheckData, GetSplitCheckResponse, ListApplicationsData, ListApplicationsResponse2, ListDatabaseClaimsData, ListDatabaseClaimsResponse2, ListDecommissionsData, ListDecommissionsResponse2, ListDeploymentRequestsData, ListDeploymentRequestsResponse2, ListDeploymentsData, ListDeploymentsResponse2, ListEndpointsData, ListEndpointsResponse, ListEnvironmentLinksData, ListEnvironmentLinksResponse, ListEnvironmentsData, ListEnvironmentsResponse2, ListIdpClientClaimsData, ListIdpClientClaimsResponse2, ListNamesData, ListNamesResponse, ListPinsData, ListPinsResponse2, ListPublicNamesData, ListPublicNamesResponse, ListServicesData, ListServicesResponse2, ListSettingsData, ListSettingsResponse2, ListToggleClaimsData, ListToggleClaimsResponse2, PreviewSettingsData, PreviewSettingsResponse, PutSettingData, PutSettingResponse, RedeployApplicationData, RedeployApplicationResponse, RefuseEndpointData, RefuseEndpointResponse, RemoveAutoResolveData, RemoveAutoResolveResponse, RestartApplicationData, RestartApplicationResponse, RetireApplicationData, RetireApplicationResponse, RollbackApplicationData, RollbackApplicationResponse, ScaleApplicationData, ScaleApplicationResponse, SetAutoResolveData, SetAutoResolveResponse, SoftwareReleasedData, StartApplicationData, StartApplicationResponse, UpdateEnvironmentData, UpdateEnvironmentResponse, UpsertServiceData, UpsertServiceResponse } from '../types.gen';
+import type { AlignResolversData, AlignResolversResponse, ApproveDeploymentRequestData, ApproveDeploymentRequestResponse, ApproveEndpointData, ApproveEndpointResponse, CheckHostClaimsData, CheckHostClaimsResponse, CreateEnvironmentData, CreateEnvironmentResponse, DeclineDeploymentRequestData, DeclineDeploymentRequestResponse, DecommissionApplicationData, DecommissionApplicationResponse, DeleteEnvironmentData, DeleteEnvironmentResponse, DeleteServiceData, DeleteServiceResponse, DeleteSettingData, DeleteSettingResponse, GetDeploymentRequestData, GetDeploymentRequestResponse, GetEgressGrantsData, GetEgressGrantsResponse, GetEnvironmentData, GetEnvironmentResponse, GetPublicClaimsData, GetPublicClaimsResponse, GetPublicEdgeData, GetPublicEdgeResponse, GetRepositoryActiveDeploymentsData, GetRepositoryActiveDeploymentsResponse, GetResolverDriftData, GetResolverDriftResponse, GetSplitCheckData, GetSplitCheckResponse, ListApplicationsData, ListApplicationsResponse2, ListDatabaseClaimsData, ListDatabaseClaimsResponse2, ListDecommissionsData, ListDecommissionsResponse2, ListDeploymentRequestsData, ListDeploymentRequestsResponse2, ListDeploymentsData, ListDeploymentsResponse2, ListEndpointsData, ListEndpointsResponse, ListEnvironmentLinksData, ListEnvironmentLinksResponse, ListEnvironmentsData, ListEnvironmentsResponse2, ListIdpClientClaimsData, ListIdpClientClaimsResponse2, ListNamesData, ListNamesResponse, ListPinsData, ListPinsResponse2, ListPublicNamesData, ListPublicNamesResponse, ListServicesData, ListServicesResponse2, ListSettingsData, ListSettingsResponse2, ListToggleClaimsData, ListToggleClaimsResponse2, PreviewSettingsData, PreviewSettingsResponse, PutSettingData, PutSettingResponse, RedeployApplicationData, RedeployApplicationResponse, RefuseEndpointData, RefuseEndpointResponse, RemoveAutoResolveData, RemoveAutoResolveResponse, RestartApplicationData, RestartApplicationResponse, RetireApplicationData, RetireApplicationResponse, RollbackApplicationData, RollbackApplicationResponse, ScaleApplicationData, ScaleApplicationResponse, SetAutoResolveData, SetAutoResolveResponse, SoftwareReleasedData, StartApplicationData, StartApplicationResponse, UpdateEnvironmentData, UpdateEnvironmentResponse, UpsertServiceData, UpsertServiceResponse } from '../types.gen';
 
 /**
  * Every application deployed here — environment applications and platform services
@@ -321,6 +321,18 @@ export const listEndpointsRequest = <ThrowOnError extends boolean = false>(optio
     responseStyle: 'data',
     method: 'GET',
     url: '/deployments/api/endpoints',
+    ...options
+});
+
+/**
+ * What the public ingress really serves, beside what is declared
+ *
+ * The deployer asks the ingress about every 30 seconds and answers with what it said last. The paths of public.yml, on public.qits.<domain>, are not in it.
+ */
+export const getPublicEdgeRequest = <ThrowOnError extends boolean = false>(options?: Options<GetPublicEdgeData, ThrowOnError>): HttpRequest<GetPublicEdgeResponse> => (options?.client ?? client).requestOptions<GetPublicEdgeResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/deployments/api/public-edge',
     ...options
 });
 
@@ -740,6 +752,16 @@ export const getPublicClaimsResource = <ThrowOnError extends boolean = false>(op
 export const listEndpointsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListEndpointsData, ThrowOnError> | undefined) => httpResource<ListEndpointsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listEndpointsRequest(opts) : undefined;
+});
+
+/**
+ * What the public ingress really serves, beside what is declared
+ *
+ * The deployer asks the ingress about every 30 seconds and answers with what it said last. The paths of public.yml, on public.qits.<domain>, are not in it.
+ */
+export const getPublicEdgeResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetPublicEdgeData, ThrowOnError> | undefined) => httpResource<GetPublicEdgeResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getPublicEdgeRequest(opts) : undefined;
 });
 
 /**
