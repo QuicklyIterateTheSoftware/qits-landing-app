@@ -254,13 +254,15 @@ describe('AgentOverviewPage', () => {
       });
     say('EntityAssigned', { projectSlug: SLUG, qualifiedId: 'qits-5' });
     say('ReleaseRequestStateChanged', { projectSlug: SLUG, qualifiedId: 'qapp-rr-9' });
-    await vi.waitFor(
-      () => {
-        TestBed.tick();
-        http.expectOne(WORK_URL);
-        http.expectOne(requestsUrl(AGENT_ID));
-      },
-      { timeout: 4_000 },
-    );
+    // One wait each: `expectOne` takes the request, so a second try would miss it.
+    for (const url of [WORK_URL, requestsUrl(AGENT_ID)]) {
+      await vi.waitFor(
+        () => {
+          TestBed.tick();
+          http.expectOne(url);
+        },
+        { timeout: 4_000 },
+      );
+    }
   });
 });
