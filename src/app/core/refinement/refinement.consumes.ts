@@ -27,8 +27,6 @@ const ROOM = [
   'refinement.runtimeError',
   'refinement.agentActivity',
   'refinement.commandId',
-  'refinement.deskStatus',
-  'refinement.deskDetail',
   'refinement.agentId',
 ] as const;
 

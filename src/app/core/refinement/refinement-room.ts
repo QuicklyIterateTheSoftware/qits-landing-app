@@ -86,19 +86,6 @@ export function activityLabel(activity: string | null | undefined): string | nul
   }
 }
 
-/**
- * The desk's word for the room's session (`deskStatus`, such as QUEUED), and its detail when it
- * gives one: "Desk: queued — <detail>".
- */
-export function deskLine(
-  status: string | null | undefined,
-  detail: string | null | undefined,
-): string | null {
-  if (!status) return null;
-  const word = status.toLowerCase().replace(/_/g, ' ');
-  return detail?.trim() ? `Desk: ${word} — ${detail.trim()}` : `Desk: ${word}`;
-}
-
 /** Where a room's running session answers: its socket's address, and what tells two apart. */
 export interface RoomSocket {
   readonly url: string;

@@ -180,7 +180,7 @@ said as it is). Entering a room that neither runs nor is on its way asks for its
 description, a ticket's impetus, the Status moves through `WorkMoves` and `app-work-drop`, after
 which the item's page opens, and the project's rooms, `PROJECT_REFINEMENTS`, each opening that
 room's Chat, by the item's qualified id; an old address with the item's UUID still opens), Session (`app-room-session`: state,
-desk line, Start, Stop, Discard asking twice, and the terminal of the session's agent at
+Start, Stop, Discard asking twice, and the terminal of the session's agent at
 qits-workspaces, the room's `agentId`, `roomSocket`, `TerminalSocket`; then `app-room-session-tree`,
 qits-3089: that agent's sessions, `ROOM_AGENT_SESSIONS`, qits-workspaces' `listAgentSessions`, newest
 first, sub-agents nested, the newest marked live while the room runs; the rows are `sessionRows`' and

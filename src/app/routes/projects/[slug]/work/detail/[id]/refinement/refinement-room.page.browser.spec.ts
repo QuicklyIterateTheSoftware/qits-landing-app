@@ -105,7 +105,7 @@ describe('RefinementRoomPage (screenshots)', () => {
   );
 
   it.each([
-    ['session', 'room-session', 'Desk: queued'],
+    ['session', 'room-session', 'terminal shows here'],
     ['chat', 'room-chat', 'Export data flow'],
     ['dossier', 'room-dossier', 'Dossier'],
     ['sketch', 'room-sketch', 'Export data flow'],

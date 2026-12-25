@@ -23,7 +23,6 @@ import {
 } from '$core/refinement/refinement.operations';
 import {
   activityLabel,
-  deskLine,
   lacksAgent,
   roomSocket,
   type RoomSocket,
@@ -55,9 +54,8 @@ type SessionWrite = 'start' | 'stop' | 'discard';
 
 /**
  * A refinement room's session (qits-3086, ported from qits-projects-frontend's status strip and
- * Agents tab): the session's state (`runtimeStatus`), what the desk says of it (`deskStatus`,
- * `deskDetail`), what its agent does (`agentActivity`) and why it failed (`runtimeError`); then
- * the session's live terminal and the room's verbs.
+ * Agents tab): the session's state (`runtimeStatus`), what its agent does (`agentActivity`) and
+ * why it failed (`runtimeError`); then the session's live terminal and the room's verbs.
  *
  * - **Start** (`ENSURE_REFINEMENT`) asks the project's desk for the session, while it is not running
  *   and not on its way; **Stop** (`STOP_REFINEMENT`) ends it, keeping the room, its draft, images
@@ -95,14 +93,6 @@ type SessionWrite = 'start' | 'stop' | 'discard';
             [fieldOf]="room()"
             [qitsField]="{ derived: ['runtimeStatus'] }"
           />
-          @if (desk(); as desk) {
-            <span
-              class="text-fg-muted"
-              [fieldOf]="room()"
-              [qitsField]="{ derived: ['deskStatus', 'deskDetail'] }"
-              >{{ desk }}</span
-            >
-          }
           @if (room().runtimeError; as fault) {
             <span class="text-danger" role="alert" [fieldOf]="room()" qitsField="runtimeError">{{
               fault
@@ -197,9 +187,6 @@ export class RoomSession {
   readonly discarded = output<void>();
 
   protected readonly chip = computed(() => sessionChip(this.room().runtimeStatus));
-  protected readonly desk = computed(() =>
-    deskLine(this.room().deskStatus, this.room().deskDetail),
-  );
   protected readonly activity = computed(
     () => activityLabel(this.room().agentActivity) ?? 'No agent activity reported.',
   );

@@ -2,7 +2,6 @@ import {
   activityLabel,
   attachmentSrc,
   base64Of,
-  deskLine,
   dossierEditable,
   draftBody,
   draftText,
@@ -38,16 +37,13 @@ describe('refinement room helpers', () => {
     expect(liveCommand({ runtimeStatus: 'RUNNING', commandId: null })).toBeNull();
   });
 
-  it('says the session state, the activity and the desk', () => {
+  it('says the session state and the activity', () => {
     expect(sessionChip('RUNNING')).toEqual({ label: 'Running', tone: 'ok' });
     expect(sessionChip('STARTING').tone).toBe('waiting');
     expect(sessionChip('FAILED').tone).toBe('failed');
     expect(sessionChip(null).label).toBe('Not started');
     expect(activityLabel('BUSY')).toBe('The agent is working');
     expect(activityLabel(null)).toBeNull();
-    expect(deskLine('QUEUED', null)).toBe('Desk: queued');
-    expect(deskLine('NOT_RUNNING', ' no desk ')).toBe('Desk: not running — no desk');
-    expect(deskLine(null, 'x')).toBeNull();
   });
 
   it('reaches a running session at its agent, and only there', () => {

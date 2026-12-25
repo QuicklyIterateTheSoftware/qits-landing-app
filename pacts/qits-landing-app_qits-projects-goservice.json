@@ -3104,8 +3104,6 @@
             "refinement": {
               "agentActivity": null,
               "commandId": null,
-              "deskDetail": null,
-              "deskStatus": "QUEUED",
               "id": 1,
               "runtimeError": null,
               "runtimeStatus": "STARTING"
@@ -3121,14 +3119,6 @@
         },
         "matchingRules": {
           "body": {
-            "$.refinement.deskStatus": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$.refinement.id": {
               "combine": "AND",
               "matchers": [
@@ -18107,8 +18097,6 @@
             "refinement": {
               "agentId": "00000000-0000-4000-8000-000000000004",
               "commandId": "refinement-command-1",
-              "deskDetail": null,
-              "deskStatus": "RUNNING",
               "id": 1,
               "runtimeStatus": "RUNNING"
             }
@@ -18132,14 +18120,6 @@
               ]
             },
             "$.refinement.commandId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.refinement.deskStatus": {
               "combine": "AND",
               "matchers": [
                 {
@@ -18314,8 +18294,6 @@
             "refinement": {
               "agentActivity": null,
               "commandId": null,
-              "deskDetail": null,
-              "deskStatus": "QUEUED",
               "id": 1,
               "runtimeError": null,
               "runtimeStatus": "STARTING"
@@ -18331,14 +18309,6 @@
         },
         "matchingRules": {
           "body": {
-            "$.refinement.deskStatus": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$.refinement.id": {
               "combine": "AND",
               "matchers": [
@@ -30211,8 +30181,6 @@
             "refinement": {
               "agentActivity": null,
               "commandId": null,
-              "deskDetail": null,
-              "deskStatus": "QUEUED",
               "id": 1,
               "runtimeError": null,
               "runtimeStatus": "STARTING"
@@ -30228,14 +30196,6 @@
         },
         "matchingRules": {
           "body": {
-            "$.refinement.deskStatus": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$.refinement.id": {
               "combine": "AND",
               "matchers": [
@@ -30324,8 +30284,6 @@
             "refinement": {
               "agentActivity": null,
               "commandId": null,
-              "deskDetail": null,
-              "deskStatus": "STOPPED",
               "id": 1,
               "runtimeError": null,
               "runtimeStatus": "STOPPED"
@@ -30341,14 +30299,6 @@
         },
         "matchingRules": {
           "body": {
-            "$.refinement.deskStatus": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$.refinement.id": {
               "combine": "AND",
               "matchers": [
