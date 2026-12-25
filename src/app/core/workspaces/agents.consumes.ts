@@ -22,11 +22,12 @@ import type { Consumed } from '@qits/angular';
 
 /**
  * The fields qits-workspaces leaves out where they do not apply: `name` for an agent of a work
- * item, `projectSlug` for one too (its item's id names the project), `agentConfigurationError` for a workspace that has its agent configuration, the others for
+ * item, `agentConfigurationError` for a workspace that has its agent configuration, the others for
  * all but ad-hoc ones. A pact binds them only in a state that records them.
  */
 export const LEFT_OUT_FIELDS: ReadonlySet<string> = new Set([
   'name',
+  // Also left out for an agent of a work item: the item's id names the project.
   'projectSlug',
   'adhoc',
   'leader',
