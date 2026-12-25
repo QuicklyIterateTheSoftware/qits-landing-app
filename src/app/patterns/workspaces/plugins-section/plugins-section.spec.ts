@@ -21,7 +21,7 @@ const BASE = `${ORIGIN}/workspaces/container/1`;
   template: `<app-plugins-section [workspaceRowId]="1" [harness]="harness()" />`,
 })
 class Host {
-  readonly harness = signal<string | null>('CLAUDE');
+  readonly harness = signal<string | null | undefined>('CLAUDE');
 }
 
 describe('PluginsSection', () => {
@@ -111,6 +111,32 @@ describe('PluginsSection', () => {
       .flush(workspaceDaemonGoldenMaster(INSTALLED, 'installPlugin'));
     await settle();
     fixture.detectChanges();
+  });
+
+  it('reads nothing until the harness is known', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.harness.set(undefined);
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+    http.expectNone(`${BASE}/agent-plugins`);
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('ui-spinner')?.getAttribute('aria-busy')).toBe('true');
+    fixture.componentInstance.harness.set('CLAUDE');
+    fixture.detectChanges();
+    await settle();
+    http
+      .expectOne(`${BASE}/agent-plugins`)
+      .flush(workspaceDaemonGoldenMaster(INSTALLED, 'listPlugins'));
+    await settle();
+    fixture.detectChanges();
+    expect(element.textContent).toContain('Java language server');
+  });
+
+  it('lists what is installed and offers nothing when the harness could not be read', async () => {
+    const { element } = await render(null);
+    expect(element.textContent).toContain('installed, switched off');
+    expect(element.querySelector('button')).toBeNull();
   });
 
   it('says Kimi Code has no plugins, and reads none', async () => {

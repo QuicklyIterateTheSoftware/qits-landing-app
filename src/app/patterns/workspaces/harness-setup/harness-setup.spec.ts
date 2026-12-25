@@ -104,6 +104,11 @@ describe('HarnessSetup', () => {
   const button = (label: string) =>
     Array.from(element().querySelectorAll('button')).find((b) => b.textContent?.includes(label))!;
 
+  async function shown() {
+    await settle();
+    fixture.detectChanges();
+  }
+
   async function open(report = SIGNED_IN) {
     fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
@@ -111,11 +116,12 @@ describe('HarnessSetup', () => {
     http
       .expectOne(`${BASE}/agents/available`)
       .flush(workspaceDaemonGoldenMaster(report, 'availableAgents'));
+    await shown();
+    await settle();
     http
       .expectOne(`${BASE}/agent-plugins`)
       .flush(workspaceDaemonGoldenMaster(PLUGINS, 'listPlugins'));
-    await settle();
-    fixture.detectChanges();
+    await shown();
   }
 
   it('shows no sign-in notice while the harness is signed in, and lists the plugins', async () => {
@@ -191,15 +197,26 @@ describe('HarnessSetup', () => {
     expect(row.querySelector('button')).toBeNull();
   });
 
+  /** Sends `name` about `workspaceId` (the slot's, by default), and lets its burst settle. */
+  async function burst(name: string, workspaceId = String(ROW)) {
+    vi.useFakeTimers();
+    events.next({ name, payload: JSON.stringify({ workspaceId }) });
+    vi.advanceTimersByTime(WORKSPACE_REFRESH_DEBOUNCE_MS);
+    vi.useRealTimers();
+    // A reload starts its read on the resource's effect.
+    fixture.detectChanges();
+    await settle();
+  }
+
   describe('the plugins of the workspace’s default harness', () => {
-    /** Renders, with the plugins read before the report answers; `harness` stays CLAUDE. */
+    /** Renders with the report still unanswered; `harness` stays CLAUDE. */
     async function openPending() {
       fixture = TestBed.createComponent(Host);
       fixture.detectChanges();
+      await shown();
       await settle();
-      const report = http.expectOne(`${BASE}/agents/available`);
-      const plugins = http.expectOne(`${BASE}/agent-plugins`);
-      return { report, plugins };
+      http.expectNone(`${BASE}/agent-plugins`);
+      return http.expectOne(`${BASE}/agents/available`);
     }
 
     /** The recorded report names CLAUDE only, so another default overrides that field. */
@@ -208,56 +225,66 @@ describe('HarnessSetup', () => {
       defaultAgent,
     });
 
-    async function shown() {
+    /** Answers the plugins read that the settled report started. */
+    async function answerPlugins() {
+      await shown();
       await settle();
-      fixture.detectChanges();
+      http
+        .expectOne(`${BASE}/agent-plugins`)
+        .flush(workspaceDaemonGoldenMaster(PLUGINS, 'listPlugins'));
+      await shown();
     }
 
+    const busy = () =>
+      element().querySelector('app-plugins-section ui-spinner')?.getAttribute('aria-busy');
+
     it('follows the report, not the harness input', async () => {
-      const { report, plugins } = await openPending();
-      plugins.flush(workspaceDaemonGoldenMaster(PLUGINS, 'listPlugins'));
-      await shown();
-      expect(text()).not.toContain('Chrome DevTools');
-      expect(text()).not.toContain('Python language server');
+      const report = await openPending();
+      expect(busy()).toBe('true');
       report.flush(reportFor('AGY'));
-      await shown();
+      await answerPlugins();
       expect(text()).toContain('Chrome DevTools');
       expect(text()).not.toContain('Python language server');
     });
 
-    it('offers nothing when the report failed', async () => {
-      const { report, plugins } = await openPending();
-      plugins.flush(workspaceDaemonGoldenMaster(PLUGINS, 'listPlugins'));
-      report.flush({ message: 'No.' }, { status: 503, statusText: 'No' });
-      await shown();
+    it('lists what is installed and offers nothing when the report failed', async () => {
+      (await openPending()).flush({ message: 'No.' }, { status: 503, statusText: 'No' });
+      await answerPlugins();
       expect(text()).toContain('installed, switched off');
       expect(button('Install')).toBeUndefined();
     });
 
-    it('drops a refused plugins read once the report says Kimi', async () => {
-      const { report, plugins } = await openPending();
-      plugins.flush({ message: 'No plugins.' }, { status: 400, statusText: 'Bad Request' });
+    it('keeps the list while a failed report is read again, and reads it once', async () => {
+      (await openPending()).flush({ message: 'No.' }, { status: 503, statusText: 'No' });
+      await answerPlugins();
+      await burst('AgentStartRefused');
+      fixture.detectChanges();
+      expect(text()).toContain('installed, switched off');
+      expect(busy()).toBe('false');
+      http
+        .expectOne(`${BASE}/agents/available`)
+        .flush(workspaceDaemonGoldenMaster(SIGNED_IN, 'availableAgents'));
       await shown();
-      report.flush(reportFor('KIMI'));
+      await settle();
+      http.expectNone(`${BASE}/agent-plugins`);
+      expect(text()).toContain('Rust language server');
+    });
+
+    it('never reads them for Kimi', async () => {
+      (await openPending()).flush(reportFor('KIMI'));
       await shown();
+      await settle();
+      http.expectNone(`${BASE}/agent-plugins`);
       expect(text()).toContain('Kimi Code has no plugins.');
-      expect(element().querySelector('app-plugins-section ui-spinner')).toBeNull();
-      expect(element().querySelector('app-plugins-section [role=alert]')).toBeNull();
+      await burst('WorkspaceStarted');
+      http.expectOne(`${BASE}/agents/available`).flush(reportFor('KIMI'));
+      await shown();
+      await settle();
+      http.expectNone(`${BASE}/agent-plugins`);
     });
   });
 
   describe('after lifecycle events (qits-1270)', () => {
-    /** Sends `name` about `workspaceId` (the slot's, by default), and lets its burst settle. */
-    async function burst(name: string, workspaceId = String(ROW)) {
-      vi.useFakeTimers();
-      events.next({ name, payload: JSON.stringify({ workspaceId }) });
-      vi.advanceTimersByTime(WORKSPACE_REFRESH_DEBOUNCE_MS);
-      vi.useRealTimers();
-      // A reload starts its read on the resource's effect.
-      fixture.detectChanges();
-      await settle();
-    }
-
     it('reads nothing again after another slot’s container started', async () => {
       await open();
       await burst('WorkspaceStarted', String(ROW + 1000));
@@ -281,6 +308,9 @@ describe('HarnessSetup', () => {
       http
         .expectOne(`${BASE}/agent-plugins`)
         .flush(workspaceDaemonGoldenMaster(PLUGINS, 'listPlugins'));
+      await shown();
+      await settle();
+      http.expectNone(`${BASE}/agent-plugins`);
     });
 
     it('reads the sign-in report again after a refused start', async () => {
@@ -289,7 +319,10 @@ describe('HarnessSetup', () => {
       http
         .expectOne(`${BASE}/agents/available`)
         .flush(workspaceDaemonGoldenMaster(SIGNED_OUT, 'availableAgents'));
+      await shown();
+      await settle();
       http.expectNone(`${BASE}/agent-plugins`);
+      expect(text()).toContain('Java language server');
     });
   });
 });
