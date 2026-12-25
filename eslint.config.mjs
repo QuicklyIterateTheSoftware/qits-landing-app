@@ -29,6 +29,12 @@ const DATABASE_FILE_ANSWERS = [
   'databaseIndexAnswer',
 ];
 
+/**
+ * The answer of `src/testing/browser/public-edge.ts` (qits-5261): typed by the contract, until
+ * qits-deployments records `getPublicEdge`.
+ */
+const PUBLIC_EDGE_ANSWERS = ['publicEdgeAnswer'];
+
 export default tseslint.config(
   { ignores: ['dist/', '.angular/', 'src/app/api/', '.baselines/'] },
   { files: ['**/*.ts'], languageOptions: { parser: tseslint.parser } },
@@ -58,7 +64,7 @@ export default tseslint.config(
         'error',
         {
           allowTokens: ['ANDROID_APP_FETCH', 'EVENT_SOURCE', 'WEB_SOCKET', 'WIREGUARD_KEYS'],
-          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...DATABASE_FILE_ANSWERS].join('|')})$`,
+          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS].join('|')})$`,
         },
       ],
       // The screenshot specs' app route helper sets every client up, as `app.config.ts` does

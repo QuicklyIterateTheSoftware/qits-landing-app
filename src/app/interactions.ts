@@ -2150,6 +2150,19 @@ export const INTERACTIONS = {
    */
   'take-back-node-invite': 'Taking a node’s unused invite back',
   /**
+   * `public.page.ts` via `PUBLIC_EDGE` (qits-5261): what the public ingress serves, and where that
+   * differs from what is declared.
+   */
+  'show-public-edge': 'The Public page shows what the public ingress serves',
+  /**
+   * `public-path.ts` via `REFUSE_ENDPOINT` (qits-5261): asked in words first, it cuts off a public path.
+   */
+  'refuse-public-path': 'Refusing a public path, which closes it',
+  /**
+   * `public-path.ts` via `APPROVE_ENDPOINT` (qits-5261): a refused path is public again.
+   */
+  'reopen-public-path': 'Opening a refused public path again',
+  /**
    * `nodes.page.ts` (qits-5015): a node’s name in the graph opens its page (`node`), Add a node the
    * page to add one (`add`). Navigates only, and names no pact.
    */
@@ -2327,7 +2340,7 @@ export const INTERACTIONS = {
   'follow-breadcrumb': 'A breadcrumb before the last opens its layer’s landing page',
   /**
    * `platform-uis.ts`, rendered by `ui-breadcrumbs` (qits-5015): the menu beside the heading's brand
-   * opens another UI, Qits (home) or Nodes. Navigates only, and names no pact.
+   * opens another UI, Qits (home), Nodes or Public. Navigates only, and names no pact.
    */
   'switch-ui': 'The heading’s menu opens another application',
   /**
@@ -2335,6 +2348,11 @@ export const INTERACTIONS = {
    * Navigates only, and names no pact.
    */
   'open-sidebar-nodes-page': 'The sidebar opens a page of Nodes',
+  /**
+   * `shell.layout.ts` (qits-5261): the Public UI's one page in the sidebar, Overview. Navigates only,
+   * and names no pact.
+   */
+  'open-sidebar-public-page': 'The sidebar opens the page of Public',
   /**
    * `agents-menu.ts`: an agent's item in the sidebar's agents menu opens the agent's page.
    * Navigates only, and names no pact (epic qits-2000).

@@ -1,5 +1,7 @@
 import type {
+  ApproveEndpointResponses,
   GetDeploymentRequestResponses,
+  GetPublicEdgeResponses,
   ListApplicationsResponses,
   ListDeploymentRequestsResponses,
   ListDeploymentsResponses,
@@ -186,3 +188,46 @@ export type DeployedApplication = NonNullable<
 export type ApplicationContainer = NonNullable<
   Consumed<ListDeploymentsResponses[200], typeof LIST_APPLICATION_CONTAINERS>['deployments']
 >[number];
+
+/**
+ * `getPublicEdge` (qits-5261): what the running public ingress serves, compared with what is
+ * declared, as the Public page draws it. `live` is null while the ingress could not be asked, and the
+ * figures are those of its last good answer, given at `askedAt`. `refused` without a `refusedBy` is no
+ * person's refusal.
+ */
+export const GET_PUBLIC_EDGE = [
+  'state',
+  'askedAt',
+  'edgeStartedAt',
+  'port',
+  'paths[].host',
+  'paths[].path',
+  'paths[].url',
+  'paths[].project',
+  'paths[].application',
+  'paths[].endpointId',
+  'paths[].live',
+  'paths[].difference',
+  'paths[].liveSince',
+  'paths[].differenceSince',
+  'paths[].requests',
+  'paths[].requestsPerSecond',
+  'paths[].lastRequestAt',
+  'paths[].refused',
+  'paths[].refusedBy',
+] as const;
+
+/** The public ingress as {@link GET_PUBLIC_EDGE} reads it. */
+export type PublicEdge = Consumed<GetPublicEdgeResponses[200], typeof GET_PUBLIC_EDGE>;
+
+/** One path of {@link PublicEdge}. */
+export type PublicPath = NonNullable<PublicEdge['paths']>[number];
+
+/**
+ * `refuseEndpoint` and `approveEndpoint` (qits-5261): what else to know about the endpoint after the
+ * answer. `refused` says why it is not public, `note` that a shorter path serves it all the same.
+ */
+export const ANSWERED_ENDPOINT = ['refused', 'note'] as const;
+
+/** The endpoint after {@link ANSWERED_ENDPOINT}'s answer. */
+export type AnsweredEndpoint = Consumed<ApproveEndpointResponses[200], typeof ANSWERED_ENDPOINT>;

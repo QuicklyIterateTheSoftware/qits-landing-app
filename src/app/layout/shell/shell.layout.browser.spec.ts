@@ -192,6 +192,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'nodes', component: TestPage },
           { path: 'nodes/-/add', component: TestPage },
           { path: 'nodes/:node', component: TestPage },
+          { path: 'public', component: TestPage },
           { path: 'mirror/repositories', component: TestPage },
           { path: 'mirror/repositories/:repository', component: TestPage },
           { path: 'mirror/upstreams', component: TestPage },
@@ -1452,6 +1453,27 @@ describe('ShellLayout (screenshots)', () => {
     await expect.element(layout).toMatchScreenshot('nodes-add', { kind: 'DATA' });
     expect(await follow(fixture, sidebar.getByRole('link', { name: 'Overview' }))).toBe('/nodes');
     expect(reached()).toEqual(['open-sidebar-nodes-page:add', 'open-sidebar-nodes-page:overview']);
+  });
+
+  it('switch-ui public: the menu leads to Public, whose sidebar has its Overview (qits-5261)', async () => {
+    await page.viewport(1280, 800);
+    const { fixture, layout } = await render();
+    const { button, menu } = applications();
+    await userEvent.click(button);
+    fixture.detectChanges();
+    expect(await follow(fixture, menu.getByRole('link', { name: 'Public' }))).toBe('/public');
+    expect(trailOf(fixture)).toEqual({ labels: ['Public'], links: [], current: 'page' });
+    const sidebar = page.getByRole('navigation', { name: 'qits' });
+    expect(
+      sidebar
+        .getByRole('link')
+        .elements()
+        .map((link) => link.textContent?.trim()),
+    ).toEqual(['Overview']);
+    expect(markedOf(fixture)).toEqual(['Overview']);
+    await expect.element(layout).toMatchScreenshot('public', { kind: 'DATA' });
+    expect(await follow(fixture, sidebar.getByRole('link', { name: 'Overview' }))).toBe('/public');
+    expect(reached()).toEqual(['switch-ui:public', 'open-sidebar-public-page:overview']);
   });
 
   it('follow-breadcrumb nodes: a node’s page reads “Nodes › laptop”, and the brand leads to the overview (qits-5015)', async () => {
