@@ -540,6 +540,23 @@ export const INTERACTIONS = {
   'show-release-request-builds':
     'The Builds tab of a release request lists each fold with its release and build attempts',
   /**
+   * `release-tests.ts` via `TEST_REPORT` and `REPORT_TESTS` (qits-5226): the Tests tab of a release
+   * request shows its test report's commit, figures against the released version, and every test.
+   */
+  'show-release-request-tests': 'The Tests tab of a release request shows its test report',
+  /** `release-test.ts` via `REPORT_TEST` (qits-5226): an open test's message, stack and output. */
+  'show-release-request-test': 'A test on a release request’s Tests tab opens to what it wrote',
+  /**
+   * `release-test-code.ts` via `REPOSITORY_TREE` and `REPOSITORY_FILE` (qits-5226): the code a
+   * failed test failed at, at the report's commit.
+   */
+  'show-failed-test-code': 'An open failed test shows the code it failed at',
+  /**
+   * `release-test-code.ts`: a failed test's code opens on the Code page at the report's commit
+   * (qits-5226). Navigates only, and names no pact.
+   */
+  'open-failed-test-code': 'A failed test’s code opens on the Code page',
+  /**
    * `release-parity.ts` via `RELEASE_REQUEST_REPORTS` (qits-3721): the Reports tab of a release
    * request shows its fold's CLI/landing parity report, the delta against main (added, closed) and
    * the commit and ticket that introduced each entry.
@@ -2698,7 +2715,8 @@ export const INTERACTIONS = {
   /**
    * `release-request-view.ts`: the step a release request runs now (its placement line) and, on a
    * failed build, the failing step's "Open step" open the step's page with its terminal output
-   * (qits-4008). Navigates only, and names no pact.
+   * (qits-4008); `release-tests.ts`: so does the step of a build that failed though no test did
+   * (qits-5226). Navigates only, and names no pact.
    */
   'open-request-step': 'A step a release request names opens its page with its terminal output',
   /**

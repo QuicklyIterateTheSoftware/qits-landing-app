@@ -24,6 +24,12 @@ import {
   type ReleaseRequestCase,
 } from '../../../../../../../testing/browser/release-requests';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
+import {
+  failedTestFileAnswer,
+  failedTestTreeAnswer,
+  passedReportAnswer,
+  passedTestsAnswer,
+} from '../../../../../../../testing/browser/test-report';
 import { signedInAs, signOut } from '../../../../../../../testing/browser/signed-in-as';
 
 /**
@@ -88,6 +94,18 @@ const NESTED = 'a folded release request with a branch merged into another';
 
 /** qits-release's request a person must approve: what the viewer may satisfy. */
 const APPROVAL = 'a release request waiting for approval by a person';
+
+/** qits-release's test reports of a request (qits-5226): newest, of an earlier commit, pruned, none. */
+const REPORTED = 'a release request with a test report';
+const REPORT_OUTDATED = 'a release request whose newer test report is outdated';
+const REPORT_PRUNED = 'a release request whose test report was pruned';
+const REPORT_NONE = 'a release request without a test report';
+
+/** A report in which every test passed or was skipped (`test-report.ts`): none is recorded. */
+const PASSED = 'passed';
+
+/** The recorded test that failed at `src/app/clock.spec.ts:12:5`, as the Tests tab's address. */
+const FAILED_TEST = 'tests&suite=src/app/clock.spec.ts&test=shows%20%3Cb%3E12:00%3C/b%3E';
 
 /** What the `released` case published, and the `releasedImage` case. */
 const PACKAGES = ['maven', 'npm'] as const;
@@ -1169,5 +1187,135 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('changes-listed-comment', { kind: 'DATA' });
+  });
+
+  /**
+   * The Tests tab (qits-5226) of the request `name`, its report as `state` records it; `tab` may
+   * name the test to open.
+   */
+  async function testsTab(state: string, name: ReleaseRequestCase = 'folded', tab = 'tests') {
+    const { opened, view } = await shown(name, tab);
+    const { request } = await releaseRequestAnswer(name);
+    const at = (tail: string) => releaseUrl(request, `/test-report${tail}`);
+    const passed = state === PASSED;
+    http
+      .expectOne(at(''))
+      .flush(
+        passed
+          ? await passedReportAnswer()
+          : await goldenMaster(state, 'getReleaseRequestTestReport', 'qits-release'),
+      );
+    await opened.settled();
+    if (passed || state === REPORTED || state === REPORT_OUTDATED) {
+      http
+        .expectOne(at('/tests'))
+        .flush(
+          passed
+            ? await passedTestsAnswer()
+            : await goldenMaster(state, 'listReleaseRequestTests', 'qits-release'),
+        );
+      await opened.settled();
+    }
+    return { opened, view, at };
+  }
+
+  /** {@link FAILED_TEST} open: what it wrote, and the code it failed at. */
+  async function failedTest() {
+    const { opened, view, at } = await testsTab(REPORTED, 'folded', FAILED_TEST);
+    http
+      .expectOne((r) => r.url.split('?')[0] === at('/tests/3').split('?')[0])
+      .flush(await goldenMaster(REPORTED, 'getReleaseRequestTest', 'qits-release'));
+    await opened.settled();
+    http
+      .expectOne((r) => r.url.startsWith('/githost/') && r.url.split('?')[0].endsWith('/tree'))
+      .flush(await failedTestTreeAnswer());
+    await opened.settled();
+    http
+      .expectOne((r) => r.url.startsWith('/githost/') && r.url.split('?')[0].endsWith('/file'))
+      .flush(await failedTestFileAnswer());
+    await opened.settled();
+    await expect.element(view.getByText("toBe('12:00');")).toBeVisible();
+    return { opened, view };
+  }
+
+  // Each width in a test of its own: the picture is of a long page.
+  const shootFailedTest = async () => {
+    const { opened, view } = await failedTest();
+    await view.getByText(/^Suites \(/).click();
+    await expect.element(view.getByRole('list', { name: 'Suites' })).toBeVisible();
+    await commands.parkPointer();
+    return page.elementLocator(opened.frame);
+  };
+
+  it('shows the test report and an open failed test with its code, on a phone', async () => {
+    const frame = await shootFailedTest();
+    await expect.element(frame).toMatchScreenshot('tests-failed', {
+      kind: 'DATA',
+      viewports: ['PHONE'],
+      reason: 'each width of this long page is a test of its own',
+    });
+  });
+
+  it('shows the test report and an open failed test with its code, on a tablet', async () => {
+    const frame = await shootFailedTest();
+    await expect.element(frame).toMatchScreenshot('tests-failed', {
+      kind: 'DATA',
+      viewports: ['TABLET'],
+      reason: 'each width of this long page is a test of its own',
+    });
+  });
+
+  it('shows the test report and an open failed test with its code, on a desktop', async () => {
+    const frame = await shootFailedTest();
+    await expect.element(frame).toMatchScreenshot('tests-failed', {
+      kind: 'DATA',
+      viewports: ['DESKTOP'],
+      reason: 'each width of this long page is a test of its own',
+    });
+  });
+
+  it('open-failed-test-code file: the code’s place opens the file at the report’s commit', async () => {
+    const { opened, view } = await failedTest();
+    await view.getByRole('link', { name: 'src/app/clock.spec.ts:12' }).click();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-failed-test-code:file']);
+    const [path, query] = url().split('?');
+    expect(path).toBe(`/projects/${opened.project.slug}/components/contract-suite-app/code`);
+    expect(new URLSearchParams(query).get('path')).toBe('src/app/clock.spec.ts');
+    expect(new URLSearchParams(query).get('lines')).toBe('12');
+    expect(new URLSearchParams(query).get('commit')).toMatch(/^[0-9a-f]{40}$/);
+  });
+
+  it('marks a test report of an earlier commit as outdated', async () => {
+    const { opened, view } = await testsTab(REPORT_OUTDATED);
+    await expect.element(view.getByText('OUTDATED', { exact: true })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('tests-outdated', { kind: 'DATA' });
+  });
+
+  it('says that a red build failed outside its tests when none failed, its step a link', async () => {
+    const { opened, view } = await testsTab(PASSED, 'rejected');
+    await expect.element(view.getByText('The build failed outside its tests')).toBeVisible();
+    await expect.element(view.getByRole('link', { name: 'Open step 104' })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('tests-build-failed', { kind: 'DATA' });
+  });
+
+  it('keeps the figures of a test report whose tests were removed', async () => {
+    const { opened, view } = await testsTab(REPORT_PRUNED);
+    await expect.element(view.getByText('Only its figures are kept.')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('tests-pruned', { kind: 'DATA' });
+  });
+
+  it('says that no build stored a test report yet', async () => {
+    const { opened, view } = await testsTab(REPORT_NONE);
+    await expect.element(view.getByText('no build of this request has stored one')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('tests-none', { kind: 'DATA' });
   });
 });

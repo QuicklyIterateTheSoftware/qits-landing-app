@@ -1699,7 +1699,7 @@ operation in any `*.operations.ts`: it checks each path against the generated ty
 operation and the path (`src/testing/consumed-paths.ts`).
 
 The request page's tabs (`?tab=`, `core/release-requests/release-tabs.ts`) are Overview, Builds,
-Commits, Changes, Comments and Reports. Comments (`app-release-threads`, qits-3668) shows the
+Tests, Commits, Changes, Comments and Reports. Comments (`app-release-threads`, qits-3668) shows the
 request's review threads: unresolved first, then resolved, oldest first in each, and a box that
 starts one about the whole request. `core/release-requests/release-threads.ts` holds their rules,
 `patterns/release-requests/release-thread/` draws one thread (`app-release-thread`) and starts one
@@ -1712,6 +1712,16 @@ read, and the request is read again. `ReleaseRequestThreadCommented` and
 compares `releaseRequestQualifiedId`, as for every event (`mayNameRequest`); only the page
 follows them (`RELEASE_THREAD_EVENTS`), no list does. An anchor's lines belong to its own `sha`:
 never place a thread by them on another fold (`threadsOnFile`).
+
+Tests (`app-release-tests`, qits-5226) shows the newest full test report a build stored
+(`core/release-requests/test-report*.ts`): `getReleaseRequestTestReport` is read again after every
+step event of the request; `listReleaseRequestTests`, up to 1.5 MB, only when the report's `stepRunId`
+changed; `getReleaseRequestTest` when a test is opened. A test's `position` counts anew in every
+report, so the address names it by suite and name (`?tab=tests&suite=…&test=…`, `&nth=` for a second one of
+the same name). A failed test's code is found in the tree at the report's commit
+(`core/release-requests/test-code.ts`); without exactly one file that fits, none is shown.
+`ui-test-list` draws only the rows near the visible part (`uiNearViewport`), so a row's height is
+fixed: change its classes and constants together.
 
 On the Changes tab (qits-3668) a thread is drawn under its last line in the diff, else listed above
 it; pins and the files inside them have none. A patch does not name its fold: it is one of the

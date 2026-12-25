@@ -94,6 +94,7 @@ import { CommitChangesView } from '$patterns/release-requests/commit-changes/com
 import { ReleaseChangesView } from '$patterns/release-requests/release-changes/release-changes';
 import { ReleaseBuilds } from '$patterns/release-requests/release-builds/release-builds';
 import { ReleaseParity } from '$patterns/release-requests/release-parity/release-parity';
+import { ReleaseTests } from '$patterns/release-requests/release-tests/release-tests';
 import { ReleaseThreadsView } from '$patterns/release-requests/release-threads/release-threads';
 import { ReleaseLifecycle } from '$patterns/release-requests/release-lifecycle/release-lifecycle';
 import { releaseTabOf, releaseTabs, type ReleaseTab } from '$core/release-requests/release-tabs';
@@ -175,10 +176,11 @@ const UNATTENDED_TITLE =
  * once through `RELEASE_REQUEST`, released, folded again, overridden elsewhere, or ended. The
  * sentences stay while the URL names the same request.
  *
- * Six tabs, in `?tab=`. The overview: the head, the facts, the release's whole lifecycle, the
+ * Seven tabs, in `?tab=`. The overview: the head, the facts, the release's whole lifecycle, the
  * release and what it published. Builds (qits-3929, `app-release-builds`): every fold the request
  * landed on, the current one first and the earlier ones newest first, each with its build verdict,
- * its release and attempts, its phases and its pipelines, read only while the tab is open.
+ * its release and attempts, its phases and its pipelines, read only while the tab is open. Tests
+ * (qits-5226, `app-release-tests`): the newest full test report, read only while the tab is open.
  * Commits: the commits the fold brought in, as a graph of cards under its sources (each opens its
  * changeset below the graph). Changes: what the fold changes, file by file (`?path=`).
  * Comments (qits-3668, `app-release-threads`): its review threads, the label counting the unresolved
@@ -284,6 +286,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
     ReleaseBuilds,
     ReleaseChangesView,
     ReleaseParity,
+    ReleaseTests,
     ReleaseDeployHold,
     ReleaseRelocate,
     ReleaseLifecycle,
@@ -635,6 +638,13 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                 />
               } @else if (tab() === 'builds') {
                 <app-release-builds class="mt-4" [request]="request" [slug]="slug()" />
+              } @else if (tab() === 'tests') {
+                <app-release-tests
+                  class="mt-4"
+                  [request]="request"
+                  [repository]="repository()"
+                  [slug]="slug()"
+                />
               } @else if (tab() === 'reports') {
                 <app-release-parity class="mt-4" [request]="request" [slug]="slug()" />
               } @else {
@@ -1205,7 +1215,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   protected readonly itemsOf = requestItems;
   protected readonly marks = MARKS;
 
-  /** The open tab, from `?tab=`: `builds`, `commits`, `changes`, `comments`, `reports`, or the overview. */
+  /** The open tab, from `?tab=`: `builds`, `tests`, `commits`, `changes`, `comments`, `reports`, or the overview. */
   protected readonly tab = toSignal(
     inject(ActivatedRoute).queryParamMap.pipe(map((params) => releaseTabOf(params.get('tab')))),
     { initialValue: 'overview' as ReleaseTab },

@@ -2,6 +2,7 @@
 export const RELEASE_TABS = [
   'overview',
   'builds',
+  'tests',
   'commits',
   'changes',
   'comments',
@@ -31,6 +32,8 @@ export function releaseTabs(counts: {
   return [
     { key: 'overview', label: 'Overview' },
     { key: 'builds', label: 'Builds' },
+    // The full test report (qits-5226), read only while the tab is open.
+    { key: 'tests', label: 'Tests' },
     { key: 'commits', label: 'Commits', count: counts.commits },
     { key: 'changes', label: 'Changes' },
     // Its review threads (qits-3668); only the unresolved ones are counted, none shows no count.

@@ -1,8 +1,7 @@
 /**
  * The report kinds the release request page draws in full, read from a report's payload (JSON the
  * OpenAPI document leaves untyped, so every field is read defensively). Ported from
- * `@qits/ui-components`' `test-results-report` and `coverage-report`. Any other kind is drawn from
- * its highlights alone.
+ * `@qits/ui-components`' `coverage-report`. Any other kind is drawn from its highlights alone.
  */
 
 /** The kind of a test results report. */
@@ -10,49 +9,6 @@ export const TEST_RESULTS_KIND = 'test-results';
 
 /** The kind of a coverage report. */
 export const COVERAGE_KIND = 'coverage';
-
-/** Test counts. */
-export interface TestTotals {
-  readonly tests: number;
-  readonly passed: number;
-  readonly failed: number;
-  readonly errored: number;
-  readonly skipped: number;
-  readonly durationMs: number | null;
-}
-
-/** One suite (a tool's run over a module). */
-export interface TestSuite {
-  readonly language: string;
-  readonly tool: string;
-  readonly module: string | null;
-  readonly tests: number;
-  readonly failed: number;
-  readonly errored: number;
-  readonly skipped: number;
-}
-
-/** One failing test. */
-export interface TestFailure {
-  readonly className: string;
-  readonly testName: string;
-  readonly file: string | null;
-  readonly line: number | null;
-  /** ASSERTION, ERROR, TIMEOUT or SETUP. */
-  readonly shape: string;
-  readonly failureType: string | null;
-  /** The message, or the first line of the stack trace. */
-  readonly message: string;
-  readonly stackTrace: string | null;
-}
-
-/** A test results report. */
-export interface TestResults {
-  readonly totals: TestTotals;
-  readonly suites: readonly TestSuite[];
-  readonly failures: readonly TestFailure[];
-  readonly truncated: boolean;
-}
 
 /** A coverage report. */
 export interface Coverage {
@@ -80,55 +36,6 @@ const num = (value: unknown): number =>
 const numOrNull = (value: unknown): number | null =>
   typeof value === 'number' && Number.isFinite(value) ? value : null;
 const str = (value: unknown): string => (typeof value === 'string' ? value : '');
-const strOrNull = (value: unknown): string | null =>
-  typeof value === 'string' && value ? value : null;
-
-/** A test results payload. */
-export function testResultsOf(payload: unknown): TestResults {
-  const body = obj(payload);
-  const totals = obj(body['totals']);
-  return {
-    totals: {
-      tests: num(totals['tests']),
-      passed: num(totals['passed']),
-      failed: num(totals['failed']),
-      errored: num(totals['errored']),
-      skipped: num(totals['skipped']),
-      durationMs: numOrNull(totals['durationMs']),
-    },
-    suites: arr(body['suites']).map((entry) => {
-      const suite = obj(entry);
-      return {
-        language: str(suite['language']),
-        tool: str(suite['tool']),
-        module: strOrNull(suite['module']),
-        tests: num(suite['tests']),
-        failed: num(suite['failed']),
-        errored: num(suite['errored']),
-        skipped: num(suite['skipped']),
-      };
-    }),
-    failures: arr(body['failures']).map((entry) => {
-      const failure = obj(entry);
-      const at = obj(failure['coordinates']);
-      const stackTrace = strOrNull(failure['stackTrace']);
-      return {
-        className: str(at['className']),
-        testName: str(at['testName']),
-        file: strOrNull(at['file']),
-        line: numOrNull(at['lineStart']),
-        shape: str(failure['shape']) || 'ERROR',
-        failureType: strOrNull(failure['failureType']),
-        message:
-          strOrNull(failure['message'])?.split(/\r?\n/, 1)[0] ??
-          stackTrace?.split(/\r?\n/, 1)[0] ??
-          '',
-        stackTrace,
-      };
-    }),
-    truncated: body['truncated'] === true,
-  };
-}
 
 /** Line ranges as text: `3, 7–9`. */
 export function lineRanges(ranges: unknown): string {

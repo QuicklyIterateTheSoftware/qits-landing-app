@@ -58,6 +58,95 @@ export type ReleaseThreadCommentDto = {
     read: boolean;
 };
 
+export type StepReport = {
+    tests: Array<StepReportTest>;
+    coverage?: StepReportCoverage;
+    contracts?: StepReportContracts;
+    goldenMasterCoverage?: StepReportUncovered;
+    /**
+     * The report files skipped because they did not parse.
+     */
+    warnings: number;
+};
+
+export type StepReportTest = {
+    /**
+     * The test's class, else the suite around it.
+     */
+    suite: string;
+    name: string;
+    /**
+     * The test's source file; empty when the JUnit file does not name it.
+     */
+    file: string;
+    status: StepReportTestStatus;
+    durationMs: number;
+    /**
+     * Why it failed or was skipped, at most 16 KiB.
+     */
+    message: string;
+    /**
+     * The stack trace, at most 16 KiB.
+     */
+    stack: string;
+    /**
+     * What the test wrote, at most 64 KiB.
+     */
+    output: string;
+};
+
+export type StepReportTestStatus = 'passed' | 'failed' | 'error' | 'skipped';
+
+export type StepReportCoverage = {
+    /**
+     * The inputs found and not measured.
+     */
+    unmeasured: Array<string>;
+    files: Array<StepReportCoveredFile>;
+};
+
+export type StepReportCoveredFile = {
+    /**
+     * The file in the repository; the profile's own name when it is not one there.
+     */
+    path: string;
+    lines: number;
+    covered: number;
+    /**
+     * The measured lines no test ran, as pairs [first, last].
+     */
+    uncovered: Array<Array<number>>;
+};
+
+export type StepReportContracts = {
+    goldenMasters: boolean;
+    pacts: Array<StepReportPact>;
+    verifications: Array<StepReportVerification>;
+};
+
+export type StepReportPact = {
+    file: string;
+    consumer: string;
+    provider: string;
+};
+
+export type StepReportVerification = {
+    file: string;
+    provider: string;
+    consumers: Array<string>;
+};
+
+export type StepReportUncovered = {
+    /**
+     * The operations with no golden master.
+     */
+    operations: number;
+    /**
+     * The names of the first of them.
+     */
+    first: Array<string>;
+};
+
 export type StartReleaseThreadAnchor = {
     path: string;
     lineStart: number;
@@ -639,7 +728,7 @@ export type ReleaseRequestCheckoutDto = ReleaseCheckoutDto & {
 export type ApiError = {
     message: string;
     /**
-     * The refusal's name, where callers tell it from others: NO_SUCH_RELEASE_REQUEST, NO_SUCH_STEP_RUN, GITHOST_UNAVAILABLE, or the signing key's sealing-key-missing, no-signing-key, signing-key-exists, signing-key-differs, confirm-mismatch, invalid-keystore.
+     * The refusal's name, where callers tell it from others: NO_SUCH_RELEASE_REQUEST, NO_SUCH_STEP_RUN, NO_SUCH_TEST, TEST_REPORT_REPLACED, TEST_REPORT_PRUNED, GITHOST_UNAVAILABLE, or the signing key's sealing-key-missing, no-signing-key, signing-key-exists, signing-key-differs, confirm-mismatch, invalid-keystore.
      */
     code?: string;
     /**
@@ -976,6 +1065,149 @@ export type ParityReportDto = {
 export type ReleaseRequestReportsDto = {
     sha: string | null;
     parity: ParityReportDto | null;
+};
+
+export type ReleaseRequestTestReportDto = {
+    /**
+     * The request's qualified id.
+     */
+    request: string;
+    /**
+     * The request's current commit; null before its first fold.
+     */
+    sha: string | null;
+    report: TestReportDto | null;
+    /**
+     * The numbers of the repository's newest released version that had a report. It may be this request's own, once it is released.
+     */
+    released: TestReportBaselineDto | null;
+    /**
+     * The numbers of the repository's last green build. It is often this request's own.
+     */
+    green: TestReportBaselineDto | null;
+};
+
+export type TestReportDto = {
+    /**
+     * The commit the report was made from.
+     */
+    sha: string;
+    /**
+     * The report was made from another commit than the request's current one.
+     */
+    outdated: boolean;
+    storedAt: string;
+    /**
+     * The step run that made the report. It has the log.
+     */
+    stepRunId: number;
+    /**
+     * When the tests and details were pruned; null while they are there.
+     */
+    prunedAt: string | null;
+    /**
+     * The report files skipped because they did not parse; null once pruned.
+     */
+    warnings: number | null;
+    numbers: TestReportNumbersDto;
+};
+
+export type TestReportNumbersDto = {
+    tests: number;
+    /**
+     * The tests with the status failed or error.
+     */
+    failed: number;
+    skipped: number;
+    /**
+     * The durations of the tests together.
+     */
+    durationMs: number;
+    /**
+     * The lines coverage measured; null when none was.
+     */
+    lines: number | null;
+    covered: number | null;
+};
+
+export type TestReportBaselineDto = {
+    /**
+     * The qualified id of the request that built it.
+     */
+    request: string;
+    /**
+     * The released version; null for a green build.
+     */
+    version: string | null;
+    sha: string;
+    /**
+     * When the version was tagged, or the build turned green.
+     */
+    at: string;
+    numbers: TestReportNumbersDto;
+};
+
+export type ReleaseRequestTestsDto = {
+    report: TestReportDto | null;
+    tests: Array<TestReportEntryDto>;
+};
+
+export type TestReportEntryDto = {
+    /**
+     * The test's place in the report, from 0.
+     */
+    position: number;
+    /**
+     * The test's class, else the suite around it.
+     */
+    suite: string;
+    name: string;
+    /**
+     * The test's source file; empty when it is not known.
+     */
+    file: string;
+    status: StepReportTestStatus;
+    durationMs: number;
+    /**
+     * The first line of why it failed or was skipped, cut to 200 bytes and … after them; empty when it has none.
+     */
+    message: string;
+    hasStack: boolean;
+    hasOutput: boolean;
+};
+
+export type ReleaseRequestTestDto = {
+    /**
+     * The test's place in the report, from 0.
+     */
+    position: number;
+    /**
+     * The test's class, else the suite around it.
+     */
+    suite: string;
+    name: string;
+    /**
+     * The test's source file; empty when it is not known.
+     */
+    file: string;
+    status: StepReportTestStatus;
+    durationMs: number;
+    /**
+     * Why it failed or was skipped; empty when it says nothing.
+     */
+    message: string;
+    stack: string;
+    /**
+     * What the test wrote. Where the step cut a text, a line in it says so.
+     */
+    output: string;
+};
+
+export type ReleaseRequestTestReportDetailsDto = {
+    report: TestReportDto | null;
+    coverage: StepReportCoverage | null;
+    contracts: StepReportContracts | null;
+    goldenMasterCoverage: StepReportUncovered | null;
 };
 
 export type RepositoryParityDto = {
@@ -2699,6 +2931,262 @@ export type GetReleaseRequestReportsResponses = {
 };
 
 export type GetReleaseRequestReportsResponse = GetReleaseRequestReportsResponses[keyof GetReleaseRequestReportsResponses];
+
+export type GetReleaseRequestTestReportData = {
+    body?: never;
+    path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
+        repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
+        requestId: string;
+    };
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/test-report';
+};
+
+export type GetReleaseRequestTestReportErrors = {
+    /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
+     */
+    404: ApiError;
+    /**
+     * The name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type GetReleaseRequestTestReportError = GetReleaseRequestTestReportErrors[keyof GetReleaseRequestTestReportErrors];
+
+export type GetReleaseRequestTestReportResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseRequestTestReportDto;
+};
+
+export type GetReleaseRequestTestReportResponse = GetReleaseRequestTestReportResponses[keyof GetReleaseRequestTestReportResponses];
+
+export type ListReleaseRequestTestsData = {
+    body?: never;
+    path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
+        repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
+        requestId: string;
+    };
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+        /**
+         * Only the tests that failed (failed and error), were skipped or passed.
+         */
+        status?: 'failed' | 'skipped' | 'passed';
+        /**
+         * Only the tests with this text in their suite or name, in any case.
+         */
+        text?: string;
+    };
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/test-report/tests';
+};
+
+export type ListReleaseRequestTestsErrors = {
+    /**
+     * A status this API does not know
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
+     */
+    404: ApiError;
+    /**
+     * The name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type ListReleaseRequestTestsError = ListReleaseRequestTestsErrors[keyof ListReleaseRequestTestsErrors];
+
+export type ListReleaseRequestTestsResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseRequestTestsDto;
+};
+
+export type ListReleaseRequestTestsResponse = ListReleaseRequestTestsResponses[keyof ListReleaseRequestTestsResponses];
+
+export type GetReleaseRequestTestData = {
+    body?: never;
+    path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
+        repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
+        requestId: string;
+        /**
+         * The test's position, as the list of the tests has it.
+         */
+        position: number;
+    };
+    query: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+        /**
+         * The report the position is of: its stepRunId, as the list of the tests has it.
+         */
+        stepRunId: number;
+    };
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/test-report/tests/{position}';
+};
+
+export type GetReleaseRequestTestErrors = {
+    /**
+     * position or stepRunId is no number, or stepRunId is missing
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository; NO_SUCH_TEST: the request has no report, or it has no such test
+     */
+    404: ApiError;
+    /**
+     * TEST_REPORT_REPLACED: a newer report took the place of the one named; or the name names several
+     */
+    409: ApiError;
+    /**
+     * TEST_REPORT_PRUNED: the tests of the report were pruned
+     */
+    410: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type GetReleaseRequestTestError = GetReleaseRequestTestErrors[keyof GetReleaseRequestTestErrors];
+
+export type GetReleaseRequestTestResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseRequestTestDto;
+};
+
+export type GetReleaseRequestTestResponse = GetReleaseRequestTestResponses[keyof GetReleaseRequestTestResponses];
+
+export type GetReleaseRequestTestReportDetailsData = {
+    body?: never;
+    path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
+        repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
+        requestId: string;
+    };
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/test-report/details';
+};
+
+export type GetReleaseRequestTestReportDetailsErrors = {
+    /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
+     */
+    404: ApiError;
+    /**
+     * The name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type GetReleaseRequestTestReportDetailsError = GetReleaseRequestTestReportDetailsErrors[keyof GetReleaseRequestTestReportDetailsErrors];
+
+export type GetReleaseRequestTestReportDetailsResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseRequestTestReportDetailsDto;
+};
+
+export type GetReleaseRequestTestReportDetailsResponse = GetReleaseRequestTestReportDetailsResponses[keyof GetReleaseRequestTestReportDetailsResponses];
 
 export type ListReleaseRequestAutomationsData = {
     body?: never;
@@ -4697,3 +5185,42 @@ export type ExportSigningKeyResponses = {
 };
 
 export type ExportSigningKeyResponse = ExportSigningKeyResponses[keyof ExportSigningKeyResponses];
+
+export type PutStepReportData = {
+    body: StepReport;
+    headers: {
+        /**
+         * The nonce of the step.
+         */
+        'Qits-Step-Nonce': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/release/api/step-report';
+};
+
+export type PutStepReportErrors = {
+    /**
+     * The body is not such a report; the message says why
+     */
+    400: ApiError;
+    /**
+     * The nonce is not of a report step that runs now
+     */
+    403: ApiError;
+    /**
+     * The body is larger than 16 MiB, compressed or not, or holds more than 50000 tests
+     */
+    413: ApiError;
+};
+
+export type PutStepReportError = PutStepReportErrors[keyof PutStepReportErrors];
+
+export type PutStepReportResponses = {
+    /**
+     * Stored
+     */
+    204: void;
+};
+
+export type PutStepReportResponse = PutStepReportResponses[keyof PutStepReportResponses];

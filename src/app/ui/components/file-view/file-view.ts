@@ -15,7 +15,7 @@ export interface FileViewLine {
 
 /**
  * A file's text with line numbers (qits-3051, from qits-githost-frontend's file viewer): the lines
- * from `startLine` to `endLine` are marked, and the first of them is scrolled into view.
+ * from `startLine` to `endLine` are marked, and the first of them is scrolled into view (`reveal`).
  */
 @Component({
   selector: 'ui-file-view',
@@ -48,11 +48,13 @@ export class FileView {
   readonly startLine = input<number | null>(null);
   /** The last marked line; the first when not given. */
   readonly endLine = input<number | null>(null);
+  /** Whether the first marked line is scrolled into view. */
+  readonly reveal = input(true);
 
   constructor() {
     afterRenderEffect(() => {
       const start = this.startLine();
-      if (start === null || this.lines().length < start) return;
+      if (!this.reveal() || start === null || this.lines().length < start) return;
       this.host.nativeElement
         .querySelector<HTMLElement>(`[data-line="${start}"]`)
         // jsdom has no layout, and no scrollIntoView.

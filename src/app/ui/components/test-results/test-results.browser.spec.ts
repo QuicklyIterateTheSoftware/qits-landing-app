@@ -1,45 +1,33 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { page } from 'vitest/browser';
-import { testResultsOf } from '$core/reports/reports';
+import { testFigures } from '$core/release-requests/test-report';
 import { TestResultsView } from './test-results';
 
-/** Screenshots of a test results report, on a synthetic payload with one failing test. */
+/** Screenshots of a test report's figures, on synthetic ones (`src/app/ui/`, no backend). */
+const NOW = { tests: 456, failed: 3, skipped: 2, durationMs: 44_448 };
+
 @Component({
   imports: [TestResultsView],
-  host: { class: 'block w-[44rem] p-4' },
-  template: `<ui-test-results [results]="results" runHref="https://ci.example/runs/r1" />`,
+  host: { class: 'flex w-[44rem] flex-col gap-6 p-4' },
+  template: `
+    <ui-test-results [figures]="worse" against="Changes are against version 2026.101.10000." />
+    <ui-test-results [figures]="better" against="Changes are against version 2026.101.10000." />
+    <ui-test-results [figures]="alone" against="There is no released version to compare with." />
+  `,
 })
 class Results {
-  readonly results = testResultsOf({
-    totals: { tests: 456, passed: 455, failed: 0, errored: 1, skipped: 0, durationMs: 44448 },
-    suites: [
-      { language: 'java', tool: 'surefire', module: 'domain', tests: 434, errored: 1 },
-      { language: 'java', tool: 'surefire', module: 'gitmirror', tests: 22 },
-    ],
-    failures: [
-      {
-        coordinates: {
-          className: 'eu.wohlben.qits.workspaces.control.WorkspaceEnsureContainerProcessTest',
-          testName: 'aStopInTheBootstrapWindowEndsTheStartAndTheNextEnsureStartsAgain',
-          file: 'domain/src/test/java/eu/wohlben/qits/workspaces/control/WorkspaceEnsureContainerProcessTest.java',
-          lineStart: 313,
-        },
-        shape: 'ERROR',
-        failureType: 'java.util.ConcurrentModificationException',
-        stackTrace: 'java.util.ConcurrentModificationException\n\tat java.base/java.util.HashMap',
-      },
-    ],
-  });
+  readonly worse = testFigures(NOW, { tests: 450, failed: 1, skipped: 2, durationMs: 45_000 });
+  readonly better = testFigures(NOW, { tests: 460, failed: 9, skipped: 4, durationMs: 40_000 });
+  readonly alone = testFigures(NOW, null);
 }
 
 describe('TestResultsView (screenshots)', () => {
-  it('shows the totals, the failing test first with its place, then the suites', async () => {
+  it('shows more and fewer failures than before, and figures without a comparison', async () => {
     const fixture = TestBed.createComponent(Results);
     fixture.detectChanges();
     const view = page.elementLocator(fixture.nativeElement);
-    await expect.element(view.getByRole('list', { name: 'Failing tests' })).toBeVisible();
-    await expect.element(view).toMatchTextContent('1 errored');
-    await expect.element(view).toMatchScreenshot('failing', { kind: 'DATA' });
+    await expect.element(view).toMatchTextContent('(−6)');
+    await expect.element(view).toMatchScreenshot('figures', { kind: 'DATA' });
   });
 });

@@ -36,6 +36,18 @@ const DATABASE_FILE_ANSWERS = [
  */
 const PUBLIC_EDGE_ANSWERS = ['publicEdgeAnswer'];
 
+/**
+ * The answers of `src/testing/browser/test-report.ts` (qits-5226): qits-githost's recorded tree and
+ * file with a failed test's source put in, and qits-release's recorded report with no failure, which no
+ * recording holds.
+ */
+const TEST_REPORT_ANSWERS = [
+  'failedTestFileAnswer',
+  'failedTestTreeAnswer',
+  'passedReportAnswer',
+  'passedTestsAnswer',
+];
+
 export default tseslint.config(
   { ignores: ['dist/', '.angular/', 'src/app/api/', '.baselines/'] },
   { files: ['**/*.ts'], languageOptions: { parser: tseslint.parser } },
@@ -65,7 +77,7 @@ export default tseslint.config(
         'error',
         {
           allowTokens: ['ANDROID_APP_FETCH', 'EVENT_SOURCE', 'WEB_SOCKET', 'WIREGUARD_KEYS'],
-          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS].join('|')})$`,
+          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS, ...TEST_REPORT_ANSWERS].join('|')})$`,
         },
       ],
       // The screenshot specs' app route helper sets every client up, as `app.config.ts` does

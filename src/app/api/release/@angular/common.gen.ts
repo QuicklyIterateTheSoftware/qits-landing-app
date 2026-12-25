@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, AddReleaseRequestThreadCommentData, AddReleaseRequestThreadCommentResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CancelReleaseRequestStepData, CancelReleaseRequestStepResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, CreateSigningKeyData, CreateSigningKeyResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, EditReleaseRequestThreadCommentData, EditReleaseRequestThreadCommentResponse, ExportSigningKeyData, ExportSigningKeyResponse, FileParityTicketData, FileParityTicketResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetProjectParityData, GetProjectParityResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetProjectReleaseStepData, GetProjectReleaseStepResponse, GetReleasePreparersData, GetReleasePreparersResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestBuildsData, GetReleaseRequestBuildsResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestReportsData, GetReleaseRequestReportsResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, GetSigningKeyData, GetSigningKeyResponse, IgnoreParityEntryData, IgnoreParityEntryResponse, ImportSigningKeyData, ImportSigningKeyResponse, ListProjectFlakyTestsData, ListProjectFlakyTestsResponse, ListProjectLastReleasesData, ListProjectLastReleasesResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListProjectReleaseStepsData, ListProjectReleaseStepsResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListReleaseRequestThreadsData, ListReleaseRequestThreadsResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, RelocateReleaseRequestData, RelocateReleaseRequestResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationResponse, RerunReleaseRequestStepData, RerunReleaseRequestStepResponse, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseRequestThreadResolvedData, SetReleaseRequestThreadResolvedResponse, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, StartReleaseRequestThreadData, StartReleaseRequestThreadResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
+import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, AddReleaseRequestThreadCommentData, AddReleaseRequestThreadCommentResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CancelReleaseRequestStepData, CancelReleaseRequestStepResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, CreateSigningKeyData, CreateSigningKeyResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, EditReleaseRequestThreadCommentData, EditReleaseRequestThreadCommentResponse, ExportSigningKeyData, ExportSigningKeyResponse, FileParityTicketData, FileParityTicketResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetProjectParityData, GetProjectParityResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetProjectReleaseStepData, GetProjectReleaseStepResponse, GetReleasePreparersData, GetReleasePreparersResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestBuildsData, GetReleaseRequestBuildsResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestReportsData, GetReleaseRequestReportsResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, GetReleaseRequestTestData, GetReleaseRequestTestReportData, GetReleaseRequestTestReportDetailsData, GetReleaseRequestTestReportDetailsResponse, GetReleaseRequestTestReportResponse, GetReleaseRequestTestResponse, GetSigningKeyData, GetSigningKeyResponse, IgnoreParityEntryData, IgnoreParityEntryResponse, ImportSigningKeyData, ImportSigningKeyResponse, ListProjectFlakyTestsData, ListProjectFlakyTestsResponse, ListProjectLastReleasesData, ListProjectLastReleasesResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListProjectReleaseStepsData, ListProjectReleaseStepsResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListReleaseRequestTestsData, ListReleaseRequestTestsResponse, ListReleaseRequestThreadsData, ListReleaseRequestThreadsResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, PutStepReportData, PutStepReportResponse, RelocateReleaseRequestData, RelocateReleaseRequestResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationResponse, RerunReleaseRequestStepData, RerunReleaseRequestStepResponse, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseRequestThreadResolvedData, SetReleaseRequestThreadResolvedResponse, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, StartReleaseRequestThreadData, StartReleaseRequestThreadResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
 
 /**
  * Where a branch stands on its way to production, in each repository
@@ -235,6 +235,54 @@ export const getReleaseRequestReportsRequest = <ThrowOnError extends boolean = f
 });
 
 /**
+ * The request's test report, without its tests
+ *
+ * The newest full report a build of the request stored (qits-5225), and the numbers to compare it with. report is null while no build stored one. The report stays until a newer one replaces it: outdated says that it was made from another commit than the request's current one. An ended request's tests and details are pruned after 14 days, or earlier when the store is full; prunedAt then says when, and the numbers stay. After a build the report is there when its step submit reports has ended, which ReleaseRequestStepChanged tells.
+ */
+export const getReleaseRequestTestReportRequest = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestTestReportData, ThrowOnError>): HttpRequest<GetReleaseRequestTestReportResponse> => (options?.client ?? client).requestOptions<GetReleaseRequestTestReportResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/test-report',
+    ...options
+});
+
+/**
+ * The tests of the request's test report
+ *
+ * Every test of the report, without its long texts: the failed ones first (failed and error), then the skipped, then the passed, each in the report's order. It is not paged. report is null, and the list empty, when the request has no report; the list is empty too when report.prunedAt is set.
+ */
+export const listReleaseRequestTestsRequest = <ThrowOnError extends boolean = false>(options: Options<ListReleaseRequestTestsData, ThrowOnError>): HttpRequest<ListReleaseRequestTestsResponse> => (options?.client ?? client).requestOptions<ListReleaseRequestTestsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/test-report/tests',
+    ...options
+});
+
+/**
+ * One test of the request's test report, with its texts
+ *
+ * The test with its whole message, stack trace and output, as they are stored: plain text, never markup. A newer report counts its tests anew, so stepRunId names the report the position is of.
+ */
+export const getReleaseRequestTestRequest = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestTestData, ThrowOnError>): HttpRequest<GetReleaseRequestTestResponse> => (options?.client ?? client).requestOptions<GetReleaseRequestTestResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/test-report/tests/{position}',
+    ...options
+});
+
+/**
+ * The coverage and contracts of the request's test report
+ *
+ * What the report holds beside its tests: the coverage by file, the pacts and their verifications, and the operations without a golden master. Each is null when the build had none, and all are when the request has no report (report is null) or it was pruned (report.prunedAt is set).
+ */
+export const getReleaseRequestTestReportDetailsRequest = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestTestReportDetailsData, ThrowOnError>): HttpRequest<GetReleaseRequestTestReportDetailsResponse> => (options?.client ?? client).requestOptions<GetReleaseRequestTestReportDetailsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/test-report/details',
+    ...options
+});
+
+/**
  * The release-request automations of this request's current fold
  *
  * One entry per automation kind at the request's fold: its state (REQUESTED, RUNNING, COMMITTED, FRESH, FAILED, SUPERSEDED, WAITING, DEFERRED, NOT_APPLICABLE, or WAIVED for a failure a waiver covers), why, the commit it made and the branch rel/<request>/auto/<kind> it pushed, and a failure's step, exit code and redacted excerpt. Empty while the request has no fold or its kinds are not decided yet. Java answers this from qits-maintenance (GET …/automations there); here the automations are this service's own steps (qits-3378). 404 for an unknown request or one that is not this repository's.
@@ -369,7 +417,7 @@ export const cancelReleaseRequestStepRequest = <ThrowOnError extends boolean = f
 /**
  * Run a step again
  *
- * Runs again the pipeline that holds the step (qits-3953), at the same commit: a step never runs alone, since the steps before it make what it reads, but every dependency step whose key files did not change is skipped. A fold's step runs the QA phase again, an automation's step its automation, a release's step its publish phase (a release commit step of a FAILED request that has not released tries its release again, as the PUBLISH phase rerun does), a source's step that source's pipeline. 409 while the step's pipeline still runs, for a step of an older move of its worktree, when the request is queued or ended, and for a step of a fold, of a source or of an automation while the request is SOURCE_MISSING or CONFLICTED (qits-5237): nothing of it runs before a push folds it again. Only the memory limit's automation is taken then, as the ask is kept for the next fold.
+ * Runs again the pipeline that holds the step (qits-3953), at the same commit: a step never runs alone, since the steps before it make what it reads, but every dependency step whose key files did not change is skipped. A fold's step runs the QA phase again, an automation's step its automation, a release's step its publish phase (a release commit step of a FAILED request that has not released tries its release again, and one of a release whose artifacts are missing in qits-artifacts publishes them again, as the PUBLISH phase rerun does), a source's step that source's pipeline. 409 while the step's pipeline still runs, for a step of an older move of its worktree, when the request is queued or ended, and for a step of a fold, of a source or of an automation while the request is SOURCE_MISSING or CONFLICTED (qits-5237): nothing of it runs before a push folds it again. Only the memory limit's automation is taken then, as the ask is kept for the next fold.
  */
 export const rerunReleaseRequestStepRequest = <ThrowOnError extends boolean = false>(options: Options<RerunReleaseRequestStepData, ThrowOnError>): HttpRequest<RerunReleaseRequestStepResponse> => (options?.client ?? client).requestOptions<RerunReleaseRequestStepResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -465,7 +513,7 @@ export const setReleaseRequestDeployHoldRequest = <ThrowOnError extends boolean 
 /**
  * Run one phase of this release again
  *
- * phase is QA, PUBLISH or DEPLOY — the three phases of a release pipeline. QA and PUBLISH ask qits-ci to re-fire that phase's run; DEPLOY re-posts the release onto qits-deployments, which is the door a redeploy has always gone through. Nothing about the request changes: no state moves, no gate is re-decided and no event is published here — the new run reports on the bus exactly as the first one did, so the answer is the request as it stands and the result arrives later. 409 carries qits-ci's OWN sentence where it refuses, because that sentence is the fact worth having: that the phase's newest run succeeded and its verdict is spent, that the phase has never run, or that it is running right now. PUBLISH on a FAILED request that has not released (its release commit or its tag failed, qits-3966) tries the release again at the same fold: the request is READY again, its release is driven anew, and a tag of the attempt's own that is already out is adopted, so no second version is stamped; 409 when the fold has no release. QA first asks every FAILED automation of the request's current fold again, as a regenerate does (one owed a BuildKit builder stays FAILED, and a waived fold is left as it is), and the gates are read again, so a request the automations rejected waits for them again; a fold build that cannot move again now is a 409 only when no automation was asked again. QA on a request that is SOURCE_MISSING or CONFLICTED is a 409 that changes nothing (qits-5232): no fold of it stands, so nothing could run; the message carries the request's detail and what to repair, and the push that repairs it folds and builds the request by itself. DEPLOY is a 409 for a request that has not released (no version, so nothing to deploy) and for a repository that declares no deployment at all. 404 for an unknown request or one that is not this repository's, 400 for a word naming no phase, 503 where the sibling service is not configured.
+ * phase is QA, PUBLISH or DEPLOY — the three phases of a release pipeline. QA builds the fold again; PUBLISH runs the publish phase again; DEPLOY has qits-deployments deploy the released version again. The answer is the request as it stands after the ask, and the result arrives later: a FAILED request whose phase runs again is RELEASED again meanwhile. DEPLOY (qits-5295) acts on a release whose deployment failed: the release waits for a new verdict, and qits-deployments is asked for one new deployment of the version, again until it took the ask; the failure it had does not count any more, the verdict of the new deployment does. A deployment of the version that is queued, under way or held for a manual start already is waited for instead, and one that is live settles the release, so none is started beside it. A release whose deploy is held is held in qits-deployments again, unless a deployment of the version was approved there before. While no verdict is there yet, also when a held deployment was declined, DEPLOY changes nothing and answers 200. DEPLOY is a 409 when another request of the repository released later, since the older version would take its place, and when the deployment failed because its image is missing (IMAGE_MISSING) and the registry still does not hold it: the PUBLISH rerun publishes it and deploys the version after. 409 carries qits-ci's OWN sentence where it refuses, because that sentence is the fact worth having: that the phase's newest run succeeded and its verdict is spent, that the phase has never run, or that it is running right now. PUBLISH on a FAILED request that has not released (its release commit or its tag failed, qits-3966) tries the release again at the same fold: the request is READY again, its release is driven anew, and a tag of the attempt's own that is already out is adopted, so no second version is stamped; 409 when the fold has no release. PUBLISH on a RELEASED or FAILED request past its publish phase is a 409, but for one that waits for its deployment, or whose deployment failed, while qits-artifacts does not hold every artifact of the release (qits-5285): the release publishes them again from its tag at its version, what is there already stays, and qits-deployments is asked to deploy it again after. Then 409 also when another request of the repository released later, and 503 when qits-artifacts does not say what it holds. QA first asks every FAILED automation of the request's current fold again, as a regenerate does (one owed a BuildKit builder stays FAILED, and a waived fold is left as it is), and the gates are read again, so a request the automations rejected waits for them again; a fold build that cannot move again now is a 409 only when no automation was asked again. QA on a request that is SOURCE_MISSING or CONFLICTED is a 409 that changes nothing (qits-5232): no fold of it stands, so nothing could run; the message carries the request's detail and what to repair, and the push that repairs it folds and builds the request by itself. DEPLOY is a 409 too for a request that has not released (no version, so nothing to deploy), for one that is finalized, withdrawn or superseded, and for a repository that declares no deployment at all. 404 for an unknown request or one that is not this repository's, 400 for a word naming no phase, 503 where the sibling service is not configured.
  */
 export const rerunReleasePipelinePhaseRequest = <ThrowOnError extends boolean = false>(options: Options<RerunReleasePipelinePhaseData, ThrowOnError>): HttpRequest<RerunReleasePipelinePhaseResponse> => (options?.client ?? client).requestOptions<RerunReleasePipelinePhaseResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -639,6 +687,18 @@ export const exportSigningKeyRequest = <ThrowOnError extends boolean = false>(op
     responseStyle: 'data',
     method: 'POST',
     url: '/release/api/signing-keys/android/export',
+    ...options
+});
+
+/**
+ * Store the full report of a build
+ *
+ * Only the running step `submit reports` of a build calls it, with the nonce it was given (qits-5225): there is no sign-in, as that step has no token. The nonce must be of a report step that runs now and belongs to the newest move of its worktree; any other is one same 403. The release request and the commit are the step's, never the body's. The report replaces the request's earlier one, also when the same step sends it again. The body may be compressed (Content-Encoding: gzip); it is at most 16 MiB, compressed and not, and an unknown member is refused. Texts are stored with every bearer redacted and cut to their limits.
+ */
+export const putStepReportRequest = <ThrowOnError extends boolean = false>(options: Options<PutStepReportData, ThrowOnError>): HttpRequest<PutStepReportResponse> => (options?.client ?? client).requestOptions<PutStepReportResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/release/api/step-report',
     ...options
 });
 
@@ -833,6 +893,46 @@ export const getReleaseRequestReportsResource = <ThrowOnError extends boolean = 
 });
 
 /**
+ * The request's test report, without its tests
+ *
+ * The newest full report a build of the request stored (qits-5225), and the numbers to compare it with. report is null while no build stored one. The report stays until a newer one replaces it: outdated says that it was made from another commit than the request's current one. An ended request's tests and details are pruned after 14 days, or earlier when the store is full; prunedAt then says when, and the numbers stay. After a build the report is there when its step submit reports has ended, which ReleaseRequestStepChanged tells.
+ */
+export const getReleaseRequestTestReportResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestTestReportData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestTestReportResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getReleaseRequestTestReportRequest(opts) : undefined;
+});
+
+/**
+ * The tests of the request's test report
+ *
+ * Every test of the report, without its long texts: the failed ones first (failed and error), then the skipped, then the passed, each in the report's order. It is not paged. report is null, and the list empty, when the request has no report; the list is empty too when report.prunedAt is set.
+ */
+export const listReleaseRequestTestsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListReleaseRequestTestsData, ThrowOnError> | undefined) => httpResource<ListReleaseRequestTestsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listReleaseRequestTestsRequest(opts) : undefined;
+});
+
+/**
+ * One test of the request's test report, with its texts
+ *
+ * The test with its whole message, stack trace and output, as they are stored: plain text, never markup. A newer report counts its tests anew, so stepRunId names the report the position is of.
+ */
+export const getReleaseRequestTestResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestTestData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestTestResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getReleaseRequestTestRequest(opts) : undefined;
+});
+
+/**
+ * The coverage and contracts of the request's test report
+ *
+ * What the report holds beside its tests: the coverage by file, the pacts and their verifications, and the operations without a golden master. Each is null when the build had none, and all are when the request has no report (report is null) or it was pruned (report.prunedAt is set).
+ */
+export const getReleaseRequestTestReportDetailsResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestTestReportDetailsData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestTestReportDetailsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getReleaseRequestTestReportDetailsRequest(opts) : undefined;
+});
+
+/**
  * The release-request automations of this request's current fold
  *
  * One entry per automation kind at the request's fold: its state (REQUESTED, RUNNING, COMMITTED, FRESH, FAILED, SUPERSEDED, WAITING, DEFERRED, NOT_APPLICABLE, or WAIVED for a failure a waiver covers), why, the commit it made and the branch rel/<request>/auto/<kind> it pushed, and a failure's step, exit code and redacted excerpt. Empty while the request has no fold or its kinds are not decided yet. Java answers this from qits-maintenance (GET …/automations there); here the automations are this service's own steps (qits-3378). 404 for an unknown request or one that is not this repository's.
@@ -945,7 +1045,7 @@ export const cancelReleaseRequestStepResource = <ThrowOnError extends boolean = 
 /**
  * Run a step again
  *
- * Runs again the pipeline that holds the step (qits-3953), at the same commit: a step never runs alone, since the steps before it make what it reads, but every dependency step whose key files did not change is skipped. A fold's step runs the QA phase again, an automation's step its automation, a release's step its publish phase (a release commit step of a FAILED request that has not released tries its release again, as the PUBLISH phase rerun does), a source's step that source's pipeline. 409 while the step's pipeline still runs, for a step of an older move of its worktree, when the request is queued or ended, and for a step of a fold, of a source or of an automation while the request is SOURCE_MISSING or CONFLICTED (qits-5237): nothing of it runs before a push folds it again. Only the memory limit's automation is taken then, as the ask is kept for the next fold.
+ * Runs again the pipeline that holds the step (qits-3953), at the same commit: a step never runs alone, since the steps before it make what it reads, but every dependency step whose key files did not change is skipped. A fold's step runs the QA phase again, an automation's step its automation, a release's step its publish phase (a release commit step of a FAILED request that has not released tries its release again, and one of a release whose artifacts are missing in qits-artifacts publishes them again, as the PUBLISH phase rerun does), a source's step that source's pipeline. 409 while the step's pipeline still runs, for a step of an older move of its worktree, when the request is queued or ended, and for a step of a fold, of a source or of an automation while the request is SOURCE_MISSING or CONFLICTED (qits-5237): nothing of it runs before a push folds it again. Only the memory limit's automation is taken then, as the ask is kept for the next fold.
  */
 export const rerunReleaseRequestStepResource = <ThrowOnError extends boolean = false>(options: () => Options<RerunReleaseRequestStepData, ThrowOnError> | undefined) => httpResource<RerunReleaseRequestStepResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1025,7 +1125,7 @@ export const setReleaseRequestDeployHoldResource = <ThrowOnError extends boolean
 /**
  * Run one phase of this release again
  *
- * phase is QA, PUBLISH or DEPLOY — the three phases of a release pipeline. QA and PUBLISH ask qits-ci to re-fire that phase's run; DEPLOY re-posts the release onto qits-deployments, which is the door a redeploy has always gone through. Nothing about the request changes: no state moves, no gate is re-decided and no event is published here — the new run reports on the bus exactly as the first one did, so the answer is the request as it stands and the result arrives later. 409 carries qits-ci's OWN sentence where it refuses, because that sentence is the fact worth having: that the phase's newest run succeeded and its verdict is spent, that the phase has never run, or that it is running right now. PUBLISH on a FAILED request that has not released (its release commit or its tag failed, qits-3966) tries the release again at the same fold: the request is READY again, its release is driven anew, and a tag of the attempt's own that is already out is adopted, so no second version is stamped; 409 when the fold has no release. QA first asks every FAILED automation of the request's current fold again, as a regenerate does (one owed a BuildKit builder stays FAILED, and a waived fold is left as it is), and the gates are read again, so a request the automations rejected waits for them again; a fold build that cannot move again now is a 409 only when no automation was asked again. QA on a request that is SOURCE_MISSING or CONFLICTED is a 409 that changes nothing (qits-5232): no fold of it stands, so nothing could run; the message carries the request's detail and what to repair, and the push that repairs it folds and builds the request by itself. DEPLOY is a 409 for a request that has not released (no version, so nothing to deploy) and for a repository that declares no deployment at all. 404 for an unknown request or one that is not this repository's, 400 for a word naming no phase, 503 where the sibling service is not configured.
+ * phase is QA, PUBLISH or DEPLOY — the three phases of a release pipeline. QA builds the fold again; PUBLISH runs the publish phase again; DEPLOY has qits-deployments deploy the released version again. The answer is the request as it stands after the ask, and the result arrives later: a FAILED request whose phase runs again is RELEASED again meanwhile. DEPLOY (qits-5295) acts on a release whose deployment failed: the release waits for a new verdict, and qits-deployments is asked for one new deployment of the version, again until it took the ask; the failure it had does not count any more, the verdict of the new deployment does. A deployment of the version that is queued, under way or held for a manual start already is waited for instead, and one that is live settles the release, so none is started beside it. A release whose deploy is held is held in qits-deployments again, unless a deployment of the version was approved there before. While no verdict is there yet, also when a held deployment was declined, DEPLOY changes nothing and answers 200. DEPLOY is a 409 when another request of the repository released later, since the older version would take its place, and when the deployment failed because its image is missing (IMAGE_MISSING) and the registry still does not hold it: the PUBLISH rerun publishes it and deploys the version after. 409 carries qits-ci's OWN sentence where it refuses, because that sentence is the fact worth having: that the phase's newest run succeeded and its verdict is spent, that the phase has never run, or that it is running right now. PUBLISH on a FAILED request that has not released (its release commit or its tag failed, qits-3966) tries the release again at the same fold: the request is READY again, its release is driven anew, and a tag of the attempt's own that is already out is adopted, so no second version is stamped; 409 when the fold has no release. PUBLISH on a RELEASED or FAILED request past its publish phase is a 409, but for one that waits for its deployment, or whose deployment failed, while qits-artifacts does not hold every artifact of the release (qits-5285): the release publishes them again from its tag at its version, what is there already stays, and qits-deployments is asked to deploy it again after. Then 409 also when another request of the repository released later, and 503 when qits-artifacts does not say what it holds. QA first asks every FAILED automation of the request's current fold again, as a regenerate does (one owed a BuildKit builder stays FAILED, and a waived fold is left as it is), and the gates are read again, so a request the automations rejected waits for them again; a fold build that cannot move again now is a 409 only when no automation was asked again. QA on a request that is SOURCE_MISSING or CONFLICTED is a 409 that changes nothing (qits-5232): no fold of it stands, so nothing could run; the message carries the request's detail and what to repair, and the push that repairs it folds and builds the request by itself. DEPLOY is a 409 too for a request that has not released (no version, so nothing to deploy), for one that is finalized, withdrawn or superseded, and for a repository that declares no deployment at all. 404 for an unknown request or one that is not this repository's, 400 for a word naming no phase, 503 where the sibling service is not configured.
  */
 export const rerunReleasePipelinePhaseResource = <ThrowOnError extends boolean = false>(options: () => Options<RerunReleasePipelinePhaseData, ThrowOnError> | undefined) => httpResource<RerunReleasePipelinePhaseResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1170,4 +1270,14 @@ export const importSigningKeyResource = <ThrowOnError extends boolean = false>(o
 export const exportSigningKeyResource = <ThrowOnError extends boolean = false>(options: () => Options<ExportSigningKeyData, ThrowOnError> | undefined) => httpResource<ExportSigningKeyResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? exportSigningKeyRequest(opts) : undefined;
+});
+
+/**
+ * Store the full report of a build
+ *
+ * Only the running step `submit reports` of a build calls it, with the nonce it was given (qits-5225): there is no sign-in, as that step has no token. The nonce must be of a report step that runs now and belongs to the newest move of its worktree; any other is one same 403. The release request and the commit are the step's, never the body's. The report replaces the request's earlier one, also when the same step sends it again. The body may be compressed (Content-Encoding: gzip); it is at most 16 MiB, compressed and not, and an unknown member is refused. Texts are stored with every bearer redacted and cut to their limits.
+ */
+export const putStepReportResource = <ThrowOnError extends boolean = false>(options: () => Options<PutStepReportData, ThrowOnError> | undefined) => httpResource<PutStepReportResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putStepReportRequest(opts) : undefined;
 });

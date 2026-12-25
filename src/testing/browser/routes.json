@@ -3673,6 +3673,18 @@
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with files on main, asked for by its name",
+      "operationId": "getRepositoryFile",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with files on main, asked for by its name",
+      "operationId": "getRepositoryTree",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
@@ -3800,6 +3812,24 @@
     },
     {
       "provider": "qits-release-service",
+      "state": "a release request whose newer test report is outdated",
+      "operationId": "getReleaseRequestTestReport",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request whose newer test report is outdated",
+      "operationId": "listReleaseRequestTests",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request whose test report was pruned",
+      "operationId": "getReleaseRequestTestReport",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
       "state": "a release request with a review thread",
       "operationId": "editReleaseRequestThreadComment",
       "route": "projects/:slug/releases/requests/:requestId"
@@ -3814,6 +3844,30 @@
       "provider": "qits-release-service",
       "state": "a release request with a review thread",
       "operationId": "setReleaseRequestThreadResolved",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request with a test report",
+      "operationId": "getReleaseRequestTest",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request with a test report",
+      "operationId": "getReleaseRequestTestReport",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request with a test report",
+      "operationId": "listReleaseRequestTests",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request without a test report",
+      "operationId": "getReleaseRequestTestReport",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
