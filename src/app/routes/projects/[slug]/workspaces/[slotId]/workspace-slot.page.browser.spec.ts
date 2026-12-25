@@ -109,6 +109,8 @@ describe('WorkspaceSlotPage (screenshots)', () => {
     http
       .expectOne(`${base}/agents/available`)
       .flush(await goldenMaster(report, 'availableAgents', 'qits-workspace-daemon'));
+    // The plugins are read once the report has settled.
+    await opened.settled();
     http
       .expectOne(`${base}/agent-plugins`)
       .flush(await goldenMaster(PLUGINS, 'listPlugins', 'qits-workspace-daemon'));

@@ -11,8 +11,8 @@ import { provideTestPlatformOrigins } from '../../../../testing/platform-origins
 import { RoomSession } from './room-session';
 
 /**
- * The room's Session tab over qits-projects' recording "a ticket with a design": its room STARTING
- * (queued at the desk), and STOPPED as its stop answered it. A running session on a command is
+ * The room's Session tab over qits-projects' recording "a ticket with a design": its room STARTING,
+ * and STOPPED as its stop answered it. A running session on a command is
  * derived from the recorded room (RUNNING, command `desk-command-1`, agent `agent-1`). The
  * terminal's socket is a fake (`WEB_SOCKET`).
  */
@@ -96,9 +96,9 @@ describe('RoomSession', () => {
       (b) => b.textContent?.trim() === label,
     ) as HTMLButtonElement | undefined;
 
-  it('says the session’s state and what the desk says of it', () => {
+  it('says the session’s state, and nothing of the desk', () => {
     expect(text()).toContain('Starting');
-    expect(text()).toContain('Desk: queued');
+    expect(text()).not.toContain('Desk:');
     expect(text()).toContain('No agent activity reported.');
     expect(text()).toContain('The session’s terminal shows here while it runs.');
     // Starting is on its way: no Start, but Stop.

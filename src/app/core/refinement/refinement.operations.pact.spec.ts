@@ -250,7 +250,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the refinement room
       const { data } = await at(server.url, () =>
         ENSURE_REFINEMENT.fetch({ path: { id: params['refinementId'] } }),
       );
-      expect(data?.refinement?.deskStatus).toBe('QUEUED');
+      expect(data?.refinement?.runtimeStatus).toBe('STARTING');
     }));
 
   it('stop-refinement-session: the session is stopped, the room stays', () =>

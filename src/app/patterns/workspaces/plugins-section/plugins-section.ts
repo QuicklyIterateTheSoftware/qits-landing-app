@@ -29,9 +29,11 @@ const NOTHING_INSTALLED: InstalledPlugins = { installed: [] };
  * The plugins section (epic qits-1230), ported from qits-workspaces-frontend: what the shared agent
  * home has (its own `qitsResource` over `HOME_PLUGINS`, qits-2146, from the slot's daemon through
  * qits-workspaces' container proxy), the plugins curated for the `harness` with Install on those
- * not installed yet, then anything installed that its catalogue does not name. With no harness known
- * nothing is offered; Kimi Code has no plugins, so for it nothing is read. The home is the shared
- * credential volume's, so an install here turns the plugin on in every workspace; the copy says so.
+ * not installed yet, then anything installed that its catalogue does not name. Nothing is read, and
+ * the spinner turns, until the harness is known (`undefined`); where it could not be read (`null`)
+ * the installed set is listed and nothing offered. Kimi Code has no plugins, so for it nothing is
+ * read. The home is the shared credential volume's, so an install here turns the plugin on in every
+ * workspace; the copy says so.
  * An install (`qitsMutation(PLUGIN_INSTALL)`) answers the refreshed list, which replaces the read's
  * value without a read. Why one failed is said in the daemon's words. (The microfrontend floated the
  * plugins a checkout's detected frameworks would use to the top; this section lists the catalogue
@@ -123,8 +125,11 @@ export class PluginsSection {
   readonly workspaceRowId = input.required<number>();
   /** An ad-hoc workspace (qits-4758): it has an agent home of its own, on its leader's machine. */
   readonly adhoc = input(false);
-  /** The workspace's default harness, which the daemon lists and installs for; null until known. */
-  readonly harness = input<string | null>(null);
+  /**
+   * The workspace's default harness, which the daemon lists and installs for; undefined while it is
+   * not known yet, null where it could not be read.
+   */
+  readonly harness = input<string | null | undefined>(undefined);
 
   /** The slot's daemon, through the container proxy; none for no slot. */
   private readonly slot = computed(() => {
@@ -135,17 +140,15 @@ export class PluginsSection {
   });
 
   /**
-   * The slot to read from. A signal of its own, so that the harness becoming known reads nothing
-   * again.
+   * The slot to read from: none before the harness is known, or for Kimi (the daemon answers 400). A
+   * signal of its own, so that one harness changing into another reads nothing again.
    */
-  private readonly readFrom = computed(() =>
-    this.browser && this.harness() !== 'KIMI' ? this.slot() : undefined,
-  );
+  private readonly readFrom = computed(() => {
+    const harness = this.harness();
+    return this.browser && harness !== undefined && harness !== 'KIMI' ? this.slot() : undefined;
+  });
 
-  /**
-   * The installed set, in the browser only and not for Kimi (the daemon answers 400); again once the
-   * slot's container started anew.
-   */
+  /** The installed set, in the browser only; again once the slot's container started anew. */
   protected readonly plugins = qitsResource(HOME_PLUGINS, () => this.readFrom(), {
     refreshOn: {
       names: ['WorkspaceStarted'],
@@ -161,7 +164,9 @@ export class PluginsSection {
 
   protected readonly state = computed((): LoadState => loadState(this.plugins));
 
-  protected readonly rows = computed(() => pluginRows(this.answer().installed, this.harness()));
+  protected readonly rows = computed(() =>
+    pluginRows(this.answer().installed, this.harness() ?? null),
+  );
 
   /** The bare id of the plugin being installed. */
   protected readonly pending = signal<string | null>(null);

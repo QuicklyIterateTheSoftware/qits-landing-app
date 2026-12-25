@@ -49,6 +49,7 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
  *   command of the slot's own) until its command ends, when the report is read again.
  * - The plugins on the shared agent home (`app-plugins-section`, which reads them itself), for the
  *   report's `defaultAgent`: the harness the daemon installs for, which `harness` may differ from.
+ *   They are read once the report has settled.
  *
  * Staleness (qits-1270): `WorkspaceStarted` (a new container, a new daemon) and `AgentStartRefused`
  * (a daemon refusing a start, often a harness nobody signed in) naming the slot (`workspaceId`) →
@@ -147,10 +148,14 @@ export class HarnessSetup {
     },
   );
 
-  /** The workspace's default harness; null until the report answered, or when its read failed. */
-  protected readonly defaultAgent = computed(
-    () => (this.report.hasValue() ? this.report.value()?.defaultAgent : undefined) ?? null,
-  );
+  /**
+   * The workspace's default harness; undefined until the slot's report first settled, null when its
+   * read failed. A report read again keeps its value, and a failed one its error, until the answer.
+   */
+  protected readonly defaultAgent = computed(() => {
+    if (this.report.hasValue()) return this.report.value()?.defaultAgent ?? null;
+    return this.report.error() ? null : undefined;
+  });
 
   /** The sign-in terminal somebody opened in the slot's container, while it is open. */
   protected readonly signInCommand = signal<string | null>(null);
