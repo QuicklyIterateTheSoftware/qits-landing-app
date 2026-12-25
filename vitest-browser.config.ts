@@ -1,3 +1,4 @@
+import { statfsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { playwright, PlaywrightBrowserProvider } from '@vitest/browser-playwright';
 import type { Browser } from 'playwright';
@@ -300,6 +301,23 @@ const stubFigure: BrowserCommand<[pattern: string]> = async (context, pattern) =
 const CHROMIUM_FLAGS = ['--disable-partial-raster', '--js-flags=--max-old-space-size=384'];
 
 /**
+ * Whether Chromium may keep the memory its processes share in RAM (`/dev/shm`), qits-5317.
+ *
+ * Playwright has it use files in `/tmp` (`--disable-dev-shm-usage`), since a container has 64 MB of
+ * `/dev/shm` unless told otherwise, and three pages need more. Every tile and picture then waits for
+ * the machine's disk: beside other builds the pages stood still for seconds and tests reached their
+ * limits. The release containers have 1 GB; with less than half of that the files stay in `/tmp`.
+ */
+const sharedMemoryInRam = (): boolean => {
+  try {
+    const { blocks, bsize } = statfsSync('/dev/shm');
+    return blocks * bsize >= 512 * 1024 * 1024;
+  } catch {
+    return false; // No /dev/shm: not Linux.
+  }
+};
+
+/**
  * Vitest's Playwright provider, with a browser of its own for every page (ticket qits-5204). Vitest
  * opens all pages in one browser, which draws them and takes their pictures one after the other: a
  * picture took twice as long with four pages as with one. With a browser each it takes as long as
@@ -339,7 +357,10 @@ const chromium: Plugin = {
     if (browser.provider?.name !== 'playwright') return;
     const options = {
       ...(browser.provider.options as Parameters<typeof playwright>[0]),
-      launchOptions: { args: CHROMIUM_FLAGS },
+      launchOptions: {
+        args: CHROMIUM_FLAGS,
+        ...(sharedMemoryInRam() ? { ignoreDefaultArgs: ['--disable-dev-shm-usage'] } : {}),
+      },
     };
     browser.provider = {
       ...playwright(options),
