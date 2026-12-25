@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, DispatchWorkData, DispatchWorkResponse, EditWorkCommentData, EditWorkCommentResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDispatchData, GetWorkDispatchResponse, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportAgentCapabilitiesData, ReportAgentCapabilitiesResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
+import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, DispatchWorkData, DispatchWorkResponse, EditWorkCommentData, EditWorkCommentResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDispatchData, GetWorkDispatchResponse, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
 
 /**
  * Catalogue
@@ -12,16 +12,6 @@ import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersi
 export const getAgentCapabilitiesRequest = <ThrowOnError extends boolean = false>(options?: Options<GetAgentCapabilitiesData, ThrowOnError>): HttpRequest<GetAgentCapabilitiesResponse> => (options?.client ?? client).requestOptions<GetAgentCapabilitiesResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/projects/api/agent-capabilities',
-    ...options
-});
-
-/**
- * Report
- */
-export const reportAgentCapabilitiesRequest = <ThrowOnError extends boolean = false>(options: Options<ReportAgentCapabilitiesData, ThrowOnError>): HttpRequest<ReportAgentCapabilitiesResponse> => (options?.client ?? client).requestOptions<ReportAgentCapabilitiesResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'PUT',
     url: '/projects/api/agent-capabilities',
     ...options
 });
@@ -297,7 +287,9 @@ export const getImageContentRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * The container images a launch by this service would pull right now
+ * The workspace image versions this service pins
+ *
+ * Listed so that no garbage collection takes them. This service launches nothing from them: qits-workspaces runs the agents, on the image it pins itself.
  */
 export const listLaunchPinsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListLaunchPinsData, ThrowOnError>): HttpRequest<ListLaunchPinsResponse> => (options?.client ?? client).requestOptions<ListLaunchPinsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -459,9 +451,9 @@ export const getAgentLastAnswerRequest = <ThrowOnError extends boolean = false>(
 });
 
 /**
- * Hand a named agent a prompt; a stopped desk container is started for it
+ * Hand a named agent a prompt
  *
- * The desk receives the text behind the brief pointer, as on the front desk's own door; any other agent receives the text alone. A prompt that cannot reach the agent's session yet (the container stopped or starting) is held and answered 202 STARTING, and delivered once the session is up.
+ * The desk receives the text behind the brief pointer, as on the front desk's own door; any other agent receives the text alone, and is started for it when it does not run. qits-workspaces keeps the prompt until the agent's session takes it: at once when idle, else when its turn ends or once it is up.
  */
 export const promptAgentRequest = <ThrowOnError extends boolean = false>(options: Options<PromptAgentData, ThrowOnError>): HttpRequest<PromptAgentResponse> => (options?.client ?? client).requestOptions<PromptAgentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -471,9 +463,9 @@ export const promptAgentRequest = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Start a named agent if it is not running; a stopped desk container is started
+ * Start a named agent if it is not running
  *
- * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped and the desk ensured, so a stopped container is started and the agent's session asked for. A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
+ * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped, and qits-workspaces is told which agents to run in the project's workspace. The desk runs there only while the project keeps it (ALWAYS_ON, or delivery on). A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
  */
 export const startAgentRequest = <ThrowOnError extends boolean = false>(options: Options<StartAgentData, ThrowOnError>): HttpRequest<StartAgentResponse> => (options?.client ?? client).requestOptions<StartAgentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -527,9 +519,9 @@ export const getFrontDeskLastAnswerRequest = <ThrowOnError extends boolean = fal
 });
 
 /**
- * Hand the project's front desk a prompt: delivered at once, or queued
+ * Hand the project's front desk a prompt
  *
- * The desk receives the text prefixed with the brief pointer — run `qits help guide` and follow the brief, with the desk guide's current hash — and a blank line, so it re-reads its guide only when that hash moved.
+ * The desk receives the text prefixed with the brief pointer — run `qits help guide` and follow the brief, with the desk guide's current hash — and a blank line, so it re-reads its guide only when that hash moved. qits-workspaces keeps the prompt until the desk's session takes it.
  */
 export const promptFrontDeskRequest = <ThrowOnError extends boolean = false>(options: Options<PromptFrontDeskData, ThrowOnError>): HttpRequest<PromptFrontDeskResponse> => (options?.client ?? client).requestOptions<PromptFrontDeskResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -707,7 +699,7 @@ export const discardRefinementRequest = <ThrowOnError extends boolean = false>(o
 /**
  * Ask for a refinement room's session
  *
- * Stamps the room's demand, so its session is wanted for the idle window, tells the project's front desk (an ON_DEMAND desk is started for it) and sends the desk's daemon its sessions list; answers the room.
+ * Stamps the room's demand, so its session is wanted for the idle window, and tells qits-workspaces, which runs the session as an agent in the project's workspace. Answers the room at once.
  */
 export const ensureRefinementSessionRequest = <ThrowOnError extends boolean = false>(options: Options<EnsureRefinementSessionData, ThrowOnError>): HttpRequest<EnsureRefinementSessionResponse> => (options?.client ?? client).requestOptions<EnsureRefinementSessionResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -780,6 +772,8 @@ export const replaceRefinementPromptAttachmentRequest = <ThrowOnError extends bo
 
 /**
  * Content
+ *
+ * Served under the image's own type with Content-Security-Policy: sandbox and X-Content-Type-Options: nosniff, and not cached without asking again.
  */
 export const getRefinementPromptAttachmentContentRequest = <ThrowOnError extends boolean = false>(options: Options<GetRefinementPromptAttachmentContentData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
     responseStyle: 'data',
@@ -821,7 +815,7 @@ export const saveRefinementPromptDraftRequest = <ThrowOnError extends boolean = 
 /**
  * Stop a refinement room's session
  *
- * Clears the room's demand, so its session is no longer wanted, and sends the project's desk daemon its sessions list, which stops it; idempotent. The room, its draft and its designs stay.
+ * Clears the room's demand, so its session is no longer wanted, and tells qits-workspaces, which stops its agent; idempotent. The room, its draft and its designs stay.
  */
 export const stopRefinementSessionRequest = <ThrowOnError extends boolean = false>(options: Options<StopRefinementSessionData, ThrowOnError>): HttpRequest<StopRefinementSessionResponse> => (options?.client ?? client).requestOptions<StopRefinementSessionResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1193,7 +1187,7 @@ export const getWorkRefinementRequest = <ThrowOnError extends boolean = false>(o
 /**
  * Open (or find) a work entity's refinement room
  *
- * Find-or-create: an entity has at most one room, and a second open answers the first. The room is a session of the project's front desk, asked for by the open. Refused for a feature or a task, an entity not at REPORTED, one an ACTIVE workspace names, a project with no wrapper, and beyond the project's refinement-sessions cap. The path names the entity (an epic or a ticket) by qualified id (<projectSlug>-<n>) or UUID.
+ * Find-or-create: an entity has at most one room, and a second open answers the first. The room is a session of the project's front desk, asked for by the open. Refused for a feature or a task, an entity not at REPORTED, one an ACTIVE agent works on, a project with no wrapper, and beyond the project's refinement-sessions cap. The path names the entity (an epic or a ticket) by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const startWorkRefinementRequest = <ThrowOnError extends boolean = false>(options: Options<StartWorkRefinementData, ThrowOnError>): HttpRequest<StartWorkRefinementResponse> => (options?.client ?? client).requestOptions<StartWorkRefinementResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1232,14 +1226,6 @@ export const listWorkWorkspacesRequest = <ThrowOnError extends boolean = false>(
 export const getAgentCapabilitiesResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetAgentCapabilitiesData, ThrowOnError> | undefined) => httpResource<GetAgentCapabilitiesResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getAgentCapabilitiesRequest(opts) : undefined;
-});
-
-/**
- * Report
- */
-export const reportAgentCapabilitiesResource = <ThrowOnError extends boolean = false>(options: () => Options<ReportAgentCapabilitiesData, ThrowOnError> | undefined) => httpResource<ReportAgentCapabilitiesResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? reportAgentCapabilitiesRequest(opts) : undefined;
 });
 
 /**
@@ -1463,7 +1449,9 @@ export const getImageContentResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
- * The container images a launch by this service would pull right now
+ * The workspace image versions this service pins
+ *
+ * Listed so that no garbage collection takes them. This service launches nothing from them: qits-workspaces runs the agents, on the image it pins itself.
  */
 export const listLaunchPinsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListLaunchPinsData, ThrowOnError> | undefined) => httpResource<ListLaunchPinsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1595,9 +1583,9 @@ export const getAgentLastAnswerResource = <ThrowOnError extends boolean = false>
 });
 
 /**
- * Hand a named agent a prompt; a stopped desk container is started for it
+ * Hand a named agent a prompt
  *
- * The desk receives the text behind the brief pointer, as on the front desk's own door; any other agent receives the text alone. A prompt that cannot reach the agent's session yet (the container stopped or starting) is held and answered 202 STARTING, and delivered once the session is up.
+ * The desk receives the text behind the brief pointer, as on the front desk's own door; any other agent receives the text alone, and is started for it when it does not run. qits-workspaces keeps the prompt until the agent's session takes it: at once when idle, else when its turn ends or once it is up.
  */
 export const promptAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<PromptAgentData, ThrowOnError> | undefined) => httpResource<PromptAgentResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1605,9 +1593,9 @@ export const promptAgentResource = <ThrowOnError extends boolean = false>(option
 });
 
 /**
- * Start a named agent if it is not running; a stopped desk container is started
+ * Start a named agent if it is not running
  *
- * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped and the desk ensured, so a stopped container is started and the agent's session asked for. A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
+ * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped, and qits-workspaces is told which agents to run in the project's workspace. The desk runs there only while the project keeps it (ALWAYS_ON, or delivery on). A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
  */
 export const startAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<StartAgentData, ThrowOnError> | undefined) => httpResource<StartAgentResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1651,9 +1639,9 @@ export const getFrontDeskLastAnswerResource = <ThrowOnError extends boolean = fa
 });
 
 /**
- * Hand the project's front desk a prompt: delivered at once, or queued
+ * Hand the project's front desk a prompt
  *
- * The desk receives the text prefixed with the brief pointer — run `qits help guide` and follow the brief, with the desk guide's current hash — and a blank line, so it re-reads its guide only when that hash moved.
+ * The desk receives the text prefixed with the brief pointer — run `qits help guide` and follow the brief, with the desk guide's current hash — and a blank line, so it re-reads its guide only when that hash moved. qits-workspaces keeps the prompt until the desk's session takes it.
  */
 export const promptFrontDeskResource = <ThrowOnError extends boolean = false>(options: () => Options<PromptFrontDeskData, ThrowOnError> | undefined) => httpResource<PromptFrontDeskResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1799,7 +1787,7 @@ export const discardRefinementResource = <ThrowOnError extends boolean = false>(
 /**
  * Ask for a refinement room's session
  *
- * Stamps the room's demand, so its session is wanted for the idle window, tells the project's front desk (an ON_DEMAND desk is started for it) and sends the desk's daemon its sessions list; answers the room.
+ * Stamps the room's demand, so its session is wanted for the idle window, and tells qits-workspaces, which runs the session as an agent in the project's workspace. Answers the room at once.
  */
 export const ensureRefinementSessionResource = <ThrowOnError extends boolean = false>(options: () => Options<EnsureRefinementSessionData, ThrowOnError> | undefined) => httpResource<EnsureRefinementSessionResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1858,6 +1846,8 @@ export const replaceRefinementPromptAttachmentResource = <ThrowOnError extends b
 
 /**
  * Content
+ *
+ * Served under the image's own type with Content-Security-Policy: sandbox and X-Content-Type-Options: nosniff, and not cached without asking again.
  */
 export const getRefinementPromptAttachmentContentResource = <ThrowOnError extends boolean = false>(options: () => Options<GetRefinementPromptAttachmentContentData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
     const opts = options ? options() : undefined;
@@ -1891,7 +1881,7 @@ export const saveRefinementPromptDraftResource = <ThrowOnError extends boolean =
 /**
  * Stop a refinement room's session
  *
- * Clears the room's demand, so its session is no longer wanted, and sends the project's desk daemon its sessions list, which stops it; idempotent. The room, its draft and its designs stay.
+ * Clears the room's demand, so its session is no longer wanted, and tells qits-workspaces, which stops its agent; idempotent. The room, its draft and its designs stay.
  */
 export const stopRefinementSessionResource = <ThrowOnError extends boolean = false>(options: () => Options<StopRefinementSessionData, ThrowOnError> | undefined) => httpResource<StopRefinementSessionResponse>(() => {
     const opts = options ? options() : undefined;
@@ -2201,7 +2191,7 @@ export const getWorkRefinementResource = <ThrowOnError extends boolean = false>(
 /**
  * Open (or find) a work entity's refinement room
  *
- * Find-or-create: an entity has at most one room, and a second open answers the first. The room is a session of the project's front desk, asked for by the open. Refused for a feature or a task, an entity not at REPORTED, one an ACTIVE workspace names, a project with no wrapper, and beyond the project's refinement-sessions cap. The path names the entity (an epic or a ticket) by qualified id (<projectSlug>-<n>) or UUID.
+ * Find-or-create: an entity has at most one room, and a second open answers the first. The room is a session of the project's front desk, asked for by the open. Refused for a feature or a task, an entity not at REPORTED, one an ACTIVE agent works on, a project with no wrapper, and beyond the project's refinement-sessions cap. The path names the entity (an epic or a ticket) by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const startWorkRefinementResource = <ThrowOnError extends boolean = false>(options: () => Options<StartWorkRefinementData, ThrowOnError> | undefined) => httpResource<StartWorkRefinementResponse>(() => {
     const opts = options ? options() : undefined;
