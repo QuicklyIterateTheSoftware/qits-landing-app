@@ -628,9 +628,9 @@ and the last answer's figures stay with its time. The old entry, qits-public, is
 a public path; Open again does not. Only a person with `qits:admin` or `qits:admin-agent` may do either;
 the app does not know the viewer's roles, so a 403 is told in words (`endpointRefusal`). A path can be refused by no person
 (`refusedBy` null: a conflict or a limit); then nobody is named and nothing is offered. A row is one
-host, path and application (`pathKey`), as a hand-over has two for a time. The pinned recordings do not
-hold `getPublicEdge` yet: the specs read `src/testing/public-edge.ts`, typed by the client, and its pact
-interaction skips itself until the pin moves.
+host, path and application (`pathKey`), as a hand-over has two for a time. qits-deployments
+records `getPublicEdge` only while the edge answers, so the specs read `src/testing/public-edge.ts`, typed
+by the client, for the other states.
 
 An artifact's page is below the repository that publishes it (qits-2477, which removed the root
 Artifacts section of qits-2316, its store repository page and its listings):
