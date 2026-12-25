@@ -59,9 +59,10 @@ const loaded = signal<Render | undefined>(undefined);
  *   keeps its address.
  *
  * - `workProject` (a project's slug) draws the references in the rendered text (`QitsWorkRefs`):
- *   every work id of that project as a work reference with its brief (qits-1898), an id in code
- *   included; and, outside code, a release request, an idea and `@desk` as links and any other
- *   mention emphasised (qits-3668). A link's text stays as it is. Unset, the HTML is left exactly as
+ *   every work id as a work reference with its brief (qits-1898), an id in code
+ *   included; and, outside code, every other thing it names (a release request, a repository,
+ *   `@desk`) as a link and any other mention emphasised (qits-3668). `RefKinds` says what is a
+ *   reference (qits-5272). A link's text stays as it is. Unset, the HTML is left exactly as
  *   rendered. The raw text shown before the parser is in stays plain.
  *
  * Styling is Tailwind on the container (`[&_h2]:…`); the parts follow the app's text sizes.

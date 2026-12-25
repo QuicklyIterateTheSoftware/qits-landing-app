@@ -648,26 +648,34 @@ export const INTERACTIONS = {
   /**
    * `<qits-commit-message>` and `QitsWorkRefs` (`@qits/ui-components`) via `workBriefSource`: a
    * commit subject on a release request's Commits or Changes tab (qits-1897), and a work item's
-   * text — its description, impetus, acceptance criteria and comments, and an open issue's
-   * description on the Desk (qits-1898) — read the briefs of the work items they name, and each id
-   * shows its status and title in a popover. The slug stays the one qits-1897 recorded.
+   * text — its title (qits-5272), description, impetus, acceptance criteria and comments, and an
+   * open issue's description on the Desk (qits-1898) — read the briefs of the work items they name,
+   * of any project, and each id shows its status and title in a popover. The slug stays the one
+   * qits-1897 recorded.
    */
   'show-commit-work-briefs':
     'A commit subject or a work item’s text shows the status and title of each work item it names',
   /**
-   * `core/work/work-briefs.store.ts` (`QITS_WORK_LINK`, for `<qits-commit-message>` and the
+   * `core/work/work-briefs.ts` (`QITS_WORK_LINK`, for `<qits-commit-message>` and the
    * `[qitsWorkRefs]` markdown): the link in a work reference's popover opens the item's page.
    * Navigates only, and names no pact (qits-2042).
    */
   'open-work-ref':
-    'A work reference in a description, comment or commit subject opens the item’s page',
+    'A work reference in a title, description, comment or commit subject opens the item’s page',
   /**
-   * `core/refs/text-ref-links.ts` (`QITS_TEXT_REF_LINK`, for `<qits-commit-message>` and the
-   * `[qitsWorkRefs]` markdown): a release request (`releaseRequest`), an idea (`idea`) or `@desk`
-   * (`desk`) named in a text opens its page. Navigates only, and names no pact (qits-3668).
+   * `core/refs/ref-kinds.ts` (`RefKinds`, for `<qits-commit-message>` and the `[qitsWorkRefs]`
+   * markdown): a release request, an idea, a repository, a workspace, a machine, a toggle, an
+   * ad-hoc agent or `@desk` named in a text opens its page. Navigates only, and names no pact
+   * (qits-3668, qits-5272).
    */
   'open-text-ref':
-    'A release request, an idea or @desk named in a text or commit subject opens its page',
+    'A thing named in a text or commit subject, such as a release request, opens its page',
+  /**
+   * `core/refs/ref-kinds.ts` (`RefKinds`, qits-5272): the lists that say whether a word of a text
+   * names something: repositories, active agents, machines and toggles, each read once, when a
+   * text first holds a word that may be in it.
+   */
+  'find-text-references': 'A text is checked for the repositories, machines and others it names',
   /**
    * `ticket-card.ts`: a ticket's card on the board opens the ticket's page. Navigates only, and
    * names no pact (epic qits-2000).

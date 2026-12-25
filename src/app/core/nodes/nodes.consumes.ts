@@ -37,6 +37,9 @@ export const LIST_NODES = [
 /** One target of the list, cut to what the pages read. */
 export type NodeEntry = Consumed<ListNodesResponses[200], typeof LIST_NODES>[number];
 
+/** `NODE_NAMES`: the same targets, by name alone. */
+export const LIST_NODE_NAMES = ['[].target'] as const;
+
 /** `NODE_READ`: one node, for its own page. */
 export const READ_NODE = [
   'target',

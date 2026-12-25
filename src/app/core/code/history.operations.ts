@@ -10,6 +10,7 @@ import {
   HISTORY_REFUSAL,
   LIST_BRANCH_COMMITS,
   LIST_COMMIT_CHANGES,
+  LIST_NAMED_REPOSITORIES,
   LIST_PLATFORM_REPOSITORIES,
 } from './history.consumes';
 
@@ -58,4 +59,13 @@ export const PLATFORM_REPOSITORIES = qitsOperation({
   method: 'GET',
   call: listRepositoryRecords,
   consumes: LIST_PLATFORM_REPOSITORIES,
+});
+
+/** The same rows, by what a text calls each repository (`RefKinds`, qits-5272). */
+export const NAMED_REPOSITORIES = qitsOperation({
+  provider: 'qits-githost-goservice',
+  operationId: 'listRepositoryRecords',
+  method: 'GET',
+  call: listRepositoryRecords,
+  consumes: LIST_NAMED_REPOSITORIES,
 });

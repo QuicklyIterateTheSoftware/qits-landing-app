@@ -68,17 +68,21 @@ describe('OnboardingPage (screenshots)', () => {
     await opened.settled();
   }
 
-  it('lists the tokens and the audit', async () => {
+  it.each(['loaded', 'shell menus'])('lists the tokens and the audit (%s)', async (picture) => {
     const opened = await render(ACTIVE);
     const view = page.elementLocator(opened.page);
     await expect.element(view.getByRole('table', { name: 'Tokens' })).toMatchTextContent('laptop');
     await expect.element(view.getByRole('table', { name: 'Audit' })).toMatchTextContent('MINT');
     await expect.element(view.getByRole('button', { name: 'Revoke' })).toBeVisible();
     await fitWholePage(opened);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
+    if (picture === 'loaded') {
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot('loaded', { kind: 'DATA' });
+    }
+    if (picture === 'shell menus') {
+      await shootShellMenus(opened, 'loaded');
+    }
   });
 
   it('says no token is minted and nothing is audited yet', async () => {

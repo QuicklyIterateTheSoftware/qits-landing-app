@@ -38,7 +38,7 @@ describe('WorkRefinementPage (screenshots)', () => {
     return { opened, work, element: page.elementLocator(opened.page) };
   }
 
-  it('shows the work not refined yet', async () => {
+  it.each(['backlog', 'shell menus'])('shows the work not refined yet (%s)', async (picture) => {
     const { opened, work, element } = await shown();
     work.flush(await goldenMaster('a project with work in every status', 'listProjectWork'));
     await opened.settled();
@@ -49,10 +49,14 @@ describe('WorkRefinementPage (screenshots)', () => {
     await expect.element(element).toMatchTextContent('Reported ticket');
     await expect.element(element).not.toMatchTextContent('Refined ticket');
     await expect.element(element).not.toMatchTextContent('Done ticket');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('backlog', { kind: 'DATA' });
-    await shootShellMenus(opened, 'backlog');
+    if (picture === 'backlog') {
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot('backlog', { kind: 'DATA' });
+    }
+    if (picture === 'shell menus') {
+      await shootShellMenus(opened, 'backlog');
+    }
   });
 
   it('says so when nothing waits for refinement', async () => {

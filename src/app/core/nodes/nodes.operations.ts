@@ -22,6 +22,7 @@ import {
   DEFINED_DIRECT,
   EDITED_NODE,
   LIST_DIRECT,
+  LIST_NODE_NAMES,
   LIST_NODES,
   LIST_PATHS,
   LIST_SUGGESTED,
@@ -49,6 +50,15 @@ export const NODE_LIST = qitsOperation({
   method: 'GET',
   call: listNodes,
   consumes: LIST_NODES,
+});
+
+/** The names of the same targets, to know one in a text (`RefKinds`, qits-5272). */
+export const NODE_NAMES = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listNodes',
+  method: 'GET',
+  call: listNodes,
+  consumes: LIST_NODE_NAMES,
 });
 
 /** One node, by name (`GET /nodes/api/nodes/{node}`); 404 `unknown-node`. */

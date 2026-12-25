@@ -96,42 +96,49 @@ describe('RepositoryDocsPage (screenshots)', () => {
       [...section.querySelectorAll('li a > span:first-child')].map((s) => s.textContent?.trim()),
     ]);
 
-  it('lists the sites the repository published, by section, whatever their names', async () => {
-    const opened = await render('qits-ci-service');
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('heading', { level: 1 }))
-      .toHaveTextContent('qits-ci-service');
-    await expect
-      .element(view)
-      .toMatchTextContent('Docs sites whose newest version this repository published');
-    expect(shown(opened)).toEqual([
-      ['API docs', ['qits-ci']],
-      ['Contracts', ['qits-ci']],
-      ['Changelogs', ['qits-ci-service']],
-    ]);
-    const apidocs = view.getByRole('list', { name: 'API docs' }).getByRole('listitem');
-    await expect.element(apidocs).toMatchTextContent('@apidocs/qits-ci');
-    await expect.element(apidocs).toMatchTextContent('2026.112.10000');
-    await expect.element(apidocs).toMatchTextContent('3 versions');
-    await expect
-      .element(apidocs.getByRole('link'))
-      .toHaveAttribute(
-        'href',
-        `/projects/${opened.project.slug}/components/qits-ci-service/docs/@apidocs%2Fqits-ci`,
-      );
-    // The sidebar's Docs entry stays current below it.
-    await expect
-      .element(page.getByRole('navigation', { name: 'qits' }).getByRole('link', { name: 'Docs' }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(view.getByRole('link', { name: '← qits-ci-service' }))
-      .not.toHaveAttribute('aria-current');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('populated', { kind: 'DATA' });
-    await shootShellMenus(opened, 'populated');
-  });
+  it.each(['populated', 'shell menus'])(
+    'lists the sites the repository published, by section, whatever their names (%s)',
+    async (picture) => {
+      const opened = await render('qits-ci-service');
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { level: 1 }))
+        .toHaveTextContent('qits-ci-service');
+      await expect
+        .element(view)
+        .toMatchTextContent('Docs sites whose newest version this repository published');
+      expect(shown(opened)).toEqual([
+        ['API docs', ['qits-ci']],
+        ['Contracts', ['qits-ci']],
+        ['Changelogs', ['qits-ci-service']],
+      ]);
+      const apidocs = view.getByRole('list', { name: 'API docs' }).getByRole('listitem');
+      await expect.element(apidocs).toMatchTextContent('@apidocs/qits-ci');
+      await expect.element(apidocs).toMatchTextContent('2026.112.10000');
+      await expect.element(apidocs).toMatchTextContent('3 versions');
+      await expect
+        .element(apidocs.getByRole('link'))
+        .toHaveAttribute(
+          'href',
+          `/projects/${opened.project.slug}/components/qits-ci-service/docs/@apidocs%2Fqits-ci`,
+        );
+      // The sidebar's Docs entry stays current below it.
+      await expect
+        .element(page.getByRole('navigation', { name: 'qits' }).getByRole('link', { name: 'Docs' }))
+        .toHaveAttribute('aria-current', 'page');
+      await expect
+        .element(view.getByRole('link', { name: '← qits-ci-service' }))
+        .not.toHaveAttribute('aria-current');
+      if (picture === 'populated') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('populated', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'populated');
+      }
+    },
+  );
 
   it('keeps one section alone at ?section=', async () => {
     const opened = await render('qits-ci-service', '?section=contracts');
@@ -192,33 +199,40 @@ describe('RepositoryDocsPage (screenshots)', () => {
       .toMatchScreenshot('unknown', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says it failed, with Retry', async () => {
-    const reads = await open('qits-ci-service');
-    const { opened } = reads;
-    const view = page.elementLocator(opened.page);
-    const catalog = reads.catalog();
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    reads
-      .repositories()
-      .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
-    catalog.flush(null, { status: 500, statusText: 'Server Error' });
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent('This repository’s docs could not be read.');
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('error', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.settled();
-    reads.catalog().flush(await goldenMaster(EVERY_KIND, 'listDocsSites', 'qits-artifacts'));
-    await opened.settled();
-    expect(shown(opened)).toHaveLength(3);
-  });
+  it.each(['loading', 'error'])(
+    'marks the page as loading, then says it failed, with Retry (%s)',
+    async (picture) => {
+      const reads = await open('qits-ci-service');
+      const { opened } = reads;
+      const view = page.elementLocator(opened.page);
+      const catalog = reads.catalog();
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      reads
+        .repositories()
+        .flush(await goldenMaster(REPOSITORIES, 'listProjectRepositoryRecords', 'qits-githost'));
+      catalog.flush(null, { status: 500, statusText: 'Server Error' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent('This repository’s docs could not be read.');
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      if (picture === 'error') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.settled();
+      reads.catalog().flush(await goldenMaster(EVERY_KIND, 'listDocsSites', 'qits-artifacts'));
+      await opened.settled();
+      expect(shown(opened)).toHaveLength(3);
+    },
+  );
 
   /** The outcomes the test reached, as their marks name them. */
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);

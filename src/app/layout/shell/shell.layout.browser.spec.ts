@@ -21,6 +21,7 @@ import { client as workspacesClient } from '../../api/workspaces/client.gen';
 import { client as maintenanceClient } from '../../api/maintenance/client.gen';
 import { client as eventsClient } from '../../api/events/client.gen';
 import { client as systemClient } from '../../api/system/client.gen';
+import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { hostOrigin } from '$core/platform/platform-origins';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -28,6 +29,7 @@ import { Board } from '$ui/components/board/board';
 import { BoardCard } from '$ui/components/board/board-card';
 import { ShellLayout } from './shell.layout';
 import { SidebarOutlet } from './sidebar-outlet';
+import { movableClock } from '../../../testing/browser/clock';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import {
   projectReleaseRequests,
@@ -1274,16 +1276,18 @@ describe('ShellLayout (screenshots)', () => {
 
   it('raises the badge when an issue is created and lowers it when one is resolved, without a reload (qits-2976)', async () => {
     const { fixture, project } = await renderProject('/work/acceptance');
+    const pass = movableClock();
     expect(deskIcon(fixture).querySelector('span')).toBeNull();
 
     // Another project's new item reads nothing.
     await emit('EntityCreated', { projectId: 'another-project', archetype: 'ISSUE' });
-    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await pass(REFRESH_DEBOUNCE_MS + 200);
     TestBed.tick();
     http.expectNone(readsWorkList(project.slug));
 
     // A new issue of the open project: the work is read again, and the badge counts it.
     await emit('EntityCreated', { projectId: project.slug, archetype: 'ISSUE' });
+    await pass(REFRESH_DEBOUNCE_MS);
     (await workReadAgain(project.slug)).flush(
       await goldenMaster('a project with an open issue', 'listProjectWork'),
     );
@@ -1294,6 +1298,7 @@ describe('ShellLayout (screenshots)', () => {
 
     // The issue resolved: the badge goes.
     await emit('EntityTransitioned', { entities: [{ projectId: project.slug }] });
+    await pass(REFRESH_DEBOUNCE_MS);
     (await workReadAgain(project.slug)).flush(
       await goldenMaster('a project with no work', 'listProjectWork'),
     );

@@ -67,49 +67,58 @@ describe('SwarmConfigsPage (screenshots)', () => {
     return { opened, view: page.elementLocator(opened.page) };
   }
 
-  it('lists the swarm’s configs with their labels and docker’s dates', async () => {
-    const [config] = await goldenMaster<{ createdAt: string; updatedAt: string }[]>(
-      SWARM,
-      'listSwarmConfigs',
-      SYSTEM,
-    );
-    const { opened, view } = await render(SWARM);
-    await expect
-      .element(view.getByRole('heading', { name: 'Swarm configs', exact: true }))
-      .toBeVisible();
-    await expect.element(view).toMatchTextContent('1 config');
-    const table = view.getByRole('table', { name: 'Configs' });
-    const rows = table.getByRole('row').elements();
-    expect(rows).toHaveLength(2);
-    expect(rows[0].textContent).toMatch(/Name\s*ID\s*Labels\s*Created\s*Updated/);
-    expect(rows[1].textContent).toMatch(
-      /qits-edge-vhosts\s*ktnbjxoalbkv\s*qits\.platform\.deployments\.target=platform/,
-    );
-    // Created and Updated are `formatInstant` of the recorded instants, the raw value on hover
-    // (qits-2487; the recording still holds docker's age text, which `formatInstant` draws as a
-    // dash, until the golden masters carry real instants).
-    const dateCells = [...rows[1].querySelectorAll('td')].slice(3);
-    expect(dateCells.map((cell) => cell.textContent?.trim())).toEqual([
-      formatInstant(config.createdAt),
-      formatInstant(config.updatedAt),
-    ]);
-    expect(dateCells.map((cell) => cell.getAttribute('title'))).toEqual([
-      config.createdAt,
-      config.updatedAt,
-    ]);
-    // The root sidebar's System stays current below the section, Configs below it the page.
-    const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'System', exact: true }))
-      .toHaveAttribute('aria-current', 'true');
-    await expect
-      .element(navigation.getByRole('link', { name: 'Configs', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('configs', { kind: 'DATA' });
-    await shootShellMenus(opened, 'configs');
-  });
+  it.each(['configs', 'shell menus'])(
+    'lists the swarm’s configs with their labels and docker’s dates (%s)',
+    async (picture) => {
+      const [config] = await goldenMaster<{ createdAt: string; updatedAt: string }[]>(
+        SWARM,
+        'listSwarmConfigs',
+        SYSTEM,
+      );
+      const { opened, view } = await render(SWARM);
+      await expect
+        .element(view.getByRole('heading', { name: 'Swarm configs', exact: true }))
+        .toBeVisible();
+      await expect.element(view).toMatchTextContent('1 config');
+      const table = view.getByRole('table', { name: 'Configs' });
+      const rows = table.getByRole('row').elements();
+      expect(rows).toHaveLength(2);
+      expect(rows[0].textContent).toMatch(/Name\s*ID\s*Labels\s*Created\s*Updated/);
+      expect(rows[1].textContent).toMatch(
+        /qits-edge-vhosts\s*ktnbjxoalbkv\s*qits\.platform\.deployments\.target=platform/,
+      );
+      // Created and Updated are `formatInstant` of the recorded instants, the raw value on hover
+      // (qits-2487; the recording still holds docker's age text, which `formatInstant` draws as a
+      // dash, until the golden masters carry real instants).
+      const dateCells = [...rows[1].querySelectorAll('td')].slice(3);
+      expect(dateCells.map((cell) => cell.textContent?.trim())).toEqual([
+        formatInstant(config.createdAt),
+        formatInstant(config.updatedAt),
+      ]);
+      expect(dateCells.map((cell) => cell.getAttribute('title'))).toEqual([
+        config.createdAt,
+        config.updatedAt,
+      ]);
+      // The root sidebar's System stays current below the section, Configs below it the page.
+      const navigation = page
+        .elementLocator(opened.frame)
+        .getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'System', exact: true }))
+        .toHaveAttribute('aria-current', 'true');
+      await expect
+        .element(navigation.getByRole('link', { name: 'Configs', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'configs') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('configs', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'configs');
+      }
+    },
+  );
 
   it('says the swarm holds no configs', async (context) => {
     // qits-system records the state from a later release than the pinned one: until the pin
@@ -128,26 +137,33 @@ describe('SwarmConfigsPage (screenshots)', () => {
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says the swarm cannot be read, with Retry', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    await refuse(opened, 503, 'Service Unavailable');
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect.element(view).toMatchTextContent('The swarm cannot be read right now.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('unavailable', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    await answer(opened, SWARM);
-    await expect
-      .element(view.getByRole('table', { name: 'Configs' }))
-      .toMatchTextContent('qits-edge-vhosts');
-  });
+  it.each(['loading', 'unavailable'])(
+    'marks the page as loading, then says the swarm cannot be read, with Retry (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      await refuse(opened, 503, 'Service Unavailable');
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      await expect.element(view).toMatchTextContent('The swarm cannot be read right now.');
+      if (picture === 'unavailable') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      await answer(opened, SWARM);
+      await expect
+        .element(view.getByRole('table', { name: 'Configs' }))
+        .toMatchTextContent('qits-edge-vhosts');
+    },
+  );
 
   it('says reading the swarm needs an admin role on a 403', async () => {
     const opened = await open();

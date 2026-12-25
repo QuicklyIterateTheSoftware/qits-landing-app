@@ -25,6 +25,9 @@ export const LIST_TOGGLES = [
   '[].removalTicket',
 ] as const;
 
+/** `TOGGLE_SLUGS`: the slugs alone. */
+export const LIST_TOGGLE_SLUGS = ['[].slug'] as const;
+
 /**
  * `TOGGLE_DETAIL`: one toggle, its ordered rules whole, the version a save names, its last use by
  * a deployed pact and its open removal ticket (qits-2726).

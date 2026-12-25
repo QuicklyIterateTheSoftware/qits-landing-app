@@ -72,33 +72,40 @@ describe('DeploymentRequestsPage (screenshots)', () => {
     return rendered;
   }
 
-  it('splits the requests into pending and completed, each row with its gate and deployment', async () => {
-    const { opened, view } = await answered(WITH_REQUESTS);
-    const recorded = (
-      await goldenMaster(WITH_REQUESTS, 'listDeploymentRequests', 'qits-deployments')
-    ).deploymentRequests as { id: string; applicationName: string }[];
-    const pending = view.getByRole('region', { name: 'Pending' });
-    const completed = view.getByRole('region', { name: 'Completed' });
-    await expect.element(pending).toMatchTextContent(recorded[0].applicationName);
-    await expect.element(pending).toMatchTextContent('Held for manual deployment');
-    await expect.element(pending).toMatchTextContent('nothing queued yet');
-    await expect.element(completed).toMatchTextContent('The last 10, newest first.');
-    await expect.element(completed).toMatchTextContent(recorded[1].applicationName);
-    await expect.element(completed).toMatchTextContent('High');
-    await expect.element(completed).toMatchTextContent('Gate met');
-    await expect.element(completed).toMatchTextContent('Active');
-    await expect.element(completed).toMatchTextContent('1 Jan 00:00');
-    await expect
-      .element(completed.getByRole('link', { name: 'Open' }))
-      .toHaveAttribute(
-        'href',
-        `/projects/${opened.project.slug}/deployments/requests/${recorded[1].id}`,
-      );
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.each(['loaded', 'shell menus'])(
+    'splits the requests into pending and completed, each row with its gate and deployment (%s)',
+    async (picture) => {
+      const { opened, view } = await answered(WITH_REQUESTS);
+      const recorded = (
+        await goldenMaster(WITH_REQUESTS, 'listDeploymentRequests', 'qits-deployments')
+      ).deploymentRequests as { id: string; applicationName: string }[];
+      const pending = view.getByRole('region', { name: 'Pending' });
+      const completed = view.getByRole('region', { name: 'Completed' });
+      await expect.element(pending).toMatchTextContent(recorded[0].applicationName);
+      await expect.element(pending).toMatchTextContent('Held for manual deployment');
+      await expect.element(pending).toMatchTextContent('nothing queued yet');
+      await expect.element(completed).toMatchTextContent('The last 10, newest first.');
+      await expect.element(completed).toMatchTextContent(recorded[1].applicationName);
+      await expect.element(completed).toMatchTextContent('High');
+      await expect.element(completed).toMatchTextContent('Gate met');
+      await expect.element(completed).toMatchTextContent('Active');
+      await expect.element(completed).toMatchTextContent('1 Jan 00:00');
+      await expect
+        .element(completed.getByRole('link', { name: 'Open' }))
+        .toHaveAttribute(
+          'href',
+          `/projects/${opened.project.slug}/deployments/requests/${recorded[1].id}`,
+        );
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it('says in the gate that a held request starts by itself', async () => {
     const { view } = await answered(STARTS_BY_ITSELF);
@@ -137,23 +144,30 @@ describe('DeploymentRequestsPage (screenshots)', () => {
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says who may read deployment requests', async () => {
-    const { opened, view } = await render();
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    listReads()[0]?.flush(null, { status: 403, statusText: 'Forbidden' });
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent(
-        'Reading deployment requests needs qits:admin, qits:admin-agent, qits:desk-admin, qits:desk, qits:agent or qits:system.',
-      );
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'refused'])(
+    'marks the page as loading, then says who may read deployment requests (%s)',
+    async (picture) => {
+      const { opened, view } = await render();
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      listReads()[0]?.flush(null, { status: 403, statusText: 'Forbidden' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent(
+          'Reading deployment requests needs qits:admin, qits:admin-agent, qits:desk-admin, qits:desk, qits:agent or qits:system.',
+        );
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+    },
+  );
 
   it('offers Retry when the read fails, and reads again', async () => {
     const { opened, view } = await render();

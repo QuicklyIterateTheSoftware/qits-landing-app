@@ -59,24 +59,35 @@ describe('ObservabilityRulePage (screenshots)', () => {
     open[0].flush(await goldenMaster(state, 'getMetricRule', OBS));
   }
 
-  it('shows the rule, its value over time against WARN and CRIT, and its transitions', async (context) => {
-    if (!(await recorded())) context.skip();
-    await page.viewport(1140, 1100);
-    const opened = await openRoute((project) => `/projects/${project.slug}/${PATH}`);
-    await answerRule(opened.project.slug);
-    await opened.settled();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('heading', { name: 'invoices p95 latency' })).toBeVisible();
-    await expect.element(view).toMatchTextContent('Warming up');
-    await expect.element(view.getByRole('img', { name: /^invoices p95 latency: / })).toBeVisible();
-    await expect
-      .element(view.getByRole('region', { name: 'Transitions' }))
-      .toMatchTextContent('no data→CRIT');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.for(['loaded', 'shell menus'])(
+    'shows the rule, its value over time against WARN and CRIT, and its transitions (%s)',
+    async (picture, context) => {
+      if (!(await recorded())) context.skip();
+      await page.viewport(1140, 1100);
+      const opened = await openRoute((project) => `/projects/${project.slug}/${PATH}`);
+      await answerRule(opened.project.slug);
+      await opened.settled();
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { name: 'invoices p95 latency' }))
+        .toBeVisible();
+      await expect.element(view).toMatchTextContent('Warming up');
+      await expect
+        .element(view.getByRole('img', { name: /^invoices p95 latency: / }))
+        .toBeVisible();
+      await expect
+        .element(view.getByRole('region', { name: 'Transitions' }))
+        .toMatchTextContent('no data→CRIT');
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it('open-metric-rule-issue issue: the open issue opens its work item', async () => {
     await page.viewport(1140, 1100);

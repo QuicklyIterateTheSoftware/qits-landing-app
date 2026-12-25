@@ -13,6 +13,7 @@ import {
   untracked,
   type ComponentRef,
 } from '@angular/core';
+import { RefKinds } from '$core/refs/ref-kinds';
 import { QitsWorkBriefs } from '$core/work/work-briefs';
 import { qitsCommitMessageRuns, type QitsCommitMessageRun } from './commit-message';
 import { QitsTextRef } from './text-ref';
@@ -24,17 +25,19 @@ export type QitsWorkIdsDisposer = () => void;
 const NOT_LINKED = new Set(['A', 'QITS-WORK-REF', 'QITS-TEXT-REF', 'SCRIPT', 'STYLE', 'TEXTAREA']);
 const NOTHING_TO_UNDO: QitsWorkIdsDisposer = () => undefined;
 
-/** A reference's place in the text: its element, and the text it stands for. */
+/** A reference's place in the text: its element, and what it draws. */
 interface Placed {
   readonly host: HTMLElement;
-  readonly text: string;
   readonly run: Exclude<QitsCommitMessageRun, { kind: 'text' }>;
 }
 
 /**
- * Draws the references in the text under `root`: every work id of `project` as a `<qits-work-ref>`,
- * in code too (qits-1898), and every release request, idea and mention outside code as a
+ * Draws the references in the text of `project` under `root` (`RefKinds` says what is one): every
+ * work id as a `<qits-work-ref>`, in code too (qits-1898), and every other one outside code as a
  * `<qits-text-ref>`. The text of a link stays as it is.
+ *
+ * Finding them reads the signals of the lists they are in, so an effect that calls this runs again
+ * when one of those arrives; drawing them reads none for it.
  */
 export function qitsLinkWorkIds(
   root: HTMLElement,
@@ -42,58 +45,73 @@ export function qitsLinkWorkIds(
   injector: Injector,
 ): QitsWorkIdsDisposer {
   if (!project || !isPlatformBrowser(injector.get(PLATFORM_ID))) return NOTHING_TO_UNDO;
-  const doc = root.ownerDocument;
-  const briefs = injector.get(QitsWorkBriefs);
-
-  const texts: Text[] = [];
-  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
-    acceptNode: (node) => {
-      if (node.nodeType === Node.TEXT_NODE) return NodeFilter.FILTER_ACCEPT;
-      return NOT_LINKED.has((node as Element).tagName)
-        ? NodeFilter.FILTER_REJECT
-        : NodeFilter.FILTER_SKIP;
+  const refKinds = injector.get(RefKinds);
+  const walker = root.ownerDocument.createTreeWalker(
+    root,
+    NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+    {
+      acceptNode: (node) => {
+        if (node.nodeType === Node.TEXT_NODE) return NodeFilter.FILTER_ACCEPT;
+        return NOT_LINKED.has((node as Element).tagName)
+          ? NodeFilter.FILTER_REJECT
+          : NodeFilter.FILTER_SKIP;
+      },
     },
-  });
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) texts.push(node as Text);
+  );
+  const texts: { readonly node: Text; readonly runs: readonly QitsCommitMessageRun[] }[] = [];
+  for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+    const where = node.parentElement?.closest('code, pre') ? 'code' : 'prose';
+    const runs = qitsCommitMessageRuns(
+      node.data,
+      project,
+      (word, text) => refKinds.find(word, text),
+      where,
+    );
+    if (runs.some((run) => run.kind !== 'text')) texts.push({ node, runs });
+  }
+  return texts.length ? untracked(() => draw(texts, injector)) : NOTHING_TO_UNDO;
+}
 
+function draw(
+  texts: readonly { readonly node: Text; readonly runs: readonly QitsCommitMessageRun[] }[],
+  injector: Injector,
+): QitsWorkIdsDisposer {
+  const briefs = injector.get(QitsWorkBriefs);
   const placed: Placed[] = [];
-  for (const text of texts) {
-    const where = text.parentElement?.closest('code, pre') ? 'code' : 'prose';
-    const runs = qitsCommitMessageRuns(text.data, project, where);
-    if (runs.every((run) => run.kind === 'text')) continue;
+  for (const { node, runs } of texts) {
+    const doc = node.ownerDocument;
     const pieces = doc.createDocumentFragment();
     for (const run of runs) {
       if (run.kind === 'text') {
         pieces.append(doc.createTextNode(run.text));
         continue;
       }
-      const isWorkItem = run.kind === 'ref';
-      if (isWorkItem) briefs.request(project, run.qualifiedId);
-      const host = doc.createElement(isWorkItem ? 'qits-work-ref' : 'qits-text-ref');
+      if (run.kind === 'ref') briefs.request(run.project, run.text);
+      const host = doc.createElement(run.kind === 'ref' ? 'qits-work-ref' : 'qits-text-ref');
       pieces.append(host);
-      placed.push({ host, text: isWorkItem ? run.qualifiedId : run.ref.text, run });
+      placed.push({ host, run });
     }
-    text.replaceWith(pieces);
+    node.replaceWith(pieces);
   }
-  if (!placed.length) return NOTHING_TO_UNDO;
 
   const appRef = injector.get(ApplicationRef);
   const environmentInjector = injector.get(EnvironmentInjector);
   const refs: { ref: ComponentRef<unknown>; host: HTMLElement; text: string }[] = [];
-  for (const { host, text, run } of placed) {
+  for (const { host, run } of placed) {
     const options = { hostElement: host, environmentInjector, elementInjector: injector };
     let ref: ComponentRef<unknown>;
     if (run.kind === 'ref') {
       ref = createComponent(QitsWorkRef, options);
-      ref.setInput('qualifiedId', run.qualifiedId);
+      ref.setInput('project', run.project);
+      ref.setInput('qualifiedId', run.text);
     } else {
       ref = createComponent(QitsTextRef, options);
-      ref.setInput('ref', run.ref);
+      ref.setInput('text', run.text);
+      ref.setInput('link', run.link);
     }
-    ref.setInput('project', project);
     appRef.attachView(ref.hostView);
     ref.changeDetectorRef.detectChanges();
-    refs.push({ ref, host, text });
+    refs.push({ ref, host, text: run.text });
   }
 
   let undone = false;
@@ -124,7 +142,8 @@ function restore(host: HTMLElement, original: string): void {
 }
 
 /**
- * Draws the references in the HTML rendered into its element (`qitsLinkWorkIds`).
+ * Draws the references in the HTML rendered into its element (`qitsLinkWorkIds`), and again when
+ * a list of what they may name arrives.
  */
 @Directive({ selector: '[qitsWorkRefs]' })
 export class QitsWorkRefs {
@@ -140,10 +159,7 @@ export class QitsWorkRefs {
     afterRenderEffect((onCleanup) => {
       const project = this.qitsWorkRefs();
       this.qitsWorkRefsHtml();
-      const undo = untracked(() =>
-        qitsLinkWorkIds(this.host.nativeElement, project, this.injector),
-      );
-      onCleanup(undo);
+      onCleanup(qitsLinkWorkIds(this.host.nativeElement, project, this.injector));
     });
   }
 }

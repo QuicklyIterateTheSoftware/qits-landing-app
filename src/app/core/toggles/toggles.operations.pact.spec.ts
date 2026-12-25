@@ -17,7 +17,7 @@ import type { InteractionSlug } from '../../interactions';
 import { togglesGoldenMasters as recorded } from '../../../testing/golden-masters';
 import { signInAs, stateBearer } from '../../../testing/state-bearer';
 import { STATUS_ONLY, TOGGLE_REFUSAL } from './toggles.consumes';
-import { TOGGLE_DETAIL, TOGGLE_LIST, TOGGLE_RULES_SAVE } from './toggles.operations';
+import { TOGGLE_DETAIL, TOGGLE_LIST, TOGGLE_RULES_SAVE, TOGGLE_SLUGS } from './toggles.operations';
 
 /**
  * qits-landing-app's pact with qits-toggles-service (qits-2704, `toggles.operations.ts`), the whole
@@ -27,6 +27,7 @@ import { TOGGLE_DETAIL, TOGGLE_LIST, TOGGLE_RULES_SAVE } from './toggles.operati
  *   editor's read (`show-toggle`) and a save (`save-toggle-rules`, the recorded list: a USER, a TIME
  *   and the STATIC rule), answered with the toggle at its next version; never used by a deployed
  *   pact, no removal ticket (both `null`);
+ *   Its list also answers which toggle a text names (`find-text-references`, qits-5272);
  * - "a toggle has an open removal ticket, asked by an admin" (qits-2726): the same list and read,
  *   the toggle last used at a frozen instant and its removal ticket `qits-1`;
  * - "a toggle is declared, sent malformed rules by an admin": a save refused with 400, naming the
@@ -141,7 +142,7 @@ describe('qits-landing-app → qits-toggles-service pact: the toggles', () => {
   });
 
   it('declares the provider this spec binds, on every operation', () => {
-    for (const operation of [TOGGLE_LIST, TOGGLE_DETAIL, TOGGLE_RULES_SAVE]) {
+    for (const operation of [TOGGLE_LIST, TOGGLE_DETAIL, TOGGLE_RULES_SAVE, TOGGLE_SLUGS]) {
       expect(operation.provider).toBe(PROVIDER);
     }
   });
@@ -159,6 +160,15 @@ describe('qits-landing-app → qits-toggles-service pact: the toggles', () => {
       expect(smoke?.rules?.map((rule) => rule.kind)).toEqual(['STATIC']);
       expect(smoke?.lastUsedAt).toBeNull();
       expect(smoke?.removalTicket).toBeNull();
+    }));
+
+  it('find-text-references: a text’s toggle is looked up among the declared ones', () =>
+    given(ADMIN, 'getToggles', 'find-text-references', TOGGLE_SLUGS.consumes, {
+      $: 'atLeastOne',
+    }).executeTest(async (server) => {
+      const { data, error } = await at(server.url, () => TOGGLE_SLUGS.fetch({}));
+      expect(error).toBeUndefined();
+      expect(data).toEqual([{ slug: SMOKE }]);
     }));
 
   it('show-toggle: the rule editor reads the toggle, its rules and its version', () =>

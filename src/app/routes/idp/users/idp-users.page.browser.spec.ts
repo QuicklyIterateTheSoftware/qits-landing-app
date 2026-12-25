@@ -24,23 +24,32 @@ describe('IdpUsersPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  it('shows the idp’s users page in a frame filling the main slot', async () => {
-    await page.viewport(1140, 900);
-    const opened = await openRoute('/idp/users');
-    const frame = opened.page.querySelector('iframe');
-    expect(frame?.getAttribute('src')).toBe(`${TEST_IDP}/idp/users`);
-    expect(frame?.getAttribute('title')).toBe('IdP admin: Users');
-    await standInIdpFrame(frame!, 'users');
-    const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'IdP admin', exact: true }))
-      .toHaveAttribute('aria-current', 'true');
-    await expect
-      .element(navigation.getByRole('link', { name: 'Users', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('users', { kind: 'DATA' });
-    await shootShellMenus(opened, 'users');
-  });
+  it.each(['users', 'shell menus'])(
+    'shows the idp’s users page in a frame filling the main slot (%s)',
+    async (picture) => {
+      await page.viewport(1140, 900);
+      const opened = await openRoute('/idp/users');
+      const frame = opened.page.querySelector('iframe');
+      expect(frame?.getAttribute('src')).toBe(`${TEST_IDP}/idp/users`);
+      expect(frame?.getAttribute('title')).toBe('IdP admin: Users');
+      await standInIdpFrame(frame!, 'users');
+      const navigation = page
+        .elementLocator(opened.frame)
+        .getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'IdP admin', exact: true }))
+        .toHaveAttribute('aria-current', 'true');
+      await expect
+        .element(navigation.getByRole('link', { name: 'Users', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'users') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('users', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'users');
+      }
+    },
+  );
 });

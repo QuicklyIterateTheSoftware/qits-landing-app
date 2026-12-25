@@ -118,76 +118,92 @@ describe('SwarmNodeContainersPage (screenshots)', () => {
     }
   }
 
-  it('lists the running containers by default, the tab current', async (context) => {
-    if (!(await recorded(SWARM))) context.skip();
-    const { opened, view } = await render();
-    const show = view.getByRole('group', { name: 'Show' });
-    await expect
-      .element(show.getByRole('button', { name: 'Running (1)' }))
-      .toHaveAttribute('aria-pressed', 'true');
-    await expect.element(show.getByRole('button', { name: 'Stopped (1)' })).toBeVisible();
-    await expect.element(show.getByRole('button', { name: 'All (2)' })).toBeVisible();
-    await expect.element(view).toMatchTextContent('1 running container, newest first.');
-    const header = view.getByRole('table', { name: 'Containers' }).getByRole('row').first();
-    await expect
-      .element(header)
-      .toMatchTextContent(/Name\s*Image\s*State\s*Health\s*Status\s*Created\s*Ports/);
-    const rows = rowTexts(view);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatch(
-      /dev-qits-ci\.1\.k4g0nn1ld7o272jl7fciatg6m\s*b248472f7a8e .*qits-ci:3e501b6 running\s*healthy Up 4 hours \(healthy\) 23 Aug 2026 8080\/tcp Logs/,
-    );
-    // The running row opens a shell in its container (qits-2356).
-    await expect
-      .element(
-        view.getByRole('button', { name: 'Open bash in dev-qits-ci.1.k4g0nn1ld7o272jl7fciatg6m' }),
-      )
-      .toBeVisible();
-    await expect
-      .element(
-        view.getByRole('button', { name: 'Open sh in dev-qits-ci.1.k4g0nn1ld7o272jl7fciatg6m' }),
-      )
-      .toBeVisible();
-    // The tab row is the layout's, outside the routed tab.
-    await expect
-      .element(
-        page
-          .elementLocator(opened.frame)
-          .getByRole('navigation', { name: 'Swarm node' })
-          .getByRole('link', {
-            name: 'Containers',
+  it.for(['containers', 'shell menus'])(
+    'lists the running containers by default, the tab current (%s)',
+    async (picture, context) => {
+      if (!(await recorded(SWARM))) context.skip();
+      const { opened, view } = await render();
+      const show = view.getByRole('group', { name: 'Show' });
+      await expect
+        .element(show.getByRole('button', { name: 'Running (1)' }))
+        .toHaveAttribute('aria-pressed', 'true');
+      await expect.element(show.getByRole('button', { name: 'Stopped (1)' })).toBeVisible();
+      await expect.element(show.getByRole('button', { name: 'All (2)' })).toBeVisible();
+      await expect.element(view).toMatchTextContent('1 running container, newest first.');
+      const header = view.getByRole('table', { name: 'Containers' }).getByRole('row').first();
+      await expect
+        .element(header)
+        .toMatchTextContent(/Name\s*Image\s*State\s*Health\s*Status\s*Created\s*Ports/);
+      const rows = rowTexts(view);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatch(
+        /dev-qits-ci\.1\.k4g0nn1ld7o272jl7fciatg6m\s*b248472f7a8e .*qits-ci:3e501b6 running\s*healthy Up 4 hours \(healthy\) 23 Aug 2026 8080\/tcp Logs/,
+      );
+      // The running row opens a shell in its container (qits-2356).
+      await expect
+        .element(
+          view.getByRole('button', {
+            name: 'Open bash in dev-qits-ci.1.k4g0nn1ld7o272jl7fciatg6m',
           }),
-      )
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('containers', { kind: 'DATA' });
-    await shootShellMenus(opened, 'containers');
-  });
+        )
+        .toBeVisible();
+      await expect
+        .element(
+          view.getByRole('button', { name: 'Open sh in dev-qits-ci.1.k4g0nn1ld7o272jl7fciatg6m' }),
+        )
+        .toBeVisible();
+      // The tab row is the layout's, outside the routed tab.
+      await expect
+        .element(
+          page
+            .elementLocator(opened.frame)
+            .getByRole('navigation', { name: 'Swarm node' })
+            .getByRole('link', {
+              name: 'Containers',
+            }),
+        )
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'containers') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('containers', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'containers');
+      }
+    },
+  );
 
-  it('shows the stopped containers, and all of them, without reading again', async (context) => {
-    if (!(await recorded(SWARM))) context.skip();
-    const { opened, view } = await render();
-    await view.getByRole('button', { name: 'Stopped (1)' }).click();
-    await opened.idle();
-    expect(rowTexts(view)).toHaveLength(1);
-    expect(rowTexts(view)[0]).toMatch(
-      /a-stopped-one\s*aa11bb22cc33 .*old:1 exited\s*— Exited \(137\) 3 days ago 20 Aug 2026 — Logs$/,
-    );
-    // A stopped container has no shell to open (qits-2356).
-    expect(view.getByRole('button', { name: /^Open (bash|sh) in / }).elements()).toHaveLength(0);
-    await expect.element(view).toMatchTextContent('1 stopped container, newest first.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('stopped', { kind: 'DATA' });
-    await view.getByRole('button', { name: 'All (2)' }).click();
-    await opened.idle();
-    expect(rowTexts(view)).toHaveLength(2);
-    await expect.element(view).toMatchTextContent('2 containers, newest first.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('all', { kind: 'DATA' });
-  });
+  it.for(['stopped', 'all'])(
+    'shows the stopped containers, and all of them, without reading again (%s)',
+    async (picture, context) => {
+      if (!(await recorded(SWARM))) context.skip();
+      const { opened, view } = await render();
+      await view.getByRole('button', { name: 'Stopped (1)' }).click();
+      await opened.idle();
+      expect(rowTexts(view)).toHaveLength(1);
+      expect(rowTexts(view)[0]).toMatch(
+        /a-stopped-one\s*aa11bb22cc33 .*old:1 exited\s*— Exited \(137\) 3 days ago 20 Aug 2026 — Logs$/,
+      );
+      // A stopped container has no shell to open (qits-2356).
+      expect(view.getByRole('button', { name: /^Open (bash|sh) in / }).elements()).toHaveLength(0);
+      await expect.element(view).toMatchTextContent('1 stopped container, newest first.');
+      if (picture === 'stopped') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('stopped', { kind: 'DATA' });
+      }
+      await view.getByRole('button', { name: 'All (2)' }).click();
+      await opened.idle();
+      expect(rowTexts(view)).toHaveLength(2);
+      await expect.element(view).toMatchTextContent('2 containers, newest first.');
+      if (picture === 'all') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('all', { kind: 'DATA' });
+      }
+    },
+  );
 
   it('says the node runs no containers', async (context) => {
     if (!(await recorded(NO_CONTAINERS))) context.skip();
@@ -222,27 +238,34 @@ describe('SwarmNodeContainersPage (screenshots)', () => {
       .toMatchScreenshot('remote', { kind: 'NO_DATA' });
   });
 
-  it('marks the tab as loading, then says the containers cannot be read, with Retry', async (context) => {
-    if (!(await recorded(SWARM))) context.skip();
-    const { opened, view } = await open();
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    http.expectOne(LIST).flush(null, { status: 503, statusText: 'Service Unavailable' });
-    await opened.settled();
-    await expect
-      .element(view)
-      .toMatchTextContent('The node’s containers cannot be read right now.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('unavailable', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    http.expectOne(LIST).flush(await goldenMaster(SWARM, 'listNodeContainers', SYSTEM));
-    await opened.settled();
-    expect(rowTexts(view)).toHaveLength(1);
-  });
+  it.for(['loading', 'unavailable'])(
+    'marks the tab as loading, then says the containers cannot be read, with Retry (%s)',
+    async (picture, context) => {
+      if (!(await recorded(SWARM))) context.skip();
+      const { opened, view } = await open();
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      http.expectOne(LIST).flush(null, { status: 503, statusText: 'Service Unavailable' });
+      await opened.settled();
+      await expect
+        .element(view)
+        .toMatchTextContent('The node’s containers cannot be read right now.');
+      if (picture === 'unavailable') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      http.expectOne(LIST).flush(await goldenMaster(SWARM, 'listNodeContainers', SYSTEM));
+      await opened.settled();
+      expect(rowTexts(view)).toHaveLength(1);
+    },
+  );
 
   it('reads the containers again on Refresh', async (context) => {
     if (!(await recorded(SWARM))) context.skip();

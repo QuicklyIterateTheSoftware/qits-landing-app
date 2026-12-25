@@ -82,22 +82,29 @@ describe('NetworkAccessPage (screenshots)', () => {
     return opened;
   }
 
-  it('lists the peers, the private edge and the connect line', async () => {
-    const opened = await render('announced');
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('table', { name: 'Managed by hand' }))
-      .toMatchTextContent('laptop');
-    await expect.element(view).toMatchTextContent('46.224.171.33:47812');
-    await expect.element(view).toMatchTextContent('qits network-access up');
-    await expect
-      .element(view.getByRole('button', { name: 'Download WireGuard config' }))
-      .toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.each(['loaded', 'shell menus'])(
+    'lists the peers, the private edge and the connect line (%s)',
+    async (picture) => {
+      const opened = await render('announced');
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('table', { name: 'Managed by hand' }))
+        .toMatchTextContent('laptop');
+      await expect.element(view).toMatchTextContent('46.224.171.33:47812');
+      await expect.element(view).toMatchTextContent('qits network-access up');
+      await expect
+        .element(view.getByRole('button', { name: 'Download WireGuard config' }))
+        .toBeVisible();
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it('open-onboarding-from-network-access open: the onboarding link beside Add device opens the Onboarding page', async () => {
     const opened = await render('announced');

@@ -10,6 +10,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../testing/browser/app-route';
+import { movableClock } from '../../../../../testing/browser/clock';
 import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
 
 const SWARM = 'a single-node swarm';
@@ -24,9 +25,6 @@ interface FakeStream {
   readyState: number;
   close(): void;
 }
-
-/** Lets `ms` of real time pass (the stream's reopen and the refresh's debounce are real timers). */
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Screenshots of the System section's swarm secrets page (qits-2350) inside the shell
@@ -101,49 +99,58 @@ describe('SwarmSecretsPage (screenshots)', () => {
     return { opened, view: page.elementLocator(opened.page) };
   }
 
-  it('lists the swarm’s secrets, each with the services using it, and no value', async () => {
-    const { opened, view } = await render(SWARM);
-    await expect
-      .element(view.getByRole('heading', { name: 'Swarm secrets', exact: true }))
-      .toBeVisible();
-    await expect.element(view).toMatchTextContent('Secret values are never shown');
-    await expect.element(view).toMatchTextContent('2 secrets, 1 unused');
-    const table = view.getByRole('table', { name: 'Secrets' });
-    const rows = table.getByRole('row').elements();
-    expect(rows).toHaveLength(3);
-    expect(rows[0].textContent).toMatch(/Name\s*ID\s*Used by\s*Labels\s*Created\s*Updated/);
-    expect(rows[0].textContent).not.toContain('Driver');
-    // The recorded dates are inspect's instants (qits-2487), drawn the way the config page draws
-    // them.
-    const [hetzner, signing] = await goldenMaster<{ createdAt: string; updatedAt: string }[]>(
-      SWARM,
-      'listSwarmSecrets',
-      SYSTEM,
-    );
-    expect(rows[1].textContent).toMatch(
-      new RegExp(
-        `qits-dns-hetzner-token-2d945672e91b\\s*x4kq7v2m9p1c\\s*Unused\\s*qits\\.platform\\.deployments\\.target=platform\\s*${formatInstant(hetzner.createdAt)}\\s*${formatInstant(hetzner.updatedAt)}`,
-      ),
-    );
-    expect(rows[2].textContent).toMatch(
-      new RegExp(
-        `qits-platform-idp-signing-key\\s*jvbcnrfhrbn8\\s*dev-qits-artifacts\\s*—\\s*${formatInstant(signing.createdAt)}\\s*${formatInstant(signing.updatedAt)}`,
-      ),
-    );
-    expect(rows[2].textContent).not.toContain('Unused');
-    // The root sidebar's System stays current below the section, Secrets below it the page.
-    const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'System', exact: true }))
-      .toHaveAttribute('aria-current', 'true');
-    await expect
-      .element(navigation.getByRole('link', { name: 'Secrets', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('secrets', { kind: 'DATA' });
-    await shootShellMenus(opened, 'secrets');
-  });
+  it.each(['secrets', 'shell menus'])(
+    'lists the swarm’s secrets, each with the services using it, and no value (%s)',
+    async (picture) => {
+      const { opened, view } = await render(SWARM);
+      await expect
+        .element(view.getByRole('heading', { name: 'Swarm secrets', exact: true }))
+        .toBeVisible();
+      await expect.element(view).toMatchTextContent('Secret values are never shown');
+      await expect.element(view).toMatchTextContent('2 secrets, 1 unused');
+      const table = view.getByRole('table', { name: 'Secrets' });
+      const rows = table.getByRole('row').elements();
+      expect(rows).toHaveLength(3);
+      expect(rows[0].textContent).toMatch(/Name\s*ID\s*Used by\s*Labels\s*Created\s*Updated/);
+      expect(rows[0].textContent).not.toContain('Driver');
+      // The recorded dates are inspect's instants (qits-2487), drawn the way the config page draws
+      // them.
+      const [hetzner, signing] = await goldenMaster<{ createdAt: string; updatedAt: string }[]>(
+        SWARM,
+        'listSwarmSecrets',
+        SYSTEM,
+      );
+      expect(rows[1].textContent).toMatch(
+        new RegExp(
+          `qits-dns-hetzner-token-2d945672e91b\\s*x4kq7v2m9p1c\\s*Unused\\s*qits\\.platform\\.deployments\\.target=platform\\s*${formatInstant(hetzner.createdAt)}\\s*${formatInstant(hetzner.updatedAt)}`,
+        ),
+      );
+      expect(rows[2].textContent).toMatch(
+        new RegExp(
+          `qits-platform-idp-signing-key\\s*jvbcnrfhrbn8\\s*dev-qits-artifacts\\s*—\\s*${formatInstant(signing.createdAt)}\\s*${formatInstant(signing.updatedAt)}`,
+        ),
+      );
+      expect(rows[2].textContent).not.toContain('Unused');
+      // The root sidebar's System stays current below the section, Secrets below it the page.
+      const navigation = page
+        .elementLocator(opened.frame)
+        .getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'System', exact: true }))
+        .toHaveAttribute('aria-current', 'true');
+      await expect
+        .element(navigation.getByRole('link', { name: 'Secrets', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'secrets') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('secrets', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'secrets');
+      }
+    },
+  );
 
   it('says a swarm holding no secrets holds none', async () => {
     const { opened, view } = await render(NO_SECRETS);
@@ -156,25 +163,32 @@ describe('SwarmSecretsPage (screenshots)', () => {
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says the swarm cannot be read, with Retry', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    await refuse(opened, 503, 'Service Unavailable');
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect.element(view).toMatchTextContent('The swarm cannot be read right now.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('unavailable', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    // Retry reads again (one open read); answered with a status, so the case needs no recording.
-    await refuse(opened, 503, 'Service Unavailable');
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-  });
+  it.each(['loading', 'unavailable'])(
+    'marks the page as loading, then says the swarm cannot be read, with Retry (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      await refuse(opened, 503, 'Service Unavailable');
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      await expect.element(view).toMatchTextContent('The swarm cannot be read right now.');
+      if (picture === 'unavailable') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      // Retry reads again (one open read); answered with a status, so the case needs no recording.
+      await refuse(opened, 503, 'Service Unavailable');
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+    },
+  );
 
   it('says reading the swarm needs an admin role on a 403', async () => {
     const opened = await open();
@@ -194,9 +208,10 @@ describe('SwarmSecretsPage (screenshots)', () => {
   });
 
   it('reads the secrets again after a deployment went live', async () => {
+    const pass = movableClock();
     const { opened } = await render(SWARM);
     // The stream opens after `DomainEvents`' reopen debounce.
-    await wait(REOPEN_DEBOUNCE_MS + 50);
+    await pass(REOPEN_DEBOUNCE_MS + 50);
     expect(streams.length).toBeGreaterThan(0);
     streams.at(-1)!.onmessage?.({
       data: JSON.stringify({
@@ -207,7 +222,7 @@ describe('SwarmSecretsPage (screenshots)', () => {
     await opened.idle();
     expect(reads()).toHaveLength(0);
     // One read once the burst's debounce is over.
-    await wait(REFRESH_DEBOUNCE_MS + 100);
+    await pass(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     await answer(opened, SWARM);
   });

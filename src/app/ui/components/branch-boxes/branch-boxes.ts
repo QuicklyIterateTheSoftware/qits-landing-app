@@ -86,7 +86,7 @@ interface LineData {
  * nearest and the furthest the wheel scrolls the page. No box moves and no line can be drawn. What takes
  * the keyboard's focus outside the view is brought into it.
  *
- * Given `project` (a slug), each subject's work ids of that project are work references
+ * Given `project` (a slug), the ids in each subject are references
  * (`<qits-commit-message>`). Without one, the subject is plain text.
  */
 @Component({
@@ -288,7 +288,7 @@ export class BranchBoxesView {
   /** Drawn below the canvas for each opened commit, with its hash. */
   readonly expansion = input<TemplateRef<unknown>>();
   readonly toggle = output<string>();
-  /** The slug of the project whose work ids the subjects name; none draws them as plain text. */
+  /** The slug of the project whose commits these are; none draws the ids in them as plain text. */
   readonly project = input<string | undefined>(undefined);
 
   private readonly flow = viewChild(VflowComponent);

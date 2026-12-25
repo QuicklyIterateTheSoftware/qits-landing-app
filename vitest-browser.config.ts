@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
-import { playwright } from '@vitest/browser-playwright';
+import { playwright, PlaywrightBrowserProvider } from '@vitest/browser-playwright';
+import type { Browser } from 'playwright';
 import type { Plugin } from 'vite';
 import type { BrowserCommand } from 'vitest/node';
 import { defineConfig } from 'vitest/config';
@@ -285,26 +286,65 @@ const stubFigure: BrowserCommand<[pattern: string]> = async (context, pattern) =
 };
 
 /**
- * Chromium's flags for the screenshot tests: `--disable-partial-raster`. By default Chromium
- * re-rasters only the invalidated part of a tile, and the antialiased edge of a rounded corner
- * drawn that way can come out one colour step off the whole-tile result (seen on the cards: 2 to
- * 5 pixels, one step in one channel). What gets invalidated first changes from run to run, so the
- * same page gave different pixels. Rastering whole tiles every time makes it the same pixels.
+ * Chromium's flags for the screenshot tests.
  *
- * Set from a plugin because the Angular builder makes the provider itself: a `browser.provider` in
- * this file is merged into the config, but the browser is launched by the builder's provider, with
- * the builder's options. `configureVitest` runs before any browser starts, so swapping the
- * provider there is what reaches the launch.
+ * - `--disable-partial-raster`: by default Chromium re-rasters only the invalidated part of a tile,
+ *   and the antialiased edge of a rounded corner drawn that way can come out one colour step off the
+ *   whole-tile result (seen on the cards: 2 to 5 pixels, one step in one channel). What gets
+ *   invalidated first changes from run to run, so the same page gave different pixels. Rastering
+ *   whole tiles every time makes it the same pixels.
+ * - `--js-flags=--max-old-space-size=384`: a page runs many spec files, and its heap grew to 600 MB
+ *   and more before Chromium collected it (qits-5204). With the limit it is collected sooner, which
+ *   leaves room for more pages in the memory the release step gets.
  */
-const chromiumFlags: Plugin = {
-  name: 'qits:chromium-flags',
+const CHROMIUM_FLAGS = ['--disable-partial-raster', '--js-flags=--max-old-space-size=384'];
+
+/**
+ * Vitest's Playwright provider, with a browser of its own for every page (ticket qits-5204). Vitest
+ * opens all pages in one browser, which draws them and takes their pictures one after the other: a
+ * picture took twice as long with four pages as with one. With a browser each it takes as long as
+ * alone.
+ */
+class BrowserPerPage extends PlaywrightBrowserProvider {
+  private readonly others: Browser[] = [];
+  private opened: Promise<void> = Promise.resolve();
+
+  /** One page after the other: the provider launches a browser whenever it holds none. */
+  override openPage(...page: Parameters<PlaywrightBrowserProvider['openPage']>): Promise<void> {
+    this.opened = this.opened.then(() => {
+      if (this.browser) this.others.push(this.browser);
+      this.browser = null;
+      return super.openPage(...page);
+    });
+    return this.opened;
+  }
+
+  override async close(): Promise<void> {
+    await super.close();
+    await Promise.all(this.others.map((browser) => browser.close()));
+  }
+}
+
+/**
+ * Puts {@link CHROMIUM_FLAGS} and {@link BrowserPerPage} in place. From a plugin because the Angular
+ * builder makes the provider itself: a `browser.provider` in this file is merged into the config,
+ * but the browser is launched by the builder's provider, with the builder's options.
+ * `configureVitest` runs before any browser starts, so swapping the provider there is what reaches
+ * the launch.
+ */
+const chromium: Plugin = {
+  name: 'qits:chromium',
   configureVitest({ project }) {
     const browser = project.config.browser;
     if (browser.provider?.name !== 'playwright') return;
-    browser.provider = playwright({
+    const options = {
       ...(browser.provider.options as Parameters<typeof playwright>[0]),
-      launchOptions: { args: ['--disable-partial-raster'] },
-    });
+      launchOptions: { args: CHROMIUM_FLAGS },
+    };
+    browser.provider = {
+      ...playwright(options),
+      providerFactory: (of) => new BrowserPerPage(of, options),
+    };
   },
 };
 
@@ -315,26 +355,23 @@ export default defineConfig({
   // naming the route only for the page specs (`*.page.browser.spec.ts`), as the route ledger does.
   // `refs`: a screenshot whose file was never downloaded is matched by the hash in its `.baselines/` reference (qits-3418), so CI renders without pulling.
   // ledger.plugin: writes the route ledger at the end of the run (see `goldenMasterRoutes` above).
-  plugins: [
-    chromiumFlags,
-    screenshotReferences({ freezes: true, refs: '.baselines' }),
-    ledger.plugin,
-  ],
+  plugins: [chromium, screenshotReferences({ freezes: true, refs: '.baselines' }), ledger.plugin],
   test: {
     // Vitest 5 moved the default to .vitest/attachments; keep the ignored path the docs name.
     attachmentsDir: '.vitest-attachments',
-    // Two browser pages run spec files side by side (qits-3360). Vitest's default is the CPU count
-    // minus one, which is 1 in a 2-CPU CI slot: every file ran after the other while the container
-    // used a third of its CPU, waiting on frames. With two pages the run uses about 1.2 CPUs and
-    // peaks at 4.8 GB of the slot's 6 GB; the references come out byte-identical. Each page is one
-    // file at a time (`isolate: false` shares it between files), as before.
-    maxWorkers: 2,
+    // Three browser pages run spec files side by side (qits-5204), each one file at a time
+    // (`isolate: false` shares it between files) and with a browser of its own (`BrowserPerPage`).
+    // More pages finish sooner and slow each test down, and a test has 5 s. Measured on a busy
+    // workstation: with three pages the 1,668 tests took under five minutes and the slowest 2.2 s.
+    // Six pages peak at 4.3 GB of the release step's 6 GB, and on a busy build machine ten tests
+    // reached the 5 s. The workspace image sets VITEST_MAX_WORKERS, which wins over this.
+    maxWorkers: 3,
     // Vitest gives `expect.poll` and `expect.element` one second, which a busy node exceeds now and
     // then: one late image failed a whole release run (qits-4748). A pass takes no longer.
-    // A release machine under full load draws several times slower than an idle one: a test of 2 s took
-    // 15 s there and failed (qits-5015). A longer limit only makes a real failure later.
-    testTimeout: 60_000,
-    expect: { poll: { timeout: 15_000 } },
+    // A test takes at most about 2 s (qits-5204). One that needs this limit is broken, or waits for
+    // a real clock: move the clock instead (`movableClock()`, `src/testing/browser/clock.ts`).
+    testTimeout: 5_000,
+    expect: { poll: { timeout: 4_000 } },
     browser: {
       commands: {
         goldenMaster,

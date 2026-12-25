@@ -197,45 +197,54 @@ describe('WorkCreatePage (screenshots)', () => {
       return { opened, view };
     }
 
-    it('offers nobody, the users and the live agents, and shows the chosen name', async () => {
-      const { opened, view } = await picking();
-      const users = await goldenMaster(ADMIN, 'listUserSubjects', 'qits-idp');
-      const { agents } = await goldenMaster(AGENTS, 'listAgents', 'qits-workspaces');
-      http.expectOne(USERS).flush(users);
-      await opened.settled();
-      await expect
-        .element(view.getByRole('group', { name: 'Users' }).getByRole('option'))
-        .toHaveTextContent(users[0].username);
-      expect(
-        view.getByRole('group', { name: 'Agents' }).getByRole('option').elements(),
-      ).toHaveLength(agents.length);
-      await commands.parkPointer();
-      await expect
-        .element(page.elementLocator(opened.frame))
-        .toMatchScreenshot('assignee-open', { kind: 'DATA' });
-      await view.getByRole('option', { name: agents[0].entityId, exact: true }).click();
-      await expect
-        .element(view.getByRole('combobox', { name: 'Assignee' }))
-        .toHaveValue(agents[0].entityId);
+    it.each(['assignee-open', 'assignee-refused', 'shell menus'])(
+      'offers nobody, the users and the live agents, and shows the chosen name (%s)',
+      async (picture) => {
+        const { opened, view } = await picking();
+        const users = await goldenMaster(ADMIN, 'listUserSubjects', 'qits-idp');
+        const { agents } = await goldenMaster(AGENTS, 'listAgents', 'qits-workspaces');
+        http.expectOne(USERS).flush(users);
+        await opened.settled();
+        await expect
+          .element(view.getByRole('group', { name: 'Users' }).getByRole('option'))
+          .toHaveTextContent(users[0].username);
+        expect(
+          view.getByRole('group', { name: 'Agents' }).getByRole('option').elements(),
+        ).toHaveLength(agents.length);
+        await commands.parkPointer();
+        if (picture === 'assignee-open') {
+          await expect
+            .element(page.elementLocator(opened.frame))
+            .toMatchScreenshot('assignee-open', { kind: 'DATA' });
+        }
+        await view.getByRole('option', { name: agents[0].entityId, exact: true }).click();
+        await expect
+          .element(view.getByRole('combobox', { name: 'Assignee' }))
+          .toHaveValue(agents[0].entityId);
 
-      // The frame now lists agents: its menu's exits must be on a shot of this page (qits-2225).
-      await shootShellMenus(opened, 'assignee');
+        // The frame now lists agents: its menu's exits must be on a shot of this page (qits-2225).
+        if (picture === 'shell menus') {
+          await shootShellMenus(opened, 'assignee');
+        }
 
-      // The service's refusal of a holder, in its words (qits-projects records none yet).
-      await view.getByRole('textbox', { name: 'Title' }).fill('Faster builds');
-      await view.getByRole('button', { name: 'Create' }).click();
-      await opened.settled();
-      const message = `assigneeId names no agent of ${opened.project.slug} that still exists.`;
-      http
-        .expectOne('/projects/api/work')
-        .flush({ message }, { status: 400, statusText: 'Bad Request' });
-      await opened.settled();
-      await expect.element(view.getByRole('alert')).toMatchTextContent(message);
-      await expect
-        .element(page.elementLocator(opened.frame))
-        .toMatchScreenshot('assignee-refused', { kind: 'ERROR' });
-      expect(reached()).toEqual(['create-work-item:refused']);
-    });
+        // The service's refusal of a holder, in its words (qits-projects records none yet).
+        await view.getByRole('textbox', { name: 'Title' }).fill('Faster builds');
+        await view.getByRole('button', { name: 'Create' }).click();
+        await opened.settled();
+        const message = `assigneeId names no agent of ${opened.project.slug} that still exists.`;
+        http
+          .expectOne('/projects/api/work')
+          .flush({ message }, { status: 400, statusText: 'Bad Request' });
+        await opened.settled();
+        await expect.element(view.getByRole('alert')).toMatchTextContent(message);
+        if (picture === 'assignee-refused') {
+          await expect
+            .element(page.elementLocator(opened.frame))
+            .toMatchScreenshot('assignee-refused', { kind: 'ERROR' });
+        }
+        expect(reached()).toEqual(['create-work-item:refused']);
+      },
+    );
 
     it('says that the users may not be listed (403), and still offers the agents', async () => {
       const { opened, view } = await picking();

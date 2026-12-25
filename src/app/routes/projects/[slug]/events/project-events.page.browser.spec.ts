@@ -70,31 +70,45 @@ describe('ProjectEventsPage (screenshots)', () => {
     return opened;
   }
 
-  it('lists the project’s events, newest first, with what each concerns', async () => {
-    const opened = await open(RECENT);
-    const view = page.elementLocator(opened.page);
-    const rows = view.getByRole('listitem');
-    await expect.element(rows.first()).toMatchTextContent('SCMPublishCommit');
-    expect(rows.elements().map((row) => row.querySelector('button')?.textContent?.trim())).toEqual([
-      expect.stringContaining('SCMPublishCommit'),
-      expect.stringContaining('EntityTransitioned'),
-      expect.stringContaining('BuildStatusChanged'),
-      expect.stringContaining('ReleaseRequestStateChanged'),
-    ]);
-    // Beside each name, what tells it apart from another event of that name (qits-2908).
-    expect(
-      rows.elements().map((row) => row.querySelector('button .font-mono')?.textContent),
-    ).toEqual(['89abcde', 'REPORTED → REFINED', 'RUNNING → SUCCEEDED · VERIFY', 'PENDING → READY']);
-    await expect.element(rows.first()).toMatchTextContent('1 Jan 2026 00:00:00Z · 4m ago');
-    await expect
-      .element(view.getByRole('link', { name: `${opened.project.slug}-42` }))
-      .toBeVisible();
-    await expect.element(view.getByRole('link', { name: 'qits-ci-service-rr-12' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('populated', { kind: 'DATA' });
-    await shootShellMenus(opened, 'populated');
-  });
+  it.each(['populated', 'shell menus'])(
+    'lists the project’s events, newest first, with what each concerns (%s)',
+    async (picture) => {
+      const opened = await open(RECENT);
+      const view = page.elementLocator(opened.page);
+      const rows = view.getByRole('listitem');
+      await expect.element(rows.first()).toMatchTextContent('SCMPublishCommit');
+      expect(
+        rows.elements().map((row) => row.querySelector('button')?.textContent?.trim()),
+      ).toEqual([
+        expect.stringContaining('SCMPublishCommit'),
+        expect.stringContaining('EntityTransitioned'),
+        expect.stringContaining('BuildStatusChanged'),
+        expect.stringContaining('ReleaseRequestStateChanged'),
+      ]);
+      // Beside each name, what tells it apart from another event of that name (qits-2908).
+      expect(
+        rows.elements().map((row) => row.querySelector('button .font-mono')?.textContent),
+      ).toEqual([
+        '89abcde',
+        'REPORTED → REFINED',
+        'RUNNING → SUCCEEDED · VERIFY',
+        'PENDING → READY',
+      ]);
+      await expect.element(rows.first()).toMatchTextContent('1 Jan 2026 00:00:00Z · 4m ago');
+      await expect
+        .element(view.getByRole('link', { name: `${opened.project.slug}-42` }))
+        .toBeVisible();
+      await expect.element(view.getByRole('link', { name: 'qits-ci-service-rr-12' })).toBeVisible();
+      if (picture === 'populated') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('populated', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'populated');
+      }
+    },
+  );
 
   it('offers the stored types to filter by', async () => {
     const opened = await open(RECENT);
@@ -161,43 +175,50 @@ describe('ProjectEventsPage (screenshots)', () => {
     expect(view.getByRole('listitem').elements()).toHaveLength(1);
   });
 
-  it('narrows the list to a chosen type, and opens a row to the whole event', async () => {
-    const opened = await open(RECENT);
-    const view = page.elementLocator(opened.page);
-    await view.getByRole('button', { name: 'All types' }).click();
-    await view.getByRole('checkbox', { name: 'ReleaseRequestStateChanged' }).click();
-    await opened.settled();
-    const read = eventsRead();
-    expect(new URLSearchParams(read.request.urlWithParams.split('?')[1]).get('name')).toBe(
-      'ReleaseRequestStateChanged',
-    );
-    read.flush(await goldenMaster(FILTERED, 'listEvents', 'qits-events'));
-    await opened.settled();
-    // The panel closes on a click outside it.
-    await view.getByRole('heading', { name: 'Events', exact: true }).click();
-    await expect
-      .element(view.getByRole('listitem'))
-      .toMatchTextContent('ReleaseRequestStateChanged');
-    expect(view.getByRole('listitem').elements()).toHaveLength(1);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('filtered', { kind: 'DATA' });
+  it.each(['filtered', 'filtered-detail'])(
+    'narrows the list to a chosen type, and opens a row to the whole event (%s)',
+    async (picture) => {
+      const opened = await open(RECENT);
+      const view = page.elementLocator(opened.page);
+      await view.getByRole('button', { name: 'All types' }).click();
+      await view.getByRole('checkbox', { name: 'ReleaseRequestStateChanged' }).click();
+      await opened.settled();
+      const read = eventsRead();
+      expect(new URLSearchParams(read.request.urlWithParams.split('?')[1]).get('name')).toBe(
+        'ReleaseRequestStateChanged',
+      );
+      read.flush(await goldenMaster(FILTERED, 'listEvents', 'qits-events'));
+      await opened.settled();
+      // The panel closes on a click outside it.
+      await view.getByRole('heading', { name: 'Events', exact: true }).click();
+      await expect
+        .element(view.getByRole('listitem'))
+        .toMatchTextContent('ReleaseRequestStateChanged');
+      expect(view.getByRole('listitem').elements()).toHaveLength(1);
+      if (picture === 'filtered') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('filtered', { kind: 'DATA' });
+      }
 
-    await view.getByRole('listitem').getByRole('button').click();
-    await opened.settled();
-    await expect.element(view.getByRole('heading', { name: 'Event', exact: true })).toBeVisible();
-    await expect
-      .element(view)
-      .toMatchTextContent('"publisher": "eu.wohlben.qits:qits-projects-service"');
-    await expect.element(view).toMatchTextContent('"state": "READY"');
-    // No UUID in the rows or the opened event (epic qits-2909).
-    expect(opened.page.textContent).not.toMatch(
-      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
-    );
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('filtered-detail', { kind: 'DATA' });
-  });
+      await view.getByRole('listitem').getByRole('button').click();
+      await opened.settled();
+      await expect.element(view.getByRole('heading', { name: 'Event', exact: true })).toBeVisible();
+      await expect
+        .element(view)
+        .toMatchTextContent('"publisher": "eu.wohlben.qits:qits-projects-service"');
+      await expect.element(view).toMatchTextContent('"state": "READY"');
+      // No UUID in the rows or the opened event (epic qits-2909).
+      expect(opened.page.textContent).not.toMatch(
+        /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+      );
+      if (picture === 'filtered-detail') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('filtered-detail', { kind: 'DATA' });
+      }
+    },
+  );
 
   it('says so when no event of the project matches', async () => {
     const opened = await open(NONE);
@@ -208,25 +229,32 @@ describe('ProjectEventsPage (screenshots)', () => {
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says it failed, with Retry', async () => {
-    await page.viewport(1140, 900);
-    const opened = await openRoute((project) => `/projects/${project.slug}/events`);
-    http
-      .expectOne('/events/api/events/names')
-      .flush(await goldenMaster(NAMES, 'listEventNames', 'qits-events'));
-    const read = eventsRead();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    read.flush(null, { status: 500, statusText: 'Server Error' });
-    await opened.settled();
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('error', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'error'])(
+    'marks the page as loading, then says it failed, with Retry (%s)',
+    async (picture) => {
+      await page.viewport(1140, 900);
+      const opened = await openRoute((project) => `/projects/${project.slug}/events`);
+      http
+        .expectOne('/events/api/events/names')
+        .flush(await goldenMaster(NAMES, 'listEventNames', 'qits-events'));
+      const read = eventsRead();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      read.flush(null, { status: 500, statusText: 'Server Error' });
+      await opened.settled();
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      if (picture === 'error') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+    },
+  );
 
   /**
    * Lets the navigation an exit started finish, and answers every read the page it left for makes

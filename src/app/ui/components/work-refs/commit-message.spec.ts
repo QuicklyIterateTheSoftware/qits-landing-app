@@ -1,39 +1,50 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { textRefLink } from '$core/refs/text-ref-links';
+import type { FoundRef } from '$core/refs/ref-kinds';
+import type { RefWord } from '$core/refs/ref-words';
+import { SelectedProject } from '$core/projects/selected-project';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
+import { resourceStub } from '../../../../testing/resource-stub';
 import { QitsCommitMessage, qitsCommitMessageRuns } from './commit-message';
 
 const IDEA = '0192f3a4-1b2c-7d3e-8f40-5a6b7c8d9e0f';
 
-/** The runs, short: text as a string, a reference as its kind and text. */
+/** Knows the ids of `qits`, `nodes-4`, `ws-proof` and `@desk` (`RefKinds` has the real rule). */
+function find(word: RefWord): FoundRef | undefined {
+  if (word.text === 'nodes-4') return { kind: 'work-item', project: 'nodes' };
+  if (word.kind === 'work-item' && word.text.startsWith('qits-')) {
+    return { kind: 'work-item', project: 'qits' };
+  }
+  if (!['ws-proof', '@desk'].includes(word.text)) return undefined;
+  return { kind: 'link', link: { exit: {} as never, params: { of: word.value } } };
+}
+
+/** The runs, short: text as a string, a reference as its text and where it leads. */
 const runs = (message: string, project?: string, rendered?: 'prose' | 'code') =>
-  qitsCommitMessageRuns(message, project, rendered).map((run) => {
+  qitsCommitMessageRuns(message, project, find, rendered).map((run) => {
     if (run.kind === 'text') return run.text;
-    return run.kind === 'ref' ? ['work-item', run.qualifiedId] : [run.ref.kind, run.ref.text];
+    return [run.text, run.kind === 'ref' ? run.project : run.link?.params];
   });
 
 describe('qitsCommitMessageRuns', () => {
-  it("finds the project's work ids, and leaves any other slug's as text", () => {
-    expect(runs('fix(qits-12): UTF-8 for qits-13, other-4 and QITS-5', 'qits')).toEqual([
+  it('splits a text at the words that name something, each with where it leads', () => {
+    expect(runs('fix(qits-12): UTF-8 for nodes-4, other-4 on ws-proof', 'qits')).toEqual([
       'fix(',
-      ['work-item', 'qits-12'],
+      ['qits-12', 'qits'],
       '): UTF-8 for ',
-      ['work-item', 'qits-13'],
-      ', other-4 and QITS-5',
+      ['nodes-4', 'nodes'],
+      ', other-4 on ',
+      ['ws-proof', { of: 'ws-proof' }],
     ]);
   });
 
-  it('finds release requests, ideas and mentions', () => {
-    expect(runs(`qits-ci-service-rr-3 from idea:${IDEA}, ask @desk or @ops`, 'qits')).toEqual([
-      ['release-request', 'qits-ci-service-rr-3'],
-      ' from ',
-      ['idea', `idea:${IDEA}`],
-      ', ask ',
-      ['mention', '@desk'],
+  it('keeps every mention, one that leads nowhere without a link', () => {
+    expect(runs('ask @desk or @ops', 'qits')).toEqual([
+      'ask ',
+      ['@desk', { of: 'desk' }],
       ' or ',
-      ['mention', '@ops'],
+      ['@ops', undefined],
     ]);
   });
 
@@ -41,17 +52,8 @@ describe('qitsCommitMessageRuns', () => {
     expect(runs('bump @angular/core', 'qits')).toEqual(['bump @angular/core']);
   });
 
-  it("finds the project's idea ids, and leaves any other slug's as text", () => {
-    expect(runs('from qits-i-12, not other-i-3 or QITS-i-4', 'qits')).toEqual([
-      'from ',
-      ['idea', 'qits-i-12'],
-      ', not other-i-3 or QITS-i-4',
-    ]);
-    expect(runs('from qits-i-12', 'qits-i')).toEqual(['from qits-i-12']);
-  });
-
   it('is all text without a project, and nothing for no message', () => {
-    expect(runs('qits-12 @desk a-rr-1')).toEqual(['qits-12 @desk a-rr-1']);
+    expect(runs('qits-12 @desk ws-proof')).toEqual(['qits-12 @desk ws-proof']);
     expect(runs('', 'qits')).toEqual([]);
   });
 
@@ -59,12 +61,8 @@ describe('qitsCommitMessageRuns', () => {
     expect(runs('run `qits-12 @desk`', 'qits')).toEqual(['run `qits-12 @desk`']);
   });
 
-  it('in rendered code finds only work ids; a backtick left there masks nothing', () => {
-    expect(runs('`qits-12` @desk a-rr-1 qits-i-1', 'qits', 'code')).toEqual([
-      '`',
-      ['work-item', 'qits-12'],
-      '` @desk a-rr-1 qits-i-1',
-    ]);
+  it('in rendered code emphasises no mention; a backtick left there masks nothing', () => {
+    expect(runs('`qits-12` @ops', 'qits', 'code')).toEqual(['`', ['qits-12', 'qits'], '` @ops']);
   });
 });
 
@@ -75,7 +73,7 @@ describe('qitsCommitMessageRuns', () => {
   </button>`,
 })
 class Row {
-  readonly message = `a-rr-1 idea:${IDEA.toUpperCase()} qits-i-12 @Desk @ops`;
+  readonly message = `idea:${IDEA.toUpperCase()} qits-i-12 @Desk @ops`;
   readonly project = signal<string | undefined>('qits');
   readonly pressed = signal(0);
 }
@@ -89,7 +87,6 @@ describe('QitsCommitMessage', () => {
   }
 
   const HREFS = [
-    '/projects/qits/releases/requests/a-rr-1',
     `/projects/qits/ideas/detail/${IDEA}`,
     '/projects/qits/ideas/detail/qits-i-12',
     '/projects/qits/desk',
@@ -100,17 +97,16 @@ describe('QitsCommitMessage', () => {
       providers: [
         provideRouter([{ path: '**', children: [] }]),
         provideQitsWorkBriefs(async () => []),
+        { provide: SelectedProject, useValue: { projects: resourceStub({ entries: [] }) } },
       ],
     });
   });
 
   it('links to the pages as declared exits, a mention of anyone else emphasised', () => {
-    TestBed.configureTestingModule({ providers: [textRefLink] });
     const { fixture, element } = render('qits');
     const links = [...element.querySelectorAll('a')];
     expect(links.map((a) => a.getAttribute('href'))).toEqual(HREFS);
     expect(links.map((a) => a.getAttribute('data-qits-outcome'))).toEqual([
-      'open-text-ref:releaseRequest',
       'open-text-ref:idea',
       'open-text-ref:idea',
       'open-text-ref:desk',
@@ -123,12 +119,6 @@ describe('QitsCommitMessage', () => {
     links[0].dispatchEvent(click);
     expect(click.defaultPrevented).toBe(true);
     expect(fixture.componentInstance.pressed()).toBe(0);
-  });
-
-  it('links to the bare paths without the app’s own links', () => {
-    const { element } = render('qits');
-    const links = [...element.querySelectorAll('a')];
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(HREFS);
   });
 
   it('is plain text without a project', () => {

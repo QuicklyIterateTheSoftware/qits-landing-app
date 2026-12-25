@@ -95,49 +95,59 @@ describe('ObservabilityErrorPage (screenshots)', () => {
     return rendered;
   }
 
-  it('shows the issue: where, when, how often by the hour, and its sample', async () => {
-    const { opened, view } = await loaded();
-    await expect
-      .element(view.getByRole('heading', { level: 2 }))
-      .toMatchTextContent('IllegalStateException: invoice store unreachable');
-    await expect
-      .element(view.getByRole('region', { name: 'Where' }))
-      .toMatchTextContent('2026.1230.090000 → 2026.1231.120000');
-    await expect
-      .element(view.getByRole('region', { name: 'Where' }))
-      .toMatchTextContent('eu.example.InvoiceResource.list');
-    await expect
-      .element(view.getByRole('region', { name: 'When' }))
-      .toMatchTextContent('1 Jan 2026 00:00:00Z');
-    const often = view.getByRole('region', { name: 'How often' });
-    await expect.element(often).toMatchTextContent('3 occurrences in all');
-    await expect.element(often).toMatchTextContent('peak 3');
-    expect(opened.page.querySelectorAll('[data-bar]')).toHaveLength(168);
-    await expect
-      .element(view.getByRole('link', { name: 'Show log lines' }))
-      .toHaveAttribute(
-        'href',
-        `/projects/${opened.project.slug}/observability/logs?fingerprint=${FINGERPRINT}&level=ERROR`,
-      );
-    await expect
-      .element(view.getByRole('link', { name: 'Open trace' }))
-      .toHaveAttribute(
-        'href',
-        `/projects/${opened.project.slug}/observability/traces/6a1f0c2b9d8e47f3a5b4c3d2e1f00a01?source=_service%2Fqits-example`,
-      );
-    const tickets = view.getByRole('region', { name: 'Tickets' });
-    await expect
-      .element(tickets.getByRole('link', { name: 'contract-00000001-1' }))
-      .toHaveAttribute('href', `/projects/${opened.project.slug}/work/detail/contract-00000001-1`);
-    await expect.element(tickets).toMatchTextContent('Export answers 500 for an empty quarter');
-    await expect.element(tickets).toMatchTextContent('reported');
-    await view.getByText('Stack trace').click();
-    await expect.element(view.getByText(/at eu\.example\.InvoiceResource\.list/)).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.each(['loaded', 'shell menus'])(
+    'shows the issue: where, when, how often by the hour, and its sample (%s)',
+    async (picture) => {
+      const { opened, view } = await loaded();
+      await expect
+        .element(view.getByRole('heading', { level: 2 }))
+        .toMatchTextContent('IllegalStateException: invoice store unreachable');
+      await expect
+        .element(view.getByRole('region', { name: 'Where' }))
+        .toMatchTextContent('2026.1230.090000 → 2026.1231.120000');
+      await expect
+        .element(view.getByRole('region', { name: 'Where' }))
+        .toMatchTextContent('eu.example.InvoiceResource.list');
+      await expect
+        .element(view.getByRole('region', { name: 'When' }))
+        .toMatchTextContent('1 Jan 2026 00:00:00Z');
+      const often = view.getByRole('region', { name: 'How often' });
+      await expect.element(often).toMatchTextContent('3 occurrences in all');
+      await expect.element(often).toMatchTextContent('peak 3');
+      expect(opened.page.querySelectorAll('[data-bar]')).toHaveLength(168);
+      await expect
+        .element(view.getByRole('link', { name: 'Show log lines' }))
+        .toHaveAttribute(
+          'href',
+          `/projects/${opened.project.slug}/observability/logs?fingerprint=${FINGERPRINT}&level=ERROR`,
+        );
+      await expect
+        .element(view.getByRole('link', { name: 'Open trace' }))
+        .toHaveAttribute(
+          'href',
+          `/projects/${opened.project.slug}/observability/traces/6a1f0c2b9d8e47f3a5b4c3d2e1f00a01?source=_service%2Fqits-example`,
+        );
+      const tickets = view.getByRole('region', { name: 'Tickets' });
+      await expect
+        .element(tickets.getByRole('link', { name: 'contract-00000001-1' }))
+        .toHaveAttribute(
+          'href',
+          `/projects/${opened.project.slug}/work/detail/contract-00000001-1`,
+        );
+      await expect.element(tickets).toMatchTextContent('Export answers 500 for an empty quarter');
+      await expect.element(tickets).toMatchTextContent('reported');
+      await view.getByText('Stack trace').click();
+      await expect.element(view.getByText(/at eu\.example\.InvoiceResource\.list/)).toBeVisible();
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it('dismiss-error-issue: Dismiss, confirmed, shows the issue DISMISSED', async () => {
     const { opened, view } = await loaded();
@@ -267,19 +277,26 @@ describe('ObservabilityErrorPage (screenshots)', () => {
       .toMatchScreenshot('missing', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says a refusal needs qits:admin', async () => {
-    const { opened, view } = await render();
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    for (const read of open(ISSUE)) read.flush(null, { status: 403, statusText: 'Forbidden' });
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent('Reading error issues needs qits:admin.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'refused'])(
+    'marks the page as loading, then says a refusal needs qits:admin (%s)',
+    async (picture) => {
+      const { opened, view } = await render();
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      for (const read of open(ISSUE)) read.flush(null, { status: 403, statusText: 'Forbidden' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent('Reading error issues needs qits:admin.');
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+    },
+  );
 });

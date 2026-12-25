@@ -27,6 +27,8 @@ import type { Consumed } from '@qits/angular';
  */
 export const LEFT_OUT_FIELDS: ReadonlySet<string> = new Set([
   'name',
+  // Also left out for an agent of a work item: the item's id names the project.
+  'projectSlug',
   'adhoc',
   'leader',
   'host',
@@ -280,6 +282,22 @@ export const PROJECT_AGENTS = [
   'agents[].leader',
   'agents[].host',
 ] as const;
+
+/**
+ * `REFERABLE_AGENTS`: what a text names of an ACTIVE agent (`core/refs/ref-kinds.ts`, qits-5272): its
+ * workspace (`ws-<workspaceRowId>`) and an ad-hoc one's name. The project is `projectSlug`, or that
+ * of the work item (`entityId`), where the agent has one.
+ */
+export const LIST_REFERABLE_AGENTS = [
+  'agents[].agentId',
+  'agents[].name',
+  'agents[].entityId',
+  'agents[].projectSlug',
+  'agents[].workspaceRowId',
+] as const;
+
+/** The ACTIVE agents, by what a text names of them. */
+export type ReferableAgents = Consumed<ListAgentsResponses[200], typeof LIST_REFERABLE_AGENTS>;
 
 /** One of the project's ACTIVE agents, with its waits and attention, cut to what the page reads. */
 export type ProjectStatusAgent = NonNullable<

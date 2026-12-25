@@ -67,43 +67,50 @@ describe('RepositoryArtifactsPage (screenshots)', () => {
   const sidebar = () => page.getByRole('navigation', { name: 'qits' });
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
-  it('lists what the repository publishes, with the repository sidebar open', async () => {
-    const opened = await render();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('heading', { level: 1 })).toHaveTextContent('Artifacts');
-    await expect.element(view.getByRole('link', { name: 'qits/contract-service' })).toBeVisible();
-    await expect
-      .element(view.getByRole('link', { name: '@contracts/contract-service' }))
-      .toBeVisible();
-    const entries = sidebar().getByRole('list', { name: 'Repository' }).getByRole('link');
-    expect(entries.elements().map((a) => a.textContent?.trim())).toEqual([
-      '← Components',
-      'Overview',
-      'Code',
-      'Commits',
-      'Artifacts',
-      'Docs',
-      'Contracts',
-      'Entities',
-      'UI builder',
-      'Release requests',
-      'Feature parity',
-      'Depends on',
-      'Dependents',
-    ]);
-    await expect
-      .element(sidebar().getByRole('link', { name: 'Artifacts' }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(sidebar().getByRole('link', { name: 'Overview' }))
-      .not.toHaveAttribute('aria-current');
-    // The project's sections are not rendered while a repository is open.
-    expect(sidebar().getByRole('link', { name: 'Work', exact: true }).query()).toBeNull();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('populated', { kind: 'DATA' });
-    await shootShellMenus(opened, 'populated');
-  });
+  it.each(['populated', 'shell menus'])(
+    'lists what the repository publishes, with the repository sidebar open (%s)',
+    async (picture) => {
+      const opened = await render();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('heading', { level: 1 })).toHaveTextContent('Artifacts');
+      await expect.element(view.getByRole('link', { name: 'qits/contract-service' })).toBeVisible();
+      await expect
+        .element(view.getByRole('link', { name: '@contracts/contract-service' }))
+        .toBeVisible();
+      const entries = sidebar().getByRole('list', { name: 'Repository' }).getByRole('link');
+      expect(entries.elements().map((a) => a.textContent?.trim())).toEqual([
+        '← Components',
+        'Overview',
+        'Code',
+        'Commits',
+        'Artifacts',
+        'Docs',
+        'Contracts',
+        'Entities',
+        'UI builder',
+        'Release requests',
+        'Feature parity',
+        'Depends on',
+        'Dependents',
+      ]);
+      await expect
+        .element(sidebar().getByRole('link', { name: 'Artifacts' }))
+        .toHaveAttribute('aria-current', 'page');
+      await expect
+        .element(sidebar().getByRole('link', { name: 'Overview' }))
+        .not.toHaveAttribute('aria-current');
+      // The project's sections are not rendered while a repository is open.
+      expect(sidebar().getByRole('link', { name: 'Work', exact: true }).query()).toBeNull();
+      if (picture === 'populated') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('populated', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'populated');
+      }
+    },
+  );
 
   it('lists a frontend’s npm package and its routes site', async () => {
     const opened = await render('contract-frontend');

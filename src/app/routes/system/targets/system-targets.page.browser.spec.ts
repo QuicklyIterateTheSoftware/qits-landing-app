@@ -11,6 +11,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../testing/browser/app-route';
+import { movableClock } from '../../../../testing/browser/clock';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 import { BUSY_PREPARER, IDLE_PREPARER } from '../../../../testing/preparer-states';
 import {
@@ -56,9 +57,6 @@ interface FakeStream {
   readyState: number;
   close(): void;
 }
-
-/** Lets `ms` of real time pass (the stream's reopen, the refresh's debounce, the sign-in poll). */
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Screenshots of the System section's Targets page (qits-2351) inside the shell (`openRoute`),
@@ -220,55 +218,66 @@ describe('SystemTargetsPage (screenshots)', () => {
 
   const shot = (opened: OpenedRoute) => expect.element(page.elementLocator(opened.frame));
 
-  it('lists the targets, each with its connection, slots, sign-ins and health', async () => {
-    const { opened, view, card } = await render();
-    await expect.element(view.getByRole('heading', { name: 'Targets', exact: true })).toBeVisible();
-    await expect.element(view).toMatchTextContent('1 target');
-    await expect.element(card.getByRole('heading', { name: 'lab' })).toBeVisible();
-    await expect.element(card).toMatchTextContent('the lab box');
-    await expect.element(card).toMatchTextContent('node-1');
-    await expect.element(card.getByText('Connected', { exact: true })).toBeVisible();
-    await expect
-      .element(card)
-      .toMatchTextContent('Connected since 1 Jan 2026 · runner frozen-token-1');
-    await expect.element(card).toMatchTextContent('Slots · 2/6 slots in use');
-    const slots = card
-      .getByRole('row')
-      .elements()
-      .map((row) => row.textContent?.trim());
-    expect(slots[1]).toMatch(/workspace\s*1\s*2\s*—/);
-    expect(slots[2]).toMatch(/desk\s*1\s*1\s*—/);
-    // Release memory (qits-3532) is a row of its own, as memory; the recorded target offers none.
-    expect(slots[3]).toMatch(/^release\s*none$/);
-    await expect.element(card.getByText('PRESENT', { exact: true })).toBeVisible();
-    await expect.element(card.getByText('ABSENT', { exact: true })).toBeVisible();
-    await expect
-      .element(card.getByRole('button', { name: 'Sign in to Claude again' }))
-      .toBeVisible();
-    await expect.element(card.getByRole('button', { name: 'Sign in to Kimi' })).toBeVisible();
-    await expect.element(card.getByText('Passed', { exact: true })).toBeVisible();
-    // The recorded memory reports nothing yet, so no Memory or Host memory line; the node memory
-    // reserve is the service's own figure, there from the start.
-    expect(card.getByText(/^Memory:/).elements()).toHaveLength(0);
-    expect(card.getByText(/^Host memory:/).elements()).toHaveLength(0);
-    await expect.element(card).toMatchTextContent('Node memory reserve 2.00 GiB');
-    await expect
-      .element(card)
-      .toMatchTextContent('Git mirror: off · leases clone from qits-githost');
-    // Not quarantined: no Greenlight.
-    expect(card.getByRole('button', { name: 'Greenlight' }).elements()).toHaveLength(0);
-    await expect.element(view.getByRole('region', { name: 'Declare a target' })).toBeVisible();
-    // The root sidebar's System stays current below the section, Targets below it the page.
-    const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'System', exact: true }))
-      .toHaveAttribute('aria-current', 'true');
-    await expect
-      .element(navigation.getByRole('link', { name: 'Targets', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await shot(opened).toMatchScreenshot('targets', { kind: 'DATA' });
-    await shootShellMenus(opened, 'targets');
-  });
+  it.each(['targets', 'shell menus'])(
+    'lists the targets, each with its connection, slots, sign-ins and health (%s)',
+    async (picture) => {
+      const { opened, view, card } = await render();
+      await expect
+        .element(view.getByRole('heading', { name: 'Targets', exact: true }))
+        .toBeVisible();
+      await expect.element(view).toMatchTextContent('1 target');
+      await expect.element(card.getByRole('heading', { name: 'lab' })).toBeVisible();
+      await expect.element(card).toMatchTextContent('the lab box');
+      await expect.element(card).toMatchTextContent('node-1');
+      await expect.element(card.getByText('Connected', { exact: true })).toBeVisible();
+      await expect
+        .element(card)
+        .toMatchTextContent('Connected since 1 Jan 2026 · runner frozen-token-1');
+      await expect.element(card).toMatchTextContent('Slots · 2/6 slots in use');
+      const slots = card
+        .getByRole('row')
+        .elements()
+        .map((row) => row.textContent?.trim());
+      expect(slots[1]).toMatch(/workspace\s*1\s*2\s*—/);
+      expect(slots[2]).toMatch(/desk\s*1\s*1\s*—/);
+      // Release memory (qits-3532) is a row of its own, as memory; the recorded target offers none.
+      expect(slots[3]).toMatch(/^release\s*none$/);
+      await expect.element(card.getByText('PRESENT', { exact: true })).toBeVisible();
+      await expect.element(card.getByText('ABSENT', { exact: true })).toBeVisible();
+      await expect
+        .element(card.getByRole('button', { name: 'Sign in to Claude again' }))
+        .toBeVisible();
+      await expect.element(card.getByRole('button', { name: 'Sign in to Kimi' })).toBeVisible();
+      await expect.element(card.getByText('Passed', { exact: true })).toBeVisible();
+      // The recorded memory reports nothing yet, so no Memory or Host memory line; the node memory
+      // reserve is the service's own figure, there from the start.
+      expect(card.getByText(/^Memory:/).elements()).toHaveLength(0);
+      expect(card.getByText(/^Host memory:/).elements()).toHaveLength(0);
+      await expect.element(card).toMatchTextContent('Node memory reserve 2.00 GiB');
+      await expect
+        .element(card)
+        .toMatchTextContent('Git mirror: off · leases clone from qits-githost');
+      // Not quarantined: no Greenlight.
+      expect(card.getByRole('button', { name: 'Greenlight' }).elements()).toHaveLength(0);
+      await expect.element(view.getByRole('region', { name: 'Declare a target' })).toBeVisible();
+      // The root sidebar's System stays current below the section, Targets below it the page.
+      const navigation = page
+        .elementLocator(opened.frame)
+        .getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'System', exact: true }))
+        .toHaveAttribute('aria-current', 'true');
+      await expect
+        .element(navigation.getByRole('link', { name: 'Targets', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'targets') {
+        await shot(opened).toMatchScreenshot('targets', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'targets');
+      }
+    },
+  );
 
   it('says no targets are declared yet, and keeps the form', async (context) => {
     // qits-system records the empty list from a later release than the pinned one.
@@ -282,20 +291,27 @@ describe('SystemTargetsPage (screenshots)', () => {
     await shot(opened).toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says the targets cannot be read, with Retry', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await shot(opened).toMatchScreenshot('loading', { kind: 'PENDING' });
-    reads()[0].flush(null, { status: 503, statusText: 'Service Unavailable' });
-    await opened.settled();
-    await expect.element(view).toMatchTextContent('The targets could not be read.');
-    await shot(opened).toMatchScreenshot('unavailable', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    await answer(opened, CONNECTED_WITH_LEASES);
-    await expect.element(view.getByRole('article', { name: 'lab' })).toBeVisible();
-  });
+  it.each(['loading', 'unavailable'])(
+    'marks the page as loading, then says the targets cannot be read, with Retry (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await shot(opened).toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      reads()[0].flush(null, { status: 503, statusText: 'Service Unavailable' });
+      await opened.settled();
+      await expect.element(view).toMatchTextContent('The targets could not be read.');
+      if (picture === 'unavailable') {
+        await shot(opened).toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      await answer(opened, CONNECTED_WITH_LEASES);
+      await expect.element(view.getByRole('article', { name: 'lab' })).toBeVisible();
+    },
+  );
 
   it('names the read roles on a 403', async () => {
     const opened = await open();
@@ -410,32 +426,39 @@ describe('SystemTargetsPage (screenshots)', () => {
     await shot(opened).toMatchScreenshot('deleted', { kind: 'DATA' });
   });
 
-  it('edit-target sent: Save sends only what changed, and the list is read again', async () => {
-    const { opened, card } = await render(DECLARED);
-    await card.getByRole('button', { name: 'Edit', exact: true }).click();
-    const form = card.getByRole('form', { name: 'Edit lab' });
-    await userEvent.fill(
-      form.getByRole('textbox', { name: 'Description' }),
-      'the lab box, rebuilt',
-    );
-    await userEvent.fill(form.getByRole('textbox', { name: 'desk', exact: true }), '0');
-    await opened.settled();
-    await shot(opened).toMatchScreenshot('edit', { kind: 'DATA' });
-    await form.getByRole('button', { name: 'Save' }).click();
-    await opened.idle();
-    const patch = one('PATCH', TARGET);
-    // The recorded request's body: only what changed.
-    expect(patch.request.body).toEqual({
-      description: 'the lab box, rebuilt',
-      reservations: { desk: 0 },
-    });
-    patch.flush(await goldenMaster(DECLARED, 'patchTarget', SYSTEM));
-    await opened.idle();
-    await answer(opened, DECLARED);
-    expect(reached()).toEqual(['edit-target:sent']);
-    await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');
-    await shot(opened).toMatchScreenshot('edited', { kind: 'DATA' });
-  });
+  it.each(['edit', 'edited'])(
+    'edit-target sent: Save sends only what changed, and the list is read again (%s)',
+    async (picture) => {
+      const { opened, card } = await render(DECLARED);
+      await card.getByRole('button', { name: 'Edit', exact: true }).click();
+      const form = card.getByRole('form', { name: 'Edit lab' });
+      await userEvent.fill(
+        form.getByRole('textbox', { name: 'Description' }),
+        'the lab box, rebuilt',
+      );
+      await userEvent.fill(form.getByRole('textbox', { name: 'desk', exact: true }), '0');
+      await opened.settled();
+      if (picture === 'edit') {
+        await shot(opened).toMatchScreenshot('edit', { kind: 'DATA' });
+      }
+      await form.getByRole('button', { name: 'Save' }).click();
+      await opened.idle();
+      const patch = one('PATCH', TARGET);
+      // The recorded request's body: only what changed.
+      expect(patch.request.body).toEqual({
+        description: 'the lab box, rebuilt',
+        reservations: { desk: 0 },
+      });
+      patch.flush(await goldenMaster(DECLARED, 'patchTarget', SYSTEM));
+      await opened.idle();
+      await answer(opened, DECLARED);
+      expect(reached()).toEqual(['edit-target:sent']);
+      await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');
+      if (picture === 'edited') {
+        await shot(opened).toMatchScreenshot('edited', { kind: 'DATA' });
+      }
+    },
+  );
 
   it('edit-target sent: slots the memory can never hold are refused beside the field', async () => {
     const { opened, card } = await render(DECLARED);
@@ -469,36 +492,45 @@ describe('SystemTargetsPage (screenshots)', () => {
     await shot(opened).toMatchScreenshot('edit-refused-memory', { kind: 'ERROR' });
   });
 
-  it('edit-target sent: a node memory reserve is set on a target on the global default', async (context) => {
-    // qits-system records the reserve's patch and a target holding its own from a later release
-    // than the pinned one (qits-2939).
-    if (!(await recorded(CONNECTED, 'patchTarget'))) context.skip();
-    if (!(await recorded(OWN_RESERVE, 'listTargets'))) context.skip();
-    const { opened, card } = await render();
-    await expect.element(card).toMatchTextContent('Node memory reserve 2.00 GiB (global default)');
-    await card.getByRole('button', { name: 'Edit', exact: true }).click();
-    const form = card.getByRole('form', { name: 'Edit lab' });
-    const reserve = form.getByRole('textbox', { name: 'Node memory reserve' });
-    await expect.element(reserve).toHaveValue('');
-    await expect.element(reserve).toHaveAttribute('placeholder', 'global default (2.00 GiB)');
-    await expect.element(form.getByRole('button', { name: 'Use global default' })).toBeDisabled();
-    await userEvent.fill(reserve, '9g');
-    await opened.settled();
-    await shot(opened).toMatchScreenshot('edit-reserve', { kind: 'DATA' });
-    await form.getByRole('button', { name: 'Save' }).click();
-    await opened.idle();
-    const patch = one('PATCH', TARGET);
-    // `a connected target`'s recorded request: the reserve alone.
-    expect(patch.request.body).toEqual({ nodeMemoryReserve: '9g' });
-    patch.flush(await goldenMaster(CONNECTED, 'patchTarget', SYSTEM));
-    await opened.idle();
-    await answer(opened, OWN_RESERVE);
-    expect(reached()).toEqual(['edit-target:sent']);
-    await expect
-      .element(card)
-      .toMatchTextContent('Node memory reserve 9.00 GiB (this target’s own)');
-    await shot(opened).toMatchScreenshot('reserve-own', { kind: 'DATA' });
-  });
+  it.for(['edit-reserve', 'reserve-own'])(
+    'edit-target sent: a node memory reserve is set on a target on the global default (%s)',
+    async (picture, context) => {
+      // qits-system records the reserve's patch and a target holding its own from a later release
+      // than the pinned one (qits-2939).
+      if (!(await recorded(CONNECTED, 'patchTarget'))) context.skip();
+      if (!(await recorded(OWN_RESERVE, 'listTargets'))) context.skip();
+      const { opened, card } = await render();
+      await expect
+        .element(card)
+        .toMatchTextContent('Node memory reserve 2.00 GiB (global default)');
+      await card.getByRole('button', { name: 'Edit', exact: true }).click();
+      const form = card.getByRole('form', { name: 'Edit lab' });
+      const reserve = form.getByRole('textbox', { name: 'Node memory reserve' });
+      await expect.element(reserve).toHaveValue('');
+      await expect.element(reserve).toHaveAttribute('placeholder', 'global default (2.00 GiB)');
+      await expect.element(form.getByRole('button', { name: 'Use global default' })).toBeDisabled();
+      await userEvent.fill(reserve, '9g');
+      await opened.settled();
+      if (picture === 'edit-reserve') {
+        await shot(opened).toMatchScreenshot('edit-reserve', { kind: 'DATA' });
+      }
+      await form.getByRole('button', { name: 'Save' }).click();
+      await opened.idle();
+      const patch = one('PATCH', TARGET);
+      // `a connected target`'s recorded request: the reserve alone.
+      expect(patch.request.body).toEqual({ nodeMemoryReserve: '9g' });
+      patch.flush(await goldenMaster(CONNECTED, 'patchTarget', SYSTEM));
+      await opened.idle();
+      await answer(opened, OWN_RESERVE);
+      expect(reached()).toEqual(['edit-target:sent']);
+      await expect
+        .element(card)
+        .toMatchTextContent('Node memory reserve 9.00 GiB (this target’s own)');
+      if (picture === 'reserve-own') {
+        await shot(opened).toMatchScreenshot('reserve-own', { kind: 'DATA' });
+      }
+    },
+  );
 
   it('edit-target sent: Use global default clears a target’s own reserve', async (context) => {
     if (!(await recorded(OWN_RESERVE, 'patchTarget'))) context.skip();
@@ -1012,36 +1044,43 @@ describe('SystemTargetsPage (screenshots)', () => {
     await shot(opened).toMatchScreenshot('maintenance', { kind: 'DATA' });
   });
 
-  it('start-target-maintenance sent: Start puts the target in maintenance, and the list is read again', async () => {
-    const { opened, card } = await render();
-    await expect.element(card).toMatchTextContent('Not in maintenance.');
-    await card.getByRole('button', { name: 'Start maintenance…' }).click();
-    const form = card.getByRole('form', { name: 'Start maintenance on lab' });
-    await userEvent.fill(form.getByLabelText('Until (optional)'), '2099-01-01T00:00');
-    await userEvent.fill(form.getByRole('textbox', { name: 'Reason' }), 'kernel upgrade');
-    await expect
-      .element(form.getByRole('checkbox', { name: 'End running leases' }))
-      .not.toBeChecked();
-    await opened.settled();
-    await shot(opened).toMatchScreenshot('start-maintenance', { kind: 'DATA' });
-    await form.getByRole('button', { name: 'Start maintenance', exact: true }).click();
-    await opened.idle();
-    const sent = one('POST', MAINTENANCE);
-    // `a connected target`'s recorded request: until 2099, its reason, and the leases drained.
-    expect(sent.request.body).toEqual({
-      until: new Date('2099-01-01T00:00').toISOString(),
-      reason: 'kernel upgrade',
-      leases: 'DRAIN',
-    });
-    sent.flush(await goldenMaster(CONNECTED, 'setTargetMaintenance', SYSTEM));
-    await opened.idle();
-    await answer(opened, WITH_MAINTENANCE_SCHEDULE);
-    expect(reached()).toEqual(['start-target-maintenance:sent']);
-    await expect
-      .element(card.getByRole('status'))
-      .toMatchTextContent('In maintenance: running leases finish, and no new lease starts here.');
-    await shot(opened).toMatchScreenshot('maintenance-started', { kind: 'DATA' });
-  });
+  it.each(['start-maintenance', 'maintenance-started'])(
+    'start-target-maintenance sent: Start puts the target in maintenance, and the list is read again (%s)',
+    async (picture) => {
+      const { opened, card } = await render();
+      await expect.element(card).toMatchTextContent('Not in maintenance.');
+      await card.getByRole('button', { name: 'Start maintenance…' }).click();
+      const form = card.getByRole('form', { name: 'Start maintenance on lab' });
+      await userEvent.fill(form.getByLabelText('Until (optional)'), '2099-01-01T00:00');
+      await userEvent.fill(form.getByRole('textbox', { name: 'Reason' }), 'kernel upgrade');
+      await expect
+        .element(form.getByRole('checkbox', { name: 'End running leases' }))
+        .not.toBeChecked();
+      await opened.settled();
+      if (picture === 'start-maintenance') {
+        await shot(opened).toMatchScreenshot('start-maintenance', { kind: 'DATA' });
+      }
+      await form.getByRole('button', { name: 'Start maintenance', exact: true }).click();
+      await opened.idle();
+      const sent = one('POST', MAINTENANCE);
+      // `a connected target`'s recorded request: until 2099, its reason, and the leases drained.
+      expect(sent.request.body).toEqual({
+        until: new Date('2099-01-01T00:00').toISOString(),
+        reason: 'kernel upgrade',
+        leases: 'DRAIN',
+      });
+      sent.flush(await goldenMaster(CONNECTED, 'setTargetMaintenance', SYSTEM));
+      await opened.idle();
+      await answer(opened, WITH_MAINTENANCE_SCHEDULE);
+      expect(reached()).toEqual(['start-target-maintenance:sent']);
+      await expect
+        .element(card.getByRole('status'))
+        .toMatchTextContent('In maintenance: running leases finish, and no new lease starts here.');
+      if (picture === 'maintenance-started') {
+        await shot(opened).toMatchScreenshot('maintenance-started', { kind: 'DATA' });
+      }
+    },
+  );
 
   it('start-target-maintenance sent: a refusal stays on the card, the form still open', async () => {
     const { opened, card } = await render();
@@ -1073,79 +1112,93 @@ describe('SystemTargetsPage (screenshots)', () => {
     await shot(opened).toMatchScreenshot('maintenance-ended', { kind: 'DATA' });
   });
 
-  it('remove-target-maintenance-schedule sent: the Schedules list the recurring windows, and Remove takes one away', async () => {
-    const { opened, card } = await render(WITH_MAINTENANCE_SCHEDULE);
-    await card.getByRole('button', { name: 'Schedules' }).click();
-    await opened.idle();
-    one('GET', SCHEDULES).flush(
-      await goldenMaster(WITH_MAINTENANCE_SCHEDULE, 'listTargetMaintenanceSchedules', SYSTEM),
-    );
-    await opened.settled();
-    const table = card.getByRole('table', { name: 'lab maintenance schedules' });
-    await expect.element(table).toMatchTextContent('Sat');
-    await expect.element(table).toMatchTextContent('22:00–06:00 (next day) Europe/Berlin');
-    await expect.element(table).toMatchTextContent('nightly backups');
-    await shot(opened).toMatchScreenshot('maintenance-schedules', { kind: 'DATA' });
-    await table.getByRole('button', { name: 'Remove' }).click();
-    await opened.idle();
-    // `a target with a maintenance schedule`'s recorded 204, which has no body.
-    one('DELETE', SCHEDULE).flush(null, { status: 204, statusText: 'No Content' });
-    await opened.idle();
-    one('GET', SCHEDULES).flush(
-      await goldenMaster(IN_MAINTENANCE, 'listTargetMaintenanceSchedules', SYSTEM),
-    );
-    await answer(opened, WITH_MAINTENANCE_SCHEDULE);
-    expect(reached()).toEqual(['remove-target-maintenance-schedule:sent']);
-    await expect.element(card.getByText('No recurring maintenance windows.')).toBeVisible();
-    await expect.element(card.getByText('Schedule removed.')).toBeVisible();
-    await shot(opened).toMatchScreenshot('maintenance-schedule-removed', { kind: 'DATA' });
-  });
+  it.each(['maintenance-schedules', 'maintenance-schedule-removed'])(
+    'remove-target-maintenance-schedule sent: the Schedules list the recurring windows, and Remove takes one away (%s)',
+    async (picture) => {
+      const { opened, card } = await render(WITH_MAINTENANCE_SCHEDULE);
+      await card.getByRole('button', { name: 'Schedules' }).click();
+      await opened.idle();
+      one('GET', SCHEDULES).flush(
+        await goldenMaster(WITH_MAINTENANCE_SCHEDULE, 'listTargetMaintenanceSchedules', SYSTEM),
+      );
+      await opened.settled();
+      const table = card.getByRole('table', { name: 'lab maintenance schedules' });
+      await expect.element(table).toMatchTextContent('Sat');
+      await expect.element(table).toMatchTextContent('22:00–06:00 (next day) Europe/Berlin');
+      await expect.element(table).toMatchTextContent('nightly backups');
+      if (picture === 'maintenance-schedules') {
+        await shot(opened).toMatchScreenshot('maintenance-schedules', { kind: 'DATA' });
+      }
+      await table.getByRole('button', { name: 'Remove' }).click();
+      await opened.idle();
+      // `a target with a maintenance schedule`'s recorded 204, which has no body.
+      one('DELETE', SCHEDULE).flush(null, { status: 204, statusText: 'No Content' });
+      await opened.idle();
+      one('GET', SCHEDULES).flush(
+        await goldenMaster(IN_MAINTENANCE, 'listTargetMaintenanceSchedules', SYSTEM),
+      );
+      await answer(opened, WITH_MAINTENANCE_SCHEDULE);
+      expect(reached()).toEqual(['remove-target-maintenance-schedule:sent']);
+      await expect.element(card.getByText('No recurring maintenance windows.')).toBeVisible();
+      await expect.element(card.getByText('Schedule removed.')).toBeVisible();
+      if (picture === 'maintenance-schedule-removed') {
+        await shot(opened).toMatchScreenshot('maintenance-schedule-removed', { kind: 'DATA' });
+      }
+    },
+  );
 
-  it('add-target-maintenance-schedule sent: Add schedule sends the days, times and zone, and the Schedules are read again', async () => {
-    const { opened, card } = await render(WITH_MAINTENANCE_SCHEDULE);
-    await card.getByRole('button', { name: 'Schedules' }).click();
-    await opened.idle();
-    one('GET', SCHEDULES).flush(
-      await goldenMaster(IN_MAINTENANCE, 'listTargetMaintenanceSchedules', SYSTEM),
-    );
-    await opened.settled();
-    await card.getByRole('button', { name: 'Add schedule…' }).click();
-    const form = card.getByRole('form', { name: 'Add a maintenance schedule to lab' });
-    await form.getByRole('checkbox', { name: 'Sat' }).click();
-    await form.getByRole('checkbox', { name: 'Sun' }).click();
-    await userEvent.fill(form.getByLabelText('Start', { exact: true }), '22:00');
-    await userEvent.fill(form.getByLabelText('End', { exact: true }), '06:00');
-    await userEvent.fill(form.getByRole('textbox', { name: 'Time zone' }), 'Europe/Berlin');
-    await userEvent.fill(form.getByRole('textbox', { name: 'Reason' }), 'nightly backups');
-    await opened.settled();
-    await shot(opened).toMatchScreenshot('add-maintenance-schedule', { kind: 'DATA' });
-    await form.getByRole('button', { name: 'Add schedule', exact: true }).click();
-    await opened.idle();
-    const sent = one('POST', SCHEDULES);
-    // `a target in maintenance`'s recorded request.
-    expect(sent.request.body).toEqual({
-      days: ['SATURDAY', 'SUNDAY'],
-      start: '22:00',
-      end: '06:00',
-      zone: 'Europe/Berlin',
-      reason: 'nightly backups',
-    });
-    sent.flush(await goldenMaster(IN_MAINTENANCE, 'addTargetMaintenanceSchedule', SYSTEM), {
-      status: 201,
-      statusText: 'Created',
-    });
-    await opened.idle();
-    one('GET', SCHEDULES).flush(
-      await goldenMaster(WITH_MAINTENANCE_SCHEDULE, 'listTargetMaintenanceSchedules', SYSTEM),
-    );
-    await answer(opened, WITH_MAINTENANCE_SCHEDULE);
-    expect(reached()).toEqual(['add-target-maintenance-schedule:sent']);
-    await expect.element(card.getByText('Schedule added.')).toBeVisible();
-    await expect
-      .element(card.getByRole('table', { name: 'lab maintenance schedules' }))
-      .toMatchTextContent('nightly backups');
-    await shot(opened).toMatchScreenshot('maintenance-schedule-added', { kind: 'DATA' });
-  });
+  it.each(['add-maintenance-schedule', 'maintenance-schedule-added'])(
+    'add-target-maintenance-schedule sent: Add schedule sends the days, times and zone, and the Schedules are read again (%s)',
+    async (picture) => {
+      const { opened, card } = await render(WITH_MAINTENANCE_SCHEDULE);
+      await card.getByRole('button', { name: 'Schedules' }).click();
+      await opened.idle();
+      one('GET', SCHEDULES).flush(
+        await goldenMaster(IN_MAINTENANCE, 'listTargetMaintenanceSchedules', SYSTEM),
+      );
+      await opened.settled();
+      await card.getByRole('button', { name: 'Add schedule…' }).click();
+      const form = card.getByRole('form', { name: 'Add a maintenance schedule to lab' });
+      await form.getByRole('checkbox', { name: 'Sat' }).click();
+      await form.getByRole('checkbox', { name: 'Sun' }).click();
+      await userEvent.fill(form.getByLabelText('Start', { exact: true }), '22:00');
+      await userEvent.fill(form.getByLabelText('End', { exact: true }), '06:00');
+      await userEvent.fill(form.getByRole('textbox', { name: 'Time zone' }), 'Europe/Berlin');
+      await userEvent.fill(form.getByRole('textbox', { name: 'Reason' }), 'nightly backups');
+      await opened.settled();
+      if (picture === 'add-maintenance-schedule') {
+        await shot(opened).toMatchScreenshot('add-maintenance-schedule', { kind: 'DATA' });
+      }
+      await form.getByRole('button', { name: 'Add schedule', exact: true }).click();
+      await opened.idle();
+      const sent = one('POST', SCHEDULES);
+      // `a target in maintenance`'s recorded request.
+      expect(sent.request.body).toEqual({
+        days: ['SATURDAY', 'SUNDAY'],
+        start: '22:00',
+        end: '06:00',
+        zone: 'Europe/Berlin',
+        reason: 'nightly backups',
+      });
+      sent.flush(await goldenMaster(IN_MAINTENANCE, 'addTargetMaintenanceSchedule', SYSTEM), {
+        status: 201,
+        statusText: 'Created',
+      });
+      await opened.idle();
+      one('GET', SCHEDULES).flush(
+        await goldenMaster(WITH_MAINTENANCE_SCHEDULE, 'listTargetMaintenanceSchedules', SYSTEM),
+      );
+      await answer(opened, WITH_MAINTENANCE_SCHEDULE);
+      expect(reached()).toEqual(['add-target-maintenance-schedule:sent']);
+      await expect.element(card.getByText('Schedule added.')).toBeVisible();
+      await expect
+        .element(card.getByRole('table', { name: 'lab maintenance schedules' }))
+        .toMatchTextContent('nightly backups');
+      if (picture === 'maintenance-schedule-added') {
+        await shot(opened).toMatchScreenshot('maintenance-schedule-added', { kind: 'DATA' });
+      }
+    },
+  );
 
   it('recalculate-target-slots sent: a refusal stays on the card', async () => {
     const { opened, card } = await render();
@@ -1187,27 +1240,34 @@ describe('SystemTargetsPage (screenshots)', () => {
     await shot(opened).toMatchScreenshot('recalculated', { kind: 'DATA' });
   });
 
-  it('rotate-target-token sent: a rotation shows the new one-time install line', async () => {
-    const { opened, card } = await render();
-    await card.getByRole('button', { name: 'Rotate registration token' }).click();
-    const form = card.getByRole('form', { name: 'Rotate the registration token of lab' });
-    await userEvent.fill(form.getByRole('textbox'), '2000');
-    await expect.element(form).toMatchTextContent('Slots is a whole number from 0 to 1024.');
-    await expect.element(form.getByRole('button', { name: 'Rotate' })).toBeDisabled();
-    await userEvent.fill(form.getByRole('textbox'), '2');
-    await opened.settled();
-    await shot(opened).toMatchScreenshot('rotate', { kind: 'DATA' });
-    await form.getByRole('button', { name: 'Rotate' }).click();
-    await opened.idle();
-    const rotate = one('POST', `${TARGET}/registration-token`);
-    expect(rotate.request.body).toEqual({ slots: 2 });
-    rotate.flush(await goldenMaster(REGISTERED_RUNNER, 'rotateTargetRegistrationToken', SYSTEM));
-    await opened.idle();
-    await answer(opened, CONNECTED_WITH_LEASES);
-    expect(reached()).toEqual(['rotate-target-token:sent']);
-    await expect.element(card.getByRole('button', { name: 'Copy install line' })).toBeVisible();
-    await shot(opened).toMatchScreenshot('rotated', { kind: 'DATA' });
-  });
+  it.each(['rotate', 'rotated'])(
+    'rotate-target-token sent: a rotation shows the new one-time install line (%s)',
+    async (picture) => {
+      const { opened, card } = await render();
+      await card.getByRole('button', { name: 'Rotate registration token' }).click();
+      const form = card.getByRole('form', { name: 'Rotate the registration token of lab' });
+      await userEvent.fill(form.getByRole('textbox'), '2000');
+      await expect.element(form).toMatchTextContent('Slots is a whole number from 0 to 1024.');
+      await expect.element(form.getByRole('button', { name: 'Rotate' })).toBeDisabled();
+      await userEvent.fill(form.getByRole('textbox'), '2');
+      await opened.settled();
+      if (picture === 'rotate') {
+        await shot(opened).toMatchScreenshot('rotate', { kind: 'DATA' });
+      }
+      await form.getByRole('button', { name: 'Rotate' }).click();
+      await opened.idle();
+      const rotate = one('POST', `${TARGET}/registration-token`);
+      expect(rotate.request.body).toEqual({ slots: 2 });
+      rotate.flush(await goldenMaster(REGISTERED_RUNNER, 'rotateTargetRegistrationToken', SYSTEM));
+      await opened.idle();
+      await answer(opened, CONNECTED_WITH_LEASES);
+      expect(reached()).toEqual(['rotate-target-token:sent']);
+      await expect.element(card.getByRole('button', { name: 'Copy install line' })).toBeVisible();
+      if (picture === 'rotated') {
+        await shot(opened).toMatchScreenshot('rotated', { kind: 'DATA' });
+      }
+    },
+  );
 
   it('request-target-health-check sent: a refusal stays on the card', async () => {
     const { opened, card } = await render();
@@ -1262,22 +1322,29 @@ describe('SystemTargetsPage (screenshots)', () => {
   // golden-master guard lets only a 204 flush nothing. Its pact row binds it, and the refusal
   // above reaches `request-target-login-check:sent`.
 
-  it('greenlight-target sent: Greenlight lifts a quarantine', async (context) => {
-    if (!(await recorded(QUARANTINED, 'listTargets'))) context.skip();
-    const { opened, card } = await render(QUARANTINED);
-    await expect.element(card.getByText('Quarantined', { exact: true })).toBeVisible();
-    // The quarantined card, its Greenlight shown.
-    await shot(opened).toMatchScreenshot('quarantined', { kind: 'DATA' });
-    await card.getByRole('button', { name: 'Greenlight' }).click();
-    await opened.idle();
-    one('POST', `${TARGET}/greenlight`).flush(
-      await goldenMaster(QUARANTINED, 'greenlightTarget', SYSTEM),
-    );
-    await opened.idle();
-    await answer(opened, DECLARED);
-    expect(reached()).toEqual(['greenlight-target:sent']);
-    await shot(opened).toMatchScreenshot('greenlit', { kind: 'DATA' });
-  });
+  it.for(['quarantined', 'greenlit'])(
+    'greenlight-target sent: Greenlight lifts a quarantine (%s)',
+    async (picture, context) => {
+      if (!(await recorded(QUARANTINED, 'listTargets'))) context.skip();
+      const { opened, card } = await render(QUARANTINED);
+      await expect.element(card.getByText('Quarantined', { exact: true })).toBeVisible();
+      // The quarantined card, its Greenlight shown.
+      if (picture === 'quarantined') {
+        await shot(opened).toMatchScreenshot('quarantined', { kind: 'DATA' });
+      }
+      await card.getByRole('button', { name: 'Greenlight' }).click();
+      await opened.idle();
+      one('POST', `${TARGET}/greenlight`).flush(
+        await goldenMaster(QUARANTINED, 'greenlightTarget', SYSTEM),
+      );
+      await opened.idle();
+      await answer(opened, DECLARED);
+      expect(reached()).toEqual(['greenlight-target:sent']);
+      if (picture === 'greenlit') {
+        await shot(opened).toMatchScreenshot('greenlit', { kind: 'DATA' });
+      }
+    },
+  );
 
   it('shows the last settled health check, each check with its verdict', async () => {
     const { opened, card } = await render(DECLARED);
@@ -1299,6 +1366,7 @@ describe('SystemTargetsPage (screenshots)', () => {
   });
 
   it('lists a target’s leases, and reads them again after a lease of it changed', async (context) => {
+    const pass = movableClock();
     if (!(await recorded(CONNECTED_WITH_LEASES, 'listLeases'))) context.skip();
     const { opened, card } = await render();
     await card.getByRole('button', { name: 'Leases' }).click();
@@ -1315,7 +1383,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     await shot(opened).toMatchScreenshot('leases', { kind: 'DATA' });
     // Another target's lease reads nothing; this one's reads its leases again, not the list's
     // own events' answer only.
-    await wait(REOPEN_DEBOUNCE_MS + 50);
+    await pass(REOPEN_DEBOUNCE_MS + 50);
     const stream = streams.at(-1)!;
     stream.onmessage?.({
       data: JSON.stringify({
@@ -1332,7 +1400,7 @@ describe('SystemTargetsPage (screenshots)', () => {
         payload: JSON.stringify({ targetId: ID, targetName: 'lab' }),
       }),
     });
-    await wait(REFRESH_DEBOUNCE_MS + 100);
+    await pass(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     one('GET', LEASES).flush(await goldenMaster(CONNECTED_WITH_LEASES, 'listLeases', SYSTEM));
     await answerPreparers(IDLE_PREPARER);
@@ -1429,63 +1497,73 @@ describe('SystemTargetsPage (screenshots)', () => {
     await shot(opened).toMatchScreenshot('install-script-unavailable', { kind: 'ERROR' });
   });
 
-  it('start-, submit-, cancel-target-sign-in sent: a sign-in is followed until it is cancelled', async () => {
-    const { opened, card } = await render();
-    await card.getByRole('button', { name: 'Sign in to Claude again' }).click();
-    await opened.idle();
-    const start = one('POST', `${TARGET}/sign-ins`);
-    expect(start.request.body).toEqual({ harness: 'claude' });
-    start.flush(await goldenMaster(CONNECTED, 'startTargetSignIn', SYSTEM), {
-      status: 202,
-      statusText: 'Accepted',
-    });
-    await opened.settled();
-    const signIn = card.getByRole('group', { name: 'Claude sign-in' });
-    await expect.element(signIn).toMatchTextContent('Starting the sign-in on the target…');
-    // No event follows a sign-in: it is read again every 2 s while it has not settled.
-    await wait(SIGN_IN_POLL_MS + 150);
-    await opened.idle();
-    expect(await answerFollows(opened)).toBe(1);
-    await expect.element(signIn).toMatchTextContent('paste the code the browser shows');
-    const link = signIn.getByRole('link', { name: 'Open the Claude sign-in page' });
-    await expect.element(link).toBeVisible();
-    expect(link.element().getAttribute('href')).toMatch(/^https:\/\/claude\.com\//);
-    await userEvent.fill(signIn.getByRole('textbox'), 'contract-code#contract');
-    await shot(opened).toMatchScreenshot('sign-in-code', { kind: 'DATA' });
-    await signIn.getByRole('button', { name: 'Submit' }).click();
-    await opened.idle();
-    const code = one('POST', `${SIGN_IN}/code`);
-    expect(code.request.body).toEqual({ code: 'contract-code#contract' });
-    code.flush(await goldenMaster(AWAITING_CODE, 'submitTargetSignInCode', SYSTEM), {
-      status: 202,
-      statusText: 'Accepted',
-    });
-    await answerFollows(opened);
-    // Once per state: the field waits until the sign-in moves.
-    await expect.element(signIn.getByRole('textbox')).toBeDisabled();
-    await expect
-      .element(signIn)
-      .toMatchTextContent('Code sent: waiting for the target to take it.');
-    await signIn.getByRole('button', { name: 'Cancel sign-in' }).click();
-    await opened.idle();
-    one('DELETE', SIGN_IN).flush(await goldenMaster(AWAITING_CODE, 'cancelTargetSignIn', SYSTEM), {
-      status: 202,
-      statusText: 'Accepted',
-    });
-    await answerFollows(opened);
-    expect(reached()).toEqual([
-      'start-target-sign-in:sent',
-      'submit-target-sign-in-code:sent',
-      'cancel-target-sign-in:sent',
-    ]);
-    await expect.element(signIn).toMatchTextContent('The sign-in was cancelled.');
-    await shot(opened).toMatchScreenshot('sign-in-cancelled', { kind: 'DATA' });
-    // Settled: nothing reads it again.
-    await wait(SIGN_IN_POLL_MS + 150);
-    await opened.idle();
-    http.expectNone((r) => r.url === SIGN_IN);
-    // Two real 2 s polls and two screenshots: 15 s is too short on a slow node (qits-4000).
-  }, 30_000);
+  it.each(['sign-in-code', 'sign-in-cancelled'])(
+    'start-, submit-, cancel-target-sign-in sent: a sign-in is followed until it is cancelled (%s)',
+    async (picture) => {
+      const pass = movableClock();
+      const { opened, card } = await render();
+      await card.getByRole('button', { name: 'Sign in to Claude again' }).click();
+      await opened.idle();
+      const start = one('POST', `${TARGET}/sign-ins`);
+      expect(start.request.body).toEqual({ harness: 'claude' });
+      start.flush(await goldenMaster(CONNECTED, 'startTargetSignIn', SYSTEM), {
+        status: 202,
+        statusText: 'Accepted',
+      });
+      await opened.settled();
+      const signIn = card.getByRole('group', { name: 'Claude sign-in' });
+      await expect.element(signIn).toMatchTextContent('Starting the sign-in on the target…');
+      // No event follows a sign-in: it is read again every 2 s while it has not settled.
+      await pass(SIGN_IN_POLL_MS + 150);
+      await opened.idle();
+      expect(await answerFollows(opened)).toBe(1);
+      await expect.element(signIn).toMatchTextContent('paste the code the browser shows');
+      const link = signIn.getByRole('link', { name: 'Open the Claude sign-in page' });
+      await expect.element(link).toBeVisible();
+      expect(link.element().getAttribute('href')).toMatch(/^https:\/\/claude\.com\//);
+      await userEvent.fill(signIn.getByRole('textbox'), 'contract-code#contract');
+      if (picture === 'sign-in-code') {
+        await shot(opened).toMatchScreenshot('sign-in-code', { kind: 'DATA' });
+      }
+      await signIn.getByRole('button', { name: 'Submit' }).click();
+      await opened.idle();
+      const code = one('POST', `${SIGN_IN}/code`);
+      expect(code.request.body).toEqual({ code: 'contract-code#contract' });
+      code.flush(await goldenMaster(AWAITING_CODE, 'submitTargetSignInCode', SYSTEM), {
+        status: 202,
+        statusText: 'Accepted',
+      });
+      await answerFollows(opened);
+      // Once per state: the field waits until the sign-in moves.
+      await expect.element(signIn.getByRole('textbox')).toBeDisabled();
+      await expect
+        .element(signIn)
+        .toMatchTextContent('Code sent: waiting for the target to take it.');
+      await signIn.getByRole('button', { name: 'Cancel sign-in' }).click();
+      await opened.idle();
+      one('DELETE', SIGN_IN).flush(
+        await goldenMaster(AWAITING_CODE, 'cancelTargetSignIn', SYSTEM),
+        {
+          status: 202,
+          statusText: 'Accepted',
+        },
+      );
+      await answerFollows(opened);
+      expect(reached()).toEqual([
+        'start-target-sign-in:sent',
+        'submit-target-sign-in-code:sent',
+        'cancel-target-sign-in:sent',
+      ]);
+      await expect.element(signIn).toMatchTextContent('The sign-in was cancelled.');
+      if (picture === 'sign-in-cancelled') {
+        await shot(opened).toMatchScreenshot('sign-in-cancelled', { kind: 'DATA' });
+      }
+      // Settled: nothing reads it again.
+      await pass(SIGN_IN_POLL_MS + 150);
+      await opened.idle();
+      http.expectNone((r) => r.url === SIGN_IN);
+    },
+  );
 
   it('follows the running sign-in a SIGN_IN_RUNNING refusal names', async () => {
     const { opened, card } = await render();
@@ -1514,12 +1592,13 @@ describe('SystemTargetsPage (screenshots)', () => {
   });
 
   it('reads the targets again on Refresh, and after a runner connected', async () => {
+    const pass = movableClock();
     const { opened, view } = await render();
     await view.getByRole('button', { name: 'Refresh' }).click();
     await opened.idle();
     await answer(opened, CONNECTED_WITH_LEASES);
     // The stream opens after `DomainEvents`' reopen debounce.
-    await wait(REOPEN_DEBOUNCE_MS + 50);
+    await pass(REOPEN_DEBOUNCE_MS + 50);
     expect(streams.length).toBeGreaterThan(0);
     streams.at(-1)!.onmessage?.({
       data: JSON.stringify({
@@ -1530,14 +1609,15 @@ describe('SystemTargetsPage (screenshots)', () => {
     await opened.idle();
     expect(reads()).toHaveLength(0);
     // One read once the burst's debounce is over.
-    await wait(REFRESH_DEBOUNCE_MS + 100);
+    await pass(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     await answer(opened, CONNECTED_WITH_LEASES);
   });
 
   it('reads the queued release count again after a RELEASE lease changed, and only then', async () => {
+    const pass = movableClock();
     const { opened } = await render();
-    await wait(REOPEN_DEBOUNCE_MS + 50);
+    await pass(REOPEN_DEBOUNCE_MS + 50);
     const stream = streams.at(-1)!;
     const changed = (payload: object) =>
       stream.onmessage?.({
@@ -1545,13 +1625,13 @@ describe('SystemTargetsPage (screenshots)', () => {
       });
     // A WORKSPACE lease moves the list, not the queued count.
     changed({ targetId: ID, slotType: 'WORKSPACE', state: 'RUNNING' });
-    await wait(REFRESH_DEBOUNCE_MS + 100);
+    await pass(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     expect(http.match((request) => request.urlWithParams === CAPACITY)).toHaveLength(0);
     await answer(opened, CONNECTED_WITH_LEASES);
     // A RELEASE lease queued with no target yet reads the count again, and the list.
     changed({ targetId: null, slotType: 'RELEASE', state: 'QUEUED' });
-    await wait(REFRESH_DEBOUNCE_MS + 100);
+    await pass(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     const counts = http.match((request) => request.urlWithParams === CAPACITY);
     expect(counts).toHaveLength(1);

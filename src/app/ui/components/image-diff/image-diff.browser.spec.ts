@@ -26,7 +26,8 @@ async function png(
     context.fillStyle = fill;
     context.fillRect(x, y, w, h);
   }
-  return new Promise<Blob>((resolve) => canvas.toBlob((made) => resolve(made!)));
+  // Not `toBlob`: Chromium encodes that when the page is idle, and gives up waiting after a second.
+  return (await fetch(canvas.toDataURL('image/png'))).blob();
 }
 
 const side = (blob: Blob): ImageDiffSide => ({ status: 'loaded', blob });

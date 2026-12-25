@@ -112,70 +112,77 @@ describe('ProjectEventPage (screenshots)', () => {
     return opened;
   }
 
-  it('shows the event, its facts, its payload and its whole chain', async () => {
-    const opened = await render(EVENT_ID);
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('heading', { level: 2 }))
-      .toMatchTextContent('BuildStatusChanged');
-    await expect
-      .element(view.getByText('qits-ci-service · qits-ci-service main: VERIFY succeeded'))
-      .toBeVisible();
-    const facts = view.getByRole('definition');
-    expect(facts.elements().map((dd) => dd.textContent?.trim())).toEqual([
-      expect.stringContaining('1 Jan 2026 00:00:00Z'),
-      '1 Jan 2026 00:00:00Z',
-      '1 Jan 2026 00:00:00Z',
-      'eu.wohlben.qits:qits-ci-service',
-      'dev',
-      'qits-ci-service main: VERIFY succeeded',
-      'ReleaseRequestStateChanged',
-    ]);
-    await expect
-      .element(view.getByRole('link', { name: 'ReleaseRequestStateChanged' }))
-      .toBeVisible();
-    await expect.element(view).toMatchTextContent('"phase": "VERIFY"');
-    // No UUID anywhere (epic qits-2909): not the event's id, its cause's, nor a payload value.
-    expect(opened.page.textContent).not.toMatch(UUID);
-    await expect.element(view).toMatchTextContent(/ids? with no readable name left out\./);
-    const chain = view.getByRole('table', { name: 'Chain' });
-    const rows = chain.getByRole('row');
-    // The header row, then the cause, the event, and its two effects (…0007 before …0004: same
-    // instant, the id breaks the tie).
-    const cells = (row: Element) =>
-      [...row.querySelectorAll('th, td')].map((cell) =>
-        cell.textContent?.replace(/\s+/g, ' ').trim(),
-      );
-    expect(rows.elements().map(cells)).toEqual([
-      ['Time (UTC)', 'Event', 'Repository', 'Summary'],
-      [
+  it.each(['populated', 'shell menus'])(
+    'shows the event, its facts, its payload and its whole chain (%s)',
+    async (picture) => {
+      const opened = await render(EVENT_ID);
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { level: 2 }))
+        .toMatchTextContent('BuildStatusChanged');
+      await expect
+        .element(view.getByText('qits-ci-service · qits-ci-service main: VERIFY succeeded'))
+        .toBeVisible();
+      const facts = view.getByRole('definition');
+      expect(facts.elements().map((dd) => dd.textContent?.trim())).toEqual([
+        expect.stringContaining('1 Jan 2026 00:00:00Z'),
         '1 Jan 2026 00:00:00Z',
-        'ReleaseRequestStateChanged',
-        'qits-ci-service',
-        'Release request qits-ci-service-rr-12 is ready',
-      ],
-      [
         '1 Jan 2026 00:00:00Z',
-        expect.stringMatching(/^BuildStatusChanged\s*this event$/),
-        'qits-ci-service',
+        'eu.wohlben.qits:qits-ci-service',
+        'dev',
         'qits-ci-service main: VERIFY succeeded',
-      ],
-      [
-        '1 Jan 2026 00:00:00Z',
-        'BuildStatusChanged',
-        'qits-ci-service',
-        'qits-ci-service main: PUBLISH started',
-      ],
-      ['1 Jan 2026 00:00:00Z', 'BuildSuccessful', 'qits-ci-service', 'main · 0123456'],
-    ]);
-    await expect.element(chain).toMatchTextContent('4 events · 6 requests');
-    // Every other event of the chain links its page; the event itself does not.
-    expect(chain.getByRole('link').elements()).toHaveLength(3);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('populated', { kind: 'DATA' });
-    await shootShellMenus(opened, 'populated');
-  });
+        'ReleaseRequestStateChanged',
+      ]);
+      await expect
+        .element(view.getByRole('link', { name: 'ReleaseRequestStateChanged' }))
+        .toBeVisible();
+      await expect.element(view).toMatchTextContent('"phase": "VERIFY"');
+      // No UUID anywhere (epic qits-2909): not the event's id, its cause's, nor a payload value.
+      expect(opened.page.textContent).not.toMatch(UUID);
+      await expect.element(view).toMatchTextContent(/ids? with no readable name left out\./);
+      const chain = view.getByRole('table', { name: 'Chain' });
+      const rows = chain.getByRole('row');
+      // The header row, then the cause, the event, and its two effects (…0007 before …0004: same
+      // instant, the id breaks the tie).
+      const cells = (row: Element) =>
+        [...row.querySelectorAll('th, td')].map((cell) =>
+          cell.textContent?.replace(/\s+/g, ' ').trim(),
+        );
+      expect(rows.elements().map(cells)).toEqual([
+        ['Time (UTC)', 'Event', 'Repository', 'Summary'],
+        [
+          '1 Jan 2026 00:00:00Z',
+          'ReleaseRequestStateChanged',
+          'qits-ci-service',
+          'Release request qits-ci-service-rr-12 is ready',
+        ],
+        [
+          '1 Jan 2026 00:00:00Z',
+          expect.stringMatching(/^BuildStatusChanged\s*this event$/),
+          'qits-ci-service',
+          'qits-ci-service main: VERIFY succeeded',
+        ],
+        [
+          '1 Jan 2026 00:00:00Z',
+          'BuildStatusChanged',
+          'qits-ci-service',
+          'qits-ci-service main: PUBLISH started',
+        ],
+        ['1 Jan 2026 00:00:00Z', 'BuildSuccessful', 'qits-ci-service', 'main · 0123456'],
+      ]);
+      await expect.element(chain).toMatchTextContent('4 events · 6 requests');
+      // Every other event of the chain links its page; the event itself does not.
+      expect(chain.getByRole('link').elements()).toHaveLength(3);
+      if (picture === 'populated') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('populated', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'populated');
+      }
+    },
+  );
 
   it('shows the chain from its start, with the release request it names', async () => {
     const opened = await render(CAUSE_ID);
@@ -212,22 +219,29 @@ describe('ProjectEventPage (screenshots)', () => {
       .toMatchScreenshot('not-found', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says it failed, with Retry', async () => {
-    const opened = await open(EVENT_ID);
-    const read = http.expectOne(`/events/api/events/${EVENT_ID}`);
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    read.flush(null, { status: 500, statusText: 'Server Error' });
-    await opened.settled();
-    await expect.element(view.getByText('This event could not be read.')).toBeVisible();
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('error', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'error'])(
+    'marks the page as loading, then says it failed, with Retry (%s)',
+    async (picture) => {
+      const opened = await open(EVENT_ID);
+      const read = http.expectOne(`/events/api/events/${EVENT_ID}`);
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      read.flush(null, { status: 500, statusText: 'Server Error' });
+      await opened.settled();
+      await expect.element(view.getByText('This event could not be read.')).toBeVisible();
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      if (picture === 'error') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+    },
+  );
 
   it('keeps the event on screen when its chain cannot be walked, with Retry', async () => {
     const opened = await open(EVENT_ID);

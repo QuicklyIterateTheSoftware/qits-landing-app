@@ -125,31 +125,38 @@ describe('AgentTerminalPage (screenshots)', () => {
     return { opened, element: opened.page, agentId: agent.agentId as string };
   }
 
-  it('shows the agent’s terminal, attached, with its output', async () => {
-    const { opened, element, agentId } = await render();
-    expect(sockets.map((s) => s.url)).toEqual([
-      `wss://workspaces.test/workspaces/agent/${agentId}/terminal`,
-    ]);
-    sockets[0].open();
-    sockets[0].deliver(
-      '\x1b[1;32magent@workspace\x1b[0m:\x1b[1;34m~/wrapper\x1b[0m$ git status\r\n' +
-        'On branch ticket/contract-00000001-9\r\n' +
-        'nothing to commit, working tree clean\r\n' +
-        '\x1b[1;32magent@workspace\x1b[0m:\x1b[1;34m~/wrapper\x1b[0m$ ',
-    );
-    await opened.settled();
-    const layout = page.elementLocator(opened.frame.querySelector('app-agent-layout')!);
-    await expect
-      .element(layout.getByRole('link', { name: 'Terminal' }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect.element(statusLine(element)).toMatchTextContent('Attached.');
-    expect(await terminalText(opened)).toContain('working tree clean');
-    expect(sockets[0].sent.some((frame) => JSON.parse(frame).type === 'resize')).toBe(true);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('attached', { kind: 'DATA' });
-    await shootShellMenus(opened, 'attached');
-  });
+  it.each(['attached', 'shell menus'])(
+    'shows the agent’s terminal, attached, with its output (%s)',
+    async (picture) => {
+      const { opened, element, agentId } = await render();
+      expect(sockets.map((s) => s.url)).toEqual([
+        `wss://workspaces.test/workspaces/agent/${agentId}/terminal`,
+      ]);
+      sockets[0].open();
+      sockets[0].deliver(
+        '\x1b[1;32magent@workspace\x1b[0m:\x1b[1;34m~/wrapper\x1b[0m$ git status\r\n' +
+          'On branch ticket/contract-00000001-9\r\n' +
+          'nothing to commit, working tree clean\r\n' +
+          '\x1b[1;32magent@workspace\x1b[0m:\x1b[1;34m~/wrapper\x1b[0m$ ',
+      );
+      await opened.settled();
+      const layout = page.elementLocator(opened.frame.querySelector('app-agent-layout')!);
+      await expect
+        .element(layout.getByRole('link', { name: 'Terminal' }))
+        .toHaveAttribute('aria-current', 'page');
+      await expect.element(statusLine(element)).toMatchTextContent('Attached.');
+      expect(await terminalText(opened)).toContain('working tree clean');
+      expect(sockets[0].sent.some((frame) => JSON.parse(frame).type === 'resize')).toBe(true);
+      if (picture === 'attached') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('attached', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'attached');
+      }
+    },
+  );
 
   it('shows a socket that cannot attach as closed, with a way to try again', async () => {
     const { opened, element } = await render();

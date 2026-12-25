@@ -11,6 +11,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../testing/browser/app-route';
+import { movableClock } from '../../../../testing/browser/clock';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 const RELEASE = 'qits-release';
@@ -28,9 +29,6 @@ interface FakeStream {
   readyState: number;
   close(): void;
 }
-
-/** Lets `ms` of real time pass (the stream's reopen and the refresh's debounce are real timers). */
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Screenshots of the System section's Signing keys page (qits-4182) inside the shell
@@ -141,38 +139,45 @@ describe('SystemSigningKeysPage (screenshots)', () => {
     await opened.settled();
   }
 
-  it('show-signing-key: shows the stored key, its fingerprint, source, created at and by', async () => {
-    const { opened, view } = await render(KEY);
-    const key = await goldenMaster<{ certificateSha256: string; createdAt: string }>(
-      KEY,
-      'getSigningKey',
-      RELEASE,
-    );
-    await expect
-      .element(view.getByRole('heading', { name: 'Signing keys', exact: true }))
-      .toBeVisible();
-    const facts = view.getByRole('definition').elements();
-    expect(facts.map((fact) => fact.textContent?.trim())).toEqual([
-      key.certificateSha256,
-      'Generated',
-      formatInstant(key.createdAt),
-      'a-person',
-    ]);
-    await expect.element(view).toMatchTextContent('Every export is recorded');
-    // With a key: Export, never Generate.
-    await expect.element(view.getByRole('button', { name: 'Export…' })).toBeVisible();
-    expect(view.getByRole('button', { name: 'Generate…' }).elements()).toHaveLength(0);
-    // The root sidebar's System stays current below the section, Signing keys below it the page.
-    const navigation = frame(opened).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'System', exact: true }))
-      .toHaveAttribute('aria-current', 'true');
-    await expect
-      .element(navigation.getByRole('link', { name: 'Signing keys', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect.element(frame(opened)).toMatchScreenshot('key', { kind: 'DATA' });
-    await shootShellMenus(opened, 'signing-keys');
-  });
+  it.each(['key', 'shell menus'])(
+    'show-signing-key: shows the stored key, its fingerprint, source, created at and by (%s)',
+    async (picture) => {
+      const { opened, view } = await render(KEY);
+      const key = await goldenMaster<{ certificateSha256: string; createdAt: string }>(
+        KEY,
+        'getSigningKey',
+        RELEASE,
+      );
+      await expect
+        .element(view.getByRole('heading', { name: 'Signing keys', exact: true }))
+        .toBeVisible();
+      const facts = view.getByRole('definition').elements();
+      expect(facts.map((fact) => fact.textContent?.trim())).toEqual([
+        key.certificateSha256,
+        'Generated',
+        formatInstant(key.createdAt),
+        'a-person',
+      ]);
+      await expect.element(view).toMatchTextContent('Every export is recorded');
+      // With a key: Export, never Generate.
+      await expect.element(view.getByRole('button', { name: 'Export…' })).toBeVisible();
+      expect(view.getByRole('button', { name: 'Generate…' }).elements()).toHaveLength(0);
+      // The root sidebar's System stays current below the section, Signing keys below it the page.
+      const navigation = frame(opened).getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'System', exact: true }))
+        .toHaveAttribute('aria-current', 'true');
+      await expect
+        .element(navigation.getByRole('link', { name: 'Signing keys', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'key') {
+        await expect.element(frame(opened)).toMatchScreenshot('key', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'signing-keys');
+      }
+    },
+  );
 
   it('show-signing-key: says there is no signing key yet, and offers Generate only then', async () => {
     const { opened, view } = await render(NO_KEY);
@@ -182,20 +187,27 @@ describe('SystemSigningKeysPage (screenshots)', () => {
     await expect.element(frame(opened)).toMatchScreenshot('none', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says the key could not be read, with Retry', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect.element(frame(opened)).toMatchScreenshot('loading', { kind: 'PENDING' });
-    read().flush(null, { status: 503, statusText: 'Service Unavailable' });
-    await opened.settled();
-    await expect.element(view).toMatchTextContent('The signing key could not be read.');
-    await expect.element(frame(opened)).toMatchScreenshot('unavailable', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    await answer(opened, NO_KEY);
-    await expect.element(view.getByRole('status')).toMatchTextContent('No signing key yet.');
-  });
+  it.each(['loading', 'unavailable'])(
+    'marks the page as loading, then says the key could not be read, with Retry (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect.element(frame(opened)).toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      read().flush(null, { status: 503, statusText: 'Service Unavailable' });
+      await opened.settled();
+      await expect.element(view).toMatchTextContent('The signing key could not be read.');
+      if (picture === 'unavailable') {
+        await expect.element(frame(opened)).toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      await answer(opened, NO_KEY);
+      await expect.element(view.getByRole('status')).toMatchTextContent('No signing key yet.');
+    },
+  );
 
   it('says reading the key needs a read role on a 403', async () => {
     const opened = await open();
@@ -208,27 +220,36 @@ describe('SystemSigningKeysPage (screenshots)', () => {
     expect(view.getByRole('button', { name: 'Generate…' }).elements()).toHaveLength(0);
   });
 
-  it('ask-generate-signing-key asked, withdrawn: Generate asks first, Cancel takes it back', async () => {
-    const { opened, view } = await render(NO_KEY);
-    await view.getByRole('button', { name: 'Generate…' }).click();
-    await opened.settled();
-    await expect
-      .element(dialog(opened).getByRole('heading', { name: 'Generate the Android signing key?' }))
-      .toBeVisible();
-    await expect.element(dialog(opened)).toMatchTextContent('never replaced');
-    await expect.element(frame(opened)).toMatchScreenshot('generate-asked', { kind: 'NO_DATA' });
-    await dialog(opened).getByRole('button', { name: 'Cancel' }).click();
-    await opened.settled();
-    expect(reached()).toEqual([
-      'ask-generate-signing-key:asked',
-      'ask-generate-signing-key:withdrawn',
-    ]);
-    expect(opened.page.querySelector('dialog')).toBeNull();
-    http.expectNone((request) => request.method === 'POST');
-    await expect
-      .element(frame(opened))
-      .toMatchScreenshot('generate-withdrawn', { kind: 'NO_DATA' });
-  });
+  it.each(['generate-asked', 'generate-withdrawn'])(
+    'ask-generate-signing-key asked, withdrawn: Generate asks first, Cancel takes it back (%s)',
+    async (picture) => {
+      const { opened, view } = await render(NO_KEY);
+      await view.getByRole('button', { name: 'Generate…' }).click();
+      await opened.settled();
+      await expect
+        .element(dialog(opened).getByRole('heading', { name: 'Generate the Android signing key?' }))
+        .toBeVisible();
+      await expect.element(dialog(opened)).toMatchTextContent('never replaced');
+      if (picture === 'generate-asked') {
+        await expect
+          .element(frame(opened))
+          .toMatchScreenshot('generate-asked', { kind: 'NO_DATA' });
+      }
+      await dialog(opened).getByRole('button', { name: 'Cancel' }).click();
+      await opened.settled();
+      expect(reached()).toEqual([
+        'ask-generate-signing-key:asked',
+        'ask-generate-signing-key:withdrawn',
+      ]);
+      expect(opened.page.querySelector('dialog')).toBeNull();
+      http.expectNone((request) => request.method === 'POST');
+      if (picture === 'generate-withdrawn') {
+        await expect
+          .element(frame(opened))
+          .toMatchScreenshot('generate-withdrawn', { kind: 'NO_DATA' });
+      }
+    },
+  );
 
   it('ask-generate-signing-key withdrawn: Escape takes the question back too', async () => {
     const { opened, view } = await render(NO_KEY);
@@ -292,39 +313,50 @@ describe('SystemSigningKeysPage (screenshots)', () => {
     await expect.element(frame(opened)).toMatchScreenshot('sealing-key-missing', { kind: 'ERROR' });
   });
 
-  it('ask-export-signing-key opened, closed: Export asks for the fingerprint’s first 8 characters', async () => {
-    const { opened, view } = await render(KEY);
-    await view.getByRole('button', { name: 'Export…' }).click();
-    await opened.settled();
-    await expect
-      .element(dialog(opened).getByRole('heading', { name: 'Export the Android signing key' }))
-      .toBeVisible();
-    await expect
-      .element(dialog(opened))
-      .toMatchTextContent('Every export is recorded: qits-release publishes a SigningKeyExported');
-    await expect
-      .element(dialog(opened).getByRole('button', { name: 'Export', exact: true }))
-      .toBeDisabled();
-    await expect.element(frame(opened)).toMatchScreenshot('export-asked', { kind: 'DATA' });
-    // A wrong prefix keeps Export disabled; the right one, in any case and with colons, enables it.
-    await userEvent.fill(dialog(opened).getByRole('textbox'), '02FEEF65');
-    await opened.settled();
-    await expect
-      .element(dialog(opened).getByRole('button', { name: 'Export', exact: true }))
-      .toBeDisabled();
-    await userEvent.fill(dialog(opened).getByRole('textbox'), '02:fe:ef:64');
-    await opened.settled();
-    await expect
-      .element(dialog(opened).getByRole('button', { name: 'Export', exact: true }))
-      .toBeEnabled();
-    await expect.element(frame(opened)).toMatchScreenshot('export-confirmed', { kind: 'DATA' });
-    await dialog(opened).getByRole('button', { name: 'Cancel' }).click();
-    await opened.settled();
-    expect(reached()).toEqual(['ask-export-signing-key:opened', 'ask-export-signing-key:closed']);
-    expect(opened.page.querySelector('dialog')).toBeNull();
-    http.expectNone((request) => request.method === 'POST');
-    await expect.element(frame(opened)).toMatchScreenshot('export-closed', { kind: 'DATA' });
-  });
+  it.each(['export-asked', 'export-confirmed', 'export-closed'])(
+    'ask-export-signing-key opened, closed: Export asks for the fingerprint’s first 8 characters (%s)',
+    async (picture) => {
+      const { opened, view } = await render(KEY);
+      await view.getByRole('button', { name: 'Export…' }).click();
+      await opened.settled();
+      await expect
+        .element(dialog(opened).getByRole('heading', { name: 'Export the Android signing key' }))
+        .toBeVisible();
+      await expect
+        .element(dialog(opened))
+        .toMatchTextContent(
+          'Every export is recorded: qits-release publishes a SigningKeyExported',
+        );
+      await expect
+        .element(dialog(opened).getByRole('button', { name: 'Export', exact: true }))
+        .toBeDisabled();
+      if (picture === 'export-asked') {
+        await expect.element(frame(opened)).toMatchScreenshot('export-asked', { kind: 'DATA' });
+      }
+      // A wrong prefix keeps Export disabled; the right one, in any case and with colons, enables it.
+      await userEvent.fill(dialog(opened).getByRole('textbox'), '02FEEF65');
+      await opened.settled();
+      await expect
+        .element(dialog(opened).getByRole('button', { name: 'Export', exact: true }))
+        .toBeDisabled();
+      await userEvent.fill(dialog(opened).getByRole('textbox'), '02:fe:ef:64');
+      await opened.settled();
+      await expect
+        .element(dialog(opened).getByRole('button', { name: 'Export', exact: true }))
+        .toBeEnabled();
+      if (picture === 'export-confirmed') {
+        await expect.element(frame(opened)).toMatchScreenshot('export-confirmed', { kind: 'DATA' });
+      }
+      await dialog(opened).getByRole('button', { name: 'Cancel' }).click();
+      await opened.settled();
+      expect(reached()).toEqual(['ask-export-signing-key:opened', 'ask-export-signing-key:closed']);
+      expect(opened.page.querySelector('dialog')).toBeNull();
+      http.expectNone((request) => request.method === 'POST');
+      if (picture === 'export-closed') {
+        await expect.element(frame(opened)).toMatchScreenshot('export-closed', { kind: 'DATA' });
+      }
+    },
+  );
 
   it('export-signing-key saved: the confirmed Export saves the keystore and its password', async () => {
     const { opened, view } = await render(KEY);
@@ -369,12 +401,13 @@ describe('SystemSigningKeysPage (screenshots)', () => {
   });
 
   it('reads the key again on Refresh and after a SigningKeyCreated', async () => {
+    const pass = movableClock();
     const { opened, view } = await render(NO_KEY);
     await view.getByRole('button', { name: 'Refresh' }).click();
     await opened.idle();
     await answer(opened, NO_KEY);
     // The stream opens after `DomainEvents`' reopen debounce.
-    await wait(REOPEN_DEBOUNCE_MS + 50);
+    await pass(REOPEN_DEBOUNCE_MS + 50);
     expect(streams.length).toBeGreaterThan(0);
     streams.at(-1)!.onmessage?.({
       data: JSON.stringify({
@@ -382,7 +415,7 @@ describe('SystemSigningKeysPage (screenshots)', () => {
         payload: JSON.stringify({ kind: 'android', source: 'imported' }),
       }),
     });
-    await wait(REFRESH_DEBOUNCE_MS + 100);
+    await pass(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     await answer(opened, KEY);
     await expect.element(view.getByRole('button', { name: 'Export…' })).toBeVisible();

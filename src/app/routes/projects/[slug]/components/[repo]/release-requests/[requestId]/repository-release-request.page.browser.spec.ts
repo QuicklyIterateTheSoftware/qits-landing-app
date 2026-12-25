@@ -6,6 +6,7 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page } from 'vitest/browser';
 import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
 import { goldenMaster } from '../../../../../../../../testing/browser/golden-master';
+import { answerNamedRepositories } from '../../../../../../../../testing/browser/named-repositories';
 import {
   openRoute,
   provideAppRoute,
@@ -107,6 +108,8 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
       }
     }
     await opened.settled();
+    await answerNamedRepositories(http);
+    await opened.settled();
     await page.viewport(1140, 1600);
     return { opened, view: page.elementLocator(opened.page) };
   }
@@ -125,26 +128,33 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
   const under = (opened: OpenedRoute, rest = '') =>
     `/projects/${opened.project.slug}/components/contract-service/release-requests${rest}`;
 
-  it('keeps the repository’s sidebar and trail around the request', async () => {
-    const { opened, view } = await shown('obsolete');
-    await expect
-      .element(view.getByRole('link', { name: 'Open the request that superseded it' }))
-      .toBeVisible();
-    const sidebar = page.getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(sidebar.getByRole('link', { name: 'Release requests' }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.getByRole('navigation', { name: 'Breadcrumb' }))
-      .toMatchTextContent('contract-service');
-    await expect
-      .element(view.getByRole('link', { name: '← Release requests' }))
-      .toHaveAttribute('href', under(opened));
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('obsolete', { kind: 'DATA' });
-    await shootShellMenus(opened, 'obsolete');
-  });
+  it.each(['obsolete', 'shell menus'])(
+    'keeps the repository’s sidebar and trail around the request (%s)',
+    async (picture) => {
+      const { opened, view } = await shown('obsolete');
+      await expect
+        .element(view.getByRole('link', { name: 'Open the request that superseded it' }))
+        .toBeVisible();
+      const sidebar = page.getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(sidebar.getByRole('link', { name: 'Release requests' }))
+        .toHaveAttribute('aria-current', 'page');
+      await expect
+        .element(page.getByRole('navigation', { name: 'Breadcrumb' }))
+        .toMatchTextContent('contract-service');
+      await expect
+        .element(view.getByRole('link', { name: '← Release requests' }))
+        .toHaveAttribute('href', under(opened));
+      if (picture === 'obsolete') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('obsolete', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'obsolete');
+      }
+    },
+  );
 
   it('leave-repository-release-request list: “← Release requests” opens the repository’s list', async () => {
     const { opened, view } = await shown('obsolete');
@@ -245,11 +255,15 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
       .toMatchScreenshot('commit-open', { kind: 'DATA' });
   });
 
-  it('ask-move-release-source asked: Move to next request asks for the reason', async () => {
-    const { opened, view } = await folded();
+  it('draws the fold’s commits', async () => {
+    const { opened } = await folded();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('commits', { kind: 'DATA' });
+  });
+
+  it('ask-move-release-source asked: Move to next request asks for the reason', async () => {
+    const { opened, view } = await folded();
     const move = view.getByRole('button', { name: 'Move to next request', exact: true }).first();
     (move.element() as HTMLElement).click();
     await commands.parkPointer();

@@ -3,12 +3,14 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
+import { SelectedProject } from '$core/projects/selected-project';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
 import { EMPTY } from 'rxjs';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { openIssues } from '$core/work/open-issues';
 import { OpenIssues } from './open-issues';
+import { resourceStub } from '../../../../testing/resource-stub';
 import { testWorkLink } from '../../../../testing/work-link';
 import { flushProjectWork } from '../../../../testing/project-work';
 
@@ -38,12 +40,21 @@ describe('OpenIssues', () => {
   /** The briefs the descriptions' work ids ask for, by project. */
   let asked: [string, readonly string[]][];
 
-  async function render(description = 'A person must lift the lease.') {
+  async function render(
+    description = 'A person must lift the lease.',
+    title: string = issue.title,
+  ) {
     asked = [];
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         testWorkLink,
+        {
+          provide: SelectedProject,
+          useValue: {
+            projects: resourceStub({ entries: [{ project: { slug: 'nodes', name: 'Nodes' } }] }),
+          },
+        },
         provideQitsWorkBriefs(async (project, ids) => {
           asked.push([project, ids]);
           return [];
@@ -60,13 +71,14 @@ describe('OpenIssues', () => {
     fixture.componentRef.setInput('slug', 'qits');
     fixture.detectChanges();
     await settle();
-    flushProjectWork(http, 'qits', { entities: [issue] });
+    flushProjectWork(http, 'qits', { entities: [{ ...issue, title }] });
     await settle();
     fixture.detectChanges();
     await settle();
     // The issue's own read, for its description (`app-issue-description`): no thread with it.
     http.expectOne('/projects/api/work/qits-7').flush({
       ...issue,
+      title,
       description,
     });
     await settle();
@@ -83,6 +95,23 @@ describe('OpenIssues', () => {
       'Retry once qits-5 is released.',
     );
     expect(asked).toEqual([['qits', ['qits-5']]]);
+  });
+
+  it("draws the ids in an issue's title as references (qits-5272)", async () => {
+    const title = 'Schedule two bugs of project nodes: nodes-4 and nodes-5, after qits-6';
+    const { element } = await render(undefined, title);
+    const heading = element.querySelector('li qits-commit-message')!;
+    expect(heading.textContent).toBe(title);
+    expect(heading.closest('a, button')).toBeNull();
+    expect([...heading.querySelectorAll('qits-work-ref')].map((ref) => ref.textContent)).toEqual([
+      'nodes-4',
+      'nodes-5',
+      'qits-6',
+    ]);
+    expect(asked).toEqual([
+      ['nodes', ['nodes-4', 'nodes-5']],
+      ['qits', ['qits-6']],
+    ]);
   });
 
   const button = (element: HTMLElement, text: string) =>

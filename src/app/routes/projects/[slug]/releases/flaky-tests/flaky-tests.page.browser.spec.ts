@@ -55,15 +55,22 @@ describe('FlakyTestsPage (screenshots)', () => {
 
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
-  it('lists a flaky test with its last failure and its ticket', async () => {
-    const { opened, view } = await render();
-    await expect.element(view).toMatchTextContent('failed 2 times');
-    await expect.element(view.getByRole('link', { name: 'qits-900' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('flaky-tests', { kind: 'DATA' });
-    await shootShellMenus(opened, 'flaky-tests');
-  });
+  it.each(['flaky-tests', 'shell menus'])(
+    'lists a flaky test with its last failure and its ticket (%s)',
+    async (picture) => {
+      const { opened, view } = await render();
+      await expect.element(view).toMatchTextContent('failed 2 times');
+      await expect.element(view.getByRole('link', { name: 'qits-900' })).toBeVisible();
+      if (picture === 'flaky-tests') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('flaky-tests', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'flaky-tests');
+      }
+    },
+  );
 
   it('keeps the page on screen at 390px', async () => {
     const { opened } = await render();

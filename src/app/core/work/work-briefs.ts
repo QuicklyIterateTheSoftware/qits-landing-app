@@ -12,7 +12,6 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { exit, outcomes, type ExitOutcome, type PathParams } from '@qits/angular';
-import { textRefLink } from '$core/refs/text-ref-links';
 import { WORK_BRIEFS } from './work-briefs.operations';
 
 /**
@@ -209,9 +208,9 @@ export const workLink: FactoryProvider = {
 
 /**
  * The work references in commit subjects (`<qits-commit-message>`) and work text
- * (`[qitsWorkRefs]`): briefs from {@link workBriefSource}, links from {@link workLink}; and
- * the links of the other references there ({@link textRefLink}).
+ * (`[qitsWorkRefs]`): briefs from {@link workBriefSource}, links from {@link workLink}. The other
+ * references there get theirs from `RefKinds`.
  */
 export function provideWorkReferences(): EnvironmentProviders {
-  return makeEnvironmentProviders([provideQitsWorkBriefs(workBriefSource), workLink, textRefLink]);
+  return makeEnvironmentProviders([provideQitsWorkBriefs(workBriefSource), workLink]);
 }

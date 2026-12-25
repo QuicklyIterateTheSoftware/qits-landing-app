@@ -48,6 +48,7 @@ import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
 
 /**
  * One stored error issue, at `/projects/<slug>/observability/errors/<fingerprint>` (qits-2538): a
@@ -76,7 +77,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * Tickets (qits-2538): the tickets made from the issue, read once the issue is in through
  * `ERROR_ISSUE_TICKETS` (`listProjectWork?errorIssue=<fingerprint>` of the open project, by its slug;
  * a list entry does not carry `errorIssue`, the filter is the whole of it), each its qualified id,
- * status and title, linking its page (`open-error-issue-ticket`); none says so. Make ticket opens
+ * status and title (the ids in it references), linking its page (`open-error-issue-ticket`); none says so. Make ticket opens
  * the work create form as a new ticket (`make-ticket-from-error-issue`), its query
  * `archetype=TICKET`, `errorIssue`, and `title` and `description` from `ticketDraft` (service,
  * location, versions, first and last seen, occurrences and the first 40 lines of the stack trace);
@@ -97,6 +98,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
     EmptyText,
     LoadFailure,
     PageLayoutComponent,
+    QitsCommitMessage,
     QitsEntity,
     QitsEntityList,
     QitsExit,
@@ -372,12 +374,13 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                         [fieldOf]="ticket"
                         [qitsField]="{ derived: ['status'] }"
                       />
-                      <span
+                      <qits-commit-message
                         class="min-w-0 break-words text-fg"
+                        [message]="ticket.title ?? ''"
+                        [project]="slug()"
                         [fieldOf]="ticket"
                         qitsField="title"
-                        >{{ ticket.title }}</span
-                      >
+                      />
                     </li>
                   }
                 </ul>

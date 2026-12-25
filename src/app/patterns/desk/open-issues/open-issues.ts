@@ -32,6 +32,7 @@ import { type WorkEntry } from '$core/work/work.consumes';
 import { OPEN_ISSUES_ONLY } from '$core/work/work-queries';
 import { refusalOf } from '$core/work/moves';
 import { IssueDescription } from '$patterns/desk/issue-description/issue-description';
+import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
 
 /** An entry of the project's work, as the open issues read it (`OPEN_ISSUES`). */
 type IssueEntry = Pick<WorkEntry, 'qualifiedId' | 'title' | 'archetype' | 'status'>;
@@ -44,7 +45,7 @@ type IssueEntry = Pick<WorkEntry, 'qualifiedId' | 'title' | 'archetype' | 'statu
  * Resolve writes the answer on the thread first, when there is one, and then moves the issue. The
  * desk hears of both. The list row has no description: each issue's own read has it
  * (`app-issue-description`). An issue's id opens its page through the declared exit
- * `open-open-issue:issue`.
+ * `open-open-issue:issue`. The ids in its title are references, as in its description (qits-5272).
  *
  * It reads the project's OPEN issues through its own `qitsResource` over `OPEN_ISSUES`
  * (`archetype=ISSUE&status=OPEN`, `OPEN_ISSUES_ONLY`: never the project's whole work, qits-5108),
@@ -62,7 +63,7 @@ type IssueEntry = Pick<WorkEntry, 'qualifiedId' | 'title' | 'archetype' | 'statu
 @Component({
   selector: 'app-open-issues',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IssueDescription, QitsEntity, QitsEntityList, QitsExit, QitsField],
+  imports: [IssueDescription, QitsCommitMessage, QitsEntity, QitsEntityList, QitsExit, QitsField],
   host: { class: 'block' },
   template: `
     <section class="mb-6" aria-label="Open issues">
@@ -92,9 +93,13 @@ type IssueEntry = Pick<WorkEntry, 'qualifiedId' | 'title' | 'archetype' | 'statu
                 qitsField="qualifiedId"
                 >{{ issue.qualifiedId }}</a
               >
-              <span class="text-sm font-semibold text-fg" [fieldOf]="issue" qitsField="title">{{
-                issue.title
-              }}</span>
+              <qits-commit-message
+                class="text-sm font-semibold text-fg"
+                [message]="issue.title ?? ''"
+                [project]="slug()"
+                [fieldOf]="issue"
+                qitsField="title"
+              />
             </div>
             <p class="mt-1 mb-2 text-sm text-fg-soft">
               <app-issue-description [qualifiedId]="ref(issue)" [slug]="slug()" />

@@ -54,7 +54,7 @@ describe('ProjectIdeasPage (screenshots)', () => {
   const listRead = () =>
     http.expectOne((req) => req.urlWithParams.startsWith('/projects/api/ideas?'));
 
-  it('lists the ideas with their status', async () => {
+  it.each(['list', 'shell menus'])('lists the ideas with their status (%s)', async (picture) => {
     const opened = await open('ideas');
     listRead().flush(await goldenMaster(IDEAS, 'listIdeas'));
     await opened.settled();
@@ -65,10 +65,14 @@ describe('ProjectIdeasPage (screenshots)', () => {
     await expect
       .element(view.getByRole('button', { name: 'Move Share the build cache' }))
       .toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('list', { kind: 'DATA' });
-    await shootShellMenus(opened, 'list');
+    if (picture === 'list') {
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot('list', { kind: 'DATA' });
+    }
+    if (picture === 'shell menus') {
+      await shootShellMenus(opened, 'list');
+    }
   });
 
   /** The page with the recorded list, narrowed to `status`. */
@@ -195,19 +199,26 @@ describe('ProjectIdeasPage (screenshots)', () => {
     expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/ideas/create`);
   });
 
-  it('marks the page as loading, then says it failed, with Retry', async () => {
-    const opened = await open('ideas');
-    const read = listRead();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    read.flush(null, { status: 500, statusText: 'Server Error' });
-    await opened.settled();
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('error', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'error'])(
+    'marks the page as loading, then says it failed, with Retry (%s)',
+    async (picture) => {
+      const opened = await open('ideas');
+      const read = listRead();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      read.flush(null, { status: 500, statusText: 'Server Error' });
+      await opened.settled();
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      if (picture === 'error') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+    },
+  );
 });

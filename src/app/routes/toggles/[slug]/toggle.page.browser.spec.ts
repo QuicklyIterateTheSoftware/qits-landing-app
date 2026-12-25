@@ -95,53 +95,64 @@ describe('TogglePage (screenshots)', () => {
     return request;
   }
 
-  it('shows the ordered rules, the default last, and edits them in a draft', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('heading', { name: 'toggles-smoke', exact: true }))
-      .toBeVisible();
-    await expect.element(view).toMatchTextContent('version 0');
-    await expect.element(view).toMatchTextContent('Last used: never by a deployed pact');
-    expect(view.getByRole('link', { name: 'qits-1' }).elements()).toHaveLength(0);
-    const rules = view.getByRole('list', { name: 'Rules' });
-    expect(rules.getByRole('listitem').elements()).toHaveLength(1);
-    await expect.element(rules.getByRole('listitem', { name: 'Rule 1: Default' })).toBeVisible();
-    // The default cannot be removed or moved.
-    expect(rules.getByRole('button', { name: 'Remove' }).elements()).toHaveLength(0);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('rules', { kind: 'DATA' });
-    await shootShellMenus(opened, 'rules');
+  it.each(['rules', 'draft', 'saved', 'shell menus'])(
+    'shows the ordered rules, the default last, and edits them in a draft (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { name: 'toggles-smoke', exact: true }))
+        .toBeVisible();
+      await expect.element(view).toMatchTextContent('version 0');
+      await expect.element(view).toMatchTextContent('Last used: never by a deployed pact');
+      expect(view.getByRole('link', { name: 'qits-1' }).elements()).toHaveLength(0);
+      const rules = view.getByRole('list', { name: 'Rules' });
+      expect(rules.getByRole('listitem').elements()).toHaveLength(1);
+      await expect.element(rules.getByRole('listitem', { name: 'Rule 1: Default' })).toBeVisible();
+      // The default cannot be removed or moved.
+      expect(rules.getByRole('button', { name: 'Remove' }).elements()).toHaveLength(0);
+      if (picture === 'rules') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('rules', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'rules');
+      }
 
-    await view.getByRole('button', { name: 'Add user rule' }).click();
-    await view.getByRole('button', { name: 'Add time rule' }).click();
-    await view
-      .getByRole('textbox', { name: /type subjects/ })
-      .fill('tok-project-agent-qits-developer');
-    await view.getByRole('textbox', { name: /From/ }).fill('2026-12-01T00:00:00Z');
-    expect(rules.getByRole('listitem').elements()).toHaveLength(3);
-    await expect.element(rules.getByRole('listitem', { name: 'Rule 3: Default' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('draft', { kind: 'DATA' });
+      await view.getByRole('button', { name: 'Add user rule' }).click();
+      await view.getByRole('button', { name: 'Add time rule' }).click();
+      await view
+        .getByRole('textbox', { name: /type subjects/ })
+        .fill('tok-project-agent-qits-developer');
+      await view.getByRole('textbox', { name: /From/ }).fill('2026-12-01T00:00:00Z');
+      expect(rules.getByRole('listitem').elements()).toHaveLength(3);
+      await expect.element(rules.getByRole('listitem', { name: 'Rule 3: Default' })).toBeVisible();
+      if (picture === 'draft') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('draft', { kind: 'DATA' });
+      }
 
-    const request = await save(opened, async (r) =>
-      r.flush(await goldenMaster(ADMIN, 'putToggleRules', TOGGLES)),
-    );
-    expect(request.request.body).toEqual({
-      version: 0,
-      rules: [
-        { kind: 'USER', value: true, userSubjects: ['tok-project-agent-qits-developer'] },
-        { kind: 'TIME', value: true, afterInstant: '2026-12-01T00:00:00Z' },
-        { kind: 'STATIC', value: false },
-      ],
-    });
-    await expect.element(view.getByRole('status')).toMatchTextContent('Saved.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('saved', { kind: 'DATA' });
-  });
+      const request = await save(opened, async (r) =>
+        r.flush(await goldenMaster(ADMIN, 'putToggleRules', TOGGLES)),
+      );
+      expect(request.request.body).toEqual({
+        version: 0,
+        rules: [
+          { kind: 'USER', value: true, userSubjects: ['tok-project-agent-qits-developer'] },
+          { kind: 'TIME', value: true, afterInstant: '2026-12-01T00:00:00Z' },
+          { kind: 'STATIC', value: false },
+        ],
+      });
+      await expect.element(view.getByRole('status')).toMatchTextContent('Saved.');
+      if (picture === 'saved') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('saved', { kind: 'DATA' });
+      }
+    },
+  );
 
   it('edit-toggle-rules moved, removed: Down moves a rule, Remove drops it, in the draft', async () => {
     const opened = await open();
@@ -198,31 +209,38 @@ describe('TogglePage (screenshots)', () => {
       .toMatchScreenshot('removal-ticket', { kind: 'DATA' });
   });
 
-  it('says someone else changed the rules (409) and reloads them', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await save(opened, async (r) =>
-      r.flush(await goldenMaster(STALE, 'putToggleRules', TOGGLES), {
-        status: 409,
-        statusText: 'Conflict',
-      }),
-    );
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent('Someone else changed these rules since you opened them.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('conflict', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Reload' }).click();
-    await opened.idle();
-    http.expectOne(SMOKE).flush(await goldenMaster(ADMIN, 'getToggle', TOGGLES));
-    await opened.settled();
-    expect(view.getByRole('alert').elements()).toHaveLength(0);
-    expect(reached()).toContain('reload-toggle-rules:reloaded');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('reloaded', { kind: 'DATA' });
-  });
+  it.each(['conflict', 'reloaded'])(
+    'says someone else changed the rules (409) and reloads them (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await save(opened, async (r) =>
+        r.flush(await goldenMaster(STALE, 'putToggleRules', TOGGLES), {
+          status: 409,
+          statusText: 'Conflict',
+        }),
+      );
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent('Someone else changed these rules since you opened them.');
+      if (picture === 'conflict') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('conflict', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Reload' }).click();
+      await opened.idle();
+      http.expectOne(SMOKE).flush(await goldenMaster(ADMIN, 'getToggle', TOGGLES));
+      await opened.settled();
+      expect(view.getByRole('alert').elements()).toHaveLength(0);
+      expect(reached()).toContain('reload-toggle-rules:reloaded');
+      if (picture === 'reloaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('reloaded', { kind: 'DATA' });
+      }
+    },
+  );
 
   it('says changing rules needs qits:admin or the delivery desk (403)', async () => {
     const opened = await open();

@@ -1,22 +1,23 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { scanRefs, type ScannedRef } from '$core/refs/scan-refs';
+import { RefKinds, type RefLink } from '$core/refs/ref-kinds';
+import { refWords } from '$core/refs/ref-words';
 import { QitsWorkBriefs } from '$core/work/work-briefs';
 import { QitsTextRef } from './text-ref';
 import { QitsWorkRef } from './work-ref';
 
 /**
- * One run of a commit message: text as it is, a work item's qualified id, or another reference (a
- * release request, an idea, a mention).
+ * One run of a commit message: text as it is, a work item's qualified id with the slug of its
+ * project, or another reference with the page it leads to; a mention that leads nowhere has none.
  */
 export type QitsCommitMessageRun =
   | { readonly kind: 'text'; readonly text: string }
-  | { readonly kind: 'ref'; readonly qualifiedId: string }
-  | { readonly kind: 'text-ref'; readonly ref: ScannedRef };
+  | { readonly kind: 'ref'; readonly text: string; readonly project: string }
+  | { readonly kind: 'text-ref'; readonly text: string; readonly link?: RefLink };
 
 /**
- * `message` split into text and the references it makes (`scanRefs`): the work ids of `project`
- * (its slug, case-sensitive; any other slug stays text, as `UTF-8` must) and its ideas' ids
- * (`qits-i-12`, by the same rule), `idea:<uuid>`, release requests and mentions. Without a project it is all text.
+ * `message`, a text of `project` (a slug), split into text and the references it makes: the words
+ * `find` knows (`RefKinds`, which holds the rule) and the mentions; the rest stays text, as `UTF-8`
+ * must. Without a project it is all text.
  *
  * `rendered` is for a text node of rendered Markdown, which has no code marks left: `'prose'`, or
  * `'code'` inside a code span or block, where only work ids are references (qits-1898).
@@ -24,39 +25,36 @@ export type QitsCommitMessageRun =
 export function qitsCommitMessageRuns(
   message: string,
   project: string | undefined,
+  find: RefKinds['find'],
   rendered?: 'prose' | 'code',
 ): QitsCommitMessageRun[] {
   if (!message) return [];
   if (!project) return [{ kind: 'text', text: message }];
+  const inText = { project, text: message, code: rendered === 'code' };
   const runs: QitsCommitMessageRun[] = [];
   let from = 0;
-  for (const ref of scanRefs(message, { rendered: !!rendered })) {
-    if (rendered === 'code' && ref.kind !== 'work-item') continue;
+  for (const word of refWords(message, { rendered: !!rendered })) {
     // A package's scope (`@angular/core`) names nobody.
-    if (ref.kind === 'mention' && message[ref.end] === '/') continue;
-    const slug = slugOf(ref);
-    if (slug !== undefined && slug !== project) continue;
-    if (ref.start > from) runs.push({ kind: 'text', text: message.slice(from, ref.start) });
+    if (word.kind === 'mention' && message[word.end] === '/') continue;
+    const found = find(word, inText);
+    if (!found && (word.kind !== 'mention' || inText.code)) continue;
+    if (word.start > from) runs.push({ kind: 'text', text: message.slice(from, word.start) });
     runs.push(
-      ref.kind === 'work-item' ? { kind: 'ref', qualifiedId: ref.text } : { kind: 'text-ref', ref },
+      found?.kind === 'work-item'
+        ? { kind: 'ref', text: word.text, project: found.project }
+        : { kind: 'text-ref', text: word.text, link: found?.link },
     );
-    from = ref.end;
+    from = word.end;
   }
   if (from < message.length) runs.push({ kind: 'text', text: message.slice(from) });
   return runs;
 }
 
-/** The project slug an id spells, `<slug>-<n>` or `<slug>-i-<n>`; none for any other reference. */
-function slugOf(ref: ScannedRef): string | undefined {
-  if (ref.kind === 'work-item') return ref.text.replace(/-\d+$/, '');
-  if (ref.kind === 'idea' && !ref.text.startsWith('idea:')) return ref.text.replace(/-i-\d+$/, '');
-  return undefined;
-}
-
 /**
- * A commit message — usually its subject — with every work id of `project` in it drawn as a
- * `<qits-work-ref>` and every release request, idea and mention as a `<qits-text-ref>`. Not for use
- * inside a link: it draws links of its own.
+ * A commit message (usually its subject), or any other plain text such as a work item's title, with
+ * every work id in it drawn as a `<qits-work-ref>` and every other reference as a `<qits-text-ref>`
+ * (`RefKinds` says what is one). Not for use inside a link: it
+ * draws links.
  */
 @Component({
   selector: 'qits-commit-message',
@@ -64,9 +62,9 @@ function slugOf(ref: ScannedRef): string | undefined {
   imports: [QitsTextRef, QitsWorkRef],
   template: `@for (run of runs(); track $index) {
     @if (run.kind === 'ref') {
-      <qits-work-ref [project]="project()" [qualifiedId]="run.qualifiedId" />
+      <qits-work-ref [project]="run.project" [qualifiedId]="run.text" />
     } @else if (run.kind === 'text-ref') {
-      <qits-text-ref [project]="project() ?? ''" [ref]="run.ref" />
+      <qits-text-ref [text]="run.text" [link]="run.link" />
     } @else {
       <ng-container>{{ run.text }}</ng-container>
     }
@@ -84,12 +82,14 @@ export class QitsCommitMessage {
   readonly project = input<string | undefined>(undefined);
 
   private readonly briefs = inject(QitsWorkBriefs);
+  private readonly refs = inject(RefKinds);
 
   protected readonly runs = computed(() => {
-    const project = this.project();
-    const runs = qitsCommitMessageRuns(this.message() ?? '', project);
-    if (project) {
-      for (const run of runs) if (run.kind === 'ref') this.briefs.request(project, run.qualifiedId);
+    const runs = qitsCommitMessageRuns(this.message() ?? '', this.project(), (word, text) =>
+      this.refs.find(word, text),
+    );
+    for (const run of runs) {
+      if (run.kind === 'ref') this.briefs.request(run.project, run.text);
     }
     return runs;
   });

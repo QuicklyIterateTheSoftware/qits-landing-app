@@ -121,41 +121,50 @@ describe('MirrorRepositoryPage (screenshots)', () => {
     if (!recorded) context.skip();
   }
 
-  it('shows an OCI root’s images, their digests shortened and tags as chips, and the pin rule', async (context) => {
-    await recordedOrSkip(OCI, context);
-    const { opened, view } = await render('hub', OCI);
-    await expect.element(view.getByRole('heading', { name: 'hub', exact: true })).toBeVisible();
-    await expect.element(view).toMatchTextContent('oci-mirror');
-    await expect.element(view).toMatchTextContent('a cache of docker.io');
-    await expect.element(view).toMatchTextContent('1 image · 2 cached versions · 800 B');
-    await expect
-      .element(view)
-      .toMatchTextContent('Entries unused for 30 days are evicted by the next sweep.');
-    await expect
-      .element(view)
-      .toMatchTextContent('A tag that an image pin from qits-maintenance names is kept');
-    const packages = view.getByRole('table', { name: 'Packages' });
-    await expect.element(packages).toMatchTextContent('library/node');
-    const versions = view.getByRole('table', { name: 'Versions' });
-    await expect.element(versions).toMatchTextContent('sha256:92aacfdf7803');
-    await expect.element(versions).toMatchTextContent('24-alpine');
-    await expect.element(versions).toMatchTextContent('22-alpine');
-    expect(versions.element().textContent).not.toContain(DIGEST);
-    expect(versions.element().querySelector(`[title="${DIGEST}"]`)).not.toBeNull();
-    expect(versions.element().textContent).not.toContain('Files');
-    // The root sidebar's Mirror stays current below the section, and Caches below it (qits-2479).
-    const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'Mirror', exact: true }))
-      .toHaveAttribute('aria-current', 'true');
-    await expect
-      .element(navigation.getByRole('link', { name: 'Caches', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('oci', { kind: 'DATA' });
-    await shootShellMenus(opened, 'oci');
-  });
+  it.for(['oci', 'shell menus'])(
+    'shows an OCI root’s images, their digests shortened and tags as chips, and the pin rule (%s)',
+    async (picture, context) => {
+      await recordedOrSkip(OCI, context);
+      const { opened, view } = await render('hub', OCI);
+      await expect.element(view.getByRole('heading', { name: 'hub', exact: true })).toBeVisible();
+      await expect.element(view).toMatchTextContent('oci-mirror');
+      await expect.element(view).toMatchTextContent('a cache of docker.io');
+      await expect.element(view).toMatchTextContent('1 image · 2 cached versions · 800 B');
+      await expect
+        .element(view)
+        .toMatchTextContent('Entries unused for 30 days are evicted by the next sweep.');
+      await expect
+        .element(view)
+        .toMatchTextContent('A tag that an image pin from qits-maintenance names is kept');
+      const packages = view.getByRole('table', { name: 'Packages' });
+      await expect.element(packages).toMatchTextContent('library/node');
+      const versions = view.getByRole('table', { name: 'Versions' });
+      await expect.element(versions).toMatchTextContent('sha256:92aacfdf7803');
+      await expect.element(versions).toMatchTextContent('24-alpine');
+      await expect.element(versions).toMatchTextContent('22-alpine');
+      expect(versions.element().textContent).not.toContain(DIGEST);
+      expect(versions.element().querySelector(`[title="${DIGEST}"]`)).not.toBeNull();
+      expect(versions.element().textContent).not.toContain('Files');
+      // The root sidebar's Mirror stays current below the section, and Caches below it (qits-2479).
+      const navigation = page
+        .elementLocator(opened.frame)
+        .getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'Mirror', exact: true }))
+        .toHaveAttribute('aria-current', 'true');
+      await expect
+        .element(navigation.getByRole('link', { name: 'Caches', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'oci') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('oci', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'oci');
+      }
+    },
+  );
 
   it('select-mirror-package selected: a maven root’s coordinate shows its versions with their files', async (context) => {
     await recordedOrSkip(MAVEN, context);
@@ -348,31 +357,38 @@ describe('MirrorRepositoryPage (screenshots)', () => {
       .toMatchScreenshot('unknown', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says the contents cannot be read, with Retry', async () => {
-    const opened = await open('npmjs');
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    http
-      .expectOne(packagesOf('npmjs'))
-      .flush(null, { status: 500, statusText: 'Internal Server Error' });
-    await opened.settled();
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect
-      .element(view)
-      .toMatchTextContent('This cache’s contents cannot be read right now.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('unavailable', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    await answer(opened, 'npmjs', NPM);
-    await expect
-      .element(view.getByRole('table', { name: 'Packages' }))
-      .toMatchTextContent('left-pad');
-  });
+  it.each(['loading', 'unavailable'])(
+    'marks the page as loading, then says the contents cannot be read, with Retry (%s)',
+    async (picture) => {
+      const opened = await open('npmjs');
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      http
+        .expectOne(packagesOf('npmjs'))
+        .flush(null, { status: 500, statusText: 'Internal Server Error' });
+      await opened.settled();
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      await expect
+        .element(view)
+        .toMatchTextContent('This cache’s contents cannot be read right now.');
+      if (picture === 'unavailable') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      await answer(opened, 'npmjs', NPM);
+      await expect
+        .element(view.getByRole('table', { name: 'Packages' }))
+        .toMatchTextContent('left-pad');
+    },
+  );
 
   it('reads the packages again on Refresh', async () => {
     const { opened, view } = await render('npmjs', NPM);

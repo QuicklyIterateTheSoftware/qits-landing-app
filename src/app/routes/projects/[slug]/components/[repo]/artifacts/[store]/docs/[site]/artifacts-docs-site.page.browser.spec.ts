@@ -104,40 +104,47 @@ describe('ArtifactsDocsSitePage (screenshots)', () => {
   /** The outcomes the test reached, as their marks name them. */
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
-  it('shows a docs site’s version, with its files, size and where it came from', async () => {
-    const { opened, view } = await render(STORE);
-    await expect.element(view.getByRole('heading', { name: SITE, exact: true })).toBeVisible();
-    await expect.element(view).toMatchTextContent('1 version · newest first');
-    const versions = view.getByRole('table', { name: 'Versions' });
-    const rows = versions.getByRole('row').elements();
-    expect(rows).toHaveLength(2);
-    expect(rows[1].textContent).toContain('2100.1.0');
-    expect(rows[1].textContent).toContain('44 B');
-    expect(rows[1].textContent).toContain('1 Jan 2026 00:00:00Z');
-    expect(rows[1].textContent).toContain('Never');
-    // Only a branch is recorded: the line names it alone.
-    expect(rows[1].textContent).toContain('main');
-    await expect.element(view).toMatchTextContent('the sizes do not add up');
-    await expect
-      .element(view.getByRole('link', { name: `Read ${SITE} version 2100.1.0` }))
-      .toHaveAttribute(
-        'href',
-        `/projects/${opened.project.slug}/components/${OWNER}/docs/${SITE}/-/2100.1.0`,
-      );
-    // The root sidebar's Artifacts stays current below the section.
-    await expect
-      .element(
-        page
-          .elementLocator(opened.frame)
-          .getByRole('navigation', { name: 'qits' })
-          .getByRole('link', { name: 'Artifacts' }),
-      )
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('site', { kind: 'DATA' });
-    await shootShellMenus(opened, 'site');
-  });
+  it.each(['site', 'shell menus'])(
+    'shows a docs site’s version, with its files, size and where it came from (%s)',
+    async (picture) => {
+      const { opened, view } = await render(STORE);
+      await expect.element(view.getByRole('heading', { name: SITE, exact: true })).toBeVisible();
+      await expect.element(view).toMatchTextContent('1 version · newest first');
+      const versions = view.getByRole('table', { name: 'Versions' });
+      const rows = versions.getByRole('row').elements();
+      expect(rows).toHaveLength(2);
+      expect(rows[1].textContent).toContain('2100.1.0');
+      expect(rows[1].textContent).toContain('44 B');
+      expect(rows[1].textContent).toContain('1 Jan 2026 00:00:00Z');
+      expect(rows[1].textContent).toContain('Never');
+      // Only a branch is recorded: the line names it alone.
+      expect(rows[1].textContent).toContain('main');
+      await expect.element(view).toMatchTextContent('the sizes do not add up');
+      await expect
+        .element(view.getByRole('link', { name: `Read ${SITE} version 2100.1.0` }))
+        .toHaveAttribute(
+          'href',
+          `/projects/${opened.project.slug}/components/${OWNER}/docs/${SITE}/-/2100.1.0`,
+        );
+      // The root sidebar's Artifacts stays current below the section.
+      await expect
+        .element(
+          page
+            .elementLocator(opened.frame)
+            .getByRole('navigation', { name: 'qits' })
+            .getByRole('link', { name: 'Artifacts' }),
+        )
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'site') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('site', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'site');
+      }
+    },
+  );
 
   it('shows two releases newest first, each published from its own commit', async () => {
     const { opened, view } = await render(TWO_RELEASES);
@@ -213,26 +220,33 @@ describe('ArtifactsDocsSitePage (screenshots)', () => {
       .toMatchScreenshot('not-a-docs-repository', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says it failed, with Retry', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    await refuse(opened, 500, 'Server Error');
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect.element(view).toMatchTextContent('This docs site’s versions could not be read.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('error', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    await answer(opened, TWO_RELEASES);
-    await expect
-      .element(view.getByRole('table', { name: 'Versions' }))
-      .toMatchTextContent('2100.2.0');
-  });
+  it.each(['loading', 'error'])(
+    'marks the page as loading, then says it failed, with Retry (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      await refuse(opened, 500, 'Server Error');
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      await expect.element(view).toMatchTextContent('This docs site’s versions could not be read.');
+      if (picture === 'error') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      await answer(opened, TWO_RELEASES);
+      await expect
+        .element(view.getByRole('table', { name: 'Versions' }))
+        .toMatchTextContent('2100.2.0');
+    },
+  );
 
   it('reads the versions again on Refresh', async () => {
     const { opened, view } = await render(TWO_RELEASES);

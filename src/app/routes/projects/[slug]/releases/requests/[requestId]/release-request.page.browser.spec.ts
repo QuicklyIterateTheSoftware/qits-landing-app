@@ -6,6 +6,7 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page } from 'vitest/browser';
 import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
 import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
+import { answerNamedRepositories } from '../../../../../../../testing/browser/named-repositories';
 import {
   openRoute,
   provideAppRoute,
@@ -162,6 +163,8 @@ describe('ReleaseRequestPage (screenshots)', () => {
         );
     }
     await opened.settled();
+    await answerNamedRepositories(http);
+    await opened.settled();
     // Tall enough for the whole page, so the screenshot holds all of it.
     await page.viewport(width, 2400);
     return { opened, element: opened.page, view: page.elementLocator(opened.page) };
@@ -253,6 +256,10 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('obsolete', { kind: 'DATA' });
+  });
+
+  it('opens each shell menu over an obsolete request', async () => {
+    const { opened } = await shownBare('obsolete');
     await shootShellMenus(opened, 'obsolete');
   });
 
@@ -570,24 +577,31 @@ describe('ReleaseRequestPage (screenshots)', () => {
     expect(url()).toBe(`/projects/${opened.project.slug}/releases/requests/csa-rr-2`);
   });
 
-  it('marks the request as loading, then says it could not be read, with Retry', async () => {
-    const recorded = await releaseRequestAnswer('awaitingApproval');
-    const { opened, element, read } = await render(recorded.request.qualifiedId);
-    const view = page.elementLocator(element);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    read.flush(null, { status: 500, statusText: 'Server Error' });
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent('This release request could not be read.');
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('error', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'error'])(
+    'marks the request as loading, then says it could not be read, with Retry (%s)',
+    async (picture) => {
+      const recorded = await releaseRequestAnswer('awaitingApproval');
+      const { opened, element, read } = await render(recorded.request.qualifiedId);
+      const view = page.elementLocator(element);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      read.flush(null, { status: 500, statusText: 'Server Error' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent('This release request could not be read.');
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      if (picture === 'error') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+    },
+  );
 
   it('reads the request again on Retry', async () => {
     const recorded = await releaseRequestAnswer('awaitingApproval');
@@ -635,7 +649,8 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .toMatchScreenshot('refolded-graph', { kind: 'DATA' });
   });
 
-  it('draws a branch merged into another under that one, each with its own commits', async () => {
+  /** The Commits tab of a request with a branch merged into another. */
+  async function nested() {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     const recorded = await goldenMaster(NESTED, 'getProjectReleaseRequest', 'qits-release');
     const { opened, element, read } = await render(recorded.request.qualifiedId, 1140, 'commits');
@@ -649,6 +664,8 @@ describe('ReleaseRequestPage (screenshots)', () => {
       call.flush(await goldenMaster(NESTED, 'listReleaseRequestAutomations', 'qits-release'));
     }
     await opened.settled();
+    await answerNamedRepositories(http);
+    await opened.settled();
     await page.viewport(1140, 2400);
     const graph = page.elementLocator(element).getByRole('region', {
       name: 'What this release folds in',
@@ -656,11 +673,18 @@ describe('ReleaseRequestPage (screenshots)', () => {
     for (const branch of ['ticket/qits-12', 'ticket/qits-13', 'ticket/qits-14']) {
       await expect.element(graph).toMatchTextContent(branch);
     }
+    return { opened, graph };
+  }
+
+  it('draws a branch merged into another under that one, each with its own commits', async () => {
+    const { opened } = await nested();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('nested-branches', { kind: 'DATA' });
+  });
 
-    // The rest of the branch with more commits than a box shows at first.
+  it('opens the rest of a branch with more commits than its box shows at first', async () => {
+    const { opened, graph } = await nested();
     const older = graph.getByRole('button', { name: '1 older commit' });
     await older.click();
     await commands.parkPointer();

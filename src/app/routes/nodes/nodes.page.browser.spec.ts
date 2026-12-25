@@ -56,15 +56,22 @@ describe('NodesPage (screenshots)', () => {
     return opened;
   }
 
-  it('shows the nodes and their connections as a graph and as a list', async () => {
-    const opened = await render();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByText('It is not in use:')).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.each(['loaded', 'shell menus'])(
+    'shows the nodes and their connections as a graph and as a list (%s)',
+    async (picture) => {
+      const opened = await render();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByText('It is not in use:')).toBeVisible();
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it('marks the pair of the line pressed in the graph', async () => {
     const opened = await render();

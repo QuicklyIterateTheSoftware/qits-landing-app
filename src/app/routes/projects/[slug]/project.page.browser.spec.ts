@@ -40,7 +40,7 @@ describe('ProjectPage (screenshots)', () => {
     return { opened, recorded, list, answer };
   }
 
-  it('names the project', async () => {
+  it.each(['loaded', 'shell menus'])('names the project (%s)', async (picture) => {
     const { opened, recorded, answer } = await render();
     await answer(recorded);
     // Then the page's own read of the project, by the id the list gives its slug (qits-2146).
@@ -50,10 +50,14 @@ describe('ProjectPage (screenshots)', () => {
     await opened.settled();
     const element = page.elementLocator(opened.page);
     await expect.element(element.getByRole('heading', { name: 'Contract project' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
+    if (picture === 'loaded') {
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot('loaded', { kind: 'DATA' });
+    }
+    if (picture === 'shell menus') {
+      await shootShellMenus(opened, 'loaded');
+    }
   });
 
   it('shows that the project is loading', async () => {

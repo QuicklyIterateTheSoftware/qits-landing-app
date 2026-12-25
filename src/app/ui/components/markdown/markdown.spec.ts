@@ -1,8 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { QITS_SIGN_IN, QitsBearerFetch } from '@qits/angular';
+import { SelectedProject } from '$core/projects/selected-project';
 import { provideQitsWorkBriefs, type QitsWorkBrief } from '$core/work/work-briefs';
 import { Markdown } from './markdown';
+import { resourceStub } from '../../../../testing/resource-stub';
 import { testWorkLink } from '../../../../testing/work-link';
 
 @Component({
@@ -83,7 +85,18 @@ describe('Markdown', () => {
 
     beforeEach(() => {
       source.mockClear();
-      TestBed.configureTestingModule({ providers: [testWorkLink, provideQitsWorkBriefs(source)] });
+      TestBed.configureTestingModule({
+        providers: [
+          testWorkLink,
+          provideQitsWorkBriefs(source),
+          {
+            provide: SelectedProject,
+            useValue: {
+              projects: resourceStub({ entries: [{ project: { slug: 'nodes', name: 'Nodes' } }] }),
+            },
+          },
+        ],
+      });
     });
 
     const container = (element: HTMLElement) => element.querySelectorAll('div')[0];
@@ -112,26 +125,31 @@ describe('Markdown', () => {
       expect(source.mock.calls).toEqual([['qits', ['qits-12', 'qits-14']]]);
     });
 
-    it("leaves another project's ids as text", async () => {
+    it('leaves an id of no project as text', async () => {
       const element = await rendered(TEXT, 'billing');
       expect(element.querySelector('qits-work-ref')).toBeNull();
     });
 
+    it("draws another project's id as a reference into that project (qits-5272)", async () => {
+      await rendered('nodes-4 and other-5, after `nodes-6`', 'qits');
+      expect(source.mock.calls).toEqual([['nodes', ['nodes-4', 'nodes-6']]]);
+    });
+
     it('links the other references outside code, and restores the text without a project', async () => {
       const text =
-        'Ask @desk about a-rr-1 and qits-i-12, not @ops.\n\n`@desk a-rr-2 qits-i-13`\n\n```\n@desk a-rr-3\n```\n\n[a-rr-4](https://example.test/x)';
+        'Ask @desk about nodes-i-1 and qits-i-12, not @ops.\n\n`@desk nodes-i-2 qits-i-13`\n\n```\n@desk nodes-i-3\n```\n\n[nodes-i-4](https://example.test/x)';
       const fixture = await renderedFixture(text, 'qits');
       const element = fixture.nativeElement as HTMLElement;
       const refs = [...element.querySelectorAll('qits-text-ref')];
       expect(refs.map((ref) => ref.textContent?.trim())).toEqual([
         '@desk',
-        'a-rr-1',
+        'nodes-i-1',
         'qits-i-12',
         '@ops',
       ]);
       expect(refs.map((ref) => ref.querySelector('a')?.getAttribute('href'))).toEqual([
         '/projects/qits/desk',
-        '/projects/qits/releases/requests/a-rr-1',
+        '/projects/nodes/ideas/detail/nodes-i-1',
         '/projects/qits/ideas/detail/qits-i-12',
         undefined,
       ]);
@@ -142,7 +160,7 @@ describe('Markdown', () => {
       await fixture.whenStable();
       expect(element.querySelector('qits-text-ref')).toBeNull();
       expect(container(element).querySelector('p')?.innerHTML).toBe(
-        'Ask @desk about a-rr-1 and qits-i-12, not @ops.',
+        'Ask @desk about nodes-i-1 and qits-i-12, not @ops.',
       );
     });
   });

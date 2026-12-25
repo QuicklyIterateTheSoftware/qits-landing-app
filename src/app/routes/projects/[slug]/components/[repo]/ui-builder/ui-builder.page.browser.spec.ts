@@ -168,42 +168,51 @@ describe('UiBuilderPage (screenshots)', () => {
       .flush(await goldenMaster(CONTRACTS, 'getDocsFile', 'qits-artifacts'));
   }
 
-  it('shows the route tree with the first route with states selected', async () => {
-    const { opened, sites } = await render('qits-landing-app');
-    await answerBundle(opened, sites);
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('heading', { name: '/projects/:slug/repositories' }))
-      .toBeVisible();
-    await expect.element(view.getByRole('tab', { name: 'error' })).toBeVisible();
-    // `error` answers listProjects alone, shown as the route's own call: the bundle has only one
-    // route with freezes, below APP_WIDE_MIN_ROUTES (qits-2080).
-    await expect.element(view).toMatchTextContent('listProjects');
-    // The builder's own navigation in the sidebar (qits-2493), below the way back to the
-    // repository, in the repository sidebar's place; the tree under Routes, the open entry.
-    const entries = sidebar().getByRole('list', { name: 'UI builder' });
-    await expect
-      .element(entries.getByRole('button', { name: 'Routes', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(sidebar().getByRole('navigation', { name: 'Routes' }))
-      .toMatchTextContent('repositories');
-    await expect.element(sidebar().getByRole('link', { name: '← qits-landing-app' })).toBeVisible();
-    expect(sidebar().getByRole('list', { name: 'Repository' }).query()).toBeNull();
-    expect(view.getByRole('navigation', { name: 'Routes' }).query()).toBeNull();
-    // Its own layer, the trail's last crumb (qits-2570): Qits › <project> › <repo> › UI Builder.
-    await expect.poll(trailText).toBe(builderTrail(opened));
-    await expect
-      .element(trail().getByText('UI Builder', { exact: true }).last())
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(trail().getByRole('link', { name: 'qits-landing-app', exact: true }).last())
-      .toHaveAttribute('href', `/projects/${opened.project.slug}/components/qits-landing-app`);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.each(['loaded', 'shell menus'])(
+    'shows the route tree with the first route with states selected (%s)',
+    async (picture) => {
+      const { opened, sites } = await render('qits-landing-app');
+      await answerBundle(opened, sites);
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { name: '/projects/:slug/repositories' }))
+        .toBeVisible();
+      await expect.element(view.getByRole('tab', { name: 'error' })).toBeVisible();
+      // `error` answers listProjects alone, shown as the route's own call: the bundle has only one
+      // route with freezes, below APP_WIDE_MIN_ROUTES (qits-2080).
+      await expect.element(view).toMatchTextContent('listProjects');
+      // The builder's own navigation in the sidebar (qits-2493), below the way back to the
+      // repository, in the repository sidebar's place; the tree under Routes, the open entry.
+      const entries = sidebar().getByRole('list', { name: 'UI builder' });
+      await expect
+        .element(entries.getByRole('button', { name: 'Routes', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      await expect
+        .element(sidebar().getByRole('navigation', { name: 'Routes' }))
+        .toMatchTextContent('repositories');
+      await expect
+        .element(sidebar().getByRole('link', { name: '← qits-landing-app' }))
+        .toBeVisible();
+      expect(sidebar().getByRole('list', { name: 'Repository' }).query()).toBeNull();
+      expect(view.getByRole('navigation', { name: 'Routes' }).query()).toBeNull();
+      // Its own layer, the trail's last crumb (qits-2570): Qits › <project> › <repo> › UI Builder.
+      await expect.poll(trailText).toBe(builderTrail(opened));
+      await expect
+        .element(trail().getByText('UI Builder', { exact: true }).last())
+        .toHaveAttribute('aria-current', 'page');
+      await expect
+        .element(trail().getByRole('link', { name: 'qits-landing-app', exact: true }).last())
+        .toHaveAttribute('href', `/projects/${opened.project.slug}/components/qits-landing-app`);
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it('lists the domain entities the route touches, with their verbs', async () => {
     const { opened, sites } = await render('qits-landing-app');
@@ -273,35 +282,42 @@ describe('UiBuilderPage (screenshots)', () => {
       .toMatchScreenshot('kinds-viewports', { kind: 'DATA' });
   });
 
-  it('lists the calls of the state picked, not the route’s (qits-2080)', async () => {
-    const { opened, sites } = await render('qits-landing-app');
-    await answerBundle(opened, sites, undefined, KINDS);
-    const view = page.elementLocator(opened.page);
-    const calls = page.elementLocator(opened.page.querySelector('[aria-label="Calls"]')!);
-    const tabs = view.getByRole('tablist', { name: 'States' });
-    // `loaded` (DATA) answers both calls, shown as its own: below APP_WIDE_MIN_ROUTES, the one
-    // route with freezes cannot make a call app-wide (qits-2080).
-    await expect
-      .element(tabs.getByRole('tab', { name: 'loaded' }))
-      .toHaveAttribute('aria-selected', 'true');
-    await expect.element(calls).toMatchTextContent('listProjectRepositories');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('state-data', { kind: 'DATA' });
+  it.each(['state-data', 'state-error'])(
+    'lists the calls of the state picked, not the route’s (qits-2080) (%s)',
+    async (picture) => {
+      const { opened, sites } = await render('qits-landing-app');
+      await answerBundle(opened, sites, undefined, KINDS);
+      const view = page.elementLocator(opened.page);
+      const calls = page.elementLocator(opened.page.querySelector('[aria-label="Calls"]')!);
+      const tabs = view.getByRole('tablist', { name: 'States' });
+      // `loaded` (DATA) answers both calls, shown as its own: below APP_WIDE_MIN_ROUTES, the one
+      // route with freezes cannot make a call app-wide (qits-2080).
+      await expect
+        .element(tabs.getByRole('tab', { name: 'loaded' }))
+        .toHaveAttribute('aria-selected', 'true');
+      await expect.element(calls).toMatchTextContent('listProjectRepositories');
+      if (picture === 'state-data') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('state-data', { kind: 'DATA' });
+      }
 
-    // `error` answers listProjects alone, also its own.
-    await tabs.getByRole('tab', { name: 'error' }).click();
-    await commands.parkPointer();
-    await opened.settled();
-    await expect
-      .element(tabs.getByRole('tab', { name: 'error' }))
-      .toHaveAttribute('aria-selected', 'true');
-    await expect.element(calls).toMatchTextContent('listProjects');
-    await expect.element(calls).not.toMatchTextContent('listProjectRepositories');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('state-error', { kind: 'ERROR' });
-  });
+      // `error` answers listProjects alone, also its own.
+      await tabs.getByRole('tab', { name: 'error' }).click();
+      await commands.parkPointer();
+      await opened.settled();
+      await expect
+        .element(tabs.getByRole('tab', { name: 'error' }))
+        .toHaveAttribute('aria-selected', 'true');
+      await expect.element(calls).toMatchTextContent('listProjects');
+      await expect.element(calls).not.toMatchTextContent('listProjectRepositories');
+      if (picture === 'state-error') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('state-error', { kind: 'ERROR' });
+      }
+    },
+  );
 
   it.each([
     ['Phone', 'viewport-picked'],

@@ -76,32 +76,39 @@ describe('ObservabilityErrorsPage (screenshots)', () => {
     return { ...rendered, issues };
   }
 
-  it('lists the open error issues, each titled by its exception or message', async () => {
-    const { opened, issues } = await loaded();
-    const rows = issues.getByRole('listitem');
-    await expect
-      .element(rows.nth(0))
-      .toMatchTextContent('nightly export finished with <n> failures');
-    await expect.element(rows.nth(0)).toMatchTextContent('qits-example');
-    await expect
-      .element(rows.nth(1))
-      .toMatchTextContent('IllegalStateException: invoice store unreachable');
-    await expect.element(rows.nth(1)).toMatchTextContent('eu.example.InvoiceResource.list');
-    await expect.element(rows.nth(1)).toMatchTextContent('3×');
-    await expect
-      .element(rows.nth(1).getByRole('link'))
-      .toHaveAttribute(
-        'href',
-        `/projects/${opened.project.slug}/observability/errors/${FINGERPRINT}`,
-      );
-    await expect
-      .element(issues.getByRole('button', { name: 'Open' }))
-      .toHaveAttribute('aria-pressed', 'true');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.each(['loaded', 'shell menus'])(
+    'lists the open error issues, each titled by its exception or message (%s)',
+    async (picture) => {
+      const { opened, issues } = await loaded();
+      const rows = issues.getByRole('listitem');
+      await expect
+        .element(rows.nth(0))
+        .toMatchTextContent('nightly export finished with <n> failures');
+      await expect.element(rows.nth(0)).toMatchTextContent('qits-example');
+      await expect
+        .element(rows.nth(1))
+        .toMatchTextContent('IllegalStateException: invoice store unreachable');
+      await expect.element(rows.nth(1)).toMatchTextContent('eu.example.InvoiceResource.list');
+      await expect.element(rows.nth(1)).toMatchTextContent('3×');
+      await expect
+        .element(rows.nth(1).getByRole('link'))
+        .toHaveAttribute(
+          'href',
+          `/projects/${opened.project.slug}/observability/errors/${FINGERPRINT}`,
+        );
+      await expect
+        .element(issues.getByRole('button', { name: 'Open' }))
+        .toHaveAttribute('aria-pressed', 'true');
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it.each([
     ['Dismissed', 'DISMISSED', 'dismissed', `${STORED}, the dismissed ones`],
@@ -168,19 +175,26 @@ describe('ObservabilityErrorsPage (screenshots)', () => {
     );
   });
 
-  it('marks the page as loading, then says a refusal needs qits:admin', async () => {
-    const { opened, view } = await render();
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    for (const read of reads()) read.flush(null, { status: 403, statusText: 'Forbidden' });
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent('Reading error issues needs qits:admin.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'refused'])(
+    'marks the page as loading, then says a refusal needs qits:admin (%s)',
+    async (picture) => {
+      const { opened, view } = await render();
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      for (const read of reads()) read.flush(null, { status: 403, statusText: 'Forbidden' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent('Reading error issues needs qits:admin.');
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+    },
+  );
 });

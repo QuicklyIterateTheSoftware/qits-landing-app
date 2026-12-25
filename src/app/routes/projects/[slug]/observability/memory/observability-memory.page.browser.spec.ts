@@ -75,31 +75,38 @@ describe('ObservabilityMemoryPage (screenshots)', () => {
     return { ...rendered, services };
   }
 
-  it('lists each service’s peak anon against its limit, the OOM-killed one first', async () => {
-    const { opened, services } = await loaded();
-    const rows = services.getByRole('listitem');
-    await expect.element(rows.nth(0)).toMatchTextContent('qits-example');
-    await expect.element(rows.nth(0)).toMatchTextContent('OOM-killed');
-    await expect.element(rows.nth(0)).toMatchTextContent('238 MiB / 512 MiB');
-    await expect
-      .element(rows.nth(0))
-      .toMatchTextContent(/cgroup peak \(incl\. page cache\) 248 MiB/);
-    await expect.element(rows.nth(0)).toMatchTextContent(/on 2025-12-31/);
-    await expect.element(rows.nth(0)).toMatchTextContent('1 OOM kill');
-    await expect.element(rows.nth(0)).toMatchTextContent('7 limit hits');
-    await expect.element(rows.nth(1)).toMatchTextContent('qits-other');
-    await expect.element(rows.nth(1)).toMatchTextContent('unknown / no limit');
-    await expect
-      .element(rows.nth(1))
-      .toMatchTextContent(/cgroup peak \(incl\. page cache\) 47\.7 MiB/);
-    await expect
-      .element(services.getByRole('button', { name: '10 days' }))
-      .toHaveAttribute('aria-pressed', 'true');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.each(['loaded', 'shell menus'])(
+    'lists each service’s peak anon against its limit, the OOM-killed one first (%s)',
+    async (picture) => {
+      const { opened, services } = await loaded();
+      const rows = services.getByRole('listitem');
+      await expect.element(rows.nth(0)).toMatchTextContent('qits-example');
+      await expect.element(rows.nth(0)).toMatchTextContent('OOM-killed');
+      await expect.element(rows.nth(0)).toMatchTextContent('238 MiB / 512 MiB');
+      await expect
+        .element(rows.nth(0))
+        .toMatchTextContent(/cgroup peak \(incl\. page cache\) 248 MiB/);
+      await expect.element(rows.nth(0)).toMatchTextContent(/on 2025-12-31/);
+      await expect.element(rows.nth(0)).toMatchTextContent('1 OOM kill');
+      await expect.element(rows.nth(0)).toMatchTextContent('7 limit hits');
+      await expect.element(rows.nth(1)).toMatchTextContent('qits-other');
+      await expect.element(rows.nth(1)).toMatchTextContent('unknown / no limit');
+      await expect
+        .element(rows.nth(1))
+        .toMatchTextContent(/cgroup peak \(incl\. page cache\) 47\.7 MiB/);
+      await expect
+        .element(services.getByRole('button', { name: '10 days' }))
+        .toHaveAttribute('aria-pressed', 'true');
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it('opens a service’s versions, the squeezed old one beside the roomy new one', async () => {
     const { opened, services } = await loaded();
@@ -167,19 +174,26 @@ describe('ObservabilityMemoryPage (screenshots)', () => {
     await opened.settled();
   });
 
-  it('marks the page as loading, then says a refusal needs qits:admin', async () => {
-    const { opened, view } = await render();
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    for (const read of reads()) read.flush(null, { status: 403, statusText: 'Forbidden' });
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent('Reading container memory needs qits:admin.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'refused'])(
+    'marks the page as loading, then says a refusal needs qits:admin (%s)',
+    async (picture) => {
+      const { opened, view } = await render();
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      for (const read of reads()) read.flush(null, { status: 403, statusText: 'Forbidden' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent('Reading container memory needs qits:admin.');
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+    },
+  );
 });

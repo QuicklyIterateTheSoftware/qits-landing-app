@@ -66,25 +66,32 @@ describe('WorkAcceptancePage (screenshots)', () => {
   }
 
   // qits-150: the epic carries its finish button; the ticket shows the quiet hint instead.
-  it('shows the verified work, the epic with its finish button, the ticket with its hint', async () => {
-    const { opened, element, frame, work, answered, projectId } = await shown();
-    work.flush(await goldenMaster('a project with work in every status', 'listProjectWork'));
-    await answered();
-    // qits-1873: the ticket's line asks for the closings, which do not name it.
-    expect(await answerWrapperClosings(http, projectId)).toBe(true);
-    await answered();
-    await expect
-      .element(element.getByRole('heading', { level: 1 }))
-      .toMatchTextContent('Acceptance');
-    await expect.element(element).toMatchTextContent('Verified epic');
-    await expect.element(element).toMatchTextContent('Verified ticket');
-    await expect.element(element).not.toMatchTextContent('Verifying ticket');
-    await expect.element(element).not.toMatchTextContent('Done ticket');
-    await expect.element(element).toMatchTextContent('Closes once its release lands');
-    expect(element.getByRole('button').elements().length).toBeGreaterThanOrEqual(1);
-    await expect.element(frame).toMatchScreenshot('acceptance', { kind: 'DATA' });
-    await shootShellMenus(opened, 'acceptance');
-  });
+  it.each(['acceptance', 'shell menus'])(
+    'shows the verified work, the epic with its finish button, the ticket with its hint (%s)',
+    async (picture) => {
+      const { opened, element, frame, work, answered, projectId } = await shown();
+      work.flush(await goldenMaster('a project with work in every status', 'listProjectWork'));
+      await answered();
+      // qits-1873: the ticket's line asks for the closings, which do not name it.
+      expect(await answerWrapperClosings(http, projectId)).toBe(true);
+      await answered();
+      await expect
+        .element(element.getByRole('heading', { level: 1 }))
+        .toMatchTextContent('Acceptance');
+      await expect.element(element).toMatchTextContent('Verified epic');
+      await expect.element(element).toMatchTextContent('Verified ticket');
+      await expect.element(element).not.toMatchTextContent('Verifying ticket');
+      await expect.element(element).not.toMatchTextContent('Done ticket');
+      await expect.element(element).toMatchTextContent('Closes once its release lands');
+      expect(element.getByRole('button').elements().length).toBeGreaterThanOrEqual(1);
+      if (picture === 'acceptance') {
+        await expect.element(frame).toMatchScreenshot('acceptance', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'acceptance');
+      }
+    },
+  );
 
   // qits-1873: each VERIFIED ticket's card says how its wrapper closing stands, the request linked.
   it('says how each verified ticket’s wrapper closing stands', async () => {

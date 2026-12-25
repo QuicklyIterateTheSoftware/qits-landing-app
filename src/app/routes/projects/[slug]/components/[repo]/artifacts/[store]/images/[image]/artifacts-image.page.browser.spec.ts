@@ -101,39 +101,46 @@ describe('ArtifactsImagePage (screenshots)', () => {
   /** The outcomes the test reached, as their marks name them. */
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
-  it('shows an image’s counts and size, its tags and its manifests', async () => {
-    const { opened, view } = await render(STORE);
-    await expect.element(view.getByRole('heading', { name: IMAGE, exact: true })).toBeVisible();
-    await expect
-      .element(view)
-      .toMatchTextContent('1 tag · 1 manifest · 2.57 KiB (union over this image’s blobs)');
-    const tags = view.getByRole('table', { name: 'Tags' });
-    await expect.element(tags).toMatchTextContent('2100.1.0');
-    await expect.element(tags).toMatchTextContent('sha256:1b91a3dfff59');
-    await expect.element(tags).toMatchTextContent('1 Jan 2026 00:00:00Z');
-    await expect.element(tags).toMatchTextContent('Never');
-    expect(tags.element().textContent).not.toContain(DIGEST);
-    await expect.element(view).toMatchTextContent('They do not add up');
-    const manifests = view.getByRole('table', { name: 'Manifests' });
-    await expect
-      .element(manifests)
-      .toMatchTextContent('application/vnd.oci.image.manifest.v1+json');
-    await expect.element(manifests).toMatchTextContent('2100.1.0');
-    expect(opened.page.querySelector('[data-untagged]')).toBeNull();
-    // The root sidebar's Artifacts stays current below the section.
-    await expect
-      .element(
-        page
-          .elementLocator(opened.frame)
-          .getByRole('navigation', { name: 'qits' })
-          .getByRole('link', { name: 'Artifacts' }),
-      )
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('image', { kind: 'DATA' });
-    await shootShellMenus(opened, 'image');
-  });
+  it.each(['image', 'shell menus'])(
+    'shows an image’s counts and size, its tags and its manifests (%s)',
+    async (picture) => {
+      const { opened, view } = await render(STORE);
+      await expect.element(view.getByRole('heading', { name: IMAGE, exact: true })).toBeVisible();
+      await expect
+        .element(view)
+        .toMatchTextContent('1 tag · 1 manifest · 2.57 KiB (union over this image’s blobs)');
+      const tags = view.getByRole('table', { name: 'Tags' });
+      await expect.element(tags).toMatchTextContent('2100.1.0');
+      await expect.element(tags).toMatchTextContent('sha256:1b91a3dfff59');
+      await expect.element(tags).toMatchTextContent('1 Jan 2026 00:00:00Z');
+      await expect.element(tags).toMatchTextContent('Never');
+      expect(tags.element().textContent).not.toContain(DIGEST);
+      await expect.element(view).toMatchTextContent('They do not add up');
+      const manifests = view.getByRole('table', { name: 'Manifests' });
+      await expect
+        .element(manifests)
+        .toMatchTextContent('application/vnd.oci.image.manifest.v1+json');
+      await expect.element(manifests).toMatchTextContent('2100.1.0');
+      expect(opened.page.querySelector('[data-untagged]')).toBeNull();
+      // The root sidebar's Artifacts stays current below the section.
+      await expect
+        .element(
+          page
+            .elementLocator(opened.frame)
+            .getByRole('navigation', { name: 'qits' })
+            .getByRole('link', { name: 'Artifacts' }),
+        )
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'image') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('image', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'image');
+      }
+    },
+  );
 
   it('says a manifest no tag names is untagged, and counts them', async () => {
     const { opened, view } = await render(UNTAGGED);
@@ -217,32 +224,41 @@ describe('ArtifactsImagePage (screenshots)', () => {
       .toMatchScreenshot('not-an-image-repository', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says it failed, with Retry', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    await refuse(opened, 500, 'Server Error');
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect
-      .element(view)
-      .toMatchTextContent('This image’s counts and total size could not be read');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('error', { kind: 'ERROR' });
-    // Retry reads the two failed tables again, not the image row.
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    const at = urls(REPO, IMAGE);
-    http.expectOne(at.tags).flush(await goldenMaster(STORE, 'listImageTagSummaries', ARTIFACTS));
-    http
-      .expectOne(at.manifests)
-      .flush(await goldenMaster(STORE, 'listImageManifestSummaries', ARTIFACTS));
-    await opened.settled();
-    await expect.element(view.getByRole('table', { name: 'Tags' })).toMatchTextContent('2100.1.0');
-  });
+  it.each(['loading', 'error'])(
+    'marks the page as loading, then says it failed, with Retry (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      await refuse(opened, 500, 'Server Error');
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      await expect
+        .element(view)
+        .toMatchTextContent('This image’s counts and total size could not be read');
+      if (picture === 'error') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+      // Retry reads the two failed tables again, not the image row.
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      const at = urls(REPO, IMAGE);
+      http.expectOne(at.tags).flush(await goldenMaster(STORE, 'listImageTagSummaries', ARTIFACTS));
+      http
+        .expectOne(at.manifests)
+        .flush(await goldenMaster(STORE, 'listImageManifestSummaries', ARTIFACTS));
+      await opened.settled();
+      await expect
+        .element(view.getByRole('table', { name: 'Tags' }))
+        .toMatchTextContent('2100.1.0');
+    },
+  );
 
   it('keeps the page up when only the image row fails, saying the size is unknown', async () => {
     const opened = await open();

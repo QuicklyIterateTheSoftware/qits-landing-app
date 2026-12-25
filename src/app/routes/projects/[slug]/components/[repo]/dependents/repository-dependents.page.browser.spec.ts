@@ -100,23 +100,32 @@ describe('RepositoryDependentsPage (screenshots)', () => {
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
   const sidebar = () => page.getByRole('navigation', { name: 'qits' });
 
-  it('shows who embeds the repository, what is downstream and how far its releases got', async () => {
-    const { opened, view } = await render(PINS_AND_BUMPS, 1300);
-    await expect.element(view.getByText('eu.wohlben.qits:contract-core')).toBeVisible();
-    await expect.element(view.getByRole('link', { name: 'contract-daemon' }).first()).toBeVisible();
-    await expect.element(view.getByText('3 repositories downstream')).toBeVisible();
-    await expect
-      .element(view.getByRole('list', { name: 'Releases' }))
-      .toMatchTextContent(/2026\.1210\.90000.*2026\.1209\.104500/);
-    await expect.element(view.getByText(new RegExp(`downstream carry ${NEWEST}`))).toBeVisible();
-    await expect
-      .element(sidebar().getByRole('link', { name: 'Dependents' }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('dependents', { kind: 'DATA' });
-    await shootShellMenus(opened, 'dependents');
-  });
+  it.each(['dependents', 'shell menus'])(
+    'shows who embeds the repository, what is downstream and how far its releases got (%s)',
+    async (picture) => {
+      const { opened, view } = await render(PINS_AND_BUMPS, 1300);
+      await expect.element(view.getByText('eu.wohlben.qits:contract-core')).toBeVisible();
+      await expect
+        .element(view.getByRole('link', { name: 'contract-daemon' }).first())
+        .toBeVisible();
+      await expect.element(view.getByText('3 repositories downstream')).toBeVisible();
+      await expect
+        .element(view.getByRole('list', { name: 'Releases' }))
+        .toMatchTextContent(/2026\.1210\.90000.*2026\.1209\.104500/);
+      await expect.element(view.getByText(new RegExp(`downstream carry ${NEWEST}`))).toBeVisible();
+      await expect
+        .element(sidebar().getByRole('link', { name: 'Dependents' }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'dependents') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('dependents', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'dependents');
+      }
+    },
+  );
 
   it('says each section is empty for a repository nothing embeds and with no release', async () => {
     const { opened, reads, view } = await open();
@@ -140,21 +149,30 @@ describe('RepositoryDependentsPage (screenshots)', () => {
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says a refusal needs a staff role', async () => {
-    const { opened, reads, view } = await open();
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    reads.dependents().flush(null, { status: 403, statusText: 'Forbidden' });
-    reads.downstream().flush(null, { status: 403, statusText: 'Forbidden' });
-    reads.requests().flush(await repositoryReleaseRequests('frozen'));
-    await opened.settled();
-    await expect.element(view.getByRole('alert').first()).toMatchTextContent('needs a staff role');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'refused'])(
+    'marks the page as loading, then says a refusal needs a staff role (%s)',
+    async (picture) => {
+      const { opened, reads, view } = await open();
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      reads.dependents().flush(null, { status: 403, statusText: 'Forbidden' });
+      reads.downstream().flush(null, { status: 403, statusText: 'Forbidden' });
+      reads.requests().flush(await repositoryReleaseRequests('frozen'));
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert').first())
+        .toMatchTextContent('needs a staff role');
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+    },
+  );
 
   it('open-repository-depends-on repository: a dependent opens its own Depends on', async () => {
     const { opened, view } = await render();

@@ -8,6 +8,112 @@
         "references": {
           "qits-call": {
             "app": "qits-toggles-service",
+            "operationId": "getToggles"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "find-text-references",
+            "kind": "ui",
+            "route": "projects/:slug/deployments/requests/:requestId, toggles"
+          }
+        }
+      },
+      "description": "find-text-references: getToggles",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a toggle is declared, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "slug": "toggles-smoke"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/toggles/api/toggles"
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "slug": "toggles-smoke"
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].slug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-toggles-service",
             "operationId": "putToggleRules"
           },
           "qits-trigger": {
