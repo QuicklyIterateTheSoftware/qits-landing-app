@@ -1,5 +1,5 @@
 import type { DiagramColumn, DiagramRelation, DiagramTable } from '$core/contracts/er-diagram';
-import type { CardInput, LineInput } from './entity-layout';
+import { type CardInput, type CardWidths, type LineInput, sidesAround } from './entity-layout';
 
 /** A table's card: the columns it shows, and those it leaves out. */
 export interface EntityCard extends CardInput {
@@ -50,30 +50,35 @@ export const keyCards = (
 
 /**
  * The table `about` with all its columns, then the tables it is related to, each with its keys and
- * as many other columns as keep the ones on a side no taller than the middle one.
+ * as many other columns as keep the ones on a side (`sidesAround`) no taller than the middle one.
  */
 export function relatedCards(
   about: string,
   tables: readonly DiagramTable[],
   relations: readonly DiagramRelation[],
+  widths: CardWidths,
+  room: number,
 ): EntityCard[] {
   const middle = tables.find(({ name }) => name === about);
   if (!middle) return [];
-  const pointing = new Set(relations.flatMap(({ from, to }) => (to === about ? [from] : [])));
-  const pointed = new Set(relations.flatMap(({ from, to }) => (from === about ? [to] : [])));
-  const others = tables.filter(
-    ({ name }) => name !== about && (pointing.has(name) || pointed.has(name)),
+  const related = new Set(
+    relations.flatMap(({ from, to }) => (to === about ? [from] : from === about ? [to] : [])),
   );
+  const others = tables.filter(({ name }) => name !== about && related.has(name));
+  const lines = linesOf(relations);
   const own = cardOf(middle, relations, Infinity);
   const near = (cap: number) => others.map((table) => cardOf(table, relations, cap));
   /** The rows of one side's cards, a card's head and the gap below it counting as three. */
   const tall = (cards: readonly EntityCard[]) =>
     cards.reduce((sum, { rows, more }) => sum + rows.length + (more ? 1 : 0) + 3, 0);
-  const fits = (cards: readonly EntityCard[]) =>
-    [
-      cards.filter(({ name }) => pointing.has(name)),
-      cards.filter(({ name }) => !pointing.has(name)),
-    ].every((side) => tall(side) <= Math.max(own.rows.length, 12) + 3);
+  const fits = (cards: readonly EntityCard[]) => {
+    const sides = sidesAround(about, [own, ...cards], lines, widths, room);
+    return [-1, 1].every(
+      (side) =>
+        tall(cards.filter(({ name }) => sides.get(name) === side)) <=
+        Math.max(own.rows.length, 12) + 3,
+    );
+  };
   const cap = CAPS.find((most) => fits(near(most))) ?? 0;
   return [own, ...near(cap)];
 }

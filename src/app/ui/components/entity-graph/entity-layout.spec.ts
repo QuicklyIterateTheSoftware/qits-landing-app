@@ -101,8 +101,24 @@ function faults(drawing: Drawing, lines: readonly LineInput[]): string[] {
   return found;
 }
 
+/** The lines that cross one of `ids` at a right angle, those among `ids` left out. */
+function crossed({ lines }: Drawing, ids: ReadonlySet<string>): string[] {
+  const upright = ({ from, to }: Straight) => from.x === to.x;
+  const inside = (at: number, a: number, b: number) => at > Math.min(a, b) && at < Math.max(a, b);
+  const cross = (a: Straight, b: Straight) =>
+    upright(a) &&
+    !upright(b) &&
+    inside(a.from.x, b.from.x, b.to.x) &&
+    inside(b.from.y, a.from.y, a.to.y);
+  const own = lines.filter(({ id }) => ids.has(id)).flatMap(stretches);
+  return lines
+    .filter(({ id }) => !ids.has(id))
+    .filter((line) => stretches(line).some((a) => own.some((b) => cross(a, b) || cross(b, a))))
+    .map(({ id }) => id);
+}
+
 const drawnAround = (diagram: ErDiagram, about: string, widths: CardWidths, room: number) => {
-  const cards = relatedCards(about, diagram.tables, diagram.relations);
+  const cards = relatedCards(about, diagram.tables, diagram.relations, widths, room);
   const lines = linesOf(diagram.relations);
   return { cards, lines, drawing: drawAround(about, cards, lines, widths, room) };
 };
@@ -157,12 +173,51 @@ describe.each(DATABASE_NAMES)('the tables of qits-%s', (name: DatabaseName) => {
 describe('drawAround', () => {
   const { tables, relations } = databaseDiagram('projects');
 
-  it('puts what points at the table left, what it points at right, and lines at their rows', () => {
+  it('shares the related tables between both sides of a table, no taller than its own card', () => {
+    const wide: CardWidths = { card: 208, middle: 232 };
+    const { lines, drawing } = drawnAround({ tables, relations }, 'entity', wide, 1078);
+    const middle = drawing.cards.find(({ name }) => name === 'entity')!;
+    const left = drawing.cards.filter(({ x }) => x < middle.x);
+    const right = drawing.cards.filter(({ x }) => x > middle.x);
+    expect([left.length, right.length].sort()).toEqual([5, 6]);
+    expect(drawing.height).toBe(middle.height);
+    expect(drawing.height).toBeLessThan(800);
+    for (const side of [left, right]) {
+      const top = Math.min(...side.map(({ y }) => y));
+      const bottom = Math.max(...side.map(({ y, height }) => y + height));
+      const off = (top + bottom) / 2 - (middle.y + middle.height / 2);
+      expect(Math.abs(off)).toBeLessThanOrEqual(3 * GRID);
+    }
+
+    // The foreign keys to itself run on the side that `idea` is not on, and cross nothing there.
+    const loops = lines.filter(({ from, to }) => from === 'entity' && to === 'entity');
+    expect(loops).toHaveLength(2);
+    expect(crossed(drawing, new Set(loops.map(({ id }) => id)))).toEqual([]);
+  });
+
+  it('shares the tables on an entity’s page as on the page of the whole unit', () => {
+    const { cards, lines, drawing } = drawnAround({ tables, relations }, 'entity', WIDE, 1040);
+    const own = lines.filter(({ from, to }) => from === 'entity' || to === 'entity');
+    const sides = (each: Drawing) => {
+      const { x } = each.cards.find(({ name }) => name === 'entity')!;
+      return new Map(each.cards.map((card) => [card.name, Math.sign(card.x - x)]));
+    };
+    expect(sides(drawUnit(cards, own, WIDE, 1040, 'entity'))).toEqual(sides(drawing));
+  });
+
+  it('puts a single table left when it points at the other, else right', () => {
+    const xs = (about: string) =>
+      drawnAround({ tables, relations }, about, WIDE, 1040).drawing.cards.map(({ x }) => x);
+    const [idea, entity] = xs('idea');
+    expect(entity).toBeLessThan(idea);
+    const [version, pitch] = xs('pitch_version');
+    expect(pitch).toBeGreaterThan(version);
+  });
+
+  it('starts lines at their rows, and ends them at a head or key', () => {
     const { cards, lines, drawing } = drawnAround({ tables, relations }, 'entity', WIDE, 1040);
     const at = new Map(drawing.cards.map((card) => [card.name, card]));
     const middle = at.get('entity')!;
-    expect(at.get('entity_comment')!.x).toBeLessThan(middle.x);
-    expect(at.get('idea')!.x).toBeGreaterThan(middle.x);
     expect(at.size).toBe(12);
 
     const row = cards[0].rows.findIndex((column) => column.name === 'inspired_by');

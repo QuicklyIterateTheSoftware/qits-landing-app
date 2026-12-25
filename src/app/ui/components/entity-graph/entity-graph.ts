@@ -64,8 +64,8 @@ interface LineData {
  * points at. A line is dashed when its foreign key may be empty.
  *
  * With `about`, that table stands in the middle with every column, and only the tables it is related
- * to around it: what points at it on the left, what it points at on the right. Without it, the whole
- * unit is drawn with each table's keys: every group of connected tables around its busiest one (or
+ * to around it, shared between its two sides, or in one column where the canvas is too narrow for
+ * three. Without it, the whole unit is drawn with each table's keys: every group of connected tables around its busiest one (or
  * around `centre`), and the tables without a relation below them.
  *
  * `link` draws a table's name for the tables in `linked`: a link whose `after:absolute after:inset-0`
@@ -299,25 +299,28 @@ export class EntityGraph {
   /** Whether the cards say each column's type. */
   protected readonly types = computed(() => this.about() !== undefined && !this.narrow());
 
+  /** The width there is for the drawing, and the cards' widths in it. */
+  private readonly fitted = computed((): { room: number; widths: CardWidths } => {
+    const room = (this.room() || DEFAULT_ROOM) - 2 * MARGIN;
+    const card = this.narrow() ? 148 : room < ROOMY ? 184 : 208;
+    const middle = this.about() === undefined || this.narrow() ? card : MIDDLE;
+    return { room, widths: { card, middle } };
+  });
+
   private readonly cards = computed(() => {
     const about = this.about();
+    const { room, widths } = this.fitted();
     return about === undefined
       ? keyCards(this.tables(), this.relations())
-      : relatedCards(about, this.tables(), this.relations());
+      : relatedCards(about, this.tables(), this.relations(), widths, room);
   });
 
   private readonly drawing = computed(() => {
-    const room = (this.room() || DEFAULT_ROOM) - 2 * MARGIN;
     const about = this.about();
-    const card = this.narrow() ? 148 : room < ROOMY ? 184 : 208;
-    const widths: CardWidths = { card, middle: card };
+    const { room, widths } = this.fitted();
     const lines = linesOf(this.relations());
     if (about === undefined) return drawUnit(this.cards(), lines, widths, room, this.centre());
-    const middle = this.narrow() ? card : MIDDLE;
-    return {
-      ...drawAround(about, this.cards(), lines, { ...widths, middle }, room),
-      title: null,
-    };
+    return { ...drawAround(about, this.cards(), lines, widths, room), title: null };
   });
 
   /** Everything a card shows, by its table. */

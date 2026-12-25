@@ -2662,8 +2662,9 @@ joins it to; the entities page reads every unit (`readUnits`) and narrows it by 
 `steps` and `marking` (`narrowTables`; the marking is the entity map's, the diagram file knows only
 `service`). `<ui-entity-graph>` (`ui/components/entity-graph/`) draws both on an `ngx-vflow` canvas
 for reading. `entity-layout.ts` computes every place from the cards' rows; nothing is measured but
-the canvas's width. Tables stand in columns by their distance from a middle table, and lines run in
-the channels between columns, each on a track of its own. No card overlaps another, no line runs
+the canvas's width. Tables stand in columns by their distance from a middle table, shared between its
+two sides by height, whichever way the foreign keys point (`sharedSides`, one rule for both pages; one
+side on a phone), and lines run in the channels between columns, each on a track of its own. No card overlaps another, no line runs
 over a card or along another line: `entity-layout.spec.ts` holds that for each table of the real
 files in `src/testing/database/` (copies of services' `docs/database/`, never edited), and for each
 narrowing. A row's height is in the layout and in the template: change both. A card without an

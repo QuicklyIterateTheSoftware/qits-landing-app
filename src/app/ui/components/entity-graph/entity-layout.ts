@@ -232,7 +232,10 @@ function tracksOf(stretches: readonly Stretch[]): { tracks: Map<string, number>;
     return !!left && !!right && left.y < right.y;
   };
   // A first guess: what goes down from the left nests from below, what goes up from above.
+  // What returns to its own shore stands next to it.
+  const shoreOf = ({ a, b }: Stretch) => (a.side !== b.side ? 0 : a.side === 'L' ? -1 : 1);
   const waiting = [...bent].sort((p, q) => {
+    if (shoreOf(p) !== shoreOf(q)) return shoreOf(p) - shoreOf(q);
     if (down(p) !== down(q)) return down(p) ? -1 : 1;
     return down(p) ? span(q)[0] - span(p)[0] : span(p)[0] - span(q)[0];
   });
@@ -337,17 +340,26 @@ function drawLayers(
   const middle = [...layers].find(([, layer]) => layer === 0)![0];
   const next = neighbours(lines);
 
+  const rowIndex = ({ from, columns }: LineInput) =>
+    Math.max(
+      0,
+      cards.get(from)!.rows.findIndex((row) => columns.includes(row.name)),
+    );
+  // A line of the middle card to itself runs down past the rows above its own: it stands where it
+  // crosses the fewest lines leaving those, then where there are fewer lines at all.
+  const loops = lines.filter(({ from, to }) => from === middle && to === middle);
+  const inTheWay = (side: number) => {
+    const there = lines.filter(
+      ({ from, to }) =>
+        (from === middle && layerOf(to) * side > 0) || (to === middle && layerOf(from) * side > 0),
+    );
+    const crossed = loops.flatMap((loop) =>
+      there.filter((line) => line.from === middle && rowIndex(line) < rowIndex(loop)),
+    );
+    return crossed.length * (lines.length + 1) + there.length;
+  };
+  const loopSide: Side = inTheWay(-1) < inTheWay(1) ? 'L' : 'R';
   // Where each line leaves and arrives: a channel's number is the layer on its left.
-  const sideLines = { L: 0, R: 0 };
-  for (const { from, to } of lines) {
-    for (const [one, other] of [
-      [from, to],
-      [to, from],
-    ]) {
-      if (one === middle && other !== middle) sideLines[layerOf(other) < 0 ? 'L' : 'R']++;
-    }
-  }
-  const loopSide: Side = sideLines.L < sideLines.R ? 'L' : 'R';
   const routes = lines.map((line) => {
     const [from, to] = [layerOf(line.from), layerOf(line.to)];
     if (from === to) {
@@ -362,11 +374,6 @@ function drawLayers(
 
   // Lines arrive at a card's head and key only, never at the row of another column: its last key row
   // grows until each has its place.
-  const rowIndex = ({ from, columns }: LineInput) =>
-    Math.max(
-      0,
-      cards.get(from)!.rows.findIndex((row) => columns.includes(row.name)),
-    );
   const growth = new Map<string, number>();
   for (const name of layers.keys()) {
     const card = cards.get(name)!;
@@ -442,13 +449,18 @@ function drawLayers(
   const top = new Map<string, number>([[middle, 0]]);
   const mean = (values: readonly number[]) =>
     values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : undefined;
-  // What points at the middle card stands around its key, but along the card where one is longer.
+  // With cards on both sides, several on one have their middle at the middle card's. A single one, or
+  // the only side, stands around its key, but along the card where one is longer.
+  const both = [-1, 1].every((side) => columns.get(side)?.length);
   const pivot = new Map<number, number>();
   for (const side of [-1, 1]) {
     const names = columns.get(side) ?? [];
     const stack = names.reduce((sum, name) => sum + heightOf(name) + GAP, -GAP);
-    const [low, high] = [Math.min(0, tall - stack), Math.max(0, tall - stack)];
-    pivot.set(side, Math.min(high, Math.max(low, (keyEnd(middle) - stack) / 2)) + stack / 2);
+    const atKey = Math.max(Math.min(0, tall - stack), (keyEnd(middle) - stack) / 2) + stack / 2;
+    pivot.set(
+      side,
+      both && names.length > 1 ? tall / 2 : Math.min(atKey, Math.max(tall, stack) - stack / 2),
+    );
   }
   const settleLayer = (layer: number, toward: number) => {
     const names = columns.get(layer) ?? [];
@@ -466,7 +478,22 @@ function drawLayers(
       );
       return at ?? top.get(name) ?? pivot.get(Math.sign(layer))! - heightOf(name) / 2;
     });
-    settle(wanted, names.map(heightOf)).forEach((at, index) => top.set(names[index], at));
+    const tops = settle(wanted, names.map(heightOf));
+    // Cards with none behind them reach no further than the middle one, or as far above as below it.
+    if (both && toward === 0 && !columns.has(2 * layer) && names.length > 1) {
+      const stack = names.reduce((sum, name) => sum + heightOf(name) + GAP, -GAP);
+      let low = Math.min(0, Math.round((tall - stack) / 2));
+      let high = Math.max(tall, low + stack);
+      names.forEach((name, index) => {
+        tops[index] = Math.max(tops[index], low);
+        low = tops[index] + heightOf(name) + GAP;
+      });
+      for (let index = names.length - 1; index >= 0; index--) {
+        tops[index] = Math.min(tops[index], high - heightOf(names[index]));
+        high = tops[index] - GAP;
+      }
+    }
+    tops.forEach((at, index) => top.set(names[index], at));
   };
   for (const side of [-1, 1]) {
     const last = side < 0 ? lowest : highest;
@@ -509,14 +536,15 @@ function drawLayers(
     for (const side of ['L', 'R'] as const) {
       const wanted = routes
         .filter(({ line, toSide }) => line.to === name && toSide === side)
-        .map(({ line }) => ({
-          id: line.id,
-          at:
-            line.from === name
-              ? HEAD + 1
-              : (passes.get(line.id) ?? leaves.get(line.id)!) - top.get(name)!,
-        }))
-        .sort((a, b) => a.at - b.at);
+        .map(({ line }) => {
+          const from = (passes.get(line.id) ?? leaves.get(line.id)!) - top.get(name)!;
+          // A line from the card itself ends below all others, the one from the highest row lowest,
+          // so that it runs inside of what comes from other cards.
+          return line.from === name
+            ? { id: line.id, at: keyEnd(name) - 1, last: 1, then: -from }
+            : { id: line.id, at: from, last: 0, then: from };
+        })
+        .sort((a, b) => a.last - b.last || a.then - b.then);
       if (!wanted.length) continue;
       const steps = places(
         wanted.map(({ at }) => at),
@@ -627,55 +655,32 @@ const between = (cards: ReadonlyMap<string, CardInput>, lines: readonly LineInpu
   lines.filter(({ from, to }) => cards.has(from) && cards.has(to));
 
 /**
- * One table in the middle: what points at it on its left, what it points at on its right (a table
- * that does both on its left). Without room for three columns, all of them on its right.
+ * Which side of `middle` each table stands on, as the layer of its steps to it: below zero on the
+ * left. The one rule for an entity's page and for a unit's groups: whichever way the foreign keys
+ * point, the sides are filled to the same height, the largest first. What stays connected without the
+ * middle table stays on one side; null where that is all of it.
  */
-export function drawAround(
+function sharedSides(
   middle: string,
-  cards: readonly CardInput[],
-  lines: readonly LineInput[],
-  widths: CardWidths,
-  room: number,
-): Drawing {
-  const byName = new Map(cards.map((card) => [card.name, card]));
-  const own = between(byName, lines);
-  const wide = room >= widths.middle + 2 * widths.card + 4 * SHORE;
-  const layers = new Map<string, number>([[middle, 0]]);
-  for (const { name } of cards) {
-    if (name === middle) continue;
-    const pointsAt = own.some((line) => line.from === name && line.to === middle);
-    layers.set(name, wide && pointsAt ? -1 : 1);
-  }
-  return drawLayers(byName, own, layers, widths);
-}
-
-/** The ways to draw one connected group: around `middle`, on both of its sides or on one. */
-function drawGroup(
   names: readonly string[],
   cards: ReadonlyMap<string, CardInput>,
   lines: readonly LineInput[],
-  widths: CardWidths,
-  middle: string,
-): Drawing[] {
+): Map<string, number> | null {
   const next = neighbours(lines);
   const steps = reached(middle, next);
-  const oneSided = drawLayers(cards, lines, steps, widths);
-
-  // What stays connected without the middle table stays on one side.
   const pieces: { names: string[]; depth: number; near: number }[] = [];
   const seen = new Set([middle]);
   for (const name of names) {
     if (seen.has(name)) continue;
     const piece = [...reached(name, next, middle).keys()];
     piece.forEach((other) => seen.add(other));
-    const at = (layer: number) =>
-      piece
-        .filter((other) => steps.get(other) === layer)
-        .reduce((sum, other) => sum + cardSteps(cards.get(other)!) + GAP, 0);
+    const near = piece
+      .filter((other) => steps.get(other) === 1)
+      .reduce((sum, other) => sum + cardSteps(cards.get(other)!) + GAP, 0);
     const depth = Math.max(...piece.map((other) => steps.get(other)!));
-    pieces.push({ names: piece, depth, near: at(1) });
+    pieces.push({ names: piece, depth, near });
   }
-  if (pieces.length < 2) return [oneSided];
+  if (pieces.length < 2) return null;
   // The deep ones on the right, the others where there is more room.
   const deep = Math.max(...pieces.map(({ depth }) => depth));
   const height = { left: 0, right: 0 };
@@ -690,7 +695,55 @@ function drawGroup(
       layers.set(name, (right ? 1 : -1) * steps.get(name)!);
     }
   }
-  return [drawLayers(cards, lines, layers, widths), oneSided];
+  return layers;
+}
+
+/**
+ * The sides of the tables around `middle`, each related to it: shared (`sharedSides`), or all on the
+ * right without `room` for three columns. A single one stands left when it points at the middle one.
+ */
+export function sidesAround(
+  middle: string,
+  cards: readonly CardInput[],
+  lines: readonly LineInput[],
+  widths: CardWidths,
+  room: number,
+): ReadonlyMap<string, number> {
+  const byName = new Map(cards.map((card) => [card.name, card]));
+  const own = between(byName, lines);
+  const names = cards.flatMap(({ name }) => (name === middle ? [] : [name]));
+  const wide = room >= widths.middle + 2 * widths.card + 4 * SHORE;
+  const shared = wide ? sharedSides(middle, names, byName, own) : null;
+  if (shared) return shared;
+  const pointsAt = (name: string) => own.some(({ from, to }) => from === name && to === middle);
+  const side = wide && names.every(pointsAt) ? -1 : 1;
+  return new Map([[middle, 0], ...names.map((name) => [name, side] as const)]);
+}
+
+/** One table in the middle, and the tables it is related to around it (`sidesAround`). */
+export function drawAround(
+  middle: string,
+  cards: readonly CardInput[],
+  lines: readonly LineInput[],
+  widths: CardWidths,
+  room: number,
+): Drawing {
+  const byName = new Map(cards.map((card) => [card.name, card]));
+  const layers = sidesAround(middle, cards, lines, widths, room);
+  return drawLayers(byName, between(byName, lines), layers, widths);
+}
+
+/** The ways to draw one connected group: around `middle`, on both of its sides or on one. */
+function drawGroup(
+  names: readonly string[],
+  cards: ReadonlyMap<string, CardInput>,
+  lines: readonly LineInput[],
+  widths: CardWidths,
+  middle: string,
+): Drawing[] {
+  const oneSided = drawLayers(cards, lines, reached(middle, neighbours(lines)), widths);
+  const shared = sharedSides(middle, names, cards, lines);
+  return shared ? [drawLayers(cards, lines, shared, widths), oneSided] : [oneSided];
 }
 
 /** Puts drawings next to and below each other, none over another, in `room`. */
