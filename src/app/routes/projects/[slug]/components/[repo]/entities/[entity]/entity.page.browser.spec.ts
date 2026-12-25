@@ -23,6 +23,7 @@ import {
   databaseDiagramAnswer,
   databaseEntityMapAnswer,
   databaseIndexAnswer,
+  databaseListIndexAnswer,
 } from '../../../../../../../../testing/browser/database-files';
 import { databaseDiagram } from '../../../../../../../../testing/database-diagrams';
 import { trailText } from '../../../../../../../../testing/browser/trail';
@@ -113,7 +114,12 @@ describe('EntityPage (screenshots)', () => {
   });
 
   /** The page of the entity stored in `table` of qits-projects' own diagram, its graph drawn. */
-  async function openTable(table: string, width: number, height: number) {
+  async function openTable(
+    table: string,
+    width: number,
+    height: number,
+    index = databaseIndexAnswer('projects'),
+  ) {
     await page.viewport(width, height);
     const { entity } = databaseDiagram('projects').tables.find(({ name }) => name === table)!;
     const opened = await openRoute(
@@ -134,9 +140,7 @@ describe('EntityPage (screenshots)', () => {
     http
       .expectOne((req) => req.url.endsWith('/golden-masters%2Findex.json'))
       .flush(null, { status: 404, statusText: 'Not Found' });
-    http
-      .expectOne((req) => req.url.endsWith('/database%2Findex.json'))
-      .flush(databaseIndexAnswer('projects'));
+    http.expectOne((req) => req.url.endsWith('/database%2Findex.json')).flush(index);
     await opened.settled();
     http
       .expectOne((req) => req.url.endsWith('/database%2Fprojects.md'))
@@ -156,10 +160,18 @@ describe('EntityPage (screenshots)', () => {
     const { opened } = await openTable(table, width, height);
     expect(opened.page.querySelectorAll('[data-table]')).toHaveLength(cards);
     expect(opened.page.querySelectorAll('[data-line]')).toHaveLength(lines);
+    // Every related table opens its entity's page.
+    expect(opened.page.querySelectorAll('[data-table] a')).toHaveLength(cards - 1);
     expect(opened.page.textContent).not.toContain('erDiagram');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot(name, { kind: 'DATA' });
+  });
+
+  it('draws the same from an older index, which lists the unit’s entities', async () => {
+    const { opened } = await openTable('entity', 1280, 1700, databaseListIndexAnswer('projects'));
+    expect(opened.page.querySelectorAll('[data-table]')).toHaveLength(12);
+    expect(opened.page.querySelectorAll('[data-table] a')).toHaveLength(11);
   });
 
   it('open-entity-relation relatedTable: a related table’s card opens its entity’s page', async () => {

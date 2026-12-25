@@ -78,6 +78,27 @@ describe('parseErDiagram', () => {
     expect(relations).toHaveLength(1);
   });
 
+  it('reads a table with a title, and one whose class is not known', () => {
+    const { tables, relations } = parseErDiagram(
+      [
+        'erDiagram',
+        '  idea["Idea"] {',
+        '    uuid id PK "not null"',
+        '  }',
+        '  %% note:  (service)',
+        '  note [Note] {',
+        '    uuid idea FK',
+        '  }',
+        '  note }o--|| idea : "idea"',
+      ].join('\n'),
+    );
+    expect(tables.map(({ name, entity, columns }) => [name, entity, columns.length])).toEqual([
+      ['idea', null, 1],
+      ['note', null, 1],
+    ]);
+    expect(relations).toHaveLength(1);
+  });
+
   it.each(['', 'flowchart LR\n  a --> b', '# Not a diagram'])('reads no table in %j', (text) => {
     expect(parseErDiagram(text)).toEqual({ tables: [], relations: [] });
   });

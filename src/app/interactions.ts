@@ -399,6 +399,24 @@ export const INTERACTIONS = {
    */
   'decline-deployment-request': 'Decline on a held deployment request deploys nothing, for good',
   /**
+   * `deployment-auto-start.ts` via `SET_AUTO_RESOLVE` (qits-5209): the form on a held deployment
+   * request's page says what it waits for, a release request or a toggle's value, before it starts by
+   * itself.
+   */
+  'set-auto-resolve':
+    'The form on a held deployment request sets when the deployment starts by itself',
+  /**
+   * `deployment-auto-start.ts` via `REMOVE_AUTO_RESOLVE` (qits-5209): Remove on a held deployment
+   * request that starts by itself; it stays held and waits for a person again.
+   */
+  'remove-auto-resolve': 'Remove on a held deployment request takes back that it starts by itself',
+  /**
+   * `deployment-auto-start.ts` (qits-5209): the release request or the toggle a held deployment
+   * waits for opens its page. Navigates only, and names no pact.
+   */
+  'open-auto-resolve-condition':
+    'What a held deployment waits for, a release request or a toggle, opens its page',
+  /**
    * `deployment-requests.page.ts` (qits-2322): a row's Open on the Requests page opens that
    * request's page. Navigates only, and names no pact.
    */
@@ -1807,10 +1825,10 @@ export const INTERACTIONS = {
   'show-repository-entities': 'The entities page lists a service’s persisted entities by marking',
   /**
    * `entity.page.ts` via `ContractsCatalog.readMap`, `ContractsBundles.readIndex` and
-   * `readDiagram` (qits-1994, qits-2014): reads the bundle's `entities.json` (and a projected
+   * `readUnits` (qits-1994, qits-2014): reads the bundle's `entities.json` (and a projected
    * application's), its `golden-masters/index.json` for the states recording each operation, and
-   * for the graph of related tables (qits-5221) its `database/index.json` and the
-   * `database/<file>.md` of the unit holding the entity.
+   * for the graph of related tables (qits-5221) its `database/index.json` and each unit's
+   * `database/<file>.md`.
    */
   'show-entity': 'An entity’s page shows its DTOs, operations and the states recording them',
   /**

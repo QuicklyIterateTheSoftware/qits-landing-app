@@ -1,9 +1,17 @@
 /// <reference path="./database/markdown.d.ts" />
 import { mermaidOf } from '$core/contracts/database-diagram';
 import { type ErDiagram, parseErDiagram } from '$core/contracts/er-diagram';
+import egressEntities from './database/egress.entities.json';
+import egressIndex from './database/egress.index.json';
+import egressListIndex from './database/egress.index.list.json';
+import egressDiagram from './database/egress.md' with { loader: 'text' };
+import maintenanceIndex from './database/maintenance.index.json';
 import maintenance from './database/maintenance.md' with { loader: 'text' };
+import observabilityIndex from './database/observability.index.json';
 import observability from './database/observability.md' with { loader: 'text' };
+import projectsIndex from './database/projects.index.json';
 import projects from './database/projects.md' with { loader: 'text' };
+import workspacesIndex from './database/workspaces.index.json';
 import workspaces from './database/workspaces.md' with { loader: 'text' };
 
 /**
@@ -19,3 +27,23 @@ export const DATABASE_NAMES = Object.keys(DATABASE_DIAGRAMS) as DatabaseName[];
 /** The tables and foreign keys of the service's file, read as the pages read it. */
 export const databaseDiagram = (name: DatabaseName): ErDiagram =>
   parseErDiagram(mermaidOf(DATABASE_DIAGRAMS[name]) ?? '');
+
+/** Each service's `database/index.json` as its newest bundle publishes it: `entities` is null. */
+export const DATABASE_INDEXES: Readonly<Record<DatabaseName, object>> = {
+  projects: projectsIndex,
+  maintenance: maintenanceIndex,
+  observability: observabilityIndex,
+  workspaces: workspacesIndex,
+};
+
+/**
+ * The smallest bundle in full, as qits-egress publishes it. `listIndex` is the index of
+ * `@contracts/qits-egress-goservice` 2026.1211.21301, from when a unit still listed entities (not
+ * even then all of them).
+ */
+export const EGRESS_BUNDLE = {
+  entities: egressEntities,
+  index: egressIndex,
+  listIndex: egressListIndex,
+  diagram: egressDiagram,
+} as const;

@@ -6,7 +6,8 @@
  * **Layers.** Each group of connected tables stands in columns around one table, by the steps to it,
  * so a line only ever joins the same column or the next one (a line between two sides of the middle
  * column passes over its one card). Lines therefore run only in the channels between the columns,
- * where no card stands.
+ * where no card stands. Without room for three columns, a whole unit's tables beyond the second stand
+ * in it too (`drawGroup`).
  *
  * **Channels.** Every line's end has a place of its own at its card's side (a multiple of `GRID`),
  * and every upright stretch a track of its own. Where one line ends on the left at the height at
@@ -712,7 +713,7 @@ export function sidesAround(
   const byName = new Map(cards.map((card) => [card.name, card]));
   const own = between(byName, lines);
   const names = cards.flatMap(({ name }) => (name === middle ? [] : [name]));
-  const wide = room >= widths.middle + 2 * widths.card + 4 * SHORE;
+  const wide = hasThree(widths, room);
   const shared = wide ? sharedSides(middle, names, byName, own) : null;
   if (shared) return shared;
   const pointsAt = (name: string) => own.some(({ from, to }) => from === name && to === middle);
@@ -733,15 +734,29 @@ export function drawAround(
   return drawLayers(byName, between(byName, lines), layers, widths);
 }
 
-/** The ways to draw one connected group: around `middle`, on both of its sides or on one. */
+/** Whether three columns stand next to each other in `room`: a phone has none for them. */
+const hasThree = (widths: CardWidths, room: number) =>
+  room >= widths.middle + 2 * widths.card + 4 * SHORE;
+
+/**
+ * The ways to draw one connected group: around `middle`, on both of its sides or on one. Without
+ * room for three columns there are only two: whatever is further out stands in the second as well,
+ * next to what it is connected to, with the lines between them on its outer side.
+ */
 function drawGroup(
   names: readonly string[],
   cards: ReadonlyMap<string, CardInput>,
   lines: readonly LineInput[],
   widths: CardWidths,
   middle: string,
+  room: number,
 ): Drawing[] {
-  const oneSided = drawLayers(cards, lines, reached(middle, neighbours(lines)), widths);
+  const steps = reached(middle, neighbours(lines));
+  if (!hasThree(widths, room)) {
+    const layers = new Map([...steps].map(([name, step]) => [name, Math.min(step, 1)]));
+    return [drawLayers(cards, lines, layers, widths)];
+  }
+  const oneSided = drawLayers(cards, lines, steps, widths);
   const shared = sharedSides(middle, names, cards, lines);
   return shared ? [drawLayers(cards, lines, shared, widths), oneSided] : [oneSided];
 }
@@ -810,6 +825,7 @@ export function drawUnit(
       own.filter((line) => inside.has(line.from)),
       widths,
       middle,
+      room,
     );
     groups.push(ways);
   }

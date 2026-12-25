@@ -1308,7 +1308,7 @@
             "app": "qits-landing-app",
             "interaction": "show-toggles",
             "kind": "ui",
-            "route": "toggles"
+            "route": "projects/:slug/deployments/requests/:requestId, toggles"
           }
         }
       },
