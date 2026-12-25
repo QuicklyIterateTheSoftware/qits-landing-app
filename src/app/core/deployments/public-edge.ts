@@ -1,4 +1,3 @@
-import { QitsApiError } from '@qits/angular';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import type { ChipTone } from '$ui/components/chip/chip';
 import type { PublicEdge, PublicPath } from './deployments.consumes';
@@ -15,32 +14,22 @@ export const PUBLIC_EDGE_POLL_MS = 30_000;
 
 /**
  * The events after which what is declared and deployed may be another: a deployment that went live
- * or failed. A refusal sends none.
+ * or failed.
  */
 export const PUBLIC_EDGE_EVENTS = ['DeploymentActive', 'DeploymentFailed'] as const;
 
-/** Who may read the page, and who may refuse a path and open it again (qits-deployments' roles). */
+/** Who may read the page (qits-deployments' roles). */
 export const EDGE_READ_FORBIDDEN =
   'Reading what is public needs qits:admin, qits:admin-agent, qits:desk-admin, qits:desk or qits:agent.';
-export const ENDPOINT_FORBIDDEN =
-  'Only a person may do this, with their own sign-in and qits:admin or qits:admin-agent.';
 
 /** A path's state, as its chip says it. */
 export type PathState =
-  | 'live'
-  | 'down'
-  | 'undeclared'
-  | 'refused'
-  | 'still served'
-  | 'not public'
-  | 'not served'
-  | 'unknown';
+  'live' | 'down' | 'undeclared' | 'still served' | 'not public' | 'not served' | 'unknown';
 
 export const PATH_TONES: Readonly<Record<PathState, ChipTone>> = {
   live: 'ok',
   down: 'failed',
   undeclared: 'waiting',
-  refused: 'neutral',
   'still served': 'waiting',
   'not public': 'neutral',
   'not served': 'neutral',
@@ -55,24 +44,16 @@ export function pathBox(state: PathState): string {
     : 'border-warning-line border-l-4 border-l-warning';
 }
 
-/**
- * Whether a person refused `path`: only that is theirs to take back. `refused` without a name is
- * qits-deployments' own reason (another application has the path, a limit is reached), which goes away
- * by itself.
- */
-export const refusedByPerson = (path: PublicPath): boolean => path.refused && !!path.refusedBy;
-
 /** What tells rows apart: during a hand-over one host and path is there for two applications. */
 export const pathKey = ({ host, path, application }: PublicPath): string =>
   `${host} ${path} ${application}`;
 
 /**
- * The one word for `path`. That it is refused, by a person or not, is qits-deployments' own
- * knowledge, so it is always known.
+ * The one word for `path`. That its application does not have it (`refused`: another one has it, or a
+ * limit is reached) is qits-deployments' own knowledge, so it is always known.
  */
 export function pathState(path: PublicPath, known: boolean): PathState {
-  if (path.refused)
-    return known && path.live ? 'still served' : path.refusedBy ? 'refused' : 'not public';
+  if (path.refused) return known && path.live ? 'still served' : 'not public';
   if (!known || typeof path.live !== 'boolean') return 'unknown';
   if (path.difference === 'down') return 'down';
   if (path.difference === 'undeclared') return 'undeclared';
@@ -90,9 +71,7 @@ const since = (iso: string | null | undefined) => (iso ? ` since ${at(iso)}` : '
 
 /** What `path`'s state means, since when, in one or two sentences. */
 export function pathSentence(path: PublicPath, known: boolean): string {
-  const by = path.refusedBy
-    ? `Refused by ${path.refusedBy}.`
-    : 'Its application does not have the path: another one has it, or a limit is reached.';
+  const why = 'Its application does not have the path: another one has it, or a limit is reached.';
   switch (pathState(path, known)) {
     case 'live':
       return `Live${since(path.liveSince)}.`;
@@ -101,12 +80,11 @@ export function pathSentence(path: PublicPath, known: boolean): string {
     case 'undeclared':
       return `Served${since(path.differenceSince ?? path.liveSince)}, but no deployed release declares it.`;
     case 'still served':
-      return `${by} The edge still serves it${since(path.differenceSince)}.`;
-    case 'refused':
+      return `${why} The edge still serves it${since(path.differenceSince)}.`;
     case 'not public':
       return known
-        ? `${by} It is not public.`
-        : `${by} Whether the edge still serves it is not known.`;
+        ? `${why} It is not public.`
+        : `${why} Whether the edge still serves it is not known.`;
     case 'not served':
       return 'Not served, and not expected to be: the release that declares it is not deployed.';
     case 'unknown':
@@ -198,14 +176,4 @@ export function rateOf(rate: number | null | undefined): string {
   if (typeof rate !== 'number') return '–';
   if (rate > 0 && rate < 0.01) return '< 0.01';
   return rate.toLocaleString('en-US', { maximumFractionDigits: rate < 1 ? 2 : rate < 10 ? 1 : 0 });
-}
-
-/** Why qits-deployments refused to refuse a path or to open it again, for a person. */
-export function endpointRefusal(error: unknown): string {
-  if (!(error instanceof QitsApiError) || !error.status) {
-    return 'qits-deployments could not be reached. Nothing is known to have changed.';
-  }
-  if (error.status === 403) return ENDPOINT_FORBIDDEN;
-  const { message } = (error.error ?? {}) as { message?: string };
-  return message || `qits-deployments refused it (${error.status}).`;
 }

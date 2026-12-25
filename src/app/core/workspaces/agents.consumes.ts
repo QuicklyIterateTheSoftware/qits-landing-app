@@ -33,6 +33,10 @@ export const LEFT_OUT_FIELDS: ReadonlySet<string> = new Set([
   'leader',
   'host',
   'agentConfigurationError',
+  // Of an agent of a work item.
+  'kind',
+  // Of a wait held for no item.
+  'work',
 ]);
 
 /**
@@ -208,6 +212,7 @@ export const GET_AGENT = [
   'wrapperBranch',
   'phase',
   'name',
+  'kind',
   'adhoc',
   'leader',
   'host',
@@ -266,6 +271,9 @@ export const PROJECT_AGENTS = [
   'agents[].waits[].id',
   'agents[].waits[].label',
   'agents[].waits[].createdAt',
+  'agents[].waits[].expiresAt',
+  'agents[].waits[].brokenReason',
+  'agents[].waits[].work',
   'agents[].waits[].subjectKind',
   'agents[].waits[].subjectRef',
   'agents[].waits[].subjectQualifiedId',

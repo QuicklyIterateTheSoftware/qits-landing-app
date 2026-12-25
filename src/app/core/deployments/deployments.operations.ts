@@ -1,19 +1,16 @@
 import { qitsOperation } from '@qits/angular';
 import {
   approveDeploymentRequest,
-  approveEndpoint,
   declineDeploymentRequest,
   getDeploymentRequest,
   getPublicEdge,
   listApplications,
   listDeploymentRequests,
   listDeployments,
-  refuseEndpoint,
   removeAutoResolve,
   setAutoResolve,
 } from '../../api/deployments';
 import {
-  ANSWERED_ENDPOINT,
   CHANGED_DEPLOYMENT_REQUEST,
   DEPLOYMENT_REFUSAL,
   GET_DEPLOYMENT_REQUEST,
@@ -173,32 +170,4 @@ export const PUBLIC_EDGE = qitsOperation({
   method: 'GET',
   call: getPublicEdge,
   consumes: GET_PUBLIC_EDGE,
-});
-
-/**
- * Refuse a public path (`refuseEndpoint`, qits-5261): the public ingress stops serving it within
- * seconds, now and for every later release. Only a person's own sign-in may, with `qits:admin` or
- * `qits:admin-agent`: 403 for anyone else. 404: the endpoint is declared no more.
- */
-export const REFUSE_ENDPOINT = qitsOperation({
-  provider: 'qits-deployments-goservice',
-  operationId: 'refuseEndpoint',
-  method: 'POST',
-  call: refuseEndpoint,
-  consumes: ANSWERED_ENDPOINT,
-  errorConsumes: DEPLOYMENT_REFUSAL,
-});
-
-/**
- * Open a refused public path again (`approveEndpoint`, qits-5261), by the same people. The answer's
- * `refused` says why it is not public all the same: another application has it by now, say. 409: the
- * table of the public ingress would be too large.
- */
-export const APPROVE_ENDPOINT = qitsOperation({
-  provider: 'qits-deployments-goservice',
-  operationId: 'approveEndpoint',
-  method: 'POST',
-  call: approveEndpoint,
-  consumes: ANSWERED_ENDPOINT,
-  errorConsumes: DEPLOYMENT_REFUSAL,
 });

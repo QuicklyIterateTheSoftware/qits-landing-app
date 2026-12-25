@@ -364,10 +364,12 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
     given(AGENT_DETAIL, STANDING, 'show-agent', [
       ...always(AGENT_DETAIL.consumes),
       'name',
+      'kind',
     ]).executeTest(async (server) => {
       const id = param(STANDING, 'getAgent', 'agentId');
       const { data } = await at(server.url, () => AGENT_DETAIL.fetch({ path: { id } }));
       expect(data?.name).toBeTruthy();
+      expect(data?.kind).toBe('STANDING');
       expect(data?.entityId).toBeNull();
     }));
 

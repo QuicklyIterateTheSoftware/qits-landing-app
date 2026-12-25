@@ -947,93 +947,6 @@
         "references": {
           "qits-call": {
             "app": "qits-deployments-goservice",
-            "operationId": "refuseEndpoint"
-          },
-          "qits-trigger": {
-            "app": "qits-landing-app",
-            "interaction": "refuse-public-path",
-            "kind": "ui",
-            "route": "public"
-          }
-        }
-      },
-      "description": "refuse-public-path: refuseEndpoint",
-      "pending": false,
-      "providerStates": [
-        {
-          "name": "a published port waiting for a person",
-          "params": {
-            "id": "00000000-0000-4000-8000-000000000001"
-          }
-        }
-      ],
-      "request": {
-        "generators": {
-          "path": {
-            "expression": "/deployments/api/endpoints/${id}/refuse",
-            "type": "ProviderState"
-          }
-        },
-        "matchingRules": {
-          "path": {
-            "combine": "AND",
-            "matchers": [
-              {
-                "match": "regex",
-                "regex": "^/deployments/api/endpoints/00000000-0000-4000-8000-000000000001/refuse$"
-              }
-            ]
-          }
-        },
-        "method": "POST",
-        "path": "/deployments/api/endpoints/00000000-0000-4000-8000-000000000001/refuse"
-      },
-      "response": {
-        "body": {
-          "content": {
-            "note": null,
-            "refused": "27812/udp was refused by a-person at 2026-01-01T00:00:00Z"
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
-          ]
-        },
-        "matchingRules": {
-          "body": {
-            "$.refused": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            }
-          },
-          "header": {
-            "Content-Type": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "application/json.*"
-                }
-              ]
-            }
-          }
-        },
-        "status": 200
-      },
-      "type": "Synchronous/HTTP"
-    },
-    {
-      "comments": {
-        "references": {
-          "qits-call": {
-            "app": "qits-deployments-goservice",
             "operationId": "removeAutoResolve"
           },
           "qits-trigger": {
@@ -1408,83 +1321,6 @@
               ]
             }
           },
-          "header": {
-            "Content-Type": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "application/json.*"
-                }
-              ]
-            }
-          }
-        },
-        "status": 200
-      },
-      "type": "Synchronous/HTTP"
-    },
-    {
-      "comments": {
-        "references": {
-          "qits-call": {
-            "app": "qits-deployments-goservice",
-            "operationId": "approveEndpoint"
-          },
-          "qits-trigger": {
-            "app": "qits-landing-app",
-            "interaction": "reopen-public-path",
-            "kind": "ui",
-            "route": "public"
-          }
-        }
-      },
-      "description": "reopen-public-path: approveEndpoint",
-      "pending": false,
-      "providerStates": [
-        {
-          "name": "a published port waiting for a person",
-          "params": {
-            "id": "00000000-0000-4000-8000-000000000001"
-          }
-        }
-      ],
-      "request": {
-        "generators": {
-          "path": {
-            "expression": "/deployments/api/endpoints/${id}/approve",
-            "type": "ProviderState"
-          }
-        },
-        "matchingRules": {
-          "path": {
-            "combine": "AND",
-            "matchers": [
-              {
-                "match": "regex",
-                "regex": "^/deployments/api/endpoints/00000000-0000-4000-8000-000000000001/approve$"
-              }
-            ]
-          }
-        },
-        "method": "POST",
-        "path": "/deployments/api/endpoints/00000000-0000-4000-8000-000000000001/approve"
-      },
-      "response": {
-        "body": {
-          "content": {
-            "note": null,
-            "refused": null
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
-          ]
-        },
-        "matchingRules": {
           "header": {
             "Content-Type": {
               "combine": "AND",
@@ -6310,7 +6146,6 @@
                 "application": "contract-app",
                 "difference": "none",
                 "differenceSince": null,
-                "endpointId": "00000000-0000-4000-8000-000000000001",
                 "host": "contract.public.wohlben.eu",
                 "lastRequestAt": null,
                 "live": false,
@@ -6318,7 +6153,6 @@
                 "path": "/closed",
                 "project": "contract",
                 "refused": true,
-                "refusedBy": "a-person",
                 "requests": null,
                 "requestsPerSecond": null,
                 "url": "https://contract.public.wohlben.eu:8443/closed"
@@ -6327,7 +6161,6 @@
                 "application": "contract-app",
                 "difference": "down",
                 "differenceSince": "2026-01-01T00:00:00Z",
-                "endpointId": "00000000-0000-4000-8000-000000000002",
                 "host": "contract.public.wohlben.eu",
                 "lastRequestAt": null,
                 "live": false,
@@ -6335,7 +6168,6 @@
                 "path": "/down",
                 "project": "contract",
                 "refused": false,
-                "refusedBy": null,
                 "requests": 0,
                 "requestsPerSecond": 0,
                 "url": "https://contract.public.wohlben.eu:8443/down"
@@ -6344,7 +6176,6 @@
                 "application": "contract-app",
                 "difference": "none",
                 "differenceSince": null,
-                "endpointId": "00000000-0000-4000-8000-000000000003",
                 "host": "contract.public.wohlben.eu",
                 "lastRequestAt": "2026-01-01T00:00:00Z",
                 "live": true,
@@ -6352,7 +6183,6 @@
                 "path": "/join",
                 "project": "contract",
                 "refused": false,
-                "refusedBy": null,
                 "requests": 24,
                 "requestsPerSecond": 0.4,
                 "url": "https://contract.public.wohlben.eu:8443/join"
@@ -6361,7 +6191,6 @@
                 "application": "contract-app",
                 "difference": "undeclared",
                 "differenceSince": "2026-01-01T00:00:00Z",
-                "endpointId": null,
                 "host": "contract.public.wohlben.eu",
                 "lastRequestAt": "2026-01-01T00:00:00Z",
                 "live": true,
@@ -6369,7 +6198,6 @@
                 "path": "/old",
                 "project": "contract",
                 "refused": false,
-                "refusedBy": null,
                 "requests": 24,
                 "requestsPerSecond": 0.4,
                 "url": "https://contract.public.wohlben.eu:8443/old"
@@ -6431,14 +6259,6 @@
                             }
                           ]
                         },
-                        "$.endpointId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
                         "$.host": {
                           "combine": "AND",
                           "matchers": [
@@ -6479,14 +6299,6 @@
                             }
                           ]
                         },
-                        "$.refusedBy": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
                         "$.url": {
                           "combine": "AND",
                           "matchers": [
@@ -6517,14 +6329,6 @@
                           ]
                         },
                         "$.differenceSince": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.endpointId": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -6610,14 +6414,6 @@
                           ]
                         },
                         "$.difference": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.endpointId": {
                           "combine": "AND",
                           "matchers": [
                             {

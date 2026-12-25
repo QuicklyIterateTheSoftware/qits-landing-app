@@ -49,7 +49,10 @@ describe('AgentLayout', () => {
           {
             path: 'projects/:slug/releases/agents/:agentId',
             component: AgentLayout,
-            children: [{ path: '', children: [] }],
+            children: [
+              { path: '', children: [] },
+              { path: 'chat', children: [] },
+            ],
           },
         ]),
         provideHttpClient(),
@@ -83,9 +86,9 @@ describe('AgentLayout', () => {
     http.verify();
   });
 
-  async function open(agentId: string) {
+  async function open(agentId: string, tab = '') {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl(`/projects/${SLUG}/releases/agents/${agentId}`);
+    await harness.navigateByUrl(`/projects/${SLUG}/releases/agents/${agentId}${tab}`);
     await settle();
     return harness;
   }
@@ -118,7 +121,7 @@ describe('AgentLayout', () => {
   };
 
   it('shows the agent’s item, its waits and attention, and its workspace as a field', async () => {
-    const harness = await open(AGENT_ID);
+    const harness = await open(AGENT_ID, '/chat');
     http
       .expectOne(`/workspaces/api/agents/${AGENT_ID}`)
       .flush(workspacesGoldenMaster(AGENT, 'getAgent'));
@@ -157,10 +160,21 @@ describe('AgentLayout', () => {
     expect(
       [...element.querySelectorAll('nav[aria-label=Agent] a')].map((a) => a.getAttribute('href')),
     ).toEqual(
-      ['chat', 'files', 'terminal'].map(
-        (tab) => `/projects/${SLUG}/releases/agents/${AGENT_ID}/${tab}`,
+      ['', '/chat', '/files', '/terminal'].map(
+        (tab) => `/projects/${SLUG}/releases/agents/${AGENT_ID}${tab}`,
       ),
     );
+    const current = () =>
+      [...element.querySelectorAll('nav[aria-label=Agent] a[aria-current=page]')].map((a) =>
+        a.textContent?.trim(),
+      );
+    expect(current()).toEqual(['Chat']);
+    // The Overview lists the waits itself (qits-5254): the header leaves them out there.
+    await harness.navigateByUrl(`/projects/${SLUG}/releases/agents/${AGENT_ID}`);
+    await answered(harness);
+    expect(current()).toEqual(['Overview']);
+    expect(element.querySelector('[data-wait]')).toBeNull();
+    expect(element.querySelector('[data-attention]')).not.toBeNull();
   });
 
   it('says the service does not know an agent', async () => {
@@ -206,11 +220,11 @@ describe('AgentLayout', () => {
     expect(text()).toContain('when you run qits agents adhoc restore fox');
     expect(element.querySelector('[data-adhoc-verbs]')?.textContent).toContain('qits agents adhoc');
     expect(element.querySelector('app-agent-run-actions, app-agent-discard')).toBeNull();
-    expect(element.querySelectorAll('nav[aria-label=Agent] a')).toHaveLength(3);
+    expect(element.querySelectorAll('nav[aria-label=Agent] a')).toHaveLength(4);
     expect(element.querySelector('[data-leader-only]')).toBeNull();
   });
 
-  it('gives anybody else neither tabs nor verbs, and says why', async () => {
+  it('gives anybody else the Overview alone, neither tabs nor verbs, and says why', async () => {
     const { harness, element, text } = await openAdhoc({ leader: SOMEBODY });
     http
       .expectOne(SUBJECTS_URL)
@@ -219,7 +233,8 @@ describe('AgentLayout', () => {
     expect(text()).toContain('led by another person on contract-laptop');
     expect(text()).not.toContain(SOMEBODY);
     expect(element.querySelector('[data-leader-only]')?.textContent).toContain('Only the person');
-    expect(element.querySelector('nav[aria-label=Agent], router-outlet')).toBeNull();
+    expect(element.querySelector('nav[aria-label=Agent]')).toBeNull();
+    expect(element.querySelector('router-outlet')).not.toBeNull();
     expect(element.querySelector('app-agent-run-actions, app-agent-discard')).toBeNull();
     expect(element.querySelector('[data-adhoc-verbs]')).toBeNull();
   });

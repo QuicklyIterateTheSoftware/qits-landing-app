@@ -15,7 +15,7 @@ import { PUBLIC_EDGE_EVENTS, PUBLIC_EDGE_POLL_MS } from './public-edge';
  * Staleness (qits-1270): no event announces what the edge does (a service that disconnects, a
  * request), so while the page is visible `PUBLIC_EDGE` is read again every 30 s (`pollWhile`), and
  * once when the tab is shown again. What is declared and deployed follows `PUBLIC_EDGE_EVENTS`. The
- * page's Refresh and a refusal made there read the same (`reload`).
+ * page's Refresh reads the same (`reload`).
  */
 @Injectable()
 export class PublicEdgeRead {

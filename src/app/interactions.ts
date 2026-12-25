@@ -1510,6 +1510,20 @@ export const INTERACTIONS = {
    */
   'open-acting-agent': 'The name of an agent that acted on a release request opens its page',
   /**
+   * `agent-overview.page.ts` via `AGENT_WORK` (qits-5254): the Overview tab lists the items assigned
+   * to the agent.
+   */
+  'show-agent-assigned-work': 'An agent’s Overview lists the work assigned to it',
+  /**
+   * `agent-overview.page.ts` via `AGENT_RELEASE_REQUESTS` (qits-5254): the Overview tab lists the
+   * release requests the agent takes part in.
+   */
+  'show-agent-release-requests': 'An agent’s Overview lists the release requests it takes part in',
+  /** `agent-overview.page.ts` (qits-5254): an assigned item opens its page. Navigates only. */
+  'open-agent-assigned-item': 'An item on an agent’s Overview opens the item',
+  /** `agent-overview.page.ts` (qits-5254): a request opens its page. Navigates only. */
+  'open-agent-release-request': 'A release request on an agent’s Overview opens the request',
+  /**
    * `adhoc-lead.ts` and `agents-menu.ts` via `AdhocLeaders` (`USER_SUBJECTS`, qits-4758): an ad-hoc
    * agent or workspace is marked with who leads it, by username. Read only while one led by
    * somebody else shows; refused (403) for all but qits:admin, who then see "another person".
@@ -2178,14 +2192,6 @@ export const INTERACTIONS = {
    * differs from what is declared.
    */
   'show-public-edge': 'The Public page shows what the public ingress serves',
-  /**
-   * `public-path.ts` via `REFUSE_ENDPOINT` (qits-5261): asked in words first, it cuts off a public path.
-   */
-  'refuse-public-path': 'Refusing a public path, which closes it',
-  /**
-   * `public-path.ts` via `APPROVE_ENDPOINT` (qits-5261): a refused path is public again.
-   */
-  'reopen-public-path': 'Opening a refused public path again',
   /**
    * `nodes.page.ts` (qits-5015): a node’s name in the graph opens its page (`node`), Add a node the
    * page to add one (`add`). Navigates only, and names no pact.

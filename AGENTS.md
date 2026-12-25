@@ -366,8 +366,13 @@ Targets page, qits-2351); `agents/<agent id>` (`AgentLayout`) reads the
 agent by id through its own `qitsResource`s (qits-2146: `AGENT_DETAIL`, `getAgent`, and its slot's
 start by the agent, `AGENT_START`, `getAgentActiveProcess`), its waits and attention from the
 project's list (`ProjectActiveAgents`), shows its item (linked), its verbs, a Workspace field
-(`ws-<slot id>` → `workspaces/<slot id>`) and the tabs (`AGENT_TABS`: `chat`, `files`,
-`terminal`), which follow the layout's read through `OPEN_AGENT` (`core/workspaces/open-agent.ts`:
+(`ws-<slot id>` → `workspaces/<slot id>`) and the tabs: the Overview at the bare address
+(`AgentOverviewPage`, qits-5254: what the `qits` CLI shows above an agent's terminal, that is the work
+assigned to the agent, `listProjectWork?assigneeId=`, the release requests it takes part in,
+`listProjectReleaseRequests?state=all&agent=`, a long-running agent by its name, a chunk
+at a time by `limit`, and its waits with
+their start and end, which the header therefore leaves out there; anybody may read it, of an ad-hoc
+agent too) and `AGENT_TABS` (`chat`, `files`, `terminal`), which follow the layout's read through `OPEN_AGENT` (`core/workspaces/open-agent.ts`:
 the layout provides itself under it, so the agent is one request for the page and its tabs). Redirects:
 `workspaces` → `agents`; an item's old address `work/detail/<id>/agent[/<tab>]` (`WorkAgentLayout`,
 still where the Workspace links on cards and the item page lead, as they know no agent id) finds
@@ -662,16 +667,15 @@ last read.
 The Public page (qits-5261; `/public`, `PublicPage`, `patterns/public/`, `core/deployments/public-edge*.ts`)
 shows what the public ingress, the edge, serves, by public host, as qits-deployments asked it
 (`PUBLIC_EDGE`, `getPublicEdge`). The edge's own state is the subject; what is declared only marks a
-difference (`down`, `undeclared`, and a refused path that is `still served`), listed first and marked on
+difference (`down`, `undeclared`, and a `refused` path that is `still served`), listed first and marked on
 the row. What is unknown is never said to be down: while the edge's `state` is not `ok`, or
-qits-deployments could not be read again (`known` false), every path that is not refused is `unknown`,
-and the last answer's figures stay with its time. The old entry, qits-public, is not on it. Refuse asks in words first, as it cuts off
-a public path; Open again does not. Only a person with `qits:admin` or `qits:admin-agent` may do either;
-the app does not know the viewer's roles, so a 403 is told in words (`endpointRefusal`). A path can be refused by no person
-(`refusedBy` null: a conflict or a limit); then nobody is named and nothing is offered. A row is one
+qits-deployments could not be read again (`known` false), every path that is not `refused` is `unknown`,
+and the last answer's figures stay with its time. The old entry, qits-public, is not on it. `refused`
+says that the path's application does not have it, as another one has it or a limit is reached: the row
+is `not public`. The page only shows: nobody refuses a path or opens it again (qits-5278). A row is one
 host, path and application (`pathKey`), as a hand-over has two for a time. qits-deployments
 records `getPublicEdge` only while the edge answers, so the specs read `src/testing/public-edge.ts`, typed
-by the client, for the other states.
+by what the app reads, for the other states.
 
 An artifact's page is below the repository that publishes it (qits-2477, which removed the root
 Artifacts section of qits-2316, its store repository page and its listings):

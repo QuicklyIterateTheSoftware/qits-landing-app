@@ -528,9 +528,15 @@ export const routes: Routes = [
               import('./routes/projects/[slug]/releases/agents/[agentId]/agent.layout').then(
                 (m) => m.AgentLayout,
               ),
-            // The agent's tabs (`AGENT_TABS`); the bare URL shows the agent alone.
+            // The agent's tabs (`AGENT_TABS`); the bare URL is its Overview.
             children: [
-              { path: '', children: [] },
+              {
+                path: '',
+                loadComponent: () =>
+                  import('./routes/projects/[slug]/releases/agents/[agentId]/agent-overview.page').then(
+                    (m) => m.AgentOverviewPage,
+                  ),
+              },
               {
                 path: 'chat',
                 loadComponent: () =>

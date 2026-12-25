@@ -9,7 +9,7 @@ import {
   PLATFORM_ID,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import {
   exit,
   outcomes,
@@ -20,7 +20,7 @@ import {
   sourceMark,
   type ExitOutcome,
 } from '@qits/angular';
-import { map } from 'rxjs';
+import { filter, map } from 'rxjs';
 import { SelectedProject } from '$core/projects/selected-project';
 import { isMissing } from '$core/resources/resource-family';
 import { valueMarks } from '$core/marks/value-marks';
@@ -81,9 +81,10 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * are not offered; for anyone but its leader neither the tabs nor the start's log are, and a line
  * says why (qits-workspaces refuses them).
  *
- * A layout: the agent's tabs (`AGENT_TABS`: `chat`, `files` and `terminal`) are its child routes,
- * in a row of links below the header, shown once the agent is known; the empty child shows the
- * header alone. Its links are declared exits (epic qits-2000): the item (`open-agent-item`), the
+ * A layout: its tabs are its child routes, in a row of links below the header, shown once the agent
+ * is known: the Overview at the bare address (`AgentOverviewPage`, qits-5254: the agent's work, release
+ * requests and waits, which the header then leaves out; anybody may read it) and `AGENT_TABS`
+ * (`chat`, `files` and `terminal`). Its links are declared exits (epic qits-2000): the item (`open-agent-item`), the
  * slot (`open-agent-workspace`) and one per tab (`switch-agent-tab`, marked current while its tab
  * is open: `[qitsExit]` sets `aria-current`).
  *
@@ -214,7 +215,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                     [qitsField]="{ derived: ['adhoc', 'leader', 'host'] }"
                   />
                 </div>
-                @if (wait(); as wait) {
+                @if (tab() && wait(); as wait) {
                   <p
                     class="m-0 text-warning"
                     role="status"
@@ -226,7 +227,11 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                 }
                 <app-agent-needs [agent]="agent" />
                 @if (status(); as status) {
-                  <app-agent-status [agent]="status" [attr.data-qits-source]="statusSource" />
+                  <app-agent-status
+                    [agent]="status"
+                    [showWaits]="!!tab()"
+                    [attr.data-qits-source]="statusSource"
+                  />
                 }
                 @if (agent.wrapperBranch; as branch) {
                   <p class="m-0 flex items-center gap-2 text-fg-soft">
@@ -305,12 +310,15 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                     class="-mb-px flex items-center border-b-2 border-transparent px-3 py-2 text-sm text-fg-soft no-underline hover:text-fg aria-[current=page]:border-fg aria-[current=page]:font-semibold aria-[current=page]:text-fg"
                     [qitsExit]="tab.exit"
                     [exitParams]="{ slug: slug(), agentId: agentId() }"
+                    [exitActiveExact]="true"
                     >{{ tab.label }}</a
                   >
                 </li>
               }
             </ul>
           </nav>
+        }
+        @if (agent() && (opens() || !tab())) {
           <div class="pt-4"><router-outlet /></div>
         }
       </app-page-layout>
@@ -340,6 +348,7 @@ export class AgentLayout implements OpenAgentRead {
   });
 
   private readonly switching = outcomes('switch-agent-tab', {
+    overview: exit('projects/:slug/releases/agents/:agentId'),
     chat: exit('projects/:slug/releases/agents/:agentId/chat'),
     files: exit('projects/:slug/releases/agents/:agentId/files'),
     terminal: exit('projects/:slug/releases/agents/:agentId/terminal'),
@@ -352,18 +361,36 @@ export class AgentLayout implements OpenAgentRead {
     terminal: this.switching.terminal,
   };
 
-  /** The tabs, each with its exit (one per tab, `switch-agent-tab`). */
-  protected readonly tabs = AGENT_TABS.flatMap((tab) => {
-    const exit = this.exits[tab.segment];
-    return exit ? [{ ...tab, exit }] : [];
-  });
+  /** The tabs, each with its exit (one per tab, `switch-agent-tab`): the Overview, then the others. */
+  protected readonly tabs = [
+    { segment: '', label: 'Overview', exit: this.switching.overview },
+    ...AGENT_TABS.flatMap((tab) => {
+      const exit = this.exits[tab.segment];
+      return exit ? [{ ...tab, exit }] : [];
+    }),
+  ];
+
+  private readonly route = inject(ActivatedRoute);
+
+  /** The open tab's segment; empty on the Overview, which lists the waits itself. */
+  protected readonly tab = toSignal(
+    inject(Router).events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => this.openTab()),
+    ),
+    { initialValue: this.openTab() },
+  );
+
+  private openTab(): string {
+    return this.route.snapshot.firstChild?.url[0]?.path ?? '';
+  }
 
   /** The open project's slug, the exits' param. */
   protected readonly slug = computed(() => this.selected.slug() ?? '');
 
   /** The agent's id in the URL. */
   readonly agentId = toSignal(
-    inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('agentId') ?? '')),
+    this.route.paramMap.pipe(map((params) => params.get('agentId') ?? '')),
     { initialValue: '' },
   );
 
