@@ -64,7 +64,7 @@ describe('ProjectSetupPage (screenshots)', () => {
     await opened.settled();
   }
 
-  it('names the project', async () => {
+  it.each(['loaded', 'shell menus'])('names the project (%s)', async (picture) => {
     const { opened, recorded, answer } = await render();
     await answer(recorded);
     // Then the page's own read of the project, by the id the list gives its slug (qits-2146).
@@ -76,10 +76,14 @@ describe('ProjectSetupPage (screenshots)', () => {
     const element = page.elementLocator(opened.page);
     await expect.element(element.getByRole('heading', { name: 'Setup' })).toBeVisible();
     await expect.element(element.getByRole('heading', { name: 'Appearance' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
+    if (picture === 'loaded') {
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot('loaded', { kind: 'DATA' });
+    }
+    if (picture === 'shell menus') {
+      await shootShellMenus(opened, 'loaded');
+    }
   });
 
   it('chooses the theme under Appearance, the only theme control with a project open', async () => {

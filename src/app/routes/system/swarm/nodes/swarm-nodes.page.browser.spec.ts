@@ -66,35 +66,44 @@ describe('SwarmNodesPage (screenshots)', () => {
     return { opened, view: page.elementLocator(opened.page) };
   }
 
-  it('lists the swarm’s nodes, the one qits-system runs on marked', async () => {
-    const { opened, view } = await render(SWARM);
-    await expect
-      .element(view.getByRole('heading', { name: 'Swarm nodes', exact: true }))
-      .toBeVisible();
-    await expect.element(view).toMatchTextContent('1 node');
-    const table = view.getByRole('table', { name: 'Nodes' });
-    const rows = table.getByRole('row').elements();
-    expect(rows).toHaveLength(2);
-    expect(rows[0].textContent).toMatch(
-      /Hostname\s*ID\s*Role\s*Status\s*Availability\s*Manager\s*Engine/,
-    );
-    expect(rows[0].textContent).not.toContain('Address');
-    expect(rows[1].textContent).toMatch(
-      /fake-host\s*this node\s*iwbwrdui2z0n\s*manager\s*Ready\s*Active\s*Leader\s*29\.7\.2/,
-    );
-    // The root sidebar's System stays current below the section, Nodes below it the page.
-    const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'System', exact: true }))
-      .toHaveAttribute('aria-current', 'true');
-    await expect
-      .element(navigation.getByRole('link', { name: 'Nodes', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('nodes', { kind: 'DATA' });
-    await shootShellMenus(opened, 'nodes');
-  });
+  it.each(['nodes', 'shell menus'])(
+    'lists the swarm’s nodes, the one qits-system runs on marked (%s)',
+    async (picture) => {
+      const { opened, view } = await render(SWARM);
+      await expect
+        .element(view.getByRole('heading', { name: 'Swarm nodes', exact: true }))
+        .toBeVisible();
+      await expect.element(view).toMatchTextContent('1 node');
+      const table = view.getByRole('table', { name: 'Nodes' });
+      const rows = table.getByRole('row').elements();
+      expect(rows).toHaveLength(2);
+      expect(rows[0].textContent).toMatch(
+        /Hostname\s*ID\s*Role\s*Status\s*Availability\s*Manager\s*Engine/,
+      );
+      expect(rows[0].textContent).not.toContain('Address');
+      expect(rows[1].textContent).toMatch(
+        /fake-host\s*this node\s*iwbwrdui2z0n\s*manager\s*Ready\s*Active\s*Leader\s*29\.7\.2/,
+      );
+      // The root sidebar's System stays current below the section, Nodes below it the page.
+      const navigation = page
+        .elementLocator(opened.frame)
+        .getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'System', exact: true }))
+        .toHaveAttribute('aria-current', 'true');
+      await expect
+        .element(navigation.getByRole('link', { name: 'Nodes', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'nodes') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('nodes', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'nodes');
+      }
+    },
+  );
 
   it('says the swarm manager lists no nodes', async (context) => {
     // qits-system records the state from a later release than the pinned one: until the pin
@@ -111,26 +120,33 @@ describe('SwarmNodesPage (screenshots)', () => {
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says the swarm cannot be read, with Retry', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    await refuse(opened, 503, 'Service Unavailable');
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect.element(view).toMatchTextContent('The swarm cannot be read right now.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('unavailable', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    await answer(opened, SWARM);
-    await expect
-      .element(view.getByRole('table', { name: 'Nodes' }))
-      .toMatchTextContent('fake-host');
-  });
+  it.each(['loading', 'unavailable'])(
+    'marks the page as loading, then says the swarm cannot be read, with Retry (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      await refuse(opened, 503, 'Service Unavailable');
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      await expect.element(view).toMatchTextContent('The swarm cannot be read right now.');
+      if (picture === 'unavailable') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      await answer(opened, SWARM);
+      await expect
+        .element(view.getByRole('table', { name: 'Nodes' }))
+        .toMatchTextContent('fake-host');
+    },
+  );
 
   it('says reading the swarm needs an admin role on a 403', async () => {
     const opened = await open();

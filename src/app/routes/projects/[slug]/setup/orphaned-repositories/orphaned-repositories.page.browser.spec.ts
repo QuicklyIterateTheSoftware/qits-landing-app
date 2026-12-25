@@ -43,25 +43,32 @@ describe('OrphanedRepositoriesPage (screenshots)', () => {
     return openRoute((project) => `/projects/${project.slug}/setup/orphaned-repositories`);
   }
 
-  it('lists the stored repositories no project names', async () => {
-    const opened = await open();
-    const stored = await goldenMaster(STORED, 'listRepositories', 'qits-githost');
-    http.expectOne('/githost/api/repositories').flush(stored);
-    http
-      .expectOne('/githost/api/repository-records')
-      .flush(await goldenMaster(CATALOGUE, 'listRepositoryRecords', 'qits-githost'));
-    await opened.settled();
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('heading', { level: 1 }))
-      .toHaveTextContent('Orphaned repositories');
-    await expect.element(view).toMatchTextContent('2 repositories stored, 1 of them orphaned.');
-    await expect.element(view).toMatchTextContent(stored.repositories[0].id);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('orphans', { kind: 'DATA' });
-    await shootShellMenus(opened, 'orphans');
-  });
+  it.each(['orphans', 'shell menus'])(
+    'lists the stored repositories no project names (%s)',
+    async (picture) => {
+      const opened = await open();
+      const stored = await goldenMaster(STORED, 'listRepositories', 'qits-githost');
+      http.expectOne('/githost/api/repositories').flush(stored);
+      http
+        .expectOne('/githost/api/repository-records')
+        .flush(await goldenMaster(CATALOGUE, 'listRepositoryRecords', 'qits-githost'));
+      await opened.settled();
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { level: 1 }))
+        .toHaveTextContent('Orphaned repositories');
+      await expect.element(view).toMatchTextContent('2 repositories stored, 1 of them orphaned.');
+      await expect.element(view).toMatchTextContent(stored.repositories[0].id);
+      if (picture === 'orphans') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('orphans', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'orphans');
+      }
+    },
+  );
 
   it('marks an orphan the git host cannot read as damaged', async (context) => {
     const recorded = await goldenMaster(UNREADABLE, 'listRepositories', 'qits-githost').catch(

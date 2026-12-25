@@ -449,29 +449,38 @@ describe('WorkItemPage (screenshots)', () => {
 
   // Epic qits-1899: the item's "needs" badge beside its facts, and its Needs panel below the body:
   // the needed ticket linked, at VERIFIED, now REFINED, not met.
-  it('a ticket that needs another: its badge and its Needs panel', async () => {
-    const { element, frame, opened } = await render(NEEDS, 'Render work ids in the list', {
-      thread: REPORTED,
-    });
-    const badge = element.getByText('needs 1');
-    await expect.element(badge).toBeVisible();
-    const panel = element.getByRole('region', { name: 'Needs' });
-    await expect
-      .element(panel.getByRole('link', { name: 'Ticket: contract-00000001-1' }))
-      .toHaveAttribute('href', '/projects/contract-00000001/work/detail/contract-00000001-1');
-    await expect.element(panel).toMatchTextContent('at verified');
-    await expect.element(panel).toMatchTextContent('(now refined)');
-    await expect.element(panel).toMatchTextContent('not met');
-    await fitWholePage(opened);
-    await commands.parkPointer();
-    await expect.element(frame).toMatchScreenshot('detail-needs', { kind: 'DATA' });
-    await shootShellMenus(opened, 'detail-needs');
-    await shootWorkRefPreview(
-      opened,
-      'detail-needs',
-      panel.getByRole('link', { name: 'Ticket: contract-00000001-1' }).element() as HTMLElement,
-    );
-  });
+  it.each(['detail-needs', 'shell menus', 'link preview'])(
+    'a ticket that needs another: its badge and its Needs panel (%s)',
+    async (picture) => {
+      const { element, frame, opened } = await render(NEEDS, 'Render work ids in the list', {
+        thread: REPORTED,
+      });
+      const badge = element.getByText('needs 1');
+      await expect.element(badge).toBeVisible();
+      const panel = element.getByRole('region', { name: 'Needs' });
+      await expect
+        .element(panel.getByRole('link', { name: 'Ticket: contract-00000001-1' }))
+        .toHaveAttribute('href', '/projects/contract-00000001/work/detail/contract-00000001-1');
+      await expect.element(panel).toMatchTextContent('at verified');
+      await expect.element(panel).toMatchTextContent('(now refined)');
+      await expect.element(panel).toMatchTextContent('not met');
+      await fitWholePage(opened);
+      await commands.parkPointer();
+      if (picture === 'detail-needs') {
+        await expect.element(frame).toMatchScreenshot('detail-needs', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'detail-needs');
+      }
+      if (picture === 'link preview') {
+        await shootWorkRefPreview(
+          opened,
+          'detail-needs',
+          panel.getByRole('link', { name: 'Ticket: contract-00000001-1' }).element() as HTMLElement,
+        );
+      }
+    },
+  );
 
   // qits-2538: a ticket made from an error issue links the issue's page above its facts.
   describe('a ticket made from an error issue', () => {
@@ -632,33 +641,44 @@ describe('WorkItemPage (screenshots)', () => {
       await expect.element(frame).toMatchScreenshot('actions-scheduled-feature', { kind: 'DATA' });
     });
 
-    it('an implemented ticket: the verify phase, its flow, and the move to VERIFYING', async () => {
-      const { element, frame, opened } = await render(IMPLEMENTED, TICKET, true);
-      await agentButtons(element, ['Dispatch', 'Verify']);
-      await expect
-        .element(element.getByRole('group', { name: 'Status' }))
-        .toMatchTextContent('Mark verifying Skip to verified Back to implementing Drop Block');
-      await fitWholePage(opened);
-      await expect.element(frame).toMatchScreenshot('actions-implemented-ticket', { kind: 'DATA' });
+    it.each(['actions-implemented-ticket', 'actions-verifying-ticket'])(
+      'an implemented ticket: the verify phase, its flow, and the move to VERIFYING (%s)',
+      async (picture) => {
+        const { element, frame, opened } = await render(IMPLEMENTED, TICKET, true);
+        await agentButtons(element, ['Dispatch', 'Verify']);
+        await expect
+          .element(element.getByRole('group', { name: 'Status' }))
+          .toMatchTextContent('Mark verifying Skip to verified Back to implementing Drop Block');
+        await fitWholePage(opened);
+        if (picture === 'actions-implemented-ticket') {
+          await expect
+            .element(frame)
+            .toMatchScreenshot('actions-implemented-ticket', { kind: 'DATA' });
+        }
 
-      // The next phase: one phase, PHASE.
-      const ref = (await goldenMaster(IMPLEMENTED, 'getWork')).qualifiedId;
-      const dispatched = await press(element, 'Verify', `/projects/api/work/${ref}/dispatch`);
-      expect(dispatched.request.body).toEqual({ mode: 'PHASE' });
-      dispatched.flush(await goldenMaster(IMPLEMENTED, 'dispatchWork'));
-      await answered();
+        // The next phase: one phase, PHASE.
+        const ref = (await goldenMaster(IMPLEMENTED, 'getWork')).qualifiedId;
+        const dispatched = await press(element, 'Verify', `/projects/api/work/${ref}/dispatch`);
+        expect(dispatched.request.body).toEqual({ mode: 'PHASE' });
+        dispatched.flush(await goldenMaster(IMPLEMENTED, 'dispatchWork'));
+        await answered();
 
-      const moved = await press(element, 'Mark verifying', `/projects/api/work/${ref}/status`);
-      expect(moved.request.body).toEqual({ target: 'VERIFYING' });
-      moved.flush(await goldenMaster(IMPLEMENTED, 'setWorkStatus'));
-      await answered();
-      await expect
-        .element(element.getByRole('group', { name: 'Status' }))
-        .toMatchTextContent('Mark verified Back to implemented Drop Block');
-      await expect.element(element).toMatchTextContent('ticket · verifying');
-      await fitWholePage(opened);
-      await expect.element(frame).toMatchScreenshot('actions-verifying-ticket', { kind: 'DATA' });
-    });
+        const moved = await press(element, 'Mark verifying', `/projects/api/work/${ref}/status`);
+        expect(moved.request.body).toEqual({ target: 'VERIFYING' });
+        moved.flush(await goldenMaster(IMPLEMENTED, 'setWorkStatus'));
+        await answered();
+        await expect
+          .element(element.getByRole('group', { name: 'Status' }))
+          .toMatchTextContent('Mark verified Back to implemented Drop Block');
+        await expect.element(element).toMatchTextContent('ticket · verifying');
+        await fitWholePage(opened);
+        if (picture === 'actions-verifying-ticket') {
+          await expect
+            .element(frame)
+            .toMatchScreenshot('actions-verifying-ticket', { kind: 'DATA' });
+        }
+      },
+    );
 
     it('an implementing epic: Dispatch lists the flow it runs', async () => {
       // Tall enough for the whole page: the shell shows only what is in the viewport.
@@ -698,42 +718,62 @@ describe('WorkItemPage (screenshots)', () => {
         .toMatchTextContent('Mark implementing Skip to implemented Back to refined Drop Block');
     });
 
-    it('a ready for dev epic: the implement phase, and the move to IMPLEMENTING', async () => {
-      const { element, frame, opened } = await render(READY_EPIC, EPIC, true);
-      await agentButtons(element, ['Dispatch', 'Implement']);
-      await fitWholePage(opened);
-      await expect.element(frame).toMatchScreenshot('actions-ready-for-dev-epic', { kind: 'DATA' });
-      const ref = (await goldenMaster(READY_EPIC, 'getWork')).qualifiedId;
-      const moved = await press(element, 'Mark implementing', `/projects/api/work/${ref}/status`);
-      expect(moved.request.body).toEqual({ target: 'IMPLEMENTING' });
-      moved.flush(await goldenMaster(READY_EPIC, 'setWorkStatus'));
-      await answered();
-      // IMPLEMENTING has no move back (qits-887).
-      await expect
-        .element(element.getByRole('group', { name: 'Status' }))
-        .toMatchTextContent('Mark implemented Drop Block');
-      await fitWholePage(opened);
-      await expect.element(frame).toMatchScreenshot('actions-implementing-epic', { kind: 'DATA' });
-    });
+    it.each(['actions-ready-for-dev-epic', 'actions-implementing-epic'])(
+      'a ready for dev epic: the implement phase, and the move to IMPLEMENTING (%s)',
+      async (picture) => {
+        const { element, frame, opened } = await render(READY_EPIC, EPIC, true);
+        await agentButtons(element, ['Dispatch', 'Implement']);
+        await fitWholePage(opened);
+        if (picture === 'actions-ready-for-dev-epic') {
+          await expect
+            .element(frame)
+            .toMatchScreenshot('actions-ready-for-dev-epic', { kind: 'DATA' });
+        }
+        const ref = (await goldenMaster(READY_EPIC, 'getWork')).qualifiedId;
+        const moved = await press(element, 'Mark implementing', `/projects/api/work/${ref}/status`);
+        expect(moved.request.body).toEqual({ target: 'IMPLEMENTING' });
+        moved.flush(await goldenMaster(READY_EPIC, 'setWorkStatus'));
+        await answered();
+        // IMPLEMENTING has no move back (qits-887).
+        await expect
+          .element(element.getByRole('group', { name: 'Status' }))
+          .toMatchTextContent('Mark implemented Drop Block');
+        await fitWholePage(opened);
+        if (picture === 'actions-implementing-epic') {
+          await expect
+            .element(frame)
+            .toMatchScreenshot('actions-implementing-epic', { kind: 'DATA' });
+        }
+      },
+    );
 
-    it('a dropped ticket: Reopen, back to REPORTED', async () => {
-      const { element, frame, opened } = await render(DROPPED, TICKET, true);
-      await expect
-        .element(element.getByRole('group', { name: 'Status' }))
-        .toMatchTextContent('Status Reopen');
-      await fitWholePage(opened);
-      await expect.element(frame).toMatchScreenshot('actions-dropped-ticket', { kind: 'DATA' });
-      const ref = (await goldenMaster(DROPPED, 'getWork')).qualifiedId;
-      const moved = await press(element, 'Reopen', `/projects/api/work/${ref}/status`);
-      expect(moved.request.body).toEqual({ target: 'REPORTED' });
-      moved.flush(await goldenMaster(DROPPED, 'setWorkStatus'));
-      await answered();
-      await expect
-        .element(element.getByRole('group', { name: 'Status' }))
-        .toMatchTextContent('Mark refined Drop Block');
-      await fitWholePage(opened);
-      await expect.element(frame).toMatchScreenshot('actions-reopened-ticket', { kind: 'DATA' });
-    });
+    it.each(['actions-dropped-ticket', 'actions-reopened-ticket'])(
+      'a dropped ticket: Reopen, back to REPORTED (%s)',
+      async (picture) => {
+        const { element, frame, opened } = await render(DROPPED, TICKET, true);
+        await expect
+          .element(element.getByRole('group', { name: 'Status' }))
+          .toMatchTextContent('Status Reopen');
+        await fitWholePage(opened);
+        if (picture === 'actions-dropped-ticket') {
+          await expect.element(frame).toMatchScreenshot('actions-dropped-ticket', { kind: 'DATA' });
+        }
+        const ref = (await goldenMaster(DROPPED, 'getWork')).qualifiedId;
+        const moved = await press(element, 'Reopen', `/projects/api/work/${ref}/status`);
+        expect(moved.request.body).toEqual({ target: 'REPORTED' });
+        moved.flush(await goldenMaster(DROPPED, 'setWorkStatus'));
+        await answered();
+        await expect
+          .element(element.getByRole('group', { name: 'Status' }))
+          .toMatchTextContent('Mark refined Drop Block');
+        await fitWholePage(opened);
+        if (picture === 'actions-reopened-ticket') {
+          await expect
+            .element(frame)
+            .toMatchScreenshot('actions-reopened-ticket', { kind: 'DATA' });
+        }
+      },
+    );
   });
 
   // qits-3087: the changes ported from qits-projects-frontend's entity page. Each write answers

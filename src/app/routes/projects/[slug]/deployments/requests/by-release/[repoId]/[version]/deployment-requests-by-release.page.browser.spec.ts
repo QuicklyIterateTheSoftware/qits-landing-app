@@ -115,27 +115,34 @@ describe('DeploymentRequestsByReleasePage (screenshots)', () => {
     (await goldenMaster(WITH_VARIANT, 'listDeploymentRequests', 'qits-deployments'))
       .deploymentRequests as { id: string; applicationName: string; repositoryName: string }[];
 
-  it('lists the main application’s request and its variant’s, each with its gate and deployment', async () => {
-    const { opened, release, view } = await answered(WITH_VARIANT);
-    const rows = await recordedRows();
-    expect(rows.every((row) => row.repositoryName === release.repository)).toBe(true);
-    await expect
-      .element(view.getByRole('heading', { level: 1 }))
-      .toHaveTextContent(`${release.repository}@${release.version}`);
-    await expect
-      .element(view.getByRole('link', { name: '← Deployment requests' }))
-      .not.toHaveAttribute('aria-current');
-    const table = view.getByRole('table');
-    for (const row of rows) await expect.element(table).toMatchTextContent(row.applicationName);
-    await expect.element(table.getByRole('row')).toHaveLength(3);
-    await expect.element(table.getByRole('cell', { name: 'private', exact: true })).toBeVisible();
-    await expect.element(table).toMatchTextContent('Gate met');
-    await expect.element(table).toMatchTextContent('Active');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.each(['loaded', 'shell menus'])(
+    'lists the main application’s request and its variant’s, each with its gate and deployment (%s)',
+    async (picture) => {
+      const { opened, release, view } = await answered(WITH_VARIANT);
+      const rows = await recordedRows();
+      expect(rows.every((row) => row.repositoryName === release.repository)).toBe(true);
+      await expect
+        .element(view.getByRole('heading', { level: 1 }))
+        .toHaveTextContent(`${release.repository}@${release.version}`);
+      await expect
+        .element(view.getByRole('link', { name: '← Deployment requests' }))
+        .not.toHaveAttribute('aria-current');
+      const table = view.getByRole('table');
+      for (const row of rows) await expect.element(table).toMatchTextContent(row.applicationName);
+      await expect.element(table.getByRole('row')).toHaveLength(3);
+      await expect.element(table.getByRole('cell', { name: 'private', exact: true })).toBeVisible();
+      await expect.element(table).toMatchTextContent('Gate met');
+      await expect.element(table).toMatchTextContent('Active');
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it('reads the requests again on Refresh', async () => {
     const { opened, view } = await answered(WITH_VARIANT);
@@ -196,23 +203,30 @@ describe('DeploymentRequestsByReleasePage (screenshots)', () => {
     expect(navigate.mock.calls.at(-1)?.[1]).toMatchObject({ replaceUrl: true });
   });
 
-  it('marks the page as loading, then says who may read deployment requests', async () => {
-    const { opened, view } = await render(WITH_VARIANT);
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    listReads()[0]?.flush(null, { status: 403, statusText: 'Forbidden' });
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent(
-        'Reading deployment requests needs qits:admin, qits:admin-agent, qits:desk-admin, qits:desk, qits:agent or qits:system.',
-      );
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'refused'])(
+    'marks the page as loading, then says who may read deployment requests (%s)',
+    async (picture) => {
+      const { opened, view } = await render(WITH_VARIANT);
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      listReads()[0]?.flush(null, { status: 403, statusText: 'Forbidden' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent(
+          'Reading deployment requests needs qits:admin, qits:admin-agent, qits:desk-admin, qits:desk, qits:agent or qits:system.',
+        );
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+    },
+  );
 
   it('offers Retry when the read fails, and reads again', async () => {
     const { opened, view } = await render(WITH_VARIANT);

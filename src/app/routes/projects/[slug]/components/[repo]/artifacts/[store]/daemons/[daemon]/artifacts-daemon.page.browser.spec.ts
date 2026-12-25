@@ -89,41 +89,50 @@ describe('ArtifactsDaemonPage (screenshots)', () => {
   /** The outcomes the test reached, as their marks name them. */
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
-  it('shows a daemon’s versions, newest first, each with its size and digest', async () => {
-    const { opened, view } = await render(TWO_VERSIONS);
-    await expect.element(view.getByRole('heading', { name: DAEMON, exact: true })).toBeVisible();
-    await expect.element(view).toMatchTextContent('2 versions · newest first');
-    const versions = view.getByRole('table', { name: 'Versions' });
-    const rows = versions.getByRole('row').elements();
-    expect(rows).toHaveLength(3);
-    expect(rows[1].textContent).toContain('2026.2.0');
-    expect(rows[2].textContent).toContain('2026.1.0');
-    await expect.element(versions).toMatchTextContent('24 B');
-    await expect.element(versions).toMatchTextContent('sha256:6caecc974037');
-    await expect.element(versions).toMatchTextContent('1 Jan 2026 00:00:00Z');
-    await expect.element(versions).toMatchTextContent('Never');
-    expect(versions.element().textContent).not.toContain(DIGEST);
-    expect(versions.element().querySelector(`[title="${DIGEST}"]`)).not.toBeNull();
-    await expect.element(view).toMatchTextContent('the column is not totalled');
-    await expect.element(view).toMatchTextContent('which carries no repository segment');
-    await expect.element(view).toMatchTextContent('a read of the blob by its digest does not move');
-    await expect
-      .element(view.getByRole('button', { name: `Download ${DAEMON} 2026.2.0` }))
-      .toBeVisible();
-    // The root sidebar's Artifacts stays current below the section.
-    await expect
-      .element(
-        page
-          .elementLocator(opened.frame)
-          .getByRole('navigation', { name: 'qits' })
-          .getByRole('link', { name: 'Artifacts' }),
-      )
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('daemon', { kind: 'DATA' });
-    await shootShellMenus(opened, 'daemon');
-  });
+  it.each(['daemon', 'shell menus'])(
+    'shows a daemon’s versions, newest first, each with its size and digest (%s)',
+    async (picture) => {
+      const { opened, view } = await render(TWO_VERSIONS);
+      await expect.element(view.getByRole('heading', { name: DAEMON, exact: true })).toBeVisible();
+      await expect.element(view).toMatchTextContent('2 versions · newest first');
+      const versions = view.getByRole('table', { name: 'Versions' });
+      const rows = versions.getByRole('row').elements();
+      expect(rows).toHaveLength(3);
+      expect(rows[1].textContent).toContain('2026.2.0');
+      expect(rows[2].textContent).toContain('2026.1.0');
+      await expect.element(versions).toMatchTextContent('24 B');
+      await expect.element(versions).toMatchTextContent('sha256:6caecc974037');
+      await expect.element(versions).toMatchTextContent('1 Jan 2026 00:00:00Z');
+      await expect.element(versions).toMatchTextContent('Never');
+      expect(versions.element().textContent).not.toContain(DIGEST);
+      expect(versions.element().querySelector(`[title="${DIGEST}"]`)).not.toBeNull();
+      await expect.element(view).toMatchTextContent('the column is not totalled');
+      await expect.element(view).toMatchTextContent('which carries no repository segment');
+      await expect
+        .element(view)
+        .toMatchTextContent('a read of the blob by its digest does not move');
+      await expect
+        .element(view.getByRole('button', { name: `Download ${DAEMON} 2026.2.0` }))
+        .toBeVisible();
+      // The root sidebar's Artifacts stays current below the section.
+      await expect
+        .element(
+          page
+            .elementLocator(opened.frame)
+            .getByRole('navigation', { name: 'qits' })
+            .getByRole('link', { name: 'Artifacts' }),
+        )
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'daemon') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('daemon', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'daemon');
+      }
+    },
+  );
 
   it('says a daemon with no versions has none here, as an unknown one would', async () => {
     const { opened, view } = await render(NOTHING_PUBLISHED);
@@ -165,26 +174,33 @@ describe('ArtifactsDaemonPage (screenshots)', () => {
       .toMatchScreenshot('not-a-daemon-repository', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says it failed, with Retry', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    await refuse(opened, 500, 'Server Error');
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect.element(view).toMatchTextContent('This daemon’s versions could not be read.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('error', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    await answer(opened, TWO_VERSIONS);
-    await expect
-      .element(view.getByRole('table', { name: 'Versions' }))
-      .toMatchTextContent('2026.2.0');
-  });
+  it.each(['loading', 'error'])(
+    'marks the page as loading, then says it failed, with Retry (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      await refuse(opened, 500, 'Server Error');
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      await expect.element(view).toMatchTextContent('This daemon’s versions could not be read.');
+      if (picture === 'error') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      await answer(opened, TWO_VERSIONS);
+      await expect
+        .element(view.getByRole('table', { name: 'Versions' }))
+        .toMatchTextContent('2026.2.0');
+    },
+  );
 
   it('reads the versions again on Refresh', async () => {
     const { opened, view } = await render(TWO_VERSIONS);

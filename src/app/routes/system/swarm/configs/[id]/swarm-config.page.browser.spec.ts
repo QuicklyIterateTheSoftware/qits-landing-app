@@ -77,35 +77,44 @@ describe('SwarmConfigPage (screenshots)', () => {
     }
   }
 
-  it('shows a config: its id, instants, label and data verbatim', async () => {
-    const recorded = await goldenMaster<{ data: string }>(SWARM, 'getSwarmConfig', SYSTEM);
-    const { opened, view } = await render(SWARM);
-    await expect
-      .element(view.getByRole('heading', { level: 1 }))
-      .toHaveTextContent('qits-edge-vhosts');
-    await expect.element(view.getByRole('definition').first()).toHaveTextContent(CONFIG);
-    await expect
-      .element(view)
-      .toMatchTextContent(
-        /Created\s*18 Aug 2026 04:31:02Z\s*Updated\s*18 Aug 2026 04:31:02Z\s*Labels\s*qits\.platform\.deployments\.target=platform/,
-      );
-    const data = view.getByLabelText('Config data');
-    await expect.element(data).toBeVisible();
-    expect(data.element().textContent).toBe(recorded.data);
-    // The root sidebar's System stays current below the section, and Configs below it is the page
-    // a config belongs to (its URL is within `/system/swarm/configs`).
-    const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'System', exact: true }))
-      .toHaveAttribute('aria-current', 'true');
-    await expect
-      .element(navigation.getByRole('link', { name: 'Configs', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('config', { kind: 'DATA' });
-    await shootShellMenus(opened, 'config');
-  });
+  it.each(['config', 'shell menus'])(
+    'shows a config: its id, instants, label and data verbatim (%s)',
+    async (picture) => {
+      const recorded = await goldenMaster<{ data: string }>(SWARM, 'getSwarmConfig', SYSTEM);
+      const { opened, view } = await render(SWARM);
+      await expect
+        .element(view.getByRole('heading', { level: 1 }))
+        .toHaveTextContent('qits-edge-vhosts');
+      await expect.element(view.getByRole('definition').first()).toHaveTextContent(CONFIG);
+      await expect
+        .element(view)
+        .toMatchTextContent(
+          /Created\s*18 Aug 2026 04:31:02Z\s*Updated\s*18 Aug 2026 04:31:02Z\s*Labels\s*qits\.platform\.deployments\.target=platform/,
+        );
+      const data = view.getByLabelText('Config data');
+      await expect.element(data).toBeVisible();
+      expect(data.element().textContent).toBe(recorded.data);
+      // The root sidebar's System stays current below the section, and Configs below it is the page
+      // a config belongs to (its URL is within `/system/swarm/configs`).
+      const navigation = page
+        .elementLocator(opened.frame)
+        .getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'System', exact: true }))
+        .toHaveAttribute('aria-current', 'true');
+      await expect
+        .element(navigation.getByRole('link', { name: 'Configs', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'config') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('config', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'config');
+      }
+    },
+  );
 
   it('says a config holding no data is empty', async () => {
     const { opened, view } = await render(NO_DATA, EMPTY);
@@ -150,27 +159,34 @@ describe('SwarmConfigPage (screenshots)', () => {
       .toMatchScreenshot('not-found', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says the swarm cannot be read, with Retry', async () => {
-    const { opened, config } = await open(CONFIG);
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    config().flush(null, { status: 503, statusText: 'Service Unavailable' });
-    await opened.settled();
-    await expect.element(view).toMatchTextContent('The swarm cannot be read right now.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('unavailable', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    config().flush(await goldenMaster(SWARM, 'getSwarmConfig', SYSTEM));
-    await opened.settled();
-    await expect
-      .element(view.getByRole('heading', { level: 1 }))
-      .toHaveTextContent('qits-edge-vhosts');
-  });
+  it.each(['loading', 'unavailable'])(
+    'marks the page as loading, then says the swarm cannot be read, with Retry (%s)',
+    async (picture) => {
+      const { opened, config } = await open(CONFIG);
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      config().flush(null, { status: 503, statusText: 'Service Unavailable' });
+      await opened.settled();
+      await expect.element(view).toMatchTextContent('The swarm cannot be read right now.');
+      if (picture === 'unavailable') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      config().flush(await goldenMaster(SWARM, 'getSwarmConfig', SYSTEM));
+      await opened.settled();
+      await expect
+        .element(view.getByRole('heading', { level: 1 }))
+        .toHaveTextContent('qits-edge-vhosts');
+    },
+  );
 
   it('says reading the swarm needs an admin role on a 403', async () => {
     const { opened, config } = await open(CONFIG);

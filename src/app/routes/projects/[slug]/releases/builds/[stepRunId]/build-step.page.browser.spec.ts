@@ -101,24 +101,31 @@ describe('BuildStepPage (screenshots)', () => {
     }
   }
 
-  it('shows a step next to run, why it waits, and Cancel', async () => {
-    const { opened, step } = await next();
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('status'))
-      .toMatchTextContent(`Waiting: target ${step.targetName} has 4000 of 10000 MB free`);
-    await expect.element(view.getByRole('button', { name: 'Cancel' })).toBeVisible();
-    // The log's first read waits for its answer: the page says so.
-    await expect.element(view).toMatchTextContent('Reading the log…');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('next', { kind: 'DATA' });
-    await shootShellMenus(opened, 'next');
-    http
-      .match(() => true)
-      .forEach((request) => request.flush(null, { status: 404, statusText: 'Not Found' }));
-    await opened.settled();
-  });
+  it.each(['next', 'shell menus'])(
+    'shows a step next to run, why it waits, and Cancel (%s)',
+    async (picture) => {
+      const { opened, step } = await next();
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('status'))
+        .toMatchTextContent(`Waiting: target ${step.targetName} has 4000 of 10000 MB free`);
+      await expect.element(view.getByRole('button', { name: 'Cancel' })).toBeVisible();
+      // The log's first read waits for its answer: the page says so.
+      await expect.element(view).toMatchTextContent('Reading the log…');
+      if (picture === 'next') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('next', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'next');
+      }
+      http
+        .match(() => true)
+        .forEach((request) => request.flush(null, { status: 404, statusText: 'Not Found' }));
+      await opened.settled();
+    },
+  );
 
   it('shows a failed step, how it ended, its whole log to download, and Rerun', async () => {
     const { opened } = await failed();
@@ -259,20 +266,27 @@ describe('BuildStepPage (screenshots)', () => {
       .toMatchScreenshot('missing', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says it failed, with Retry', async () => {
-    const { opened, read } = await render(322);
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    read().flush(null, { status: 500, statusText: 'Server Error' });
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent('This build step could not be read.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('error', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'error'])(
+    'marks the page as loading, then says it failed, with Retry (%s)',
+    async (picture) => {
+      const { opened, read } = await render(322);
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      read().flush(null, { status: 500, statusText: 'Server Error' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent('This build step could not be read.');
+      if (picture === 'error') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+    },
+  );
 });

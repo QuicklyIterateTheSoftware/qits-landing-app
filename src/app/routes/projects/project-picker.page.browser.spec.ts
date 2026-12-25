@@ -82,7 +82,7 @@ describe('ProjectPickerPage (screenshots)', () => {
     return { opened, cards: page.elementLocator(opened.page).getByRole('listitem') };
   }
 
-  it('shows one card per project', async () => {
+  it.each(['loaded', 'shell menus'])('shows one card per project (%s)', async (picture) => {
     const { opened, cards } = await twoProjects();
     await expect.element(cards.nth(0)).toMatchTextContent('qits');
     await expect.element(cards.nth(0)).toMatchTextContent('Work 2');
@@ -90,10 +90,14 @@ describe('ProjectPickerPage (screenshots)', () => {
     await expect.element(cards.nth(1)).toMatchTextContent('telemetry');
     await expect.element(cards.nth(1)).toMatchTextContent('Work 0');
     await expect.element(cards.nth(1)).toMatchTextContent('Components 2');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
+    if (picture === 'loaded') {
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot('loaded', { kind: 'DATA' });
+    }
+    if (picture === 'shell menus') {
+      await shootShellMenus(opened, 'loaded');
+    }
   });
 
   it('opens a card to its lines of code', async () => {

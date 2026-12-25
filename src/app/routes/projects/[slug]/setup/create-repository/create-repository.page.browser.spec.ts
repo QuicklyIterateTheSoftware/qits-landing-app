@@ -64,20 +64,29 @@ describe('CreateRepositoryPage (screenshots)', () => {
     await opened.settled();
   }
 
-  it('offers both ways to add a repository, and previews where it is mounted', async () => {
-    const opened = await open();
-    await fill(opened);
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('heading', { level: 1 }))
-      .toHaveTextContent('New repository');
-    await expect.element(view).toMatchTextContent('components/contract/contract-service');
-    await expect.element(view.getByRole('button', { name: 'Add it to the project' })).toBeEnabled();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('filled', { kind: 'NO_DATA' });
-    await shootShellMenus(opened, 'filled');
-  });
+  it.each(['filled', 'shell menus'])(
+    'offers both ways to add a repository, and previews where it is mounted (%s)',
+    async (picture) => {
+      const opened = await open();
+      await fill(opened);
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { level: 1 }))
+        .toHaveTextContent('New repository');
+      await expect.element(view).toMatchTextContent('components/contract/contract-service');
+      await expect
+        .element(view.getByRole('button', { name: 'Add it to the project' }))
+        .toBeEnabled();
+      if (picture === 'filled') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('filled', { kind: 'NO_DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'filled');
+      }
+    },
+  );
 
   it('attaches an existing repository', async () => {
     const opened = await open();

@@ -66,21 +66,28 @@ describe('ContractsPage (screenshots)', () => {
   /** The outcomes recorded so far, as `interaction:outcome`. */
   const fired = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
-  it('lists the states the bundle records, each linking its page', async () => {
-    const opened = await loaded();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('link', { name: 'a git project exists' })).toBeVisible();
-    await expect
-      .element(view.getByRole('link', { name: 'a git project with a repository' }))
-      .toBeVisible();
-    await expect
-      .element(view.getByRole('link', { name: 'Contracts' }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('states', { kind: 'DATA' });
-    await shootShellMenus(opened, 'states');
-  });
+  it.each(['states', 'shell menus'])(
+    'lists the states the bundle records, each linking its page (%s)',
+    async (picture) => {
+      const opened = await loaded();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('link', { name: 'a git project exists' })).toBeVisible();
+      await expect
+        .element(view.getByRole('link', { name: 'a git project with a repository' }))
+        .toBeVisible();
+      await expect
+        .element(view.getByRole('link', { name: 'Contracts' }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'states') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('states', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'states');
+      }
+    },
+  );
 
   it('open-listed-contract-state state: a state’s name opens its page', async () => {
     const opened = await loaded();

@@ -92,23 +92,30 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
   const sidebar = () => page.getByRole('navigation', { name: 'qits' });
 
-  it('lists every request by default, newest first, past released ones included', async () => {
-    const reads = await open();
-    const request = reads.requests();
-    expect(request.request.urlWithParams).toContain(
-      `?project=${reads.opened.project.slug}&state=all`,
-    );
-    request.flush(await repositoryReleaseRequests('ended'));
-    await reads.opened.settled();
-    expect(rows(reads.opened)).toEqual(['csa-rr-3', 'csa-rr-2', 'csa-rr-1']);
-    await expect
-      .element(sidebar().getByRole('link', { name: 'Release requests' }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(reads.opened.frame))
-      .toMatchScreenshot('all', { kind: 'DATA' });
-    await shootShellMenus(reads.opened, 'all');
-  });
+  it.each(['all', 'shell menus'])(
+    'lists every request by default, newest first, past released ones included (%s)',
+    async (picture) => {
+      const reads = await open();
+      const request = reads.requests();
+      expect(request.request.urlWithParams).toContain(
+        `?project=${reads.opened.project.slug}&state=all`,
+      );
+      request.flush(await repositoryReleaseRequests('ended'));
+      await reads.opened.settled();
+      expect(rows(reads.opened)).toEqual(['csa-rr-3', 'csa-rr-2', 'csa-rr-1']);
+      await expect
+        .element(sidebar().getByRole('link', { name: 'Release requests' }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'all') {
+        await expect
+          .element(page.elementLocator(reads.opened.frame))
+          .toMatchScreenshot('all', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(reads.opened, 'all');
+      }
+    },
+  );
 
   it('narrows to the released ones at ?state=released', async () => {
     const opened = await render('?state=released');

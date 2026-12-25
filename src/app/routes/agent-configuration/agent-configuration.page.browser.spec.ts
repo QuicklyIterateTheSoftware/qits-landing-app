@@ -43,42 +43,58 @@ describe('AgentConfigurationPage (screenshots)', () => {
     return opened;
   }
 
-  it('says the settings are for administrators, and lists the known surfaces by name', async () => {
-    const opened = await refused();
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('heading', { level: 1 }))
-      .toHaveTextContent('Agent configuration');
-    await expect.element(view.getByRole('status')).toMatchTextContent('qits:admin');
-    const list = view.getByRole('list', { name: 'Session surfaces' });
-    await expect.element(list.getByRole('link', { name: 'Front desk agent' })).toBeVisible();
-    // The root sidebar's Agent configuration is current on its page.
-    const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'Agent configuration' }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-    await shootShellMenus(opened, 'refused');
-  });
+  it.each(['refused', 'shell menus'])(
+    'says the settings are for administrators, and lists the known surfaces by name (%s)',
+    async (picture) => {
+      const opened = await refused();
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { level: 1 }))
+        .toHaveTextContent('Agent configuration');
+      await expect.element(view.getByRole('status')).toMatchTextContent('qits:admin');
+      const list = view.getByRole('list', { name: 'Session surfaces' });
+      await expect.element(list.getByRole('link', { name: 'Front desk agent' })).toBeVisible();
+      // The root sidebar's Agent configuration is current on its page.
+      const navigation = page
+        .elementLocator(opened.frame)
+        .getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'Agent configuration' }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'refused');
+      }
+    },
+  );
 
-  it('marks the page as loading, then offers Retry when the read fails', async () => {
-    await page.viewport(1140, 900);
-    const opened = await openRoute('/agent-configuration');
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    http.expectOne(SURFACES).flush(null, { status: 500, statusText: 'Error' });
-    await opened.settled();
-    await expect.element(view).toMatchTextContent('The session surfaces could not be read.');
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('unavailable', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'unavailable'])(
+    'marks the page as loading, then offers Retry when the read fails (%s)',
+    async (picture) => {
+      await page.viewport(1140, 900);
+      const opened = await openRoute('/agent-configuration');
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      http.expectOne(SURFACES).flush(null, { status: 500, statusText: 'Error' });
+      await opened.settled();
+      await expect.element(view).toMatchTextContent('The session surfaces could not be read.');
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      if (picture === 'unavailable') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+    },
+  );
 
   it('open-agent-surface surface: a surface’s name opens its page', async () => {
     const opened = await refused();

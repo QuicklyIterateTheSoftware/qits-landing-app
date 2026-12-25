@@ -103,33 +103,40 @@ describe('ObservabilityMetricsPage (screenshots)', () => {
     return { ...rendered, source, metrics };
   }
 
-  it('shows a source’s metrics, one card per name, each single series a figure', async () => {
-    const { opened, view, metrics } = await loaded();
-    await expect
-      .element(view.getByRole('list', { name: 'Services' }))
-      .toMatchTextContent('qits-example');
-    await expect
-      .element(view)
-      .toMatchTextContent('A metric’s History graphs the recent points the buffer keeps');
-    await expect
-      .element(metrics)
-      .toMatchTextContent(
-        '2 series of 2 metrics · latest values as of 2026-01-01 00:00:01.000 UTC',
-      );
-    const requests = metrics.getByRole('listitem', { name: 'http.server.requests' });
-    await expect.element(requests).toMatchTextContent('COUNTER');
-    await expect.element(requests).toMatchTextContent('no unit');
-    await expect.element(requests.getByText('3', { exact: true })).toBeVisible();
-    const memory = metrics.getByRole('listitem', { name: 'jvm.memory.used' });
-    await expect.element(memory).toMatchTextContent('GAUGE');
-    await expect.element(memory).toMatchTextContent('unit By (bytes)');
-    await expect.element(memory).toMatchTextContent('143 MiB');
-    await expect.element(memory).toMatchTextContent('pool=heap');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.each(['loaded', 'shell menus'])(
+    'shows a source’s metrics, one card per name, each single series a figure (%s)',
+    async (picture) => {
+      const { opened, view, metrics } = await loaded();
+      await expect
+        .element(view.getByRole('list', { name: 'Services' }))
+        .toMatchTextContent('qits-example');
+      await expect
+        .element(view)
+        .toMatchTextContent('A metric’s History graphs the recent points the buffer keeps');
+      await expect
+        .element(metrics)
+        .toMatchTextContent(
+          '2 series of 2 metrics · latest values as of 2026-01-01 00:00:01.000 UTC',
+        );
+      const requests = metrics.getByRole('listitem', { name: 'http.server.requests' });
+      await expect.element(requests).toMatchTextContent('COUNTER');
+      await expect.element(requests).toMatchTextContent('no unit');
+      await expect.element(requests.getByText('3', { exact: true })).toBeVisible();
+      const memory = metrics.getByRole('listitem', { name: 'jvm.memory.used' });
+      await expect.element(memory).toMatchTextContent('GAUGE');
+      await expect.element(memory).toMatchTextContent('unit By (bytes)');
+      await expect.element(memory).toMatchTextContent('143 MiB');
+      await expect.element(memory).toMatchTextContent('pool=heap');
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it('reads no metrics before a source is chosen, then the chosen one’s', async () => {
     const { opened, view } = await render();
@@ -199,22 +206,29 @@ describe('ObservabilityMetricsPage (screenshots)', () => {
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says a refusal needs qits:admin', async () => {
-    const { opened, view } = await render('?source=_service%2Fqits-example');
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    http.expectOne(SOURCES).flush(null, { status: 403, statusText: 'Forbidden' });
-    for (const read of reads(METRICS)) read.flush(null, { status: 403, statusText: 'Forbidden' });
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent('Reading telemetry needs qits:admin.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'refused'])(
+    'marks the page as loading, then says a refusal needs qits:admin (%s)',
+    async (picture) => {
+      const { opened, view } = await render('?source=_service%2Fqits-example');
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      http.expectOne(SOURCES).flush(null, { status: 403, statusText: 'Forbidden' });
+      for (const read of reads(METRICS)) read.flush(null, { status: 403, statusText: 'Forbidden' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent('Reading telemetry needs qits:admin.');
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+    },
+  );
   it('graphs a metric’s history, each series by its type', async (context) => {
     if (!(await historyRecorded())) context.skip();
     const source = await recordedSource();

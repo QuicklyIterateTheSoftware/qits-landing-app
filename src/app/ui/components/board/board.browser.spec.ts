@@ -519,9 +519,8 @@ describe('Board (screenshots)', () => {
     const ticket = element.querySelector('#ticket') as HTMLElement;
     expect(getComputedStyle(ticket).boxShadow).toBe('none');
     await userEvent.hover(ticket.querySelector('a') as HTMLElement);
-    await new Promise((resolve) => setTimeout(resolve, 200));
     // Visible: on the card's own box, which nothing clips.
-    expect(getComputedStyle(ticket).boxShadow).toMatch(/rgba\(0, 0, 0, 0\.1\)/);
+    await expect.poll(() => getComputedStyle(ticket).boxShadow).toMatch(/rgba\(0, 0, 0, 0\.1\)/);
     await userEvent.unhover(ticket.querySelector('a') as HTMLElement);
   });
 
@@ -538,14 +537,12 @@ describe('Board (screenshots)', () => {
     };
     const taskLink = element.querySelector('#task a') as HTMLElement;
     await userEvent.hover(taskLink);
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    expect(shadow('#task')).not.toBe('none');
-    expect(shadow('#feature')).toBe('none');
-    expect(shadow('#epic')).toBe('none');
+    await expect.poll(() => shadow('#task')).not.toBe('none');
+    await expect.poll(() => shadow('#feature')).toBe('none');
+    await expect.poll(() => shadow('#epic')).toBe('none');
     await userEvent.hover(element.querySelector('#feature') as HTMLElement);
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    expect(shadow('#feature')).not.toBe('none');
-    expect(shadow('#task')).toBe('none');
+    await expect.poll(() => shadow('#feature')).not.toBe('none');
+    await expect.poll(() => shadow('#task')).toBe('none');
     // The feature's id strip in the right gutter belongs to the feature, not the epic.
     // Over the strip, by position: the feature's stretched link lies on top of it, as meant.
     const idBox = (element.querySelector('#feature-id') as HTMLElement).getBoundingClientRect();
@@ -557,9 +554,8 @@ describe('Board (screenshots)', () => {
         y: idBox.y + idBox.height / 2 - rowBox.y,
       },
     });
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    expect(shadow('#feature')).not.toBe('none');
-    expect(shadow('#epic')).toBe('none');
+    await expect.poll(() => shadow('#feature')).not.toBe('none');
+    await expect.poll(() => shadow('#epic')).toBe('none');
     const strip = (element.querySelector('#feature-id') as HTMLElement).getBoundingClientRect();
     const hit = document.elementFromPoint(strip.x + strip.width / 2, strip.y + strip.height / 2);
     expect(hit?.closest('a')?.id).toBe('feature');
@@ -568,9 +564,8 @@ describe('Board (screenshots)', () => {
     await userEvent.hover(element.querySelector('ui-board-lane') as HTMLElement, {
       position: { x: 6, y: lane.height - 4 },
     });
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    expect(shadow('#epic')).not.toBe('none');
-    expect(shadow('#feature')).toBe('none');
+    await expect.poll(() => shadow('#epic')).not.toBe('none');
+    await expect.poll(() => shadow('#feature')).toBe('none');
     await userEvent.unhover(element.querySelector('#feature') as HTMLElement);
   });
 });

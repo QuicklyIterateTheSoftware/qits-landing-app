@@ -86,33 +86,40 @@ describe('AgentFilesPage (screenshots)', () => {
     return { opened, element, worktree, view: page.elementLocator(element) };
   }
 
-  it('shows the tree and an open file, with its test linked and lines picked', async () => {
-    const { opened, worktree, view, element } = await render(
-      `?path=${encodeURIComponent(LOGIN)}&lines=4-5`,
-    );
-    http
-      .expectOne(`${worktree}/files/content?path=${encodeURIComponent(LOGIN)}`)
-      .flush(await goldenMaster(FILES, 'readFile', 'qits-workspace-daemon'));
-    await opened.settled();
-    await row(element, 'src/main/java/app').click();
-    await opened.settled();
-    await view.getByRole('button', { name: 'Pick lines' }).click();
-    await opened.settled();
-    await view.getByRole('button', { name: 'Pick from line 6' }).click();
-    await view.getByRole('button', { name: 'Pick from line 6' }).click();
-    await opened.settled();
-    const layout = page.elementLocator(opened.frame.querySelector('app-agent-layout')!);
-    await expect
-      .element(layout.getByRole('link', { name: 'Files' }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect.element(view.getByRole('button', { name: 'LoginTest' })).toBeVisible();
-    await expect.element(view.getByText('class Login {')).toBeVisible();
-    expect(element.querySelector('[data-path="node_modules"]')?.textContent).toContain('(2)');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('tree-and-file', { kind: 'DATA' });
-    await shootShellMenus(opened, 'tree-and-file');
-  });
+  it.each(['tree-and-file', 'shell menus'])(
+    'shows the tree and an open file, with its test linked and lines picked (%s)',
+    async (picture) => {
+      const { opened, worktree, view, element } = await render(
+        `?path=${encodeURIComponent(LOGIN)}&lines=4-5`,
+      );
+      http
+        .expectOne(`${worktree}/files/content?path=${encodeURIComponent(LOGIN)}`)
+        .flush(await goldenMaster(FILES, 'readFile', 'qits-workspace-daemon'));
+      await opened.settled();
+      await row(element, 'src/main/java/app').click();
+      await opened.settled();
+      await view.getByRole('button', { name: 'Pick lines' }).click();
+      await opened.settled();
+      await view.getByRole('button', { name: 'Pick from line 6' }).click();
+      await view.getByRole('button', { name: 'Pick from line 6' }).click();
+      await opened.settled();
+      const layout = page.elementLocator(opened.frame.querySelector('app-agent-layout')!);
+      await expect
+        .element(layout.getByRole('link', { name: 'Files' }))
+        .toHaveAttribute('aria-current', 'page');
+      await expect.element(view.getByRole('button', { name: 'LoginTest' })).toBeVisible();
+      await expect.element(view.getByText('class Login {')).toBeVisible();
+      expect(element.querySelector('[data-path="node_modules"]')?.textContent).toContain('(2)');
+      if (picture === 'tree-and-file') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('tree-and-file', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'tree-and-file');
+      }
+    },
+  );
 
   it('opens the filters', async () => {
     const { opened, view } = await render();

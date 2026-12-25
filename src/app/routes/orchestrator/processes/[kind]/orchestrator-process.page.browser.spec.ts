@@ -129,55 +129,74 @@ describe('OrchestratorProcessPage (screenshots)', () => {
 
   const url = () => TestBed.inject(Router).url;
 
-  it('shows a finished dry run: the runs, the run’s facts and its steps by dependency depth', async () => {
-    const { opened, view } = await render(FINISHED);
-    await expect
-      .element(view.getByRole('heading', { name: 'Garbage collection', exact: true }))
-      .toBeVisible();
-    await expect.element(view).toMatchTextContent('Reads the platform');
-    const table = view.getByRole('table', { name: 'Runs' });
-    await expect.element(table).toMatchTextContent('1 run, newest first');
-    const rows = table.getByRole('row').elements();
-    expect(rows).toHaveLength(2);
-    expect(rows[0].textContent).toMatch(/Status\s*Started\s*Took\s*Trigger\s*Summary/);
-    expect(rows[1].textContent).toMatch(/SUCCEEDED\s*1 Jan 2026 00:00:00Z\s*0s\s*manual\s*dry run/);
-    expect(rows[1].getAttribute('aria-current')).toBe('true');
-    const facts = view
-      .getByRole('definition')
-      .elements()
-      .map((dd) => dd.textContent?.trim());
-    expect(facts).toContain(RUN_ID);
-    expect(facts).toContain('Yes: nothing is deleted');
-    // The board: one column per dependency depth, the service's order within each.
-    const columns = [...opened.page.querySelectorAll('[data-column]')];
-    expect(columns.length).toBeGreaterThan(2);
-    expect(columns[0].querySelector('[data-step]')?.getAttribute('data-step')).toBe('usage.before');
-    await expect.element(card(opened, 'artifacts.sweep')).toMatchTextContent('SKIPPED');
-    await expect.element(card(opened, 'artifacts.sweep')).toMatchTextContent('dry run');
-    await expect.element(card(opened, STEP_ID)).toMatchTextContent('POST /artifacts/api/gc/plan');
-    // The root sidebar's Orchestrator is the open section, its Garbage collection the current page
-    // (qits-2480).
-    const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'Orchestrator', exact: true }))
-      .toHaveAttribute('aria-current', 'true');
-    await expect
-      .element(navigation.getByRole('link', { name: 'Garbage collection', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await fitWholePage(opened);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('finished', { kind: 'DATA' });
-    await shootShellMenus(opened, 'finished');
-  });
+  it.each(['finished', 'shell menus'])(
+    'shows a finished dry run: the runs, the run’s facts and its steps by dependency depth (%s)',
+    async (picture) => {
+      const { opened, view } = await render(FINISHED);
+      await expect
+        .element(view.getByRole('heading', { name: 'Garbage collection', exact: true }))
+        .toBeVisible();
+      await expect.element(view).toMatchTextContent('Reads the platform');
+      const table = view.getByRole('table', { name: 'Runs' });
+      await expect.element(table).toMatchTextContent('1 run, newest first');
+      const rows = table.getByRole('row').elements();
+      expect(rows).toHaveLength(2);
+      expect(rows[0].textContent).toMatch(/Status\s*Started\s*Took\s*Trigger\s*Summary/);
+      expect(rows[1].textContent).toMatch(
+        /SUCCEEDED\s*1 Jan 2026 00:00:00Z\s*0s\s*manual\s*dry run/,
+      );
+      expect(rows[1].getAttribute('aria-current')).toBe('true');
+      const facts = view
+        .getByRole('definition')
+        .elements()
+        .map((dd) => dd.textContent?.trim());
+      expect(facts).toContain(RUN_ID);
+      expect(facts).toContain('Yes: nothing is deleted');
+      // The board: one column per dependency depth, the service's order within each.
+      const columns = [...opened.page.querySelectorAll('[data-column]')];
+      expect(columns.length).toBeGreaterThan(2);
+      expect(columns[0].querySelector('[data-step]')?.getAttribute('data-step')).toBe(
+        'usage.before',
+      );
+      await expect.element(card(opened, 'artifacts.sweep')).toMatchTextContent('SKIPPED');
+      await expect.element(card(opened, 'artifacts.sweep')).toMatchTextContent('dry run');
+      await expect.element(card(opened, STEP_ID)).toMatchTextContent('POST /artifacts/api/gc/plan');
+      // The root sidebar's Orchestrator is the open section, its Garbage collection the current page
+      // (qits-2480).
+      const navigation = page
+        .elementLocator(opened.frame)
+        .getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'Orchestrator', exact: true }))
+        .toHaveAttribute('aria-current', 'true');
+      await expect
+        .element(navigation.getByRole('link', { name: 'Garbage collection', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      await fitWholePage(opened);
+      if (picture === 'finished') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('finished', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'finished');
+      }
+    },
+  );
 
-  it('open-orchestrator-step opened, closed: a card opens its call, a second press closes it', async () => {
+  /** The finished run with a step's card pressed. */
+  async function stepOpened() {
     const { opened, view } = await render(FINISHED);
     await card(opened, STEP_ID).click();
     await opened.settled();
     expect(url()).toBe(`${PATH}?step=${STEP_ID}`);
     read(STEP).flush(await goldenMaster(FINISHED, 'getProcessRunStep', ORCHESTRATOR));
     await opened.settled();
+    return { opened, view };
+  }
+
+  it('open-orchestrator-step opened: a card opens its call', async () => {
+    const { opened, view } = await stepOpened();
     const detail = view.getByRole('region', { name: /Plan the registry collection/ });
     await expect
       .element(detail)
@@ -195,6 +214,14 @@ describe('OrchestratorProcessPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('step', { kind: 'DATA' });
+    expect(reached()).toEqual(['open-orchestrator-step:opened']);
+  });
+
+  it('open-orchestrator-step closed: a second press closes it', async () => {
+    const { opened, view } = await stepOpened();
+    await expect
+      .element(view.getByRole('region', { name: /Plan the registry collection/ }))
+      .toBeVisible();
     await card(opened, STEP_ID).click();
     await opened.settled();
     expect(url()).toBe(PATH);
@@ -289,28 +316,35 @@ describe('OrchestratorProcessPage (screenshots)', () => {
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says the runs cannot be read, with Retry', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    read(PROCESSES).flush(await goldenMaster(PROCESS, 'listProcesses', ORCHESTRATOR));
-    read(RUNS).flush(null, { status: 503, statusText: 'Service Unavailable' });
-    await opened.settled();
-    await expect.element(view).toMatchTextContent('The runs could not be read.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('unavailable', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.settled();
-    read(RUNS).flush(await goldenMaster(FINISHED, 'listProcessRuns', ORCHESTRATOR));
-    await opened.settled();
-    read(RUN()).flush(await goldenMaster(FINISHED, 'getProcessRun', ORCHESTRATOR));
-    await opened.settled();
-    await expect.element(view.getByRole('table', { name: 'Runs' })).toMatchTextContent('1 run');
-  });
+  it.each(['loading', 'unavailable'])(
+    'marks the page as loading, then says the runs cannot be read, with Retry (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      read(PROCESSES).flush(await goldenMaster(PROCESS, 'listProcesses', ORCHESTRATOR));
+      read(RUNS).flush(null, { status: 503, statusText: 'Service Unavailable' });
+      await opened.settled();
+      await expect.element(view).toMatchTextContent('The runs could not be read.');
+      if (picture === 'unavailable') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.settled();
+      read(RUNS).flush(await goldenMaster(FINISHED, 'listProcessRuns', ORCHESTRATOR));
+      await opened.settled();
+      read(RUN()).flush(await goldenMaster(FINISHED, 'getProcessRun', ORCHESTRATOR));
+      await opened.settled();
+      await expect.element(view.getByRole('table', { name: 'Runs' })).toMatchTextContent('1 run');
+    },
+  );
 
   it('says there is no such process when the runs’ read is a 404', async () => {
     const opened = await open('/orchestrator/processes/nope');
@@ -388,7 +422,7 @@ describe('OrchestratorProcessPage (screenshots)', () => {
       .toMatchScreenshot('dry-run-refused', { kind: 'ERROR' });
   });
 
-  it('ask-orchestrator-run asked, withdrawn: Run now asks first, Not now takes it back', async () => {
+  it('ask-orchestrator-run asked: Run now asks first', async () => {
     const { opened, view } = await render(FINISHED);
     await view.getByRole('button', { name: 'Run now', exact: true }).click();
     await opened.settled();
@@ -401,6 +435,13 @@ describe('OrchestratorProcessPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('asked', { kind: 'DATA' });
+    expect(reached()).toEqual(['ask-orchestrator-run:asked']);
+  });
+
+  it('ask-orchestrator-run withdrawn: Not now takes it back', async () => {
+    const { opened, view } = await render(FINISHED);
+    await view.getByRole('button', { name: 'Run now', exact: true }).click();
+    await opened.settled();
     await view.getByRole('button', { name: 'Not now' }).click();
     await opened.settled();
     expect(reached()).toEqual(['ask-orchestrator-run:asked', 'ask-orchestrator-run:withdrawn']);

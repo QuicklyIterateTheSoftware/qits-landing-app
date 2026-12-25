@@ -115,36 +115,47 @@ describe('WorkspaceSlotPage (screenshots)', () => {
     await opened.settled();
   }
 
-  it('shows the slot’s status strip and the agents it hosts', async () => {
-    const id = '1';
-    const { opened, element, project } = await render(id);
-    await answerSlot(opened, id);
-    const view = page.elementLocator(element);
-    await expect
-      .element(view.getByRole('heading', { name: 'Workspace ws-contract' }))
-      .toBeVisible();
-    await expect.element(view).toMatchTextContent('placed on a runner');
-    await expect.element(view).toMatchTextContent('2 agents');
-    await expect.element(view.getByRole('region', { name: 'Starting' })).not.toBeInTheDocument();
-    const hosted = await goldenMaster(SLOT, 'listWorkspaceAgents', 'qits-workspaces');
-    const agentId = hosted.agents.find(
-      (a: { entityId?: string }) => a.entityId === 'contract-00000001-1',
-    ).agentId;
-    await expect
-      .element(view.getByRole('link', { name: 'contract-00000001-1' }))
-      .toHaveAttribute('href', `/projects/${project.slug}/releases/agents/${agentId}`);
-    // STOPPED since qits-4237; recordings older than that say YIELDED, read as its bare name.
-    await expect
-      .element(view)
-      .toMatchTextContent(/stopped — by a person; starts again when restarted or prompted|yielded/);
-    await expect
-      .element(view.getByRole('group', { name: 'Container' }).getByRole('button', { name: 'Stop' }))
-      .toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('slot', { kind: 'DATA' });
-    await shootShellMenus(opened, 'slot');
-  });
+  it.each(['slot', 'shell menus'])(
+    'shows the slot’s status strip and the agents it hosts (%s)',
+    async (picture) => {
+      const id = '1';
+      const { opened, element, project } = await render(id);
+      await answerSlot(opened, id);
+      const view = page.elementLocator(element);
+      await expect
+        .element(view.getByRole('heading', { name: 'Workspace ws-contract' }))
+        .toBeVisible();
+      await expect.element(view).toMatchTextContent('placed on a runner');
+      await expect.element(view).toMatchTextContent('2 agents');
+      await expect.element(view.getByRole('region', { name: 'Starting' })).not.toBeInTheDocument();
+      const hosted = await goldenMaster(SLOT, 'listWorkspaceAgents', 'qits-workspaces');
+      const agentId = hosted.agents.find(
+        (a: { entityId?: string }) => a.entityId === 'contract-00000001-1',
+      ).agentId;
+      await expect
+        .element(view.getByRole('link', { name: 'contract-00000001-1' }))
+        .toHaveAttribute('href', `/projects/${project.slug}/releases/agents/${agentId}`);
+      // STOPPED since qits-4237; recordings older than that say YIELDED, read as its bare name.
+      await expect
+        .element(view)
+        .toMatchTextContent(
+          /stopped — by a person; starts again when restarted or prompted|yielded/,
+        );
+      await expect
+        .element(
+          view.getByRole('group', { name: 'Container' }).getByRole('button', { name: 'Stop' }),
+        )
+        .toBeVisible();
+      if (picture === 'slot') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('slot', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'slot');
+      }
+    },
+  );
 
   it('names the agents a stop affects before it is confirmed', async () => {
     const id = '1';

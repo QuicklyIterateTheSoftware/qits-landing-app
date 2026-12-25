@@ -144,47 +144,59 @@ describe('SystemTerminalPage (screenshots)', () => {
     }
   }
 
-  it('shows the terminal, attached, with its output, and sends what is typed', async () => {
-    const { opened, view } = await render();
-    await expect
-      .element(view.getByRole('heading', { level: 1 }))
-      .toHaveTextContent('sh in dev-qits-ci.1.k4g0nn1ld7o272jl7fciatg6m');
-    await expect
-      .element(view.getByText('b248472f7a8e', { exact: true }))
-      .toHaveAttribute('title', 'b248472f7a8e00bba8cd036232373baed8856d90eb77b06c53f3eb0b321fdb17');
-    await expect.element(view).toMatchTextContent('opened by an-operator');
-    expect(sockets.map((s) => s.url)).toEqual([SOCKET]);
-    sockets[0].open();
-    sockets[0].deliver(
-      '\x1b[1;32mroot@b248472f7a8e\x1b[0m:/work# ls\r\n' +
-        'qits-ci  config\r\n' +
-        '\x1b[1;32mroot@b248472f7a8e\x1b[0m:/work# ',
-    );
-    await opened.settled();
-    await expect.element(linkLine(opened)).toMatchTextContent('Attached.');
-    expect(await terminalText(opened)).toContain('qits-ci  config');
-    // The size goes out on open.
-    expect(sockets[0].sent.some((frame) => JSON.parse(frame).type === 'resize')).toBe(true);
-    // The root sidebar's System stays current below the section, and Nodes on a terminal's page.
-    const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'System', exact: true }))
-      .toHaveAttribute('aria-current', 'true');
-    await expect
-      .element(navigation.getByRole('link', { name: 'Nodes', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect.element(view.getByRole('button', { name: 'Terminate' })).toBeEnabled();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('attached', { kind: 'DATA' });
-    await shootShellMenus(opened, 'attached');
-    // Typing goes to the container as data frames.
-    await userEvent.click(page.elementLocator(opened.page.querySelector('.xterm')!));
-    await userEvent.keyboard('x');
-    await expect
-      .poll(() => sockets[0].sent.map((frame) => JSON.parse(frame)))
-      .toContainEqual({ type: 'data', data: 'x' });
-  });
+  it.each(['attached', 'shell menus'])(
+    'shows the terminal, attached, with its output, and sends what is typed (%s)',
+    async (picture) => {
+      const { opened, view } = await render();
+      await expect
+        .element(view.getByRole('heading', { level: 1 }))
+        .toHaveTextContent('sh in dev-qits-ci.1.k4g0nn1ld7o272jl7fciatg6m');
+      await expect
+        .element(view.getByText('b248472f7a8e', { exact: true }))
+        .toHaveAttribute(
+          'title',
+          'b248472f7a8e00bba8cd036232373baed8856d90eb77b06c53f3eb0b321fdb17',
+        );
+      await expect.element(view).toMatchTextContent('opened by an-operator');
+      expect(sockets.map((s) => s.url)).toEqual([SOCKET]);
+      sockets[0].open();
+      sockets[0].deliver(
+        '\x1b[1;32mroot@b248472f7a8e\x1b[0m:/work# ls\r\n' +
+          'qits-ci  config\r\n' +
+          '\x1b[1;32mroot@b248472f7a8e\x1b[0m:/work# ',
+      );
+      await opened.settled();
+      await expect.element(linkLine(opened)).toMatchTextContent('Attached.');
+      expect(await terminalText(opened)).toContain('qits-ci  config');
+      // The size goes out on open.
+      expect(sockets[0].sent.some((frame) => JSON.parse(frame).type === 'resize')).toBe(true);
+      // The root sidebar's System stays current below the section, and Nodes on a terminal's page.
+      const navigation = page
+        .elementLocator(opened.frame)
+        .getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'System', exact: true }))
+        .toHaveAttribute('aria-current', 'true');
+      await expect
+        .element(navigation.getByRole('link', { name: 'Nodes', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      await expect.element(view.getByRole('button', { name: 'Terminate' })).toBeEnabled();
+      if (picture === 'attached') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('attached', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'attached');
+      }
+      // Typing goes to the container as data frames.
+      await userEvent.click(page.elementLocator(opened.page.querySelector('.xterm')!));
+      await userEvent.keyboard('x');
+      await expect
+        .poll(() => sockets[0].sent.map((frame) => JSON.parse(frame)))
+        .toContainEqual({ type: 'data', data: 'x' });
+    },
+  );
 
   it('says a terminal that has ended is no longer running, with no socket', async () => {
     const { opened, view } = await open();
@@ -204,25 +216,32 @@ describe('SystemTerminalPage (screenshots)', () => {
       .toMatchScreenshot('gone', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says the terminal cannot be read, with Retry', async () => {
-    const { opened, view } = await open();
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    http.expectOne(READ).flush(null, { status: 503, statusText: 'Service Unavailable' });
-    await opened.settled();
-    await expect.element(view).toMatchTextContent('The terminal cannot be read right now.');
-    expect(sockets).toHaveLength(0);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('unavailable', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    http.expectOne(READ).flush(await goldenMaster(OPEN, 'getTerminal', SYSTEM));
-    await opened.settled();
-    expect(sockets.map((s) => s.url)).toEqual([SOCKET]);
-  });
+  it.each(['loading', 'unavailable'])(
+    'marks the page as loading, then says the terminal cannot be read, with Retry (%s)',
+    async (picture) => {
+      const { opened, view } = await open();
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      http.expectOne(READ).flush(null, { status: 503, statusText: 'Service Unavailable' });
+      await opened.settled();
+      await expect.element(view).toMatchTextContent('The terminal cannot be read right now.');
+      expect(sockets).toHaveLength(0);
+      if (picture === 'unavailable') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      http.expectOne(READ).flush(await goldenMaster(OPEN, 'getTerminal', SYSTEM));
+      await opened.settled();
+      expect(sockets.map((s) => s.url)).toEqual([SOCKET]);
+    },
+  );
 
   it('says opening a terminal needs an admin role on a 403', async () => {
     const { opened, view } = await open();

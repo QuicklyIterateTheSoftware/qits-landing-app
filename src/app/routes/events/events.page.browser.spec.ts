@@ -65,38 +65,53 @@ describe('EventsPage (screenshots)', () => {
     return route;
   }
 
-  it('lists the newest events of every project, linking none', async () => {
-    const opened = await open(RECENT);
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('heading', { name: 'Events', exact: true })).toBeVisible();
-    const rows = view.getByRole('listitem');
-    await expect.element(rows.first()).toMatchTextContent('DeploymentActive');
-    expect(rows.elements().map((row) => row.querySelector('button')?.textContent?.trim())).toEqual([
-      expect.stringContaining('DeploymentActive'),
-      expect.stringContaining('ReleaseRequestChanged'),
-      expect.stringContaining('TicketReported'),
-    ]);
-    expect(view.getByRole('link').elements()).toHaveLength(0);
-    // The root sidebar's Events is current on its page.
-    const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'Events', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('populated', { kind: 'DATA' });
-    await shootShellMenus(opened, 'populated');
+  it.each(['populated', 'detail', 'shell menus'])(
+    'lists the newest events of every project, linking none (%s)',
+    async (picture) => {
+      const opened = await open(RECENT);
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { name: 'Events', exact: true }))
+        .toBeVisible();
+      const rows = view.getByRole('listitem');
+      await expect.element(rows.first()).toMatchTextContent('DeploymentActive');
+      expect(
+        rows.elements().map((row) => row.querySelector('button')?.textContent?.trim()),
+      ).toEqual([
+        expect.stringContaining('DeploymentActive'),
+        expect.stringContaining('ReleaseRequestChanged'),
+        expect.stringContaining('TicketReported'),
+      ]);
+      expect(view.getByRole('link').elements()).toHaveLength(0);
+      // The root sidebar's Events is current on its page.
+      const navigation = page
+        .elementLocator(opened.frame)
+        .getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'Events', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'populated') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('populated', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'populated');
+      }
 
-    await rows.first().getByRole('button').click();
-    await opened.settled();
-    await expect.element(view.getByRole('heading', { name: 'Event', exact: true })).toBeVisible();
-    await expect
-      .element(view)
-      .toMatchTextContent('"publisher": "eu.wohlben.qits:qits-deployments-service"');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('detail', { kind: 'DATA' });
-  });
+      await rows.first().getByRole('button').click();
+      await opened.settled();
+      await expect.element(view.getByRole('heading', { name: 'Event', exact: true })).toBeVisible();
+      await expect
+        .element(view)
+        .toMatchTextContent('"publisher": "eu.wohlben.qits:qits-deployments-service"');
+      if (picture === 'detail') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('detail', { kind: 'DATA' });
+      }
+    },
+  );
 
   it('offers the stored types to filter by', async () => {
     const opened = await open(RECENT);
@@ -148,19 +163,26 @@ describe('EventsPage (screenshots)', () => {
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says it failed, with Retry', async () => {
-    const { opened: route, read } = await opened();
-    const view = page.elementLocator(route.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(route.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    read.flush(null, { status: 500, statusText: 'Server Error' });
-    await route.settled();
-    await expect.element(view).toMatchTextContent('The events could not be read.');
-    await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(route.frame))
-      .toMatchScreenshot('error', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'error'])(
+    'marks the page as loading, then says it failed, with Retry (%s)',
+    async (picture) => {
+      const { opened: route, read } = await opened();
+      const view = page.elementLocator(route.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(route.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      read.flush(null, { status: 500, statusText: 'Server Error' });
+      await route.settled();
+      await expect.element(view).toMatchTextContent('The events could not be read.');
+      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      if (picture === 'error') {
+        await expect
+          .element(page.elementLocator(route.frame))
+          .toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+    },
+  );
 });

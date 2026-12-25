@@ -95,59 +95,66 @@ describe('ProjectAgentsPage (screenshots)', () => {
     return wrapper;
   }
 
-  it('lists the project’s agents, with what each waits on and needs a person, and its slots', async () => {
-    const opened = await render(NEEDING_ATTENTION, 1200);
-    const { project } = opened;
-    await answerSlots(opened);
-    const agents = await goldenMaster(NEEDING_ATTENTION, 'listAgents', 'qits-workspaces');
-    const agentId = agents.agents.find(
-      (a: { entityId?: string }) => a.entityId === 'contract-00000001-9',
-    ).agentId;
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('heading', { name: 'Active agents' })).toBeVisible();
-    await expect.element(view.getByRole('heading', { name: 'Workspaces' })).toBeVisible();
-    await expect
-      .element(view.getByRole('link', { name: 'contract-00000001-9' }))
-      .toHaveAttribute('href', `/projects/${project.slug}/releases/agents/${agentId}`);
-    await expect
-      .element(view)
-      .toMatchTextContent('waiting on release request contract-qits-rr-368 to end · 4m ago');
-    await expect.element(view).toMatchTextContent('Blocked 50 min by contract-person');
-    await expect.element(view.getByRole('link', { name: 'Open item' })).toBeVisible();
-    await expect.element(view.getByRole('link', { name: 'Prompt agent' }).first()).toBeVisible();
-    await expect.element(view).not.toMatchTextContent('waiting on you');
-    await expect
-      .element(view.getByRole('link', { name: /ws-contract/ }))
-      .toHaveAttribute('href', `/projects/${project.slug}/workspaces/1`);
-    await expect.element(view).toMatchTextContent('placed on a runner');
+  it.each(['slots-and-agents', 'shell menus'])(
+    'lists the project’s agents, with what each waits on and needs a person, and its slots (%s)',
+    async (picture) => {
+      const opened = await render(NEEDING_ATTENTION, 1200);
+      const { project } = opened;
+      await answerSlots(opened);
+      const agents = await goldenMaster(NEEDING_ATTENTION, 'listAgents', 'qits-workspaces');
+      const agentId = agents.agents.find(
+        (a: { entityId?: string }) => a.entityId === 'contract-00000001-9',
+      ).agentId;
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('heading', { name: 'Active agents' })).toBeVisible();
+      await expect.element(view.getByRole('heading', { name: 'Workspaces' })).toBeVisible();
+      await expect
+        .element(view.getByRole('link', { name: 'contract-00000001-9' }))
+        .toHaveAttribute('href', `/projects/${project.slug}/releases/agents/${agentId}`);
+      await expect
+        .element(view)
+        .toMatchTextContent('waiting on release request contract-qits-rr-368 to end · 4m ago');
+      await expect.element(view).toMatchTextContent('Blocked 50 min by contract-person');
+      await expect.element(view.getByRole('link', { name: 'Open item' })).toBeVisible();
+      await expect.element(view.getByRole('link', { name: 'Prompt agent' }).first()).toBeVisible();
+      await expect.element(view).not.toMatchTextContent('waiting on you');
+      await expect
+        .element(view.getByRole('link', { name: /ws-contract/ }))
+        .toHaveAttribute('href', `/projects/${project.slug}/workspaces/1`);
+      await expect.element(view).toMatchTextContent('placed on a runner');
 
-    // The data marks (qits-2141): each list names its read, each row its record.
-    const marks = visibleDataMarks(opened.page, document);
-    const rows = (source: string, key: string) =>
-      new Set(
-        marks
-          .filter((mark) => mark.source === source && mark.item?.startsWith(`${key}=`))
-          .map((mark) => mark.item),
+      // The data marks (qits-2141): each list names its read, each row its record.
+      const marks = visibleDataMarks(opened.page, document);
+      const rows = (source: string, key: string) =>
+        new Set(
+          marks
+            .filter((mark) => mark.source === source && mark.item?.startsWith(`${key}=`))
+            .map((mark) => mark.item),
+        );
+      expect(rows('qits-workspaces-goservice#listAgents', 'agentId')).toEqual(
+        new Set(agents.agents.map((a: { agentId: string }) => `agentId=${a.agentId}`)),
       );
-    expect(rows('qits-workspaces-goservice#listAgents', 'agentId')).toEqual(
-      new Set(agents.agents.map((a: { agentId: string }) => `agentId=${a.agentId}`)),
-    );
-    const slots = await goldenMaster(NAMED, 'listWorkspaces', 'qits-workspaces');
-    expect(rows('qits-workspaces-goservice#listWorkspaces', 'id')).toEqual(
-      new Set(slots.entries.map((e: { workspace: { id: number } }) => `id=${e.workspace.id}`)),
-    );
-    expect(marks).toContainEqual({
-      source: 'qits-workspaces-goservice#listWorkspaces',
-      item: `id=${slots.entries[0].workspace.id}`,
-      field: 'workspaceId',
-      derived: [],
-    });
+      const slots = await goldenMaster(NAMED, 'listWorkspaces', 'qits-workspaces');
+      expect(rows('qits-workspaces-goservice#listWorkspaces', 'id')).toEqual(
+        new Set(slots.entries.map((e: { workspace: { id: number } }) => `id=${e.workspace.id}`)),
+      );
+      expect(marks).toContainEqual({
+        source: 'qits-workspaces-goservice#listWorkspaces',
+        item: `id=${slots.entries[0].workspace.id}`,
+        field: 'workspaceId',
+        derived: [],
+      });
 
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('slots-and-agents', { kind: 'DATA' });
-    await shootShellMenus(opened, 'slots-and-agents');
-  });
+      if (picture === 'slots-and-agents') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('slots-and-agents', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'slots-and-agents');
+      }
+    },
+  );
 
   /**
    * Lets the navigation an exit started finish, and answers every read the page it left for makes
@@ -189,27 +196,34 @@ describe('ProjectAgentsPage (screenshots)', () => {
     expect(TestBed.inject(Router).url).toBe('/system/targets');
   });
 
-  it('marks the page as loading, then as failed to load', async () => {
-    const opened = await render('unanswered');
-    const { project } = opened;
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    // The page's read and the shell's agents menu's: both fail.
-    for (const read of http.match(
-      `/workspaces/api/agents?projectId=${project.slug}&state=ACTIVE`,
-    )) {
-      read.flush(null, { status: 500, statusText: 'Server Error' });
-    }
-    http
-      .expectOne(`/githost/api/projects/${project.slug}/repositories`)
-      .flush(null, { status: 500, statusText: 'Server Error' });
-    await opened.settled();
-    await expect.element(view.getByRole('img', { name: 'Failed to load' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('error', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'error'])(
+    'marks the page as loading, then as failed to load (%s)',
+    async (picture) => {
+      const opened = await render('unanswered');
+      const { project } = opened;
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      // The page's read and the shell's agents menu's: both fail.
+      for (const read of http.match(
+        `/workspaces/api/agents?projectId=${project.slug}&state=ACTIVE`,
+      )) {
+        read.flush(null, { status: 500, statusText: 'Server Error' });
+      }
+      http
+        .expectOne(`/githost/api/projects/${project.slug}/repositories`)
+        .flush(null, { status: 500, statusText: 'Server Error' });
+      await opened.settled();
+      await expect.element(view.getByRole('img', { name: 'Failed to load' }).first()).toBeVisible();
+      if (picture === 'error') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('error', { kind: 'ERROR' });
+      }
+    },
+  );
 });

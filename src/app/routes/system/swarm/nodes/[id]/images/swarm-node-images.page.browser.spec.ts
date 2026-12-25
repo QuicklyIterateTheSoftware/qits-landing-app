@@ -9,6 +9,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../../../testing/browser/app-route';
+import { movableClock } from '../../../../../../../testing/browser/clock';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
 const SWARM = 'a single-node swarm';
@@ -27,9 +28,6 @@ interface FakeStream {
   readyState: number;
   close(): void;
 }
-
-/** Lets `ms` of real time pass (the stream's reopen and the refresh's debounce are real timers). */
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Screenshots of a swarm node's Images tab (qits-2353) inside the shell and the node's layout
@@ -116,38 +114,47 @@ describe('SwarmNodeImagesPage (screenshots)', () => {
     return { opened, view: page.elementLocator(opened.page) };
   }
 
-  it('lists the node’s images, each with its short id, date, size and use', async () => {
-    const { opened, view } = await render(SWARM);
-    const table = view.getByRole('table', { name: 'Images' });
-    const rows = table.getByRole('row').elements();
-    expect(rows).toHaveLength(2);
-    expect(rows[0].textContent).toMatch(/Repository\s*Tag\s*ID\s*Created\s*Size\s*In use/);
-    expect(rows[0].textContent).not.toContain('Digest');
-    expect(rows[1].textContent).toMatch(
-      /registry\.dev\.localhost:8080\/qits\/qits-ci\s*3e501b6\s*14beaf669b73\s*18 Aug 2026 02:46:43Z\s*310 MiB\s*3/,
-    );
-    expect(rows[1].textContent).not.toContain('sha256:');
-    await expect.element(view).toMatchTextContent('1 image, 310 MiB');
-    // The tab row marks Images current; the root sidebar keeps System › Nodes current.
-    const layout = page.elementLocator(opened.frame.querySelector('app-swarm-node-layout')!);
-    await expect
-      .element(
-        layout
-          .getByRole('navigation', { name: 'Swarm node' })
-          .getByRole('link', { name: 'Images', exact: true }),
-      )
-      .toHaveAttribute('aria-current', 'page');
-    const navigation = page.elementLocator(opened.frame).getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'Nodes', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    // The node's tasks are the bare node URL's, not the tab's.
-    expect(layout.getByRole('heading', { name: 'Tasks' }).elements()).toHaveLength(0);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('images', { kind: 'DATA' });
-    await shootShellMenus(opened, 'images');
-  });
+  it.each(['images', 'shell menus'])(
+    'lists the node’s images, each with its short id, date, size and use (%s)',
+    async (picture) => {
+      const { opened, view } = await render(SWARM);
+      const table = view.getByRole('table', { name: 'Images' });
+      const rows = table.getByRole('row').elements();
+      expect(rows).toHaveLength(2);
+      expect(rows[0].textContent).toMatch(/Repository\s*Tag\s*ID\s*Created\s*Size\s*In use/);
+      expect(rows[0].textContent).not.toContain('Digest');
+      expect(rows[1].textContent).toMatch(
+        /registry\.dev\.localhost:8080\/qits\/qits-ci\s*3e501b6\s*14beaf669b73\s*18 Aug 2026 02:46:43Z\s*310 MiB\s*3/,
+      );
+      expect(rows[1].textContent).not.toContain('sha256:');
+      await expect.element(view).toMatchTextContent('1 image, 310 MiB');
+      // The tab row marks Images current; the root sidebar keeps System › Nodes current.
+      const layout = page.elementLocator(opened.frame.querySelector('app-swarm-node-layout')!);
+      await expect
+        .element(
+          layout
+            .getByRole('navigation', { name: 'Swarm node' })
+            .getByRole('link', { name: 'Images', exact: true }),
+        )
+        .toHaveAttribute('aria-current', 'page');
+      const navigation = page
+        .elementLocator(opened.frame)
+        .getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('link', { name: 'Nodes', exact: true }))
+        .toHaveAttribute('aria-current', 'page');
+      // The node's tasks are the bare node URL's, not the tab's.
+      expect(layout.getByRole('heading', { name: 'Tasks' }).elements()).toHaveLength(0);
+      if (picture === 'images') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('images', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'images');
+      }
+    },
+  );
 
   it('says a node holding no images holds none', async (context) => {
     if (!(await recorded(NO_IMAGES))) context.skip();
@@ -177,27 +184,34 @@ describe('SwarmNodeImagesPage (screenshots)', () => {
       .toMatchScreenshot('remote', { kind: 'NO_DATA' });
   });
 
-  it('marks the tab as loading, then says the images cannot be read, with Retry', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    http.expectOne(IMAGES).flush(null, { status: 503, statusText: 'Service Unavailable' });
-    await opened.settled();
-    await expect.element(view).toMatchTextContent('The node’s images cannot be read right now.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('unavailable', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    await answer(opened, SWARM);
-    // A locator of the tab anew: the one above found the tab by what it said then.
-    await expect
-      .element(page.elementLocator(opened.page).getByRole('table', { name: 'Images' }))
-      .toMatchTextContent('3e501b6');
-  });
+  it.each(['loading', 'unavailable'])(
+    'marks the tab as loading, then says the images cannot be read, with Retry (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' })).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      http.expectOne(IMAGES).flush(null, { status: 503, statusText: 'Service Unavailable' });
+      await opened.settled();
+      await expect.element(view).toMatchTextContent('The node’s images cannot be read right now.');
+      if (picture === 'unavailable') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      await answer(opened, SWARM);
+      // A locator of the tab anew: the one above found the tab by what it said then.
+      await expect
+        .element(page.elementLocator(opened.page).getByRole('table', { name: 'Images' }))
+        .toMatchTextContent('3e501b6');
+    },
+  );
 
   it('reads the images again on Refresh', async () => {
     const { opened, view } = await render(SWARM);
@@ -207,9 +221,10 @@ describe('SwarmNodeImagesPage (screenshots)', () => {
   });
 
   it('reads the images again after a deployment went live', async () => {
+    const pass = movableClock();
     const { opened } = await render(SWARM);
     // The stream opens after `DomainEvents`' reopen debounce.
-    await wait(REOPEN_DEBOUNCE_MS + 50);
+    await pass(REOPEN_DEBOUNCE_MS + 50);
     expect(streams.length).toBeGreaterThan(0);
     streams.at(-1)!.onmessage?.({
       data: JSON.stringify({
@@ -220,7 +235,7 @@ describe('SwarmNodeImagesPage (screenshots)', () => {
     await opened.idle();
     expect(reads()).toHaveLength(0);
     // One read once the burst's debounce is over.
-    await wait(REFRESH_DEBOUNCE_MS + 100);
+    await pass(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     await answer(opened, SWARM);
   });

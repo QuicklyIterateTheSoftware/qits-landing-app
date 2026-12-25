@@ -2859,6 +2859,16 @@ shell-menus.ts`) once, which shoots the page with each shell menu (the top bar's
   each is chosen in a screenshot, answered by a recording of that filter (qits-4751). CI's
   baselines run writes with `UPDATE_SNAPSHOT=all`, which only lists gaps, so it runs
   `screenshots:check` after it.
+- **A test is short, the run is parallel** (qits-5204): three browser pages run spec files side by
+  side, each with a browser of its own (`maxWorkers`, `BrowserPerPage` in `vitest-browser.config.ts`),
+  under 5 GB with the memory limits `test:browser` sets. A test has 5 s (`testTimeout`) and takes at
+  most about 2 s; on a machine with every processor busy it takes up to three times as long. So a
+  test photographs one state (six pictures). A second state, or the shell's menus, is a second test:
+  `it.each(['loading', 'unavailable'])('… (%s)', async (picture) => …)` runs the same steps and checks
+  for each and takes the one picture (`if (picture === 'loading') …`). The code of every route is
+  loaded before the first test (`src/testing/browser/app-route.ts`), and nothing waits for a real clock:
+  `movableClock()` (`src/testing/browser/clock.ts`) moves the timers and `Date` instead. Never raise a
+  limit for a slow test. A workspace container sets `VITEST_MAX_WORKERS=2`, which wins over the config.
 - **The same pixels on every machine**: the font is Inter from `src/testing/browser/fonts/`, never a
   system font; animations and transitions are off (`src/testing/browser/setup.ts`); the viewport is
   800x600 (`angular.json`, target `test-browser`).

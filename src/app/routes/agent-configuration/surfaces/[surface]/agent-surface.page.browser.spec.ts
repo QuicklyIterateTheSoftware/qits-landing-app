@@ -58,33 +58,47 @@ describe('AgentSurfacePage (screenshots)', () => {
     return opened;
   }
 
-  it('names the surface and says its settings are for administrators', async () => {
-    const opened = await refused();
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('heading', { level: 1 }))
-      .toHaveTextContent('Front desk agent');
-    await expect.element(view.getByRole('status')).toMatchTextContent('qits:admin');
-    await expect.element(view).toMatchTextContent('project.work');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-    await shootShellMenus(opened, 'refused');
-  });
+  it.each(['refused', 'shell menus'])(
+    'names the surface and says its settings are for administrators (%s)',
+    async (picture) => {
+      const opened = await refused();
+      const view = page.elementLocator(opened.page);
+      await expect
+        .element(view.getByRole('heading', { level: 1 }))
+        .toHaveTextContent('Front desk agent');
+      await expect.element(view.getByRole('status')).toMatchTextContent('qits:admin');
+      await expect.element(view).toMatchTextContent('project.work');
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'refused');
+      }
+    },
+  );
 
-  it('marks the page as loading, then offers Retry when the read fails', async () => {
-    const opened = await open();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    await answer(opened, { status: 500, statusText: 'Error' });
-    await expect.element(view).toMatchTextContent('This surface could not be read.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('unavailable', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'unavailable'])(
+    'marks the page as loading, then offers Retry when the read fails (%s)',
+    async (picture) => {
+      const opened = await open();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      await answer(opened, { status: 500, statusText: 'Error' });
+      await expect.element(view).toMatchTextContent('This surface could not be read.');
+      if (picture === 'unavailable') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+    },
+  );
 
   it('leave-agent-surface list: the back link opens the agent configuration', async () => {
     const opened = await refused();

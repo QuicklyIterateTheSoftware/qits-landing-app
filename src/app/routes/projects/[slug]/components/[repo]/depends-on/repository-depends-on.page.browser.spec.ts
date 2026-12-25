@@ -95,7 +95,7 @@ describe('RepositoryDependsOnPage (screenshots)', () => {
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
   const sidebar = () => page.getByRole('navigation', { name: 'qits' });
 
-  it('shows a repository’s pins', async () => {
+  it.each(['pins-and-bumps', 'shell menus'])('shows a repository’s pins (%s)', async (picture) => {
     const { opened, view } = await render(PINS_AND_BUMPS, 1400);
     await expect
       .element(view.getByRole('heading', { level: 2 }))
@@ -116,10 +116,14 @@ describe('RepositoryDependsOnPage (screenshots)', () => {
     await expect
       .element(sidebar().getByRole('link', { name: 'Depends on' }))
       .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('pins-and-bumps', { kind: 'DATA' });
-    await shootShellMenus(opened, 'pins-and-bumps');
+    if (picture === 'pins-and-bumps') {
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot('pins-and-bumps', { kind: 'DATA' });
+    }
+    if (picture === 'shell menus') {
+      await shootShellMenus(opened, 'pins-and-bumps');
+    }
   });
 
   it('opens the reactor and unresolved pins', async () => {
@@ -154,23 +158,30 @@ describe('RepositoryDependsOnPage (screenshots)', () => {
       .toMatchScreenshot('not-found', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says a refusal needs a staff role', async () => {
-    const name = NAMES[PINS_AND_BUMPS];
-    const { opened, view } = await open(name);
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    readOf(name).flush(null, { status: 403, statusText: 'Forbidden' });
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert').first())
-      .toMatchTextContent('Reading a repository needs a staff role');
-    await expect.element(view.getByText(/could not be read/)).not.toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'refused'])(
+    'marks the page as loading, then says a refusal needs a staff role (%s)',
+    async (picture) => {
+      const name = NAMES[PINS_AND_BUMPS];
+      const { opened, view } = await open(name);
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      readOf(name).flush(null, { status: 403, statusText: 'Forbidden' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert').first())
+        .toMatchTextContent('Reading a repository needs a staff role');
+      await expect.element(view.getByText(/could not be read/)).not.toBeVisible();
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+    },
+  );
 
   it('open-sidebar-repository-page dependents: the sidebar’s Dependents opens it', async () => {
     const { opened } = await render(NOTHING_PINNED);

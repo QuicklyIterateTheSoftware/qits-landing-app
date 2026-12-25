@@ -77,22 +77,29 @@ describe('ObservabilityLogsPage (screenshots)', () => {
     return rendered;
   }
 
-  it('shows every service’s log lines merged, newest first, each naming its service', async () => {
-    const { opened, view } = await loaded();
-    const lines = view.getByRole('region', { name: 'Log lines' }).getByRole('listitem');
-    await expect.element(lines.nth(0)).toMatchTextContent('invoice store unreachable');
-    await expect.element(lines.nth(0)).toMatchTextContent('qits-example');
-    await expect.element(lines.nth(0)).toMatchTextContent('2026-01-01 00:00:00.700');
-    await expect.element(lines.nth(0)).toMatchTextContent('2026.1231.120000');
-    await expect.element(lines.nth(0)).toMatchTextContent('trace 6a1f0c2b');
-    await expect.element(lines.nth(1)).toMatchTextContent('cache miss rate high');
-    await expect.element(lines.nth(1)).toMatchTextContent('qits-other');
-    await expect.element(lines.nth(2)).toMatchTextContent('listing invoices');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.each(['loaded', 'shell menus'])(
+    'shows every service’s log lines merged, newest first, each naming its service (%s)',
+    async (picture) => {
+      const { opened, view } = await loaded();
+      const lines = view.getByRole('region', { name: 'Log lines' }).getByRole('listitem');
+      await expect.element(lines.nth(0)).toMatchTextContent('invoice store unreachable');
+      await expect.element(lines.nth(0)).toMatchTextContent('qits-example');
+      await expect.element(lines.nth(0)).toMatchTextContent('2026-01-01 00:00:00.700');
+      await expect.element(lines.nth(0)).toMatchTextContent('2026.1231.120000');
+      await expect.element(lines.nth(0)).toMatchTextContent('trace 6a1f0c2b');
+      await expect.element(lines.nth(1)).toMatchTextContent('cache miss rate high');
+      await expect.element(lines.nth(1)).toMatchTextContent('qits-other');
+      await expect.element(lines.nth(2)).toMatchTextContent('listing invoices');
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it('narrows the stream to one service, in the URL, when a service is chosen', async () => {
     const { opened, view } = await loaded();
@@ -253,20 +260,27 @@ describe('ObservabilityLogsPage (screenshots)', () => {
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
-  it('marks the page as loading, then says a refusal needs qits:admin', async () => {
-    const { opened, view } = await render();
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    http.expectOne(SOURCES).flush(null, { status: 403, statusText: 'Forbidden' });
-    for (const logs of logsReads()) logs.flush(null, { status: 403, statusText: 'Forbidden' });
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent('Reading telemetry needs qits:admin.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-  });
+  it.each(['loading', 'refused'])(
+    'marks the page as loading, then says a refusal needs qits:admin (%s)',
+    async (picture) => {
+      const { opened, view } = await render();
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      http.expectOne(SOURCES).flush(null, { status: 403, statusText: 'Forbidden' });
+      for (const logs of logsReads()) logs.flush(null, { status: 403, statusText: 'Forbidden' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent('Reading telemetry needs qits:admin.');
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+    },
+  );
 });

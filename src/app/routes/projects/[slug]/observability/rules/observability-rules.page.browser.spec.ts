@@ -62,28 +62,35 @@ describe('ObservabilityRulesPage (screenshots)', () => {
     return { opened, view, rules: view.getByRole('region', { name: 'Metric rules' }) };
   }
 
-  it('lists the project’s rules, what is not OK first', async (context) => {
-    if (!(await recorded())) context.skip();
-    const { opened, rules } = await loaded();
-    const crit = rules.getByRole('listitem', { name: 'invoices p95 latency' });
-    await expect.element(crit).toMatchTextContent('CRIT');
-    await expect.element(crit).toMatchTextContent('warn > 0.5 · crit > 1');
-    await expect.element(crit).toMatchTextContent('Warming up');
-    await expect
-      .element(rules.getByRole('listitem', { name: 'heap in use' }))
-      .toMatchTextContent('repository deploys nothing');
-    await expect
-      .element(rules.getByRole('listitem', { name: 'a typo' }))
-      .toMatchTextContent('unknown aggregation `p42`');
-    const states = [...opened.page.querySelectorAll('[data-state]')].map((chip) =>
-      chip.textContent?.trim(),
-    );
-    expect(states).toEqual(['CRIT', 'no data', 'INVALID', 'OK']);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
-    await shootShellMenus(opened, 'loaded');
-  });
+  it.for(['loaded', 'shell menus'])(
+    'lists the project’s rules, what is not OK first (%s)',
+    async (picture, context) => {
+      if (!(await recorded())) context.skip();
+      const { opened, rules } = await loaded();
+      const crit = rules.getByRole('listitem', { name: 'invoices p95 latency' });
+      await expect.element(crit).toMatchTextContent('CRIT');
+      await expect.element(crit).toMatchTextContent('warn > 0.5 · crit > 1');
+      await expect.element(crit).toMatchTextContent('Warming up');
+      await expect
+        .element(rules.getByRole('listitem', { name: 'heap in use' }))
+        .toMatchTextContent('repository deploys nothing');
+      await expect
+        .element(rules.getByRole('listitem', { name: 'a typo' }))
+        .toMatchTextContent('unknown aggregation `p42`');
+      const states = [...opened.page.querySelectorAll('[data-state]')].map((chip) =>
+        chip.textContent?.trim(),
+      );
+      expect(states).toEqual(['CRIT', 'no data', 'INVALID', 'OK']);
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
 
   it('is where the Observability section opens', async (context) => {
     if (!(await recorded())) context.skip();
@@ -103,22 +110,29 @@ describe('ObservabilityRulesPage (screenshots)', () => {
     await opened.idle();
   });
 
-  it('marks the page as loading, then says a refusal needs qits:admin', async (context) => {
-    if (!(await recorded())) context.skip();
-    await page.viewport(1140, 900);
-    const opened = await openRoute((project) => `/projects/${project.slug}/observability/rules`);
-    const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    for (const read of reads()) read.flush(null, { status: 403, statusText: 'Forbidden' });
-    await opened.settled();
-    await expect
-      .element(view.getByRole('alert'))
-      .toMatchTextContent('Reading metric rules needs qits:admin.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('refused', { kind: 'ERROR' });
-  });
+  it.for(['loading', 'refused'])(
+    'marks the page as loading, then says a refusal needs qits:admin (%s)',
+    async (picture, context) => {
+      if (!(await recorded())) context.skip();
+      await page.viewport(1140, 900);
+      const opened = await openRoute((project) => `/projects/${project.slug}/observability/rules`);
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      for (const read of reads()) read.flush(null, { status: 403, statusText: 'Forbidden' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('alert'))
+        .toMatchTextContent('Reading metric rules needs qits:admin.');
+      if (picture === 'refused') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('refused', { kind: 'ERROR' });
+      }
+    },
+  );
 });

@@ -100,29 +100,36 @@ describe('SwarmNodeVolumesPage (screenshots)', () => {
     }
   }
 
-  it('lists the node’s volumes, the anonymous one hidden, the unused one marked', async (context) => {
-    if (!(await volumesRecorded())) context.skip();
-    const { opened, view } = await render(SWARM);
-    await expect.element(view.getByRole('heading', { name: 'Volumes' })).toBeVisible();
-    await expect.element(view).toMatchTextContent('2 volumes · 1 anonymous hidden');
-    const table = view.getByRole('table', { name: 'Volumes' });
-    const rows = table.getByRole('row').elements();
-    expect(rows).toHaveLength(3);
-    expect(rows[0].textContent).toMatch(/Name\s*Driver\s*Labels\s*Mountpoint/);
-    expect(rows[1].textContent).toMatch(/qits-shared-m2\s*local\s*—/);
-    expect(rows[1].querySelector('ui-chip[label="unused"]')).toBeNull();
-    expect(rows[2].textContent).toMatch(
-      /qits-system-runner-work-ws-10207-d2616b57\s*unused\s*local\s*qits\.system\.runner=d2616b57-95a8-4e1b-865f-c10d8225ce5d\s*qits\.system\.runner\.work-key=ws-10207/,
-    );
-    expect(table.element().textContent).not.toContain('3f49f7508f53');
-    await expect
-      .element(view.getByRole('checkbox', { name: 'Show anonymous volumes' }))
-      .not.toBeChecked();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('volumes', { kind: 'DATA' });
-    await shootShellMenus(opened, 'volumes');
-  });
+  it.for(['volumes', 'shell menus'])(
+    'lists the node’s volumes, the anonymous one hidden, the unused one marked (%s)',
+    async (picture, context) => {
+      if (!(await volumesRecorded())) context.skip();
+      const { opened, view } = await render(SWARM);
+      await expect.element(view.getByRole('heading', { name: 'Volumes' })).toBeVisible();
+      await expect.element(view).toMatchTextContent('2 volumes · 1 anonymous hidden');
+      const table = view.getByRole('table', { name: 'Volumes' });
+      const rows = table.getByRole('row').elements();
+      expect(rows).toHaveLength(3);
+      expect(rows[0].textContent).toMatch(/Name\s*Driver\s*Labels\s*Mountpoint/);
+      expect(rows[1].textContent).toMatch(/qits-shared-m2\s*local\s*—/);
+      expect(rows[1].querySelector('ui-chip[label="unused"]')).toBeNull();
+      expect(rows[2].textContent).toMatch(
+        /qits-system-runner-work-ws-10207-d2616b57\s*unused\s*local\s*qits\.system\.runner=d2616b57-95a8-4e1b-865f-c10d8225ce5d\s*qits\.system\.runner\.work-key=ws-10207/,
+      );
+      expect(table.element().textContent).not.toContain('3f49f7508f53');
+      await expect
+        .element(view.getByRole('checkbox', { name: 'Show anonymous volumes' }))
+        .not.toBeChecked();
+      if (picture === 'volumes') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('volumes', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'volumes');
+      }
+    },
+  );
 
   it('toggle-anonymous-volumes toggled: shows the anonymous volume, kept in the address', async (context) => {
     if (!(await volumesRecorded())) context.skip();
@@ -172,24 +179,31 @@ describe('SwarmNodeVolumesPage (screenshots)', () => {
       .toMatchScreenshot('remote', { kind: 'NO_DATA' });
   });
 
-  it('marks the tab as loading, then says the volumes cannot be read, with Retry', async (context) => {
-    if (!(await recorded(SWARM, 'listSwarmNodeTasks'))) context.skip();
-    const { opened, view, volumes } = await open();
-    await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loading', { kind: 'PENDING' });
-    volumes().flush(null, { status: 503, statusText: 'Service Unavailable' });
-    await opened.settled();
-    await expect.element(view).toMatchTextContent('The node’s volumes cannot be read right now.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('unavailable', { kind: 'ERROR' });
-    await view.getByRole('button', { name: 'Retry' }).click();
-    await opened.idle();
-    volumes().flush(null, { status: 503, statusText: 'Service Unavailable' });
-    await opened.settled();
-  });
+  it.for(['loading', 'unavailable'])(
+    'marks the tab as loading, then says the volumes cannot be read, with Retry (%s)',
+    async (picture, context) => {
+      if (!(await recorded(SWARM, 'listSwarmNodeTasks'))) context.skip();
+      const { opened, view, volumes } = await open();
+      await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
+      if (picture === 'loading') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loading', { kind: 'PENDING' });
+      }
+      volumes().flush(null, { status: 503, statusText: 'Service Unavailable' });
+      await opened.settled();
+      await expect.element(view).toMatchTextContent('The node’s volumes cannot be read right now.');
+      if (picture === 'unavailable') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('unavailable', { kind: 'ERROR' });
+      }
+      await view.getByRole('button', { name: 'Retry' }).click();
+      await opened.idle();
+      volumes().flush(null, { status: 503, statusText: 'Service Unavailable' });
+      await opened.settled();
+    },
+  );
 
   it('says reading the swarm needs an admin role on a 403', async (context) => {
     if (!(await recorded(SWARM, 'listSwarmNodeTasks'))) context.skip();
