@@ -19,6 +19,12 @@ import {
   leftFor,
   PROJECTION,
 } from '../../../../../../../../testing/browser/contracts-bundles';
+import {
+  databaseDiagramAnswer,
+  databaseEntityMapAnswer,
+  databaseIndexAnswer,
+} from '../../../../../../../../testing/browser/database-files';
+import { databaseDiagram } from '../../../../../../../../testing/database-diagrams';
 import { trailText } from '../../../../../../../../testing/browser/trail';
 
 /**
@@ -28,8 +34,8 @@ import { trailText } from '../../../../../../../../testing/browser/trail';
  * the map does not list; its `golden-masters/index.json` read (which states record each operation)
  * is refused, which the page names. No recording holds a bundle's
  * `database/index.json` (qits-2014), so it is answered 404, as a bundle published before the ER
- * diagrams answers it, and the page says no diagram is published; a drawn diagram is the plain
- * spec's (`entity.page.spec.ts`) until qits-artifacts records a bundle with one.
+ * diagrams answers it, and the page says no diagram is published. The graph of the related tables
+ * (qits-5221) is shown on the diagram qits-projects publishes (`database-files.ts`).
  *
  * qits-githost-service's entities are qits-2041's (`contracts-bundles.ts`): its map from `a
  * published contracts bundle with a projection entity` (GitProject, a projection of
@@ -50,7 +56,10 @@ describe('EntityPage (screenshots)', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(async () => {
+    http.verify();
+    await page.viewport(800, 600);
+  });
 
   /** The page of `entity` in qits-projects-service's bundle, every read answered. */
   async function open(entity: string) {
@@ -85,7 +94,9 @@ describe('EntityPage (screenshots)', () => {
     await expect.element(view.getByRole('heading', { name: 'Project', exact: true })).toBeVisible();
     await expect.element(view).toMatchTextContent('eu.wohlben.qits.entities.dto.ProjectDto');
     await expect.element(view).toMatchTextContent('ProjectMapper.toDto(Project)');
-    await expect.element(view).toMatchTextContent('No ER diagram published for this entity.');
+    await expect
+      .element(view)
+      .toMatchTextContent('No database diagram is published for this entity.');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('domain', { kind: 'DATA' });
@@ -99,6 +110,65 @@ describe('EntityPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('technical', { kind: 'DATA' });
+  });
+
+  /** The page of the entity stored in `table` of qits-projects' own diagram, its graph drawn. */
+  async function openTable(table: string, width: number, height: number) {
+    await page.viewport(width, height);
+    const { entity } = databaseDiagram('projects').tables.find(({ name }) => name === table)!;
+    const opened = await openRoute(
+      (project) =>
+        `/projects/${project.slug}/components/qits-projects-service/entities/${encodeURIComponent(entity!)}`,
+    );
+    http
+      .expectOne('/artifacts/docs/docs')
+      .flush(await goldenMaster(CONTRACTS, 'listDocsSites', 'qits-artifacts'));
+    await opened.settled();
+    http
+      .expectOne((req) => req.url.endsWith('/artifacts/docs/docs/%40contracts%2Fqits-projects'))
+      .flush(await goldenMaster(CONTRACTS, 'listDocsVersions', 'qits-artifacts'));
+    await opened.settled();
+    http
+      .expectOne((req) => req.url.endsWith('/entities.json'))
+      .flush(await databaseEntityMapAnswer('projects'));
+    http
+      .expectOne((req) => req.url.endsWith('/golden-masters%2Findex.json'))
+      .flush(null, { status: 404, statusText: 'Not Found' });
+    http
+      .expectOne((req) => req.url.endsWith('/database%2Findex.json'))
+      .flush(databaseIndexAnswer('projects'));
+    await opened.settled();
+    http
+      .expectOne((req) => req.url.endsWith('/database%2Fprojects.md'))
+      .flush(await databaseDiagramAnswer('projects'));
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    await expect.element(view.getByRole('button', { name: 'Zoom in' })).toBeVisible();
+    await commands.parkPointer();
+    return { opened, view };
+  }
+
+  it.each([
+    ['entity', 'related-many', 12, 18, 1280, 1700],
+    ['pitch_version', 'related-one', 2, 1, 1280, 900],
+    ['audit_entry', 'related-none', 1, 0, 1280, 900],
+  ])('draws %s among its related tables (%s)', async (table, name, cards, lines, width, height) => {
+    const { opened } = await openTable(table, width, height);
+    expect(opened.page.querySelectorAll('[data-table]')).toHaveLength(cards);
+    expect(opened.page.querySelectorAll('[data-line]')).toHaveLength(lines);
+    expect(opened.page.textContent).not.toContain('erDiagram');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot(name, { kind: 'DATA' });
+  });
+
+  it('open-entity-relation relatedTable: a related table’s card opens its entity’s page', async () => {
+    const { opened, view } = await openTable('pitch_version', 1280, 900);
+    await view.getByRole('link', { name: 'pitch', exact: true }).click();
+    await commands.parkPointer();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-entity-relation:relatedTable']);
+    expect(decodeURIComponent(TestBed.inject(Router).url)).toMatch(/\/internal\/store\.Pitch$/);
   });
 
   it('says so for a class the map does not list', async () => {

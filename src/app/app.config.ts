@@ -132,8 +132,8 @@ export const appConfig: ApplicationConfig = {
     // Work ids in commit subjects (`<qits-commit-message>`, qits-1897): their briefs through the
     // projects client above (`provideQitsWorkBriefs`), their links to this app's work item page.
     provideWorkReferences(),
-    // `<qits-mermaid-diagram>` draws with mermaid, loaded lazily on the first diagram (the entity
-    // page's ER diagram, qits-2014); without this it shows the definition as text.
+    // `<qits-mermaid-diagram>` draws with mermaid, loaded lazily on the first diagram (a
+    // docs page's); without this it shows the definition as text.
     provideQitsMermaid(),
   ],
 };

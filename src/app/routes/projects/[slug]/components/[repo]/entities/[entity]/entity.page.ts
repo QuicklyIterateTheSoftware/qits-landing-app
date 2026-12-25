@@ -12,7 +12,6 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { exit, outcomes, QitsExit } from '@qits/angular';
-import { QitsMermaidDiagram } from '$ui/components/mermaid-diagram/mermaid-diagram';
 import { map } from 'rxjs';
 import { ContractsBundles } from '$core/contracts/contracts-bundles';
 import { CONTRACTS_MARKS } from '$core/contracts/contracts-marks';
@@ -30,11 +29,13 @@ import {
   sortedDtos,
   statesRecording,
 } from '$core/contracts/contracts-view';
+import { tableEntities } from '$core/contracts/database-diagram';
+import { parseErDiagram } from '$core/contracts/er-diagram';
 import { ContractsCatalog, type ContractsSite } from '$core/ui-builder/contracts-catalog';
 import type { GoldenState } from '$core/ui-builder/golden-masters';
 import { ContractsFrame } from '$patterns/contracts/contracts-frame/contracts-frame';
-import { ErDiagramBox } from '$patterns/contracts/er-diagram-box/er-diagram-box';
 import { Chip } from '$ui/components/chip/chip';
+import { EntityGraph } from '$ui/components/entity-graph/entity-graph';
 
 /**
  * One entity of a repository's entity map (qits-1994), at
@@ -43,16 +44,18 @@ import { Chip } from '$ui/components/chip/chip';
  * when its application's bundle is known (`projectionLink`: the application's contracts site and
  * its map, matched by simple name); its known gap; the DTOs that carry it, most direct link first,
  * each kind explained; and the operations that hand it out, each linked to the states of the same
- * bundle that record that operationId (its `golden-masters/index.json`); and the ER diagram of the
- * persistence unit holding it (qits-2014: the bundle's `database/index.json` names the unit, its
- * `database/<file>.md` holds the diagram, `ContractsBundles.readDiagram`), drawn at its natural
- * size in a scroll box scrolled to the entity's table (`ErDiagramBox`). A bundle publishing no
- * diagram, or none for this entity's unit, says so in a line; it is not an error.
+ * bundle that record that operationId (its `golden-masters/index.json`); and its table among
+ * those it is related to (`<ui-entity-graph>`, qits-5221), read from the ER diagram of the persistence
+ * unit holding it (qits-2014: the bundle's `database/index.json` names the unit, its
+ * `database/<file>.md` holds the diagram, `ContractsBundles.readDiagram`; `parseErDiagram`). A
+ * related table's card opens its entity's page. A bundle publishing no diagram, or none for this
+ * entity's unit, says so in a line; it is not an error.
  *
  * A class the map does not list says so, with a link back to the list.
  *
  * The links are declared exits (epic qits-2000): back to the list (`leave-entity` `allEntities`),
- * the projected entity (`open-entity-relation` `projectionOf`) and a recording state
+ * the projected entity (`open-entity-relation` `projectionOf`), a related table's
+ * (`open-entity-relation` `relatedTable`) and a recording state
  * (`open-entity-relation` `recordedIn`).
  *
  * Staleness (qits-1270): a release of the repository → the catalog (`ContractsCatalog.follow`); the
@@ -61,7 +64,7 @@ import { Chip } from '$ui/components/chip/chip';
 @Component({
   selector: 'app-entity-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, ContractsFrame, ErDiagramBox, QitsExit, QitsMermaidDiagram],
+  imports: [Chip, ContractsFrame, EntityGraph, QitsExit],
   host: { class: 'block' },
   template: `
     <app-contracts-frame
@@ -135,30 +138,55 @@ import { Chip } from '$ui/components/chip/chip';
               </section>
 
               <section class="er-diagram">
-                <h2 class="m-0 mb-1 text-base font-semibold">ER diagram</h2>
+                <h2 class="m-0 mb-1 text-base font-semibold">Related tables</h2>
                 @let diagram = diagramRead();
                 @if (diagram?.status === 'loaded') {
-                  <p class="unit m-0 mb-2 text-xs text-fg-soft">
-                    Persistence unit <span class="font-mono">{{ diagram.unit }}</span>
-                  </p>
-                  <div
-                    class="diagram-box max-h-[70vh] overflow-auto rounded border border-line-subtle"
-                    [appErDiagramBox]="diagram.table"
-                  >
-                    <qits-mermaid-diagram
-                      class="w-max min-w-full"
-                      [definition]="diagram.definition"
-                      [label]="'ER diagram of the persistence unit ' + diagram.unit"
+                  @if (graph(); as g) {
+                    <p class="unit m-0 mb-2 text-xs text-fg-soft">
+                      @if (g.alone) {
+                        No foreign key leads to or from this table.
+                      } @else {
+                        A line leads from a foreign key to the table it points at. A dashed one may
+                        be empty.
+                      }
+                      Persistence unit <span class="font-mono">{{ diagram.unit }}</span
+                      >.
+                    </p>
+                    <ui-entity-graph
+                      data-qits-derived="table"
+                      [tables]="g.tables"
+                      [relations]="g.relations"
+                      [about]="g.table"
+                      [linked]="g.linked"
+                      [link]="related"
                     />
-                  </div>
+                    <ng-template #related let-table let-title="title">
+                      <a
+                        class="truncate text-fg no-underline after:absolute after:inset-0 hover:underline"
+                        [qitsExit]="relating.relatedTable"
+                        [exitParams]="{
+                          slug: slug(),
+                          repo: repo(),
+                          entity: g.entityOf.get(table) ?? '',
+                        }"
+                        [title]="title"
+                        >{{ table }}</a
+                      >
+                    </ng-template>
+                  } @else {
+                    <p class="no-graph m-0 text-fg-soft">
+                      There is no graph for this entity: the database diagram of its persistence
+                      unit does not show its table.
+                    </p>
+                  }
                 } @else if (diagram?.status === 'none') {
                   <p class="no-diagram m-0 text-fg-soft">
-                    No ER diagram published for this entity.
+                    No database diagram is published for this entity.
                   </p>
                 } @else if (diagram?.status === 'error') {
-                  <p class="diagram-error m-0 text-danger">Could not read the ER diagram.</p>
+                  <p class="diagram-error m-0 text-danger">Could not read the database diagram.</p>
                 } @else {
-                  <p class="m-0 text-fg-soft">Reading the ER diagram…</p>
+                  <p class="m-0 text-fg-soft">Reading the database diagram…</p>
                 }
               </section>
 
@@ -288,6 +316,7 @@ export class EntityPage {
   });
   protected readonly relating = outcomes('open-entity-relation', {
     projectionOf: exit('projects/:slug/components/:repo/entities/:entity'),
+    relatedTable: exit('projects/:slug/components/:repo/entities/:entity'),
     recordedIn: exit('projects/:slug/components/:repo/contracts/:state'),
   });
 
@@ -368,6 +397,28 @@ export class EntityPage {
   protected readonly diagramRead = computed(() => {
     const site = this.site();
     return site ? this.bundles.diagramRead(site, this.routeParams().entity) : undefined;
+  });
+
+  /**
+   * The unit's tables and foreign keys with the entity's own table; null when the diagram does not
+   * show it. A table opens the page of the entity the index names for it.
+   */
+  protected readonly graph = computed(() => {
+    const read = this.diagramRead();
+    if (read?.status !== 'loaded') return null;
+    const { tables, relations } = parseErDiagram(read.definition);
+    const entity = this.routeParams().entity;
+    const table = read.table ?? tables.find((each) => each.entity === entity)?.name;
+    if (!table || !tables.some(({ name }) => name === table)) return null;
+    const entityOf = tableEntities(read.entities, tables);
+    return {
+      table,
+      tables,
+      relations,
+      entityOf,
+      linked: new Set([...entityOf.keys()].filter((name) => name !== table)),
+      alone: !relations.some(({ from, to }) => from === table || to === table),
+    };
   });
 
   /** Why no operation names its states: the index is being read, or could not be. */
