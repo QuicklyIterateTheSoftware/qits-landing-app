@@ -53,7 +53,7 @@ describe('the wireframe in the frame (qits-4780)', () => {
 
   it('outlines each kind in its own line, and nothing without a mark', async () => {
     const { outline } = await open(MARKS);
-    expect(outline('ul')).toBe('dashed rgb(180, 83, 9) 2px');
+    expect(outline('ul')).toBe('dashed rgb(180, 83, 9) 4px');
     expect(outline('li')).toBe('solid rgb(4, 120, 87) 2px');
     expect(outline('b')).toBe('dotted rgb(99, 179, 237) 1px');
     expect(outline('i')).toBe('dotted rgb(99, 179, 237) 1px');
@@ -65,7 +65,7 @@ describe('the wireframe in the frame (qits-4780)', () => {
 
   it('takes the page’s own colour for a token the freeze does not define', async () => {
     const { outline } = await open(MARKS, '');
-    expect(outline('ul')).toBe('dashed rgb(1, 2, 3) 2px');
+    expect(outline('ul')).toBe('dashed rgb(1, 2, 3) 4px');
     expect(outline('li')).toBe('solid rgb(1, 2, 3) 2px');
     expect(outline('b')).toBe('dotted rgb(1, 2, 3) 1px');
   });

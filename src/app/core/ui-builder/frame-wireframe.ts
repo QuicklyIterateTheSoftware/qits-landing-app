@@ -27,6 +27,7 @@ interface Wireframe {
   readonly width: string;
   readonly style: string;
   readonly token: string;
+  /** A list lies further out than an item, which may fill the same box. */
   readonly offset: string;
   /** The offset where the outline is drawn inside; an item stays clear of a list of the same box. */
   readonly inside: string;
@@ -43,7 +44,7 @@ const WIREFRAMES: readonly Wireframe[] = [
     width: '1.5px',
     style: 'dashed',
     token: '--color-warning',
-    offset: '2px',
+    offset: '4px',
     inside: '-2px',
   },
   {
