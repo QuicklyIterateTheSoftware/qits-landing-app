@@ -3,9 +3,13 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
-import { openRoute, provideAppRoute } from '../../../../../../../testing/browser/app-route';
+import {
+  openRoute,
+  provideAppRoute,
+  type OpenedRoute,
+} from '../../../../../../../testing/browser/app-route';
 import { leftFor } from '../../../../../../../testing/browser/contracts-bundles';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
@@ -20,8 +24,12 @@ import { trailText } from '../../../../../../../testing/browser/trail';
  * that deployed" (gate met, its deployment ACTIVE) and "a deployment request held for approval"
  * (held, nothing queued: Approve, Decline and the empty deployment section). The tier's
  * deployments are "the deployments of an environment asked for by its name" (the same application ACTIVE
- * at the same version, in the same tier); on the held page the tier's read fails, so its tile says so and nothing else does. A refusal is a 403 with
+ * at the same version, in the same tier); on a held page the tier's read fails, so its tile says so and nothing else does. A refusal is a 403 with
  * no body, as the service answers a credential without a deployments role.
+ *
+ * What a held deployment waits for before it starts by itself (qits-5209) is shown in each state
+ * qits-deployments records, and the refusal of a circle in its recorded words. The toggles to choose
+ * from are qits-toggles' recorded list.
  */
 describe('DeploymentRequestPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -45,6 +53,15 @@ describe('DeploymentRequestPage (screenshots)', () => {
   const DEPLOYED = 'a deployment request that deployed';
   const HELD = 'a deployment request held for approval';
   const IN_TIER = 'the deployments of an environment asked for by its name';
+  const FREE = 'a held deployment request that can wait for a release request';
+  const FREE_FOR_TOGGLE = 'a held deployment request that can wait for a toggle';
+  const WAITS_FOR_REQUEST = 'a held deployment request that waits for a release request';
+  const WAITS_FOR_TOGGLE = 'a held deployment request that waits for a toggle';
+  const UNREAD = 'a held deployment request whose criterion could not be read';
+  const IMPOSSIBLE = 'a held deployment request whose criterion can no longer be met';
+  const STARTED = 'a deployment request started by its criterion';
+  const TOGGLES = 'a toggle is declared, asked by an admin';
+  const CIRCLE = 'a held deployment request that another one waits for';
   const REQUESTS = '/deployments/api/deployment-requests';
 
   /** The open reads of `path` (the query aside). */
@@ -59,9 +76,9 @@ describe('DeploymentRequestPage (screenshots)', () => {
       deploymentRequest: { id: string; version: string; applicationName: string };
     };
 
-  /** Opens the request of `state`, wide and tall enough for the whole page. */
+  /** Opens the request of `state`, tall enough for the whole page, on a phone too. */
   async function render(state: string) {
-    await page.viewport(1140, 900);
+    await page.viewport(1140, state === DEPLOYED ? 900 : 1500);
     const { deploymentRequest } = await recorded(state);
     const opened = await openRoute(
       (project) => `/projects/${project.slug}/deployments/requests/${deploymentRequest.id}`,
@@ -126,6 +143,170 @@ describe('DeploymentRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('held', { kind: 'DATA' });
+  });
+
+  /** The part of the page about the automatic start. */
+  const autoStart = (view: ReturnType<typeof page.elementLocator>) =>
+    view.getByRole('group', { name: 'Automatic start' });
+
+  const shoot = (opened: OpenedRoute, name: string) =>
+    expect.element(page.elementLocator(opened.frame)).toMatchScreenshot(name, { kind: 'DATA' });
+
+  /** The one open request to the door of the automatic start. */
+  const setRequest = (id: string) => http.expectOne(`${REQUESTS}/${id}/auto-resolve`);
+
+  it('says which release request a held deployment waits for, and Approve stays', async () => {
+    const { opened, view, request } = await answered(WAITS_FOR_REQUEST, true);
+    const part = autoStart(view);
+    await expect
+      .element(part)
+      .toMatchTextContent('Starts by itself when release request qprgs-rr-203 is FINALIZED.');
+    await expect.element(part).toMatchTextContent('Set by an-operator · 1 Jan 2026 00:00:00Z');
+    await expect.element(view).toMatchTextContent('Held, starts by itself');
+    await expect.element(view.getByRole('button', { name: 'Approve' })).toBeEnabled();
+    await expect.element(view.getByRole('button', { name: 'Decline' })).toBeEnabled();
+    await shoot(opened, 'waits-for-release-request');
+
+    await part.getByRole('button', { name: 'Remove' }).click();
+    await opened.idle();
+    setRequest(request.id).flush(
+      await goldenMaster(WAITS_FOR_REQUEST, 'removeAutoResolve', 'qits-deployments'),
+    );
+    await opened.settled();
+    await expect.element(part.getByRole('textbox', { name: 'Release request' })).toBeVisible();
+    await expect.element(part).toHaveFocus();
+  });
+
+  it('says which toggle a held deployment waits for', async () => {
+    const { opened, view } = await answered(WAITS_FOR_TOGGLE, true);
+    await expect
+      .element(autoStart(view))
+      .toMatchTextContent('Starts by itself when toggle new-ui is true.');
+    await expect.element(autoStart(view)).toMatchTextContent('Rules for single users do not count');
+    await shoot(opened, 'waits-for-toggle');
+  });
+
+  it('says why the last try failed while it goes on waiting', async () => {
+    const { opened, view } = await answered(UNREAD, true);
+    await expect
+      .element(autoStart(view))
+      .toMatchTextContent(
+        'The last try failed: release request qprgs-rr-203 could not be read: qits-release answered 503. It is tried again by itself.',
+      );
+    await shoot(opened, 'last-try-failed');
+  });
+
+  it('says why it can no longer start by itself, and offers the form', async () => {
+    const { opened, view } = await answered(IMPOSSIBLE, true);
+    await expect
+      .element(autoStart(view))
+      .toMatchTextContent(
+        'It can no longer start by itself: release request qprgs-rr-203 was withdrawn.',
+      );
+    await expect
+      .element(autoStart(view).getByRole('button', { name: 'Set automatic start' }))
+      .toBeVisible();
+    await shoot(opened, 'can-no-longer-start-by-itself');
+  });
+
+  it('says that it started by itself, in place of who approved it', async () => {
+    const { opened, view } = await answered(STARTED);
+    await expect
+      .element(autoStart(view))
+      .toMatchTextContent('Started by itself: release request qprgs-rr-203 is FINALIZED');
+    await expect.element(view).not.toMatchTextContent('Approved by');
+    await shoot(opened, 'started-by-itself');
+  });
+
+  it('waits for a toggle chosen from the list, with the keyboard alone', async () => {
+    const { opened, view, request } = await answered(FREE, true);
+    const part = autoStart(view);
+    (
+      part.getByRole('radio', { name: 'a release request is FINALIZED' }).element() as HTMLElement
+    ).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await opened.idle();
+    http
+      .expectOne('/toggles/api/toggles')
+      .flush(await goldenMaster(TOGGLES, 'getToggles', 'qits-toggles'));
+    await opened.settled();
+    await part.getByRole('combobox', { name: 'Toggle' }).selectOptions('toggles-smoke');
+    await shoot(opened, 'toggle-chosen');
+    part.getByRole('button', { name: 'Set automatic start' }).element().focus();
+    await userEvent.keyboard('{Enter}');
+    await opened.idle();
+    const set = setRequest(request.id);
+    expect(set.request.body).toEqual({ toggle: 'toggles-smoke', value: true });
+    set.flush(await goldenMaster(FREE_FOR_TOGGLE, 'setAutoResolve', 'qits-deployments'));
+    await opened.settled();
+    await expect.element(part).toMatchTextContent('Starts by itself when toggle new-ui is true.');
+    await expect.element(part).toHaveFocus();
+  });
+
+  it('keeps the release request possible when the toggles may not be read', async () => {
+    const { opened, view } = await answered(FREE, true);
+    const part = autoStart(view);
+    await part.getByRole('radio', { name: 'a toggle has a value' }).click();
+    await opened.idle();
+    http.expectOne('/toggles/api/toggles').flush(null, { status: 403, statusText: 'Forbidden' });
+    await opened.settled();
+    await expect
+      .element(part.getByRole('alert'))
+      .toMatchTextContent(
+        'You may not read the toggles with this sign-in. You can still choose a release request.',
+      );
+    await shoot(opened, 'toggles-refused');
+    await part.getByRole('radio', { name: 'a release request is FINALIZED' }).click();
+    await expect.element(part.getByRole('textbox', { name: 'Release request' })).toBeEnabled();
+  });
+
+  it('shows a refusal in the service’s own words, and nothing moves while it is sent', async () => {
+    const { opened, view, request } = await answered(FREE, true);
+    const part = autoStart(view);
+    await part.getByRole('textbox', { name: 'Release request' }).fill('qprgs-rr-203');
+    const height = () => part.element().getBoundingClientRect().height;
+    const before = height();
+    await userEvent.keyboard('{Enter}');
+    await opened.idle();
+    await expect.element(part.getByRole('button', { name: 'Set automatic start' })).toBeDisabled();
+    expect(height()).toBe(before);
+    const refusal = (await goldenMaster(CIRCLE, 'setAutoResolve', 'qits-deployments')) as {
+      message: string;
+    };
+    setRequest(request.id).flush(refusal, { status: 409, statusText: 'Conflict' });
+    await opened.idle();
+    // A 409 may mean that it is no longer held: the page reads the request again.
+    reads(`${REQUESTS}/${request.id}`)[0]?.flush(
+      await goldenMaster(FREE, 'getDeploymentRequest', 'qits-deployments'),
+    );
+    await opened.settled();
+    await expect.element(part.getByRole('alert')).toHaveTextContent(refusal.message);
+    await expect
+      .element(part.getByRole('textbox', { name: 'Release request' }))
+      .toHaveValue('qprgs-rr-203');
+    await shoot(opened, 'automatic-start-refused');
+  });
+
+  it('open-auto-resolve-condition releaseRequest: the release request opens its page', async () => {
+    const { opened, view } = await answered(WAITS_FOR_REQUEST, true);
+    await autoStart(view).getByRole('link', { name: 'qprgs-rr-203' }).click();
+    await leftFor(opened);
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'open-auto-resolve-condition:releaseRequest',
+    ]);
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${opened.project.slug}/releases/requests/qprgs-rr-203`,
+    );
+  });
+
+  it('open-auto-resolve-condition toggle: the toggle opens its page', async () => {
+    const { opened, view } = await answered(WAITS_FOR_TOGGLE, true);
+    await autoStart(view).getByRole('link', { name: 'new-ui' }).click();
+    await leftFor(opened);
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'open-auto-resolve-condition:toggle',
+    ]);
+    expect(TestBed.inject(Router).url).toBe('/toggles/new-ui');
   });
 
   it('reads the request again on Refresh', async () => {

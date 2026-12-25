@@ -32,6 +32,11 @@ const HELD = 'a deployment request held for approval';
 const HELD_FOR_DECLINE = 'a deployment request held for decline';
 const IN_TIER = 'the deployments of an environment asked for by its name';
 
+const CAN_WAIT = 'a held deployment request that can wait for a release request';
+const WAITS = 'a held deployment request that waits for a release request';
+const STARTED = 'a deployment request started by its criterion';
+const CIRCLE = 'a held deployment request that another one waits for';
+
 const REQUESTS = '/deployments/api/deployment-requests';
 const TIER = '/deployments/api/deployments';
 
@@ -255,6 +260,79 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
       TestBed.tick();
       expect(alertText(element)).toEqual(['Could not decline: no such deployment request.']);
       expect(element.textContent).toContain('Held for manual deployment');
+    });
+
+    it('keeps Approve and Decline while it waits, and approves all the same', async () => {
+      const { id, element } = await render(WAITS);
+      expect(element.textContent).toContain('Held, starts by itself');
+      expect(button(element, /^\s*Approve\s*$/).disabled).toBe(false);
+      expect(button(element, /^\s*Decline\s*$/).disabled).toBe(false);
+      button(element, /^\s*Approve\s*$/).click();
+      await settle();
+      button(element, /Confirm approve\?/).click();
+      await settle();
+      // Nothing about the automatic start can be pressed while the approval is on its way.
+      expect(button(element, /^\s*Change\s*$/).disabled).toBe(true);
+      http
+        .expectOne(`${REQUESTS}/${id}/approve`)
+        .flush(deploymentsGoldenMaster(WAITS, 'approveDeploymentRequest'));
+      await settle();
+      TestBed.tick();
+      expect(element.textContent).toContain('Approved by an-operator');
+      expect(element.querySelector('app-deployment-auto-start')).toBeNull();
+    });
+
+    it('says that a deployment started by itself, not who approved it', async () => {
+      const { element } = await render(STARTED);
+      const text = element.textContent?.replace(/\s+/g, ' ');
+      expect(text).toContain('Started by itself: release request qprgs-rr-203 is FINALIZED');
+      expect(text).not.toContain('Approved by');
+      expect(text).not.toContain('auto-resolve');
+      expect(button(element, /Approve/)).toBeUndefined();
+    });
+
+    it('shows a set condition from the answer, without a second read', async () => {
+      const { id, element } = await render(CAN_WAIT);
+      const field = element.querySelector<HTMLInputElement>('#auto-start-release-request')!;
+      field.value = 'qprgs-rr-203';
+      field.dispatchEvent(new Event('input'));
+      await settle();
+      button(element, /Set automatic start/).click();
+      await settle();
+      expect(button(element, /^\s*Approve\s*$/).disabled).toBe(true);
+      http
+        .expectOne(`${REQUESTS}/${id}/auto-resolve`)
+        .flush(deploymentsGoldenMaster(CAN_WAIT, 'setAutoResolve'));
+      await settle();
+      TestBed.tick();
+      expect(element.textContent).toContain('Held, starts by itself');
+      expect(button(element, /^\s*Approve\s*$/).disabled).toBe(false);
+      expect(reads(`${REQUESTS}/${id}`)).toHaveLength(0);
+    });
+
+    it('reads the request again after a 409, and keeps the refusal when it is no longer held', async () => {
+      const { id, element } = await render(CAN_WAIT);
+      const field = element.querySelector<HTMLInputElement>('#auto-start-release-request')!;
+      field.value = 'qprgs-rr-203';
+      field.dispatchEvent(new Event('input'));
+      await settle();
+      button(element, /Set automatic start/).click();
+      await settle();
+      const refusal = deploymentsGoldenMaster(CIRCLE, 'setAutoResolve');
+      http
+        .expectOne(`${REQUESTS}/${id}/auto-resolve`)
+        .flush(refusal, { status: 409, statusText: 'Conflict' });
+      await settle();
+      expect(alertText(element)).toEqual([refusal.message]);
+      // Meanwhile somebody approved it.
+      reads(`${REQUESTS}/${id}`)[0].flush(
+        deploymentsGoldenMaster(WAITS, 'approveDeploymentRequest'),
+      );
+      await settle();
+      TestBed.tick();
+      expect(element.textContent).toContain('Approved by an-operator');
+      expect(alertText(element)).toEqual([refusal.message]);
+      expect(element.querySelector('form')).toBeNull();
     });
 
     it('says when no deployment request has the id', async () => {

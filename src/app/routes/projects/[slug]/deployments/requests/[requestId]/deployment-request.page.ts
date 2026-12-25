@@ -59,6 +59,7 @@ import {
 import { refusedBy } from '$core/release-requests/release-request-writes';
 import { isMissing } from '$core/resources/resource-family';
 import { loadState } from '$core/resources/load-state';
+import { DeploymentAutoStart } from '$patterns/deployments/deployment-auto-start/deployment-auto-start';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -84,7 +85,7 @@ const MARKS = {
       'deploymentStatus',
     ],
   },
-  gate: { derived: ['qualityGate', 'gateSettledAt', 'deployHold', 'gateDetail'] },
+  gate: { derived: ['qualityGate', 'gateSettledAt', 'deployHold', 'gateDetail', 'autoResolve'] },
   approved: { derived: ['approvedBy', 'approvedAt'] },
   declined: { derived: ['declinedBy', 'declinedAt'] },
   variants: { derived: ['variants'] },
@@ -129,6 +130,10 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
  * again for it); a decline clears the note. A refusal (409, 404, 502) is said beside the buttons;
  * a 409 means somebody settled it first, so the page reads the request again.
  *
+ * Below them, "Automatic start" (`app-deployment-auto-start`, qits-5209) says what a held deployment
+ * waits for before it starts by itself, and sets, changes or removes it; after such a start it says
+ * so, in place of "Approved by …". Approve and Decline stay in every held state.
+ *
  * Reads run in the browser only (the server has no session). A refused request read (403: only
  * `qits:admin`, `qits:admin-agent`, `qits:desk-admin`, `qits:desk`, `qits:agent` and `qits:system`
  * may read deployment requests) is said as such, an unknown id (404) as "No deployment request
@@ -141,13 +146,15 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
  * request's, `DeploymentRequestDeclined` whose `deploymentRequestId` is this one, a
  * `SoftwareRelease` of its repository in its project. The release requests follow
  * `ProjectReleaseRequests`' own. Known gap: a gate that settles as a refusal or as a hold sends no
- * event; Refresh reads all three again.
+ * event, and neither does an automatic start that somebody set or that can no longer happen; Refresh
+ * reads all three again. A start by itself sends `DeploymentQueued`.
  */
 @Component({
   selector: 'app-deployment-request-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ActionButton,
+    DeploymentAutoStart,
     LoadFailure,
     PageLayoutComponent,
     QitsBadge,
@@ -231,7 +238,7 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
                         [fieldOf]="request"
                         [qitsField]="marks.gate"
                       />
-                      @if (request.gateDetail) {
+                      @if (request.gateDetail && !startedByItself(request)) {
                         <span class="text-fg-soft" [fieldOf]="request" qitsField="gateDetail">{{
                           request.gateDetail
                         }}</span>
@@ -265,7 +272,7 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
                       <span class="text-xs text-fg-muted">
                         A decline is final — the release request ends WITHDRAWN.
                       </span>
-                    } @else if (request.approvedBy) {
+                    } @else if (request.approvedBy && !startedByItself(request)) {
                       <span class="text-fg-soft" [fieldOf]="request" [qitsField]="marks.approved"
                         >Approved by {{ request.approvedBy }} ·
                         {{ instant(request.approvedAt) }}</span
@@ -280,6 +287,21 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
                       <p class="m-0 text-sm text-danger" role="alert">{{ refused }}</p>
                     }
                   </dd>
+
+                  @if (held(request) || startedByItself(request) || autoStartRefused()) {
+                    <dt class="text-fg-muted max-sm:col-span-2 sm:py-2">Automatic start</dt>
+                    <dd class="m-0 max-sm:col-span-2 max-sm:pb-2 sm:py-2">
+                      <app-deployment-auto-start
+                        [request]="request"
+                        [slug]="slug()"
+                        [locked]="inFlight() !== null"
+                        [(busy)]="settingAutoStart"
+                        [(refused)]="autoStartRefused"
+                        (changed)="read.set($event)"
+                        (stale)="read.reload()"
+                      />
+                    </dd>
+                  }
 
                   <dt class="text-fg-muted">Package</dt>
                   <dd class="m-0">
@@ -539,20 +561,24 @@ export class DeploymentRequestPage {
   protected readonly inFlight = signal<Decision | null>(null);
   /** The decline's optional note. */
   protected readonly note = signal('');
+  /** What the deployment waits for before it starts by itself is being written (qits-5209). */
+  protected readonly settingAutoStart = signal(false);
+  /** Why that was not taken; kept here, as the request may no longer be held after it. */
+  protected readonly autoStartRefused = signal<string | null>(null);
   /** Why the last decision was not taken, said beside the buttons. */
   protected readonly refused = signal<string | null>(null);
 
   protected readonly approve = computed((): Action => ({
     label: this.pending() === 'approve' ? 'Confirm approve?' : 'Approve',
     variant: 'success',
-    disabled: this.inFlight() !== null,
+    disabled: this.inFlight() !== null || this.settingAutoStart(),
     callback: () => void this.press('approve'),
   }));
 
   protected readonly decline = computed((): Action => ({
     label: this.pending() === 'decline' ? 'Confirm decline?' : 'Decline',
     variant: 'muted',
-    disabled: this.inFlight() !== null,
+    disabled: this.inFlight() !== null || this.settingAutoStart(),
     details: {
       title: 'A decline is final',
       items: [
@@ -573,6 +599,11 @@ export class DeploymentRequestPage {
   protected readonly statusWord = statusLabel;
   protected readonly held = isHeldForApproval;
   protected readonly declined = isDeclined;
+
+  /** Whether what it waited for started it (qits-5209), not a person. */
+  protected startedByItself(request: DeploymentRequestDetail): boolean {
+    return !isHeldForApproval(request) && request.autoResolve?.state === 'MET';
+  }
 
   protected gate(request: DeploymentRequestDetail): string {
     return gateLabel(request);
@@ -615,6 +646,7 @@ export class DeploymentRequestPage {
    */
   protected async press(decision: Decision): Promise<void> {
     this.refused.set(null);
+    this.autoStartRefused.set(null);
     if (this.pending() !== decision) {
       this.pending.set(decision);
       return;
