@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "units": [
+    {
+      "unit": "maintenance",
+      "file": "maintenance.md",
+      "entities": null
+    }
+  ]
+}

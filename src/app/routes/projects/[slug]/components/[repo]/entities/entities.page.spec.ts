@@ -55,18 +55,12 @@ describe('EntitiesPage', () => {
     );
   });
 
+  /** As services publish it: which entities a unit holds, it does not say. */
   const DATABASE = {
     formatVersion: 1,
     units: [
-      {
-        unit: 'projects',
-        file: 'projects.md',
-        entities: [
-          { entity: 'eu.wohlben.qits.entities.domain.Project', table: 'project' },
-          { entity: 'eu.wohlben.qits.entities.domain.LegacyPlacement', table: 'legacy_placement' },
-        ],
-      },
-      { unit: 'other', file: 'other.md', entities: [] },
+      { unit: 'projects', file: 'projects.md', entities: null },
+      { unit: 'other', file: 'other.md', entities: null },
     ],
   };
   const DIAGRAM =
@@ -105,6 +99,19 @@ describe('EntitiesPage', () => {
     expect(text(element.querySelector('.unit'))).toContain('1 of 2 tables');
     // The list below stays whole.
     expect(element.querySelectorAll('tr.entity')).toHaveLength(4);
+  });
+
+  it('draws the units it can read, from an older index with a list of entities too', async () => {
+    const version = '2100.1.8';
+    const { element, answer } = await openContractsPage(http, url, versionsAt(version));
+    await answer('entities.json', MAP, version);
+    const entities = [{ entity: 'eu.wohlben.qits.entities.domain.Project', table: 'project' }];
+    const units = DATABASE.units.map((unit) => ({ ...unit, entities }));
+    await answer('database/index.json', { ...DATABASE, units }, version);
+    await answer('database/other.md', null, version, 500);
+    await answer('database/projects.md', DIAGRAM, version);
+    expect(text(element.querySelector('.diagram-error'))).toContain('persistence unit other');
+    expect(element.querySelectorAll('[data-table] a')).toHaveLength(2);
   });
 
   it('says so when the version publishes no database diagram, or it cannot be read', async () => {

@@ -48,8 +48,8 @@ const DEFAULT_ROOM = 960;
 const NARROW = 560;
 const ROOMY = 1040;
 const MIDDLE = 232;
-/** The smallest size the first view shows a drawing at; the rest of a larger one is panned to. */
-const SMALLEST = 0.6;
+/** The smallest size the canvas shows a drawing at. */
+const SMALLEST = 0.2;
 
 interface CardData {
   readonly name: string;
@@ -66,7 +66,7 @@ interface LineData {
  * With `about`, that table stands in the middle with every column, and only the tables it is related
  * to around it, shared between its two sides, or in one column where the canvas is too narrow for
  * three. Without it, the whole unit is drawn with each table's keys: every group of connected tables around its busiest one (or
- * around `centre`), and the tables without a relation below them.
+ * around `centre`), in two columns on a phone, and the tables without a relation below them.
  *
  * `link` draws a table's name for the tables in `linked`: a link whose `after:absolute after:inset-0`
  * makes the whole card the link. A table that is not in `linked` has its name alone. The tables in
@@ -108,7 +108,7 @@ interface LineData {
           [nodes]="nodes()"
           [edges]="edges()"
           [background]="background"
-          [minZoom]="0.2"
+          [minZoom]="smallest"
           [maxZoom]="1.5"
           [nodesDraggable]="false"
           [nodesSelectable]="false"
@@ -278,6 +278,7 @@ export class EntityGraph {
   private readonly canvas = viewChild.required<ElementRef<HTMLElement>>('canvas');
 
   protected readonly background = { type: 'dots' } as const;
+  protected readonly smallest = SMALLEST;
   protected readonly titleKey = ' alone';
   protected readonly controls = [
     { text: '−', label: 'Zoom out', press: () => void this.flow()?.zoomOut() },
@@ -436,7 +437,10 @@ export class EntityGraph {
     return [`${name} ${type}`, ...keys.filter(Boolean)].join(', ');
   }
 
-  /** The first view: as wide as the canvas, as far as that stays readable. */
+  /**
+   * The first view: the whole width of the drawing, so nothing is hidden at a side. That it stays
+   * readable is the layout's work (two columns on a phone).
+   */
   protected frame(): void {
     const { clientWidth } = this.canvas().nativeElement;
     if (!clientWidth) return;

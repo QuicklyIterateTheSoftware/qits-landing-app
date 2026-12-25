@@ -237,7 +237,13 @@ function newestFirst(
                         [tone]="gateToneOf(request)"
                         [fieldOf]="request"
                         [qitsField]="{
-                          derived: ['qualityGate', 'gateSettledAt', 'deployHold', 'gateDetail'],
+                          derived: [
+                            'qualityGate',
+                            'gateSettledAt',
+                            'deployHold',
+                            'gateDetail',
+                            'autoResolve',
+                          ],
                         }"
                       />
                     </td>

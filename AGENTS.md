@@ -2149,6 +2149,23 @@ Refresh reads all three again. The pact adds "a deployment request that deployed
 approval" (with `approveDeploymentRequest`), "… held for decline" (with `declineDeploymentRequest`
 and its recorded note) and "the deployments of an environment asked for by its name".
 
+A held deployment can start by itself (qits-5209): once a release request is FINALIZED, or once a
+toggle has a value. `app-deployment-auto-start` (`patterns/deployments/deployment-auto-start/`), the
+row "Automatic start" of the request's page, draws `autoResolve` by its `state`: `null` the form,
+`WAITING` what it waits for with Change and Remove (`follows`, the successor of a replaced release
+request, is the one that counts and is linked; `detail` is why the last try failed), `IMPOSSIBLE` why
+and the form again, `MET` "Started by itself: …" in place of "Approved by …" and of the gate's detail,
+which says the same, `NOT_USED` nothing. It never blocks Approve or Decline. It writes through
+`SET_AUTO_RESOLVE` and `REMOVE_AUTO_RESOLVE` (`set-auto-resolve`, `remove-auto-resolve`), whose answer
+is the read's envelope; a refusal is shown in the service's own `message`, and after a 409 the page
+reads the request again and keeps the message, also when the request is no longer held. The toggles to
+choose from are `TOGGLE_LIST`, read only when the toggle is chosen; a 403 there leaves the release
+request possible. A toggle is read for "everybody else", so rules that name users do not count, which
+the page says. A release request's link opens in the open project, as every text reference does: the
+answer does not name its project. `gateLabel` reads "Held, starts by itself" while it waits, on the
+lists too. A start by itself sends `DeploymentQueued`, which the pages follow; no event says that a
+condition was set or became impossible (Refresh).
+
 `deployments/requests/by-release/<repository>/<version>` (`DeploymentRequestsByReleasePage`, qits-2323,
 the retired frontend's `deployment-requests/by-release/…` resolver, declared before
 `requests/:requestId`) is the requests one release produced, where the release request page's "The
@@ -2656,23 +2673,28 @@ The two entities pages draw a graph of tables (qits-5221), read from the bundle'
 `database/index.json` (`asDatabaseIndex`, `core/contracts/database-diagram.ts`) and the
 `database/<file>.md` of a unit, whose fenced `erDiagram` text `parseErDiagram`
 (`core/contracts/er-diagram.ts`) reads into tables, columns and relations. It knows the form
-`qits database diagram` writes and skips any other line. The entity page reads the unit holding its
-entity (`ContractsBundles.readDiagram`) and draws the entity's table among the ones a foreign key
-joins it to; the entities page reads every unit (`readUnits`) and narrows it by the URL's `table`,
+`qits database diagram` writes and skips any other line. Both pages read every unit
+(`ContractsBundles.readUnits`). Which entity a table stores is what the diagram's comment and
+`entities.json` say (`tableEntities`: the class, else the table's name), never the index: its
+`entities` list is `null` in many published bundles, which stay as they are. The entity page draws
+its entity's table, from the unit that shows it, among the ones a foreign key joins it to; the
+entities page draws every unit and narrows it by the URL's `table`,
 `steps` and `marking` (`narrowTables`; the marking is the entity map's, the diagram file knows only
 `service`). `<ui-entity-graph>` (`ui/components/entity-graph/`) draws both on an `ngx-vflow` canvas
 for reading. `entity-layout.ts` computes every place from the cards' rows; nothing is measured but
 the canvas's width. Tables stand in columns by their distance from a middle table, shared between its
-two sides by height, whichever way the foreign keys point (`sharedSides`, one rule for both pages; one
-side on a phone), and lines run in the channels between columns, each on a track of its own. No card overlaps another, no line runs
+two sides by height, whichever way the foreign keys point (`sharedSides`, one rule for both pages).
+On a phone there are two columns: what is further out stands in the second as well. The first view
+always shows the drawing's whole width. Lines run in the channels between columns, each on a track of its own. No card overlaps another, no line runs
 over a card or along another line: `entity-layout.spec.ts` holds that for each table of the real
 files in `src/testing/database/` (copies of services' `docs/database/`, never edited), and for each
 narrowing. A row's height is in the layout and in the template: change both. A card without an
-entity page has a dashed border and no link. A 404 on the index, no unit listing the entity or a
-file that draws no table is a sentence, never the file's text. No qits-artifacts recording holds a
-bundle's `database/` files yet: the pact binds the index as the JSON `entities.json` read and the
+entity page has a dashed border and no link. A 404 on the index, no unit showing the entity or a
+file that draws no table is a sentence, never the file's text; a unit that
+cannot be read leaves the others as they are. No qits-artifacts recording holds a bundle's `database/` files yet: the pact binds the index as the JSON `entities.json` read and the
 diagram as the docs store's Markdown answer (`a repository with published changelogs`), and the
 browser specs answer them with the real files (`testing/browser/database-files.ts`).
+A test's bundle file is a copy of a published one, not made up in the shape the code expects.
 
 Every release publishes the freezes as the docs site `@routes/qits-landing` (ticket qits-1948,
 `contracts.routes` in `.config/qits/release.yml`), only when they changed: the release step hashes

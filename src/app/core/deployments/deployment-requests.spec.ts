@@ -14,6 +14,7 @@ import {
   isRefused,
   priorityLabel,
   priorityTone,
+  startsByItself,
   movingWord,
   newestActive,
   requestLifecycle,
@@ -66,6 +67,19 @@ describe('deployment requests', () => {
     expect(isHeldForApproval(PENDING)).toBe(false);
     // A settled request is never held, whatever its flag says.
     expect(isHeldForApproval({ ...REFUSED, deployHold: true })).toBe(false);
+  });
+
+  it('says that a held request starts by itself only while it waits for something', () => {
+    const waiting: GatedRequest = { ...HELD, autoResolve: { state: 'WAITING' } };
+    expect(startsByItself(waiting)).toBe(true);
+    expect(gateLabel(waiting)).toBe('Held, starts by itself');
+    expect(gateTone(waiting)).toBe('warning');
+    for (const autoResolve of [undefined, null, { state: 'IMPOSSIBLE' }]) {
+      expect(gateLabel({ ...HELD, autoResolve })).toBe('Held for manual deployment');
+    }
+    // Once settled, what it waited for says nothing about its gate.
+    expect(gateLabel({ ...MET('ACTIVE'), autoResolve: { state: 'MET' } })).toBe('Gate met');
+    expect(startsByItself({ ...REFUSED, autoResolve: { state: 'WAITING' } })).toBe(false);
   });
 
   it('counts QUEUED, STARTING and SPEC_UNREADABLE as in flight', () => {

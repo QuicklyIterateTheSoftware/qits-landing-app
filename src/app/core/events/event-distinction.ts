@@ -147,6 +147,7 @@ export const EVENT_DISTINCTIONS: Readonly<Record<string, Distinction>> = {
     field('agy', { prefix: 'agy ' }),
   ),
   TargetOomKilled: of(field('targetName'), field('delta', { prefix: '+', suffix: ' OOM kills' })),
+  ToggleChanged: of(field('slug'), field('change')),
   // A needed branch has no id, and a needed date is its own `neededStatus` (qits-5194).
   WorkNeedMet: of(
     field('neededQualifiedId'),

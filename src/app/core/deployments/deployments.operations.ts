@@ -6,9 +6,12 @@ import {
   listApplications,
   listDeploymentRequests,
   listDeployments,
+  removeAutoResolve,
+  setAutoResolve,
 } from '../../api/deployments';
 import {
   CHANGED_DEPLOYMENT_REQUEST,
+  DEPLOYMENT_REFUSAL,
   GET_DEPLOYMENT_REQUEST,
   LIST_APPLICATION_CONTAINERS,
   LIST_APPLICATIONS,
@@ -123,4 +126,34 @@ export const DECLINE_DEPLOYMENT_REQUEST = qitsOperation({
   method: 'POST',
   call: declineDeploymentRequest,
   consumes: CHANGED_DEPLOYMENT_REQUEST,
+});
+
+/**
+ * Let a request held for a manual deployment start by itself (`setAutoResolve`, qits-5209): once a
+ * release request is FINALIZED (`{ releaseRequest }`), or once a toggle has a value
+ * (`{ toggle, value }`). It takes the place of what was set before. The answer is the request, with
+ * its queued deployment when the condition holds already. Refused with a `message`: 400 for a release
+ * request or toggle that does not exist, 409 when it can never happen or the request is no longer
+ * held, 503 when qits-release or qits-toggles could not be asked.
+ */
+export const SET_AUTO_RESOLVE = qitsOperation({
+  provider: 'qits-deployments-goservice',
+  operationId: 'setAutoResolve',
+  method: 'PUT',
+  call: setAutoResolve,
+  consumes: CHANGED_DEPLOYMENT_REQUEST,
+  errorConsumes: DEPLOYMENT_REFUSAL,
+});
+
+/**
+ * Take that back (`removeAutoResolve`, qits-5209): the request stays held and waits for a person
+ * again. The answer is the request; nothing set is a 200 too. 409: no longer held.
+ */
+export const REMOVE_AUTO_RESOLVE = qitsOperation({
+  provider: 'qits-deployments-goservice',
+  operationId: 'removeAutoResolve',
+  method: 'DELETE',
+  call: removeAutoResolve,
+  consumes: CHANGED_DEPLOYMENT_REQUEST,
+  errorConsumes: DEPLOYMENT_REFUSAL,
 });

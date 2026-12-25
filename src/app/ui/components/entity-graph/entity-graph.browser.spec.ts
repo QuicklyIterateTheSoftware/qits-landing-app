@@ -57,7 +57,7 @@ describe('EntityGraph', () => {
   });
 
   it.each(DATABASE_NAMES)('as drawn, keeps cards and lines of qits-%s apart', async (name) => {
-    for (const width of [1120, 390]) {
+    for (const width of [1120, 390, 360]) {
       const { fixture, host } = await render(width, 1000);
       fixture.componentInstance.diagram.set(databaseDiagram(name));
       for (const about of [undefined, ...databaseDiagram(name).tables.map((t) => t.name)]) {
@@ -71,6 +71,15 @@ describe('EntityGraph', () => {
           rect: card.getBoundingClientRect(),
         }));
         expect(boxes.filter(({ fits }) => !fits)).toEqual([]);
+        // The first view shows the whole width.
+        const canvas = host.querySelector('[data-canvas]')!.getBoundingClientRect();
+        const beyond = boxes.filter(
+          ({ rect }) => rect.left < canvas.left || rect.right > canvas.right,
+        );
+        expect(
+          beyond.map((box) => box.name),
+          `${about} in ${width} px`,
+        ).toEqual([]);
         for (const [index, { rect: a }] of boxes.entries()) {
           for (const { rect: b } of boxes.slice(index + 1)) {
             const apart =

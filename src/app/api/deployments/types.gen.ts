@@ -15,7 +15,7 @@ export type EndpointList = {
 
 export type DeclaredEndpoint = {
     /**
-     * The same across the versions of the application, for as long as it declares this endpoint unchanged. undeclared:<service>:<port> for an open port that no deployed release publishes, served:<project>:<path> for a path that is still served and declared no more
+     * The same across the versions of the application, for as long as it declares this endpoint unchanged, and longer for a refused one. undeclared:<service>:<port> for an open port that no deployed release publishes, served:<project>:<path> for a path that is still served and declared no more
      */
     id: string;
     environmentName: string;
@@ -31,11 +31,11 @@ export type DeclaredEndpoint = {
     target: string;
     cookies: Array<string>;
     /**
-     * Where the published port leads. Not part of the endpoint: it may change without another approval. Null for a path, and until the next deployment of an application that was deployed before this was kept
+     * Where the published port leads. Not part of the endpoint: another one is the same endpoint. Null for a path, and until the next deployment of an application that was deployed before this was kept
      */
     containerPort: number | null;
     /**
-     * False: declared by a release that is not deployed
+     * False: no deployed release declares it
      */
     deployed: boolean;
     /**
@@ -47,20 +47,20 @@ export type DeclaredEndpoint = {
      */
     stillServed: boolean | null;
     /**
-     * What a person has answered
+     * refused: a person closed it. undeclared: open or still served although no deployed release declares it. allowed: everything else; `refused` says why the application may not have it all the same
      */
-    state: 'waiting' | 'approved' | 'refused';
+    state: 'allowed' | 'refused' | 'undeclared';
     /**
-     * Who answered. qits-5003 for the ports of qits-public and the gateway, which were open before
+     * Who refused it or opened it again, null when nobody did
      */
     decidedBy: string | null;
     decidedAt: string | null;
     /**
-     * Why the application does not have the endpoint, null when at most a person's approval is missing
+     * Why the application does not have the endpoint, null when it does, once it is deployed
      */
     refused: string | null;
     /**
-     * What else to know of the answer: an approved path serves every longer one of the same application, also a refused one
+     * What else to know: a public path serves every longer one of the same application, also a refused one
      */
     note: string | null;
     /**
@@ -128,6 +128,24 @@ export type ActiveApplication = {
     status: string;
 };
 
+/**
+ * What a held deployment waits for: either a release request, or a toggle and its value
+ */
+export type AutoResolveRequest = {
+    /**
+     * Start it when this release request is FINALIZED: its qualified id, qits-ci-rr-141, of any project.
+     */
+    releaseRequest?: string | null;
+    /**
+     * Start it when this toggle has the value given beside it: its slug, new-ui. It is read as "everybody else", so a rule that names people does not count.
+     */
+    toggle?: string | null;
+    /**
+     * The value the toggle has to have, true or false. Needed with a toggle, and refused without one.
+     */
+    value?: boolean | null;
+};
+
 export type Bridged = {
     service: string;
     networks: Array<string>;
@@ -158,14 +176,18 @@ export type CreateEnvironmentRequest = {
 
 export type DeclineRequest = {
     /**
-     * Why it is declined. Appears in the gate detail, after the person's name.
+     * Why it is declined. Appears in the gate detail, after the name of whoever declines it.
      */
     note?: string | null;
 };
 
 export type DecommissionRequest = {
     /**
-     * A repository whose published artifacts are the application's too, by name. Repeat it for more. The repositories the release ledger knows are purged without it.
+     * The slug of the project whose artifacts are purged. Needed only where neither a deployment nor the release ledger names one project; another project than the one on record is refused.
+     */
+    project?: string | null;
+    /**
+     * A repository whose published artifacts are the application's too, by name. Repeat it for more. The repositories of the application's project that the release ledger knows are purged without it.
      */
     repositories?: Array<string>;
 };
@@ -256,6 +278,10 @@ export type ListSettingsResponse = {
     settings: Array<PdSettingDto>;
 };
 
+export type ListToggleClaimsResponse = {
+    claims: Array<PdToggleClaimDto>;
+};
+
 export type Misplaced = {
     service: string;
     placement: string;
@@ -267,9 +293,10 @@ export type Message = {
 };
 
 export type OperationResponse = {
-    applicationId: string;
     applicationName: string;
-    environmentId: string;
+    /**
+     * Null for an application on no environment, and when the name could not be read
+     */
     environmentName: string | null;
     serviceName: string;
     deploymentId: string;
@@ -280,20 +307,13 @@ export type OperationResponse = {
 };
 
 export type StartResponse = {
-    applicationId: string;
     applicationName: string;
-    environmentId: string;
     environmentName: string | null;
     deploymentId: string;
     version: string;
 };
 
 export type PdApplicationDto = {
-    id: string;
-    /**
-     * The application's name, whatever its repository is called. The repository is repositoryName
-     */
-    repoId: string;
     /**
      * The repository the application was last deployed from in this environment, by its present name; it is often not the application's name. Null until a first deployment of it succeeded
      */
@@ -303,13 +323,53 @@ export type PdApplicationDto = {
      */
     projectSlug: string | null;
     name: string;
-    environmentId: string | null;
+    /**
+     * Null for an application that is linked into no environment
+     */
     environmentName: string | null;
     availableOnEnv: boolean;
     branch: string | null;
     healthPath: string | null;
     createdAt: Instant;
 };
+
+/**
+ * What a held deployment waits for before it starts by itself. Either releaseRequest is set, or toggle and value
+ */
+export type PdAutoResolveDto = {
+    /**
+     * The qualified id of the release request that has to be FINALIZED
+     */
+    releaseRequest: string | null;
+    /**
+     * The release request that took its place, when it was replaced. This one counts
+     */
+    follows: string | null;
+    /**
+     * The slug of the toggle
+     */
+    toggle: string | null;
+    /**
+     * The value the toggle has to have
+     */
+    value: boolean | null;
+    state: PdAutoResolveState;
+    /**
+     * Why it can never be met any more. While it is WAITING: why the last look at it, or the start, failed; it is tried again
+     */
+    detail: string | null;
+    setBy: string;
+    setAt: Instant;
+    /**
+     * When it was MET, or became IMPOSSIBLE
+     */
+    endedAt: string | null;
+};
+
+/**
+ * WAITING: not met yet. MET: the deployment was started by it. IMPOSSIBLE: it can never be met any more, and a person has to decide. NOT_USED: somebody started or declined the deployment before it was met
+ */
+export type PdAutoResolveState = 'WAITING' | 'MET' | 'IMPOSSIBLE' | 'NOT_USED';
 
 export type PdDatabaseClaimDto = {
     database: string;
@@ -334,8 +394,10 @@ export type PdDecommissionDto = {
 
 export type PdDeploymentDto = {
     id: string;
-    applicationId: string;
     applicationName: string;
+    /**
+     * Null when the environment was deleted since, or its name could not be read
+     */
     environmentName: string | null;
     version: string | null;
     commitSha: string | null;
@@ -354,14 +416,12 @@ export type PdDeploymentRequestDto = {
     variant: string | null;
     variants: Array<string>;
     version: string;
-    environmentId: string | null;
     /**
      * Null when the environment was deleted since
      */
     environmentName: string | null;
     packageName: string | null;
     priority: string | null;
-    repoId: string | null;
     /**
      * The present name of the release's repository, also after a rename. Null when no release of it told its name
      */
@@ -377,24 +437,26 @@ export type PdDeploymentRequestDto = {
     gateSettledAt: string | null;
     deploymentStatus: PdDeploymentStatus | null;
     /**
-     * It is, or was, held: because its release was, or for the ports in waitingEndpoints
+     * It is, or was, held for manual deployment
      */
     deployHold: boolean;
-    /**
-     * The ids of the published ports it was held for. While one of them is not approved, only a person can approve or decline the request.
-     */
-    waitingEndpoints: Array<string>;
     releaseRequestQualifiedId: string | null;
+    /**
+     * Who started it. When it started by itself: auto-resolve, with what it waited for
+     */
     approvedBy: string | null;
     approvedAt: string | null;
     declinedBy: string | null;
     declinedAt: string | null;
+    /**
+     * What it waits for, or waited for, to start by itself. Null when nothing was set
+     */
+    autoResolve: PdAutoResolveDto | null;
 };
 
 export type PdDeploymentStatus = 'QUEUED' | 'STARTING' | 'ACTIVE' | 'IMAGE_MISSING' | 'SPEC_UNREADABLE' | 'FAILED' | 'ROLLED_BACK' | 'SUPERSEDED' | 'GONE' | 'SCALED_TO_ZERO' | 'DECLARATION_REFUSED' | 'DECOMMISSIONED';
 
 export type PdEnvironmentDto = {
-    id: string;
     name: string;
     network: string;
     designated: boolean;
@@ -460,6 +522,23 @@ export type PdSettingsPreviewDto = {
     text: string;
 };
 
+export type PdToggleClaimDto = {
+    /**
+     * The toggle
+     */
+    slug: string;
+    /**
+     * The value the deployment waits for
+     */
+    value: boolean;
+    applicationName: string;
+    version: string;
+    /**
+     * Null when the environment was deleted since
+     */
+    environmentName: string | null;
+};
+
 export type PendingRequest = {
     id: string;
     applicationName: string;
@@ -502,7 +581,6 @@ export type PutSettingRequest = {
 
 export type RedeployResponse = {
     applicationName: string;
-    environmentId: string;
     environmentName: string | null;
     deploymentId: string;
     version: string;
@@ -515,12 +593,14 @@ export type RedeployResponse = {
 };
 
 export type Refused = {
-    principal: string;
+    /**
+     * Null when the declaration is a project's: projectSlug names the project
+     */
     application: string | null;
     deployedVersion: string | null;
     reason: string;
     /**
-     * The slug of the project, when the principal is one.
+     * The slug of the project that the grant is for. Null when it is an application's
      */
     projectSlug: string | null;
 };
@@ -557,7 +637,6 @@ export type ResolverDriftDto = {
 
 export type RetireResponse = {
     applicationName: string;
-    environmentId: string;
     environmentName: string | null;
     serviceName: string;
     deploymentId: string;
@@ -566,7 +645,9 @@ export type RetireResponse = {
 
 export type RetirementResponse = {
     applicationName: string;
-    environmentId: string;
+    /**
+     * Null for an application on no environment, and when the name could not be read
+     */
     environmentName: string | null;
     currentDeploymentId: string | null;
     previousStatus: string | null;
@@ -587,7 +668,6 @@ export type RollbackRequest = {
 
 export type RollbackResponse = {
     applicationName: string;
-    environmentId: string;
     environmentName: string | null;
     fromVersion: string;
     toVersion: string;
@@ -595,7 +675,9 @@ export type RollbackResponse = {
 };
 
 export type Route = {
-    principal: string;
+    /**
+     * Null when the route is a project's: projectSlug names the project
+     */
     application: string | null;
     environment: string | null;
     deployedVersion: string | null;
@@ -605,7 +687,7 @@ export type Route = {
     inject: string | null;
     methods: Array<string>;
     /**
-     * The slug of the project, when the principal is one.
+     * The slug of the project that the grant is for. Null when it is an application's
      */
     projectSlug: string | null;
 };
@@ -691,7 +773,7 @@ export type ListApplicationsResponse2 = ListApplicationsResponses[keyof ListAppl
 
 export type DecommissionApplicationData = {
     /**
-     * Repositories to purge beside the ones the release ledger knows; may be omitted. Naming at least one lets a never-deployed application be purged
+     * The application's project, where the records do not name one, and repositories to purge beside the ones the release ledger knows; may be omitted. Naming at least one repository lets a never-deployed application be purged
      */
     body?: DecommissionRequest;
     path: {
@@ -711,7 +793,7 @@ export type DecommissionApplicationData = {
 
 export type DecommissionApplicationErrors = {
     /**
-     * Not an application's name, or a repository that is not a repository name
+     * Not an application's name, or a repository that is not a repository name, or a project that is not a slug
      */
     400: Message;
     /**
@@ -727,7 +809,7 @@ export type DecommissionApplicationErrors = {
      */
     404: Message;
     /**
-     * It is still deployed, or the deploy worker still has work for it, or it was never deployed here but has deployments or a request waiting for approval elsewhere
+     * It is still deployed, or the deploy worker still has work for it, or it was never deployed here but has deployments or a held request elsewhere, or its project cannot be determined and the body names none, or the body names another project than the one on record. Nothing was retired or purged
      */
     409: Message;
     /**
@@ -1170,6 +1252,33 @@ export type ListIdpClientClaimsResponses = {
 
 export type ListIdpClientClaimsResponse2 = ListIdpClientClaimsResponses[keyof ListIdpClientClaimsResponses];
 
+export type ListToggleClaimsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/deployments/api/claims/toggles';
+};
+
+export type ListToggleClaimsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListToggleClaimsResponses = {
+    /**
+     * One entry per held deployment that waits for a toggle and can still start. One that a newer release has replaced is not in it
+     */
+    200: ListToggleClaimsResponse;
+};
+
+export type ListToggleClaimsResponse2 = ListToggleClaimsResponses[keyof ListToggleClaimsResponses];
+
 export type ListDeploymentRequestsData = {
     body?: never;
     path?: never;
@@ -1362,6 +1471,101 @@ export type DeclineDeploymentRequestResponses = {
 };
 
 export type DeclineDeploymentRequestResponse = DeclineDeploymentRequestResponses[keyof DeclineDeploymentRequestResponses];
+
+export type RemoveAutoResolveData = {
+    body?: never;
+    path: {
+        /**
+         * The deployment request's id, as qits-deployments names it.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/deployments/api/deployment-requests/{id}/auto-resolve';
+};
+
+export type RemoveAutoResolveErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such deployment request
+     */
+    404: Message;
+    /**
+     * The request is not held, or its gate already settled
+     */
+    409: Message;
+};
+
+export type RemoveAutoResolveError = RemoveAutoResolveErrors[keyof RemoveAutoResolveErrors];
+
+export type RemoveAutoResolveResponses = {
+    /**
+     * The request, which is still held and waits for a person
+     */
+    200: DeploymentRequestResponse;
+};
+
+export type RemoveAutoResolveResponse = RemoveAutoResolveResponses[keyof RemoveAutoResolveResponses];
+
+export type SetAutoResolveData = {
+    /**
+     * Either releaseRequest, or toggle and value
+     */
+    body: AutoResolveRequest;
+    path: {
+        /**
+         * The deployment request's id, as qits-deployments names it.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/deployments/api/deployment-requests/{id}/auto-resolve';
+};
+
+export type SetAutoResolveErrors = {
+    /**
+     * Neither or both of releaseRequest and toggle, a value missing or without a toggle, a malformed id or slug, or a release request or toggle that does not exist
+     */
+    400: Message;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such deployment request
+     */
+    404: Message;
+    /**
+     * The request is not held or its gate already settled; its version is no longer the application's newest release; the release request can never be FINALIZED any more; or it is the deployment's own, or waits for this deployment itself, and the message says how
+     */
+    409: Message;
+    /**
+     * qits-release or qits-toggles gave no usable answer; nothing was changed
+     */
+    503: Message;
+};
+
+export type SetAutoResolveError = SetAutoResolveErrors[keyof SetAutoResolveErrors];
+
+export type SetAutoResolveResponses = {
+    /**
+     * Set; the request, and its queued deployment when it was met already
+     */
+    200: DeploymentRequestResponse;
+};
+
+export type SetAutoResolveResponse = SetAutoResolveResponses[keyof SetAutoResolveResponses];
 
 export type ListDeploymentsData = {
     body?: never;
@@ -1924,13 +2128,18 @@ export type GetRepositoryActiveDeploymentsData = {
     path: {
         repositoryName: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The slug of the repository's project: qits. With it, a deployment or request that is known to be another project's does not count; one whose project cannot be determined does. Without it, the repositories of this name in all projects count as one.
+         */
+        project?: string;
+    };
     url: '/deployments/api/repositories/{repositoryName}/active';
 };
 
 export type GetRepositoryActiveDeploymentsErrors = {
     /**
-     * repositoryName is blank
+     * repositoryName or project is blank, or project is an id instead of a slug
      */
     400: Message;
     /**

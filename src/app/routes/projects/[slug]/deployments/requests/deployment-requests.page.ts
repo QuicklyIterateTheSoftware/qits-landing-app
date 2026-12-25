@@ -213,6 +213,7 @@ interface RequestGroup {
                                     'gateSettledAt',
                                     'deployHold',
                                     'gateDetail',
+                                    'autoResolve',
                                   ],
                                 }"
                               />
