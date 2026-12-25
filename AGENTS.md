@@ -2149,6 +2149,23 @@ Refresh reads all three again. The pact adds "a deployment request that deployed
 approval" (with `approveDeploymentRequest`), "… held for decline" (with `declineDeploymentRequest`
 and its recorded note) and "the deployments of an environment asked for by its name".
 
+A held deployment can start by itself (qits-5209): once a release request is FINALIZED, or once a
+toggle has a value. `app-deployment-auto-start` (`patterns/deployments/deployment-auto-start/`), the
+row "Automatic start" of the request's page, draws `autoResolve` by its `state`: `null` the form,
+`WAITING` what it waits for with Change and Remove (`follows`, the successor of a replaced release
+request, is the one that counts and is linked; `detail` is why the last try failed), `IMPOSSIBLE` why
+and the form again, `MET` "Started by itself: …" in place of "Approved by …" and of the gate's detail,
+which says the same, `NOT_USED` nothing. It never blocks Approve or Decline. It writes through
+`SET_AUTO_RESOLVE` and `REMOVE_AUTO_RESOLVE` (`set-auto-resolve`, `remove-auto-resolve`), whose answer
+is the read's envelope; a refusal is shown in the service's own `message`, and after a 409 the page
+reads the request again and keeps the message, also when the request is no longer held. The toggles to
+choose from are `TOGGLE_LIST`, read only when the toggle is chosen; a 403 there leaves the release
+request possible. A toggle is read for "everybody else", so rules that name users do not count, which
+the page says. A release request's link opens in the open project, as every text reference does: the
+answer does not name its project. `gateLabel` reads "Held, starts by itself" while it waits, on the
+lists too. A start by itself sends `DeploymentQueued`, which the pages follow; no event says that a
+condition was set or became impossible (Refresh).
+
 `deployments/requests/by-release/<repository>/<version>` (`DeploymentRequestsByReleasePage`, qits-2323,
 the retired frontend's `deployment-requests/by-release/…` resolver, declared before
 `requests/:requestId`) is the requests one release produced, where the release request page's "The

@@ -20,6 +20,8 @@ export interface GatedRequest {
   readonly gateDetail?: string | null;
   readonly deployHold?: boolean | null;
   readonly deploymentStatus?: string | null;
+  /** What a held request waits for before it starts by itself (qits-5209); null for nothing. */
+  readonly autoResolve?: { readonly state?: string | null } | null;
 }
 
 /**
@@ -65,6 +67,11 @@ export function isHeldForApproval(request: GatedRequest): boolean {
   return (request.gateDetail ?? '').startsWith(HELD_DETAIL);
 }
 
+/** Whether the request is held and starts by itself once what was set for it happens (qits-5209). */
+export function startsByItself(request: GatedRequest): boolean {
+  return isHeldForApproval(request) && request.autoResolve?.state === 'WAITING';
+}
+
 /**
  * Whether a person or an agent declined the request's hold (qits-2271): settled UNMET with
  * `declinedAt`, nothing queued, the release request WITHDRAWN. A decline is final.
@@ -84,8 +91,9 @@ export function isCompletedRequest(request: GatedRequest): boolean {
   return status == null || !isInFlight(status);
 }
 
-/** The gate's word: held, in the gate, met or unmet. */
+/** The gate's word: held (and starting by itself, or not), in the gate, met or unmet. */
 export function gateLabel(request: GatedRequest): string {
+  if (startsByItself(request)) return 'Held, starts by itself';
   if (isHeldForApproval(request)) return 'Held for manual deployment';
   if (isPendingGate(request)) return 'In the gate';
   return request.qualityGate === 'MET' ? 'Gate met' : 'Gate unmet';

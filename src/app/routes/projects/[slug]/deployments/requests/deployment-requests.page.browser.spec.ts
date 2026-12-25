@@ -42,6 +42,7 @@ describe('DeploymentRequestsPage (screenshots)', () => {
 
   const WITH_REQUESTS = 'a project with deployment requests asked for by its slug';
   const WITHOUT_REQUESTS = 'a project with no deployment requests asked for by its slug';
+  const STARTS_BY_ITSELF = 'a held deployment request that waits for a release request';
   const LIST = '/deployments/api/deployment-requests';
 
   /** The open requests reads. */
@@ -97,6 +98,13 @@ describe('DeploymentRequestsPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('loaded', { kind: 'DATA' });
     await shootShellMenus(opened, 'loaded');
+  });
+
+  it('says in the gate that a held request starts by itself', async () => {
+    const { view } = await answered(STARTS_BY_ITSELF);
+    await expect
+      .element(view.getByRole('region', { name: 'Pending' }))
+      .toMatchTextContent('Held, starts by itself');
   });
 
   it('reads the requests again on Refresh', async () => {

@@ -55,6 +55,12 @@ const LIVE: readonly (readonly [string, object, object])[] = [
     { applicationName: 'qits-events', version: '2026.1224.1' },
   ],
   [
+    // The payload of qits-5209.
+    'ToggleChanged',
+    { slug: 'new-ui', version: 3, change: 'RULES', changedAt: '2026-12-25T08:00:00Z' },
+    { slug: 'new-ui', version: 3, change: 'TIME', changedAt: '2026-12-25T09:00:00Z' },
+  ],
+  [
     'BranchDeliveryChanged',
     { branch: 'ticket/qits-2914', step: 'JOINED' },
     { branch: 'ticket/qits-2914', step: 'LIVE' },

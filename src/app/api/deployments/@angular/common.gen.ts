@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AlignResolversData, AlignResolversResponse, ApproveDeploymentRequestData, ApproveDeploymentRequestResponse, ApproveEndpointData, ApproveEndpointResponse, CheckHostClaimsData, CheckHostClaimsResponse, CreateEnvironmentData, CreateEnvironmentResponse, DeclineDeploymentRequestData, DeclineDeploymentRequestResponse, DecommissionApplicationData, DecommissionApplicationResponse, DeleteEnvironmentData, DeleteEnvironmentResponse, DeleteServiceData, DeleteServiceResponse, DeleteSettingData, DeleteSettingResponse, GetDeploymentRequestData, GetDeploymentRequestResponse, GetEgressGrantsData, GetEgressGrantsResponse, GetEnvironmentData, GetEnvironmentResponse, GetPublicClaimsData, GetPublicClaimsResponse, GetRepositoryActiveDeploymentsData, GetRepositoryActiveDeploymentsResponse, GetResolverDriftData, GetResolverDriftResponse, GetSplitCheckData, GetSplitCheckResponse, ListApplicationsData, ListApplicationsResponse2, ListDatabaseClaimsData, ListDatabaseClaimsResponse2, ListDecommissionsData, ListDecommissionsResponse2, ListDeploymentRequestsData, ListDeploymentRequestsResponse2, ListDeploymentsData, ListDeploymentsResponse2, ListEndpointsData, ListEndpointsResponse, ListEnvironmentLinksData, ListEnvironmentLinksResponse, ListEnvironmentsData, ListEnvironmentsResponse2, ListIdpClientClaimsData, ListIdpClientClaimsResponse2, ListNamesData, ListNamesResponse, ListPinsData, ListPinsResponse2, ListPublicNamesData, ListPublicNamesResponse, ListServicesData, ListServicesResponse2, ListSettingsData, ListSettingsResponse2, PreviewSettingsData, PreviewSettingsResponse, PutSettingData, PutSettingResponse, RedeployApplicationData, RedeployApplicationResponse, RefuseEndpointData, RefuseEndpointResponse, RestartApplicationData, RestartApplicationResponse, RetireApplicationData, RetireApplicationResponse, RollbackApplicationData, RollbackApplicationResponse, ScaleApplicationData, ScaleApplicationResponse, SoftwareReleasedData, StartApplicationData, StartApplicationResponse, UpdateEnvironmentData, UpdateEnvironmentResponse, UpsertServiceData, UpsertServiceResponse } from '../types.gen';
+import type { AlignResolversData, AlignResolversResponse, ApproveDeploymentRequestData, ApproveDeploymentRequestResponse, ApproveEndpointData, ApproveEndpointResponse, CheckHostClaimsData, CheckHostClaimsResponse, CreateEnvironmentData, CreateEnvironmentResponse, DeclineDeploymentRequestData, DeclineDeploymentRequestResponse, DecommissionApplicationData, DecommissionApplicationResponse, DeleteEnvironmentData, DeleteEnvironmentResponse, DeleteServiceData, DeleteServiceResponse, DeleteSettingData, DeleteSettingResponse, GetDeploymentRequestData, GetDeploymentRequestResponse, GetEgressGrantsData, GetEgressGrantsResponse, GetEnvironmentData, GetEnvironmentResponse, GetPublicClaimsData, GetPublicClaimsResponse, GetRepositoryActiveDeploymentsData, GetRepositoryActiveDeploymentsResponse, GetResolverDriftData, GetResolverDriftResponse, GetSplitCheckData, GetSplitCheckResponse, ListApplicationsData, ListApplicationsResponse2, ListDatabaseClaimsData, ListDatabaseClaimsResponse2, ListDecommissionsData, ListDecommissionsResponse2, ListDeploymentRequestsData, ListDeploymentRequestsResponse2, ListDeploymentsData, ListDeploymentsResponse2, ListEndpointsData, ListEndpointsResponse, ListEnvironmentLinksData, ListEnvironmentLinksResponse, ListEnvironmentsData, ListEnvironmentsResponse2, ListIdpClientClaimsData, ListIdpClientClaimsResponse2, ListNamesData, ListNamesResponse, ListPinsData, ListPinsResponse2, ListPublicNamesData, ListPublicNamesResponse, ListServicesData, ListServicesResponse2, ListSettingsData, ListSettingsResponse2, ListToggleClaimsData, ListToggleClaimsResponse2, PreviewSettingsData, PreviewSettingsResponse, PutSettingData, PutSettingResponse, RedeployApplicationData, RedeployApplicationResponse, RefuseEndpointData, RefuseEndpointResponse, RemoveAutoResolveData, RemoveAutoResolveResponse, RestartApplicationData, RestartApplicationResponse, RetireApplicationData, RetireApplicationResponse, RollbackApplicationData, RollbackApplicationResponse, ScaleApplicationData, ScaleApplicationResponse, SetAutoResolveData, SetAutoResolveResponse, SoftwareReleasedData, StartApplicationData, StartApplicationResponse, UpdateEnvironmentData, UpdateEnvironmentResponse, UpsertServiceData, UpsertServiceResponse } from '../types.gen';
 
 /**
  * Every application deployed here — environment applications and platform services
@@ -117,6 +117,16 @@ export const listIdpClientClaimsRequest = <ThrowOnError extends boolean = false>
 });
 
 /**
+ * Every toggle that a held deployment waits for, ordered by toggle — qits-toggles' read for telling a toggle that is still needed from one that nobody uses
+ */
+export const listToggleClaimsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListToggleClaimsData, ThrowOnError>): HttpRequest<ListToggleClaimsResponse2> => (options?.client ?? client).requestOptions<ListToggleClaimsResponse2, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/deployments/api/claims/toggles',
+    ...options
+});
+
+/**
  * Deployment requests, newest-first — by environment, by project, or by (repository, version)
  */
 export const listDeploymentRequestsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListDeploymentRequestsData, ThrowOnError>): HttpRequest<ListDeploymentRequestsResponse2> => (options?.client ?? client).requestOptions<ListDeploymentRequestsResponse2, ThrowOnError>({
@@ -137,7 +147,7 @@ export const getDeploymentRequestRequest = <ThrowOnError extends boolean = false
 });
 
 /**
- * Approve a deployment request held for manual approval — its deployment is queued and runs on the worker
+ * Deploy a deployment request held for manual deployment — its deployment is queued and runs on the worker
  */
 export const approveDeploymentRequestRequest = <ThrowOnError extends boolean = false>(options: Options<ApproveDeploymentRequestData, ThrowOnError>): HttpRequest<ApproveDeploymentRequestResponse> => (options?.client ?? client).requestOptions<ApproveDeploymentRequestResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -147,7 +157,7 @@ export const approveDeploymentRequestRequest = <ThrowOnError extends boolean = f
 });
 
 /**
- * Decline a deployment request held for manual approval — nothing deploys
+ * Decline a deployment request held for manual deployment — nothing deploys
  *
  * Settles the held request UNMET with declinedBy/declinedAt, together with every other still-held deployment request of the same release request; nothing is queued. A decline is final: to ship the work again, push a branch made from the release's tag and open a new release request.
  */
@@ -155,6 +165,30 @@ export const declineDeploymentRequestRequest = <ThrowOnError extends boolean = f
     responseStyle: 'data',
     method: 'POST',
     url: '/deployments/api/deployment-requests/{id}/decline',
+    ...options
+});
+
+/**
+ * Let a held deployment wait for a person again, and not start by itself
+ *
+ * The deployment stays held. When it waits for nothing, nothing changes, and the answer is a 200 too.
+ */
+export const removeAutoResolveRequest = <ThrowOnError extends boolean = false>(options: Options<RemoveAutoResolveData, ThrowOnError>): HttpRequest<RemoveAutoResolveResponse> => (options?.client ?? client).requestOptions<RemoveAutoResolveResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/deployments/api/deployment-requests/{id}/auto-resolve',
+    ...options
+});
+
+/**
+ * Let a held deployment start by itself once a release request is FINALIZED, or a toggle has a stated value
+ *
+ * It takes the place of what the deployment waited for before. When it is met already, the deployment starts at once, and the answer has it. It blocks nothing: approve and decline work as before. When it could not be read or started right after it was set, the answer is a 200 too, with the reason in autoResolve.detail, and it is tried again.
+ */
+export const setAutoResolveRequest = <ThrowOnError extends boolean = false>(options: Options<SetAutoResolveData, ThrowOnError>): HttpRequest<SetAutoResolveResponse> => (options?.client ?? client).requestOptions<SetAutoResolveResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/deployments/api/deployment-requests/{id}/auto-resolve',
     ...options
 });
 
@@ -281,7 +315,7 @@ export const getPublicClaimsRequest = <ThrowOnError extends boolean = false>(opt
 /**
  * The public endpoints that applications declare in .config/qits/endpoints.yml
  *
- * What is declared, with every port in `publishes:` of a deployments.yml, which application has it, and what a person has answered. A path is public once it is deployed, approved and not refused, and the public ingress runs. The path prefixes of public.yml are not in it, see /deployments/api/public-claims. A port that docker reports as published is always in it, whatever is declared.
+ * What is declared, with every port in `publishes:` of a deployments.yml, which application has it, and what a person has refused. A path is public once it is deployed and not refused, and the public ingress runs. The path prefixes of public.yml are not in it, see /deployments/api/public-claims. A port that docker reports as published is always in it, whatever is declared.
  */
 export const listEndpointsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListEndpointsData, ThrowOnError>): HttpRequest<ListEndpointsResponse> => (options?.client ?? client).requestOptions<ListEndpointsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -291,9 +325,9 @@ export const listEndpointsRequest = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * Approve a public endpoint, as a person
+ * Open a refused public endpoint again, as a person
  *
- * The answer holds for exactly this application, environment, path or port, and set of cookies, in every version, until the application is deployed without it. A deployment held only for this port goes on.
+ * An endpoint that nobody refused is open without it.
  */
 export const approveEndpointRequest = <ThrowOnError extends boolean = false>(options: Options<ApproveEndpointData, ThrowOnError>): HttpRequest<ApproveEndpointResponse> => (options?.client ?? client).requestOptions<ApproveEndpointResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -305,7 +339,7 @@ export const approveEndpointRequest = <ThrowOnError extends boolean = false>(opt
 /**
  * Refuse a public endpoint, as a person
  *
- * The path or port is free for other applications then. A port that is open is closed: its service is restarted without it, once the deployment that is running, if any, is done. A deployment held for this port is declined, and a later one that still publishes it is refused.
+ * The path or port is free for other applications then. A port that is open is closed: its service is restarted without it, once the deployment that is running, if any, is done. The refusal holds for every later version, and a deployment that still publishes the port fails.
  */
 export const refuseEndpointRequest = <ThrowOnError extends boolean = false>(options: Options<RefuseEndpointData, ThrowOnError>): HttpRequest<RefuseEndpointResponse> => (options?.client ?? client).requestOptions<RefuseEndpointResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -541,6 +575,14 @@ export const listIdpClientClaimsResource = <ThrowOnError extends boolean = false
 });
 
 /**
+ * Every toggle that a held deployment waits for, ordered by toggle — qits-toggles' read for telling a toggle that is still needed from one that nobody uses
+ */
+export const listToggleClaimsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListToggleClaimsData, ThrowOnError> | undefined) => httpResource<ListToggleClaimsResponse2>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listToggleClaimsRequest(opts) : undefined;
+});
+
+/**
  * Deployment requests, newest-first — by environment, by project, or by (repository, version)
  */
 export const listDeploymentRequestsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListDeploymentRequestsData, ThrowOnError> | undefined) => httpResource<ListDeploymentRequestsResponse2>(() => {
@@ -557,7 +599,7 @@ export const getDeploymentRequestResource = <ThrowOnError extends boolean = fals
 });
 
 /**
- * Approve a deployment request held for manual approval — its deployment is queued and runs on the worker
+ * Deploy a deployment request held for manual deployment — its deployment is queued and runs on the worker
  */
 export const approveDeploymentRequestResource = <ThrowOnError extends boolean = false>(options: () => Options<ApproveDeploymentRequestData, ThrowOnError> | undefined) => httpResource<ApproveDeploymentRequestResponse>(() => {
     const opts = options ? options() : undefined;
@@ -565,13 +607,33 @@ export const approveDeploymentRequestResource = <ThrowOnError extends boolean = 
 });
 
 /**
- * Decline a deployment request held for manual approval — nothing deploys
+ * Decline a deployment request held for manual deployment — nothing deploys
  *
  * Settles the held request UNMET with declinedBy/declinedAt, together with every other still-held deployment request of the same release request; nothing is queued. A decline is final: to ship the work again, push a branch made from the release's tag and open a new release request.
  */
 export const declineDeploymentRequestResource = <ThrowOnError extends boolean = false>(options: () => Options<DeclineDeploymentRequestData, ThrowOnError> | undefined) => httpResource<DeclineDeploymentRequestResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? declineDeploymentRequestRequest(opts) : undefined;
+});
+
+/**
+ * Let a held deployment wait for a person again, and not start by itself
+ *
+ * The deployment stays held. When it waits for nothing, nothing changes, and the answer is a 200 too.
+ */
+export const removeAutoResolveResource = <ThrowOnError extends boolean = false>(options: () => Options<RemoveAutoResolveData, ThrowOnError> | undefined) => httpResource<RemoveAutoResolveResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? removeAutoResolveRequest(opts) : undefined;
+});
+
+/**
+ * Let a held deployment start by itself once a release request is FINALIZED, or a toggle has a stated value
+ *
+ * It takes the place of what the deployment waited for before. When it is met already, the deployment starts at once, and the answer has it. It blocks nothing: approve and decline work as before. When it could not be read or started right after it was set, the answer is a 200 too, with the reason in autoResolve.detail, and it is tried again.
+ */
+export const setAutoResolveResource = <ThrowOnError extends boolean = false>(options: () => Options<SetAutoResolveData, ThrowOnError> | undefined) => httpResource<SetAutoResolveResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? setAutoResolveRequest(opts) : undefined;
 });
 
 /**
@@ -673,7 +735,7 @@ export const getPublicClaimsResource = <ThrowOnError extends boolean = false>(op
 /**
  * The public endpoints that applications declare in .config/qits/endpoints.yml
  *
- * What is declared, with every port in `publishes:` of a deployments.yml, which application has it, and what a person has answered. A path is public once it is deployed, approved and not refused, and the public ingress runs. The path prefixes of public.yml are not in it, see /deployments/api/public-claims. A port that docker reports as published is always in it, whatever is declared.
+ * What is declared, with every port in `publishes:` of a deployments.yml, which application has it, and what a person has refused. A path is public once it is deployed and not refused, and the public ingress runs. The path prefixes of public.yml are not in it, see /deployments/api/public-claims. A port that docker reports as published is always in it, whatever is declared.
  */
 export const listEndpointsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListEndpointsData, ThrowOnError> | undefined) => httpResource<ListEndpointsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -681,9 +743,9 @@ export const listEndpointsResource = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
- * Approve a public endpoint, as a person
+ * Open a refused public endpoint again, as a person
  *
- * The answer holds for exactly this application, environment, path or port, and set of cookies, in every version, until the application is deployed without it. A deployment held only for this port goes on.
+ * An endpoint that nobody refused is open without it.
  */
 export const approveEndpointResource = <ThrowOnError extends boolean = false>(options: () => Options<ApproveEndpointData, ThrowOnError> | undefined) => httpResource<ApproveEndpointResponse>(() => {
     const opts = options ? options() : undefined;
@@ -693,7 +755,7 @@ export const approveEndpointResource = <ThrowOnError extends boolean = false>(op
 /**
  * Refuse a public endpoint, as a person
  *
- * The path or port is free for other applications then. A port that is open is closed: its service is restarted without it, once the deployment that is running, if any, is done. A deployment held for this port is declined, and a later one that still publishes it is refused.
+ * The path or port is free for other applications then. A port that is open is closed: its service is restarted without it, once the deployment that is running, if any, is done. The refusal holds for every later version, and a deployment that still publishes the port fails.
  */
 export const refuseEndpointResource = <ThrowOnError extends boolean = false>(options: () => Options<RefuseEndpointData, ThrowOnError> | undefined) => httpResource<RefuseEndpointResponse>(() => {
     const opts = options ? options() : undefined;

@@ -2212,7 +2212,55 @@
     },
     {
       "provider": "qits-deployments-goservice",
+      "state": "a deployment request started by its criterion",
+      "operationId": "getDeploymentRequest",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
+    {
+      "provider": "qits-deployments-goservice",
       "state": "a deployment request that deployed",
+      "operationId": "getDeploymentRequest",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "a held deployment request that can wait for a release request",
+      "operationId": "getDeploymentRequest",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "a held deployment request that can wait for a toggle",
+      "operationId": "setAutoResolve",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "a held deployment request that waits for a release request",
+      "operationId": "getDeploymentRequest",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "a held deployment request that waits for a release request",
+      "operationId": "removeAutoResolve",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "a held deployment request that waits for a toggle",
+      "operationId": "getDeploymentRequest",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "a held deployment request whose criterion can no longer be met",
+      "operationId": "getDeploymentRequest",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "a held deployment request whose criterion could not be read",
       "operationId": "getDeploymentRequest",
       "route": "projects/:slug/deployments/requests/:requestId"
     },
@@ -2238,6 +2286,12 @@
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
+    {
+      "provider": "qits-toggles-service",
+      "state": "a toggle is declared, asked by an admin",
+      "operationId": "getToggles",
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
@@ -2298,6 +2352,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/deployments/requests/deployment-requests.page.browser.spec.ts": [
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "a held deployment request that waits for a release request",
+      "operationId": "listDeploymentRequests",
+      "route": "projects/:slug/deployments/requests"
+    },
     {
       "provider": "qits-deployments-goservice",
       "state": "a project with deployment requests asked for by its slug",
