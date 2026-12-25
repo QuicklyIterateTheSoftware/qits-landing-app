@@ -218,6 +218,21 @@ const whereOf = (gate: GenericGate) =>
 /** A gate's kind in one spelling: `ci` (quality gates) and `CI` alike. */
 const kindOf = (gate: GenericGate) => (gate.kind ?? '').toUpperCase().replace(/-/g, '_');
 
+/** The upstream-in-flight gate (epic qits-897), by either spelling of its kind. */
+export const isUpstreamInFlightGate = (gate: GenericGate): boolean =>
+  kindOf(gate) === 'UPSTREAM_IN_FLIGHT';
+
+/** The row of the upstream-in-flight gate, by the key {@link gateStep} gives it. */
+export const isUpstreamInFlightStep = (step: Pick<Step, 'key' | 'kind'>): boolean =>
+  step.kind === 'gate' && step.key.endsWith(':UPSTREAM_IN_FLIGHT');
+
+/**
+ * More than one check of the row may be overridden: each override lifts the hold for its own
+ * upstream request only, which the row says once above them.
+ */
+export const overridesOneOfMany = (step: Pick<Step, 'checks'>): boolean =>
+  step.checks.filter((check) => check.overridable).length >= 2;
+
 /**
  * The gates of the request's current fold: its `qualityGates`, each with a label, a position and
  * its checks, else the pipeline's gates, placed by `between`.
@@ -262,7 +277,7 @@ function gateStep(request: LifecycleRequest, gate: GenericGate, generic: boolean
       word: wordOf(gate.state),
       detail: null,
       ...(request.state === 'FOLDED' &&
-      kindOf(gate) === 'UPSTREAM_IN_FLIGHT' &&
+      isUpstreamInFlightGate(gate) &&
       gate.state === 'PENDING' &&
       !!name
         ? { overridable: true }

@@ -11,6 +11,7 @@ import {
   input,
   PLATFORM_ID,
   signal,
+  untracked,
 } from '@angular/core';
 import { readAddressOf, sameAddress } from '$core/release-requests/release-request-writes';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -114,6 +115,15 @@ import { StepLog, type LoggedStep } from '$patterns/release-requests/step-log/st
 import { FailureList } from '$ui/components/failure-list/failure-list';
 import { stepFailures } from '$core/release/step-failures';
 import {
+  departureLine,
+  departureReason,
+  goneUpstreams,
+  holdingUpstreams,
+} from '$core/release-requests/upstream-departures';
+import { staleReadNote } from '$core/release-requests/stale-read';
+import type { Action } from '$ui/components/action-button/action';
+import { ActionButton } from '$ui/components/action-button/action-button';
+import {
   type RepositoryRef,
   repositoryRef,
   sameRepository,
@@ -153,7 +163,15 @@ const UNATTENDED_TITLE =
  * the request by its logical id, and its title says what the request carries (`requestItems`: its
  * source branches, each work item one names linked). The facts say who asked:
  * its participants, comma-joined. A request the project does not have (404) is "not found" here; a
- * read that fails otherwise says so, with Retry.
+ * read that fails otherwise says so, with Retry. A read again that fails keeps what is shown, and a
+ * note over it says when that was read and why the read again failed, with Retry (qits-5166); it
+ * goes once a read answers.
+ *
+ * Between two answers (a read again, or a change's `put`), an upstream request that held the
+ * upstream-in-flight gate and no longer does is said on that step (qits-5166,
+ * `upstream-departures.ts`): overridden here (`app-upstream-override`'s `overridden`), or, read
+ * once through `RELEASE_REQUEST`, released, folded again, overridden elsewhere, or ended. The
+ * sentences stay while the URL names the same request.
  *
  * Six tabs, in `?tab=`. The overview: the head, the facts, the release's whole lifecycle, the
  * release and what it published. Builds (qits-3929, `app-release-builds`): every fold the request
@@ -250,6 +268,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: OPEN_RELEASE_REQUEST, useExisting: ReleaseRequestView }],
   imports: [
+    ActionButton,
     Chip,
     CommitChangesView,
     BranchBoxesView,
@@ -353,6 +372,17 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
           [class.hidden]="missing() || state() === 'error'"
         >
           @if (row(); as request) {
+            <!-- A read again failed: what is shown stays, and says how old it is (qits-5166). -->
+            @if (staleNote(); as note) {
+              <div
+                class="mb-3 flex flex-wrap items-center gap-3 rounded-md border border-warning-line bg-warning-soft px-3 py-2 text-sm"
+                role="status"
+                data-stale-read
+              >
+                <span class="min-w-48 flex-1 break-words">{{ note }}</span>
+                <ui-action-button [action]="retryAction" />
+              </div>
+            }
             <div
               class="contents"
               [qitsEntity]="request"
@@ -1108,6 +1138,8 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                   [automations]="automations"
                   [slug]="slug()"
                   [eligibility]="eligibility()"
+                  [departures]="departures()"
+                  (overridden)="overrode($event)"
                 />
               </ng-template>
             </div>
@@ -1369,6 +1401,89 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     const shown = this.answer()?.request;
     if (!shown || !request.qualifiedId || request.qualifiedId !== shown.qualifiedId) return;
     this.read.set({ request });
+    this.readAt.set(Date.now());
+  }
+
+  /**
+   * When the answer on show was read (ms): set by every answer that came while no read again had
+   * failed, and by a change's answer (`put`).
+   */
+  private readonly readAt = signal<number | undefined>(undefined);
+
+  /**
+   * The note over the request while a read again failed (qits-5166): the answer on show stays,
+   * with the time it was read and why the read again failed; `''` while none failed. It goes by
+   * itself once a read answers again.
+   */
+  protected readonly staleNote = computed(() => {
+    const error = this.read.reloadError();
+    return error === undefined ? '' : staleReadNote(this.readAt(), error);
+  });
+
+  protected readonly retryAction: Action = {
+    label: 'Retry',
+    variant: 'muted',
+    callback: () => this.retry(),
+  };
+
+  /**
+   * The upstream requests that stopped holding the request while the page showed it (qits-5166),
+   * one sentence each, oldest first: kept while the URL names the same request.
+   */
+  protected readonly departures = signal<readonly string[]>([]);
+
+  /** The upstreams the answer before held, and the request the URL named then. */
+  private following: { readonly id: string; holding: readonly string[] | undefined } = {
+    id: '',
+    holding: undefined,
+  };
+
+  /** The upstreams overridden on this page, while it shows the same request. */
+  private readonly overriddenHere = new Set<string>();
+
+  /** An override of `upstream` was taken on this page (`app-upstream-override`). */
+  protected overrode(upstream: string): void {
+    this.overriddenHere.add(upstream);
+  }
+
+  /**
+   * Follows the answers of the request the URL names: on each one, from a read or a `put`, the
+   * upstreams the one before held that no longer hold it, each said with why (the upstream read
+   * once, unless it was overridden here). A new request id starts over.
+   */
+  private followDepartures(id: string, request: ReleaseRequest | undefined): void {
+    if (id !== this.following.id) {
+      this.following = { id, holding: undefined };
+      this.overriddenHere.clear();
+      this.departures.set([]);
+    }
+    if (!request) return;
+    const before = this.following.holding;
+    this.following.holding = holdingUpstreams(request);
+    if (!before) return;
+    const following = this.following;
+    const projectId = this.slug() || (request.projectSlug ?? '');
+    for (const upstream of goneUpstreams(before, request)) {
+      if (this.overriddenHere.has(upstream)) {
+        this.depart(upstream, departureReason(undefined, true));
+        continue;
+      }
+      void RELEASE_REQUEST.fetch({ path: { projectId, ref: upstream } }).then(
+        ({ data }) => {
+          if (this.following === following) {
+            this.depart(upstream, departureReason(data?.request, false));
+          }
+        },
+        () => {
+          if (this.following === following) this.depart(upstream, null);
+        },
+      );
+    }
+  }
+
+  private depart(upstream: string, reason: string | null): void {
+    const line = departureLine(upstream, reason);
+    if (!this.departures().includes(line)) this.departures.update((lines) => [...lines, line]);
   }
 
   /** Reads the request again. */
@@ -1649,6 +1764,17 @@ export class ReleaseRequestView implements OpenReleaseRequest {
 
   constructor() {
     const browser = this.browser;
+    effect(() => {
+      const answer = this.answer();
+      if (answer && this.read.reloadError() === undefined) {
+        untracked(() => this.readAt.set(Date.now()));
+      }
+    });
+    effect(() => {
+      const id = this.requestId();
+      const request = this.row();
+      untracked(() => this.followDepartures(id, request));
+    });
     // A link to a check (`#check-…`, from the lightning menu or the list) scrolls to it once the
     // request is drawn.
     const route = inject(ActivatedRoute);

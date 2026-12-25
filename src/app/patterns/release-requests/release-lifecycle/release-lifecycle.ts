@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { plainText } from '$core/release/ansi';
 import { RouterLink } from '@angular/router';
 import {
@@ -12,7 +20,9 @@ import {
 } from '@qits/angular';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
 import {
+  isUpstreamInFlightStep,
   lifecycleSummary,
+  overridesOneOfMany,
   releaseLifecycle,
   shieldOf,
   stepAnchor,
@@ -86,7 +96,9 @@ const RAIL: Readonly<Record<StepState, string>> = {
  * sub-checks, and a link to its CI run or deployment. Actions sit on the row they act on: the
  * conflict under the fold, each automation with Re-run and the waiver, "run again" on a phase that
  * can run again, Approve or Decline on the approval while a person must answer, and Override on
- * each upstream request still holding the upstream-in-flight gate (epic qits-897). The approval
+ * each upstream request still holding the upstream-in-flight gate (epic qits-897); with two or more,
+ * one line above them says an override lifts the hold for its own upstream only, and the page's
+ * `departures` say on that step which upstreams stopped holding and why (qits-5166). The approval
  * lists its requirements, one line each, and offers only the decisions the viewer may make
  * (`approvalOffer`, epic qits-1038); while a review thread is unresolved, not Approve (qits-3668). A check that
  * needs a person is marked and ringed; each row has an id (`stepAnchor`), so a link can open the
@@ -238,6 +250,9 @@ const RAIL: Readonly<Record<StepState, string>> = {
                   @if (step.failures?.length) {
                     <ui-failure-list class="mt-1" [failures]="step.failures ?? []" />
                   }
+                  @if (oneOfMany(step)) {
+                    <p class="m-0 mt-0.5 text-fg-soft" data-override-reach>{{ overrideReach }}</p>
+                  }
                   @if (step.checks.length) {
                     <ul class="m-0 mt-1 flex list-none flex-col gap-0.5 p-0 pl-3">
                       @for (check of step.checks; track check.name) {
@@ -253,6 +268,7 @@ const RAIL: Readonly<Record<StepState, string>> = {
                               [request]="request()"
                               [upstream]="check.name"
                               (moot)="mooted.set({ key: step.key, upstream: $event })"
+                              (overridden)="overridden.emit($event)"
                             />
                           }
                         </li>
@@ -263,6 +279,11 @@ const RAIL: Readonly<Record<StepState, string>> = {
                     <p class="m-0 mt-0.5 text-warning" role="alert">
                       {{ noLongerBuilding }} ({{ mooted()?.upstream }}).
                     </p>
+                  }
+                  @if (upstreamKey() === step.key) {
+                    @for (line of departures(); track $index) {
+                      <p class="m-0 mt-0.5 text-fg-soft" data-departure>{{ line }}</p>
+                    }
                   }
                   @if (refusal()?.phase === step.phase && step.phase) {
                     <p class="m-0 mt-0.5 text-warning" role="alert">
@@ -293,6 +314,12 @@ const RAIL: Readonly<Record<StepState, string>> = {
           </li>
         }
       </ol>
+      <!-- Without an upstream-in-flight step the departures still say what happened, below. -->
+      @if (!upstreamKey()) {
+        @for (line of departures(); track $index) {
+          <p class="m-0 mt-0.5 text-sm text-fg-soft" data-departure>{{ line }}</p>
+        }
+      }
     </section>
   `,
 })
@@ -310,6 +337,13 @@ export class ReleaseLifecycle {
    * approval is offered as before.
    */
   readonly eligibility = input<EligibilityRead>(undefined);
+  /**
+   * The upstream requests that stopped holding the request while its page was open, one sentence
+   * each (qits-5166), shown on the upstream-in-flight step, or below the lifecycle without one.
+   */
+  readonly departures = input<readonly string[]>([]);
+  /** An override of the upstream named (its qualified id) was taken on this page. */
+  readonly overridden = output<string>();
 
   /** One line per approval requirement; null when the answer names none (an older service). */
   protected readonly requirementLines = computed(() => approvalLines(this.request()));
@@ -332,6 +366,16 @@ export class ReleaseLifecycle {
     lifecycleSummary(this.request(), this.automationRows()).find((point) => point.kind === 'cog'),
   );
 
+  /** The key of the upstream-in-flight step on show; undefined when none is. */
+  protected readonly upstreamKey = computed(
+    () =>
+      this.stages()
+        .flatMap((stage) => stage.steps)
+        .find(isUpstreamInFlightStep)?.key,
+  );
+
+  protected readonly oneOfMany = overridesOneOfMany;
+  protected readonly overrideReach = OVERRIDE_REACH;
   protected readonly shield = shieldOf;
   protected readonly marks = MARKS;
   protected readonly anchor = stepAnchor;
@@ -407,6 +451,10 @@ export class ReleaseLifecycle {
 }
 
 export type { Step };
+
+/** Above two or more Override offers: what one of them does (qits-5166). */
+export const OVERRIDE_REACH =
+  'An override lifts the hold for one upstream request only; the others still hold.';
 
 /** What `releaseLifecycle` derives the stages, steps and checks from. */
 const MARKS = {
