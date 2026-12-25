@@ -12,7 +12,7 @@ import { provideTestPlatformOrigins } from '../../../../testing/platform-origins
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
 import { goldenMaster, releaseGoldenMasters } from '../../../../testing/golden-masters';
-import { requestsInEveryState } from '../../../../testing/release-request';
+import { listedRequest, requestsInEveryState } from '../../../../testing/release-request';
 import { Subject } from 'rxjs';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { isPendingRelease, type ReleaseRequestEntry } from '$core/projects/projects.consumes';
@@ -109,6 +109,50 @@ describe('ReleaseMenu', () => {
     http.expectNone(`/release/api/projects/${recorded.slug}/release-requests`);
     expect(panel.classList.contains('hidden')).toBe(false);
     expect(panel.querySelectorAll('li')).toHaveLength(5);
+  });
+
+  it('lists and counts a queued request, one without its branch, and an unknown state (qits-5171)', async () => {
+    const { fixture, button, panel } = render();
+    await settle();
+    const read = () => http.expectOne(`/release/api/projects/${recorded.slug}/release-requests`);
+    const list = (...states: string[]) => ({
+      requests: states.map((state, i) => listedRequest({ qualifiedId: `csa-rr-${i}`, state })),
+    });
+    read().flush(list('QUEUED', 'RECONCILING', 'SOURCE_MISSING', 'WITHDRAWN'));
+    await settle();
+    button.click();
+    fixture.detectChanges();
+    const rows = [...panel.querySelectorAll('li')];
+    expect(rows.map((row) => row.querySelector('a span')?.textContent?.trim())).toEqual([
+      'csa-rr-0',
+      'csa-rr-1',
+      'csa-rr-2',
+    ]);
+    // Only the one without its branch needs a person, so it alone is counted, and opens there.
+    expect(button.textContent?.trim()).toBe('1');
+    expect(rows.map((row) => row.querySelector('a')!.getAttribute('href')!.split('#')[1])).toEqual([
+      undefined,
+      undefined,
+      'check-fold',
+    ]);
+    const chip = (row: Element) =>
+      [...row.querySelectorAll('a span')].find((s) => /^[A-Z_]+$/.test(s.textContent!.trim()))!;
+    expect(rows.map((row) => chip(row).textContent!.trim())).toEqual([
+      'QUEUED',
+      'RECONCILING',
+      'SOURCE_MISSING',
+    ]);
+    expect(chip(rows[0]).className).toContain('warning');
+    expect(chip(rows[2]).className).toContain('danger');
+
+    // With none that needs a person, the badge counts every pending one: two here.
+    TestBed.inject(ProjectReleaseRequests).resource.reload();
+    await settle();
+    read().flush(list('QUEUED', 'QUEUED', 'FINALIZED'));
+    await settle();
+    fixture.detectChanges();
+    expect(button.textContent?.trim()).toBe('2');
+    expect(panel.querySelectorAll('li')).toHaveLength(2);
   });
 
   it('lists the pending requests in the order answered, each linking to its page there', async () => {

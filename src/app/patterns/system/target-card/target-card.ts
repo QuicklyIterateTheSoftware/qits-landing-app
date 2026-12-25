@@ -1070,7 +1070,7 @@ export class TargetCard {
     (): readonly TargetLease[] => (this.leases.hasValue() ? this.leases.value() : []) ?? [],
   );
 
-  /** The leases of the slot types (WORKSPACE, DESK, AGENT). */
+  /** The leases of the slot types (WORKSPACE, IMAGE_BUILD, ADHOC). */
   protected readonly leaseRows = computed(() => slotLeases(this.allLeases()));
 
   /** The target holds its release preparer's lease (qits-4253), which no table lists. */

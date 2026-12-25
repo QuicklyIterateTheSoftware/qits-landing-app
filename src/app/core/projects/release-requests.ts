@@ -1,4 +1,12 @@
 import type { ReleaseRequestEntry } from './projects.consumes';
+import {
+  isDecidableState,
+  isEndedState,
+  isReleasedState,
+  isStoppedState,
+  requestStateLabel,
+  requestTone,
+} from './release-request-states';
 
 /** How a request or a gate stands, as a chip shows it: on its way, waiting, stuck, or other. */
 export type ReleaseTone = 'ok' | 'waiting' | 'failed' | 'neutral';
@@ -18,25 +26,6 @@ export function gateTone(state: string | undefined): ReleaseTone {
   }
 }
 
-/** A request's state as a tone: on its way or done, waiting, or stuck. */
-export function requestTone(state: string | undefined): ReleaseTone {
-  switch (state) {
-    case 'READY':
-    case 'RELEASED':
-    case 'FINALIZED':
-      return 'ok';
-    case 'PENDING':
-    case 'FOLDED':
-      return 'waiting';
-    case 'REJECTED':
-    case 'FAILED':
-    case 'CONFLICTED':
-      return 'failed';
-    default:
-      return 'neutral';
-  }
-}
-
 /** A request's state chip: "awaiting approval" while a person must still approve it. */
 export function requestBadge(request: ReleaseRequestEntry): {
   readonly label: string;
@@ -44,22 +33,19 @@ export function requestBadge(request: ReleaseRequestEntry): {
 } {
   const approval = request.approvalState;
   if (
-    (request.state === 'PENDING' || request.state === 'FOLDED') &&
+    isDecidableState(request.state) &&
     request.approvalRequired === true &&
     approval !== 'APPROVED' &&
     approval !== 'DECLINED'
   ) {
     return { label: 'awaiting approval', tone: 'waiting' };
   }
-  return { label: (request.state ?? 'unknown').toLowerCase(), tone: requestTone(request.state) };
+  return { label: requestStateLabel(request.state), tone: requestTone(request.state) };
 }
-
-/** States in which a request has stopped and waits for a fix. */
-const STOPPED: ReadonlySet<string> = new Set(['REJECTED', 'CONFLICTED', 'FAILED']);
 
 /** The platform opened the request by itself, so nobody waits on it, and it has stopped. */
 export function nobodyWatching(request: Pick<ReleaseRequestEntry, 'automatic' | 'state'>): boolean {
-  return request.automatic && STOPPED.has(request.state ?? '');
+  return request.automatic && isStoppedState(request.state);
 }
 
 /**
@@ -111,17 +97,12 @@ export type FreezeFields = Pick<
   'state' | 'featureFreeze' | 'queuedBehindQualifiedId' | 'queuedNextQualifiedId'
 >;
 
-/** States after which the freeze no longer holds anything back: released and done, or gone. */
-const PAST_FREEZE: ReadonlySet<string> = new Set([
-  'RELEASED',
-  'FINALIZED',
-  'WITHDRAWN',
-  'OBSOLETE',
-]);
-
-/** The request still gathers branches, so its freeze still decides where new ones land. */
+/**
+ * The request has neither released nor ended: it still gathers branches, so its freeze still
+ * decides where new ones land.
+ */
 function gathering(request: FreezeFields): boolean {
-  return !PAST_FREEZE.has(request.state ?? '');
+  return !isReleasedState(request.state) && !isEndedState(request.state);
 }
 
 /** What a frozen chip says on hover. */

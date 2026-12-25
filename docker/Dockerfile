@@ -80,6 +80,24 @@ COPY . .
 # mirror answers by the lockfile's own path. The lockfile is not rewritten. The `_authToken` lines
 # stay keyed on the platform urls: the node mirror is plain http, needs no token (it reads upstream
 # with its own), and so is sent none. With no args — a workstation build — nothing changes.
+#
+# THE SOURCE MAPS LEAVE THE BUNDLE HERE TOO (qits-2767). The production build writes HIDDEN maps
+# (angular.json `sourceMap.hidden`): no script names one, so a browser never asks, and the map sits
+# beside its script as `<file>.js.map`. They are moved, flat, into `/src/sourcemaps/` for the
+# `sourcemaps` stage below and so the runtime stage's COPY of `dist/` carries none: a map left in
+# `browser/` is a map `express.static` would hand out. The server bundle's maps are deleted — nothing
+# publishes them (the node server's logs feed no issue).
+#
+# FLAT IS THE CONTRACT. qits-observability looks a map up by the frame URL's basename plus `.map`,
+# so two maps with one basename would make one of them unreachable; that fails the build here rather
+# than publishing a site where one of them silently lost. An empty move fails too: the release
+# declares `@sourcemaps/qits-landing`, and the app recipe would fail on an empty export anyway, but
+# a workstation `docker build` should say so at the same line.
+#
+# IN THE RUN THAT BUILDS, not in one of its own (qits-5240). There the maps would lie in a lower layer,
+# and to move one overlayfs copies the whole file up and syncs it to disk, one after the other: on a
+# node whose disk syncs slowly that took up to 405 s of a release, five times the build. Here a move
+# is a rename.
 ARG QITS_NPM_REGISTRY_URL
 ARG QITS_NPM_PROXY_URL
 ARG QITS_NPM_REPLACE_REGISTRY_HOST
@@ -95,21 +113,8 @@ RUN --mount=type=secret,id=qits-npm-token \
       [ -n "$token" ] && printf '%s:_authToken=%s\n%s:_authToken=%s\n' \
         "${hosted_url#*:}" "$token" \
         "${proxy_url#*:}" "$token" >> ~/.npmrc; ) ; \
-    npm ci --no-audit --no-fund && npm run build
-
-# THE SOURCE MAPS LEAVE THE BUNDLE HERE (qits-2767). The production build writes HIDDEN maps
-# (angular.json `sourceMap.hidden`): no script names one, so a browser never asks, and the map sits
-# beside its script as `<file>.js.map`. They are moved, flat, into `/src/sourcemaps/` for the
-# `sourcemaps` stage below and so the runtime stage's COPY of `dist/` carries none: a map left in
-# `browser/` is a map `express.static` would hand out. The server bundle's maps are deleted — nothing
-# publishes them (the node server's logs feed no issue).
-#
-# FLAT IS THE CONTRACT. qits-observability looks a map up by the frame URL's basename plus `.map`,
-# so two maps with one basename would make one of them unreachable; that fails the build here rather
-# than publishing a site where one of them silently lost. An empty move fails too: the release
-# declares `@sourcemaps/qits-landing`, and the app recipe would fail on an empty export anyway, but
-# a workstation `docker build` should say so at the same line.
-RUN set -eu; \
+    npm ci --no-audit --no-fund && npm run build || exit; \
+    set -eu; \
     out=dist/qits-landing-app; \
     mkdir -p /src/sourcemaps; \
     find "$out/browser" -type f -name '*.map' > /tmp/maps; \

@@ -11,6 +11,12 @@ import {
 } from '../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 import { leftFor } from '../../../../../../../testing/browser/contracts-bundles';
+import {
+  databaseDiagramAnswer,
+  databaseEntityMapAnswer,
+  databaseIndexAnswer,
+} from '../../../../../../../testing/browser/database-files';
+import type { DatabaseName } from '../../../../../../../testing/database-diagrams';
 
 /**
  * Screenshots of a repository's entity map inside the shell (`openRoute`), answered with
@@ -19,10 +25,16 @@ import { leftFor } from '../../../../../../../testing/browser/contracts-bundles'
  * holds Project, Repository and WorkEntity (domain) and LegacyPlacement (technical). The case
  * without a bundle is "a published docs site", whose catalog has no `@contracts/` site.
  *
+ * That recording holds no database diagram (its `database/index.json` is answered 404). The graph is
+ * shown on the diagrams qits-projects and qits-maintenance publish (`database-files.ts`).
+ *
  * An entity's name is a declared exit (`open-listed-entity` `entity`, epic qits-2000), shown by
  * `loaded` and followed once; the page it leaves for is its own spec's (`leftFor`).
  */
 const CONTRACTS = 'a published contracts bundle with an entity map';
+
+/** Higher than the longest page with a graph is on a phone. */
+const PHONE_HEIGHT = 3600;
 
 describe('EntitiesPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -32,13 +44,16 @@ describe('EntitiesPage (screenshots)', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(async () => {
+    http.verify();
+    await page.viewport(800, 600);
+  });
 
-  const open = (repo: string) =>
-    openRoute((project) => `/projects/${project.slug}/components/${repo}/entities`);
+  const open = (repo: string, query = '') =>
+    openRoute((project) => `/projects/${project.slug}/components/${repo}/entities${query}`);
 
   /** Answers the catalog, the contracts site's versions and its `entities.json`. */
-  async function answerBundle(opened: OpenedRoute) {
+  async function answerBundle(opened: OpenedRoute, database?: DatabaseName) {
     http
       .expectOne('/artifacts/docs/docs')
       .flush(await goldenMaster(CONTRACTS, 'listDocsSites', 'qits-artifacts'));
@@ -49,9 +64,121 @@ describe('EntitiesPage (screenshots)', () => {
     await opened.settled();
     http
       .expectOne((req) => req.url.endsWith('/entities.json'))
-      .flush(await goldenMaster(CONTRACTS, 'getDocsFile', 'qits-artifacts'));
+      .flush(
+        database
+          ? await databaseEntityMapAnswer(database)
+          : await goldenMaster(CONTRACTS, 'getDocsFile', 'qits-artifacts'),
+      );
+    const index = http.expectOne((req) => req.url.endsWith('/database%2Findex.json'));
+    if (!database) {
+      index.flush(null, { status: 404, statusText: 'Not Found' });
+      await opened.settled();
+      return;
+    }
+    index.flush(databaseIndexAnswer(database));
+    await opened.settled();
+    http
+      .expectOne((req) => req.url.endsWith(`/database%2F${database}.md`))
+      .flush(await databaseDiagramAnswer(database));
     await opened.settled();
   }
+
+  /** The page of `database`'s tables at `width`, its graph drawn. */
+  async function openGraph(database: DatabaseName, query: string, width: number, height: number) {
+    await page.viewport(width, height);
+    const opened = await open('qits-projects-service', query);
+    await answerBundle(opened, database);
+    const view = page.elementLocator(opened.page);
+    await expect.element(view.getByRole('button', { name: 'Zoom in' })).toBeVisible();
+    await commands.parkPointer();
+    return { opened, view };
+  }
+
+  /**
+   * The page in all widths. A picture is drawn only as far down as the window reaches, and on a phone
+   * the page is longer and the canvas at most 80 percent of the window high: so the phone's window
+   * is `PHONE_HEIGHT` high.
+   */
+  async function shoot(opened: OpenedRoute, name: string) {
+    await expect.element(page.elementLocator(opened.frame)).toMatchScreenshot(name, {
+      kind: 'DATA',
+      viewports: ['TABLET', 'DESKTOP'],
+      reason: 'the phone is shot below, in a higher window',
+    });
+    const { innerWidth, innerHeight } = window;
+    await page.viewport(innerWidth, PHONE_HEIGHT);
+    await expect.element(page.elementLocator(opened.frame)).toMatchScreenshot(name, {
+      kind: 'DATA',
+      viewports: ['PHONE'],
+      reason: 'the other widths are shot above, in a lower window',
+    });
+    await page.viewport(innerWidth, innerHeight);
+  }
+
+  it('draws the largest unit whole, a card per table', async () => {
+    const { opened, view } = await openGraph('projects', '', 1280, 1800);
+    await expect.element(view.getByText('Persistence unit projects: 35 tables.')).toBeVisible();
+    expect(opened.page.querySelectorAll('[data-table]')).toHaveLength(35);
+    expect(opened.page.querySelectorAll('[data-table] a')).toHaveLength(35);
+    expect(opened.page.querySelectorAll('[data-line]')).toHaveLength(33);
+    expect(opened.page.textContent).not.toContain('erDiagram');
+    await shoot(opened, 'graph');
+  });
+
+  it('draws a unit of many tables with few foreign keys', async () => {
+    const { opened } = await openGraph('maintenance', '', 1280, 1300);
+    expect(opened.page.querySelectorAll('[data-line]')).toHaveLength(3);
+    await shoot(opened, 'graph-few-lines');
+  });
+
+  it('narrows the graph by marking', async () => {
+    const { opened, view } = await openGraph('projects', '', 1280, 1500);
+    await view.getByRole('combobox', { name: 'Marking' }).selectOptions('domain');
+    await opened.settled();
+    await expect.element(view.getByText('projects: 31 of 35 tables.')).toBeVisible();
+    expect(TestBed.inject(Router).url).toContain('marking=domain');
+    await commands.parkPointer();
+    await shoot(opened, 'graph-marking');
+  });
+
+  it('narrows the graph to a table and what is around it, and shows all again', async () => {
+    const { opened, view } = await openGraph('projects', '', 1280, 1000);
+    await view.getByRole('combobox', { name: 'Table' }).fill('pitch');
+    await opened.settled();
+    await expect.element(view.getByText('projects: 3 of 35 tables.')).toBeVisible();
+    await view
+      .getByRole('combobox', { name: 'And what is related to it' })
+      .selectOptions('up to 2 foreign keys away');
+    await opened.settled();
+    await expect.element(view.getByText('projects: 8 of 35 tables.')).toBeVisible();
+    expect(TestBed.inject(Router).url).toMatch(/table=pitch&steps=2$/);
+    await commands.parkPointer();
+    await shoot(opened, 'graph-steps');
+    await view.getByRole('button', { name: 'Show all' }).click();
+    await opened.settled();
+    await expect.element(view.getByText('projects: 35 tables.')).toBeVisible();
+    expect(TestBed.inject(Router).url).not.toContain('?');
+  });
+
+  it('shows the graph as narrowed as the address says', async () => {
+    const { opened } = await openGraph('projects', '?table=entity&steps=1', 1280, 1000);
+    expect(opened.page.querySelectorAll('[data-table]')).toHaveLength(12);
+    await shoot(opened, 'graph-around');
+  });
+
+  it('open-listed-entity entity: a table’s card opens its entity’s page', async () => {
+    const { opened, view } = await openGraph('projects', '?table=pitch', 1280, 1000);
+    // The card, not its name: the whole of it is the link.
+    await view.getByText('pitch_id', { exact: true }).click({ force: true });
+    await commands.parkPointer();
+    await leftFor(opened);
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'open-listed-entity:entity',
+    ]);
+    expect(decodeURIComponent(TestBed.inject(Router).url)).toContain(
+      '/internal/store.PitchVersion',
+    );
+  });
 
   it('lists the entities grouped by marking', async () => {
     const opened = await open('qits-projects-service');

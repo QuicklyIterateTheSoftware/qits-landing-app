@@ -69,7 +69,9 @@ describe('requestStandingOf', () => {
     ['FAILED', 'NOT_REQUIRED', 'failed'],
     ['PENDING', 'WAITING', 'waiting on approval'],
     ['READY', 'WAITING', 'waiting on approval'],
-    ['SOMETHING_NEW', 'NOT_REQUIRED', 'something_new'],
+    ['QUEUED', 'NOT_REQUIRED', 'queued'],
+    ['SOURCE_MISSING', 'NOT_REQUIRED', 'source missing'],
+    ['SOMETHING_NEW', 'NOT_REQUIRED', 'something new'],
   ])('a %s request, approval %s, is %s', (requestState, approval, words) => {
     const row = { ...rowOf('contract-00000001-2'), requestState, approval };
     expect(requestStandingOf(row)).toBe(words);

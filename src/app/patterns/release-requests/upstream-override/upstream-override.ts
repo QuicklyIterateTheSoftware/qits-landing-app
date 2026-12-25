@@ -30,8 +30,12 @@ export const NO_LONGER_BUILDING = 'The upstream is no longer building';
  * button that asks once ("Confirm override?") and acts on the second press, through
  * `qitsMutation(OVERRIDE_UPSTREAM)` (qits-2146).
  *
- * The answered request takes the shown one's place (`OPEN_RELEASE_REQUEST`), so the check turns
- * PASSED and names who overrode. A 403 (only a person may) shows the service's sentence. A 409 (the
+ * The answered request takes the shown one's place (`OPEN_RELEASE_REQUEST`), and `overridden` emits
+ * the upstream's name first, so the page can say why it left (qits-5166). What the gate then shows
+ * depends on what else holds it: while another upstream still holds, the gate stays PENDING and only
+ * lists those, so this check is simply gone; only once nothing holds does the gate turn PASSED and
+ * name the overridden upstreams with who overrode them. A 403 (only a person may) shows the
+ * service's sentence. A 409 (the
  * override is moot) emits `moot`, and the page reads the request again: the check is likely gone by then, and this
  * component with it, so the row that holds the gate says the upstream is no longer building.
  */
@@ -66,6 +70,8 @@ export class UpstreamOverride {
   readonly upstream = input.required<string>();
   /** The service found the override moot (409): the upstream named here is no longer building. */
   readonly moot = output<string>();
+  /** The service took the override of the upstream named here (its qualified id). */
+  readonly overridden = output<string>();
 
   /** Pressed once, waiting for its confirmation. */
   protected readonly pending = signal(false);
@@ -108,6 +114,7 @@ export class UpstreamOverride {
     this.inFlight.set(false);
     if (outcome.request) {
       this.note.set('');
+      this.overridden.emit(this.upstream());
       this.open?.put(outcome.request);
       return;
     }

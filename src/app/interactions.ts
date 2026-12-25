@@ -399,6 +399,24 @@ export const INTERACTIONS = {
    */
   'decline-deployment-request': 'Decline on a held deployment request deploys nothing, for good',
   /**
+   * `deployment-auto-start.ts` via `SET_AUTO_RESOLVE` (qits-5209): the form on a held deployment
+   * request's page says what it waits for, a release request or a toggle's value, before it starts by
+   * itself.
+   */
+  'set-auto-resolve':
+    'The form on a held deployment request sets when the deployment starts by itself',
+  /**
+   * `deployment-auto-start.ts` via `REMOVE_AUTO_RESOLVE` (qits-5209): Remove on a held deployment
+   * request that starts by itself; it stays held and waits for a person again.
+   */
+  'remove-auto-resolve': 'Remove on a held deployment request takes back that it starts by itself',
+  /**
+   * `deployment-auto-start.ts` (qits-5209): the release request or the toggle a held deployment
+   * waits for opens its page. Navigates only, and names no pact.
+   */
+  'open-auto-resolve-condition':
+    'What a held deployment waits for, a release request or a toggle, opens its page',
+  /**
    * `deployment-requests.page.ts` (qits-2322): a row's Open on the Requests page opens that
    * request's page. Navigates only, and names no pact.
    */
@@ -1786,15 +1804,17 @@ export const INTERACTIONS = {
   'show-contract-state': 'A provider state’s page shows its operations and recorded responses',
   /**
    * `entities.page.ts` via `ContractsCatalog.load` and `readMap` (qits-1994): finds the repository's
-   * `@contracts/` docs site and reads its `entities.json`, to list its entities by marking.
+   * `@contracts/` docs site and reads its `entities.json`, to list its entities by marking, and via
+   * `ContractsBundles.readUnits` (qits-5221) its `database/index.json` and each unit's
+   * `database/<file>.md`, to draw the tables and their foreign keys.
    */
   'show-repository-entities': 'The entities page lists a service’s persisted entities by marking',
   /**
    * `entity.page.ts` via `ContractsCatalog.readMap`, `ContractsBundles.readIndex` and
-   * `readDiagram` (qits-1994, qits-2014): reads the bundle's `entities.json` (and a projected
+   * `readUnits` (qits-1994, qits-2014): reads the bundle's `entities.json` (and a projected
    * application's), its `golden-masters/index.json` for the states recording each operation, and
-   * for the ER diagram its `database/index.json` and the `database/<file>.md` of the unit holding
-   * the entity.
+   * for the graph of related tables (qits-5221) its `database/index.json` and each unit's
+   * `database/<file>.md`.
    */
   'show-entity': 'An entity’s page shows its DTOs, operations and the states recording them',
   /**
@@ -1904,7 +1924,8 @@ export const INTERACTIONS = {
    */
   'open-state-dependency': 'A dependency on a provider state’s page opens the state it names',
   /**
-   * `entities.page.ts`: an entity's name in a repository's entity map opens the entity's page.
+   * `entities.page.ts`: an entity's name in a repository's entity map, or its table's card in the
+   * graph, opens the entity's page.
    * Navigates only, and names no pact (epic qits-2000).
    */
   'open-listed-entity': 'An entity’s name on the entities page opens the entity’s page',
@@ -1915,8 +1936,8 @@ export const INTERACTIONS = {
   'leave-entity': '“← All entities” on an entity’s page goes back to the list',
   /**
    * `entity.page.ts`: an entity's page opens the entity a projection projects (`projectionOf`, in
-   * that application's repository) or a state that records an operation handing it out
-   * (`recordedIn`). Navigates only, and names no pact (epic qits-2000).
+   * that application's repository), a state that records an operation handing it out
+   * (`recordedIn`) or the entity of a related table (its card in the graph). Navigates only, and names no pact (epic qits-2000).
    */
   'open-entity-relation':
     'An entity’s page opens the entity it projects, or a state recording its operation',
@@ -2129,6 +2150,19 @@ export const INTERACTIONS = {
    */
   'take-back-node-invite': 'Taking a node’s unused invite back',
   /**
+   * `public.page.ts` via `PUBLIC_EDGE` (qits-5261): what the public ingress serves, and where that
+   * differs from what is declared.
+   */
+  'show-public-edge': 'The Public page shows what the public ingress serves',
+  /**
+   * `public-path.ts` via `REFUSE_ENDPOINT` (qits-5261): asked in words first, it cuts off a public path.
+   */
+  'refuse-public-path': 'Refusing a public path, which closes it',
+  /**
+   * `public-path.ts` via `APPROVE_ENDPOINT` (qits-5261): a refused path is public again.
+   */
+  'reopen-public-path': 'Opening a refused public path again',
+  /**
    * `nodes.page.ts` (qits-5015): a node’s name in the graph opens its page (`node`), Add a node the
    * page to add one (`add`). Navigates only, and names no pact.
    */
@@ -2306,7 +2340,7 @@ export const INTERACTIONS = {
   'follow-breadcrumb': 'A breadcrumb before the last opens its layer’s landing page',
   /**
    * `platform-uis.ts`, rendered by `ui-breadcrumbs` (qits-5015): the menu beside the heading's brand
-   * opens another UI, Qits (home) or Nodes. Navigates only, and names no pact.
+   * opens another UI, Qits (home), Nodes or Public. Navigates only, and names no pact.
    */
   'switch-ui': 'The heading’s menu opens another application',
   /**
@@ -2314,6 +2348,11 @@ export const INTERACTIONS = {
    * Navigates only, and names no pact.
    */
   'open-sidebar-nodes-page': 'The sidebar opens a page of Nodes',
+  /**
+   * `shell.layout.ts` (qits-5261): the Public UI's one page in the sidebar, Overview. Navigates only,
+   * and names no pact.
+   */
+  'open-sidebar-public-page': 'The sidebar opens the page of Public',
   /**
    * `agents-menu.ts`: an agent's item in the sidebar's agents menu opens the agent's page.
    * Navigates only, and names no pact (epic qits-2000).

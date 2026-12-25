@@ -41,8 +41,8 @@ import {
 import type { PeerEntry, PrivateEdgeEntry } from '$core/network-access/peers.consumes';
 import {
   ANDROID_APP_FETCH,
-  androidAppUrl,
   readAndroidVersion,
+  signedInAndroidAppUrl,
 } from '$core/network-access/android-app';
 import {
   NODE_LIST,
@@ -364,7 +364,7 @@ type PrivateEdgeRead =
               />
               <div class="min-w-0">
                 <p class="mt-0 mb-1 text-sm text-fg-soft">
-                  Scan the QR code on your phone, or
+                  Scan the QR code on a phone where you are signed in, or
                   <a class="text-accent underline" [href]="androidLink" data-android-link
                     >download the APK</a
                   >.
@@ -377,6 +377,10 @@ type PrivateEdgeRead =
                 </p>
                 <p class="m-0 text-sm text-fg-soft">
                   Install, then enroll the app with a device token.
+                </p>
+                <p class="mt-1 mb-0 text-sm text-fg-soft" data-android-sign-in>
+                  The link needs your sign-in. A phone that has not joined gets the app from its
+                  onboarding token's link.
                 </p>
               </div>
             </div>
@@ -581,24 +585,25 @@ export class NetworkAccessPage {
   );
 
   /**
-   * The Android app's download link on the public host (the fixed `latest` URL), or '' on the
-   * server render, which hides the block. It does not depend on `latest.json` being readable: a
-   * browser on the platform reaches the public host through the private edge, which refuses it,
-   * while the phone downloads over the internet.
+   * The Android app's download link for the signed-in visitor (qits-5197): the newest APK on the
+   * inside, `https://registry.qits.<domain>/artifacts/apk/qits-landing-kotlinapp/latest`, which the
+   * browser's session opens; '' on the server render, which hides the block. It does not depend
+   * on `latest.json` being readable. A phone that has not joined gets the app from the Onboarding
+   * page's link instead, which carries its invitation's key to the public host.
    */
   protected readonly androidUrl = computed(() =>
-    androidAppUrl(this.browser ? this.origins.page('public') : ''),
+    signedInAndroidAppUrl(this.browser ? this.origins.page('artifacts') : ''),
   );
 
   /**
-   * The newest published version, from the public host's `latest.json` (an anonymous read, not a
-   * generated client's); undefined while it cannot be read (none published, or the read is
+   * The newest published version, from that host's `latest.json`, read with the session cookie
+   * (not a generated client's); undefined while it cannot be read (none published, or the read is
    * refused), which swaps the version line for a neutral one.
    */
   protected readonly androidVersion = resource({
     params: () => (this.browser ? {} : undefined),
     loader: async () =>
-      (await readAndroidVersion(this.origins.page('public'), this.androidFetch)) ?? undefined,
+      (await readAndroidVersion(this.origins.page('artifacts'), this.androidFetch)) ?? undefined,
   });
   private readonly origins = inject(PlatformOrigins);
   private readonly androidFetch = inject(ANDROID_APP_FETCH);

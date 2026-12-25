@@ -33,7 +33,7 @@ export function releaseMemoryLine(row: Pick<TargetRow, 'releaseMemory'>, queued?
 }
 
 /** Whether the target offers release memory at all (more than 0 MB). */
-export const offersReleaseMemory = (row: Pick<TargetRow, 'releaseMemory'>): boolean =>
+export const offersReleaseMemory = (row: Partial<Pick<TargetRow, 'releaseMemory'>>): boolean =>
   (row.releaseMemory?.total ?? 0) > 0;
 
 /**
@@ -80,7 +80,7 @@ export const isPreparerLease = (lease: Pick<TargetLease, 'role'>): boolean =>
 export const releaseLeases = (all: readonly TargetLease[]): TargetLease[] =>
   all.filter((lease) => lease.slotType === 'RELEASE' && !isPreparerLease(lease));
 
-/** A target's other leases (WORKSPACE, DESK), in the server's order. */
+/** A target's other leases (WORKSPACE, IMAGE_BUILD, ADHOC), in the server's order. */
 export const slotLeases = (all: readonly TargetLease[]): TargetLease[] =>
   all.filter((lease) => lease.slotType !== 'RELEASE');
 

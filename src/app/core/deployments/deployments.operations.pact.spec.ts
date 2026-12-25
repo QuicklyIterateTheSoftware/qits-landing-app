@@ -19,16 +19,23 @@ import {
   isCompletedRequest,
   isDeclined,
   isHeldForApproval,
+  startsByItself,
   variantsToCome,
 } from './deployment-requests';
+import { pathState } from './public-edge';
 import {
   APPROVE_DEPLOYMENT_REQUEST,
+  APPROVE_ENDPOINT,
   DECLINE_DEPLOYMENT_REQUEST,
   DEPLOYMENT_REQUEST,
   APPLICATION_CONTAINERS,
   DEPLOYED_APPLICATIONS,
   PROJECT_DEPLOYMENT_REQUESTS,
+  PUBLIC_EDGE,
+  REFUSE_ENDPOINT,
   RELEASE_DEPLOYMENT_REQUESTS,
+  REMOVE_AUTO_RESOLVE,
+  SET_AUTO_RESOLVE,
   TIER_DEPLOYMENTS,
 } from './deployments.operations';
 
@@ -48,10 +55,17 @@ import {
  * that deployed ACTIVE, one held for approval, one held to be declined), Approve and Decline (with
  * the recorded note) of the held ones, and the tier's deployments.
  *
+ * What a held request waits for before it starts by itself (qits-5209): the request read in each state
+ * of it, set to a release request and to a toggle, set again after it became impossible, removed,
+ * approved all the same, and refused with a message (400, and 409 twice).
+ *
  * One release's deployment requests (qits-2323,
  * `?projectId=&repoId=&version=&includeVariants=true`): a release whose main application and its
  * `private` variant both deployed, a release none was asked for, and a release that produced
  * exactly one request, which the page opens in its own place.
+ *
+ * The Public page (qits-5261): what the public ingress serves, once a pinned recording holds it, and the
+ * refusal of an endpoint and its way back.
  *
  * Each interaction comes from the operation itself (`OP.operationId`, `OP.consumes`; `OP.provider`
  * checked against the spec's literal provider), and each test runs the operation's own `fetch`.
@@ -71,6 +85,25 @@ const RELEASE_WITH_VARIANT = 'a release with a variant asked for by its reposito
 const RELEASE_WITHOUT_REQUESTS =
   'a release with no deployment requests asked for by its repository name';
 const RELEASE_WITH_ONE = 'a release with one deployment request asked for by its repository name';
+/** What a held deployment waits for before it starts by itself (qits-5209). */
+const CAN_WAIT_FOR_REQUEST = 'a held deployment request that can wait for a release request';
+const CAN_WAIT_FOR_TOGGLE = 'a held deployment request that can wait for a toggle';
+const WAITS_FOR_REQUEST = 'a held deployment request that waits for a release request';
+const WAITS_FOR_TOGGLE = 'a held deployment request that waits for a toggle';
+const WAITS_FOR_SUCCESSOR = 'a held deployment request that waits for a successor';
+const UNREAD = 'a held deployment request whose criterion could not be read';
+const IMPOSSIBLE = 'a held deployment request whose criterion can no longer be met';
+const STARTED = 'a deployment request started by its criterion';
+const OWN_REQUEST = 'a held deployment request whose own release request is asked for';
+const CIRCLE = 'a held deployment request that another one waits for';
+const UNKNOWN_REQUEST = 'a held deployment request and a release request nobody knows';
+/** The two answers a person gives to a public endpoint (qits-5261). */
+const ENDPOINT = 'a published port waiting for a person';
+/**
+ * What the public ingress serves (qits-5261), with a path of each kind. The pinned recordings may not
+ * hold it yet: the interaction skips itself until they do.
+ */
+const PUBLIC_INGRESS = 'a public ingress with a path that is down';
 const LIST = PROJECT_DEPLOYMENT_REQUESTS.operationId;
 /** Whether the pinned golden masters record any state; until then the spec writes no pact. */
 const RECORDED =
@@ -99,6 +132,7 @@ const given = (
   op: QitsOperationIdentity & { readonly consumes: readonly string[] },
   state: string,
   interaction: InteractionSlug,
+  consumes: readonly string[] = op.consumes,
 ) => {
   if (op.provider !== PROVIDER) throw new Error(`${op.operationId} is ${op.provider}'s`);
   return addGoldenInteraction(pact, masters, {
@@ -107,7 +141,7 @@ const given = (
     operationId: op.operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction },
     // A request that queued nothing records `deployment: null`: its fields bind where recorded.
-    consumes: heldBy(masters, state, op.operationId, op.consumes),
+    consumes: heldBy(masters, state, op.operationId, consumes),
   });
 };
 
@@ -312,6 +346,94 @@ describe('qits-landing-app → qits-deployments-goservice pact: the Deployments 
       ),
   );
 
+  it('show-project-deployment-requests: a held request that starts by itself', () =>
+    given(
+      PROJECT_DEPLOYMENT_REQUESTS,
+      WAITS_FOR_REQUEST,
+      'show-project-deployment-requests',
+    ).executeTest(async (server) => {
+      const { data, error } = await at(server.url, () =>
+        PROJECT_DEPLOYMENT_REQUESTS.fetch({ query: { projectId: projectOf(WAITS_FOR_REQUEST) } }),
+      );
+      expect(error).toBeUndefined();
+      const [held] = data?.deploymentRequests ?? [];
+      expect(held && startsByItself(held)).toBe(true);
+    }));
+
+  it.each([
+    [CAN_WAIT_FOR_REQUEST, null],
+    [WAITS_FOR_REQUEST, { releaseRequest: 'qprgs-rr-203', follows: null, state: 'WAITING' }],
+    [WAITS_FOR_SUCCESSOR, { follows: 'qprgs-rr-207', state: 'WAITING' }],
+    [WAITS_FOR_TOGGLE, { toggle: 'new-ui', value: true, state: 'WAITING' }],
+    [UNREAD, { state: 'WAITING', detail: expect.stringContaining('could not be read') }],
+    [IMPOSSIBLE, { state: 'IMPOSSIBLE', detail: expect.stringContaining('was withdrawn') }],
+    [STARTED, { state: 'MET', endedAt: expect.any(String) }],
+  ])('show-deployment-request: %s', async (state, expected) => {
+    const set = (await readIn(state))?.deploymentRequest?.autoResolve;
+    if (expected === null) expect(set ?? null).toBeNull();
+    else expect(set).toMatchObject(expected);
+  });
+
+  /** The recorded write of what the request waits for in `state`, sent as recorded. */
+  const setIn = (state: string, consumes?: readonly string[]) => {
+    const { params, body } = masters.operation(state, SET_AUTO_RESOLVE.operationId);
+    return given(SET_AUTO_RESOLVE, state, 'set-auto-resolve', consumes).executeTest((server) =>
+      at(server.url, () =>
+        SET_AUTO_RESOLVE.fetch({
+          path: { id: params['id'] },
+          body: body as Parameters<typeof SET_AUTO_RESOLVE.fetch>[0]['body'],
+        }),
+      ),
+    );
+  };
+
+  it.each([
+    [CAN_WAIT_FOR_REQUEST, { releaseRequest: 'qprgs-rr-203', state: 'WAITING' }],
+    [CAN_WAIT_FOR_TOGGLE, { toggle: 'new-ui', value: true, state: 'WAITING' }],
+    [IMPOSSIBLE, { toggle: 'new-ui', value: true, state: 'WAITING' }],
+  ])('set-auto-resolve: %s', async (state, expected) => {
+    const answered = await setIn(state);
+    expect(answered?.error).toBeUndefined();
+    const request = answered?.data?.deploymentRequest;
+    expect(request && isHeldForApproval(request)).toBe(true);
+    expect(request?.autoResolve).toMatchObject(expected);
+  });
+
+  it.each([
+    [OWN_REQUEST, 409, 'is the release request of this deployment'],
+    [CIRCLE, 409, 'they would wait for each other'],
+    [UNKNOWN_REQUEST, 400, 'knows no release request'],
+  ])('set-auto-resolve: refused, %s', async (state, status, words) => {
+    const answered = await setIn(state, SET_AUTO_RESOLVE.errorConsumes);
+    expect(answered?.response?.status).toBe(status);
+    expect((answered?.error as { message?: string } | undefined)?.message).toContain(words);
+  });
+
+  it.each([WAITS_FOR_REQUEST, WAITS_FOR_TOGGLE])('remove-auto-resolve: %s', (state) =>
+    given(REMOVE_AUTO_RESOLVE, state, 'remove-auto-resolve').executeTest(async (server) => {
+      const id = requestOf(state, REMOVE_AUTO_RESOLVE.operationId);
+      const { data, error } = await at(server.url, () =>
+        REMOVE_AUTO_RESOLVE.fetch({ path: { id } }),
+      );
+      expect(error).toBeUndefined();
+      expect(data?.deploymentRequest && isHeldForApproval(data.deploymentRequest)).toBe(true);
+      expect(data?.deploymentRequest?.autoResolve ?? null).toBeNull();
+    }),
+  );
+
+  it('approve-deployment-request: a request that waits can be approved all the same', () =>
+    given(APPROVE_DEPLOYMENT_REQUEST, WAITS_FOR_REQUEST, 'approve-deployment-request').executeTest(
+      async (server) => {
+        const id = requestOf(WAITS_FOR_REQUEST, APPROVE_DEPLOYMENT_REQUEST.operationId);
+        const { data, error } = await at(server.url, () =>
+          APPROVE_DEPLOYMENT_REQUEST.fetch({ path: { id } }),
+        );
+        expect(error).toBeUndefined();
+        expect(data?.deploymentRequest?.autoResolve?.state).toBe('NOT_USED');
+        expect(data?.deployment?.status).toBe('QUEUED');
+      },
+    ));
+
   it.skipIf(!isRecorded(IN_TIER, TIER_DEPLOYMENTS.operationId, masters))(
     'show-deployment-request: the tier’s deployments',
     () =>
@@ -356,4 +478,33 @@ describe('qits-landing-app → qits-deployments-goservice pact: the Deployments 
       expect(deployment?.environmentName).toBe(environmentId);
       expect(deployment?.containerName).toBeTruthy();
     }));
+
+  it.skipIf(!isRecorded(PUBLIC_INGRESS, PUBLIC_EDGE.operationId, masters))(
+    'show-public-edge: a path that is live, down, undeclared and refused',
+    () =>
+      given(PUBLIC_EDGE, PUBLIC_INGRESS, 'show-public-edge').executeTest(async (server) => {
+        const { data, error } = await at(server.url, () => PUBLIC_EDGE.fetch({}));
+        expect(error).toBeUndefined();
+        expect(data?.state).toBe('ok');
+        expect(data?.paths.map((path) => pathState(path, true))).toEqual([
+          'refused',
+          'down',
+          'live',
+          'undeclared',
+        ]);
+      }),
+  );
+
+  it.each([
+    ['refuse-public-path', REFUSE_ENDPOINT, 'was refused by'],
+    ['reopen-public-path', APPROVE_ENDPOINT, null],
+  ] as const)('%s: a person’s answer to an endpoint', (interaction, operation, refused) =>
+    given(operation, ENDPOINT, interaction).executeTest(async (server) => {
+      const id = requestOf(ENDPOINT, operation.operationId);
+      const { data, error } = await at(server.url, () => operation.fetch({ path: { id } }));
+      expect(error).toBeUndefined();
+      if (refused) expect(data?.refused).toContain(refused);
+      else expect(data?.refused).toBeNull();
+    }),
+  );
 });

@@ -1,4 +1,5 @@
 import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
+import { isDecidableState, isRerunnableState } from '$core/projects/release-request-states';
 import type { ReleaseAutomation, ReleaseRequest } from './release-request.consumes';
 import {
   approvalDecision,
@@ -67,7 +68,8 @@ export interface SubCheck {
   /**
    * A person may lift the hold this check is (epic qits-897): a PENDING check of the
    * `upstream-in-flight` gate, one per upstream request still building, named by that request's
-   * qualified id. The page offers Override on it.
+   * qualified id, while the request is FOLDED (the service takes no override in another state).
+   * The page offers Override on it.
    */
   readonly overridable?: boolean;
 }
@@ -216,6 +218,21 @@ const whereOf = (gate: GenericGate) =>
 /** A gate's kind in one spelling: `ci` (quality gates) and `CI` alike. */
 const kindOf = (gate: GenericGate) => (gate.kind ?? '').toUpperCase().replace(/-/g, '_');
 
+/** The upstream-in-flight gate (epic qits-897), by either spelling of its kind. */
+export const isUpstreamInFlightGate = (gate: GenericGate): boolean =>
+  kindOf(gate) === 'UPSTREAM_IN_FLIGHT';
+
+/** The row of the upstream-in-flight gate, by the key {@link gateStep} gives it. */
+export const isUpstreamInFlightStep = (step: Pick<Step, 'key' | 'kind'>): boolean =>
+  step.kind === 'gate' && step.key.endsWith(':UPSTREAM_IN_FLIGHT');
+
+/**
+ * More than one check of the row may be overridden: each override lifts the hold for its own
+ * upstream request only, which the row says once above them.
+ */
+export const overridesOneOfMany = (step: Pick<Step, 'checks'>): boolean =>
+  step.checks.filter((check) => check.overridable).length >= 2;
+
 /**
  * The gates of the request's current fold: its `qualityGates`, each with a label, a position and
  * its checks, else the pipeline's gates, placed by `between`.
@@ -259,7 +276,10 @@ function gateStep(request: LifecycleRequest, gate: GenericGate, generic: boolean
       state,
       word: wordOf(gate.state),
       detail: null,
-      ...(kindOf(gate) === 'UPSTREAM_IN_FLIGHT' && gate.state === 'PENDING' && !!name
+      ...(request.state === 'FOLDED' &&
+      isUpstreamInFlightGate(gate) &&
+      gate.state === 'PENDING' &&
+      !!name
         ? { overridable: true }
         : {}),
     })),
@@ -289,8 +309,8 @@ function approvalStep(request: LifecycleRequest, gate: Step | undefined): Step {
     checks: gate?.checks ?? [],
     runId: gate?.runId ?? null,
     kind: 'approval',
-    asks: required && (request.state === 'PENDING' || request.state === 'FOLDED') && !decided,
-    attention: required && (request.state === 'PENDING' || request.state === 'FOLDED') && !decided,
+    asks: required && isDecidableState(request.state) && !decided,
+    attention: required && isDecidableState(request.state) && !decided,
   };
 }
 
@@ -310,7 +330,8 @@ function phaseStep(request: LifecycleRequest, phase: string, label: string): Ste
     deploymentRequestId: phase === 'DEPLOY' ? (reported?.runId ?? null) : null,
     kind: 'phase',
     phase,
-    rerunnable: !!reported && phaseRerunnable(word, reported.runId),
+    rerunnable:
+      !!reported && isRerunnableState(request.state) && phaseRerunnable(word, reported.runId),
   };
 }
 
@@ -410,26 +431,37 @@ export function releaseLifecycle(
   // P1: the fold, then the automations.
   const conflict = releaseConflict(request);
   const conflicted = !!conflict || request.state === 'CONFLICTED';
+  // An earlier fold may still be named; without the branch it is not what releases.
+  const missing = request.state === 'SOURCE_MISSING';
   const fold: Step = {
     key: 'fold',
     label: 'Merge the sources',
-    state: conflicted
-      ? 'failed'
-      : request.mergedSha
-        ? 'passed'
-        : request.state === 'PENDING'
-          ? 'running'
-          : 'pending',
-    word: conflicted ? 'conflicted' : request.mergedSha ? 'folded' : 'not folded',
+    state:
+      conflicted || missing
+        ? 'failed'
+        : request.mergedSha
+          ? 'passed'
+          : request.state === 'PENDING'
+            ? 'running'
+            : 'pending',
+    word: conflicted
+      ? 'conflicted'
+      : missing
+        ? 'source missing'
+        : request.mergedSha
+          ? 'folded'
+          : 'not folded',
     detail: conflict
       ? null
-      : request.mergedSha
-        ? `${request.sources.length} sources merged onto ${request.backingBranch} at ${shortShaOrNone(request.mergedSha)}`
-        : null,
+      : missing
+        ? 'A source branch is gone from the git host. Push it again, or withdraw the request.'
+        : request.mergedSha
+          ? `${request.sources.length} sources merged onto ${request.backingBranch} at ${shortShaOrNone(request.mergedSha)}`
+          : null,
     checks: [],
     runId: null,
     kind: 'fold',
-    attention: conflicted,
+    attention: conflicted || missing,
   };
 
   // P3: the quality gates before publish; the approval among them, always shown.
@@ -662,7 +694,8 @@ export function stepAnchor(key: string): string {
 
 /**
  * What in a request needs a person now, in lifecycle order: an approval to give, a conflict to
- * resolve, a failed gate or automation to rerun or waive. Empty: nothing waits on anybody.
+ * resolve, a missing source branch to push again, a failed gate or automation to rerun or waive.
+ * Empty: nothing waits on anybody.
  */
 export function attentionOf(
   request: LifecycleRequest & Partial<Pick<ReleaseRequest, 'approvalRequirements'>>,

@@ -42,3 +42,7 @@ src/testing/foreign/*/golden-masters
 # A byte-for-byte copy of qits-integrations-golib's `refs/testdata/scan.json` (qits-3668), so a diff
 # against the original stays empty.
 src/testing/refs-scan.json
+
+# Copies of the database diagrams other repositories publish (qits-5221), as `qits database diagram`
+# wrote them: the entity graph is tested on real text.
+src/testing/database

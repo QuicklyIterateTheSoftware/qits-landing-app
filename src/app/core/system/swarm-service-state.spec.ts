@@ -12,6 +12,7 @@ describe('swarmServiceState (qits-2344)', () => {
     ['global', '—', 'neutral'],
     ['', '—', 'neutral'],
     [undefined, '—', 'neutral'],
+    [null, '—', 'neutral'],
     ['3/2', '—', 'neutral'],
     ['1 / 1', '—', 'neutral'],
   ])('reads %j as %s (%s)', (replicas, label, tone) => {

@@ -234,6 +234,124 @@ describe('ReleaseRequestView', () => {
     });
   });
 
+  /** An event naming `request`, which reads it again. */
+  const changed = (request: ReleaseRequest) => ({
+    releaseRequestQualifiedId: request.qualifiedId,
+  });
+
+  describe('a read again that fails (qits-5166)', () => {
+    it('keeps what it shows with a note and Retry, and drops the note once a read answers', async () => {
+      const { element, answered, push, read, words } = await open(pending);
+      const note = () => element.querySelector<HTMLElement>('[data-stale-read]');
+      expect(note()).toBeNull();
+      await push('ReleaseRequestChanged', changed(pending));
+      read().flush(null, { status: 500, statusText: 'Server Error' });
+      await answered();
+      expect(note()?.getAttribute('role')).toBe('status');
+      expect(words(note())).toMatch(
+        /^This page shows the request as last read at \d\d:\d\d:\d\d UTC; reading it again failed \(500\)\. Retry$/,
+      );
+      // What it showed stays.
+      expect(element.querySelector('app-release-lifecycle')).not.toBeNull();
+      expect(element.querySelector('ui-load-failure')?.classList).toContain('hidden');
+      note()!.querySelector('button')!.click();
+      await settle();
+      read().flush({ request: pending });
+      await answered();
+      expect(note()).toBeNull();
+    });
+  });
+
+  describe('the upstream-in-flight gate (qits-5166)', () => {
+    /** The recorded request PENDING before QA, held by its one upstream, csl-rr-1. */
+    const waiting = recordedRequest('a release request waiting for an upstream request');
+
+    /** `waiting` with its upstream gate changed, as qits-release answers it in other moments. */
+    const gated = (gate: Partial<ReleaseRequest['qualityGates'][number]>): ReleaseRequest => ({
+      ...waiting,
+      qualityGates: waiting.qualityGates.map((entry) =>
+        entry.kind === 'upstream-in-flight' ? { ...entry, ...gate } : entry,
+      ),
+    });
+
+    /** Held by csl-rr-1 and csd-rr-4: no recording holds two upstreams. */
+    const heldByTwo = gated({ checks: ['csl-rr-1', 'csd-rr-4'] });
+
+    /** The read of another request of the project, by its qualified id. */
+    const upstreamRead = (qualifiedId: string) =>
+      http.expectOne(`/release/api/projects/${project.slug}/release-requests/${qualifiedId}`);
+
+    const departures = (element: HTMLElement) =>
+      [...element.querySelectorAll('[data-departure]')].map((line) => line.textContent?.trim());
+
+    it('says once, above two Override offers, that each lifts one upstream only', async () => {
+      const { element, words } = await open(heldByTwo);
+      expect(element.querySelectorAll('app-upstream-override')).toHaveLength(2);
+      expect(words(element.querySelector('[data-override-reach]'))).toBe(
+        'An override lifts the hold for one upstream request only; the others still hold.',
+      );
+    });
+
+    it('says nothing of it above one Override offer', async () => {
+      const { element } = await open(waiting);
+      expect(element.querySelectorAll('app-upstream-override')).toHaveLength(1);
+      expect(element.querySelector('[data-override-reach]')).toBeNull();
+    });
+
+    it('says an upstream that stopped holding was released, from its own read', async () => {
+      const { element, answered, push, read } = await open(waiting);
+      expect(departures(element)).toEqual([]);
+      await push('ReleaseRequestChanged', changed(waiting));
+      read().flush({ request: gated({ state: 'PASSED', checks: [], detail: null }) });
+      await answered();
+      // The recorded released request, under the upstream's id.
+      upstreamRead('csl-rr-1').flush({
+        request: {
+          ...recordedRequest('a released request whose deploy is held for a ticket'),
+          qualifiedId: 'csl-rr-1',
+        },
+      });
+      await answered();
+      const step = element.querySelector('#check-gate-PRE_RUN_QA-UPSTREAM_IN_FLIGHT');
+      expect(departures(element)).toEqual([
+        'csl-rr-1 no longer holds this request: it was released.',
+      ]);
+      expect(step?.querySelector('[data-departure]')).not.toBeNull();
+    });
+
+    it('gives no reason when the upstream cannot be read', async () => {
+      const { element, answered, push, read } = await open(waiting);
+      await push('ReleaseRequestChanged', changed(waiting));
+      read().flush({ request: gated({ state: 'PASSED', checks: [], detail: null }) });
+      await answered();
+      upstreamRead('csl-rr-1').flush(null, { status: 404, statusText: 'Not Found' });
+      await answered();
+      expect(departures(element)).toEqual(['csl-rr-1 no longer holds this request.']);
+    });
+
+    it('says an upstream overridden here was overridden, while another still holds', async () => {
+      const { element, answered } = await open(heldByTwo);
+      // The first offer, csl-rr-1's: pressed, then confirmed.
+      const override = () =>
+        [...element.querySelectorAll<HTMLButtonElement>('app-upstream-override button')].find(
+          (button) => /override/i.test(button.textContent ?? ''),
+        )!;
+      override().click();
+      await answered();
+      override().click();
+      await settle();
+      http
+        .expectOne(releaseUrl(heldByTwo, '/upstream-overrides'))
+        .flush({ request: gated({ checks: ['csd-rr-4'] }) });
+      await answered();
+      expect(departures(element)).toEqual([
+        'csl-rr-1 no longer holds this request: it was overridden.',
+      ]);
+      expect(element.querySelectorAll('app-upstream-override')).toHaveLength(1);
+      expect(element.querySelector('[data-override-reach]')).toBeNull();
+    });
+  });
+
   it('gives a rejected request’s verdict in words, never an object', async () => {
     const { element, words } = await open(
       recordedRequest('a mirrored release request whose build failed'),

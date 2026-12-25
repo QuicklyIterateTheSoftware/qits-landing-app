@@ -6,126 +6,126 @@ export type ClientOptions = {
 
 export type AddTargetMaintenanceScheduleRequest = {
     /**
-     * The days a window starts on: MONDAY..SUNDAY (or MON..SUN), any case. Absent or empty is every day
+     * The days a window starts on, in any case. Absent or empty is every day
      */
-    days?: Array<string>;
+    days?: Array<'MON' | 'TUE' | 'WED' | 'THU' | 'FRI' | 'SAT' | 'SUN' | 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'>;
     /**
      * When each window starts, HH:mm local time in zone
      */
-    start: string;
+    start: string | null;
     /**
      * When each window ends, HH:mm local time in zone. At or before start ends on the next day (22:00 to 06:00 runs over midnight); equal to start is a whole day
      */
-    end: string;
+    end: string | null;
     /**
      * The IANA time zone the times are read in, such as Europe/Berlin
      */
-    zone: string;
+    zone: string | null;
     /**
      * Why, at most 1024 characters
      */
-    reason?: string;
+    reason?: string | null;
 };
 
 export type ConfigDetail = {
-    id?: string;
-    name?: string;
-    createdAt?: string;
-    updatedAt?: string;
-    labels?: {
+    id: string | null;
+    name: string | null;
+    createdAt: string | null;
+    updatedAt: string | null;
+    labels: {
         [key: string]: string;
     };
-    data?: string;
-    binary?: boolean;
+    data: string;
+    binary: boolean;
 };
 
 export type ConfigSummary = {
-    id?: string;
-    name?: string;
-    createdAt?: string;
-    updatedAt?: string;
-    labels?: {
+    id: string | null;
+    name: string | null;
+    createdAt: string | null;
+    updatedAt: string | null;
+    labels: {
         [key: string]: string;
     };
 };
 
 export type Container = {
-    id?: string;
-    name?: string;
+    id: string;
+    name: string;
 };
 
 export type ContainerDetail = {
-    id?: string;
-    name?: string;
-    image?: string;
-    imageId?: string;
-    state?: string;
-    running?: boolean;
-    health?: string;
-    exitCode?: number;
-    createdAt?: string;
-    startedAt?: string;
-    finishedAt?: string;
-    restartCount?: number;
-    command?: Array<string>;
-    user?: string;
-    labels?: {
+    id: string | null;
+    name: string | null;
+    image: string | null;
+    imageId: string | null;
+    state: string | null;
+    running: boolean;
+    health: string | null;
+    exitCode: number;
+    createdAt: string | null;
+    startedAt: string | null;
+    finishedAt: string | null;
+    restartCount: number;
+    command: Array<string>;
+    user: string | null;
+    labels: {
         [key: string]: string;
     };
-    envKeys?: Array<string>;
-    mounts?: Array<Mount>;
-    networks?: Array<NetworkBinding>;
-    restartPolicy?: string;
-    memoryBytes?: number;
-    pidsLimit?: number;
-    oomScoreAdj?: number;
-    privileged?: boolean;
-    readOnlyRootfs?: boolean;
-    capAdd?: Array<string>;
-    capDrop?: Array<string>;
+    envKeys: Array<string>;
+    mounts: Array<Mount>;
+    networks: Array<NetworkBinding>;
+    restartPolicy: string | null;
+    memoryBytes: number;
+    pidsLimit: number;
+    oomScoreAdj: number;
+    privileged: boolean;
+    readOnlyRootfs: boolean;
+    capAdd: Array<string>;
+    capDrop: Array<string>;
 };
 
 export type ContainerSummary = {
-    id?: string;
-    name?: string;
-    image?: string;
-    state?: string;
-    status?: string;
-    health?: string;
-    command?: string;
-    createdAt?: string;
-    runningFor?: string;
-    ports?: string;
-    networks?: string;
-    size?: string;
+    id: string | null;
+    name: string | null;
+    image: string | null;
+    state: string | null;
+    status: string | null;
+    health: string | null;
+    command: string | null;
+    createdAt: string | null;
+    runningFor: string | null;
+    ports: string | null;
+    networks: string | null;
+    size: string | null;
 };
 
 export type CreateLeaseRequest = {
     /**
-     * WORKSPACE, DESK, AGENT, RELEASE or IMAGE_BUILD; must be the caller's
+     * WORKSPACE, RELEASE, IMAGE_BUILD or ADHOC; must be the caller's
      */
     slotType: string;
     /**
      * The owner's own key for the work (a run id, a row id)
      */
     ownerRef: string;
-    projectId?: Uuid;
+    projectId?: Uuid | null;
     /**
-     * ws-<rowId>, desk-<deskId>, agent-<agentId>, or rel-<request>: the work volume, kept between leases. Required on a RELEASE lease, and there it must start with rel- (qits-3408)
+     * ws-<rowId> or rel-<request>: the work volume, kept between leases. Required on a RELEASE lease, and there it must start with rel- (qits-3408)
      */
-    workKey?: string;
+    workKey?: string | null;
     /**
      * Higher first; default 0
      */
     priority?: number;
     /**
-     * LeaseSpec{image, env, user, limits, mountPolicy}. mountPolicy (qits-3510) is GIT_READ_ONLY or absent, and only a RELEASE request's own lease takes it: its git store, <workKey>/git, is mounted read-only at /workspace/git and /work/<workKey>/git. Only a runner that reports releaseIsolation is sent one; the lease waits QUEUED until its target's does. When the target its work volume or pin names is known already and its runner does not, the create answers 409 RELEASE_ISOLATION_UNSUPPORTED
+     * LeaseSpec{image, env, user, limits, mountPolicy, project}. mountPolicy (qits-3510) is GIT_READ_ONLY or absent, and only a RELEASE request's own lease takes it: its git store, <workKey>/git, is mounted read-only at /workspace/git and /work/<workKey>/git. Only a runner that reports releaseIsolation is sent one; the lease waits QUEUED until its target's does. When the target its work volume or pin names is known already and its runner does not, the create answers 409 RELEASE_ISOLATION_UNSUPPORTED. project (qits-4739) is the id of the project a WORKSPACE lease is for, required there (400 PROJECT_REQUIRED) and refused on a RELEASE or IMAGE_BUILD one: a letter or digit, then up to 63 letters, digits, '_' or '-'. The container gets that project's session volume, so it does not see other projects' session files. Only a runner that reports projectSessions is sent one; while no connected target does, the lease waits QUEUED with the detail "waits for a target with projectSessions (connected: <name>=no, ...)". When the target its work volume or pin names is known already and its runner does not, the create answers 409 PROJECT_SESSIONS_UNSUPPORTED. An ADHOC lease's spec (qits-4754) takes only image, env, user and limits {memory, memorySwap, pidsLimit, cpus, oomScoreAdj}, any other key is refused, and its image must name this platform's own registry
      */
     spec: JsonNode;
     /**
      * Consider this target only
      */
-    pinTargetId?: Uuid;
+    pinTargetId?: Uuid | null;
     /**
      * {container, volume} of a retired runner's work to take over
      */
@@ -135,19 +135,27 @@ export type CreateLeaseRequest = {
     /**
      * Prefer any other target; this one only when no other can take the lease
      */
-    avoidTargetId?: Uuid;
+    avoidTargetId?: Uuid | null;
     /**
      * The MB of release memory a RELEASE lease takes (qits-3371); required on one, refused on any other type. Its container's memory limit becomes this many MB. 0 is idle: it runs under the small qits.system.targets.release.idle-memory limit (128m) and holds that much of the target's release memory (qits-3950: a lease holds the larger of its MB and its limit); its owner grows it for each command. On an IMAGE_BUILD lease (qits-3886) it is what the build takes of the target's shared builder as well: absent or 0 is qits.system.targets.release.image-build-memory (4000), and the lease waits while the builder's image builds would exceed its memory
      */
-    releaseMemory?: number;
+    releaseMemory?: number | null;
     /**
      * The repository a RELEASE lease is for (qits-3545): {projectId, name}. Refused on any other type but IMAGE_BUILD, and unless projectId is the lease's own (403 REPOSITORY_NOT_IN_PROJECT). The runner then mounts that repository's objects from the node git mirror into the lease, read-only, at /qits-node-git/<projectId>/<name>.git/objects, when the mirror holds it. On an IMAGE_BUILD lease (qits-3952) it builds from the git host: the spec env names QITS_IMAGE_BUILD_GIT_URL, QITS_IMAGE_BUILD_GIT_SHA and QITS_IMAGE_BUILD_GIT_TOKEN, imageBuild names no worktree or outputDir, and the work volume does not pin it: it goes to any release target with builder room and release memory
      */
-    repository?: LeaseRepository;
+    repository?: LeaseRepository | null;
     /**
      * Structured build specification of an IMAGE_BUILD lease (qits-3379): {worktree, context, dockerfileDir, dockerfile, target, image, push, outputDir, buildArgs, tags, cacheFrom, cacheInline}. Required on IMAGE_BUILD, refused on every other type
      */
     imageBuild?: JsonNode;
+    /**
+     * The person an ADHOC lease is for (qits-4754): the sub of their token, which only they may claim the lease with. Required on an ADHOC lease, refused on any other type. An ADHOC lease takes no releaseMemory, repository, imageBuild, pinTargetId, avoidTargetId, adopt or requires
+     */
+    holder?: string | null;
+    /**
+     * Asks for the capacity a target reserves apart from its other workspaces (qits-4851), its desk slots, which no other WORKSPACE lease may take. Only on a WORKSPACE lease; default false
+     */
+    reserved?: boolean;
     /**
      * The capabilities the lease's target must report true in its runner's hello (qits-4171), each named once: kvm. Stored in the lease's spec as spec.requires, which a replaced spec keeps. Anything else answers 400 UNKNOWN_CAPABILITY. The lease is placed only on a target that reports them; while no connected target does, it waits QUEUED with the detail "waits for a target with kvm (connected: <name>=no, ...)", and one whose work volume or pin is on a target without them waits with "waits for a target with kvm (pinned to: <name>=no)". Pinned (pinTargetId) to a target whose runner reported it as not true, the create answers 409 CAPABILITY_UNSUPPORTED
      */
@@ -156,35 +164,70 @@ export type CreateLeaseRequest = {
 
 export type CreateTargetRequest = {
     /**
-     * [a-z][a-z0-9-]{0,63}, unique
+     * A DNS label: [a-z]([a-z0-9-]{0,61}[a-z0-9])?, unique, not in the form of an id and not `capacity`, `usage` or `warm-images`
      */
     name: string;
     /**
      * Free text, at most 1024 characters
      */
-    description?: string;
+    description?: string | null;
     /**
      * Slots reserved per type; absent is 0. Not a limit: a type may use more while shared slots are free
      */
-    reservations?: SlotCounts;
+    reservations?: SlotCounts | null;
     /**
      * The slots total the install line carries, 0..1024 and at least the reservations' sum, recorded as the target's slots setting (qits-3696): the operator's ceiling, which the memory may only lower. Absent writes no setting, so the memory decides, and the line carries the reservations' sum
      */
-    slots?: number;
+    slots?: number | null;
 };
 
 export type DiskUsage = {
-    imagesBytes?: number;
-    containersBytes?: number;
-    volumesBytes?: number;
-    buildCacheBytes?: number;
-    reclaimableBytes?: number;
-    entries?: Array<Entry>;
+    imagesBytes: number;
+    containersBytes: number;
+    volumesBytes: number;
+    buildCacheBytes: number;
+    reclaimableBytes: number;
+    entries: Array<Entry>;
+};
+
+/**
+ * One row of docker ps, as docker prints it; every value is a text
+ */
+export type DockerContainerRow = {
+    ID?: string;
+    Names?: string;
+    Image?: string;
+    Command?: string;
+    CreatedAt?: string;
+    RunningFor?: string;
+    Ports?: string;
+    State?: string;
+    Status?: string;
+    Size?: string;
+    Labels?: string;
+    Mounts?: string;
+    LocalVolumes?: string;
+    Networks?: string;
+};
+
+export type DockerDiskUsage = {
+    types?: Array<DockerDiskUsageRow>;
+};
+
+/**
+ * One row of docker system df, as docker prints it; every value is a text
+ */
+export type DockerDiskUsageRow = {
+    Type?: string;
+    TotalCount?: string;
+    Active?: string;
+    Size?: string;
+    Reclaimable?: string;
 };
 
 export type DockerDone = {
-    name?: string;
-    output?: string;
+    name: string;
+    output: string;
 };
 
 export type DockerExecRequest = {
@@ -195,57 +238,71 @@ export type DockerExecRequest = {
     /**
      * How long it may run; default 30, at most 120
      */
-    timeoutSeconds?: number;
+    timeoutSeconds?: number | null;
 };
 
 export type DockerExecResult = {
-    exitCode?: number;
-    stdout?: string;
-    stderr?: string;
-    truncated?: boolean;
+    exitCode: number;
+    stderr: string;
+    stdout: string;
+    truncated: boolean;
 };
 
 export type Entry = {
-    type?: string;
-    totalCount?: string;
-    active?: string;
-    size?: string;
-    reclaimable?: string;
+    type: string | null;
+    totalCount: string | null;
+    active: string | null;
+    size: string | null;
+    reclaimable: string | null;
 };
 
+/**
+ * A refusal: message, and mostly code. error is a peer's own name of its refusal.
+ */
+export type ErrorBody = {
+    code?: string;
+    error?: string;
+    message?: string;
+};
+
+/**
+ * What a target's runner may clean on its node (qits-4262). OWN, the default: only dangling images and build cache; every other image and every volume is kept OUT_OF_SCOPE. NODE: also unused, unpinned tagged images and anonymous unused volumes, for a node the platform has to itself. People's own machines stay OWN
+ */
+export type HostCleanup = 'OWN' | 'NODE';
+
 export type HostInfo = {
-    hostname?: string;
-    dockerVersion?: string;
-    os?: string;
-    osType?: string;
-    osVersion?: string;
-    kernelVersion?: string;
-    architecture?: string;
-    cpus?: number;
-    memoryBytes?: number;
-    dockerRootDir?: string;
-    storageDriver?: string;
-    cgroupDriver?: string;
-    cgroupVersion?: string;
-    loggingDriver?: string;
-    containers?: number;
-    containersRunning?: number;
-    containersPaused?: number;
-    containersStopped?: number;
-    images?: number;
-    warnings?: Array<string>;
+    hostname: string | null;
+    dockerVersion: string | null;
+    os: string | null;
+    osType: string | null;
+    osVersion: string | null;
+    kernelVersion: string | null;
+    architecture: string | null;
+    cpus: number;
+    memoryBytes: number;
+    dockerRootDir: string | null;
+    storageDriver: string | null;
+    cgroupDriver: string | null;
+    cgroupVersion: string | null;
+    loggingDriver: string | null;
+    containers: number;
+    containersRunning: number;
+    containersPaused: number;
+    containersStopped: number;
+    images: number;
+    warnings: Array<string>;
 };
 
 export type ImageSummary = {
-    id?: string;
-    repository?: string;
-    tag?: string;
-    digest?: string;
-    size?: string;
-    sizeBytes?: number;
-    createdAt?: string;
-    createdSince?: string;
-    containers?: string;
+    id: string | null;
+    repository: string | null;
+    tag: string | null;
+    digest: string | null;
+    size: string | null;
+    sizeBytes: number;
+    createdAt: string | null;
+    createdSince: string | null;
+    containers: string | null;
 };
 
 export type Instant = string;
@@ -278,85 +335,166 @@ export type JsonNode = {
 export type JsonNodeType = 'ARRAY' | 'BINARY' | 'BOOLEAN' | 'MISSING' | 'NULL' | 'NUMBER' | 'OBJECT' | 'POJO' | 'STRING';
 
 export type Lease = {
-    id?: Uuid;
-    slotType?: SlotType;
-    ownerApp?: string;
-    ownerRef?: string;
-    projectId?: Uuid;
-    workKey?: string;
-    pinTargetId?: Uuid;
-    avoidTargetId?: Uuid;
-    targetId?: Uuid;
-    priority?: number;
-    state?: string;
+    id: Uuid;
+    slotType: SlotType;
     /**
-     * LeaseSpec{image, env, user, limits}; every env value reads "<redacted>", the keys are kept. specHash is the stored spec's, unredacted
+     * True on a WORKSPACE lease that asked for reserved capacity (qits-4851); absent otherwise
      */
-    spec?: JsonNode;
-    specHash?: string;
-    adopt?: JsonNode;
-    exitCode?: number;
-    detail?: string;
-    requestedAt?: Instant;
-    grantedAt?: Instant;
-    startedAt?: Instant;
-    endedAt?: Instant;
+    reserved?: boolean;
+    ownerApp: string;
+    ownerRef: string;
+    /**
+     * The project's slug. Null on a lease of no project, and also while qits-projects does not say it, so null never proves that there is no project
+     */
+    projectSlug: string | null;
+    workKey: string | null;
+    /**
+     * The pinned target's name. Null on a lease that is not pinned, and also when that target is gone or the names cannot be read, so null never proves that there is no pin
+     */
+    pinTargetName: string | null;
+    /**
+     * The avoided target's name
+     */
+    avoidTargetName: string | null;
+    targetId: Uuid | null;
+    /**
+     * The name of the target it is on
+     */
+    targetName: string | null;
+    priority: number;
+    state: string;
+    /**
+     * LeaseSpec{image, env, user, limits}; every env value reads "<redacted>", the keys are kept. specHash is the stored spec's, unredacted. Null on an ADHOC lease (qits-4754): only a claim answers its spec
+     */
+    spec: JsonNode;
+    specHash: string | null;
+    adopt: JsonNode;
+    exitCode: number | null;
+    detail: string | null;
+    requestedAt: Instant;
+    grantedAt: string | null;
+    startedAt: string | null;
+    endedAt: string | null;
     /**
      * Processes of this lease killed by any OOM killer (its container's cgroup memory.events oom_kill); the last sample is kept after it exits. Null until a runner reported one. docker reporting the container OOM-killed counts as at least one kill even when its last cgroup sample showed none (qits-2502)
      */
-    oomKills?: number;
+    oomKills: number | null;
     /**
      * LEASE (the lease hit its own memory limit) or NODE (the node or kernel ran out and the killer picked a process in this lease); null when oomKills is null or 0
      */
-    oomScope?: 'LEASE' | 'NODE';
+    oomScope: 'LEASE' | 'NODE';
     /**
      * The lease container's peak memory (memory.peak); null when unread
      */
-    memoryPeakBytes?: number;
+    memoryPeakBytes: number | null;
     /**
      * docker's State.OOMKilled of the lease's exited container; else null
      */
-    oomKilled?: boolean;
+    oomKilled: boolean | null;
     /**
      * The lease container's --dns servers in order, as its runner last reported them; empty is the node's own resolvers, or no container (qits-2091)
      */
-    resolvers?: Array<string>;
+    resolvers: Array<string>;
     /**
      * The runner says the node now has a resolver (its tunnel's or the private edge's) this container lacks first; POST /leases/{id}/refresh recreates it
      */
-    resolversStale?: boolean;
+    resolversStale: boolean;
     /**
      * The refresh counter: each refresh raises it by one and the runner recreates the container, keeping its work volume; 0 is never refreshed
      */
-    generation?: number;
+    generation: number;
     /**
      * The MB of release memory a RELEASE lease takes (qits-3371); 0 is a checkout or dependency step, which takes none. Null on every other type. Since qits-3601 what it holds now: a growth waiting for room is releaseMemoryRequested
      */
-    releaseMemory?: number;
+    releaseMemory: number | null;
     /**
      * A growth of a RUNNING RELEASE lease still waiting for room in its target's release memory, in MB (qits-3601); null when none. The lease keeps RUNNING with releaseMemory meanwhile
      */
-    releaseMemoryRequested?: number;
+    releaseMemoryRequested: number | null;
     /**
      * The container's memory limit in bytes, as its runner last applied and reported it (qits-3601); null until a runner reported one, and null while the runner's report names an earlier memory generation than the limit the lease asks for now (qits-3983)
      */
-    memoryLimitBytes?: number;
+    memoryLimitBytes: number | null;
     /**
      * PREPARER for a target's standing release preparer (qits-3601); else null
      */
-    role?: 'PREPARER';
+    role: 'PREPARER';
     /**
      * The name of the repository a RELEASE lease is for, in its own project (qits-3545); else null
      */
-    repository?: string;
+    repository: string | null;
     /**
      * Structured build specification of an IMAGE_BUILD lease (qits-3379); else null
      */
-    imageBuild?: JsonNode;
+    imageBuild: JsonNode;
     /**
      * Image digest built or pushed by an IMAGE_BUILD lease (qits-3379); else null
      */
-    digest?: string;
+    digest: string | null;
+    /**
+     * The person an ADHOC lease is for (qits-4754), as the sub of their token; else null
+     */
+    holder: string | null;
+    /**
+     * The machine that claimed an ADHOC lease (qits-4754); null until it is claimed, and on any other type
+     */
+    host: string | null;
+};
+
+export type ClaimLeaseRequest = {
+    /**
+     * The id of the CLI installation that claims. Keep it secret: every report needs it and no answer shows it
+     */
+    claimant: string;
+    /**
+     * The name of the machine the container runs on
+     */
+    host: string;
+};
+
+export type ClaimedLease = {
+    lease: Lease;
+    spec: ClaimedLeaseSpec;
+};
+
+/**
+ * What the holder's CLI starts, unredacted, and nothing else: it carries secrets, so do not log it. Give env to the container as its environment only, never to the docker client's own. Add no mount, privilege, device or network because of anything in the spec: the CLI alone decides those
+ */
+export type ClaimedLeaseSpec = {
+    /**
+     * A slot image in this platform's own registry, the registry in its name
+     */
+    image: string;
+    env?: {
+        [key: string]: string;
+    };
+    user?: string;
+    limits?: {
+        memory?: string;
+        memorySwap?: string;
+        pidsLimit?: number;
+        cpus?: string;
+        oomScoreAdj?: number;
+    };
+};
+
+export type ReportLeaseRequest = {
+    /**
+     * The claimant of the claim
+     */
+    claimant: string;
+    /**
+     * RUNNING: the container runs; repeat it, it keeps the lease alive. EXITED: it ended by itself. FAILED: it could not start. ENDED: it is removed
+     */
+    state: 'RUNNING' | 'EXITED' | 'FAILED' | 'ENDED';
+    /**
+     * A reason, cut to 2000 characters; ignored with RUNNING
+     */
+    detail?: string | null;
+    /**
+     * The container's exit code, for EXITED, FAILED and ENDED
+     */
+    exitCode?: number | null;
 };
 
 export type LeaseExec = {
@@ -368,39 +506,39 @@ export type LeaseExec = {
     /**
      * The request it works for, rel-<request>: in a preparer the one it named, else null; in a request's lease that lease's
      */
-    workKey?: string;
+    workKey: string | null;
     /**
      * What runs; a script is run as /bin/sh -c <wrapper> qits-step <script>
      */
-    argv?: Array<string>;
+    argv: Array<string>;
     /**
      * The keys of its environment; the values are never stored or shown
      */
-    envKeys?: Array<string>;
+    envKeys: Array<string>;
     /**
      * Where it runs; null is the default for the lease
      */
-    workdir?: string;
+    workdir: string | null;
     /**
      * The caller's key for its start; null for none
      */
-    key?: string;
+    key: string | null;
     /**
      * RUNNING, EXITED (exitCode says how), FAILED (its shell died, its container was recreated, its lease stopped running, or it never started) or CANCELLED
      */
     state: 'RUNNING' | 'EXITED' | 'FAILED' | 'CANCELLED';
-    exitCode?: number;
+    exitCode: number | null;
     /**
      * The kernel's OOM killer ended it: exit 137 while the lease's OOM kill count rose. Null while it runs
      */
-    oomKilled?: boolean;
-    detail?: string;
+    oomKilled: boolean | null;
+    detail: string | null;
     createdAt: Instant;
     /**
      * When its runner started it; null while it is being started
      */
-    startedAt?: Instant;
-    endedAt?: Instant;
+    startedAt: string | null;
+    endedAt: string | null;
 };
 
 export type LeaseExecLogPage = {
@@ -435,11 +573,11 @@ export type LeaseLogPage = {
     /**
      * The `after` of the next page: the last line's timestamp, else the instant asked (null when none was). Lines that share it with the next page's first are lost by `after`; page by `cursor` instead
      */
-    next?: string;
+    next: string | null;
     /**
      * The position after this page, to pass back as `cursor`: every line comes once, also when many share a timestamp (qits-3497). An opaque token; null only when the log is empty and no position was asked
      */
-    cursor?: string;
+    cursor: string | null;
 };
 
 export type LeaseRepository = {
@@ -454,121 +592,146 @@ export type LeaseRepository = {
 };
 
 export type LogChunk = {
-    text?: string;
-    truncated?: boolean;
+    text: string;
+    truncated: boolean;
 };
 
 export type Mount = {
-    type?: string;
-    source?: string;
-    destination?: string;
-    mode?: string;
-    writable?: boolean;
+    type: string | null;
+    source: string | null;
+    destination: string | null;
+    mode: string | null;
+    writable: boolean;
 };
 
 export type NetworkAttachment = {
-    networkId?: string;
-    address?: string;
+    networkId: string | null;
+    address: string | null;
 };
 
 export type NetworkBinding = {
-    name?: string;
-    ipAddress?: string;
+    name: string;
+    ipAddress: string | null;
 };
 
 export type NetworkSummary = {
-    id?: string;
-    name?: string;
-    driver?: string;
-    scope?: string;
-    internal?: boolean;
-    ipv6?: boolean;
-    createdAt?: string;
-    labels?: {
+    id: string | null;
+    name: string | null;
+    driver: string | null;
+    scope: string | null;
+    internal: boolean;
+    ipv6: boolean;
+    createdAt: string | null;
+    labels: {
         [key: string]: string;
     };
 };
 
 export type NodeDetail = {
-    id?: string;
-    hostname?: string;
-    role?: string;
-    status?: string;
-    availability?: string;
-    managerStatus?: string;
-    engineVersion?: string;
-    address?: string;
-    os?: string;
-    architecture?: string;
-    cpus?: number;
-    memoryBytes?: number;
-    labels?: {
+    id: string | null;
+    hostname: string | null;
+    role: string | null;
+    status: string | null;
+    availability: string | null;
+    managerStatus: string | null;
+    engineVersion: string | null;
+    address: string | null;
+    os: string | null;
+    architecture: string | null;
+    cpus: number;
+    memoryBytes: number;
+    labels: {
         [key: string]: string;
     };
-    createdAt?: string;
-    updatedAt?: string;
-    self?: boolean;
+    createdAt: string | null;
+    updatedAt: string | null;
+    self: boolean;
 };
 
 export type NodeSummary = {
-    id?: string;
-    hostname?: string;
-    role?: string;
-    status?: string;
-    availability?: string;
-    managerStatus?: string;
-    engineVersion?: string;
-    address?: string;
-    self?: boolean;
+    id: string | null;
+    hostname: string | null;
+    role: string;
+    status: string | null;
+    availability: string | null;
+    managerStatus: string | null;
+    engineVersion: string | null;
+    address: string | null;
+    self: boolean;
 };
 
 export type Overview = {
-    host?: HostInfo;
-    usage?: DiskUsage;
-    swarm?: SwarmInfo;
+    host: HostInfo;
+    usage: DiskUsage;
+    swarm: SwarmInfo;
 };
 
+/**
+ * The changes; at least one
+ */
 export type PatchTargetRequest = {
     /**
-     * Blank clears it; absent leaves it
+     * The target's new name, a DNS label: a lower-case letter, then lower-case letters, digits and hyphens, at most 63 in all and no hyphen at the end; not `capacity`, `usage`, `warm-images` or in the form of an id. Its present name is no change. Left out or null, it is unchanged.
      */
-    description?: string;
+    name?: string | null;
+    /**
+     * Free text. Blank or null clears it; left out, it is unchanged.
+     */
+    description?: string | null;
     /**
      * Slots reserved per type; absent members leave theirs
      */
-    reservations?: SlotCounts;
-    /**
-     * The most leases per type the target runs at once, 0..1024 and at least that type's reservation; absent members leave theirs, an explicit null clears one (no ceiling). 0 is a ceiling: that type never runs here
-     */
-    maximums?: {
+    reservations?: {
+        /**
+         * Slots reserved for workspaces.
+         */
         workspace?: number;
+        /**
+         * Slots reserved for the projects' own agents, such as the desk.
+         */
         desk?: number;
-        agent?: number;
     };
     /**
-     * The memory placement holds back on this target for the node's own processes, a docker size (plain bytes, or b/k/m/g in any case, binary multiples) or a whole number of bytes; absent leaves it, an explicit null clears it back to the global qits.system.targets.node-memory-reserve. For a node that runs more than leases, such as the platform host and its swarm services
+     * The most leases per type the target runs at once, at least that type's reservation; absent members leave theirs, an explicit null clears one (no ceiling). 0 is a ceiling: that type never runs here
      */
-    nodeMemoryReserve?: string;
+    maximums?: {
+        /**
+         * Maximum slots this target ever runs for workspace leases; `none` (null) clears it, leaving no ceiling.
+         */
+        workspace?: number | null;
+        /**
+         * Maximum slots this target ever runs for desk leases; `none` (null) clears it, leaving no ceiling.
+         */
+        desk?: number | null;
+    };
     /**
-     * The operator's ceiling on the slots total (qits-2940), 0..1024: the total is the smaller of this and what the target's memory holds. Absent leaves it, an explicit null clears it, so the memory's figure (or, with no memory, the runner's hello) is the total again
+     * Memory the placement holds back on this target for the node's own processes, instead of the global reserve (qits.system.targets.node-memory-reserve, 2g): for a node that also runs the platform's own services, such as the platform host. A docker size (10g, 512m; b, k, m or g, binary multiples) or a number of bytes; `none` (null) puts it back on the global reserve. Left out, it is unchanged.
      */
-    slots?: number;
+    nodeMemoryReserve?: string | null;
     /**
-     * Whether the target keeps a node mirror (qits-3003): a read-only git mirror its runner runs beside the leases, which workspaces there clone and fetch from instead of qits-githost. Turning it on commissions the mirror's client at qits-idp, turning it off gives it back; the runner is acked again either way and starts or stops the mirror without a reinstall. Absent or null leaves it
+     * The operator's ceiling on this target's slots total: the total is the smaller of it and what the target's memory holds. `none` (null) clears it, so the memory's figure (or, with no memory reported, the runner's own) is the total again. Left out, it is unchanged.
+     */
+    slots?: number | null;
+    /**
+     * Whether this target keeps a node mirror: a read-only git mirror its runner runs beside the leases, which workspaces there clone and fetch from instead of qits-githost. `on` commissions the mirror's client at qits-idp; `off` gives it back. The runner starts or stops the mirror without a reinstall. Left out, it is unchanged.
      */
     gitMirror?: boolean;
     /**
-     * Whether the target's node mirror caches artifacts (qits-3004): the same mirror keeps a read-through cache of qits-artifacts' registry and qits-mirror, and the runner routes its leases' maven, npm and go reads through it while it is healthy. One client serves both options: the first option on commissions it, the last one off gives it back; the runner is acked again either way. Absent or null leaves it
+     * Whether the node mirror also caches the maven, npm and go reads of builds, workspaces and CI steps on that node. `off` keeps what is cached already. One client serves every mirror option: the first one on commissions it, the last one off gives it back. Left out, it is unchanged.
      */
     artifactsMirror?: boolean;
     /**
-     * Whether the target's node mirror caches container images (qits-3005): the same mirror keeps a pull-through cache of qits-artifacts' registry and qits-mirror's image mirror, and the node's builder pulls through it first (reads only; pushes still go to the registry). One client serves every option: the first option on commissions it, the last one off gives it back; the runner is acked again either way. Absent or null leaves it
+     * Whether the node mirror also caches image reads for builds on that node; pushes still go to the registry. `off` keeps what is cached already. Left out, it is unchanged.
      */
     imageMirror?: boolean;
     /**
-     * The release memory the target offers to RELEASE leases, in MB (qits-3371): a whole number, at most the target's memory less its node memory reserve. Held back from the memory of every other lease. Absent leaves it, an explicit null or 0 offers none. A target that starts offering it turns its git and artifacts node mirrors on in the same patch, unless the patch turns one off, which is refused (qits-3377); the answer shows both on
+     * The memory this target offers to release work, in MB: 8000 is about 8 GB. At most the target's memory less its node memory reserve; the memory of every other lease is that much smaller. `none` (null) or 0 offers none. A target that starts offering it turns its git and artifacts node mirrors on too, unless the same call turns one off, which is refused. Left out, it is unchanged.
      */
-    releaseMemory?: number;
+    releaseMemory?: number | null;
+    /**
+     * What this target's runner may clean on its node, in any case: OWN, the default, only dangling images and build cache; NODE also unused, unpinned tagged images and anonymous unused volumes, for a node the platform has to itself. Left out, it is unchanged.
+     */
+    hostCleanup?: HostCleanup;
 };
 
 export type PutReleasePreparerRequest = {
@@ -589,17 +752,17 @@ export type ReleasePreparer = {
     /**
      * The application that owns the preparers; null when none was put
      */
-    ownerApp?: string;
+    ownerApp: string | null;
     /**
      * LeaseSpec{image, env, user, limits}; env values read <redacted>
      */
-    spec?: JsonNode;
-    specHash?: string;
-    updatedAt?: Instant;
+    spec: JsonNode;
+    specHash: string | null;
+    updatedAt: string | null;
     /**
      * The preparer leases that have not ENDED, one per target at most
      */
-    leases?: Array<Lease>;
+    leases: Array<Lease>;
 };
 
 export type ReplaceLeaseSpecRequest = {
@@ -608,110 +771,113 @@ export type ReplaceLeaseSpecRequest = {
 
 export type ResetTargetNodeMirrorRequest = {
     /**
-     * The node mirror option whose cache to reset: git (qits-3021), artifacts (qits-3004) or images (qits-3005)
+     * The node mirror whose cache to reset: git (its clones, cloned afresh), artifacts (the next builds there fetch everything again) or images (the next builds there fetch every base layer again)
      */
-    mirror?: string;
+    mirror: 'git' | 'artifacts' | 'images';
 };
 
 export type ResizeLeaseMemoryRequest = {
     /**
      * The MB of release memory the lease takes from now on, 0 or more
      */
-    memoryMb: number;
+    memoryMb: number | null;
 };
 
 export type RotateTargetRegistrationTokenRequest = {
     /**
      * The slots total the new install line carries, 0..1024 and at least the reservations' sum, recorded as the target's slots setting (qits-3696) as a patch's slots would be. Absent leaves the setting as it is, and the line carries the effective total, or the reservations' sum when that is more
      */
-    slots?: number;
+    slots?: number | null;
 };
 
 export type SecretSummary = {
-    id?: string;
-    name?: string;
-    driver?: string;
-    createdAt?: string;
-    updatedAt?: string;
-    labels?: {
+    id: string | null;
+    name: string | null;
+    driver: string | null;
+    createdAt: string | null;
+    updatedAt: string | null;
+    labels: {
         [key: string]: string;
     };
-    usedBy?: Array<string>;
+    usedBy: Array<string>;
 };
 
 export type ServiceDetail = {
-    id?: string;
-    name?: string;
-    image?: string;
-    mode?: string;
-    replicas?: string;
-    ports?: string;
-    createdAt?: string;
-    updatedAt?: string;
-    labels?: {
+    id: string | null;
+    name: string | null;
+    image: string | null;
+    mode: string;
+    replicas: string;
+    ports: string | null;
+    createdAt: string | null;
+    updatedAt: string | null;
+    labels: {
         [key: string]: string;
     };
-    envKeys?: Array<string>;
-    networks?: Array<NetworkAttachment>;
-    mounts?: Array<ServiceMount>;
-    updateOrder?: string;
-    updateParallelism?: number;
-    updateFailureAction?: string;
-    restartCondition?: string;
-    healthcheck?: Array<string>;
-    tasks?: Array<TaskSummary>;
+    envKeys: Array<string>;
+    networks: Array<NetworkAttachment>;
+    mounts: Array<ServiceMount>;
+    updateOrder: string | null;
+    updateParallelism: number;
+    updateFailureAction: string | null;
+    restartCondition: string | null;
+    healthcheck: Array<string>;
+    tasks: Array<TaskSummary>;
 };
 
 export type ServiceMount = {
-    type?: string;
-    source?: string;
-    target?: string;
-    readOnly?: boolean;
+    type: string | null;
+    source: string | null;
+    target: string | null;
+    readOnly: boolean;
 };
 
 export type ServiceSummary = {
-    id?: string;
-    name?: string;
-    mode?: string;
-    replicas?: string;
-    image?: string;
-    ports?: string;
-    updatedAt?: string;
+    id: string | null;
+    name: string | null;
+    mode: string | null;
+    replicas: string | null;
+    image: string | null;
+    ports: string | null;
+    updatedAt: string | null;
 };
 
 export type SetLeasePriorityRequest = {
     /**
      * The lease's priority from now on, higher first
      */
-    priority: number;
+    priority: number | null;
 };
 
 export type SetTargetMaintenanceRequest = {
     /**
-     * When the window starts, an ISO-8601 instant; absent is now. It may lie in the future: the target is in maintenance from then
+     * When the window starts: an ISO-8601 instant, or a duration from now such as 30m, 2h, 1d or PT2H. Absent is now
      */
-    startsAt?: string;
+    startsAt?: string | null;
     /**
-     * When it ends by itself, an ISO-8601 instant after startsAt and after now; absent is until it is cleared by DELETE
+     * When the window ends by itself: an ISO-8601 instant after its start and after now, or a duration such as 2h, which counts from its start. Absent: until somebody ends it
      */
-    until?: string;
+    until?: string | null;
     /**
      * Why, at most 1024 characters; shown to whoever reads the target
      */
-    reason?: string;
+    reason?: string | null;
     /**
      * What the window does to the target's running leases when it starts: DRAIN, the DEFAULT when absent (they run to their end; nothing new is granted), or END (they are ended at once when it starts, each lease's detail saying its target went into maintenance; the target's standing release preparer stays). No new lease is granted either way
      */
     leases?: 'DRAIN' | 'END';
+    /**
+     * End the target's running leases when the window starts, rather than let them finish. true is leases END, false is DRAIN
+     */
+    endLeases?: boolean | null;
 };
 
 export type SlotCounts = {
-    workspace?: number;
-    desk?: number;
-    agent?: number;
+    workspace: number | null;
+    desk: number | null;
 };
 
-export type SlotType = 'WORKSPACE' | 'DESK' | 'RELEASE' | 'IMAGE_BUILD';
+export type SlotType = 'WORKSPACE' | 'RELEASE' | 'IMAGE_BUILD' | 'ADHOC';
 
 export type StartExecRequest = {
     /**
@@ -731,415 +897,646 @@ export type StartExecRequest = {
     /**
      * Where it runs; default /work/<workKey>, the same directory in a request's lease and in a preparer (a request's lease sees it at /workspace too); /tmp in a preparer for no request
      */
-    workdir?: string;
+    workdir?: string | null;
     /**
      * In a preparer: the request it works for, rel-<request>; it runs in /work/<workKey> by default, one at a time for each request. Absent: a command for no request, in /tmp. In a request's lease: absent or that lease's own
      */
-    workKey?: string;
+    workKey?: string | null;
     /**
      * The caller's key for this start, 1 to 128 of [A-Za-z0-9._-], unique in the lease. A start with a key a command holds already starts nothing and answers that command (200), whatever it asks; one that never reached its runner (FAILED, no startedAt) gives the key up. Absent: always a new command
      */
-    key?: string;
+    key?: string | null;
+    /**
+     * The env holds secrets, so the command's log is withheld.
+     */
+    secretEnv?: boolean;
     /**
      * qits-3510: the variables the runner names secret (QITS_TOKEN and the like) reach the command as files, never in its environment: each is written to /dev/shm/qits-exec.<execId>/<KEY> (0400) and the command gets <KEY>_FILE naming it. Only a runner that reports releaseIsolation is sent one. Absent or false: every variable in the environment
      */
     secretFiles?: boolean;
 };
 
+/**
+ * The runner and node mirror image tags the registry gc must keep (qits-4786, qits-5049)
+ */
+export type RunnerImagePins = {
+    generatedAt: string;
+    /**
+     * One entry per image and tag, by image then version
+     */
+    pins: Array<RunnerImagePin>;
+};
+
+export type RunnerImagePin = {
+    /**
+     * <repo>/<image> without the registry host, e.g. qits/qits-system-runner-go, or a node mirror's: qits/qits-mirror-node or qits/qits-mirror-node-go
+     */
+    image: string;
+    /**
+     * The tag
+     */
+    version: string;
+    /**
+     * The targets that keep the tag, by name then reason
+     */
+    targets: Array<RunnerImagePinTarget>;
+    /**
+     * True for the service pin itself, the runner's or the node mirror's; absent otherwise
+     */
+    service?: boolean;
+};
+
+export type RunnerImagePinTarget = {
+    /**
+     * The target's name
+     */
+    name: string;
+    /**
+     * PINNED: the target's effective pin of its runner or its node mirror (its own image, else the service pin). RUNNING, for a runner only: the version its runner last reported; a runner reports no repository, so a version other than its pin's is listed under both qits/qits-system-runner-go and the archived Java runner's qits/qits-system-runner (qits-4294), which a runner not yet upgraded off a Java version still runs
+     */
+    reason: 'PINNED' | 'RUNNING';
+};
+
+export type SetTargetRunnerImageRequest = {
+    /**
+     * A full image reference of the Go runner's repository, <registry>/qits/qits-system-runner-go:<tag>, e.g. registry.qits.<domain>/qits/qits-system-runner-go:2026.1222.33227. A digest, another registry or another repository is refused, the archived Java runner's (qits-4294) included
+     */
+    runnerImage: string | null;
+};
+
+export type SetTargetMirrorImageRequest = {
+    /**
+     * A full image reference of a node mirror's repository, <registry>/qits/qits-mirror-node:<tag> (the Java mirror) or <registry>/qits/qits-mirror-node-go:<tag> (the Go one). A digest, another registry or another repository is refused
+     */
+    nodeMirrorImage: string | null;
+};
+
 export type StartTargetSignInRequest = {
     /**
-     * claude or kimi
+     * claude, kimi or agy
      */
     harness: string;
+    /**
+     * Sign in although the login is present, and replace it once the sign-in succeeds. Without it a present login settles the sign-in as SUCCEEDED at once and nothing is renewed. Needs a runner whose Hello has the capability renewsSignIn
+     */
+    renew?: boolean;
 };
 
 export type SwarmInfo = {
-    state?: string;
-    nodeId?: string;
-    nodeAddress?: string;
-    controlAvailable?: boolean;
-    managers?: number;
-    nodes?: number;
-    clusterId?: string;
-    error?: string;
+    state: string | null;
+    nodeId: string | null;
+    nodeAddress: string | null;
+    controlAvailable: boolean;
+    managers: number;
+    nodes: number;
+    clusterId: string | null;
+    error: string | null;
 };
 
 export type Target = {
-    id?: Uuid;
-    name?: string;
-    description?: string;
+    id: Uuid;
+    name: string;
+    description: string | null;
     /**
      * The effective slots total placement grants against (qits-2940): the smaller of slots.setting and slots.byMemory where either is known, else slots.reported, else 0
      */
-    slotsTotal?: number;
+    slotsTotal: number;
     /**
      * The figures slotsTotal is chosen from, and which one it is
      */
-    slots?: TargetSlots;
+    slots: TargetSlots;
     /**
      * Slots reserved per type. Not a limit: a type may use more while shared (unreserved) slots are free
      */
-    reservations?: SlotCounts;
+    reservations: SlotCounts;
     /**
      * The most leases per type the target runs at once; null is no ceiling. The limit a reservation is not: a type at its maximum waits however many shared slots are free
      */
-    maximums?: SlotCounts;
+    maximums: SlotCounts;
     /**
-     * GRANTED, RUNNING and ENDING leases per type
+     * GRANTED, RUNNING and ENDING leases: workspace counts the WORKSPACE leases without reserved, desk those with it
      */
-    used?: SlotCounts;
-    login?: TargetLogin;
-    harnessLogins?: Array<TargetHarnessLogin>;
-    credentialVolume?: string;
+    used: SlotCounts;
+    login: TargetLogin;
     /**
-     * The manual fallback, run on the target's node: the sign-in doors need no shell. Null until a loginState arrived on the current connection
+     * Every coding-agent harness's login state and manual sign-in command on this target, in display order (qits-5187).
      */
-    loginCommand?: string;
-    kimiLoginCommand?: string;
-    agyLoginCommand?: string;
+    harnessLogins: Array<TargetHarnessLogin>;
+    credentialVolume: string | null;
+    /**
+     * The manual fallback, run on the target's node: the sign-in doors need no shell. Null until a loginState arrived on the current connection, and while there is no workspace image yet
+     */
+    loginCommand: string | null;
+    kimiLoginCommand: string | null;
+    agyLoginCommand: string | null;
     /**
      * Whether a connection serves the target: it takes new leases. False while it upgrades (connectionState UPGRADING)
      */
-    connected?: boolean;
+    connected: boolean;
     /**
      * Since when the target has held a socket without a break; null while it holds none. An upgrading runner holds one, so this keeps running through an upgrade
      */
-    connectedSince?: Instant;
+    connectedSince: string | null;
     /**
      * How the target's connection reads (qits-3630): CONNECTED when a connection serves it (connected true); UPGRADING when none does and an open connection was told to upgrade and drains: its runner is online, runs its leases to their end and takes no new ones until its successor says hello at the pin; DISCONNECTED otherwise
      */
-    connectionState?: 'CONNECTED' | 'UPGRADING' | 'DISCONNECTED';
+    connectionState: 'CONNECTED' | 'UPGRADING' | 'DISCONNECTED';
     /**
      * The runner version the upgrading connection said; null unless connectionState is UPGRADING
      */
-    upgradingFrom?: string;
+    upgradingFrom: string | null;
     /**
      * The pinned runner version the upgrading connection was told to upgrade to; null unless connectionState is UPGRADING
      */
-    upgradingTo?: string;
+    upgradingTo: string | null;
     /**
      * When the upgrading connection was told to upgrade; null unless connectionState is UPGRADING
      */
-    upgradingSince?: Instant;
-    quarantined?: boolean;
-    quarantineReason?: string;
-    quarantinedAt?: Instant;
-    runnerVersion?: string;
+    upgradingSince: string | null;
+    quarantined: boolean;
+    quarantineReason: string | null;
+    quarantinedAt: string | null;
+    runnerVersion: string | null;
+    /**
+     * The target's own runner image (qits-4294), a tag of the Go runner's repository, <registry>/qits/qits-system-runner-go:<tag>; null when it has none and follows the service pin. Set by PUT and cleared by DELETE /system/api/targets/{id}/runner-image
+     */
+    runnerImage: string | null;
+    /**
+     * What the target's runner is held to: a runner on another version is drained and told to upgrade to it
+     */
+    runnerPin: TargetRunnerPin;
+    /**
+     * The target's own node mirror image (qits-5049), a tag of <registry>/qits/qits-mirror-node or <registry>/qits/qits-mirror-node-go; null when it has none and follows the service pin. Set by PUT and cleared by DELETE /system/api/targets/{id}/mirror-image
+     */
+    nodeMirrorImage: string | null;
+    /**
+     * The image the target's node mirror runs while one of gitMirror, artifactsMirror and imageMirror is on
+     */
+    nodeMirrorPin: TargetNodeMirrorPin;
     /**
      * The runner's hostname, from its hello; null before one
      */
-    hostname?: string;
+    hostname: string | null;
     /**
      * docker info's engine ID, from the runner's hello; null before one
      */
-    engineId?: string;
+    engineId: string | null;
     /**
-     * The capabilities the runner's hello reported (qits-4171), e.g. {"kvm": true, "releaseIsolation": true}; a lease that requires one is placed only where it is true. Absent before a hello
+     * The capabilities the runner's hello reported (qits-4171), e.g. {"kvm": true, "releaseIsolation": true, "projectSessions": true}; a lease that requires one is placed only where it is true. Absent before a hello
      */
     capabilities?: {
         [key: string]: unknown;
     };
-    registered?: boolean;
-    registeredAt?: Instant;
-    lastSeenAt?: Instant;
-    lastHealthCheckAt?: Instant;
-    lastHealthCheckOk?: boolean;
-    createdAt?: Instant;
+    registered: boolean;
+    registeredAt: string | null;
+    lastSeenAt: string | null;
+    lastHealthCheckAt: string | null;
+    lastHealthCheckOk: boolean | null;
+    createdAt: Instant;
     /**
      * The node's memory and OOM kills, as its runner last reported them
      */
-    memory?: TargetMemory;
+    memory: TargetMemory;
     /**
      * Whether the target keeps a node mirror (qits-3003): its runner runs a read-only git mirror and routes its leases' git reads through it while it is healthy. Set by PATCH gitMirror
      */
-    gitMirror?: boolean;
+    gitMirror: boolean;
     /**
      * Whether the target's node mirror caches artifacts (qits-3004): the same mirror keeps a read-through cache of qits-artifacts' registry and qits-mirror, and the runner routes its leases' maven, npm and go reads through it while it is healthy. Set by PATCH artifactsMirror
      */
-    artifactsMirror?: boolean;
+    artifactsMirror: boolean;
     /**
      * Whether the target's node mirror caches container images (qits-3005): the same mirror keeps a pull-through cache of qits-artifacts' registry and qits-mirror's image mirror, and the node's builder pulls through it first (reads only; pushes still go to the registry). Set by PATCH imageMirror
      */
-    imageMirror?: boolean;
+    imageMirror: boolean;
     /**
      * Each node mirror option's reset (qits-3021), by option: git, artifacts, images. Asked by POST /system/api/targets/{id}/node-mirror/reset, applied by the runner at its next ack; the runner's nodeMirror health check reports the generation it applied
      */
-    mirrorResets?: {
+    mirrorResets: {
         [key: string]: TargetMirrorReset;
     };
     /**
+     * What the target's runner may clean on its node (qits-4262), sent in every Estate. Set by PATCH hostCleanup
+     */
+    hostCleanup: HostCleanup;
+    /**
      * The release memory the target offers to RELEASE leases, in MB (qits-3371); null when it offers none. Set by PATCH releaseMemory
      */
-    releaseMemory?: TargetReleaseMemory;
+    releaseMemory: TargetReleaseMemory | null;
     /**
      * The newest lease the target's runner did not start within the granted deadline and was quarantined for (qits-3565); the gating starts health check fails until its cool-off has passed. Null when there was none
      */
-    unstartedLease?: TargetUnstartedLease;
+    unstartedLease: TargetUnstartedLease | null;
     /**
      * Whether a maintenance window holds the target now (qits-3705), and which: while active it takes no new lease of any type, and being disconnected is expected, not an outage. Asked of its windows at the time of the read, so it is never stale. Always present
      */
-    maintenance?: TargetMaintenance;
+    maintenance: TargetMaintenance;
     /**
      * The target's ad hoc maintenance window as set, active or still to start; null when it holds none (or its end has passed). Set by POST /system/api/targets/{id}/maintenance, cleared by DELETE on that path
      */
-    maintenanceWindow?: TargetMaintenanceWindow;
+    maintenanceWindow: TargetMaintenanceWindow | null;
     /**
      * The target's recurring maintenance windows, oldest first; empty when none. Added by POST /system/api/targets/{id}/maintenance/schedules
      */
-    maintenanceSchedules?: Array<TargetMaintenanceSchedule>;
+    maintenanceSchedules: Array<TargetMaintenanceSchedule>;
 };
 
 export type TargetAuditRow = {
-    id?: Uuid;
-    at?: Instant;
-    actor?: string;
-    roles?: string;
-    targetId?: Uuid;
-    leaseId?: Uuid;
-    operation?: string;
-    resource?: string;
-    args?: JsonNode;
-    outcome?: string;
+    id: Uuid;
+    at: Instant;
+    actor: string;
+    roles: string;
+    /**
+     * The target's name; null when the target is gone
+     */
+    targetName: string | null;
+    leaseId: Uuid | null;
+    operation: string;
+    resource: string | null;
+    args: JsonNode;
+    outcome: string;
+    detail: string | null;
+};
+
+export type TargetBuildCacheGcBuilder = {
+    container?: string;
+    reclaimedBytes?: number;
     detail?: string;
+    error?: string;
+};
+
+export type TargetBuildCacheGcHost = {
+    reclaimedBytes?: number;
+    detail?: string;
+    error?: string;
+};
+
+/**
+ * The runner's report, as qits-containers-service's BuildCacheGcResponse spelled it: the host's cache, then one row per builder
+ */
+export type TargetBuildCacheGcReport = {
+    dryRun?: boolean;
+    host?: TargetBuildCacheGcHost;
+    builders?: Array<TargetBuildCacheGcBuilder>;
+    /**
+     * The scope the runner applied
+     */
+    scope?: HostCleanup;
+};
+
+export type TargetBuildCacheGcRequest = {
+    /**
+     * A dry run, the default, reports what would go and removes nothing. false (--no-dry-run) removes
+     */
+    dryRun?: boolean | null;
+    /**
+     * What the host's build cache is pruned down to, at least 0; absent or null is the runner's default
+     */
+    keepStorageBytes?: number | null;
+    /**
+     * What each builder's cache is pruned down to, at least 0; absent or null is the runner's default
+     */
+    builderKeepStorageBytes?: number | null;
 };
 
 export type TargetCapacity = {
-    slotType?: SlotType;
+    slotType: SlotType;
     /**
      * Its GRANTED, RUNNING and ENDING leases on every target
      */
-    held?: number;
+    held: number;
     /**
      * Its QUEUED leases
      */
-    queued?: number;
+    queued: number;
     /**
      * How many more the targets would grant now, once the queue is placed: the sum of targets[].grantable
      */
-    grantable?: number;
+    grantable: number;
     /**
      * One per target, by name
      */
-    targets?: Array<TargetCapacityEntry>;
+    targets: Array<TargetCapacityEntry>;
 };
 
 export type TargetCapacityEntry = {
-    id?: Uuid;
-    name?: string;
+    name: string;
     /**
      * Its GRANTED, RUNNING and ENDING leases of the type
      */
-    held?: number;
+    held: number;
     /**
      * How many more of the type it would grant now
      */
-    grantable?: number;
+    grantable: number;
     /**
      * Why it grants no more: the allocator's refusal, as a queued lease's detail reads, such as 'target ws-proof runs its maximum of 3 WORKSPACE lease(s)'
      */
-    detail?: string;
+    detail: string | null;
 };
 
 export type TargetHealthCheckRequested = {
-    requestId?: string;
+    requestId: string;
+};
+
+export type TargetImageGcFailure = {
+    id?: string;
+    tags?: Array<string>;
+    error?: string;
+};
+
+export type TargetImageGcOutcome = {
+    id?: string;
+    tags?: Array<string>;
+    sizeBytes?: number;
+    reason?: string;
+};
+
+/**
+ * The runner's report, as qits-containers-service's ImageGcResponse spelled it, with the scope it applied. Kept reasons: IN_USE, PROTECTED, PINNED, TOO_YOUNG, OUT_OF_SCOPE, BUSY (a large image held back while an image build runs; the next run takes it), NOT_ATTEMPTED (not reached: docker stopped answering, see stopped); removed: DANGLING, UNPINNED (qits-4367)
+ */
+export type TargetImageGcReport = {
+    dryRun?: boolean;
+    examined?: number;
+    bytesReclaimed?: number;
+    removed?: Array<TargetImageGcOutcome>;
+    kept?: Array<TargetImageGcOutcome>;
+    failed?: Array<TargetImageGcFailure>;
+    /**
+     * Why the run stopped before its last removal: docker did not answer the runner's liveness probe (qits-4367). Null or absent when it ran through
+     */
+    stopped?: string;
+    /**
+     * The scope the runner applied
+     */
+    scope?: HostCleanup;
+};
+
+export type TargetImageGcRequest = {
+    /**
+     * A dry run, the default, reports what would go and removes nothing. false (--no-dry-run) removes
+     */
+    dryRun?: boolean | null;
+    /**
+     * An ISO-8601 duration (PT2H, P1D): an image younger than it is kept TOO_YOUNG. Absent, null or blank is the runner's default
+     */
+    minAge?: string | null;
+    /**
+     * Image references kept PINNED
+     */
+    keep?: Array<string>;
+    /**
+     * Reference prefixes whose images are kept PINNED
+     */
+    keepPrefixes?: Array<string>;
 };
 
 export type TargetHarnessLogin = {
+    /**
+     * Wire harness key accepted by POST /system/api/targets/{id}/sign-ins (e.g. claude, kimi, agy).
+     */
     harness: string;
+    /**
+     * Human-readable label for the harness (e.g. Claude, Kimi, Antigravity).
+     */
     displayName: string;
+    /**
+     * PRESENT, ABSENT or UNKNOWN.
+     */
     state: string;
-    loginCommand?: string | null;
+    /**
+     * Manual docker run fallback command; null until a loginState arrived on the current connection and a workspace image is known.
+     */
+    loginCommand: string | null;
 };
 
 export type TargetLogin = {
-    claude?: string;
-    kimi?: string;
-    agy?: string;
-    checkedAt?: Instant;
+    claude: string | null;
+    kimi: string | null;
+    agy: string | null;
+    checkedAt: string | null;
+    /**
+     * When a probe last answered for claude (PRESENT or ABSENT); null when none ever did (qits-4834). A probe with no answer leaves claude, kimi and agy as they were until the first such probe is 15 minutes old.
+     */
+    readAt: string | null;
+    /**
+     * When the probes stopped answering; null while the last one answered
+     */
+    unansweredSince: string | null;
 };
 
 export type TargetMaintenance = {
     /**
      * Whether the target is in maintenance now
      */
-    active?: boolean;
+    active: boolean;
     /**
      * AD_HOC or SCHEDULED: the window that holds it, the ad hoc one first; null when not active
      */
-    kind?: 'AD_HOC' | 'SCHEDULED';
+    kind: 'AD_HOC' | 'SCHEDULED';
     /**
      * That window's reason; null when it gave none
      */
-    reason?: string;
+    reason: string | null;
     /**
      * When the maintenance began: the earliest start of the windows active now
      */
-    startedAt?: Instant;
+    startedAt: string | null;
     /**
      * When it ends: the end of the last of the windows that follow one another without a gap; null when an ad hoc window without an end holds it (until cleared)
      */
-    until?: Instant;
+    until: string | null;
     /**
      * Who set the window that holds it
      */
-    startedBy?: string;
+    startedBy: string | null;
     /**
      * What the window does to running leases: DRAIN (they finish; nothing new is granted) or END (they were ended when it started)
      */
-    leases?: 'DRAIN' | 'END';
+    leases: 'DRAIN' | 'END';
     /**
      * The scheduled window's id; null for an ad hoc one
      */
-    scheduleId?: Uuid;
+    scheduleId: Uuid | null;
 };
 
 export type TargetMaintenanceSchedule = {
-    id?: Uuid;
+    id: Uuid;
     /**
      * The days a window starts on, MONDAY..SUNDAY in week order; every day when the schedule was added without days
      */
-    days?: Array<string>;
+    days: Array<string>;
     /**
      * When each window starts, HH:mm local time in zone
      */
-    start?: string;
+    start: string;
     /**
      * When each window ends, HH:mm local time in zone; at or before start is the next day (equal is a whole day)
      */
-    end?: string;
+    end: string;
     /**
      * The IANA time zone the times are read in
      */
-    zone?: string;
-    reason?: string;
+    zone: string;
+    reason: string | null;
     /**
      * Who added it
      */
-    createdBy?: string;
-    createdAt?: Instant;
+    createdBy: string;
+    createdAt: Instant;
     /**
      * When its next window starts after now; whether one is active now is the target's maintenance.scheduleId
      */
-    nextStartsAt?: Instant;
+    nextStartsAt: string | null;
 };
 
 export type TargetMaintenanceWindow = {
     /**
      * When it starts (or started)
      */
-    startsAt?: Instant;
+    startsAt: Instant;
     /**
      * When it ends by itself; null: until it is cleared
      */
-    until?: Instant;
-    reason?: string;
+    until: string | null;
+    reason: string | null;
     /**
      * DRAIN (the default) or END
      */
-    leases?: 'DRAIN' | 'END';
+    leases: 'DRAIN' | 'END';
     /**
      * Who set it
      */
-    setBy?: string;
+    setBy: string | null;
     /**
      * When it was set
      */
-    setAt?: Instant;
+    setAt: string | null;
     /**
      * Whether it is active now
      */
-    active?: boolean;
+    active: boolean;
 };
 
 export type TargetMemory = {
     /**
      * Processes the OOM killer took in the node's cgroup tree (its root memory.events oom_kill); null on a bare host, whose root has none
      */
-    nodeOomKills?: number;
+    nodeOomKills: number | null;
     /**
      * The kernel's own count (/proc/vmstat oom_kill): every OOM kill on the physical host, not only this node's
      */
-    kernelOomKills?: number;
+    kernelOomKills: number | null;
     /**
      * The node's memory limit (its root memory.max); null when none
      */
-    memoryMaxBytes?: number;
+    memoryMaxBytes: number | null;
     /**
      * The node's physical memory (/proc/meminfo MemTotal); null when unreadable. Placement sizes the node by the smaller of this and memoryMaxBytes
      */
-    memoryTotalBytes?: number;
+    memoryTotalBytes: number | null;
     /**
      * The memory cap of the target's shared buildkitd (qits-2503); null from an older runner. Since qits-3957 it is the target's release memory, which its IMAGE_BUILD leases share
      */
-    builderMemoryBytes?: number;
+    builderMemoryBytes: number | null;
     /**
      * How many image builds the target's builder gate lets onto its buildkitd at once (qits-2568); null from an older runner. Shown only; placement does not read it
      */
-    builderConcurrentBuilds?: number;
+    builderConcurrentBuilds: number | null;
     /**
      * The host's available memory (/proc/meminfo MemAvailable, qits-2844): the runner's container reads the host's /proc/meminfo, so this is the physical host's figure; null from an older runner. Shown only, placement does not read it
      */
-    memoryAvailableBytes?: number;
+    memoryAvailableBytes: number | null;
     /**
      * The host's swap (/proc/meminfo SwapTotal, qits-2844); null from an older runner
      */
-    swapTotalBytes?: number;
+    swapTotalBytes: number | null;
     /**
      * The host's free swap (/proc/meminfo SwapFree, qits-2844); null from an older runner
      */
-    swapFreeBytes?: number;
+    swapFreeBytes: number | null;
     /**
      * The host's memory pressure (/proc/pressure/memory full avg300, qits-2844): the percentage, 0 to 100, of the last five minutes in which every non-idle task stalled on memory; the runner's container reads the host's /proc/pressure. Null from an older runner
      */
-    memoryPressureFullAvg300?: number;
+    memoryPressureFullAvg300: number | null;
     /**
      * The memory placement holds back on this node for its own processes, in bytes: the target's own reserve when an operator set one (qits-2844), else the global qits.system.targets.node-memory-reserve. Placement sizes the node by the smaller of memoryMaxBytes and memoryTotalBytes less this
      */
-    nodeMemoryReserveBytes?: number;
+    nodeMemoryReserveBytes: number;
     /**
      * Where nodeMemoryReserveBytes comes from (qits-2939): TARGET when it is the target's own reserve an operator set, GLOBAL when it is the global qits.system.targets.node-memory-reserve
      */
-    nodeMemoryReserveSource?: 'TARGET' | 'GLOBAL';
+    nodeMemoryReserveSource: 'TARGET' | 'GLOBAL';
     /**
      * When the runner last reported these
      */
-    reportedAt?: Instant;
+    reportedAt: string | null;
 };
 
 export type TargetMirrorReset = {
     /**
      * Raised by each reset; 0 while none was asked
      */
-    generation?: number;
+    generation: number;
     /**
      * When the latest reset was asked; null while never
      */
-    requestedAt?: Instant;
+    requestedAt: string | null;
+};
+
+export type TargetRunnerPin = {
+    /**
+     * The runner version (the image's tag) the target's runner is held to
+     */
+    version: string;
+    /**
+     * The full runner image reference, as sent in the Upgrade frame
+     */
+    image: string;
+    /**
+     * TARGET when it is the target's own runnerImage, SERVICE when it is the service pin (Dockerfile.pins' SYSTEM_RUNNER, or QITS_SYSTEM_TARGETS_RUNNER_IMAGE and QITS_SYSTEM_TARGETS_RUNNER_PIN), the Go runner's
+     */
+    source: 'SERVICE' | 'TARGET';
+};
+
+export type TargetNodeMirrorPin = {
+    /**
+     * The image's tag
+     */
+    version: string;
+    /**
+     * The full node mirror image reference, as sent in the Ack frame
+     */
+    image: string;
+    /**
+     * TARGET when it is the target's own nodeMirrorImage, SERVICE when it is the service pin (Dockerfile.pins' MIRROR_NODE, or QITS_SYSTEM_TARGETS_MIRROR_NODE_IMAGE and QITS_SYSTEM_TARGETS_MIRROR_NODE_IMAGE_VERSION)
+     */
+    source: 'SERVICE' | 'TARGET';
 };
 
 export type TargetRegistered = {
-    clientId?: string;
-    secret?: string;
-    tokenUrl?: string;
-    audience?: string;
-    socketUrl?: string;
+    clientId: string;
+    secret: string;
+    tokenUrl: string;
+    audience: string;
+    socketUrl: string;
 };
 
 export type TargetRegistration = {
-    target?: Target;
+    target: Target;
     /**
      * The runner's one-use registration token. Returned once
      */
-    registrationToken?: string;
+    registrationToken: string;
     /**
-     * The one line that installs the target's runner: it fetches install.sh with the registration token and pipes it into sudo sh. Returned once
+     * The one line that installs the target's runner, with no tunnel needed (qits-4232): it pipes qits-onboarding's public one-line script (QITS_ONBOARDING_PUBLIC_BASE, default https://public.qits.<domain>/onboarding) into sudo env QITS_ONBOARDING_TOKEN=<single-use TARGET token, 7 days> plus the runner's URL, ID, REGISTRATION_TOKEN and SLOTS ... sh, which redeems the token for the node's tunnel and then runs install.sh. Returned once
      */
-    installLine?: string;
+    installLine: string;
 };
 
 export type TargetRegistrationCheck = {
-    targetId?: Uuid;
-    targetName?: string;
+    targetId: Uuid;
+    targetName: string;
 };
 
 export type TargetRegistrationCheckRequest = {
@@ -1153,54 +1550,57 @@ export type TargetReleaseMemory = {
     /**
      * The MB it offers; held back from the memory of every other lease
      */
-    total?: number;
+    total: number;
     /**
-     * The MB its GRANTED, RUNNING and ENDING RELEASE and IMAGE_BUILD leases hold: each the larger of its MB and its container's memory limit (qits-3950)
+     * The MB its GRANTED, RUNNING and ENDING RELEASE and IMAGE_BUILD leases hold: each the larger of its MB and its container's memory limit (qits-3950), and the limit its runner last reported while that is still larger, as after a shrink the runner has not applied (qits-4348)
      */
-    used?: number;
+    used: number;
     /**
      * total less used, never below 0
      */
-    free?: number;
+    free: number;
     /**
      * How many release requests the target is given at once (qits-4005): as many as it builds at once, its total over the request estimate (qits-4016: the 75th percentile of the peaks of the newest 20 ended release requests, each missing one at release.image-build-memory), at most its CPU cores over release.cores-per-build, at least 1
      */
-    requestsAtOnce?: number;
+    requestsAtOnce: number;
     /**
      * How many release requests the target holds provisioned now (qits-3950, qits-4019): the count requestsAtOnce bounds
      */
-    provisioned?: number;
+    provisioned: number;
     /**
      * How many more release requests placement gives the target now (qits-4019): the same check that admits a request to it, asked once more for each, so never more than requestsAtOnce less provisioned, and fewer while its memory or its CPUs say no
      */
-    requestsFree?: number;
+    requestsFree: number;
+    /**
+     * The QUEUED RELEASE leases. They wait for release memory on any target, so each target shows the same number
+     */
+    queued: number;
 };
 
 export type TargetSignIn = {
-    signInId?: Uuid;
-    targetId?: Uuid;
+    signInId: Uuid;
     /**
-     * claude or kimi
+     * claude, kimi or agy
      */
-    harness?: string;
+    harness: string;
     /**
-     * STARTING, AWAITING_CODE (claude: open url, post the code it shows), AWAITING_BROWSER (kimi: open url, approve userCode), or the terminal SUCCEEDED, FAILED, EXPIRED, CANCELLED
+     * STARTING, AWAITING_CODE (claude or agy: open url, post the code it shows), AWAITING_BROWSER (kimi: open url, approve userCode), or the terminal SUCCEEDED, FAILED, EXPIRED, CANCELLED
      */
-    state?: string;
+    state: string;
     /**
      * The browser url the CLI printed; null until it did
      */
-    url?: string;
+    url: string | null;
     /**
-     * Kimi Code's device code; null for claude
+     * Kimi Code's device code; null for claude and agy
      */
-    userCode?: string;
+    userCode: string | null;
     /**
      * Why, on a terminal state; else null
      */
-    detail?: string;
-    startedAt?: Instant;
-    updatedAt?: Instant;
+    detail: string | null;
+    startedAt: Instant;
+    updatedAt: Instant;
 };
 
 export type TargetSignInCodeRequest = {
@@ -1214,201 +1614,258 @@ export type TargetSlots = {
     /**
      * The operator's ceiling on the total (PATCH slots, or the slots a create or a registration token rotation named), 0..1024; null is none
      */
-    setting?: number;
+    setting: number | null;
     /**
      * The most leases of one type the target's memory holds at the last recalculation: its capacity less its node memory reserve over each type's last charge there, else the estate's newest; null when it reported no memory or no type has a price
      */
-    byMemory?: number;
+    byMemory: number | null;
     /**
      * What the runner said in its last hello (QITS_SYSTEM_RUNNER_SLOTS); null before one
      */
-    reported?: number;
+    reported: number | null;
     /**
      * Which figure slotsTotal is: SETTING when the setting is at or below byMemory (or byMemory is null), MEMORY when byMemory is below the setting (or there is no setting), REPORTED when both are null
      */
-    source?: 'SETTING' | 'MEMORY' | 'REPORTED';
+    source: 'SETTING' | 'MEMORY' | 'REPORTED';
 };
 
 export type TargetUnstartedLease = {
-    leaseId?: Uuid;
-    grantedAt?: Instant;
+    leaseId: Uuid;
+    grantedAt: string | null;
     /**
      * When it was settled; the starts check's cool-off counts from it
      */
-    settledAt?: Instant;
+    settledAt: string | null;
 };
 
 export type TargetUsage = {
-    id?: Uuid;
-    name?: string;
+    name: string;
     /**
      * Whether the target's runner is online: connectionState CONNECTED or UPGRADING
      */
-    online?: boolean;
+    online: boolean;
     /**
      * As the target view's connectionState
      */
-    connectionState?: string;
-    quarantined?: boolean;
+    connectionState: string;
+    quarantined: boolean;
     /**
      * The node's CPU
      */
-    cpu?: TargetUsageCpu;
+    cpu: TargetUsageCpu;
     /**
      * The node's memory: MemTotal, and used as MemTotal less MemAvailable
      */
-    memory?: TargetUsageBytes;
+    memory: TargetUsageBytes;
     /**
      * The filesystem docker keeps its data on, under the runner's state volume
      */
-    storage?: TargetUsageBytes;
+    storage: TargetUsageBytes;
     /**
      * The release memory the target offers and its RELEASE leases hold, in MB; null when it offers none
      */
-    releaseMemory?: TargetReleaseMemory;
+    releaseMemory: TargetReleaseMemory | null;
     /**
      * The target's leases
      */
-    leases?: TargetUsageLeases;
+    leases: TargetUsageLeases;
     /**
      * When the runner sent the figures above (its usage frame, every 5 s); null when it sent none since qits-system started. Figures of an offline target are its last
      */
-    sampledAt?: Instant;
+    sampledAt: string | null;
 };
 
 export type TargetUsageBytes = {
     /**
      * Bytes in use; null when unknown
      */
-    usedBytes?: number;
+    usedBytes: number | null;
     /**
      * Bytes in all; null when unknown
      */
-    totalBytes?: number;
+    totalBytes: number | null;
 };
 
 export type TargetUsageCpu = {
     /**
      * The share of the node's CPU time that was busy since the sample before, 0 to 100; null when unknown
      */
-    busyPercent?: number;
+    busyPercent: number | null;
     /**
      * The node's online CPUs; null when unknown
      */
-    cores?: number;
+    cores: number | null;
 };
 
 export type TargetUsageLeases = {
     /**
      * GRANTED, RUNNING and ENDING leases on the target, its standing release preparer left out
      */
-    running?: number;
+    running: number;
     /**
      * QUEUED leases that can only run on this target: bound by their work volume or pinned to it
      */
-    queued?: number;
+    queued: number;
+};
+
+export type TargetVolumeGcFailure = {
+    name?: string;
+    error?: string;
+};
+
+export type TargetVolumeGcOutcome = {
+    name?: string;
+    reason?: string;
+};
+
+/**
+ * The runner's report, as qits-containers-service's VolumeGcResponse spelled it, with the scope it applied. Kept reasons: IN_USE, NAMED, TOO_YOUNG, OUT_OF_SCOPE; removed: ANONYMOUS_UNUSED
+ */
+export type TargetVolumeGcReport = {
+    dryRun?: boolean;
+    examined?: number;
+    removedByReason?: {
+        [key: string]: number;
+    };
+    keptByReason?: {
+        [key: string]: number;
+    };
+    removed?: Array<TargetVolumeGcOutcome>;
+    kept?: Array<TargetVolumeGcOutcome>;
+    failed?: Array<TargetVolumeGcFailure>;
+    /**
+     * The scope the runner applied
+     */
+    scope?: HostCleanup;
+};
+
+export type TargetVolumeGcRequest = {
+    /**
+     * A dry run, the default, reports what would go and removes nothing. false (--no-dry-run) removes
+     */
+    dryRun?: boolean | null;
+    /**
+     * An ISO-8601 duration (PT1H): a volume younger than it is kept TOO_YOUNG. Absent, null or blank is the runner's default
+     */
+    minAge?: string | null;
 };
 
 export type TargetsUsage = {
     /**
      * Every target, by name
      */
-    targets?: Array<TargetUsage>;
+    targets: Array<TargetUsage>;
     /**
      * QUEUED leases that any target may take: neither pinned to one nor bound to one by their work volume
      */
-    unplacedQueued?: number;
+    unplacedQueued: number;
 };
 
 export type TaskSummary = {
-    id?: string;
-    name?: string;
-    slot?: number;
-    nodeId?: string;
-    nodeHostname?: string;
-    state?: string;
-    desiredState?: string;
-    error?: string;
-    image?: string;
-    updatedAt?: string;
+    id: string | null;
+    name: string | null;
+    slot: number | null;
+    nodeId: string | null;
+    nodeHostname: string | null;
+    state: string | null;
+    desiredState: string | null;
+    error: string | null;
+    image: string | null;
+    updatedAt: string | null;
 };
 
 export type TerminalKind = 'GLANCES' | 'EXEC';
 
 export type TerminalRequest = {
-    kind?: string;
+    kind: string;
     container?: string;
     shell?: string;
 };
 
 export type TerminalView = {
-    id?: string;
-    kind?: TerminalKind;
-    container?: Container;
-    shell?: string;
-    createdAt?: Instant;
-    createdBy?: string;
-    attachedClients?: number;
-    socketPath?: string;
+    id: string;
+    kind: TerminalKind;
+    container: Container | null;
+    shell: string | null;
+    createdAt: Instant;
+    createdBy: string;
+    attachedClients: number;
+    socketPath: string;
 };
 
 export type Uuid = string;
 
 export type VolumeSummary = {
-    name?: string;
-    driver?: string;
-    scope?: string;
-    mountpoint?: string;
-    createdAt?: string;
-    labels?: {
+    name: string | null;
+    driver: string | null;
+    scope: string | null;
+    mountpoint: string | null;
+    createdAt: string | null;
+    labels: {
         [key: string]: string;
     };
-    unused?: boolean;
+    unused: boolean;
 };
 
 export type WarmImage = {
-    slotType?: SlotType;
+    slotType: SlotType;
     /**
      * The released package, as qits-ci names it: qits/workspace
      */
-    packageName?: string;
+    packageName: string;
     /**
      * Its version, YYYY.MMDD.HHMMSS
      */
-    version?: string;
+    version: string;
     /**
      * The full reference the estate carries: <configured image>:<version>
      */
-    image?: string;
+    image: string;
     /**
      * When the newest release moved it here
      */
-    updatedAt?: Instant;
+    updatedAt: Instant;
 };
 
 export type WorkVolume = {
-    ownerApp?: string;
-    workKey?: string;
-    targetId?: Uuid;
-    volumeName?: string;
-    purgeRequestedAt?: Instant;
+    ownerApp: string;
+    workKey: string;
+    /**
+     * The name of the target it is on, which a volume always has: null only when that target is gone or the names cannot be read, never because it is on none
+     */
+    targetName: string | null;
+    volumeName: string;
+    purgeRequestedAt: string | null;
     /**
      * When the volume was lost with its target, offline past the grace (qits-3962); purge it and hold it again
      */
-    lostAt?: Instant;
+    lostAt: string | null;
     /**
      * Why it was lost: the target and since when it is offline
      */
-    lostDetail?: string;
+    lostDetail: string | null;
 };
 
 export type ListLeasesData = {
     body?: never;
     path?: never;
     query?: {
-        slotType?: string;
-        state?: string;
+        /**
+         * Only the leases of this slot type.
+         */
+        slotType?: SlotType;
+        /**
+         * Only the leases in this state.
+         */
+        state?: 'QUEUED' | 'GRANTED' | 'RUNNING' | 'EXITED' | 'FAILED' | 'ENDING' | 'ENDED';
+        /**
+         * Only the leases on this target, by its name.
+         */
         targetId?: string;
+        /**
+         * Only the leases of this service. A service sees its own whatever it asks for.
+         */
+        ownerApp?: string;
     };
     url: '/system/api/leases';
 };
@@ -1417,16 +1874,22 @@ export type ListLeasesErrors = {
     /**
      * An unknown state or slotType
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * No target of that name
+     */
+    404: ErrorBody;
 };
+
+export type ListLeasesError = ListLeasesErrors[keyof ListLeasesErrors];
 
 export type ListLeasesResponses = {
     /**
@@ -1446,22 +1909,28 @@ export type CreateLeaseData = {
 
 export type CreateLeaseErrors = {
     /**
-     * A malformed request, IMAGE_NOT_ALLOWED, NOT_A_RELEASE_WORK_KEY: a RELEASE lease's work key does not start with rel-, or MOUNT_POLICY_NOT_ALLOWED: a mountPolicy on a lease that is not a RELEASE request's; UNKNOWN_CAPABILITY: requires names a capability other than kvm, or one twice (qits-4171)
+     * A malformed request, IMAGE_NOT_ALLOWED, NOT_A_RELEASE_WORK_KEY: a RELEASE lease's work key does not start with rel-, or MOUNT_POLICY_NOT_ALLOWED: a mountPolicy on a lease that is not a RELEASE request's; UNKNOWN_CAPABILITY: requires names a capability other than kvm, or one twice (qits-4171). PROJECT_REQUIRED: a WORKSPACE lease whose spec.project is absent or null, because its container would see every project's session files (qits-4739). A spec.project that is no project id, or on a RELEASE or IMAGE_BUILD lease. Also a holder on any type but ADHOC, and an ADHOC lease without one
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * NOT_A_TENANT, SLOT_TYPE_NOT_YOURS, or REPOSITORY_NOT_IN_PROJECT: the repository is not of the lease's own project
+     * REPOSITORY_NOT_IN_PROJECT: the repository is not of the lease's own project
      */
-    403: unknown;
+    403: ErrorBody;
     /**
-     * LEASE_EXISTS: a live lease for this ownerRef; WORK_VOLUME_LOST: the work's volume was lost with its offline target (qits-3962), so purge it and hold it again first; RELEASE_TARGET_UNAVAILABLE: a RELEASE lease of a request that counts on no target now (it waited at a gate) while the target of its volume holds as many requests as it builds at once (qits-4037), so move it, or purge the volume and hold it again; CAPABILITY_UNSUPPORTED: pinTargetId names a target whose runner reports a required capability as not true (qits-4171)
+     * It is not there
      */
-    409: unknown;
+    404: ErrorBody;
+    /**
+     * LEASE_EXISTS: a live lease for this ownerRef; WORK_VOLUME_LOST: the work's volume was lost with its offline target (qits-3962), so purge it and hold it again first; RELEASE_TARGET_UNAVAILABLE: a RELEASE lease of a request that counts on no target now (it waited at a gate) while the target of its volume holds as many requests as it builds at once (qits-4037), so move it, or purge the volume and hold it again; CAPABILITY_UNSUPPORTED: pinTargetId names a target whose runner reports a required capability as not true (qits-4171); PROJECT_SESSIONS_UNSUPPORTED: a spec.project, and the runner of the target its work volume or pin names does not report projectSessions (qits-4739)
+     */
+    409: ErrorBody;
 };
+
+export type CreateLeaseError = CreateLeaseErrors[keyof CreateLeaseErrors];
 
 export type CreateLeaseResponses = {
     /**
@@ -1475,11 +1944,14 @@ export type CreateLeaseResponse = CreateLeaseResponses[keyof CreateLeaseResponse
 export type EndLeaseData = {
     body?: never;
     path: {
+        /**
+         * The lease's id.
+         */
         id: string;
     };
     query?: {
         /**
-         * Why; it lands in the lease's detail, and an operator's in the audit too
+         * Why it is ended: recorded in the audit row, and in the detail of an ENDING lease. At most 500 characters.
          */
         reason?: string;
     };
@@ -1490,24 +1962,26 @@ export type EndLeaseErrors = {
     /**
      * A reason longer than 500 characters
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * NOT_YOUR_LEASE: a qits:system caller's end of another's lease
      */
-    403: unknown;
+    403: ErrorBody;
     /**
-     * No such lease
+     * NO_SUCH_LEASE: no such lease
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type EndLeaseError = EndLeaseErrors[keyof EndLeaseErrors];
 
 export type EndLeaseResponses = {
     /**
-     * The lease, ENDING or ENDED
+     * The lease, ENDING or ENDED. A claimed ADHOC lease is ENDING until its holder reports it or the grace time runs out (qits-4754)
      */
     200: Lease;
 };
@@ -1517,6 +1991,9 @@ export type EndLeaseResponse = EndLeaseResponses[keyof EndLeaseResponses];
 export type GetLeaseData = {
     body?: never;
     path: {
+        /**
+         * The lease's id.
+         */
         id: string;
     };
     query?: never;
@@ -1527,16 +2004,18 @@ export type GetLeaseErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
-     * No such lease, or not the caller's
+     * NO_SUCH_LEASE: no such lease, or not the caller's
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type GetLeaseError = GetLeaseErrors[keyof GetLeaseErrors];
 
 export type GetLeaseResponses = {
     /**
@@ -1565,20 +2044,30 @@ export type ListLeaseExecsErrors = {
     /**
      * A key that is not a short token
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
-     * No such lease, or not the caller's
+     * NO_SUCH_LEASE: no such lease, or not the caller's
      */
-    404: unknown;
+    404: ErrorBody;
+    /**
+     * LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754)
+     */
+    409: ErrorBody;
+    /**
+     * The runner did not answer in time
+     */
+    504: ErrorBody;
 };
+
+export type ListLeaseExecsError = ListLeaseExecsErrors[keyof ListLeaseExecsErrors];
 
 export type ListLeaseExecsResponses = {
     /**
@@ -1602,32 +2091,34 @@ export type StartLeaseExecErrors = {
     /**
      * Neither or both of argv and script, a bad environment key or value, a relative workdir, a workKey that is not rel-…, or a key that is not a short token
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * NOT_YOUR_LEASE
+     * NOT_YOUR_LEASE: a qits:system caller's command in another's lease
      */
-    403: unknown;
+    403: ErrorBody;
     /**
-     * No such lease
+     * NO_SUCH_LEASE: no such lease
      */
-    404: unknown;
+    404: ErrorBody;
     /**
-     * NOT_A_RELEASE_LEASE; LEASE_NOT_RUNNING; EXEC_LIMIT: 4 run already (a preparer: release.preparer-concurrency); EXEC_BUSY: in a preparer, one for the same request runs; EXEC_REFUSED: the runner refused it; TARGET_UNAVAILABLE: the runner is not connected; RELEASE_ISOLATION_UNSUPPORTED: secretFiles, and the lease's runner does not report releaseIsolation
+     * NOT_A_RELEASE_LEASE; LEASE_NOT_RUNNING; LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754); EXEC_LIMIT: 4 run already (a preparer: release.preparer-concurrency); EXEC_BUSY: in a preparer, one for the same request runs; EXEC_REFUSED: the runner refused it; TARGET_UNAVAILABLE: the runner is not connected; RELEASE_ISOLATION_UNSUPPORTED: secretFiles, and the lease's runner does not report releaseIsolation
      */
-    409: unknown;
+    409: ErrorBody;
     /**
      * DOCKER_FAILED: the runner could not start it
      */
-    502: unknown;
+    502: ErrorBody;
     /**
      * DOCKER_TIMEOUT: the runner did not answer; the command may run, read the list
      */
-    504: unknown;
+    504: ErrorBody;
 };
+
+export type StartLeaseExecError = StartLeaseExecErrors[keyof StartLeaseExecErrors];
 
 export type StartLeaseExecResponses = {
     /**
@@ -1656,16 +2147,26 @@ export type GetLeaseExecErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
-     * NO_SUCH_EXEC, or no such lease of the caller's
+     * NO_SUCH_EXEC, or NO_SUCH_LEASE: no such lease of the caller's
      */
-    404: unknown;
+    404: ErrorBody;
+    /**
+     * LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754)
+     */
+    409: ErrorBody;
+    /**
+     * The runner did not answer in time
+     */
+    504: ErrorBody;
 };
+
+export type GetLeaseExecError = GetLeaseExecErrors[keyof GetLeaseExecErrors];
 
 export type GetLeaseExecResponses = {
     /**
@@ -1690,28 +2191,30 @@ export type CancelLeaseExecErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * NOT_YOUR_LEASE
+     * NOT_YOUR_LEASE: a qits:system caller's cancel in another's lease
      */
-    403: unknown;
+    403: ErrorBody;
     /**
-     * NO_SUCH_EXEC, or no such lease
+     * NO_SUCH_EXEC, or NO_SUCH_LEASE: no such lease
      */
-    404: unknown;
+    404: ErrorBody;
     /**
-     * TARGET_UNAVAILABLE
+     * TARGET_UNAVAILABLE; LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754)
      */
-    409: unknown;
+    409: ErrorBody;
     /**
      * DOCKER_FAILED
      */
-    502: unknown;
+    502: ErrorBody;
     /**
      * DOCKER_TIMEOUT
      */
-    504: unknown;
+    504: ErrorBody;
 };
+
+export type CancelLeaseExecError = CancelLeaseExecErrors[keyof CancelLeaseExecErrors];
 
 export type CancelLeaseExecResponses = {
     /**
@@ -1741,32 +2244,34 @@ export type LeaseExecLogPageErrors = {
     /**
      * cursor is not a byte offset
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * NOT_YOUR_LEASE: a qits:system caller reads only its own lease's
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * NO_SUCH_EXEC: no such command in the lease, or no such lease of the caller's. Never for a command the lease ran, ended or not
      */
-    404: unknown;
+    404: ErrorBody;
     /**
-     * LEASE_NOT_RUNNING: the log went with the container; EXEC_LOG_WITHHELD: started with a secret its runner no longer holds (it restarted), so it cannot be redacted; EXEC_LOG_GONE: its runner holds no log for it, its container was recreated; TARGET_UNAVAILABLE: the runner is not connected, or does not hold the lease running now
+     * LEASE_NOT_RUNNING: the log went with the container; LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754); EXEC_LOG_WITHHELD: started with a secret its runner no longer holds (it restarted), so it cannot be redacted; EXEC_LOG_GONE: its runner holds no log for it, its container was recreated; TARGET_UNAVAILABLE: the runner is not connected, or does not hold the lease running now
      */
-    409: unknown;
+    409: ErrorBody;
     /**
      * DOCKER_FAILED
      */
-    502: unknown;
+    502: ErrorBody;
     /**
      * DOCKER_TIMEOUT
      */
-    504: unknown;
+    504: ErrorBody;
 };
+
+export type LeaseExecLogPageError = LeaseExecLogPageErrors[keyof LeaseExecLogPageErrors];
 
 export type LeaseExecLogPageResponses = {
     /**
@@ -1799,32 +2304,34 @@ export type LeaseLogPageErrors = {
     /**
      * `after` is not an RFC 3339 instant, `cursor` is not a page's cursor, or both are given
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * DOCKER_REFUSED: the runner refused the page (a runner before qits-3372)
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * NO_SUCH_LEASE: no such lease, or not the caller's; STEP_NOT_STARTED: the lease is QUEUED, on no target, or GRANTED with no container yet (ask again later); STEP_LOG_GONE: the lease is past running and its container is not there
      */
-    404: unknown;
+    404: ErrorBody;
     /**
-     * NOT_A_RELEASE_LEASE: the lease is not RELEASE; TARGET_UNAVAILABLE: its target's runner is not connected
+     * NOT_A_RELEASE_LEASE: the lease is not RELEASE; LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754); TARGET_UNAVAILABLE: its target's runner is not connected
      */
-    409: unknown;
+    409: ErrorBody;
     /**
      * DOCKER_FAILED: docker on the target failed
      */
-    502: unknown;
+    502: ErrorBody;
     /**
      * DOCKER_TIMEOUT: the runner did not answer
      */
-    504: unknown;
+    504: ErrorBody;
 };
+
+export type LeaseLogPageError = LeaseLogPageErrors[keyof LeaseLogPageErrors];
 
 export type LeaseLogPageResponses = {
     /**
@@ -1849,22 +2356,36 @@ export type LeaseLogsData = {
 
 export type LeaseLogsErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such lease, it is on no target, or its container is gone
      */
-    404: unknown;
+    404: ErrorBody;
     /**
-     * TARGET_UNAVAILABLE: its target is not connected
+     * TARGET_UNAVAILABLE: its target is not connected; LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754)
      */
-    409: unknown;
+    409: ErrorBody;
+    /**
+     * The runner or a peer failed
+     */
+    502: ErrorBody;
+    /**
+     * The runner did not answer in time
+     */
+    504: ErrorBody;
 };
+
+export type LeaseLogsError = LeaseLogsErrors[keyof LeaseLogsErrors];
 
 export type LeaseLogsResponses = {
     /**
@@ -1886,24 +2407,26 @@ export type ResizeLeaseMemoryErrors = {
     /**
      * memoryMb is missing or negative
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * NOT_YOUR_LEASE
+     * NOT_YOUR_LEASE: only the owner's, for an operator too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
-     * No such lease
+     * NO_SUCH_LEASE: no such lease
      */
-    404: unknown;
+    404: ErrorBody;
     /**
      * NOT_A_RELEASE_LEASE; RELEASE_MEMORY_NEVER_FITS: a growth larger than its target's whole release memory, which never runs there; LEASE_NOT_RUNNING: the lease is past running
      */
-    409: unknown;
+    409: ErrorBody;
 };
+
+export type ResizeLeaseMemoryError = ResizeLeaseMemoryErrors[keyof ResizeLeaseMemoryErrors];
 
 export type ResizeLeaseMemoryResponses = {
     /**
@@ -1927,24 +2450,26 @@ export type SetLeasePriorityErrors = {
     /**
      * priority is missing
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * NOT_YOUR_LEASE
+     * NOT_YOUR_LEASE: only the owner's, for an operator too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such lease, or it is past running: nothing to re-rank
      */
-    404: unknown;
+    404: ErrorBody;
     /**
      * NOT_A_RELEASE_LEASE
      */
-    409: unknown;
+    409: ErrorBody;
 };
+
+export type SetLeasePriorityError = SetLeasePriorityErrors[keyof SetLeasePriorityErrors];
 
 export type SetLeasePriorityResponses = {
     /**
@@ -1966,22 +2491,28 @@ export type RefreshLeaseData = {
 
 export type RefreshLeaseErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * NOT_YOUR_LEASE: a qits:system caller's refresh of another's lease
      */
-    403: unknown;
+    403: ErrorBody;
     /**
-     * No such lease
+     * NO_SUCH_LEASE: no such lease
      */
-    404: unknown;
+    404: ErrorBody;
     /**
-     * LEASE_NOT_RUNNING: the lease is not RUNNING
+     * LEASE_NOT_RUNNING: the lease is not RUNNING; LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754); PROJECT_SESSIONS_UNSUPPORTED: its spec names a project, and its target's runner no longer reports projectSessions (qits-4739)
      */
-    409: unknown;
+    409: ErrorBody;
 };
+
+export type RefreshLeaseError = RefreshLeaseErrors[keyof RefreshLeaseErrors];
 
 export type RefreshLeaseResponses = {
     /**
@@ -1991,6 +2522,100 @@ export type RefreshLeaseResponses = {
 };
 
 export type RefreshLeaseResponse = RefreshLeaseResponses[keyof RefreshLeaseResponses];
+
+export type ClaimLeaseData = {
+    body: ClaimLeaseRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/leases/{id}/claim';
+};
+
+export type ClaimLeaseErrors = {
+    /**
+     * No claimant or no host
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: ErrorBody;
+    /**
+     * NOT_YOUR_LEASE: the caller is not the lease's holder with their own sign-in token
+     */
+    403: ErrorBody;
+    /**
+     * NO_SUCH_LEASE: no such lease
+     */
+    404: ErrorBody;
+    /**
+     * LEASE_CLAIMED: another installation claimed it; LEASE_ENDING: its end was asked for, so stop the container and report ENDED; LEASE_NOT_RUNNING: its container EXITED or FAILED and is not started again; NOT_AN_ADHOC_LEASE: a target runs it
+     */
+    409: ErrorBody;
+    /**
+     * LEASE_ENDED: it is over; ask for a new lease
+     */
+    410: ErrorBody;
+};
+
+export type ClaimLeaseError = ClaimLeaseErrors[keyof ClaimLeaseErrors];
+
+export type ClaimLeaseResponses = {
+    /**
+     * The lease and its spec
+     */
+    200: ClaimedLease;
+};
+
+export type ClaimLeaseResponse = ClaimLeaseResponses[keyof ClaimLeaseResponses];
+
+export type ReportLeaseData = {
+    body: ReportLeaseRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/leases/{id}/report';
+};
+
+export type ReportLeaseErrors = {
+    /**
+     * No claimant, an unknown state, or an exitCode out of range
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: ErrorBody;
+    /**
+     * NOT_YOUR_LEASE: the caller is not the lease's holder with their own sign-in token
+     */
+    403: ErrorBody;
+    /**
+     * NO_SUCH_LEASE: no such lease
+     */
+    404: ErrorBody;
+    /**
+     * LEASE_NOT_CLAIMED: claim it first; LEASE_CLAIMED: another installation claimed it; NOT_AN_ADHOC_LEASE: a target runs it
+     */
+    409: ErrorBody;
+    /**
+     * LEASE_ENDED: it is over, by its owner, an operator or the grace time; stop the container
+     */
+    410: ErrorBody;
+};
+
+export type ReportLeaseError = ReportLeaseErrors[keyof ReportLeaseErrors];
+
+export type ReportLeaseResponses = {
+    /**
+     * The lease after the report. GRANTED and RUNNING become what was reported, and ENDED becomes EXITED until the owner ends the lease. ENDING stays with RUNNING and becomes ENDED with any other state. EXITED and FAILED stay
+     */
+    200: Lease;
+};
+
+export type ReportLeaseResponse = ReportLeaseResponses[keyof ReportLeaseResponses];
 
 export type ReplaceLeaseSpecData = {
     body: ReplaceLeaseSpecRequest;
@@ -2003,26 +2628,28 @@ export type ReplaceLeaseSpecData = {
 
 export type ReplaceLeaseSpecErrors = {
     /**
-     * A malformed spec, IMAGE_NOT_ALLOWED, or MOUNT_POLICY_NOT_ALLOWED
+     * A malformed spec, IMAGE_NOT_ALLOWED, or MOUNT_POLICY_NOT_ALLOWED; PROJECT_REQUIRED: a WORKSPACE lease's new spec whose project is absent or null, also when the lease has none yet (qits-4739); a spec.project that is no project id, or on a RELEASE or IMAGE_BUILD lease; on an ADHOC lease also an unknown key or an image outside this platform's registry
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * NOT_YOUR_LEASE
+     * NOT_YOUR_LEASE: only the owner's, for an operator too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
-     * No such lease
+     * NO_SUCH_LEASE: no such lease
      */
-    404: unknown;
+    404: ErrorBody;
     /**
-     * LEASE_ENDING: it is ending or ended; LEASE_IS_PREPARER; RELEASE_ISOLATION_UNSUPPORTED: a mountPolicy on a lease whose target's runner does not report releaseIsolation
+     * LEASE_ENDING: it is ending or ended; LEASE_CLAIMED: an ADHOC lease whose holder claimed it (qits-4754); LEASE_IS_PREPARER; RELEASE_ISOLATION_UNSUPPORTED: a mountPolicy on a lease whose target's runner does not report releaseIsolation; PROJECT_SESSIONS_UNSUPPORTED: a spec.project on a lease whose target's runner does not report projectSessions (qits-4739)
      */
-    409: unknown;
+    409: ErrorBody;
 };
+
+export type ReplaceLeaseSpecError = ReplaceLeaseSpecErrors[keyof ReplaceLeaseSpecErrors];
 
 export type ReplaceLeaseSpecResponses = {
     /**
@@ -2036,9 +2663,15 @@ export type ReplaceLeaseSpecResponse = ReplaceLeaseSpecResponses[keyof ReplaceLe
 export type ListNodeContainersData = {
     body?: never;
     path: {
+        /**
+         * The node's hostname, or local for the node qits-system runs on, the only one that can be read.
+         */
         id: string;
     };
     query?: {
+        /**
+         * Stopped containers too.
+         */
         all?: boolean;
     };
     url: '/system/api/nodes/{id}/containers';
@@ -2048,16 +2681,22 @@ export type ListNodeContainersErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * NODE_REMOTE: not the node qits-system runs on
      */
-    409: unknown;
+    409: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type ListNodeContainersError = ListNodeContainersErrors[keyof ListNodeContainersErrors];
 
 export type ListNodeContainersResponses = {
     /**
@@ -2080,22 +2719,32 @@ export type GetNodeContainerData = {
 
 export type GetNodeContainerErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * no such container
      */
-    404: unknown;
+    404: ErrorBody;
     /**
      * NODE_REMOTE: not the node qits-system runs on
      */
-    409: unknown;
+    409: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type GetNodeContainerError = GetNodeContainerErrors[keyof GetNodeContainerErrors];
 
 export type GetNodeContainerResponses = {
     /**
@@ -2109,10 +2758,19 @@ export type GetNodeContainerResponse = GetNodeContainerResponses[keyof GetNodeCo
 export type GetContainerLogsData = {
     body?: never;
     path: {
+        /**
+         * The container's name or id.
+         */
         cid: string;
+        /**
+         * The node's hostname, or local for the node qits-system runs on, the only one that can be read.
+         */
         id: string;
     };
     query?: {
+        /**
+         * The newest lines to read. Default 200, at most 5000.
+         */
         tail?: number;
     };
     url: '/system/api/nodes/{id}/containers/{cid}/logs';
@@ -2120,22 +2778,32 @@ export type GetContainerLogsData = {
 
 export type GetContainerLogsErrors = {
     /**
+     * A tail that is not a positive number, or a malformed container name
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * no such container
      */
-    404: unknown;
+    404: ErrorBody;
     /**
      * NODE_REMOTE: not the node qits-system runs on
      */
-    409: unknown;
+    409: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type GetContainerLogsError = GetContainerLogsErrors[keyof GetContainerLogsErrors];
 
 export type GetContainerLogsResponses = {
     /**
@@ -2149,6 +2817,9 @@ export type GetContainerLogsResponse = GetContainerLogsResponses[keyof GetContai
 export type ListNodeImagesData = {
     body?: never;
     path: {
+        /**
+         * The node's hostname, or local for the node qits-system runs on, the only one that can be read.
+         */
         id: string;
     };
     query?: never;
@@ -2159,16 +2830,22 @@ export type ListNodeImagesErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * NODE_REMOTE: not the node this service runs on
      */
-    409: unknown;
+    409: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type ListNodeImagesError = ListNodeImagesErrors[keyof ListNodeImagesErrors];
 
 export type ListNodeImagesResponses = {
     /**
@@ -2182,6 +2859,9 @@ export type ListNodeImagesResponse = ListNodeImagesResponses[keyof ListNodeImage
 export type ListNodeNetworksData = {
     body?: never;
     path: {
+        /**
+         * The node's hostname, or local for the node qits-system runs on, the only one that can be read.
+         */
         id: string;
     };
     query?: never;
@@ -2192,16 +2872,22 @@ export type ListNodeNetworksErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * NODE_REMOTE: not the node this service runs on
      */
-    409: unknown;
+    409: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type ListNodeNetworksError = ListNodeNetworksErrors[keyof ListNodeNetworksErrors];
 
 export type ListNodeNetworksResponses = {
     /**
@@ -2215,6 +2901,9 @@ export type ListNodeNetworksResponse = ListNodeNetworksResponses[keyof ListNodeN
 export type ListNodeVolumesData = {
     body?: never;
     path: {
+        /**
+         * The node's hostname, or local for the node qits-system runs on, the only one that can be read.
+         */
         id: string;
     };
     query?: never;
@@ -2225,16 +2914,22 @@ export type ListNodeVolumesErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * NODE_REMOTE: not the node this service runs on
      */
-    409: unknown;
+    409: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type ListNodeVolumesError = ListNodeVolumesErrors[keyof ListNodeVolumesErrors];
 
 export type ListNodeVolumesResponses = {
     /**
@@ -2256,12 +2951,18 @@ export type GetOverviewErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type GetOverviewError = GetOverviewErrors[keyof GetOverviewErrors];
 
 export type GetOverviewResponses = {
     /**
@@ -2281,14 +2982,24 @@ export type DeleteReleasePreparerData = {
 
 export type DeleteReleasePreparerErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * NOT_A_TENANT, SLOT_TYPE_NOT_YOURS, or NOT_YOUR_LEASE
+     * PREPARER_NOT_OWNED: a qits:system caller's delete of another's
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * It is not there
+     */
+    404: ErrorBody;
 };
+
+export type DeleteReleasePreparerError = DeleteReleasePreparerErrors[keyof DeleteReleasePreparerErrors];
 
 export type DeleteReleasePreparerResponses = {
     /**
@@ -2310,12 +3021,14 @@ export type GetReleasePreparerErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
 };
+
+export type GetReleasePreparerError = GetReleasePreparerErrors[keyof GetReleasePreparerErrors];
 
 export type GetReleasePreparerResponses = {
     /**
@@ -2337,16 +3050,22 @@ export type PutReleasePreparerErrors = {
     /**
      * A spec a RELEASE lease cannot have
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * NOT_A_TENANT, SLOT_TYPE_NOT_YOURS, or NOT_YOUR_LEASE: another owns them
+     * PREPARER_NOT_OWNED: another owns it; for an operator too
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * It is not there
+     */
+    404: ErrorBody;
 };
+
+export type PutReleasePreparerError = PutReleasePreparerErrors[keyof PutReleasePreparerErrors];
 
 export type PutReleasePreparerResponses = {
     /**
@@ -2368,12 +3087,18 @@ export type ListSwarmConfigsErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type ListSwarmConfigsError = ListSwarmConfigsErrors[keyof ListSwarmConfigsErrors];
 
 export type ListSwarmConfigsResponses = {
     /**
@@ -2387,6 +3112,9 @@ export type ListSwarmConfigsResponse = ListSwarmConfigsResponses[keyof ListSwarm
 export type GetSwarmConfigData = {
     body?: never;
     path: {
+        /**
+         * The config's name or id.
+         */
         id: string;
     };
     query?: never;
@@ -2395,18 +3123,28 @@ export type GetSwarmConfigData = {
 
 export type GetSwarmConfigErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such config
      */
-    404: unknown;
+    404: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type GetSwarmConfigError = GetSwarmConfigErrors[keyof GetSwarmConfigErrors];
 
 export type GetSwarmConfigResponses = {
     /**
@@ -2428,12 +3166,18 @@ export type ListSwarmNodesErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type ListSwarmNodesError = ListSwarmNodesErrors[keyof ListSwarmNodesErrors];
 
 export type ListSwarmNodesResponses = {
     /**
@@ -2447,6 +3191,9 @@ export type ListSwarmNodesResponse = ListSwarmNodesResponses[keyof ListSwarmNode
 export type GetSwarmNodeData = {
     body?: never;
     path: {
+        /**
+         * The node's id or hostname, or self.
+         */
         id: string;
     };
     query?: never;
@@ -2455,18 +3202,28 @@ export type GetSwarmNodeData = {
 
 export type GetSwarmNodeErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such node
      */
-    404: unknown;
+    404: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type GetSwarmNodeError = GetSwarmNodeErrors[keyof GetSwarmNodeErrors];
 
 export type GetSwarmNodeResponses = {
     /**
@@ -2480,6 +3237,9 @@ export type GetSwarmNodeResponse = GetSwarmNodeResponses[keyof GetSwarmNodeRespo
 export type ListSwarmNodeTasksData = {
     body?: never;
     path: {
+        /**
+         * The node's id or hostname, or self.
+         */
         id: string;
     };
     query?: never;
@@ -2488,18 +3248,28 @@ export type ListSwarmNodeTasksData = {
 
 export type ListSwarmNodeTasksErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such node
      */
-    404: unknown;
+    404: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type ListSwarmNodeTasksError = ListSwarmNodeTasksErrors[keyof ListSwarmNodeTasksErrors];
 
 export type ListSwarmNodeTasksResponses = {
     /**
@@ -2521,12 +3291,18 @@ export type ListSwarmSecretsErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type ListSwarmSecretsError = ListSwarmSecretsErrors[keyof ListSwarmSecretsErrors];
 
 export type ListSwarmSecretsResponses = {
     /**
@@ -2548,12 +3324,18 @@ export type ListSwarmServicesErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type ListSwarmServicesError = ListSwarmServicesErrors[keyof ListSwarmServicesErrors];
 
 export type ListSwarmServicesResponses = {
     /**
@@ -2567,6 +3349,9 @@ export type ListSwarmServicesResponse = ListSwarmServicesResponses[keyof ListSwa
 export type GetSwarmServiceData = {
     body?: never;
     path: {
+        /**
+         * The service's name or id.
+         */
         id: string;
     };
     query?: never;
@@ -2575,18 +3360,28 @@ export type GetSwarmServiceData = {
 
 export type GetSwarmServiceErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such service
      */
-    404: unknown;
+    404: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type GetSwarmServiceError = GetSwarmServiceErrors[keyof GetSwarmServiceErrors];
 
 export type GetSwarmServiceResponses = {
     /**
@@ -2597,6 +3392,39 @@ export type GetSwarmServiceResponses = {
 
 export type GetSwarmServiceResponse = GetSwarmServiceResponses[keyof GetSwarmServiceResponses];
 
+export type ListRunnerImagePinsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/system/api/pins';
+};
+
+export type ListRunnerImagePinsErrors = {
+    /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: ErrorBody;
+    /**
+     * Not Allowed
+     */
+    403: ErrorBody;
+};
+
+export type ListRunnerImagePinsError = ListRunnerImagePinsErrors[keyof ListRunnerImagePinsErrors];
+
+export type ListRunnerImagePinsResponses = {
+    /**
+     * The tags to keep, by image then version
+     */
+    200: RunnerImagePins;
+};
+
+export type ListRunnerImagePinsResponse = ListRunnerImagePinsResponses[keyof ListRunnerImagePinsResponses];
+
 export type ListTargetsData = {
     body?: never;
     path?: never;
@@ -2606,14 +3434,20 @@ export type ListTargetsData = {
 
 export type ListTargetsErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
 };
+
+export type ListTargetsError = ListTargetsErrors[keyof ListTargetsErrors];
 
 export type ListTargetsResponses = {
     /**
@@ -2635,28 +3469,30 @@ export type CreateTargetErrors = {
     /**
      * A malformed name, description or reservation, or slots outside 0..1024 or below the reservations' sum
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * TARGET_NAME_TAKEN
      */
-    409: unknown;
+    409: ErrorBody;
     /**
      * qits-idp refused the registration token
      */
-    502: unknown;
+    502: ErrorBody;
     /**
-     * Commissioning is off, RUNNER_PLANE_UNCONFIGURED, or no runner version is pinned
+     * Commissioning is off, RUNNER_PLANE_UNCONFIGURED, or no runner version is pinned; or ONBOARDING_UNAVAILABLE (error onboarding-unavailable): qits-onboarding could not mint the line's token, the target stays declared and a rotation gives a line
      */
-    503: unknown;
+    503: ErrorBody;
 };
+
+export type CreateTargetError = CreateTargetErrors[keyof CreateTargetErrors];
 
 export type CreateTargetResponses = {
     /**
@@ -2678,18 +3514,20 @@ export type GetTargetCapacityData = {
 
 export type GetTargetCapacityErrors = {
     /**
-     * No slotType, or an unknown one
+     * No slotType, an unknown one, or ADHOC, which no target runs
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
 };
+
+export type GetTargetCapacityError = GetTargetCapacityErrors[keyof GetTargetCapacityErrors];
 
 export type GetTargetCapacityResponses = {
     /**
@@ -2709,22 +3547,28 @@ export type GetTargetInstallScriptData = {
 
 export type GetTargetInstallScriptErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * RUNNER_PLANE_UNCONFIGURED, no runner version pinned, or unrenderable
      */
-    503: unknown;
+    503: ErrorBody;
 };
+
+export type GetTargetInstallScriptError = GetTargetInstallScriptErrors[keyof GetTargetInstallScriptErrors];
 
 export type GetTargetInstallScriptResponses = {
     /**
-     * A POSIX sh script, carrying no secret
+     * A POSIX sh script, carrying no secret. Fetched with a target's pending registration token it installs that target's runnerPin (qits-4294), otherwise the service pin
      */
     200: string;
 };
@@ -2742,12 +3586,14 @@ export type GetTargetsUsageErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
 };
+
+export type GetTargetsUsageError = GetTargetsUsageErrors[keyof GetTargetsUsageErrors];
 
 export type GetTargetsUsageResponses = {
     /**
@@ -2769,12 +3615,14 @@ export type ListWarmImagesErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
 };
+
+export type ListWarmImagesError = ListWarmImagesErrors[keyof ListWarmImagesErrors];
 
 export type ListWarmImagesResponses = {
     /**
@@ -2788,6 +3636,9 @@ export type ListWarmImagesResponse = ListWarmImagesResponses[keyof ListWarmImage
 export type DeleteTargetData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -2798,20 +3649,22 @@ export type DeleteTargetErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
     /**
      * TARGET_BUSY: it holds a lease that has not ended
      */
-    409: unknown;
+    409: ErrorBody;
 };
+
+export type DeleteTargetError = DeleteTargetErrors[keyof DeleteTargetErrors];
 
 export type DeleteTargetResponses = {
     /**
@@ -2825,6 +3678,9 @@ export type DeleteTargetResponse = DeleteTargetResponses[keyof DeleteTargetRespo
 export type GetTargetData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -2833,18 +3689,24 @@ export type GetTargetData = {
 
 export type GetTargetErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type GetTargetError = GetTargetErrors[keyof GetTargetErrors];
 
 export type GetTargetResponses = {
     /**
@@ -2858,6 +3720,9 @@ export type GetTargetResponse = GetTargetResponses[keyof GetTargetResponses];
 export type PatchTargetData = {
     body: PatchTargetRequest;
     path: {
+        /**
+         * The target's name or id.
+         */
         id: string;
     };
     query?: never;
@@ -2866,34 +3731,36 @@ export type PatchTargetData = {
 
 export type PatchTargetErrors = {
     /**
-     * A malformed description, reservation, maximum, node memory reserve, slots setting or release memory; SLOTS_EXCEED_MEMORY: the target's reported memory can never hold the maximum or the reservations, and the message names the limit; RELEASE_MEMORY_EXCEEDS_MEMORY: the release memory is above the target's memory less its node memory reserve
+     * No change; a malformed or reserved name; a malformed description, reservation, maximum, node memory reserve, slots setting, release memory or hostCleanup (OWN or NODE); SLOTS_EXCEED_MEMORY: the target's reported memory can never hold the maximum or the reservations, and the message names the limit; RELEASE_MEMORY_EXCEEDS_MEMORY: the release memory is above the target's memory less its node memory reserve
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
     /**
-     * RESERVATIONS_EXCEED_TOTAL: their sum is above the target's effective slots total as the patch leaves it; MAXIMUM_BELOW_RESERVATION: a type's maximum is below its reservation; RELEASE_NEEDS_MIRRORS: the patch turns the git or artifacts node mirror off while the target offers release memory
+     * TARGET_NAME_TAKEN: another target has the new name; RESERVATIONS_EXCEED_TOTAL: their sum is above the target's effective slots total as the patch leaves it; MAXIMUM_BELOW_RESERVATION: a type's maximum is below its reservation; RELEASE_NEEDS_MIRRORS: the patch turns the git or artifacts node mirror off while the target offers release memory
      */
-    409: unknown;
+    409: ErrorBody;
     /**
      * IDP_REFUSED: qits-idp did not commission the node mirror's client
      */
-    502: unknown;
+    502: ErrorBody;
     /**
      * COMMISSIONING_OFF: gitMirror, artifactsMirror or imageMirror turned on, and this service commissions nothing
      */
-    503: unknown;
+    503: ErrorBody;
 };
+
+export type PatchTargetError = PatchTargetErrors[keyof PatchTargetErrors];
 
 export type PatchTargetResponses = {
     /**
@@ -2907,9 +3774,15 @@ export type PatchTargetResponse = PatchTargetResponses[keyof PatchTargetResponse
 export type TargetAuditData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: {
+        /**
+         * At most this many rows. Default 100, at most 500.
+         */
         limit?: number;
     };
     url: '/system/api/targets/{id}/docker/audit';
@@ -2919,16 +3792,18 @@ export type TargetAuditErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type TargetAuditError = TargetAuditErrors[keyof TargetAuditErrors];
 
 export type TargetAuditResponses = {
     /**
@@ -2942,6 +3817,9 @@ export type TargetAuditResponse = TargetAuditResponses[keyof TargetAuditResponse
 export type ListTargetContainersData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -2952,18 +3830,36 @@ export type ListTargetContainersErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * It is not there
+     */
+    404: ErrorBody;
+    /**
+     * It cannot be done now
+     */
+    409: ErrorBody;
+    /**
+     * The runner or a peer failed
+     */
+    502: ErrorBody;
+    /**
+     * The runner did not answer in time
+     */
+    504: ErrorBody;
 };
+
+export type ListTargetContainersError = ListTargetContainersErrors[keyof ListTargetContainersErrors];
 
 export type ListTargetContainersResponses = {
     /**
      * docker ps rows, labels redacted
      */
-    200: JsonNode;
+    200: Array<DockerContainerRow>;
 };
 
 export type ListTargetContainersResponse = ListTargetContainersResponses[keyof ListTargetContainersResponses];
@@ -2971,7 +3867,13 @@ export type ListTargetContainersResponse = ListTargetContainersResponses[keyof L
 export type RemoveTargetContainerData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
+        /**
+         * The container's name.
+         */
         name: string;
     };
     query?: never;
@@ -2982,12 +3884,30 @@ export type RemoveTargetContainerErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * DOCKER_REFUSED: the runner's own container
+     * DOCKER_REFUSED: the runner's own container; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * It is not there
+     */
+    404: ErrorBody;
+    /**
+     * It cannot be done now
+     */
+    409: ErrorBody;
+    /**
+     * The runner or a peer failed
+     */
+    502: ErrorBody;
+    /**
+     * The runner did not answer in time
+     */
+    504: ErrorBody;
 };
+
+export type RemoveTargetContainerError = RemoveTargetContainerErrors[keyof RemoveTargetContainerErrors];
 
 export type RemoveTargetContainerResponses = {
     /**
@@ -3001,7 +3921,13 @@ export type RemoveTargetContainerResponse = RemoveTargetContainerResponses[keyof
 export type InspectTargetContainerData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
+        /**
+         * The container's name.
+         */
         name: string;
     };
     query?: never;
@@ -3012,22 +3938,38 @@ export type InspectTargetContainerErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target, or no such container of its runner
      */
-    404: unknown;
+    404: ErrorBody;
+    /**
+     * It cannot be done now
+     */
+    409: ErrorBody;
+    /**
+     * The runner or a peer failed
+     */
+    502: ErrorBody;
+    /**
+     * The runner did not answer in time
+     */
+    504: ErrorBody;
 };
+
+export type InspectTargetContainerError = InspectTargetContainerErrors[keyof InspectTargetContainerErrors];
 
 export type InspectTargetContainerResponses = {
     /**
      * The inspected container
      */
-    200: JsonNode;
+    200: {
+        [key: string]: unknown;
+    };
 };
 
 export type InspectTargetContainerResponse = InspectTargetContainerResponses[keyof InspectTargetContainerResponses];
@@ -3035,6 +3977,9 @@ export type InspectTargetContainerResponse = InspectTargetContainerResponses[key
 export type ExecInTargetContainerData = {
     body: DockerExecRequest;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
         name: string;
     };
@@ -3046,16 +3991,34 @@ export type ExecInTargetContainerErrors = {
     /**
      * No argv
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * It is not there
+     */
+    404: ErrorBody;
+    /**
+     * It cannot be done now
+     */
+    409: ErrorBody;
+    /**
+     * The runner or a peer failed
+     */
+    502: ErrorBody;
+    /**
+     * The runner did not answer in time
+     */
+    504: ErrorBody;
 };
+
+export type ExecInTargetContainerError = ExecInTargetContainerErrors[keyof ExecInTargetContainerErrors];
 
 export type ExecInTargetContainerResponses = {
     /**
@@ -3069,6 +4032,9 @@ export type ExecInTargetContainerResponse = ExecInTargetContainerResponses[keyof
 export type TargetContainerLogsData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
         name: string;
     };
@@ -3081,14 +4047,36 @@ export type TargetContainerLogsData = {
 
 export type TargetContainerLogsErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * It is not there
+     */
+    404: ErrorBody;
+    /**
+     * It cannot be done now
+     */
+    409: ErrorBody;
+    /**
+     * The runner or a peer failed
+     */
+    502: ErrorBody;
+    /**
+     * The runner did not answer in time
+     */
+    504: ErrorBody;
 };
+
+export type TargetContainerLogsError = TargetContainerLogsErrors[keyof TargetContainerLogsErrors];
 
 export type TargetContainerLogsResponses = {
     /**
@@ -3100,7 +4088,13 @@ export type TargetContainerLogsResponses = {
 export type StopTargetContainerData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
+        /**
+         * The container's name.
+         */
         name: string;
     };
     query?: never;
@@ -3111,12 +4105,30 @@ export type StopTargetContainerErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * DOCKER_REFUSED: the runner's own container
+     * DOCKER_REFUSED: the runner's own container; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * It is not there
+     */
+    404: ErrorBody;
+    /**
+     * It cannot be done now
+     */
+    409: ErrorBody;
+    /**
+     * The runner or a peer failed
+     */
+    502: ErrorBody;
+    /**
+     * The runner did not answer in time
+     */
+    504: ErrorBody;
 };
+
+export type StopTargetContainerError = StopTargetContainerErrors[keyof StopTargetContainerErrors];
 
 export type StopTargetContainerResponses = {
     /**
@@ -3130,6 +4142,9 @@ export type StopTargetContainerResponse = StopTargetContainerResponses[keyof Sto
 export type TargetDiskUsageData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3140,33 +4155,208 @@ export type TargetDiskUsageErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
+    /**
+     * It cannot be done now
+     */
+    409: ErrorBody;
+    /**
+     * DOCKER_FAILED: docker failed or timed out on the runner (120 s). After a timeout the runner answers this at once, without asking docker, for its backoff window (1 h by default; "backing off since <time>", qits-4367)
+     */
+    502: ErrorBody;
     /**
      * DOCKER_TIMEOUT: no answer within 135 s
      */
-    504: unknown;
+    504: ErrorBody;
 };
+
+export type TargetDiskUsageError = TargetDiskUsageErrors[keyof TargetDiskUsageErrors];
 
 export type TargetDiskUsageResponses = {
     /**
      * {types: [{Type, TotalCount, Active, Size, Reclaimable}]}, sizes as docker prints them
      */
-    200: JsonNode;
+    200: DockerDiskUsage;
 };
 
 export type TargetDiskUsageResponse = TargetDiskUsageResponses[keyof TargetDiskUsageResponses];
 
+export type GcTargetBuildCacheData = {
+    body?: TargetBuildCacheGcRequest;
+    path: {
+        /**
+         * The target's name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/docker/gc/build-cache';
+};
+
+export type GcTargetBuildCacheErrors = {
+    /**
+     * A negative keepStorageBytes or builderKeepStorageBytes, or a malformed body
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: ErrorBody;
+    /**
+     * Not Allowed
+     */
+    403: ErrorBody;
+    /**
+     * No such target
+     */
+    404: ErrorBody;
+    /**
+     * TARGET_OFFLINE: the target's runner is not connected; RUNNER_TOO_OLD: the runner refused the op (the runner on <target> is too old for host cleanup)
+     */
+    409: ErrorBody;
+    /**
+     * DOCKER_FAILED: the runner answered FAILED, its detail as the message, or no JSON report
+     */
+    502: ErrorBody;
+    /**
+     * DOCKER_TIMEOUT: no answer within 615 s
+     */
+    504: ErrorBody;
+};
+
+export type GcTargetBuildCacheError = GcTargetBuildCacheErrors[keyof GcTargetBuildCacheErrors];
+
+export type GcTargetBuildCacheResponses = {
+    /**
+     * The runner's report, verbatim; on every scope
+     */
+    200: TargetBuildCacheGcReport;
+};
+
+export type GcTargetBuildCacheResponse = GcTargetBuildCacheResponses[keyof GcTargetBuildCacheResponses];
+
+export type GcTargetImagesData = {
+    body?: TargetImageGcRequest;
+    path: {
+        /**
+         * The target's name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/docker/gc/images';
+};
+
+export type GcTargetImagesErrors = {
+    /**
+     * A minAge that is not an ISO-8601 duration of at least zero, or a malformed body
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: ErrorBody;
+    /**
+     * Not Allowed
+     */
+    403: ErrorBody;
+    /**
+     * No such target
+     */
+    404: ErrorBody;
+    /**
+     * TARGET_OFFLINE: the target's runner is not connected; RUNNER_TOO_OLD: the runner refused the op (the runner on <target> is too old for host cleanup)
+     */
+    409: ErrorBody;
+    /**
+     * DOCKER_FAILED: the runner answered FAILED, its detail as the message, or no JSON report
+     */
+    502: ErrorBody;
+    /**
+     * DOCKER_TIMEOUT: no answer within 615 s
+     */
+    504: ErrorBody;
+};
+
+export type GcTargetImagesError = GcTargetImagesErrors[keyof GcTargetImagesErrors];
+
+export type GcTargetImagesResponses = {
+    /**
+     * The runner's report, verbatim. On an OWN target only dangling images go; the rest are kept OUT_OF_SCOPE
+     */
+    200: TargetImageGcReport;
+};
+
+export type GcTargetImagesResponse = GcTargetImagesResponses[keyof GcTargetImagesResponses];
+
+export type GcTargetVolumesData = {
+    body?: TargetVolumeGcRequest;
+    path: {
+        /**
+         * The target's name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/docker/gc/volumes';
+};
+
+export type GcTargetVolumesErrors = {
+    /**
+     * A minAge that is not an ISO-8601 duration of at least zero, or a malformed body
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: ErrorBody;
+    /**
+     * Not Allowed
+     */
+    403: ErrorBody;
+    /**
+     * No such target
+     */
+    404: ErrorBody;
+    /**
+     * TARGET_OFFLINE: the target's runner is not connected; RUNNER_TOO_OLD: the runner refused the op (the runner on <target> is too old for host cleanup)
+     */
+    409: ErrorBody;
+    /**
+     * DOCKER_FAILED: the runner answered FAILED, its detail as the message, or no JSON report
+     */
+    502: ErrorBody;
+    /**
+     * DOCKER_TIMEOUT: no answer within 615 s
+     */
+    504: ErrorBody;
+};
+
+export type GcTargetVolumesError = GcTargetVolumesErrors[keyof GcTargetVolumesErrors];
+
+export type GcTargetVolumesResponses = {
+    /**
+     * The runner's report, verbatim. On an OWN target nothing goes; every volume is kept OUT_OF_SCOPE
+     */
+    200: TargetVolumeGcReport;
+};
+
+export type GcTargetVolumesResponse = GcTargetVolumesResponses[keyof GcTargetVolumesResponses];
+
 export type TargetVolumeSizesData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3177,20 +4367,30 @@ export type TargetVolumeSizesErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
+    /**
+     * It cannot be done now
+     */
+    409: ErrorBody;
+    /**
+     * The runner or a peer failed
+     */
+    502: ErrorBody;
     /**
      * DOCKER_TIMEOUT: no answer within 135 s
      */
-    504: unknown;
+    504: ErrorBody;
 };
+
+export type TargetVolumeSizesError = TargetVolumeSizesErrors[keyof TargetVolumeSizesErrors];
 
 export type TargetVolumeSizesResponses = {
     /**
@@ -3204,6 +4404,9 @@ export type TargetVolumeSizesResponse = TargetVolumeSizesResponses[keyof TargetV
 export type ListTargetVolumesData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3214,12 +4417,30 @@ export type ListTargetVolumesErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * It is not there
+     */
+    404: ErrorBody;
+    /**
+     * It cannot be done now
+     */
+    409: ErrorBody;
+    /**
+     * The runner or a peer failed
+     */
+    502: ErrorBody;
+    /**
+     * The runner did not answer in time
+     */
+    504: ErrorBody;
 };
+
+export type ListTargetVolumesError = ListTargetVolumesErrors[keyof ListTargetVolumesErrors];
 
 export type ListTargetVolumesResponses = {
     /**
@@ -3233,7 +4454,13 @@ export type ListTargetVolumesResponse = ListTargetVolumesResponses[keyof ListTar
 export type InspectTargetVolumeData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
+        /**
+         * The volume's name.
+         */
         name: string;
     };
     query?: never;
@@ -3244,22 +4471,38 @@ export type InspectTargetVolumeErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target, or no such volume of its runner
      */
-    404: unknown;
+    404: ErrorBody;
+    /**
+     * It cannot be done now
+     */
+    409: ErrorBody;
+    /**
+     * The runner or a peer failed
+     */
+    502: ErrorBody;
+    /**
+     * The runner did not answer in time
+     */
+    504: ErrorBody;
 };
+
+export type InspectTargetVolumeError = InspectTargetVolumeErrors[keyof InspectTargetVolumeErrors];
 
 export type InspectTargetVolumeResponses = {
     /**
      * The inspected volume, secret labels redacted
      */
-    200: JsonNode;
+    200: {
+        [key: string]: unknown;
+    };
 };
 
 export type InspectTargetVolumeResponse = InspectTargetVolumeResponses[keyof InspectTargetVolumeResponses];
@@ -3267,6 +4510,9 @@ export type InspectTargetVolumeResponse = InspectTargetVolumeResponses[keyof Ins
 export type GreenlightTargetData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3275,18 +4521,24 @@ export type GreenlightTargetData = {
 
 export type GreenlightTargetErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type GreenlightTargetError = GreenlightTargetErrors[keyof GreenlightTargetErrors];
 
 export type GreenlightTargetResponses = {
     /**
@@ -3300,6 +4552,9 @@ export type GreenlightTargetResponse = GreenlightTargetResponses[keyof Greenligh
 export type GetTargetHealthData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3310,33 +4565,32 @@ export type GetTargetHealthErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type GetTargetHealthError = GetTargetHealthErrors[keyof GetTargetHealthErrors];
 
 export type GetTargetHealthResponses = {
     /**
-     * {at, ok, detail, requestId, checks[]}
+     * {at, ok, detail, requestId, checks[]}; only ok, detail and an empty checks while no health check has settled
      */
     200: unknown;
-    /**
-     * No health check has settled yet
-     */
-    204: void;
 };
-
-export type GetTargetHealthResponse = GetTargetHealthResponses[keyof GetTargetHealthResponses];
 
 export type RequestTargetHealthCheckData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3347,20 +4601,22 @@ export type RequestTargetHealthCheckErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
     /**
      * TARGET_UNAVAILABLE: the target is not connected
      */
-    409: unknown;
+    409: ErrorBody;
 };
+
+export type RequestTargetHealthCheckError = RequestTargetHealthCheckErrors[keyof RequestTargetHealthCheckErrors];
 
 export type RequestTargetHealthCheckResponses = {
     /**
@@ -3374,6 +4630,9 @@ export type RequestTargetHealthCheckResponse = RequestTargetHealthCheckResponses
 export type RequestTargetLoginCheckData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3384,20 +4643,22 @@ export type RequestTargetLoginCheckErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
     /**
      * TARGET_UNAVAILABLE: the target is not connected
      */
-    409: unknown;
+    409: ErrorBody;
 };
+
+export type RequestTargetLoginCheckError = RequestTargetLoginCheckErrors[keyof RequestTargetLoginCheckErrors];
 
 export type RequestTargetLoginCheckResponses = {
     /**
@@ -3409,6 +4670,9 @@ export type RequestTargetLoginCheckResponses = {
 export type ClearTargetMaintenanceData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3417,18 +4681,24 @@ export type ClearTargetMaintenanceData = {
 
 export type ClearTargetMaintenanceErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type ClearTargetMaintenanceError = ClearTargetMaintenanceErrors[keyof ClearTargetMaintenanceErrors];
 
 export type ClearTargetMaintenanceResponses = {
     /**
@@ -3442,6 +4712,9 @@ export type ClearTargetMaintenanceResponse = ClearTargetMaintenanceResponses[key
 export type SetTargetMaintenanceData = {
     body: SetTargetMaintenanceRequest;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3452,20 +4725,22 @@ export type SetTargetMaintenanceErrors = {
     /**
      * A malformed startsAt or until, an until not after the start and now, a leases other than DRAIN or END, or a reason over 1024 characters
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type SetTargetMaintenanceError = SetTargetMaintenanceErrors[keyof SetTargetMaintenanceErrors];
 
 export type SetTargetMaintenanceResponses = {
     /**
@@ -3479,6 +4754,9 @@ export type SetTargetMaintenanceResponse = SetTargetMaintenanceResponses[keyof S
 export type ListTargetMaintenanceSchedulesData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3489,16 +4767,18 @@ export type ListTargetMaintenanceSchedulesErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type ListTargetMaintenanceSchedulesError = ListTargetMaintenanceSchedulesErrors[keyof ListTargetMaintenanceSchedulesErrors];
 
 export type ListTargetMaintenanceSchedulesResponses = {
     /**
@@ -3512,6 +4792,9 @@ export type ListTargetMaintenanceSchedulesResponse = ListTargetMaintenanceSchedu
 export type AddTargetMaintenanceScheduleData = {
     body: AddTargetMaintenanceScheduleRequest;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3522,20 +4805,22 @@ export type AddTargetMaintenanceScheduleErrors = {
     /**
      * An unknown day, a start or end that is not HH:mm, an unknown zone, a reason over 1024 characters, or a target that holds 32 schedules already
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type AddTargetMaintenanceScheduleError = AddTargetMaintenanceScheduleErrors[keyof AddTargetMaintenanceScheduleErrors];
 
 export type AddTargetMaintenanceScheduleResponses = {
     /**
@@ -3549,7 +4834,13 @@ export type AddTargetMaintenanceScheduleResponse = AddTargetMaintenanceScheduleR
 export type RemoveTargetMaintenanceScheduleData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
+        /**
+         * The schedule's id, as the list of the schedules shows it.
+         */
         scheduleId: string;
     };
     query?: never;
@@ -3558,18 +4849,24 @@ export type RemoveTargetMaintenanceScheduleData = {
 
 export type RemoveTargetMaintenanceScheduleErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target, or no such schedule on it
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type RemoveTargetMaintenanceScheduleError = RemoveTargetMaintenanceScheduleErrors[keyof RemoveTargetMaintenanceScheduleErrors];
 
 export type RemoveTargetMaintenanceScheduleResponses = {
     /**
@@ -3583,6 +4880,9 @@ export type RemoveTargetMaintenanceScheduleResponse = RemoveTargetMaintenanceSch
 export type ResetTargetNodeMirrorData = {
     body: ResetTargetNodeMirrorRequest;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3593,20 +4893,22 @@ export type ResetTargetNodeMirrorErrors = {
     /**
      * UNKNOWN_MIRROR: the body names no option there is a reset of (git, artifacts, images)
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type ResetTargetNodeMirrorError = ResetTargetNodeMirrorErrors[keyof ResetTargetNodeMirrorErrors];
 
 export type ResetTargetNodeMirrorResponses = {
     /**
@@ -3620,6 +4922,9 @@ export type ResetTargetNodeMirrorResponse = ResetTargetNodeMirrorResponses[keyof
 export type RegisterTargetData = {
     body: RegisterTargetRequest;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3630,32 +4935,34 @@ export type RegisterTargetErrors = {
     /**
      * Capabilities that are not a JSON object
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * The token is not this target's
+     * The token is not this target's; for every other role too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
     /**
      * ALREADY_REGISTERED: registered, and its token spent; rotate it to register again
      */
-    409: unknown;
+    409: ErrorBody;
     /**
      * qits-idp refused the runner's client
      */
-    502: unknown;
+    502: ErrorBody;
     /**
      * Commissioning is off, or RUNNER_PLANE_UNCONFIGURED
      */
-    503: unknown;
+    503: ErrorBody;
 };
+
+export type RegisterTargetError = RegisterTargetErrors[keyof RegisterTargetErrors];
 
 export type RegisterTargetResponses = {
     /**
@@ -3669,6 +4976,9 @@ export type RegisterTargetResponse = RegisterTargetResponses[keyof RegisterTarge
 export type CheckTargetRegistrationData = {
     body: TargetRegistrationCheckRequest;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3679,20 +4989,22 @@ export type CheckTargetRegistrationErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * subject differs, or no token is live
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type CheckTargetRegistrationError = CheckTargetRegistrationErrors[keyof CheckTargetRegistrationErrors];
 
 export type CheckTargetRegistrationResponses = {
     /**
@@ -3706,6 +5018,9 @@ export type CheckTargetRegistrationResponse = CheckTargetRegistrationResponses[k
 export type RotateTargetRegistrationTokenData = {
     body?: RotateTargetRegistrationTokenRequest;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3716,32 +5031,34 @@ export type RotateTargetRegistrationTokenErrors = {
     /**
      * slots outside 0..1024 or below the target's reservations' sum, or SLOTS_EXCEED_MEMORY: the target's memory can never hold its slot settings with them
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
     /**
      * RESERVATIONS_EXCEED_TOTAL: the reservations' sum is above the effective total the slots result in
      */
-    409: unknown;
+    409: ErrorBody;
     /**
      * qits-idp refused the registration token
      */
-    502: unknown;
+    502: ErrorBody;
     /**
-     * Commissioning is off, or RUNNER_PLANE_UNCONFIGURED
+     * Commissioning is off, or RUNNER_PLANE_UNCONFIGURED; or ONBOARDING_UNAVAILABLE (error onboarding-unavailable): qits-onboarding could not revoke the previous line's token or mint the new one, and the target keeps its registration token
      */
-    503: unknown;
+    503: ErrorBody;
 };
+
+export type RotateTargetRegistrationTokenError = RotateTargetRegistrationTokenErrors[keyof RotateTargetRegistrationTokenErrors];
 
 export type RotateTargetRegistrationTokenResponses = {
     /**
@@ -3752,9 +5069,196 @@ export type RotateTargetRegistrationTokenResponses = {
 
 export type RotateTargetRegistrationTokenResponse = RotateTargetRegistrationTokenResponses[keyof RotateTargetRegistrationTokenResponses];
 
+export type ClearTargetRunnerImageData = {
+    body?: never;
+    path: {
+        /**
+         * The target's name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/runner-image';
+};
+
+export type ClearTargetRunnerImageErrors = {
+    /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: ErrorBody;
+    /**
+     * Not Allowed; qits:system is refused too
+     */
+    403: ErrorBody;
+    /**
+     * No such target
+     */
+    404: ErrorBody;
+};
+
+export type ClearTargetRunnerImageError = ClearTargetRunnerImageErrors[keyof ClearTargetRunnerImageErrors];
+
+export type ClearTargetRunnerImageResponses = {
+    /**
+     * The target as it now is. A connected runner on another version than the service pin has been drained and told to Upgrade to it; a draining runner already at the service pin serves again. Clearing a target without an image of its own changes nothing and answers the same. Audited as RUNNER_IMAGE_CLEAR
+     */
+    200: Target;
+};
+
+export type ClearTargetRunnerImageResponse = ClearTargetRunnerImageResponses[keyof ClearTargetRunnerImageResponses];
+
+export type SetTargetRunnerImageData = {
+    body: SetTargetRunnerImageRequest;
+    path: {
+        /**
+         * The target's name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/runner-image';
+};
+
+export type SetTargetRunnerImageErrors = {
+    /**
+     * No runnerImage, or one that is not a tag of the Go runner's <registry>/qits/qits-system-runner-go repository (the archived Java runner's <registry>/qits/qits-system-runner is refused too, qits-4294)
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: ErrorBody;
+    /**
+     * Not Allowed; qits:system is refused too
+     */
+    403: ErrorBody;
+    /**
+     * No such target
+     */
+    404: ErrorBody;
+    /**
+     * RUNNER_IMAGE_NOT_IN_REGISTRY: qits-artifacts holds no such tag of the image (qits-4786). Nothing is stored and no runner is told
+     */
+    422: ErrorBody;
+    /**
+     * REGISTRY_UNAVAILABLE: qits-artifacts could not be asked whether it holds the tag. Nothing is stored and no runner is told
+     */
+    503: ErrorBody;
+};
+
+export type SetTargetRunnerImageError = SetTargetRunnerImageErrors[keyof SetTargetRunnerImageErrors];
+
+export type SetTargetRunnerImageResponses = {
+    /**
+     * The target as it now is. A connected runner on another version has been drained (Ack with 0 slots) and told to Upgrade to the image before this answers; a target without one takes it at its runner's next hello. Audited as RUNNER_IMAGE_SET
+     */
+    200: Target;
+};
+
+export type SetTargetRunnerImageResponse = SetTargetRunnerImageResponses[keyof SetTargetRunnerImageResponses];
+
+export type ClearTargetMirrorImageData = {
+    body?: never;
+    path: {
+        /**
+         * The target's name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/mirror-image';
+};
+
+export type ClearTargetMirrorImageErrors = {
+    /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: ErrorBody;
+    /**
+     * Not Allowed; qits:system is refused too
+     */
+    403: ErrorBody;
+    /**
+     * No such target
+     */
+    404: ErrorBody;
+};
+
+export type ClearTargetMirrorImageError = ClearTargetMirrorImageErrors[keyof ClearTargetMirrorImageErrors];
+
+export type ClearTargetMirrorImageResponses = {
+    /**
+     * The target as it now is. A connected runner has been sent the service pin's image in a new Ack before this answers. Clearing a target without an image of its own changes nothing and answers the same. Audited as MIRROR_IMAGE_CLEAR
+     */
+    200: Target;
+};
+
+export type ClearTargetMirrorImageResponse = ClearTargetMirrorImageResponses[keyof ClearTargetMirrorImageResponses];
+
+export type SetTargetMirrorImageData = {
+    body: SetTargetMirrorImageRequest;
+    path: {
+        /**
+         * The target's name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/mirror-image';
+};
+
+export type SetTargetMirrorImageErrors = {
+    /**
+     * No nodeMirrorImage, or one that is not a tag of <registry>/qits/qits-mirror-node or <registry>/qits/qits-mirror-node-go
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: ErrorBody;
+    /**
+     * Not Allowed; qits:system is refused too
+     */
+    403: ErrorBody;
+    /**
+     * No such target
+     */
+    404: ErrorBody;
+    /**
+     * MIRROR_IMAGE_NOT_IN_REGISTRY: qits-artifacts holds no such tag of the image. Nothing is stored and no runner is told
+     */
+    422: ErrorBody;
+    /**
+     * REGISTRY_UNAVAILABLE: qits-artifacts could not be asked whether it holds the tag. Nothing is stored and no runner is told
+     */
+    503: ErrorBody;
+};
+
+export type SetTargetMirrorImageError = SetTargetMirrorImageErrors[keyof SetTargetMirrorImageErrors];
+
+export type SetTargetMirrorImageResponses = {
+    /**
+     * The target as it now is. A connected runner has been sent the image in a new Ack before this answers, and replaces its mirror once it has pulled it; a target without one takes it at its runner's next hello. Audited as MIRROR_IMAGE_SET
+     */
+    200: Target;
+};
+
+export type SetTargetMirrorImageResponse = SetTargetMirrorImageResponses[keyof SetTargetMirrorImageResponses];
+
 export type StartTargetSignInData = {
     body: StartTargetSignInRequest;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3763,26 +5267,28 @@ export type StartTargetSignInData = {
 
 export type StartTargetSignInErrors = {
     /**
-     * A harness other than claude or kimi
+     * A harness other than claude, kimi or agy
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
     /**
-     * TARGET_UNAVAILABLE: the target is not connected; SIGN_IN_RUNNING: a sign-in for that harness has not settled, and the message names it
+     * TARGET_UNAVAILABLE: the target is not connected; SIGN_IN_RUNNING: a sign-in for that harness has not settled, and the message names it; NO_WORKSPACE_IMAGE: no workspace image was released yet, and a sign-in runs in it; RUNNER_CANNOT_RENEW: renew was asked and the target's runner cannot, so its runner must be upgraded first, and nothing was started
      */
-    409: unknown;
+    409: ErrorBody;
 };
+
+export type StartTargetSignInError = StartTargetSignInErrors[keyof StartTargetSignInErrors];
 
 export type StartTargetSignInResponses = {
     /**
@@ -3796,6 +5302,9 @@ export type StartTargetSignInResponse = StartTargetSignInResponses[keyof StartTa
 export type CancelTargetSignInData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
         signInId: string;
     };
@@ -3807,16 +5316,18 @@ export type CancelTargetSignInErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target, or SIGN_IN_NOT_FOUND
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type CancelTargetSignInError = CancelTargetSignInErrors[keyof CancelTargetSignInErrors];
 
 export type CancelTargetSignInResponses = {
     /**
@@ -3830,6 +5341,9 @@ export type CancelTargetSignInResponse = CancelTargetSignInResponses[keyof Cance
 export type GetTargetSignInData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
         signInId: string;
     };
@@ -3841,16 +5355,18 @@ export type GetTargetSignInErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target, or SIGN_IN_NOT_FOUND
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type GetTargetSignInError = GetTargetSignInErrors[keyof GetTargetSignInErrors];
 
 export type GetTargetSignInResponses = {
     /**
@@ -3864,6 +5380,9 @@ export type GetTargetSignInResponse = GetTargetSignInResponses[keyof GetTargetSi
 export type SubmitTargetSignInCodeData = {
     body: TargetSignInCodeRequest;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
         signInId: string;
     };
@@ -3875,24 +5394,26 @@ export type SubmitTargetSignInCodeErrors = {
     /**
      * A blank code
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target, or SIGN_IN_NOT_FOUND
      */
-    404: unknown;
+    404: ErrorBody;
     /**
      * SIGN_IN_NOT_AWAITING_CODE: the sign-in is not AWAITING_CODE; TARGET_UNAVAILABLE: its runner is gone
      */
-    409: unknown;
+    409: ErrorBody;
 };
+
+export type SubmitTargetSignInCodeError = SubmitTargetSignInCodeErrors[keyof SubmitTargetSignInCodeErrors];
 
 export type SubmitTargetSignInCodeResponses = {
     /**
@@ -3906,6 +5427,9 @@ export type SubmitTargetSignInCodeResponse = SubmitTargetSignInCodeResponses[key
 export type RecalculateTargetSlotsData = {
     body?: never;
     path: {
+        /**
+         * The target's name.
+         */
         id: string;
     };
     query?: never;
@@ -3914,18 +5438,24 @@ export type RecalculateTargetSlotsData = {
 
 export type RecalculateTargetSlotsErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such target
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type RecalculateTargetSlotsError = RecalculateTargetSlotsErrors[keyof RecalculateTargetSlotsErrors];
 
 export type RecalculateTargetSlotsResponses = {
     /**
@@ -3947,12 +5477,14 @@ export type ListTerminalsErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
 };
+
+export type ListTerminalsError = ListTerminalsErrors[keyof ListTerminalsErrors];
 
 export type ListTerminalsResponses = {
     /**
@@ -3974,24 +5506,30 @@ export type OpenTerminalErrors = {
     /**
      * Not one of the two request shapes
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * EXEC: no such container
      */
-    404: unknown;
+    404: ErrorBody;
     /**
      * EXEC: the container is not running; or the terminal limit is reached
      */
-    409: unknown;
+    409: ErrorBody;
+    /**
+     * A service this one needs is not there
+     */
+    503: ErrorBody;
 };
+
+export type OpenTerminalError = OpenTerminalErrors[keyof OpenTerminalErrors];
 
 export type OpenTerminalResponses = {
     /**
@@ -4019,16 +5557,18 @@ export type CloseTerminalErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such terminal
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type CloseTerminalError = CloseTerminalErrors[keyof CloseTerminalErrors];
 
 export type CloseTerminalResponses = {
     /**
@@ -4052,16 +5592,18 @@ export type GetTerminalErrors = {
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed. The WebSocket of this path refuses qits:system and qits:agent
      */
-    403: unknown;
+    403: ErrorBody;
     /**
      * No such terminal
      */
-    404: unknown;
+    404: ErrorBody;
 };
+
+export type GetTerminalError = GetTerminalErrors[keyof GetTerminalErrors];
 
 export type GetTerminalResponses = {
     /**
@@ -4081,7 +5623,7 @@ export type ListWorkVolumesData = {
          */
         ownerApp?: string;
         /**
-         * Only the volumes on this target (its UUID)
+         * Only the volumes on this target, by its name
          */
         targetId?: string;
     };
@@ -4090,18 +5632,20 @@ export type ListWorkVolumesData = {
 
 export type ListWorkVolumesErrors = {
     /**
-     * targetId is not a UUID
-     */
-    400: unknown;
-    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
      * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * No target of that name
+     */
+    404: ErrorBody;
 };
+
+export type ListWorkVolumesError = ListWorkVolumesErrors[keyof ListWorkVolumesErrors];
 
 export type ListWorkVolumesResponses = {
     /**
@@ -4115,7 +5659,13 @@ export type ListWorkVolumesResponse = ListWorkVolumesResponses[keyof ListWorkVol
 export type PurgeWorkVolumeAsOperatorData = {
     body?: never;
     path: {
+        /**
+         * The volume's owner, as `qits targets work-volumes list` shows it: qits-workspaces-goservice, qits-projects-goservice or qits-release.
+         */
         ownerApp: string;
+        /**
+         * The volume's work key (`qits targets work-volumes list` shows it).
+         */
         workKey: string;
     };
     query?: never;
@@ -4124,28 +5674,38 @@ export type PurgeWorkVolumeAsOperatorData = {
 
 export type PurgeWorkVolumeAsOperatorErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * Not Allowed
+     * Not Allowed; qits:system is refused too
      */
-    403: unknown;
+    403: ErrorBody;
     /**
-     * That owner has no such work volume
+     * NO_SUCH_WORK_VOLUME: that owner has no such work volume
      */
-    404: unknown;
+    404: ErrorBody;
     /**
      * WORK_VOLUME_IN_USE: a lease of that work is GRANTED, RUNNING, EXITED, FAILED or ENDING; a QUEUED one does not hold it
      */
-    409: unknown;
+    409: ErrorBody;
 };
+
+export type PurgeWorkVolumeAsOperatorError = PurgeWorkVolumeAsOperatorErrors[keyof PurgeWorkVolumeAsOperatorErrors];
 
 export type PurgeWorkVolumeAsOperatorResponses = {
     /**
      * Marked; the runner removes it with the next estate. A volume on an offline target stays marked until its runner reports
      */
     202: WorkVolume;
+    /**
+     * The volume was lost with its target (qits-3962), so it is gone at once
+     */
+    204: void;
 };
 
 export type PurgeWorkVolumeAsOperatorResponse = PurgeWorkVolumeAsOperatorResponses[keyof PurgeWorkVolumeAsOperatorResponses];
@@ -4161,28 +5721,38 @@ export type PurgeWorkVolumeData = {
 
 export type PurgeWorkVolumeErrors = {
     /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * NOT_A_TENANT
+     * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
     /**
-     * The caller has no such work volume
+     * NO_SUCH_WORK_VOLUME: the caller has no such work volume
      */
-    404: unknown;
+    404: ErrorBody;
     /**
      * WORK_VOLUME_IN_USE: a lease of that work is GRANTED, RUNNING, EXITED, FAILED or ENDING; a QUEUED one does not hold it
      */
-    409: unknown;
+    409: ErrorBody;
 };
+
+export type PurgeWorkVolumeError = PurgeWorkVolumeErrors[keyof PurgeWorkVolumeErrors];
 
 export type PurgeWorkVolumeResponses = {
     /**
      * Marked; the runner removes it with the next estate. A lost volume's row goes at once (qits-3962): its work may be held again
      */
     202: WorkVolume;
+    /**
+     * The volume was lost with its target (qits-3962), so it is gone at once
+     */
+    204: void;
 };
 
 export type PurgeWorkVolumeResponse = PurgeWorkVolumeResponses[keyof PurgeWorkVolumeResponses];
@@ -4213,20 +5783,26 @@ export type HoldWorkVolumeErrors = {
     /**
      * A malformed work key, or NOT_A_RELEASE_WORK_KEY: it does not start with rel- (qits-3408); a targetId that is not a UUID
      */
-    400: unknown;
+    400: ErrorBody;
     /**
      * Not Authorized
      */
-    401: unknown;
+    401: ErrorBody;
     /**
-     * NOT_A_TENANT, or SLOT_TYPE_NOT_YOURS: not a RELEASE tenant
+     * Not Allowed
      */
-    403: unknown;
+    403: ErrorBody;
+    /**
+     * It is not there
+     */
+    404: ErrorBody;
     /**
      * WORK_VOLUME_PURGING: the volume is being purged; WORK_VOLUME_LOST: it was lost with its offline target (qits-3962), so purge it and hold it again; NO_RELEASE_TARGET: no available target offers release memory; RELEASE_TARGETS_BUSY: every release target holds as many requests as it runs at once, so ask again later; RELEASE_TARGET_UNAVAILABLE: the target named is unknown, not available, offers no release memory or still holds the request's lost volume (qits-3964), or, without force, holds as many requests as it builds at once (qits-4022); CAPABILITY_UNSUPPORTED: the target named reports a required capability as not true (qits-4171); RELEASE_TARGETS_BUSY as well while no connected release target reports the required capabilities: "Waits for a target with kvm (connected: <name>=no, ...)"
      */
-    409: unknown;
+    409: ErrorBody;
 };
+
+export type HoldWorkVolumeError = HoldWorkVolumeErrors[keyof HoldWorkVolumeErrors];
 
 export type HoldWorkVolumeResponses = {
     /**

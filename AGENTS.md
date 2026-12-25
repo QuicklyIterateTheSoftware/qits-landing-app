@@ -27,6 +27,10 @@ This file covers the rules that are easy to break.
 - `src/app/core/<domain>/`: state, services and pure functions (stores and their `*.consumes.ts`
   and pact specs, `selected-project.ts`, `work-statuses.ts`, the session guard in `core/auth/`).
 
+A release request's states have one list, `core/projects/release-request-states.ts` (qits-5171): what
+the menu, the chips, the filters and the actions do by a state asks its functions. A new state is one
+entry there; never write another set of states.
+
 ## Live domain events
 
 `core/events/domain-events.ts` (`DomainEvents`) is the app's ONE live connection to qits-events:
@@ -47,7 +51,9 @@ chain of awaited reads that qits-release holds until the step writes lines (`wai
 `core/events/follow.ts`, qits-4008; an empty answer that came back at once pauses 2 s first); and a target sign-in that has not settled, read
 again every 2 s while its card is on the Targets page and the page visible (`app-target-sign-in`,
 `SIGN_IN_POLL_MS`, qits-2351): qits-system publishes no sign-in event, and the flow lasts seconds
-to minutes. A subscriber narrows by
+to minutes; and what the public ingress serves, read again every 30 s while the Public page is
+visible (`PublicEdgeRead`, `PUBLIC_EDGE_POLL_MS`, qits-5261): a service that disconnects from it, or a
+request, is no event. A subscriber narrows by
 event name and by the ids the payload names (`payloadIds`: project, request, run, work
 item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project
 only by its slug, through `core/events/project-ref.ts`, qits-4958: `projectSlug`, else a `projectId`
@@ -579,12 +585,13 @@ sidebar's highlighted entry, not the trail: every page keeps one (`shell.layout.
 holds one table per layer with the entry each page highlights).
 
 The brand names the UI the page is one of (qits-5015), and the button beside it opens the menu of all
-of them: Qits (home) and Nodes (`/nodes`). `layout/shell/platform-uis.ts` is the one list; an entry
+of them: Qits (home), Nodes (`/nodes`) and Public (`/public`). `layout/shell/platform-uis.ts` is the one list; an entry
 (`UiEntry`, `ui/components/breadcrumbs/`) is a route of this app or, with kind `external`, an
 application at its own address, left for through an `external(...)` outcome (none yet). Another
 application is another entry there with its outcome in `switch-ui`. `uiAt(url)` says which UI a URL is
 in. A UI of its own brings its own sidebar: in Nodes the shell lists only Overview and Add a node
-(`open-sidebar-nodes-page`) and the theme. Below 768px, where crumbs replace the brand, the "…" menu
+(`open-sidebar-nodes-page`) and the theme, in Public only Overview (`open-sidebar-public-page`) and
+the theme. Below 768px, where crumbs replace the brand, the "…" menu
 lists the UIs below the path.
 
 The Nodes pages (qits-5015, epic qits-4986) are the platform's private network, from nodes-control
@@ -610,6 +617,20 @@ Done or a navigation: never in a URL, a storage, a log or a data mark. Staleness
 page shows: one node's change can show at another (a removed one is missing in the others' paths), so
 the payload is not read. The time of the last contact changes without an event and is as old as the
 last read.
+
+The Public page (qits-5261; `/public`, `PublicPage`, `patterns/public/`, `core/deployments/public-edge*.ts`)
+shows what the public ingress, the edge, serves, by public host, as qits-deployments asked it
+(`PUBLIC_EDGE`, `getPublicEdge`). The edge's own state is the subject; what is declared only marks a
+difference (`down`, `undeclared`, and a refused path that is `still served`), listed first and marked on
+the row. What is unknown is never said to be down: while the edge's `state` is not `ok`, or
+qits-deployments could not be read again (`known` false), every path that is not refused is `unknown`,
+and the last answer's figures stay with its time. The old entry, qits-public, is not on it. Refuse asks in words first, as it cuts off
+a public path; Open again does not. Only a person with `qits:admin` or `qits:admin-agent` may do either;
+the app does not know the viewer's roles, so a 403 is told in words (`endpointRefusal`). A path can be refused by no person
+(`refusedBy` null: a conflict or a limit); then nobody is named and nothing is offered. A row is one
+host, path and application (`pathKey`), as a hand-over has two for a time. qits-deployments
+records `getPublicEdge` only while the edge answers, so the specs read `src/testing/public-edge.ts`, typed
+by the client, for the other states.
 
 An artifact's page is below the repository that publishes it (qits-2477, which removed the root
 Artifacts section of qits-2316, its store repository page and its listings):
@@ -2145,6 +2166,23 @@ Refresh reads all three again. The pact adds "a deployment request that deployed
 approval" (with `approveDeploymentRequest`), "… held for decline" (with `declineDeploymentRequest`
 and its recorded note) and "the deployments of an environment asked for by its name".
 
+A held deployment can start by itself (qits-5209): once a release request is FINALIZED, or once a
+toggle has a value. `app-deployment-auto-start` (`patterns/deployments/deployment-auto-start/`), the
+row "Automatic start" of the request's page, draws `autoResolve` by its `state`: `null` the form,
+`WAITING` what it waits for with Change and Remove (`follows`, the successor of a replaced release
+request, is the one that counts and is linked; `detail` is why the last try failed), `IMPOSSIBLE` why
+and the form again, `MET` "Started by itself: …" in place of "Approved by …" and of the gate's detail,
+which says the same, `NOT_USED` nothing. It never blocks Approve or Decline. It writes through
+`SET_AUTO_RESOLVE` and `REMOVE_AUTO_RESOLVE` (`set-auto-resolve`, `remove-auto-resolve`), whose answer
+is the read's envelope; a refusal is shown in the service's own `message`, and after a 409 the page
+reads the request again and keeps the message, also when the request is no longer held. The toggles to
+choose from are `TOGGLE_LIST`, read only when the toggle is chosen; a 403 there leaves the release
+request possible. A toggle is read for "everybody else", so rules that name users do not count, which
+the page says. A release request's link opens in the open project, as every text reference does: the
+answer does not name its project. `gateLabel` reads "Held, starts by itself" while it waits, on the
+lists too. A start by itself sends `DeploymentQueued`, which the pages follow; no event says that a
+condition was set or became impossible (Refresh).
+
 `deployments/requests/by-release/<repository>/<version>` (`DeploymentRequestsByReleasePage`, qits-2323,
 the retired frontend's `deployment-requests/by-release/…` resolver, declared before
 `requests/:requestId`) is the requests one release produced, where the release request page's "The
@@ -2648,19 +2686,32 @@ tab when above zero. Their recordings are qits-artifacts-goservice's
 (`@qits/artifacts-goservice-golden-masters`), read through `artifactsGoldenMasters` only for the
 states the older `@qits/artifacts-golden-masters` does not record (`stateByState`).
 
-The entity page also draws the ER diagram of the persistence unit holding the entity (qits-2014):
-`ContractsBundles.readDiagram` reads the bundle's `database/index.json` (
-checked by `asDatabaseIndex` in `core/contracts/database-diagram.ts`), finds the unit listing the
-entity, reads its `database/<file>.md` as text and hands the fenced mermaid block
-to `<qits-mermaid-diagram>` (`provideQitsMermaid()` in `app.config.ts` loads mermaid lazily),
-inside `ErDiagramBox` (`patterns/contracts/er-diagram-box/`): the library fits the svg to its width,
-so once drawn (and on each redraw) the box sets its size from its `viewBox` and scrolls itself, never
-the window, to the group mermaid names `…-entity-<table>-<n>` for the entity's table. A 404
-on either file, or no unit listing the entity, is the line "No ER diagram published for this
-entity.", not an error. No qits-artifacts recording holds a bundle's `database/` files yet: the pact
-binds the index as the JSON `entities.json` read and the diagram as the docs store's Markdown answer
-(`a repository with published changelogs`), the plain spec draws one from hand-written files, and the
-browser spec answers the index 404.
+The two entities pages draw a graph of tables (qits-5221), read from the bundle's
+`database/index.json` (`asDatabaseIndex`, `core/contracts/database-diagram.ts`) and the
+`database/<file>.md` of a unit, whose fenced `erDiagram` text `parseErDiagram`
+(`core/contracts/er-diagram.ts`) reads into tables, columns and relations. It knows the form
+`qits database diagram` writes and skips any other line. Both pages read every unit
+(`ContractsBundles.readUnits`). Which entity a table stores is what the diagram's comment and
+`entities.json` say (`tableEntities`: the class, else the table's name), never the index: its
+`entities` list is `null` in many published bundles, which stay as they are. The entity page draws
+its entity's table, from the unit that shows it, among the ones a foreign key joins it to; the
+entities page draws every unit and narrows it by the URL's `table`,
+`steps` and `marking` (`narrowTables`; the marking is the entity map's, the diagram file knows only
+`service`). `<ui-entity-graph>` (`ui/components/entity-graph/`) draws both on an `ngx-vflow` canvas
+for reading. `entity-layout.ts` computes every place from the cards' rows; nothing is measured but
+the canvas's width. Tables stand in columns by their distance from a middle table, shared between its
+two sides by height, whichever way the foreign keys point (`sharedSides`, one rule for both pages).
+On a phone there are two columns: what is further out stands in the second as well. The first view
+always shows the drawing's whole width. Lines run in the channels between columns, each on a track of its own. No card overlaps another, no line runs
+over a card or along another line: `entity-layout.spec.ts` holds that for each table of the real
+files in `src/testing/database/` (copies of services' `docs/database/`, never edited), and for each
+narrowing. A row's height is in the layout and in the template: change both. A card without an
+entity page has a dashed border and no link. A 404 on the index, no unit showing the entity or a
+file that draws no table is a sentence, never the file's text; a unit that
+cannot be read leaves the others as they are. No qits-artifacts recording holds a bundle's `database/` files yet: the pact binds the index as the JSON `entities.json` read and the
+diagram as the docs store's Markdown answer (`a repository with published changelogs`), and the
+browser specs answer them with the real files (`testing/browser/database-files.ts`).
+A test's bundle file is a copy of a published one, not made up in the shape the code expects.
 
 Every release publishes the freezes as the docs site `@routes/qits-landing` (ticket qits-1948,
 `contracts.routes` in `.config/qits/release.yml`), only when they changed: the release step hashes

@@ -150,6 +150,9 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * (`NodePage`) one of them and `nodes/-/add` (`NodeAddPage`) the invite of a new one. `-` can be no
  * node's name, and the route is declared before `nodes/:node`.
  *
+ * The Public page (qits-5261) is a UI of its own in the same menu: `public` (`PublicPage`), what the
+ * platform's public ingress serves, by public host.
+ *
  * An artifact's page is below the repository that publishes it (qits-2477, which removed the root
  * Artifacts section of qits-2316, its store pages and the cleanup page of qits-2329):
  * `projects/<slug>/repositories/<repo>/artifacts/<store>/<kind>/<name>`, `<store>` one of
@@ -1387,6 +1390,11 @@ export const routes: Routes = [
       {
         path: 'nodes/:node',
         loadComponent: () => import('./routes/nodes/[node]/node.page').then((m) => m.NodePage),
+      },
+      {
+        // The Public UI (qits-5261): what the public ingress serves.
+        path: 'public',
+        loadComponent: () => import('./routes/public/public.page').then((m) => m.PublicPage),
       },
       {
         // The agent configuration (qits-3054, from qits-projects-frontend): one configuration per

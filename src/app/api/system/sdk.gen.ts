@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddTargetMaintenanceScheduleData, AddTargetMaintenanceScheduleErrors, AddTargetMaintenanceScheduleResponses, CancelLeaseExecData, CancelLeaseExecErrors, CancelLeaseExecResponses, CancelTargetSignInData, CancelTargetSignInErrors, CancelTargetSignInResponses, CheckTargetRegistrationData, CheckTargetRegistrationErrors, CheckTargetRegistrationResponses, ClearTargetMaintenanceData, ClearTargetMaintenanceErrors, ClearTargetMaintenanceResponses, CloseTerminalData, CloseTerminalErrors, CloseTerminalResponses, CreateLeaseData, CreateLeaseErrors, CreateLeaseResponses, CreateTargetData, CreateTargetErrors, CreateTargetResponses, DeleteReleasePreparerData, DeleteReleasePreparerErrors, DeleteReleasePreparerResponses, DeleteTargetData, DeleteTargetErrors, DeleteTargetResponses, EndLeaseData, EndLeaseErrors, EndLeaseResponses, ExecInTargetContainerData, ExecInTargetContainerErrors, ExecInTargetContainerResponses, GetContainerLogsData, GetContainerLogsErrors, GetContainerLogsResponses, GetLeaseData, GetLeaseErrors, GetLeaseExecData, GetLeaseExecErrors, GetLeaseExecResponses, GetLeaseResponses, GetNodeContainerData, GetNodeContainerErrors, GetNodeContainerResponses, GetOverviewData, GetOverviewErrors, GetOverviewResponses, GetReleasePreparerData, GetReleasePreparerErrors, GetReleasePreparerResponses, GetSwarmConfigData, GetSwarmConfigErrors, GetSwarmConfigResponses, GetSwarmNodeData, GetSwarmNodeErrors, GetSwarmNodeResponses, GetSwarmServiceData, GetSwarmServiceErrors, GetSwarmServiceResponses, GetTargetCapacityData, GetTargetCapacityErrors, GetTargetCapacityResponses, GetTargetData, GetTargetErrors, GetTargetHealthData, GetTargetHealthErrors, GetTargetHealthResponses, GetTargetInstallScriptData, GetTargetInstallScriptErrors, GetTargetInstallScriptResponses, GetTargetResponses, GetTargetSignInData, GetTargetSignInErrors, GetTargetSignInResponses, GetTargetsUsageData, GetTargetsUsageErrors, GetTargetsUsageResponses, GetTerminalData, GetTerminalErrors, GetTerminalResponses, GreenlightTargetData, GreenlightTargetErrors, GreenlightTargetResponses, HoldWorkVolumeData, HoldWorkVolumeErrors, HoldWorkVolumeResponses, InspectTargetContainerData, InspectTargetContainerErrors, InspectTargetContainerResponses, InspectTargetVolumeData, InspectTargetVolumeErrors, InspectTargetVolumeResponses, LeaseExecLogPageData, LeaseExecLogPageErrors, LeaseExecLogPageResponses, LeaseLogPageData, LeaseLogPageErrors, LeaseLogPageResponses, LeaseLogsData, LeaseLogsErrors, LeaseLogsResponses, ListLeaseExecsData, ListLeaseExecsErrors, ListLeaseExecsResponses, ListLeasesData, ListLeasesErrors, ListLeasesResponses, ListNodeContainersData, ListNodeContainersErrors, ListNodeContainersResponses, ListNodeImagesData, ListNodeImagesErrors, ListNodeImagesResponses, ListNodeNetworksData, ListNodeNetworksErrors, ListNodeNetworksResponses, ListNodeVolumesData, ListNodeVolumesErrors, ListNodeVolumesResponses, ListSwarmConfigsData, ListSwarmConfigsErrors, ListSwarmConfigsResponses, ListSwarmNodesData, ListSwarmNodesErrors, ListSwarmNodesResponses, ListSwarmNodeTasksData, ListSwarmNodeTasksErrors, ListSwarmNodeTasksResponses, ListSwarmSecretsData, ListSwarmSecretsErrors, ListSwarmSecretsResponses, ListSwarmServicesData, ListSwarmServicesErrors, ListSwarmServicesResponses, ListTargetContainersData, ListTargetContainersErrors, ListTargetContainersResponses, ListTargetMaintenanceSchedulesData, ListTargetMaintenanceSchedulesErrors, ListTargetMaintenanceSchedulesResponses, ListTargetsData, ListTargetsErrors, ListTargetsResponses, ListTargetVolumesData, ListTargetVolumesErrors, ListTargetVolumesResponses, ListTerminalsData, ListTerminalsErrors, ListTerminalsResponses, ListWarmImagesData, ListWarmImagesErrors, ListWarmImagesResponses, ListWorkVolumesData, ListWorkVolumesErrors, ListWorkVolumesResponses, OpenTerminalData, OpenTerminalErrors, OpenTerminalResponses, PatchTargetData, PatchTargetErrors, PatchTargetResponses, PurgeWorkVolumeAsOperatorData, PurgeWorkVolumeAsOperatorErrors, PurgeWorkVolumeAsOperatorResponses, PurgeWorkVolumeData, PurgeWorkVolumeErrors, PurgeWorkVolumeResponses, PutReleasePreparerData, PutReleasePreparerErrors, PutReleasePreparerResponses, RecalculateTargetSlotsData, RecalculateTargetSlotsErrors, RecalculateTargetSlotsResponses, RefreshLeaseData, RefreshLeaseErrors, RefreshLeaseResponses, RegisterTargetData, RegisterTargetErrors, RegisterTargetResponses, RemoveTargetContainerData, RemoveTargetContainerErrors, RemoveTargetContainerResponses, RemoveTargetMaintenanceScheduleData, RemoveTargetMaintenanceScheduleErrors, RemoveTargetMaintenanceScheduleResponses, ReplaceLeaseSpecData, ReplaceLeaseSpecErrors, ReplaceLeaseSpecResponses, RequestTargetHealthCheckData, RequestTargetHealthCheckErrors, RequestTargetHealthCheckResponses, RequestTargetLoginCheckData, RequestTargetLoginCheckErrors, RequestTargetLoginCheckResponses, ResetTargetNodeMirrorData, ResetTargetNodeMirrorErrors, ResetTargetNodeMirrorResponses, ResizeLeaseMemoryData, ResizeLeaseMemoryErrors, ResizeLeaseMemoryResponses, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenErrors, RotateTargetRegistrationTokenResponses, SetLeasePriorityData, SetLeasePriorityErrors, SetLeasePriorityResponses, SetTargetMaintenanceData, SetTargetMaintenanceErrors, SetTargetMaintenanceResponses, StartLeaseExecData, StartLeaseExecErrors, StartLeaseExecResponses, StartTargetSignInData, StartTargetSignInErrors, StartTargetSignInResponses, StopTargetContainerData, StopTargetContainerErrors, StopTargetContainerResponses, SubmitTargetSignInCodeData, SubmitTargetSignInCodeErrors, SubmitTargetSignInCodeResponses, TargetAuditData, TargetAuditErrors, TargetAuditResponses, TargetContainerLogsData, TargetContainerLogsErrors, TargetContainerLogsResponses, TargetDiskUsageData, TargetDiskUsageErrors, TargetDiskUsageResponses, TargetVolumeSizesData, TargetVolumeSizesErrors, TargetVolumeSizesResponses } from './types.gen';
+import type { AddTargetMaintenanceScheduleData, AddTargetMaintenanceScheduleErrors, AddTargetMaintenanceScheduleResponses, CancelLeaseExecData, CancelLeaseExecErrors, CancelLeaseExecResponses, CancelTargetSignInData, CancelTargetSignInErrors, CancelTargetSignInResponses, CheckTargetRegistrationData, CheckTargetRegistrationErrors, CheckTargetRegistrationResponses, ClaimLeaseData, ClaimLeaseErrors, ClaimLeaseResponses, ClearTargetMaintenanceData, ClearTargetMaintenanceErrors, ClearTargetMaintenanceResponses, ClearTargetMirrorImageData, ClearTargetMirrorImageErrors, ClearTargetMirrorImageResponses, ClearTargetRunnerImageData, ClearTargetRunnerImageErrors, ClearTargetRunnerImageResponses, CloseTerminalData, CloseTerminalErrors, CloseTerminalResponses, CreateLeaseData, CreateLeaseErrors, CreateLeaseResponses, CreateTargetData, CreateTargetErrors, CreateTargetResponses, DeleteReleasePreparerData, DeleteReleasePreparerErrors, DeleteReleasePreparerResponses, DeleteTargetData, DeleteTargetErrors, DeleteTargetResponses, EndLeaseData, EndLeaseErrors, EndLeaseResponses, ExecInTargetContainerData, ExecInTargetContainerErrors, ExecInTargetContainerResponses, GcTargetBuildCacheData, GcTargetBuildCacheErrors, GcTargetBuildCacheResponses, GcTargetImagesData, GcTargetImagesErrors, GcTargetImagesResponses, GcTargetVolumesData, GcTargetVolumesErrors, GcTargetVolumesResponses, GetContainerLogsData, GetContainerLogsErrors, GetContainerLogsResponses, GetLeaseData, GetLeaseErrors, GetLeaseExecData, GetLeaseExecErrors, GetLeaseExecResponses, GetLeaseResponses, GetNodeContainerData, GetNodeContainerErrors, GetNodeContainerResponses, GetOverviewData, GetOverviewErrors, GetOverviewResponses, GetReleasePreparerData, GetReleasePreparerErrors, GetReleasePreparerResponses, GetSwarmConfigData, GetSwarmConfigErrors, GetSwarmConfigResponses, GetSwarmNodeData, GetSwarmNodeErrors, GetSwarmNodeResponses, GetSwarmServiceData, GetSwarmServiceErrors, GetSwarmServiceResponses, GetTargetCapacityData, GetTargetCapacityErrors, GetTargetCapacityResponses, GetTargetData, GetTargetErrors, GetTargetHealthData, GetTargetHealthErrors, GetTargetHealthResponses, GetTargetInstallScriptData, GetTargetInstallScriptErrors, GetTargetInstallScriptResponses, GetTargetResponses, GetTargetSignInData, GetTargetSignInErrors, GetTargetSignInResponses, GetTargetsUsageData, GetTargetsUsageErrors, GetTargetsUsageResponses, GetTerminalData, GetTerminalErrors, GetTerminalResponses, GreenlightTargetData, GreenlightTargetErrors, GreenlightTargetResponses, HoldWorkVolumeData, HoldWorkVolumeErrors, HoldWorkVolumeResponses, InspectTargetContainerData, InspectTargetContainerErrors, InspectTargetContainerResponses, InspectTargetVolumeData, InspectTargetVolumeErrors, InspectTargetVolumeResponses, LeaseExecLogPageData, LeaseExecLogPageErrors, LeaseExecLogPageResponses, LeaseLogPageData, LeaseLogPageErrors, LeaseLogPageResponses, LeaseLogsData, LeaseLogsErrors, LeaseLogsResponses, ListLeaseExecsData, ListLeaseExecsErrors, ListLeaseExecsResponses, ListLeasesData, ListLeasesErrors, ListLeasesResponses, ListNodeContainersData, ListNodeContainersErrors, ListNodeContainersResponses, ListNodeImagesData, ListNodeImagesErrors, ListNodeImagesResponses, ListNodeNetworksData, ListNodeNetworksErrors, ListNodeNetworksResponses, ListNodeVolumesData, ListNodeVolumesErrors, ListNodeVolumesResponses, ListRunnerImagePinsData, ListRunnerImagePinsErrors, ListRunnerImagePinsResponses, ListSwarmConfigsData, ListSwarmConfigsErrors, ListSwarmConfigsResponses, ListSwarmNodesData, ListSwarmNodesErrors, ListSwarmNodesResponses, ListSwarmNodeTasksData, ListSwarmNodeTasksErrors, ListSwarmNodeTasksResponses, ListSwarmSecretsData, ListSwarmSecretsErrors, ListSwarmSecretsResponses, ListSwarmServicesData, ListSwarmServicesErrors, ListSwarmServicesResponses, ListTargetContainersData, ListTargetContainersErrors, ListTargetContainersResponses, ListTargetMaintenanceSchedulesData, ListTargetMaintenanceSchedulesErrors, ListTargetMaintenanceSchedulesResponses, ListTargetsData, ListTargetsErrors, ListTargetsResponses, ListTargetVolumesData, ListTargetVolumesErrors, ListTargetVolumesResponses, ListTerminalsData, ListTerminalsErrors, ListTerminalsResponses, ListWarmImagesData, ListWarmImagesErrors, ListWarmImagesResponses, ListWorkVolumesData, ListWorkVolumesErrors, ListWorkVolumesResponses, OpenTerminalData, OpenTerminalErrors, OpenTerminalResponses, PatchTargetData, PatchTargetErrors, PatchTargetResponses, PurgeWorkVolumeAsOperatorData, PurgeWorkVolumeAsOperatorErrors, PurgeWorkVolumeAsOperatorResponses, PurgeWorkVolumeData, PurgeWorkVolumeErrors, PurgeWorkVolumeResponses, PutReleasePreparerData, PutReleasePreparerErrors, PutReleasePreparerResponses, RecalculateTargetSlotsData, RecalculateTargetSlotsErrors, RecalculateTargetSlotsResponses, RefreshLeaseData, RefreshLeaseErrors, RefreshLeaseResponses, RegisterTargetData, RegisterTargetErrors, RegisterTargetResponses, RemoveTargetContainerData, RemoveTargetContainerErrors, RemoveTargetContainerResponses, RemoveTargetMaintenanceScheduleData, RemoveTargetMaintenanceScheduleErrors, RemoveTargetMaintenanceScheduleResponses, ReplaceLeaseSpecData, ReplaceLeaseSpecErrors, ReplaceLeaseSpecResponses, ReportLeaseData, ReportLeaseErrors, ReportLeaseResponses, RequestTargetHealthCheckData, RequestTargetHealthCheckErrors, RequestTargetHealthCheckResponses, RequestTargetLoginCheckData, RequestTargetLoginCheckErrors, RequestTargetLoginCheckResponses, ResetTargetNodeMirrorData, ResetTargetNodeMirrorErrors, ResetTargetNodeMirrorResponses, ResizeLeaseMemoryData, ResizeLeaseMemoryErrors, ResizeLeaseMemoryResponses, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenErrors, RotateTargetRegistrationTokenResponses, SetLeasePriorityData, SetLeasePriorityErrors, SetLeasePriorityResponses, SetTargetMaintenanceData, SetTargetMaintenanceErrors, SetTargetMaintenanceResponses, SetTargetMirrorImageData, SetTargetMirrorImageErrors, SetTargetMirrorImageResponses, SetTargetRunnerImageData, SetTargetRunnerImageErrors, SetTargetRunnerImageResponses, StartLeaseExecData, StartLeaseExecErrors, StartLeaseExecResponses, StartTargetSignInData, StartTargetSignInErrors, StartTargetSignInResponses, StopTargetContainerData, StopTargetContainerErrors, StopTargetContainerResponses, SubmitTargetSignInCodeData, SubmitTargetSignInCodeErrors, SubmitTargetSignInCodeResponses, TargetAuditData, TargetAuditErrors, TargetAuditResponses, TargetContainerLogsData, TargetContainerLogsErrors, TargetContainerLogsResponses, TargetDiskUsageData, TargetDiskUsageErrors, TargetDiskUsageResponses, TargetVolumeSizesData, TargetVolumeSizesErrors, TargetVolumeSizesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -30,7 +30,7 @@ export const listLeases = <ThrowOnError extends boolean = false>(options?: Optio
 });
 
 /**
- * Ask for a slot of the caller's type; QUEUED until granted
+ * Ask for a slot of the caller's type; QUEUED until granted. An ADHOC lease waits QUEUED without a limit until its holder claims it (qits-4754)
  */
 export const createLease = <ThrowOnError extends boolean = false>(options: Options<CreateLeaseData, ThrowOnError>): RequestResult<CreateLeaseResponses, CreateLeaseErrors, ThrowOnError> => (options.client ?? client).post<CreateLeaseResponses, CreateLeaseErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -160,6 +160,32 @@ export const refreshLease = <ThrowOnError extends boolean = false>(options: Opti
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/system/api/leases/{id}/refresh',
     ...options
+});
+
+/**
+ * Claim an ADHOC lease and get its spec (qits-4754). Only its holder may, with the token they got by signing in: no role alone opens it, not an operator's and not the owner app's, nor a token of an agent, a desk or a service. The lease becomes GRANTED. The same claimant may claim again while it is GRANTED or RUNNING and gets the same answer. Report RUNNING within the grace time (10 minutes), and keep reporting
+ */
+export const claimLease = <ThrowOnError extends boolean = false>(options: Options<ClaimLeaseData, ThrowOnError>): RequestResult<ClaimLeaseResponses, ClaimLeaseErrors, ThrowOnError> => (options.client ?? client).post<ClaimLeaseResponses, ClaimLeaseErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/system/api/leases/{id}/claim',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Say what a claimed ADHOC lease's container does (qits-4754). Only its holder may, with the claimant of the claim. Without a report for the grace time (QITS_SYSTEM_LEASES_ADHOC_REPORT_GRACE, 10 minutes) the lease ends. Read the answer's state: ENDING asks for the container to be stopped and ENDED to be reported
+ */
+export const reportLease = <ThrowOnError extends boolean = false>(options: Options<ReportLeaseData, ThrowOnError>): RequestResult<ReportLeaseResponses, ReportLeaseErrors, ThrowOnError> => (options.client ?? client).post<ReportLeaseResponses, ReportLeaseErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/system/api/leases/{id}/report',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**
@@ -342,6 +368,17 @@ export const getSwarmService = <ThrowOnError extends boolean = false>(options: O
 });
 
 /**
+ * The runner and node mirror image tags the registry gc must keep (qits-4786, qits-5049)
+ *
+ * For every stored target, whatever its connection or quarantine: its effective runner pin (PINNED), the version its runner last reported (RUNNING) and its effective node mirror pin (PINNED), whether or not a mirror is on; and both service pins themselves (service true). qits-orchestrator's registry gc keeps every tag listed, and qits-maintenance counts the versions as deployed. A target whose pin does not parse is logged and left out; it never fails the answer
+ */
+export const listRunnerImagePins = <ThrowOnError extends boolean = false>(options?: Options<ListRunnerImagePinsData, ThrowOnError>): RequestResult<ListRunnerImagePinsResponses, ListRunnerImagePinsErrors, ThrowOnError> => (options?.client ?? client).get<ListRunnerImagePinsResponses, ListRunnerImagePinsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/system/api/pins',
+    ...options
+});
+
+/**
  * Every target, by name
  */
 export const listTargets = <ThrowOnError extends boolean = false>(options?: Options<ListTargetsData, ThrowOnError>): RequestResult<ListTargetsResponses, ListTargetsErrors, ThrowOnError> => (options?.client ?? client).get<ListTargetsResponses, ListTargetsErrors, ThrowOnError>({
@@ -420,7 +457,7 @@ export const getTarget = <ThrowOnError extends boolean = false>(options: Options
 });
 
 /**
- * Change a target's description, reservations, maximums, node memory reserve, slots setting, node mirror or release memory
+ * Change a target's name, description, reservations, maximums, node memory reserve, slots setting, node mirror, release memory or host cleanup scope
  */
 export const patchTarget = <ThrowOnError extends boolean = false>(options: Options<PatchTargetData, ThrowOnError>): RequestResult<PatchTargetResponses, PatchTargetErrors, ThrowOnError> => (options.client ?? client).patch<PatchTargetResponses, PatchTargetErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -506,6 +543,45 @@ export const targetDiskUsage = <ThrowOnError extends boolean = false>(options: O
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/system/api/targets/{id}/docker/disk-usage',
     ...options
+});
+
+/**
+ * Prune the target's build cache (host cleanup, qits-4262)
+ */
+export const gcTargetBuildCache = <ThrowOnError extends boolean = false>(options: Options<GcTargetBuildCacheData, ThrowOnError>): RequestResult<GcTargetBuildCacheResponses, GcTargetBuildCacheErrors, ThrowOnError> => (options.client ?? client).post<GcTargetBuildCacheResponses, GcTargetBuildCacheErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/system/api/targets/{id}/docker/gc/build-cache',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove the target's unused images within its host cleanup scope (qits-4262)
+ */
+export const gcTargetImages = <ThrowOnError extends boolean = false>(options: Options<GcTargetImagesData, ThrowOnError>): RequestResult<GcTargetImagesResponses, GcTargetImagesErrors, ThrowOnError> => (options.client ?? client).post<GcTargetImagesResponses, GcTargetImagesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/system/api/targets/{id}/docker/gc/images',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove the target's anonymous unused volumes within its host cleanup scope (qits-4262)
+ */
+export const gcTargetVolumes = <ThrowOnError extends boolean = false>(options: Options<GcTargetVolumesData, ThrowOnError>): RequestResult<GcTargetVolumesResponses, GcTargetVolumesErrors, ThrowOnError> => (options.client ?? client).post<GcTargetVolumesResponses, GcTargetVolumesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/system/api/targets/{id}/docker/gc/volumes',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**
@@ -681,9 +757,53 @@ export const rotateTargetRegistrationToken = <ThrowOnError extends boolean = fal
 });
 
 /**
+ * Clear one target's own runner image: it follows the service pin again (qits-4294)
+ */
+export const clearTargetRunnerImage = <ThrowOnError extends boolean = false>(options: Options<ClearTargetRunnerImageData, ThrowOnError>): RequestResult<ClearTargetRunnerImageResponses, ClearTargetRunnerImageErrors, ThrowOnError> => (options.client ?? client).delete<ClearTargetRunnerImageResponses, ClearTargetRunnerImageErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/system/api/targets/{id}/runner-image',
+    ...options
+});
+
+/**
+ * Pin one target's runner to its own image instead of the service pin (qits-4294)
+ */
+export const setTargetRunnerImage = <ThrowOnError extends boolean = false>(options: Options<SetTargetRunnerImageData, ThrowOnError>): RequestResult<SetTargetRunnerImageResponses, SetTargetRunnerImageErrors, ThrowOnError> => (options.client ?? client).put<SetTargetRunnerImageResponses, SetTargetRunnerImageErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/system/api/targets/{id}/runner-image',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Clear one target's own node mirror image: it follows the service pin again (qits-5049)
+ */
+export const clearTargetMirrorImage = <ThrowOnError extends boolean = false>(options: Options<ClearTargetMirrorImageData, ThrowOnError>): RequestResult<ClearTargetMirrorImageResponses, ClearTargetMirrorImageErrors, ThrowOnError> => (options.client ?? client).delete<ClearTargetMirrorImageResponses, ClearTargetMirrorImageErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/system/api/targets/{id}/mirror-image',
+    ...options
+});
+
+/**
+ * Pin one target's node mirror to its own image instead of the service pin (qits-5049)
+ */
+export const setTargetMirrorImage = <ThrowOnError extends boolean = false>(options: Options<SetTargetMirrorImageData, ThrowOnError>): RequestResult<SetTargetMirrorImageResponses, SetTargetMirrorImageErrors, ThrowOnError> => (options.client ?? client).put<SetTargetMirrorImageResponses, SetTargetMirrorImageErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/system/api/targets/{id}/mirror-image',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Sign a connected target in to a harness: its runner runs the harness's own login
  *
- * Poll the sign-in until it is AWAITING_CODE (claude: open its url, then post the code the browser shows) or AWAITING_BROWSER (kimi: open its url and approve its userCode), and then until it settles. It expires after 10 minutes.
+ * Poll the sign-in until it is AWAITING_CODE (claude or agy: open its url, then post the code the browser shows) or AWAITING_BROWSER (kimi: open its url and approve its userCode), and then until it settles. It expires after 10 minutes.
  */
 export const startTargetSignIn = <ThrowOnError extends boolean = false>(options: Options<StartTargetSignInData, ThrowOnError>): RequestResult<StartTargetSignInResponses, StartTargetSignInErrors, ThrowOnError> => (options.client ?? client).post<StartTargetSignInResponses, StartTargetSignInErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

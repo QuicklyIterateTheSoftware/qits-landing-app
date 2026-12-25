@@ -60,9 +60,12 @@ export function withSample(node: TargetUsage, sample: UsageSample | undefined): 
   if (node.sampledAt && sample.sampledAt && sample.sampledAt <= node.sampledAt) return node;
   return {
     ...node,
-    cpu: { busyPercent: sample.cpuBusyPercent, cores: sample.cpuCount },
-    memory: { usedBytes: sample.memoryUsedBytes, totalBytes: sample.memoryTotalBytes },
-    storage: { usedBytes: sample.diskUsedBytes, totalBytes: sample.diskTotalBytes },
+    cpu: { busyPercent: sample.cpuBusyPercent ?? null, cores: sample.cpuCount ?? null },
+    memory: {
+      usedBytes: sample.memoryUsedBytes ?? null,
+      totalBytes: sample.memoryTotalBytes ?? null,
+    },
+    storage: { usedBytes: sample.diskUsedBytes ?? null, totalBytes: sample.diskTotalBytes ?? null },
     sampledAt: sample.sampledAt ?? node.sampledAt,
   };
 }

@@ -174,11 +174,23 @@ describe('release lifecycle', () => {
       },
     });
     expect(conflicted[0].steps[0]).toMatchObject({ state: 'failed', word: 'conflicted' });
-    expect(conflicted[1].steps[0]).toMatchObject({ runId: 'qa', rerunnable: true });
+    expect(conflicted[1].steps[0]).toMatchObject({ runId: 'qa', rerunnable: false });
     expect(conflicted[4].steps[0]).toMatchObject({
       runId: null,
       deploymentRequestId: 'deployment-request',
     });
+  });
+
+  it('offers no phase again while the sources do not fold; the fold says what to repair (qits-5232)', () => {
+    const offered = (state: LifecycleRequest['state']) =>
+      releaseLifecycle({
+        ...pending,
+        state,
+        pipeline: { phases: [phase('QA', 'FAILED', 'qa')], gates: [] },
+      })[1].steps[0].rerunnable;
+    expect(offered('REJECTED')).toBe(true);
+    expect(offered('SOURCE_MISSING')).toBe(false);
+    expect(offered('CONFLICTED')).toBe(false);
   });
 
   it('draws the backend’s generic gate shape as it comes: label, position, sub-checks, run', () => {
@@ -495,6 +507,25 @@ describe('attention', () => {
     ).toEqual(['Resolve']);
   });
 
+  it('asks for a person when a source branch is gone, though an earlier fold is named (qits-5171)', () => {
+    const missing: LifecycleRequest = { ...base, state: 'SOURCE_MISSING' };
+    expect(missing.mergedSha).toBeTruthy();
+    expect(attentionOf(missing)).toEqual([
+      { key: 'fold', label: 'Merge the sources', action: 'Resolve', anchor: 'check-fold' },
+    ]);
+    const [merge] = releaseLifecycle(missing)[0].steps;
+    expect([merge.state, merge.word]).toEqual(['failed', 'source missing']);
+    expect(merge.detail).toBe(
+      'A source branch is gone from the git host. Push it again, or withdraw the request.',
+    );
+  });
+
+  it('asks for nobody on a queued request: it only waits (qits-5171)', () => {
+    const queued: LifecycleRequest = { ...base, state: 'QUEUED', mergedSha: null };
+    expect(attentionOf(queued)).toEqual([]);
+    expect(releaseLifecycle(queued)[0].steps[0].state).toBe('pending');
+  });
+
   it('asks for nobody on a request that moves on its own', () => {
     expect(attentionOf(finalized)).toEqual([]);
     expect(attentionOf(pending)).toEqual([]);
@@ -504,6 +535,7 @@ describe('attention', () => {
 describe('the upstream-in-flight gate (epic qits-897)', () => {
   const held: LifecycleRequest = {
     ...pending,
+    state: 'FOLDED',
     qualityGates: [
       quality({
         kind: 'upstream-in-flight',
@@ -528,5 +560,7 @@ describe('the upstream-in-flight gate (epic qits-897)', () => {
       qualityGates: held.qualityGates.map((gate) => ({ ...gate, state: 'PASSED' })),
     };
     expect(overridable(passed)).toEqual([]);
+    // The service takes an override of a FOLDED request alone.
+    expect(overridable({ ...held, state: 'SOURCE_MISSING' })).toEqual([]);
   });
 });

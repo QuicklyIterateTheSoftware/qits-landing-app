@@ -1,3 +1,4 @@
+import { requestStateLabel } from '$core/projects/release-request-states';
 import type { WrapperClosing } from './work.consumes';
 
 /**
@@ -19,24 +20,10 @@ export const CLOSES_ONCE_RELEASED: ClosingLine = {
   warning: false,
 };
 
-/**
- * An IN_FLIGHT request's state in words. Plain `string` keys: the generated client gives the state
- * no closed union, and a word not here is shown lowercased.
- */
-const STATE_WORDS: Readonly<Record<string, string>> = {
-  PENDING: 'pending',
-  READY: 'ready',
-  RELEASED: 'released',
-  REJECTED: 'rejected',
-  CONFLICTED: 'conflicted',
-  FAILED: 'failed',
-};
-
 /** How the request of an IN_FLIGHT row stands: its approval while it waits on one, else its state. */
 export function requestStandingOf(closing: WrapperClosing): string {
   if (closing.approval === 'WAITING') return 'waiting on approval';
-  const state = closing.requestState ?? '';
-  return STATE_WORDS[state] ?? state.toLowerCase();
+  return requestStateLabel(closing.requestState);
 }
 
 /**

@@ -98,6 +98,7 @@ describe('SwarmNodeNetworksPage', () => {
     expect(networkCreated('2026-08-15 08:44:01 +0200 CEST')).toBe('15 Aug 2026 06:44:01Z');
     expect(networkCreated('2 months ago')).toBe('—');
     expect(networkCreated(undefined)).toBe('—');
+    expect(networkCreated(null)).toBe('—');
   });
 
   it('reads nothing while the node is not read yet', async () => {

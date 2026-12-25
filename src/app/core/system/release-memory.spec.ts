@@ -95,7 +95,7 @@ describe('a target’s release leases (qits-3532)', () => {
 
   it('splits the RELEASE leases from the slot types’, in the server’s order', () => {
     const all = [
-      lease({ id: 'a', slotType: 'DESK' }),
+      lease({ id: 'a', slotType: 'IMAGE_BUILD' }),
       lease({ id: 'b' }),
       lease({ id: 'c', slotType: 'WORKSPACE' }),
       lease({ id: 'd' }),
@@ -131,7 +131,9 @@ describe('a target’s release leases (qits-3532)', () => {
     expect(releaseLeaseSince({ state: 'RUNNING', requestedAt: asked, grantedAt: granted })).toBe(
       granted,
     );
-    expect(releaseLeaseSince({ state: 'QUEUED', requestedAt: asked })).toBe(asked);
-    expect(releaseLeaseSince({ state: 'GRANTED', requestedAt: asked })).toBe(asked);
+    expect(releaseLeaseSince({ state: 'QUEUED', requestedAt: asked, grantedAt: null })).toBe(asked);
+    expect(releaseLeaseSince({ state: 'GRANTED', requestedAt: asked, grantedAt: null })).toBe(
+      asked,
+    );
   });
 });
