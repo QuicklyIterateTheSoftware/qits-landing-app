@@ -13,6 +13,7 @@ import {
 } from '../../../../testing/browser/app-route';
 import { movableClock } from '../../../../testing/browser/clock';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
+import { shootWidth, WIDTHS } from '../../../../testing/browser/shoot-width';
 import { BUSY_PREPARER, IDLE_PREPARER } from '../../../../testing/preparer-states';
 import {
   AWAITING_CODE,
@@ -115,6 +116,9 @@ interface FakeStream {
  *
  * The shell's outcomes are shot once (`shootShellMenus`). The live stream (`EVENT_SOURCE`, the
  * transport seam) is fed a `TargetConnectionChanged` and a `TargetLeaseChanged` by hand.
+ *
+ * The pictures with the edit form open and `leases` have a test per width: six captures of a page
+ * this high in one poll ran out of time on a busy machine (qits-5411).
  */
 describe('SystemTargetsPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -426,7 +430,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     await shot(opened).toMatchScreenshot('deleted', { kind: 'DATA' });
   });
 
-  it.each(['edit', 'edited'])(
+  it.each([...WIDTHS, 'edited'] as const)(
     'edit-target sent: Save sends only what changed, and the list is read again (%s)',
     async (picture) => {
       const { opened, card } = await render(DECLARED);
@@ -438,8 +442,8 @@ describe('SystemTargetsPage (screenshots)', () => {
       );
       await userEvent.fill(form.getByRole('textbox', { name: 'desk', exact: true }), '0');
       await opened.settled();
-      if (picture === 'edit') {
-        await shot(opened).toMatchScreenshot('edit', { kind: 'DATA' });
+      if (picture !== 'edited') {
+        await shootWidth(opened.frame, 'edit', picture);
       }
       await form.getByRole('button', { name: 'Save' }).click();
       await opened.idle();
@@ -460,39 +464,42 @@ describe('SystemTargetsPage (screenshots)', () => {
     },
   );
 
-  it('edit-target sent: slots the memory can never hold are refused beside the field', async () => {
-    const { opened, card } = await render(DECLARED);
-    await card.getByRole('button', { name: 'Edit', exact: true }).click();
-    const form = card.getByRole('form', { name: 'Edit lab' });
-    await userEvent.fill(form.getByRole('textbox', { name: 'workspace', exact: true }), '3');
-    await form.getByRole('button', { name: 'Save' }).click();
-    await opened.idle();
-    const message =
-      'target lab can honour at most 2 WORKSPACE and 0 DESK reserved lease(s) of 6 GiB' +
-      ' (20 GiB less the 8 GiB builder), not 3 WORKSPACE and 1 DESK';
-    one('PATCH', TARGET).flush(
-      { code: 'SLOTS_EXCEED_MEMORY', message },
-      { status: 400, statusText: 'Bad Request' },
-    );
-    await opened.settled();
-    expect(reached()).toEqual(['edit-target:sent']);
-    // Said once, under "Reserved slots", in the service's words; the draft stays open.
-    const slots = form.getByRole('group', { name: 'Reserved slots' });
-    const alert = form.getByRole('alert');
-    await expect.element(alert).toHaveTextContent(message);
-    await expect.element(card.getByRole('alert')).toHaveTextContent(message);
-    await expect.element(slots).toHaveAccessibleDescription(message);
-    await expect
-      .element(form.getByRole('textbox', { name: 'workspace', exact: true }))
-      .toHaveAttribute('aria-invalid', 'true');
-    await expect
-      .element(form.getByRole('textbox', { name: 'workspace', exact: true }))
-      .toHaveValue('3');
-    expect(reads()).toHaveLength(0);
-    await shot(opened).toMatchScreenshot('edit-refused-memory', { kind: 'ERROR' });
-  });
+  it.each(WIDTHS)(
+    'edit-target sent: slots the memory can never hold are refused beside the field (%s)',
+    async (width) => {
+      const { opened, card } = await render(DECLARED);
+      await card.getByRole('button', { name: 'Edit', exact: true }).click();
+      const form = card.getByRole('form', { name: 'Edit lab' });
+      await userEvent.fill(form.getByRole('textbox', { name: 'workspace', exact: true }), '3');
+      await form.getByRole('button', { name: 'Save' }).click();
+      await opened.idle();
+      const message =
+        'target lab can honour at most 2 WORKSPACE and 0 DESK reserved lease(s) of 6 GiB' +
+        ' (20 GiB less the 8 GiB builder), not 3 WORKSPACE and 1 DESK';
+      one('PATCH', TARGET).flush(
+        { code: 'SLOTS_EXCEED_MEMORY', message },
+        { status: 400, statusText: 'Bad Request' },
+      );
+      await opened.settled();
+      expect(reached()).toEqual(['edit-target:sent']);
+      // Said once, under "Reserved slots", in the service's words; the draft stays open.
+      const slots = form.getByRole('group', { name: 'Reserved slots' });
+      const alert = form.getByRole('alert');
+      await expect.element(alert).toHaveTextContent(message);
+      await expect.element(card.getByRole('alert')).toHaveTextContent(message);
+      await expect.element(slots).toHaveAccessibleDescription(message);
+      await expect
+        .element(form.getByRole('textbox', { name: 'workspace', exact: true }))
+        .toHaveAttribute('aria-invalid', 'true');
+      await expect
+        .element(form.getByRole('textbox', { name: 'workspace', exact: true }))
+        .toHaveValue('3');
+      expect(reads()).toHaveLength(0);
+      await shootWidth(opened.frame, 'edit-refused-memory', width, 'ERROR');
+    },
+  );
 
-  it.for(['edit-reserve', 'reserve-own'])(
+  it.for([...WIDTHS, 'reserve-own'] as const)(
     'edit-target sent: a node memory reserve is set on a target on the global default (%s)',
     async (picture, context) => {
       // qits-system records the reserve's patch and a target holding its own from a later release
@@ -511,8 +518,8 @@ describe('SystemTargetsPage (screenshots)', () => {
       await expect.element(form.getByRole('button', { name: 'Use global default' })).toBeDisabled();
       await userEvent.fill(reserve, '9g');
       await opened.settled();
-      if (picture === 'edit-reserve') {
-        await shot(opened).toMatchScreenshot('edit-reserve', { kind: 'DATA' });
+      if (picture !== 'reserve-own') {
+        await shootWidth(opened.frame, 'edit-reserve', picture);
       }
       await form.getByRole('button', { name: 'Save' }).click();
       await opened.idle();
@@ -553,77 +560,86 @@ describe('SystemTargetsPage (screenshots)', () => {
     await expect.element(card).toMatchTextContent('Node memory reserve 2.00 GiB (global default)');
   });
 
-  it('a node memory reserve that is no docker size is said under it, and Save sends nothing', async () => {
-    const { opened, card } = await render(DECLARED);
-    await card.getByRole('button', { name: 'Edit', exact: true }).click();
-    const form = card.getByRole('form', { name: 'Edit lab' });
-    const reserve = form.getByRole('textbox', { name: 'Node memory reserve' });
-    await userEvent.fill(reserve, '9 gigs');
-    await opened.settled();
-    const said = 'The node memory reserve is a docker size such as 9g or 512m, or plain bytes.';
-    await expect.element(form).toMatchTextContent(said);
-    await expect.element(reserve).toHaveAttribute('aria-invalid', 'true');
-    await expect.element(reserve).toHaveAccessibleDescription(said);
-    await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
-    await shot(opened).toMatchScreenshot('edit-reserve-invalid', { kind: 'ERROR' });
-    await userEvent.fill(reserve, '9g');
-    await expect.element(form.getByRole('button', { name: 'Save' })).toBeEnabled();
-    expect(form.getByText(said).elements()).toHaveLength(0);
-    expect(http.match((request) => request.method === 'PATCH')).toHaveLength(0);
-  });
+  it.each(WIDTHS)(
+    'a node memory reserve that is no docker size is said under it, and Save sends nothing (%s)',
+    async (width) => {
+      const { opened, card } = await render(DECLARED);
+      await card.getByRole('button', { name: 'Edit', exact: true }).click();
+      const form = card.getByRole('form', { name: 'Edit lab' });
+      const reserve = form.getByRole('textbox', { name: 'Node memory reserve' });
+      await userEvent.fill(reserve, '9 gigs');
+      await opened.settled();
+      const said = 'The node memory reserve is a docker size such as 9g or 512m, or plain bytes.';
+      await expect.element(form).toMatchTextContent(said);
+      await expect.element(reserve).toHaveAttribute('aria-invalid', 'true');
+      await expect.element(reserve).toHaveAccessibleDescription(said);
+      await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
+      await shootWidth(opened.frame, 'edit-reserve-invalid', width, 'ERROR');
+      await userEvent.fill(reserve, '9g');
+      await expect.element(form.getByRole('button', { name: 'Save' })).toBeEnabled();
+      expect(form.getByText(said).elements()).toHaveLength(0);
+      expect(http.match((request) => request.method === 'PATCH')).toHaveLength(0);
+    },
+  );
 
-  it('release memory that is no whole number of MB is said under it, and Save sends nothing', async () => {
-    const { opened, card } = await render(DECLARED);
-    await card.getByRole('button', { name: 'Edit', exact: true }).click();
-    const form = card.getByRole('form', { name: 'Edit lab' });
-    const release = form.getByRole('textbox', { name: 'Release memory (MB)' });
-    // The recorded target offers none: the field is empty, and Offer none has nothing to clear.
-    await expect.element(release).toHaveValue('');
-    await expect.element(form.getByRole('button', { name: 'Offer none' })).toBeDisabled();
-    await userEvent.fill(release, '8 GB');
-    await opened.settled();
-    const said = 'Release memory is a whole number of MB, 0 or more.';
-    await expect.element(form).toMatchTextContent(said);
-    await expect.element(release).toHaveAttribute('aria-invalid', 'true');
-    await expect.element(release).toHaveAccessibleDescription(said);
-    await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
-    await shot(opened).toMatchScreenshot('edit-release-invalid', { kind: 'ERROR' });
-    // Offer none empties the field again: nothing to send.
-    await form.getByRole('button', { name: 'Offer none' }).click();
-    await expect.element(release).toHaveValue('');
-    expect(form.getByText(said).elements()).toHaveLength(0);
-    await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
-    expect(http.match((request) => request.method === 'PATCH')).toHaveLength(0);
-  });
+  it.each(WIDTHS)(
+    'release memory that is no whole number of MB is said under it, and Save sends nothing (%s)',
+    async (width) => {
+      const { opened, card } = await render(DECLARED);
+      await card.getByRole('button', { name: 'Edit', exact: true }).click();
+      const form = card.getByRole('form', { name: 'Edit lab' });
+      const release = form.getByRole('textbox', { name: 'Release memory (MB)' });
+      // The recorded target offers none: the field is empty, and Offer none has nothing to clear.
+      await expect.element(release).toHaveValue('');
+      await expect.element(form.getByRole('button', { name: 'Offer none' })).toBeDisabled();
+      await userEvent.fill(release, '8 GB');
+      await opened.settled();
+      const said = 'Release memory is a whole number of MB, 0 or more.';
+      await expect.element(form).toMatchTextContent(said);
+      await expect.element(release).toHaveAttribute('aria-invalid', 'true');
+      await expect.element(release).toHaveAccessibleDescription(said);
+      await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
+      await shootWidth(opened.frame, 'edit-release-invalid', width, 'ERROR');
+      // Offer none empties the field again: nothing to send.
+      await form.getByRole('button', { name: 'Offer none' }).click();
+      await expect.element(release).toHaveValue('');
+      expect(form.getByText(said).elements()).toHaveLength(0);
+      await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
+      expect(http.match((request) => request.method === 'PATCH')).toHaveLength(0);
+    },
+  );
 
-  it('edit-target sent: release memory above the node’s memory is refused under it', async () => {
-    const { opened, card } = await render(DECLARED);
-    await card.getByRole('button', { name: 'Edit', exact: true }).click();
-    const form = card.getByRole('form', { name: 'Edit lab' });
-    const release = form.getByRole('textbox', { name: 'Release memory (MB)' });
-    await userEvent.fill(release, '64000');
-    await form.getByRole('button', { name: 'Save' }).click();
-    await opened.idle();
-    const patch = one('PATCH', TARGET);
-    expect(patch.request.body).toEqual({ releaseMemory: 64000 });
-    const message =
-      'Target lab holds at most 7000 MB of release memory (its memory less its node memory' +
-      ' reserve), not 64000';
-    patch.flush(
-      { code: 'RELEASE_MEMORY_EXCEEDS_MEMORY', message },
-      { status: 400, statusText: 'Bad Request' },
-    );
-    await opened.settled();
-    expect(reached()).toEqual(['edit-target:sent']);
-    // Said once, under the release memory, in the service's words; the draft stays open.
-    await expect.element(form.getByRole('alert')).toHaveTextContent(message);
-    await expect.element(card.getByRole('alert')).toHaveTextContent(message);
-    await expect.element(release).toHaveAccessibleDescription(message);
-    await expect.element(release).toHaveAttribute('aria-invalid', 'true');
-    await expect.element(release).toHaveValue('64000');
-    expect(reads()).toHaveLength(0);
-    await shot(opened).toMatchScreenshot('edit-refused-release', { kind: 'ERROR' });
-  });
+  it.each(WIDTHS)(
+    'edit-target sent: release memory above the node’s memory is refused under it (%s)',
+    async (width) => {
+      const { opened, card } = await render(DECLARED);
+      await card.getByRole('button', { name: 'Edit', exact: true }).click();
+      const form = card.getByRole('form', { name: 'Edit lab' });
+      const release = form.getByRole('textbox', { name: 'Release memory (MB)' });
+      await userEvent.fill(release, '64000');
+      await form.getByRole('button', { name: 'Save' }).click();
+      await opened.idle();
+      const patch = one('PATCH', TARGET);
+      expect(patch.request.body).toEqual({ releaseMemory: 64000 });
+      const message =
+        'Target lab holds at most 7000 MB of release memory (its memory less its node memory' +
+        ' reserve), not 64000';
+      patch.flush(
+        { code: 'RELEASE_MEMORY_EXCEEDS_MEMORY', message },
+        { status: 400, statusText: 'Bad Request' },
+      );
+      await opened.settled();
+      expect(reached()).toEqual(['edit-target:sent']);
+      // Said once, under the release memory, in the service's words; the draft stays open.
+      await expect.element(form.getByRole('alert')).toHaveTextContent(message);
+      await expect.element(card.getByRole('alert')).toHaveTextContent(message);
+      await expect.element(release).toHaveAccessibleDescription(message);
+      await expect.element(release).toHaveAttribute('aria-invalid', 'true');
+      await expect.element(release).toHaveValue('64000');
+      expect(reads()).toHaveLength(0);
+      await shootWidth(opened.frame, 'edit-refused-release', width, 'ERROR');
+    },
+  );
 
   it('edit-target sent: release memory set without the write role is refused on the card', async () => {
     const { opened, card } = await render(DECLARED);
@@ -640,137 +656,155 @@ describe('SystemTargetsPage (screenshots)', () => {
     expect(reads()).toHaveLength(0);
   });
 
-  it('edit-target sent: a reserve the service cannot read is refused under it', async () => {
-    const { opened, card } = await render(DECLARED);
-    await card.getByRole('button', { name: 'Edit', exact: true }).click();
-    const form = card.getByRole('form', { name: 'Edit lab' });
-    const reserve = form.getByRole('textbox', { name: 'Node memory reserve' });
-    await userEvent.fill(reserve, '9g');
-    await form.getByRole('button', { name: 'Save' }).click();
-    await opened.idle();
-    const message =
-      'A node memory reserve is a docker size (plain bytes, or b/k/m/g in any case, such as 10g),' +
-      ' or null for the global reserve; not "9g"';
-    one('PATCH', TARGET).flush({ code: null, message }, { status: 400, statusText: 'Bad Request' });
-    await opened.settled();
-    expect(reached()).toEqual(['edit-target:sent']);
-    // Said once, under the reserve, in the service's words; the draft stays open.
-    await expect.element(form.getByRole('alert')).toHaveTextContent(message);
-    await expect.element(card.getByRole('alert')).toHaveTextContent(message);
-    await expect.element(reserve).toHaveAccessibleDescription(message);
-    await expect.element(reserve).toHaveAttribute('aria-invalid', 'true');
-    await expect.element(reserve).toHaveValue('9g');
-    expect(reads()).toHaveLength(0);
-    await shot(opened).toMatchScreenshot('edit-refused-reserve', { kind: 'ERROR' });
-  });
-
-  it('a slots ceiling that is no whole number from 0 to 1024 is said under it, and Save sends nothing', async () => {
-    const { opened, card } = await render(DECLARED);
-    await card.getByRole('button', { name: 'Edit', exact: true }).click();
-    const form = card.getByRole('form', { name: 'Edit lab' });
-    const ceiling = form.getByRole('textbox', { name: 'Slots ceiling' });
-    // The recorded target has no setting, and a service that sends no figures names no memory.
-    await expect.element(ceiling).toHaveValue('');
-    await expect.element(form.getByRole('button', { name: 'No ceiling' })).toBeDisabled();
-    await userEvent.fill(ceiling, '2000');
-    await opened.settled();
-    const said = 'The slots ceiling is a whole number from 0 to 1024.';
-    await expect.element(form).toMatchTextContent(said);
-    await expect.element(ceiling).toHaveAttribute('aria-invalid', 'true');
-    await expect.element(ceiling).toHaveAccessibleDescription(said);
-    await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
-    await shot(opened).toMatchScreenshot('edit-ceiling-invalid', { kind: 'ERROR' });
-    // No ceiling empties the field again: nothing to send.
-    await form.getByRole('button', { name: 'No ceiling' }).click();
-    await expect.element(ceiling).toHaveValue('');
-    expect(form.getByText(said).elements()).toHaveLength(0);
-    await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
-    expect(http.match((request) => request.method === 'PATCH')).toHaveLength(0);
-  });
-
-  it('edit-target sent: a ceiling below the reservations is refused under it', async () => {
-    const { opened, card } = await render(DECLARED);
-    await card.getByRole('button', { name: 'Edit', exact: true }).click();
-    const form = card.getByRole('form', { name: 'Edit lab' });
-    const ceiling = form.getByRole('textbox', { name: 'Slots ceiling' });
-    await userEvent.fill(ceiling, '1');
-    await form.getByRole('button', { name: 'Save' }).click();
-    await opened.idle();
-    const patch = one('PATCH', TARGET);
-    // The ceiling alone, as `qits targets update --slots 1` sends it.
-    expect(patch.request.body).toEqual({ slots: 1 });
-    patch.flush(
-      {
-        code: 'RESERVATIONS_EXCEED_TOTAL',
-        message: "The reservations sum to 5, above the 1 slot(s) of target lab's total",
-      },
-      { status: 409, statusText: 'Conflict' },
-    );
-    await opened.settled();
-    expect(reached()).toEqual(['edit-target:sent']);
-    // Said once, under the ceiling; the draft stays open.
-    const said = 'The reservations add up to more slots than the target has.';
-    await expect.element(form.getByRole('alert')).toHaveTextContent(said);
-    await expect.element(card.getByRole('alert')).toHaveTextContent(said);
-    await expect.element(ceiling).toHaveAccessibleDescription(said);
-    await expect.element(ceiling).toHaveAttribute('aria-invalid', 'true');
-    await expect.element(ceiling).toHaveValue('1');
-    expect(reads()).toHaveLength(0);
-    await shot(opened).toMatchScreenshot('edit-refused-ceiling', { kind: 'ERROR' });
-  });
-
-  it('edit-target sent: a slots ceiling is set, and the list is read again', async (context) => {
-    // qits-system records the ceiling's patch from a later release than the pinned one (qits-2940).
-    if (!(await recorded(SIZED_BY_MEMORY, 'patchTarget'))) context.skip();
-    const { opened, card } = await render(DECLARED);
-    await card.getByRole('button', { name: 'Edit', exact: true }).click();
-    const form = card.getByRole('form', { name: 'Edit lab' });
-    const ceiling = form.getByRole('textbox', { name: 'Slots ceiling' });
-    await userEvent.fill(ceiling, '2');
-    await opened.settled();
-    await shot(opened).toMatchScreenshot('edit-ceiling', { kind: 'DATA' });
-    await form.getByRole('button', { name: 'Save' }).click();
-    await opened.idle();
-    const patch = one('PATCH', TARGET);
-    // `a target sized by its memory`'s recorded request: the ceiling alone.
-    expect(patch.request.body).toEqual({ slots: 2 });
-    patch.flush(await goldenMaster(SIZED_BY_MEMORY, 'patchTarget', SYSTEM));
-    await opened.idle();
-    await answer(opened, DECLARED);
-    expect(reached()).toEqual(['edit-target:sent']);
-    await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');
-  });
-
-  it('edit-target sent: the git mirror is switched on, and the list is read again', async (context) => {
-    // qits-system records the git mirror's patch from qits-3003's release on.
-    if (!(await recorded(WITHOUT_MIRROR, 'patchTarget'))) context.skip();
-    const { opened, card } = await render(DECLARED);
-    await card.getByRole('button', { name: 'Edit', exact: true }).click();
-    const form = card.getByRole('form', { name: 'Edit lab' });
-    const mirror = form.getByRole('checkbox', { name: 'Git mirror on the node' });
-    await expect.element(mirror).not.toBeChecked();
-    await expect
-      .element(mirror)
-      .toHaveAccessibleDescription(
-        'Leases here clone and fetch from the node’s mirror instead of qits-githost. Turning it off keeps its cache.',
+  it.each(WIDTHS)(
+    'edit-target sent: a reserve the service cannot read is refused under it (%s)',
+    async (width) => {
+      const { opened, card } = await render(DECLARED);
+      await card.getByRole('button', { name: 'Edit', exact: true }).click();
+      const form = card.getByRole('form', { name: 'Edit lab' });
+      const reserve = form.getByRole('textbox', { name: 'Node memory reserve' });
+      await userEvent.fill(reserve, '9g');
+      await form.getByRole('button', { name: 'Save' }).click();
+      await opened.idle();
+      const message =
+        'A node memory reserve is a docker size (plain bytes, or b/k/m/g in any case, such as 10g),' +
+        ' or null for the global reserve; not "9g"';
+      one('PATCH', TARGET).flush(
+        { code: null, message },
+        { status: 400, statusText: 'Bad Request' },
       );
-    await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
-    await mirror.click();
-    await expect.element(mirror).toBeChecked();
-    await opened.settled();
-    await shot(opened).toMatchScreenshot('edit-git-mirror', { kind: 'DATA' });
-    await form.getByRole('button', { name: 'Save' }).click();
-    await opened.idle();
-    const patch = one('PATCH', TARGET);
-    // `a target without a node mirror`'s recorded request: the switch alone.
-    expect(patch.request.body).toEqual({ gitMirror: true });
-    patch.flush(await goldenMaster(WITHOUT_MIRROR, 'patchTarget', SYSTEM));
-    await opened.idle();
-    // No recording lists a target keeping a mirror: the list read again is the declared one.
-    await answer(opened, DECLARED);
-    expect(reached()).toEqual(['edit-target:sent']);
-    await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');
-  });
+      await opened.settled();
+      expect(reached()).toEqual(['edit-target:sent']);
+      // Said once, under the reserve, in the service's words; the draft stays open.
+      await expect.element(form.getByRole('alert')).toHaveTextContent(message);
+      await expect.element(card.getByRole('alert')).toHaveTextContent(message);
+      await expect.element(reserve).toHaveAccessibleDescription(message);
+      await expect.element(reserve).toHaveAttribute('aria-invalid', 'true');
+      await expect.element(reserve).toHaveValue('9g');
+      expect(reads()).toHaveLength(0);
+      await shootWidth(opened.frame, 'edit-refused-reserve', width, 'ERROR');
+    },
+  );
+
+  it.each(WIDTHS)(
+    'a slots ceiling that is no whole number from 0 to 1024 is said under it, and Save sends nothing (%s)',
+    async (width) => {
+      const { opened, card } = await render(DECLARED);
+      await card.getByRole('button', { name: 'Edit', exact: true }).click();
+      const form = card.getByRole('form', { name: 'Edit lab' });
+      const ceiling = form.getByRole('textbox', { name: 'Slots ceiling' });
+      // The recorded target has no setting, and a service that sends no figures names no memory.
+      await expect.element(ceiling).toHaveValue('');
+      await expect.element(form.getByRole('button', { name: 'No ceiling' })).toBeDisabled();
+      await userEvent.fill(ceiling, '2000');
+      await opened.settled();
+      const said = 'The slots ceiling is a whole number from 0 to 1024.';
+      await expect.element(form).toMatchTextContent(said);
+      await expect.element(ceiling).toHaveAttribute('aria-invalid', 'true');
+      await expect.element(ceiling).toHaveAccessibleDescription(said);
+      await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
+      await shootWidth(opened.frame, 'edit-ceiling-invalid', width, 'ERROR');
+      // No ceiling empties the field again: nothing to send.
+      await form.getByRole('button', { name: 'No ceiling' }).click();
+      await expect.element(ceiling).toHaveValue('');
+      expect(form.getByText(said).elements()).toHaveLength(0);
+      await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
+      expect(http.match((request) => request.method === 'PATCH')).toHaveLength(0);
+    },
+  );
+
+  it.each(WIDTHS)(
+    'edit-target sent: a ceiling below the reservations is refused under it (%s)',
+    async (width) => {
+      const { opened, card } = await render(DECLARED);
+      await card.getByRole('button', { name: 'Edit', exact: true }).click();
+      const form = card.getByRole('form', { name: 'Edit lab' });
+      const ceiling = form.getByRole('textbox', { name: 'Slots ceiling' });
+      await userEvent.fill(ceiling, '1');
+      await form.getByRole('button', { name: 'Save' }).click();
+      await opened.idle();
+      const patch = one('PATCH', TARGET);
+      // The ceiling alone, as `qits targets update --slots 1` sends it.
+      expect(patch.request.body).toEqual({ slots: 1 });
+      patch.flush(
+        {
+          code: 'RESERVATIONS_EXCEED_TOTAL',
+          message: "The reservations sum to 5, above the 1 slot(s) of target lab's total",
+        },
+        { status: 409, statusText: 'Conflict' },
+      );
+      await opened.settled();
+      expect(reached()).toEqual(['edit-target:sent']);
+      // Said once, under the ceiling; the draft stays open.
+      const said = 'The reservations add up to more slots than the target has.';
+      await expect.element(form.getByRole('alert')).toHaveTextContent(said);
+      await expect.element(card.getByRole('alert')).toHaveTextContent(said);
+      await expect.element(ceiling).toHaveAccessibleDescription(said);
+      await expect.element(ceiling).toHaveAttribute('aria-invalid', 'true');
+      await expect.element(ceiling).toHaveValue('1');
+      expect(reads()).toHaveLength(0);
+      await shootWidth(opened.frame, 'edit-refused-ceiling', width, 'ERROR');
+    },
+  );
+
+  it.for(WIDTHS)(
+    'edit-target sent: a slots ceiling is set, and the list is read again (%s)',
+    async (width, context) => {
+      // qits-system records the ceiling's patch from a later release than the pinned one (qits-2940).
+      if (!(await recorded(SIZED_BY_MEMORY, 'patchTarget'))) context.skip();
+      const { opened, card } = await render(DECLARED);
+      await card.getByRole('button', { name: 'Edit', exact: true }).click();
+      const form = card.getByRole('form', { name: 'Edit lab' });
+      const ceiling = form.getByRole('textbox', { name: 'Slots ceiling' });
+      await userEvent.fill(ceiling, '2');
+      await opened.settled();
+      await shootWidth(opened.frame, 'edit-ceiling', width);
+      await form.getByRole('button', { name: 'Save' }).click();
+      await opened.idle();
+      const patch = one('PATCH', TARGET);
+      // `a target sized by its memory`'s recorded request: the ceiling alone.
+      expect(patch.request.body).toEqual({ slots: 2 });
+      patch.flush(await goldenMaster(SIZED_BY_MEMORY, 'patchTarget', SYSTEM));
+      await opened.idle();
+      await answer(opened, DECLARED);
+      expect(reached()).toEqual(['edit-target:sent']);
+      await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');
+    },
+  );
+
+  it.for(WIDTHS)(
+    'edit-target sent: the git mirror is switched on, and the list is read again (%s)',
+    async (width, context) => {
+      // qits-system records the git mirror's patch from qits-3003's release on.
+      if (!(await recorded(WITHOUT_MIRROR, 'patchTarget'))) context.skip();
+      const { opened, card } = await render(DECLARED);
+      await card.getByRole('button', { name: 'Edit', exact: true }).click();
+      const form = card.getByRole('form', { name: 'Edit lab' });
+      const mirror = form.getByRole('checkbox', { name: 'Git mirror on the node' });
+      await expect.element(mirror).not.toBeChecked();
+      await expect
+        .element(mirror)
+        .toHaveAccessibleDescription(
+          'Leases here clone and fetch from the node’s mirror instead of qits-githost. Turning it off keeps its cache.',
+        );
+      await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
+      await mirror.click();
+      await expect.element(mirror).toBeChecked();
+      await opened.settled();
+      await shootWidth(opened.frame, 'edit-git-mirror', width);
+      await form.getByRole('button', { name: 'Save' }).click();
+      await opened.idle();
+      const patch = one('PATCH', TARGET);
+      // `a target without a node mirror`'s recorded request: the switch alone.
+      expect(patch.request.body).toEqual({ gitMirror: true });
+      patch.flush(await goldenMaster(WITHOUT_MIRROR, 'patchTarget', SYSTEM));
+      await opened.idle();
+      // No recording lists a target keeping a mirror: the list read again is the declared one.
+      await answer(opened, DECLARED);
+      expect(reached()).toEqual(['edit-target:sent']);
+      await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');
+    },
+  );
 
   it('ask-reset-target-mirror asked, kept: the first press asks, Keep cache takes it back', async () => {
     const { opened, card } = await render(DECLARED);
@@ -840,33 +874,36 @@ describe('SystemTargetsPage (screenshots)', () => {
       .toMatchTextContent('Artifacts mirror: off · packages are read from qits-artifacts');
   });
 
-  it('edit-target sent: the artifacts mirror is switched on, and the list is read again', async () => {
-    const { opened, card } = await render(DECLARED);
-    await card.getByRole('button', { name: 'Edit', exact: true }).click();
-    const form = card.getByRole('form', { name: 'Edit lab' });
-    const mirror = form.getByRole('checkbox', { name: 'Artifacts mirror on the node' });
-    await expect.element(mirror).not.toBeChecked();
-    await expect
-      .element(mirror)
-      .toHaveAccessibleDescription(
-        'Builds, workspaces and CI here read maven and npm packages through the node’s cache. Only reads: publishing goes straight to qits-artifacts. Turning it off keeps its cache.',
-      );
-    await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
-    await mirror.click();
-    await expect.element(mirror).toBeChecked();
-    await opened.settled();
-    await shot(opened).toMatchScreenshot('edit-artifacts-mirror', { kind: 'DATA' });
-    await form.getByRole('button', { name: 'Save' }).click();
-    await opened.idle();
-    const patch = one('PATCH', TARGET);
-    // `a target without an artifacts mirror`'s recorded request: the switch alone.
-    expect(patch.request.body).toEqual({ artifactsMirror: true });
-    patch.flush(await goldenMaster(WITHOUT_ARTIFACTS_MIRROR, 'patchTarget', SYSTEM));
-    await opened.idle();
-    await answer(opened, DECLARED);
-    expect(reached()).toEqual(['edit-target:sent']);
-    await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');
-  });
+  it.each(WIDTHS)(
+    'edit-target sent: the artifacts mirror is switched on, and the list is read again (%s)',
+    async (width) => {
+      const { opened, card } = await render(DECLARED);
+      await card.getByRole('button', { name: 'Edit', exact: true }).click();
+      const form = card.getByRole('form', { name: 'Edit lab' });
+      const mirror = form.getByRole('checkbox', { name: 'Artifacts mirror on the node' });
+      await expect.element(mirror).not.toBeChecked();
+      await expect
+        .element(mirror)
+        .toHaveAccessibleDescription(
+          'Builds, workspaces and CI here read maven and npm packages through the node’s cache. Only reads: publishing goes straight to qits-artifacts. Turning it off keeps its cache.',
+        );
+      await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
+      await mirror.click();
+      await expect.element(mirror).toBeChecked();
+      await opened.settled();
+      await shootWidth(opened.frame, 'edit-artifacts-mirror', width);
+      await form.getByRole('button', { name: 'Save' }).click();
+      await opened.idle();
+      const patch = one('PATCH', TARGET);
+      // `a target without an artifacts mirror`'s recorded request: the switch alone.
+      expect(patch.request.body).toEqual({ artifactsMirror: true });
+      patch.flush(await goldenMaster(WITHOUT_ARTIFACTS_MIRROR, 'patchTarget', SYSTEM));
+      await opened.idle();
+      await answer(opened, DECLARED);
+      expect(reached()).toEqual(['edit-target:sent']);
+      await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');
+    },
+  );
 
   it('ask-reset-target-artifacts asked, kept: the first press asks, Keep artifacts cache takes it back', async () => {
     const { opened, card } = await render(DECLARED);
@@ -940,33 +977,36 @@ describe('SystemTargetsPage (screenshots)', () => {
       .toMatchTextContent('Image mirror: off · base images are pulled from the platform');
   });
 
-  it('edit-target sent: the image mirror is switched on, and the list is read again', async () => {
-    const { opened, card } = await render(DECLARED);
-    await card.getByRole('button', { name: 'Edit', exact: true }).click();
-    const form = card.getByRole('form', { name: 'Edit lab' });
-    const mirror = form.getByRole('checkbox', { name: 'Image mirror on the node' });
-    await expect.element(mirror).not.toBeChecked();
-    await expect
-      .element(mirror)
-      .toHaveAccessibleDescription(
-        'The builder here pulls base images through the node’s cache. Only reads: image pushes still go straight to the registry. Turning it off keeps its cache.',
-      );
-    await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
-    await mirror.click();
-    await expect.element(mirror).toBeChecked();
-    await opened.settled();
-    await shot(opened).toMatchScreenshot('edit-image-mirror', { kind: 'DATA' });
-    await form.getByRole('button', { name: 'Save' }).click();
-    await opened.idle();
-    const patch = one('PATCH', TARGET);
-    // `a target without an image mirror`'s recorded request: the switch alone.
-    expect(patch.request.body).toEqual({ imageMirror: true });
-    patch.flush(await goldenMaster(WITHOUT_IMAGE_MIRROR, 'patchTarget', SYSTEM));
-    await opened.idle();
-    await answer(opened, DECLARED);
-    expect(reached()).toEqual(['edit-target:sent']);
-    await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');
-  });
+  it.each(WIDTHS)(
+    'edit-target sent: the image mirror is switched on, and the list is read again (%s)',
+    async (width) => {
+      const { opened, card } = await render(DECLARED);
+      await card.getByRole('button', { name: 'Edit', exact: true }).click();
+      const form = card.getByRole('form', { name: 'Edit lab' });
+      const mirror = form.getByRole('checkbox', { name: 'Image mirror on the node' });
+      await expect.element(mirror).not.toBeChecked();
+      await expect
+        .element(mirror)
+        .toHaveAccessibleDescription(
+          'The builder here pulls base images through the node’s cache. Only reads: image pushes still go straight to the registry. Turning it off keeps its cache.',
+        );
+      await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
+      await mirror.click();
+      await expect.element(mirror).toBeChecked();
+      await opened.settled();
+      await shootWidth(opened.frame, 'edit-image-mirror', width);
+      await form.getByRole('button', { name: 'Save' }).click();
+      await opened.idle();
+      const patch = one('PATCH', TARGET);
+      // `a target without an image mirror`'s recorded request: the switch alone.
+      expect(patch.request.body).toEqual({ imageMirror: true });
+      patch.flush(await goldenMaster(WITHOUT_IMAGE_MIRROR, 'patchTarget', SYSTEM));
+      await opened.idle();
+      await answer(opened, DECLARED);
+      expect(reached()).toEqual(['edit-target:sent']);
+      await expect.element(card.getByRole('status')).toMatchTextContent('Saved.');
+    },
+  );
 
   it('ask-reset-target-images asked, kept: the first press asks, Keep image cache takes it back', async () => {
     const { opened, card } = await render(DECLARED);
@@ -1365,47 +1405,50 @@ describe('SystemTargetsPage (screenshots)', () => {
     await shot(opened).toMatchScreenshot('health', { kind: 'DATA' });
   });
 
-  it('lists a target’s leases, and reads them again after a lease of it changed', async (context) => {
-    const pass = movableClock();
-    if (!(await recorded(CONNECTED_WITH_LEASES, 'listLeases'))) context.skip();
-    const { opened, card } = await render();
-    await card.getByRole('button', { name: 'Leases' }).click();
-    await opened.idle();
-    one('GET', LEASES).flush(await goldenMaster(CONNECTED_WITH_LEASES, 'listLeases', SYSTEM));
-    await answerPreparers(IDLE_PREPARER);
-    await opened.settled();
-    await expect
-      .element(card.getByRole('region', { name: 'lab preparer' }))
-      .toMatchTextContent('idle, limit 128 MB');
-    const rows = card.getByRole('table', { name: 'lab leases' }).getByRole('row').elements();
-    expect(rows).toHaveLength(3);
-    expect(rows[0].textContent).toMatch(/Slot\s*Owner\s*Ref\s*State\s*Detail/);
-    await shot(opened).toMatchScreenshot('leases', { kind: 'DATA' });
-    // Another target's lease reads nothing; this one's reads its leases again, not the list's
-    // own events' answer only.
-    await pass(REOPEN_DEBOUNCE_MS + 50);
-    const stream = streams.at(-1)!;
-    stream.onmessage?.({
-      data: JSON.stringify({
-        name: 'TargetLeaseChanged',
-        payload: JSON.stringify({
-          targetId: '00000000-0000-4000-8000-000000000009',
-          targetName: 'other',
+  it.for(WIDTHS)(
+    'lists a target’s leases, and reads them again after a lease of it changed (%s)',
+    async (width, context) => {
+      const pass = movableClock();
+      if (!(await recorded(CONNECTED_WITH_LEASES, 'listLeases'))) context.skip();
+      const { opened, card } = await render();
+      await card.getByRole('button', { name: 'Leases' }).click();
+      await opened.idle();
+      one('GET', LEASES).flush(await goldenMaster(CONNECTED_WITH_LEASES, 'listLeases', SYSTEM));
+      await answerPreparers(IDLE_PREPARER);
+      await opened.settled();
+      await expect
+        .element(card.getByRole('region', { name: 'lab preparer' }))
+        .toMatchTextContent('idle, limit 128 MB');
+      const rows = card.getByRole('table', { name: 'lab leases' }).getByRole('row').elements();
+      expect(rows).toHaveLength(3);
+      expect(rows[0].textContent).toMatch(/Slot\s*Owner\s*Ref\s*State\s*Detail/);
+      await shootWidth(opened.frame, 'leases', width);
+      // Another target's lease reads nothing; this one's reads its leases again, not the list's
+      // own events' answer only.
+      await pass(REOPEN_DEBOUNCE_MS + 50);
+      const stream = streams.at(-1)!;
+      stream.onmessage?.({
+        data: JSON.stringify({
+          name: 'TargetLeaseChanged',
+          payload: JSON.stringify({
+            targetId: '00000000-0000-4000-8000-000000000009',
+            targetName: 'other',
+          }),
         }),
-      }),
-    });
-    stream.onmessage?.({
-      data: JSON.stringify({
-        name: 'TargetLeaseChanged',
-        payload: JSON.stringify({ targetId: ID, targetName: 'lab' }),
-      }),
-    });
-    await pass(REFRESH_DEBOUNCE_MS + 100);
-    await opened.idle();
-    one('GET', LEASES).flush(await goldenMaster(CONNECTED_WITH_LEASES, 'listLeases', SYSTEM));
-    await answerPreparers(IDLE_PREPARER);
-    await answer(opened, CONNECTED_WITH_LEASES);
-  });
+      });
+      stream.onmessage?.({
+        data: JSON.stringify({
+          name: 'TargetLeaseChanged',
+          payload: JSON.stringify({ targetId: ID, targetName: 'lab' }),
+        }),
+      });
+      await pass(REFRESH_DEBOUNCE_MS + 100);
+      await opened.idle();
+      one('GET', LEASES).flush(await goldenMaster(CONNECTED_WITH_LEASES, 'listLeases', SYSTEM));
+      await answerPreparers(IDLE_PREPARER);
+      await answer(opened, CONNECTED_WITH_LEASES);
+    },
+  );
 
   /** The card with its Leases open; the preparers' read is left to the test. */
   async function leasesOpen() {
