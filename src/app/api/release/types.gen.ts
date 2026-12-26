@@ -1078,7 +1078,7 @@ export type ReleaseRequestTestReportDto = {
     sha: string | null;
     report: TestReportDto | null;
     /**
-     * The numbers of the repository's newest released version that had a report. It may be this request's own, once it is released.
+     * The numbers of the last version released before this request that has a report: for an open request the newest one, for a released request the one before its own version, for one that ended without a release the one its last fold was built on. It is never this request's own (qits-5227). null when no such version has a report.
      */
     released: TestReportBaselineDto | null;
     /**
@@ -1209,6 +1209,181 @@ export type ReleaseRequestTestReportDetailsDto = {
     contracts: StepReportContracts | null;
     goldenMasterCoverage: StepReportUncovered | null;
 };
+
+export type ReleaseRequestChangedCoverageDto = {
+    report: TestReportDto | null;
+    state: ChangedCoverageState;
+    /**
+     * The commit the report's commit is compared with; null when nothing was compared.
+     */
+    base: string | null;
+    /**
+     * The version of the release whose commit base is; null when it is no release's commit.
+     */
+    baseTag: string | null;
+    /**
+     * The number of files changed between base and the report's commit, deleted ones too.
+     */
+    changedFiles: number;
+    /**
+     * How many of them the report has coverage of. Coverage names no test, no document and no file that no test loads, so nothing is said of the others.
+     */
+    measuredFiles: number;
+    /**
+     * The changed lines no test ran, of all files together; those of the files in leftOut are not counted.
+     */
+    uncoveredLines: number;
+    /**
+     * The files with changed lines no test ran, by path.
+     */
+    files: Array<ChangedCoverageFileDto>;
+    /**
+     * The files with uncovered lines that were not compared, so whether the request changed those lines is not known.
+     */
+    leftOut: Array<ChangedCoverageLeftOutDto>;
+};
+
+/**
+ * NO_REPORT: the request has no test report. PRUNED: only the report's numbers are kept. NO_COVERAGE: the report measured no line; the coverage's unmeasured in …/test-report/details names what was found and not measured, such as a Java build's. COMMIT_GONE: the githost no longer holds the report's commit or its base. In these four nothing was compared. NOTHING_UNCOVERED: a test ran every changed line that was measured; measuredFiles 0 says that none was. UNCOVERED: files names the changed lines no test ran. INCOMPLETE: leftOut names files that were not compared; files holds what the others have, which may be nothing.
+ */
+export type ChangedCoverageState = 'NO_REPORT' | 'PRUNED' | 'NO_COVERAGE' | 'COMMIT_GONE' | 'NOTHING_UNCOVERED' | 'UNCOVERED' | 'INCOMPLETE';
+
+export type ChangedCoverageFileDto = {
+    path: string;
+    /**
+     * The measured lines of the whole file.
+     */
+    lines: number;
+    /**
+     * Those of them a test ran.
+     */
+    covered: number;
+    /**
+     * The changed lines no test ran, as pairs [first, last] in the numbers of the file at the report's commit.
+     */
+    uncovered: Array<Array<number>>;
+};
+
+export type ChangedCoverageLeftOutDto = {
+    path: string;
+    reason: ChangedCoverageLeftOutReason;
+};
+
+/**
+ * TOO_MANY_FILES: past the number of files one read compares. TIME: the time of one read ran out. PATCH_TOO_LARGE: its patch is over the githost's limit of 1 MiB. SUBMODULE: it is in a submodule the request moves. CHANGES_CUT: the githost did not list every changed file, and this one was not among them.
+ */
+export type ChangedCoverageLeftOutReason = 'TOO_MANY_FILES' | 'TIME' | 'PATCH_TOO_LARGE' | 'SUBMODULE' | 'CHANGES_CUT';
+
+export type ReleaseRequestContractChangesDto = {
+    state: ContractChangesState;
+    /**
+     * The commit of the request's current fold; null when nothing was folded yet.
+     */
+    mergedSha: string | null;
+    /**
+     * The commit the fold is compared with, the one …/changes names; null when nothing was compared.
+     */
+    base: string | null;
+    /**
+     * The version of the release whose commit base is; null when it is no release's commit.
+     */
+    baseTag: string | null;
+    /**
+     * The pacts the repository writes as consumer that the request adds, removes or changes, by path. A pact file whose interactions are the same as before is not in it.
+     */
+    pacts: Array<PactChangeDto>;
+    /**
+     * The provider states the repository's golden masters declare: what a consumer's pact can ask of it.
+     */
+    providerStates: StateNameChangesDto;
+    /**
+     * What was not compared, or not named in full: at most 100 files, of leftOutTotal.
+     */
+    leftOut: Array<ContractLeftOutDto>;
+    leftOutTotal: number;
+};
+
+/**
+ * NOT_FOLDED: nothing has been folded yet. COMMIT_GONE: the githost no longer holds the fold or its base. In these two nothing was compared. NO_CONTRACTS: the repository's .config/qits/release.yml declares neither golden masters nor pacts, and the request changes no contract file. NOTHING_CHANGED: it has contracts, and the request changes no interaction and no provider state's name. CHANGED: pacts or providerStates name what changed. INCOMPLETE: leftOut names what is missing; the rest holds what the other files have, which may be nothing.
+ */
+export type ContractChangesState = 'NOT_FOLDED' | 'COMMIT_GONE' | 'NO_CONTRACTS' | 'NOTHING_CHANGED' | 'CHANGED' | 'INCOMPLETE';
+
+export type PactChangeDto = {
+    change: PactChangeKind;
+    /**
+     * As the file names it, cut after 300 bytes.
+     */
+    consumer: string;
+    /**
+     * As the file names it, cut after 300 bytes.
+     */
+    provider: string;
+    /**
+     * The file in the fold, or in the base for a removed pact. Several files may hold pacts of the same consumer and provider.
+     */
+    path: string;
+    /**
+     * The interactions in the base; 0 for an added pact.
+     */
+    interactionsBefore: number;
+    /**
+     * The interactions in the fold; 0 for a removed pact.
+     */
+    interactionsAfter: number;
+    /**
+     * The interactions whose description and provider states' names the base does not have.
+     */
+    interactionsAdded: number;
+    /**
+     * The interactions whose description and provider states' names the fold does not have. interactionsAfter is interactionsBefore plus interactionsAdded minus interactionsRemoved.
+     */
+    interactionsRemoved: number;
+    /**
+     * The interactions both sides have that say something else: the request, the response, their matching rules or a state's parameters. An interaction's comments do not count.
+     */
+    interactionsChanged: number;
+    /**
+     * The provider states this pact relies on.
+     */
+    providerStates: StateNameChangesDto;
+};
+
+/**
+ * A file that names another consumer or provider than before is a REMOVED and an ADDED pact. A pact in a renamed file is the same pact.
+ */
+export type PactChangeKind = 'ADDED' | 'REMOVED' | 'CHANGED';
+
+export type StateNameChangesDto = {
+    /**
+     * The names in the fold that the base does not have, in order, each cut after 300 bytes. One answer names at most 1000 states; where names are missing, leftOut says TOO_MANY_STATES for the file.
+     */
+    added: Array<string>;
+    /**
+     * The names in the base that the fold does not have, in the same way.
+     */
+    removed: Array<string>;
+    /**
+     * How many were added, named or not.
+     */
+    addedTotal: number;
+    /**
+     * How many were removed, named or not.
+     */
+    removedTotal: number;
+};
+
+export type ContractLeftOutDto = {
+    /**
+     * The file; null for CHANGES_CUT.
+     */
+    path: string | null;
+    reason: ContractLeftOutReason;
+};
+
+/**
+ * Of the file in the fold or in the base. TOO_LARGE: it is over 2 MiB. NOT_JSON: it is no JSON. NOT_A_CONTRACT: it is JSON, but not a pact or not the index of golden masters, or its path is none the githost reads. TOO_MANY_FILES: past the number of pacts one read compares. TIME: the time of one read ran out. TOO_MANY_STATES: it was compared, but not every state's name is in the answer. CHANGES_CUT: the githost did not list every changed file, so other contracts may have changed.
+ */
+export type ContractLeftOutReason = 'TOO_LARGE' | 'NOT_JSON' | 'NOT_A_CONTRACT' | 'TOO_MANY_FILES' | 'TIME' | 'TOO_MANY_STATES' | 'CHANGES_CUT';
 
 export type RepositoryParityDto = {
     repoId: string;
@@ -1445,10 +1620,22 @@ export type ReleaseRequestApprovalDto = {
 
 export type ReleaseRequestChangesDto = {
     mergedSha: string | null;
+    /**
+     * The commit the fold is compared with; null when there is no fold to compare.
+     */
     base: string | null;
+    /**
+     * The version of the release whose commit base is. null does not mean that the repository never released: base is then no release's commit (a push to main, or a release from before 2026-12-11), the empty tree, or null itself.
+     */
     baseTag: string | null;
     files: Array<CommitFileChangeDto>;
+    /**
+     * More files follow this page.
+     */
     truncated: boolean;
+    /**
+     * The number of all changed files, on every page.
+     */
     total: number;
     detail: string | null;
 };
@@ -3188,6 +3375,65 @@ export type GetReleaseRequestTestReportDetailsResponses = {
 
 export type GetReleaseRequestTestReportDetailsResponse = GetReleaseRequestTestReportDetailsResponses[keyof GetReleaseRequestTestReportDetailsResponses];
 
+export type GetReleaseRequestChangedCoverageData = {
+    body?: never;
+    path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
+        repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
+        requestId: string;
+    };
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/test-report/changed-coverage';
+};
+
+export type GetReleaseRequestChangedCoverageErrors = {
+    /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
+     */
+    404: ApiError;
+    /**
+     * The name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type GetReleaseRequestChangedCoverageError = GetReleaseRequestChangedCoverageErrors[keyof GetReleaseRequestChangedCoverageErrors];
+
+export type GetReleaseRequestChangedCoverageResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseRequestChangedCoverageDto;
+};
+
+export type GetReleaseRequestChangedCoverageResponse = GetReleaseRequestChangedCoverageResponses[keyof GetReleaseRequestChangedCoverageResponses];
+
 export type ListReleaseRequestAutomationsData = {
     body?: never;
     path: {
@@ -3386,6 +3632,10 @@ export type ListReleaseRequestChangesData = {
          * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
          */
         project?: string;
+        /**
+         * How many files of the list to skip: 0, or absent, for the first page. Pages are of one list only while mergedSha and base stay the same: main may move while an open request is read.
+         */
+        offset?: number;
     };
     url: '/release/api/repositories/{repoId}/release-requests/{requestId}/changes';
 };
@@ -3490,6 +3740,65 @@ export type GetReleaseRequestChangeDiffResponses = {
 };
 
 export type GetReleaseRequestChangeDiffResponse = GetReleaseRequestChangeDiffResponses[keyof GetReleaseRequestChangeDiffResponses];
+
+export type GetReleaseRequestContractChangesData = {
+    body?: never;
+    path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
+        repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
+        requestId: string;
+    };
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/changes/contracts';
+};
+
+export type GetReleaseRequestContractChangesErrors = {
+    /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
+     */
+    404: ApiError;
+    /**
+     * The name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type GetReleaseRequestContractChangesError = GetReleaseRequestContractChangesErrors[keyof GetReleaseRequestContractChangesErrors];
+
+export type GetReleaseRequestContractChangesResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseRequestContractChangesDto;
+};
+
+export type GetReleaseRequestContractChangesResponse = GetReleaseRequestContractChangesResponses[keyof GetReleaseRequestContractChangesResponses];
 
 export type GetReleaseRequestSubmoduleChangesData = {
     body?: never;

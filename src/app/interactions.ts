@@ -657,8 +657,9 @@ export const INTERACTIONS = {
   'leave-release-request': '“← Release requests” on a request’s page goes back to the list',
   /**
    * `release-request.page.ts`: a request's page opens another request: the one that superseded
-   * it, the one it is queued behind or the one queued behind it, and the requests a moved source
-   * left and joined. Navigates only, and names no pact (epic qits-2000).
+   * it, the one it is queued behind or the one queued behind it, the requests a moved source left
+   * and joined, and (`released-version.ts`, qits-5227) the one that released what its changes are
+   * compared with. Navigates only, and names no pact (epic qits-2000).
    */
   'open-related-release-request':
     'A release request’s page opens the request superseding it, queued around it or a move’s ends',

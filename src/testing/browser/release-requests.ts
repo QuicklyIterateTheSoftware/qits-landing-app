@@ -34,6 +34,9 @@ const FINALIZED = 'a project with a finalized release request';
 const BUILD_FAILED = 'a mirrored release request whose build failed';
 const BUMP = 'a release request carrying a dependency bump';
 
+/** The version the recorded "a folded release request on a released version" is compared with. */
+const RELEASED_BASE = '2026.1208.170000';
+
 /** qits-release's repository name, as `golden-master.ts` names it. */
 const PROVIDER = 'qits-release-service';
 
@@ -427,6 +430,8 @@ const LISTS = {
     ),
   /** One whose only branch names no work item, as recorded. */
   'dependency bump': async () => [await bumped()],
+  /** csa-rr-1, FINALIZED: it released the version a fold is compared with ({@link RELEASED_BASE}). */
+  'released base': async () => [over(await finalized(), { version: RELEASED_BASE })],
   /** {@link byAgents}. */
   'by agents': async () => [await byAgents()],
   /** csa-rr-3 WITHDRAWN, csa-rr-2 RELEASED, csa-rr-1 FINALIZED. */

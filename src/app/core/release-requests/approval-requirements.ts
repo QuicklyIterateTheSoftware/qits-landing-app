@@ -19,6 +19,9 @@ import { THREADS_RESOLVED } from './release-threads';
  * Decline, and while it is open an approval answers 409, so none is offered.
  */
 
+/** The requirement an agent or a person meets by looking at the changed screenshots (qits-5227). */
+export const SCREENSHOT_BASELINES = 'automation:screenshot-baselines';
+
 /** Who satisfied a requirement: the approver, the roles they held, and when. */
 export interface SatisfiedBy {
   readonly approver: string;
@@ -100,6 +103,12 @@ function either(words: readonly string[]): string {
   return `${words.slice(0, -1).join(', ')} or ${words[words.length - 1]}`;
 }
 
+/** The reason; without `(20 of 640 changed paths listed)` where the page lists no path. */
+function reasonOf({ id, reason }: ApprovalRequirement): string | undefined {
+  const words = reason?.trim();
+  return id === SCREENSHOT_BASELINES ? words?.replace(/ \(\d+ of \d+ [^)]*\)$/, '') : words;
+}
+
 /**
  * The request's requirements as lines, or null when its answer carries none (an older
  * qits-projects): the page then draws the approval as before. An empty list is an answer too: the
@@ -117,7 +126,7 @@ export function approvalLines(
     const admitted = admits.filter((role) => !!role).map(roleName);
     return {
       id: requirement.id || `requirement-${index}`,
-      reason: requirement.reason?.trim() || requirement.id || 'An approval is required',
+      reason: reasonOf(requirement) || requirement.id || 'An approval is required',
       admits: either(admitted),
       excludesAuthors: requirement.excludesAuthors === true,
       detail: detailLines(requirement.detail),

@@ -4172,7 +4172,7 @@
             "app": "qits-landing-app",
             "interaction": "open-release-requests",
             "kind": "ui",
-            "route": "projects/:slug/releases/requests"
+            "route": "projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -11419,7 +11419,7 @@
             "app": "qits-landing-app",
             "interaction": "show-project-release-requests",
             "kind": "ui",
-            "route": "projects/:slug/releases/requests"
+            "route": "projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -15352,6 +15352,381 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request-changes",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests/:requestId"
+          }
+        }
+      },
+      "description": "show-release-request-changes: listReleaseRequestChanges",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a folded release request on a released version",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-2",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000011"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/release/api/repositories/${repoId}/release-requests/${requestId}/changes",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/changes$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/changes"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "base": "0000000000000000000000000000000000000002",
+            "baseTag": "2026.1208.170000",
+            "detail": "This release touches 3 files; the first 2 are listed",
+            "files": [
+              {
+                "changeType": "ADDED",
+                "newSha": "0000000000000000000000000000000000000003",
+                "oldPath": null,
+                "oldSha": null,
+                "path": "src/app.go"
+              },
+              {
+                "changeType": "ADDED",
+                "newSha": "0000000000000000000000000000000000000003",
+                "oldPath": null,
+                "oldSha": null,
+                "path": "src/app.go"
+              }
+            ],
+            "mergedSha": "0000000000000000000000000000000000000001",
+            "total": 3,
+            "truncated": true
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.base": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.baseTag": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.files": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.files[*].changeType": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.files[*].newSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.files[*].path": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.mergedSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.total": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.truncated": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
+            "operationId": "listReleaseRequestChanges"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-release-request-changes",
+            "kind": "ui",
+            "route": "projects/:slug/releases/requests/:requestId"
+          }
+        }
+      },
+      "description": "show-release-request-changes: listReleaseRequestChanges",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a folded release request whose changes are read past the first page",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-2",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000011"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/release/api/repositories/${repoId}/release-requests/${requestId}/changes",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/changes$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/changes",
+        "query": {
+          "offset": [
+            "2"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "base": "0000000000000000000000000000000000000002",
+            "baseTag": "2026.1208.170000",
+            "detail": "This release touches 3 files; 3 to 3 are listed",
+            "files": [
+              {
+                "changeType": "ADDED",
+                "newSha": "0000000000000000000000000000000000000003",
+                "oldPath": null,
+                "oldSha": null,
+                "path": "ticket-qits-13.txt"
+              }
+            ],
+            "mergedSha": "0000000000000000000000000000000000000001",
+            "total": 3,
+            "truncated": false
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.base": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.baseTag": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.files": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.files[*].changeType": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.files[*].newSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.files[*].path": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.mergedSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.total": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.truncated": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
+            "operationId": "listReleaseRequestChanges"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-release-request-changes",
             "kind": "ui"
           }
         }
@@ -15415,6 +15790,7 @@
               }
             ],
             "mergedSha": "0000000000000000000000000000000000000001",
+            "total": 2,
             "truncated": false
           },
           "contentType": "application/json",
@@ -15479,6 +15855,14 @@
               ]
             },
             "$.mergedSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.total": {
               "combine": "AND",
               "matchers": [
                 {
@@ -15577,6 +15961,7 @@
               }
             ],
             "mergedSha": "0000000000000000000000000000000000000001",
+            "total": 1,
             "truncated": false
           },
           "contentType": "application/json",
@@ -15640,6 +16025,14 @@
               ]
             },
             "$.mergedSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.total": {
               "combine": "AND",
               "matchers": [
                 {

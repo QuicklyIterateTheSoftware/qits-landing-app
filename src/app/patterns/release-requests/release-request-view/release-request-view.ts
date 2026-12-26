@@ -626,6 +626,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                   [request]="request"
                   [repository]="repository()"
                   [slug]="slug()"
+                  [repo]="repo()"
                   [threads]="threads"
                 />
               } @else if (tab() === 'comments') {

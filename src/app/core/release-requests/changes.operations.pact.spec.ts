@@ -30,6 +30,8 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const STATES = {
   fold: 'a folded release request with two branches',
   wrapper: 'a folded release request with two branches',
+  released: 'a folded release request on a released version',
+  furtherPage: 'a folded release request whose changes are read past the first page',
   bump: 'a release request carrying a dependency bump',
 } as const;
 
@@ -104,6 +106,38 @@ describe('qits-landing-app → qits-release-service pact: changes', () => {
         );
         expect(error).toBeUndefined();
         expect(Array.isArray(data?.files)).toBe(true);
+      },
+    ));
+
+  it('show-release-request-changes: the version the fold is compared with', () =>
+    given('show-release-request-changes', STATES.released, RELEASE_CHANGES).executeTest(
+      async (server) => {
+        const { params } = masters.operation(STATES.released, 'listReleaseRequestChanges');
+        const { error, data } = await at(server.url, () =>
+          RELEASE_CHANGES.fetch({
+            path: { repoId: params['repoId'], requestId: params['requestId'] },
+          }),
+        );
+        expect(error).toBeUndefined();
+        expect(data?.baseTag).toBeTruthy();
+      },
+    ));
+
+  it('show-release-request-changes: the files after the first page', () =>
+    given('show-release-request-changes', STATES.furtherPage, RELEASE_CHANGES).executeTest(
+      async (server) => {
+        const { params, query } = masters.operation(
+          STATES.furtherPage,
+          'listReleaseRequestChanges',
+        );
+        const { error, data } = await at(server.url, () =>
+          RELEASE_CHANGES.fetch({
+            path: { repoId: params['repoId'], requestId: params['requestId'] },
+            query: { offset: Number(query['offset']) },
+          }),
+        );
+        expect(error).toBeUndefined();
+        expect(data?.total).toBeGreaterThan(data?.files.length ?? 0);
       },
     ));
 

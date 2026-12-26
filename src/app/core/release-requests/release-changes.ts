@@ -4,6 +4,7 @@ import type {
   ReleaseDependencyChanges,
   SubmoduleChanges,
 } from './changes.consumes';
+import { generatedName } from './changed-files';
 
 /**
  * Pure rules of a release request's Changes tab (ported from qits-projects-frontend's
@@ -24,20 +25,45 @@ export interface ChangeRow {
   readonly label?: string;
   readonly oldLabel?: string;
   readonly depth?: number;
+  readonly group?: string;
 }
 
-/** The line above the file list: how many files changed, since which release, how many pins. */
-export function changesLede(set: ReleaseChanges | undefined): string {
-  if (!set) return '';
-  const all = set.files ?? [];
-  const files = `${all.length} ${all.length === 1 ? 'file' : 'files'} changed`;
-  const moved = all.filter((file) => file.submodule).length;
+/** Git's empty tree: the base of an old request with no release before it. */
+const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
+
+/** The sentence above the file list; `version`, when there is one, stands between its two texts. */
+export interface ChangesLede {
+  readonly before: string;
+  /** The release the fold is compared with. */
+  readonly version: string | null;
+  readonly after: string;
+}
+
+/**
+ * How many files changed, what they are compared with, and how many of `files` (those read so far)
+ * are pins. The service names the base: a release by its version, another commit of main by its sha.
+ */
+export function changesLede(
+  set: ReleaseChanges | undefined,
+  files: readonly ChangedFile[] = set?.files ?? [],
+): ChangesLede {
+  if (!set) return { before: '', version: null, after: '' };
+  const count = `${set.total} ${set.total === 1 ? 'file' : 'files'} changed`;
+  const moved = files.filter((file) => file.submodule).length;
   const pins =
-    moved === 0 ? '' : `, ${moved} of them ${moved === 1 ? 'a submodule pin' : 'submodule pins'}`;
-  if (!set.mergedSha) return `${files}${pins} — nothing has been folded yet.`;
-  return set.baseTag
-    ? `${files} since ${set.baseTag}${pins}.`
-    : `${files}${pins} — this repository has not released yet, so the fold is diffed against the empty tree.`;
+    moved === 0
+      ? ''
+      : ` ${moved} of them ${moved === 1 ? 'is a submodule pin' : 'are submodule pins'}.`;
+  if (set.baseTag) return { before: `${count} since `, version: set.baseTag, after: `.${pins}` };
+  return { before: `${count}${comparedWith(set)}${pins}`, version: null, after: '' };
+}
+
+function comparedWith({ mergedSha, base }: ReleaseChanges): string {
+  if (!mergedSha) return ': nothing has been folded yet.';
+  if (!base) return '.';
+  return base === EMPTY_TREE
+    ? '. No release came before this request, so every file counts as new.'
+    : `, compared with main at ${base.slice(0, 7)}.`;
 }
 
 /**
@@ -99,6 +125,18 @@ export function changeRows(
     }
   }
   return rows;
+}
+
+/** The rows with each generated file named as a person reads it, under what it shows. */
+export function namedRows(rows: readonly ChangeRow[]): readonly ChangeRow[] {
+  return rows.map((row) => {
+    const shown = generatedName(row.path);
+    if (!shown) return row;
+    const old = generatedName(row.oldPath);
+    const oldLabel =
+      old && old.subject !== shown.subject ? `${old.subject} ${old.name}` : old?.name;
+    return { ...row, group: shown.subject, label: shown.name, oldLabel: oldLabel ?? row.oldLabel };
+  });
 }
 
 /** One dependency a bump in the fold moved. */

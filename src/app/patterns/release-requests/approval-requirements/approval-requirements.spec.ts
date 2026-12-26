@@ -72,4 +72,14 @@ describe('ApprovalRequirements', () => {
     expect(text('threads-resolved')).toBe('every review thread is resolvedsatisfied');
     expect(element.querySelector('a')).toBeNull();
   });
+
+  it('links the changed screenshots instead of listing their paths (qits-5227)', () => {
+    const { element, text } = render(
+      line({ id: 'automation:screenshot-baselines', detail: ['.baselines/a.png.ref'] }),
+    );
+    expect(text('automation:screenshot-baselines')).not.toContain('.baselines');
+    const link = element.querySelector('a')!;
+    expect(link.textContent?.trim()).toBe('Look at the changed screenshots');
+    expect(link.getAttribute('href')).toBe('/?tab=changes&files=screenshots');
+  });
 });

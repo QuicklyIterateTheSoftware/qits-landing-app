@@ -3,14 +3,19 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { commands, page } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
 import { answerActingAgents } from '../../../../../../../testing/browser/acting-agents';
+import {
+  changedScreenshotsAnswer,
+  screenshotSidesAnswer,
+} from '../../../../../../../testing/browser/changed-screenshots';
 import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
 import { answerNamedRepositories } from '../../../../../../../testing/browser/named-repositories';
 import {
   openRoute,
   provideAppRoute,
+  type FrameReads,
   type OpenedRoute,
 } from '../../../../../../../testing/browser/app-route';
 import {
@@ -61,6 +66,10 @@ import { signedInAs, signOut } from '../../../../../../../testing/browser/signed
 
 /** qits-release's request whose fold changes `package.json`, a dependency bump (qits-4848). */
 const BUMPED_MANIFEST = 'a release request carrying a dependency bump';
+
+/** qits-release's fold on a released version, cut to pages of two files, and its last page. */
+const RELEASED = 'a folded release request on a released version';
+const FURTHER_PAGE = 'a folded release request whose changes are read past the first page';
 
 /** qits-release's request whose build went red at step 104, with that step's stored log. */
 const FAILED_BUILD = 'a mirrored release request whose build failed';
@@ -143,10 +152,11 @@ describe('ReleaseRequestPage (screenshots)', () => {
     tab?: string,
     width = 1140,
     threads: string | object = NO_THREADS,
+    reads: FrameReads = {},
   ) {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     const recorded = await releaseRequestAnswer(name);
-    const { opened, read } = await render(recorded.request.qualifiedId, width, tab);
+    const { opened, read } = await render(recorded.request.qualifiedId, width, tab, reads);
     read.flush(recorded);
     await opened.settled();
     const at = (tail: string, query?: Record<string, string>) =>
@@ -205,12 +215,13 @@ describe('ReleaseRequestPage (screenshots)', () => {
    * sidebar), with the project's repositories answered; `read` is its read of the request, still
    * open.
    */
-  async function render(ref: string, width = 1140, tab?: string) {
+  async function render(ref: string, width = 1140, tab?: string, reads: FrameReads = {}) {
     await page.viewport(width, 700);
     const opened = await openRoute(
       (project) =>
         `/projects/${project.slug}/releases/requests/${encodeURIComponent(ref)}` +
         (tab ? `?tab=${tab}` : ''),
+      reads,
     );
     http
       .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
@@ -1178,6 +1189,102 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .element(view.getByText('The request folded again; the lines may have moved.'))
       .toBeVisible();
     expect(view.getByRole('textbox').elements()).toHaveLength(0);
+  });
+
+  /** The Changes tab at `address`, its files the recording `state` names, or that answer. */
+  async function changesAt(address: string, files: string | object) {
+    const { request } = await releaseRequestAnswer('awaitingApproval');
+    const { opened, view } = await shown(
+      'awaitingApproval',
+      `changes${address}`,
+      1140,
+      NO_THREADS,
+      { releaseRequests: 'released base' },
+    );
+    const at = (tail: string, query?: Record<string, string>) => releaseUrl(request, tail, query);
+    http
+      .expectOne(at('/changes'))
+      .flush(
+        typeof files === 'string'
+          ? await goldenMaster(files, 'listReleaseRequestChanges', 'qits-release')
+          : files,
+      );
+    http.expectOne(at('/dependency-changes')).flush(null, { status: 404, statusText: 'Not Found' });
+    await opened.settled();
+    await page.viewport(1140, 900);
+    return { opened, view, at };
+  }
+
+  /** The files of a fold on a released version, their second page read (qits-5227). */
+  async function furtherPage() {
+    const shownAt = await changesAt('', RELEASED);
+    http
+      .expectOne(shownAt.at('/changes', { offset: '2' }))
+      .flush(await goldenMaster(FURTHER_PAGE, 'listReleaseRequestChanges', 'qits-release'));
+    await shownAt.opened.settled();
+    return shownAt;
+  }
+
+  it('lists the files of every page, and the release they are compared with', async () => {
+    const { opened, view } = await furtherPage();
+    await expect.element(view).toMatchTextContent('3 files changed since 2026.1208.170000.');
+    await expect.element(view.getByRole('button', { name: 'ticket-qits-13.txt' })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('changes-further-page', { kind: 'DATA' });
+  });
+
+  it('open-related-release-request comparedWith: opens the request that released the base', async () => {
+    const { opened, view } = await furtherPage();
+    await view.getByRole('link', { name: '2026.1208.170000' }).click();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-related-release-request:comparedWith']);
+    expect(url()).toBe(`/projects/${opened.project.slug}/releases/requests/csa-rr-1`);
+  });
+
+  it('lists the source files without the generated ones, which filters name and count', async () => {
+    const { opened, view } = await changesAt('', await changedScreenshotsAnswer());
+    await expect
+      .element(view.getByRole('link', { name: 'Source files 3' }))
+      .toHaveAttribute('aria-current', 'true');
+    await expect.element(view).toMatchTextContent('Screenshots: 2 new, 4 changed, 1 removed.');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('changes-source-files', { kind: 'DATA' });
+  });
+
+  it('goes through the changed screenshots with the arrow keys', async () => {
+    const { opened, view } = await changesAt(
+      '&files=screenshots',
+      await changedScreenshotsAnswer(),
+    );
+    const sides = await screenshotSidesAnswer();
+    /** Answers both sides of the open picture; the same bytes are asked for once. */
+    const answerSides = async () => {
+      const refs = http.match((r) => r.url.includes('/raw'));
+      expect(refs).toHaveLength(2);
+      refs.forEach((read, side) => read.flush(sides[side].reference));
+      await opened.settled();
+      for (const read of http.match((r) => r.url.includes('/blobs/'))) {
+        read.flush(sides.find(({ digest }) => read.request.url.endsWith(digest))!.bytes);
+      }
+      await opened.settled();
+    };
+    await answerSides();
+    await expect.element(view.getByText('1 of 7')).toBeVisible();
+    await userEvent.keyboard('{ArrowRight}');
+    await opened.settled();
+    await answerSides();
+    await expect.element(view.getByText('2 of 7')).toBeVisible();
+    await expect
+      .element(view.getByRole('heading', { name: 'menu-open, desktop, light' }))
+      .toBeVisible();
+    expect(url()).toContain('files=screenshots&path=.baselines');
+    await expect.element(view.getByAltText('After the change')).toBeVisible();
+    await page.viewport(1140, 1400);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('changes-screenshots', { kind: 'DATA' });
   });
 
   it('lists the comments on a file the fold no longer changes', async () => {

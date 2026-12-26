@@ -1810,6 +1810,12 @@
     },
     {
       "provider": "qits-release-service",
+      "state": "a folded release request on a released version",
+      "operationId": "listReleaseRequestChanges",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
       "state": "a folded release request with two branches",
       "operationId": "getProjectReleaseRequest",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
@@ -1830,6 +1836,12 @@
       "provider": "qits-release-service",
       "state": "a folded release request with two branches",
       "operationId": "startReleaseRequestThread",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a project with a finalized release request",
+      "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
@@ -3661,6 +3673,12 @@
   ],
   "src/app/routes/projects/[slug]/releases/requests/[requestId]/release-request.page.browser.spec.ts": [
     {
+      "provider": "qits-artifacts-goservice",
+      "state": "a ci-baselines repository holding a blob",
+      "operationId": "getBlob",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
       "provider": "qits-githost-goservice",
       "state": "a project with repository rows",
       "operationId": "listRepositoryRecords",
@@ -3682,6 +3700,12 @@
       "provider": "qits-githost-goservice",
       "state": "a repository with a branch off main, asked for by its name",
       "operationId": "listCommitChanges",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with an image on main, asked for by its name",
+      "operationId": "getRaw",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
@@ -3712,6 +3736,18 @@
       "provider": "qits-release-service",
       "state": "a finalized release request that kept the preparation of its fold",
       "operationId": "getReleaseRequestBuilds",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a folded release request on a released version",
+      "operationId": "listReleaseRequestChanges",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a folded release request whose changes are read past the first page",
+      "operationId": "listReleaseRequestChanges",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
@@ -3778,6 +3814,12 @@
       "provider": "qits-release-service",
       "state": "a project with a finalized release request",
       "operationId": "getReleaseRequestArtifacts",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a project with a finalized release request",
+      "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {

@@ -4,23 +4,39 @@ import {
   releaseChanges,
   submoduleChanges,
 } from '../../../testing/release-changes';
-import { changeRows, changesLede, gitlinkOf, hoistedFile } from './release-changes';
+import { changeRows, changesLede, gitlinkOf, hoistedFile, namedRows } from './release-changes';
 
 // Pure rules, on qits-release's recorded answers with the files a case needs.
 
 describe('release changes', () => {
-  it('says how many files changed since which release, and how many are pins', () => {
+  it('says how many files changed and what they are compared with', () => {
+    const said = (...asked: Parameters<typeof changesLede>) => {
+      const { before, version, after } = changesLede(...asked);
+      return `${before}${version ?? ''}${after}`;
+    };
     const files = [changedFile('a'), movedPin('components/x/y')];
-    expect(changesLede(releaseChanges(files, { baseTag: '2026.1.1' }))).toBe(
-      '2 files changed since 2026.1.1, 1 of them a submodule pin.',
+    expect(said(releaseChanges(files, { baseTag: '2026.1.1' }))).toBe(
+      '2 files changed since 2026.1.1. 1 of them is a submodule pin.',
     );
-    expect(changesLede(releaseChanges([changedFile('a')]))).toBe(
-      '1 file changed — this repository has not released yet, so the fold is diffed against the empty tree.',
+    // A null baseTag says that main was not at a release's commit, not that none was made.
+    const base = 'edf350dfabb86b68f03f6d9448036d47924efc0a';
+    const one = [changedFile('a')];
+    expect(said(releaseChanges(one, { base, baseTag: null }))).toBe(
+      '1 file changed, compared with main at edf350d.',
     );
-    expect(changesLede(releaseChanges([], { mergedSha: null }))).toBe(
-      '0 files changed — nothing has been folded yet.',
+    const emptyTree = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
+    expect(said(releaseChanges(one, { base: emptyTree, baseTag: null }))).toBe(
+      '1 file changed. No release came before this request, so every file counts as new.',
     );
-    expect(changesLede(undefined)).toBe('');
+    expect(said(releaseChanges([], { base: null, baseTag: null }))).toBe('0 files changed.');
+    expect(said(releaseChanges([], { mergedSha: null, base: null, baseTag: null }))).toBe(
+      '0 files changed: nothing has been folded yet.',
+    );
+    expect(said(undefined)).toBe('');
+    // The first of several pages: all files count, the pins of those read.
+    expect(said(releaseChanges(one, { baseTag: '2026.1.1', total: 4000 }), files)).toBe(
+      '4000 files changed since 2026.1.1. 1 of them is a submodule pin.',
+    );
   });
 
   it('finds the expandable pin a path is, or lies under', () => {
@@ -86,6 +102,17 @@ describe('release changes', () => {
       files[2],
       files[3],
       files[4],
+    ]);
+  });
+
+  it('names generated files under what they show, and leaves the others', () => {
+    const shot = (name: string) =>
+      `.baselines/src/app/ui/chip/__screenshots__/${name}.browser.spec.ts/tones-light-chromium-linux.png.ref`;
+    const source = changedFile('README.md');
+    const rows = [changedFile(shot('chip'), { oldPath: shot('badge') }), source];
+    expect(namedRows(rows)).toEqual([
+      { ...rows[0], group: 'chip', label: 'tones, light', oldLabel: 'badge tones, light' },
+      source,
     ]);
   });
 });

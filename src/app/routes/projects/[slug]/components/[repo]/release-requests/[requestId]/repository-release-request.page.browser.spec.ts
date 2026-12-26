@@ -11,6 +11,7 @@ import { answerNamedRepositories } from '../../../../../../../../testing/browser
 import {
   openRoute,
   provideAppRoute,
+  type FrameReads,
   type OpenedRoute,
 } from '../../../../../../../../testing/browser/app-route';
 import {
@@ -70,6 +71,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
     name: ReleaseRequestCase,
     tab?: string,
     fold?: (at: (tail: string) => string) => Promise<void>,
+    reads: FrameReads = {},
   ) {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     await page.viewport(1140, 700);
@@ -80,6 +82,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
         `/projects/${project.slug}/components/contract-service/release-requests/` +
         encodeURIComponent(ref) +
         (tab ? `?tab=${tab}` : ''),
+      reads,
     );
     http
       .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
@@ -202,6 +205,34 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-related-repository-release-request:supersededBy']);
     expect(url()).toBe(under(opened, `/${recorded.request.supersededByQualifiedId}`));
+  });
+
+  it('open-related-repository-release-request comparedWith: stays under the repository', async () => {
+    const { opened, view } = await shown(
+      'awaitingApproval',
+      'changes',
+      async (at) => {
+        http
+          .expectOne(at('/changes'))
+          .flush(
+            await goldenMaster(
+              'a folded release request on a released version',
+              'listReleaseRequestChanges',
+              'qits-release',
+            ),
+          );
+      },
+      { releaseRequests: 'released base' },
+    );
+    // The read of the second page failed: the tab says so and offers to read again.
+    await expect.element(view.getByRole('alert')).toMatchTextContent('Only 2 of 3 files');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('changes-cut-short', { kind: 'DATA' });
+    await view.getByRole('link', { name: '2026.1208.170000' }).click();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-related-repository-release-request:comparedWith']);
+    expect(url()).toBe(under(opened, '/csa-rr-1'));
   });
 
   it('open-related-repository-release-request queuedNext: “next:” stays under the repository', async () => {

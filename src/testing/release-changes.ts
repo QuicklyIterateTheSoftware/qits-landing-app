@@ -48,7 +48,7 @@ export const movedPin = (path: string): ChangedFile =>
 export const releaseChanges = (
   files: ChangedFile[],
   overrides: Partial<ReleaseChanges> = {},
-): ReleaseChanges => ({ ...recordedChanges(), files, ...overrides });
+): ReleaseChanges => ({ ...recordedChanges(), files, total: files.length, ...overrides });
 
 /** The patch of a README MODIFIED: three lines before, five after. */
 export const readmeDiff = (): FileDiff => ({

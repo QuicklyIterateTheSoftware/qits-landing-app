@@ -21,7 +21,7 @@ import {
  * re-fold is a new fold, so new params.
  */
 
-/** The files the fold changes against the newest release tag not holding it. */
+/** The files the fold changes, one page from `?offset=` on (`release-change-pages.ts` reads all). */
 export const RELEASE_CHANGES = qitsOperation({
   provider: 'qits-release-service',
   operationId: 'listReleaseRequestChanges',

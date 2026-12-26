@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { ApprovalLine } from '$core/release-requests/approval-requirements';
+import {
+  type ApprovalLine,
+  SCREENSHOT_BASELINES,
+} from '$core/release-requests/approval-requirements';
 import {
   threadAnchor,
   THREADS_RESOLVED,
@@ -19,6 +22,8 @@ import { Chip } from '$ui/components/chip/chip';
  * `threads-resolved` (qits-3668) is met by resolving the request's review threads, not by an
  * approval, so it has words of its own: who may resolve them, each unresolved thread as a link to it
  * on the Comments tab, and "Open: resolve these threads." with a link to the tab.
+ *
+ * Changed screenshot baselines (qits-5227) are a link to them on the Changes tab, not a list of paths.
  */
 @Component({
   selector: 'app-approval-requirements',
@@ -79,7 +84,17 @@ import { Chip } from '$ui/components/chip/chip';
                 }
               </p>
             }
-            @if (line.detail.length) {
+            @if (line.id === screenshotBaselines) {
+              <p class="m-0 mt-0.5 text-xs">
+                <a
+                  class="text-accent no-underline hover:underline"
+                  [routerLink]="[]"
+                  [queryParams]="{ tab: 'changes', files: 'screenshots', path: null }"
+                  queryParamsHandling="merge"
+                  >Look at the changed screenshots</a
+                >
+              </p>
+            } @else if (line.detail.length) {
               <ul class="m-0 mt-0.5 list-none p-0 text-xs text-fg-soft" aria-label="Detail">
                 @for (entry of line.detail; track $index) {
                   <li class="break-words">{{ entry }}</li>
@@ -120,6 +135,7 @@ export class ApprovalRequirements {
   readonly project = input.required<string>();
 
   protected readonly threadsResolved = THREADS_RESOLVED;
+  protected readonly screenshotBaselines = SCREENSHOT_BASELINES;
   protected readonly thread = unresolvedThread;
   protected readonly anchor = threadAnchor;
 }

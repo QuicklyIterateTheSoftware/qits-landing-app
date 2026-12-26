@@ -679,7 +679,9 @@ describe('ReleaseRequestPage', () => {
       expect(manual).toContain('Open');
       expect(manual).not.toContain('authors');
       expect(screenshots).toContain('an agent of this project or a person');
-      expect(screenshots).toContain('src/app/__screenshots__/home.png');
+      // The changed pictures are a link to them, not a list of paths (qits-5227).
+      expect(screenshots).not.toContain('src/app/__screenshots__/home.png');
+      expect(lines[1].querySelector('a')?.textContent).toContain('Look at the changed screenshots');
       expect(screenshots).toContain('Satisfied by agent-7');
       expect(screenshots).toContain('(agent)');
       expect(contract).toContain('a person or an agent of shop');

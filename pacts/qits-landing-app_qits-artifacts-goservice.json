@@ -2012,7 +2012,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-changed-image",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/releases/requests/:requestId"
           }
         }
       },

@@ -58,4 +58,27 @@ describe('ChangeList (screenshots)', () => {
     await expect.element(view).toMatchTextContent('src/main/java/ServiceImpl.java');
     await expect.element(view).toMatchScreenshot('pin-expanded', { kind: 'DATA' });
   });
+
+  it('draws the rows of a long list near the visible part, and those with the chosen file', async () => {
+    const fixture = TestBed.createComponent(ChangeList);
+    const element = fixture.nativeElement as HTMLElement;
+    element.style.cssText = 'display: block; height: 300px; overflow: auto';
+    const entries = Array.from({ length: 5000 }, (_, n) => ({
+      path: `src/${n}.ts`,
+      changeType: 'ADDED',
+      group: `group ${Math.floor(n / 100)}`,
+    }));
+    fixture.componentRef.setInput('entries', entries);
+    fixture.componentRef.setInput('selected', 'src/3010.ts');
+    const list = page.elementLocator(element);
+    const rows = () => list.getByRole('button').elements().length;
+    await expect.element(list.getByRole('button', { name: 'src/3010.ts' })).toBeInTheDocument();
+    expect(rows()).toBeLessThanOrEqual(200);
+    // A group is named once, also where its rows are drawn in two parts.
+    expect(list.getByText('group 0', { exact: true }).elements()).toHaveLength(1);
+    await expect.poll(rows).toBeGreaterThan(50);
+    element.scrollTop = element.scrollHeight;
+    await expect.element(list.getByRole('button', { name: 'src/4999.ts' })).toBeInTheDocument();
+    expect(rows()).toBeLessThanOrEqual(400);
+  });
 });

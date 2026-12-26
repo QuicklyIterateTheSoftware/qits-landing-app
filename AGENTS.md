@@ -1736,6 +1736,20 @@ the same name). A failed test's code is found in the tree at the report's commit
 `ui-test-list` draws only the rows near the visible part (`uiNearViewport`), so a row's height is
 fixed: change its classes and constants together.
 
+The Changes tab lists every file the fold changes (qits-5227). `listReleaseRequestChanges` answers at
+most 2000 and says in `truncated` that more follow: `releaseChangePages`
+(`core/release-requests/release-change-pages.ts`) reads them one after the other and starts over when
+`mergedSha` or `base` differs between two pages, three times at most. The sentence above the list is
+`changesLede`: `baseTag` null means that main was at no release's commit, never "not released yet";
+only git's empty tree as `base` means that. The version links to its release request
+(`app-released-version`) when the shell's list has it. `?files=` filters (`source`, `screenshots`,
+`pages`, `all`; `core/release-requests/changed-files.ts`): without it the source files, or the kind of
+the file in `?path=`. An open picture has Previous and Next and the arrow keys, through the filter's
+pictures; `?files=screenshots` alone opens the first. The approval requirement
+`automation:screenshot-baselines` links there. `ui-change-list` draws fifty rows at a time
+(`uiNearViewport`), so never look for a row far down without scrolling to it. No recording holds a
+screenshot baseline: `src/testing/browser/changed-screenshots.ts` names the recorded files so.
+
 On the Changes tab (qits-3668) a thread is drawn under its last line in the diff, else listed above
 it; pins and the files inside them have none. A patch does not name its fold: it is one of the
 files' answer (`mergedSha`), and lines can be chosen only while that is the request's `mergedSha`.

@@ -26,6 +26,7 @@ import type {
   ReleaseChanges,
   ReleaseDependencyChanges,
 } from '$core/release-requests/changes.consumes';
+import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
 import type { ReviewThread, ReviewThreads } from '$core/release-requests/release-threads.consumes';
 import { provideWorkReferences } from '$core/work/work-briefs';
@@ -153,6 +154,13 @@ describe('ReleaseChangesView', () => {
         provideHeyApiClient(githostClient),
         provideHeyApiClient(artifactsClient),
         provideWorkReferences(),
+        // The shell's list of the project's requests: one of them released 2026.1.1.
+        {
+          provide: ProjectReleaseRequests,
+          useValue: {
+            requests: () => [{ ...request, qualifiedId: 'csa-rr-9', version: '2026.1.1' }],
+          },
+        },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -171,9 +179,10 @@ describe('ReleaseChangesView', () => {
     const steps = async (n: number) => {
       for (let i = 0; i < n; i++) await step();
     };
-    const choosePath = (next: string) => query.next(convertToParamMap({ path: next }));
+    const address = (params: Record<string, string>) => query.next(convertToParamMap(params));
+    const choosePath = (next: string) => address({ path: next });
     const element = fixture.nativeElement as HTMLElement;
-    return { fixture, element, step, steps, read, choosePath };
+    return { fixture, element, step, steps, read, choosePath, address };
   }
 
   /** The raw reads in flight, as `<project>/<name>@rev#path` (`<id>@…` where only the id is known). */
@@ -270,7 +279,8 @@ describe('ReleaseChangesView', () => {
   /** The heading and the line under it, above the images. */
   const heading = (element: HTMLElement) => ({
     title: element.querySelector('section h3')?.textContent?.trim(),
-    hint: element.querySelector('section h3 + p')?.textContent?.trim(),
+    subject: element.querySelector('section h3 + p')?.textContent?.trim(),
+    hint: element.querySelector('section h3 + p + p')?.textContent?.trim(),
   });
 
   const captions = (element: HTMLElement) =>
@@ -311,12 +321,13 @@ describe('ReleaseChangesView', () => {
     const images = [...element.querySelectorAll('ui-image-diff figure img')];
     expect(images).toHaveLength(2);
     expect(heading(element)).toEqual({
-      title: BASELINE,
+      title: 'a, light',
+      subject: 'x',
       hint: `Baseline from the artifact store; git holds its reference, ${BASELINE_REF}.`,
     });
-    // The list names the image too; choosing it still rides the reference's path.
+    // The list names the image too, under its component; choosing it still rides the reference's path.
     const row = element.querySelector('ui-change-list li button')!;
-    expect(row.textContent?.replace(/\s+/g, ' ').trim()).toBe(`M ${BASELINE}`);
+    expect(row.textContent?.replace(/\s+/g, ' ').trim()).toBe('M a, light');
     expect(row.getAttribute('aria-current')).toBe('true');
   });
 
@@ -533,6 +544,205 @@ describe('ReleaseChangesView', () => {
     expect(element.querySelector('app-release-dependency-changes')).toBeNull();
     expect(element.textContent).toContain('qits-maintenance did not answer: connection refused');
     expect(element.querySelector('ui-diff-viewer li')).not.toBeNull();
+  });
+
+  describe('all files, and the pictures among them (qits-5227)', () => {
+    const shot = (n: number) =>
+      `.baselines/src/app/x/__screenshots__/x.browser.spec.ts/s${n}-phone-dark-chromium-linux.png.ref`;
+    const FREEZE =
+      '.baselines/src/testing/browser/freezes/src/app/x.browser.spec.ts/a-light.html.ref';
+    const page = (at: number) => releaseUrl(request, '/changes', { offset: String(at) });
+    const text = (element: HTMLElement, selector: string) =>
+      element.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
+    const rows = (element: HTMLElement) =>
+      [...element.querySelectorAll('ui-change-list button')].map((row) =>
+        row.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+    const filters = (element: HTMLElement) =>
+      [...element.querySelectorAll('nav a')].map((link) => ({
+        label: link.textContent?.replace(/\s+/g, ' ').trim(),
+        href: link.getAttribute('href'),
+        current: link.getAttribute('aria-current') === 'true',
+      }));
+    /** Two screenshots, a frozen page and a source file. */
+    const MIXED = [
+      changedFile(shot(1)),
+      changedFile(shot(2), { changeType: 'ADDED', oldSha: null }),
+      changedFile(FREEZE),
+      changedFile('src/a.ts'),
+    ];
+
+    it('reads the further pages, one after the other, and lists them all', async () => {
+      const { element, steps } = await render('');
+      const first = releaseChanges([changedFile(shot(1)), changedFile('a.ts')], {
+        baseTag: '2026.1.1',
+        truncated: true,
+        total: 5,
+        detail: 'This release touches 5 files; 1 to 2 are listed',
+      });
+      http.expectOne(CHANGES).flush(first);
+      await steps(2);
+      expect(text(element, '[data-lede]')).toBe('5 files changed since 2026.1.1.');
+      expect(text(element, '[data-reading]')).toBe('Reading the list: 2 of 5 files.');
+      const second = { ...first, files: [changedFile('b.ts'), changedFile('c.ts')] };
+      http.expectOne(page(2)).flush(second);
+      await steps(2);
+      http.expectOne(page(4)).flush({ ...first, files: [changedFile('d.ts')], truncated: false });
+      await steps(2);
+      expect(rows(element)).toEqual(['M a.ts', 'M b.ts', 'M c.ts', 'M d.ts']);
+      expect(text(element, '[data-reading]')).toBe('');
+      const detail = [...element.querySelectorAll('aside p')].find((p) =>
+        p.textContent?.includes('are listed'),
+      );
+      expect(detail?.classList).toContain('hidden');
+    });
+
+    it('links the release compared with to its request, when the list has it', async () => {
+      const { element, fixture, steps } = await render('', 'contract');
+      http.expectOne(CHANGES).flush(releaseChanges([], { baseTag: '2026.1.1' }));
+      await steps(2);
+      const link = () => element.querySelector('[data-lede] a')?.getAttribute('href');
+      expect(link()).toBe('/projects/contract/releases/requests/csa-rr-9');
+      fixture.componentRef.setInput('repo', 'contract-suite-app');
+      await steps(1);
+      expect(link()).toBe(
+        '/projects/contract/components/contract-suite-app/release-requests/csa-rr-9',
+      );
+    });
+
+    it('starts over when a page is of another fold', async () => {
+      const { element, steps } = await render('');
+      const old = releaseChanges([changedFile('a.ts')], { truncated: true, total: 2 });
+      http.expectOne(CHANGES).flush(old);
+      await steps(2);
+      const moved = { ...old, base: 'f'.repeat(40) };
+      http.expectOne(page(1)).flush({ ...moved, files: [changedFile('of-another-list.ts')] });
+      await steps(2);
+      http.expectOne(CHANGES).flush({ ...moved, files: [changedFile('b.ts')] });
+      await steps(2);
+      http.expectOne(page(1)).flush({ ...moved, files: [changedFile('c.ts')], truncated: false });
+      await steps(2);
+      expect(rows(element)).toEqual(['M b.ts', 'M c.ts']);
+      expect(element.querySelector('[data-stopped]')).toBeNull();
+    });
+
+    it('stops after three starts, says what is missing and reads again when asked', async () => {
+      const { element, steps } = await render('');
+      const list = releaseChanges([changedFile('a.ts')], { truncated: true, total: 2 });
+      for (let round = 0; round < 4; round++) {
+        http.expectOne(CHANGES).flush({ ...list });
+        await steps(2);
+        http.expectOne(page(1)).flush({ ...list, mergedSha: 'f'.repeat(40) });
+        await steps(2);
+      }
+      expect(text(element, '[data-stopped]')).toContain('Only 1 of 2 files could be read.');
+      element.querySelector<HTMLButtonElement>('[data-stopped] button')!.click();
+      await steps(2);
+      http.expectOne(CHANGES).flush({ ...list });
+      await steps(2);
+      http.expectOne(page(1)).flush(null, { status: 503, statusText: 'Unavailable' });
+      await steps(2);
+      expect(text(element, '[data-stopped]')).toContain('Only 1 of 2 files could be read.');
+      expect(rows(element)).toEqual(['M a.ts']);
+    });
+
+    it('does not say a file is unchanged while its page may still come', async () => {
+      const { element, steps } = await render('late.ts');
+      const first = releaseChanges([changedFile('a.ts')], { truncated: true, total: 2 });
+      http.expectOne(CHANGES).flush(first);
+      await steps(2);
+      expect(element.textContent).not.toContain('is not changed by this fold');
+      http.expectOne(page(1)).flush({ ...first, files: [changedFile('b.ts')], truncated: false });
+      await steps(2);
+      expect(element.textContent).toContain('late.ts is not changed by this fold');
+    });
+
+    it('lists the source files first, and the others by filters in the address', async () => {
+      const { element, steps, address } = await render('');
+      http.expectOne(CHANGES).flush(releaseChanges(MIXED));
+      await steps(2);
+      expect(rows(element)).toEqual(['M src/a.ts']);
+      expect(text(element, '[data-screenshot-counts]')).toBe('Screenshots: 1 new, 1 changed.');
+      expect(filters(element)).toEqual([
+        { label: 'Source files 1', href: '/?files=source', current: true },
+        { label: 'Screenshots 2', href: '/?files=screenshots', current: false },
+        { label: 'Frozen pages 1', href: '/?files=pages', current: false },
+        { label: 'All files 4', href: '/?files=all', current: false },
+      ]);
+      address({ files: 'pages' });
+      await steps(1);
+      expect(rows(element)).toEqual(['M a, light']);
+      address({ files: 'all' });
+      await steps(1);
+      expect(rows(element)).toHaveLength(4);
+    });
+
+    it('shows no filter while every file is a source file', async () => {
+      const { element, steps } = await render('');
+      http.expectOne(CHANGES).flush(releaseChanges([changedFile('a.ts')]));
+      await steps(2);
+      expect(filters(element)).toEqual([]);
+    });
+
+    it('lists the screenshots when nothing else changed', async () => {
+      const { element, steps } = await render('');
+      http.expectOne(CHANGES).flush(releaseChanges(MIXED.slice(0, 3)));
+      await steps(2);
+      expect(filters(element)[0]).toMatchObject({ label: 'Screenshots 2', current: true });
+    });
+
+    it('goes through the screenshots by buttons and arrow keys, from the first one on', async () => {
+      const { element, steps, address } = await render('');
+      http.expectOne(CHANGES).flush(releaseChanges(MIXED));
+      address({ files: 'screenshots' });
+      await steps(2);
+      const stepper = () => text(element, '[data-stepper] [role="status"]');
+      expect(stepper()).toBe('1 of 2 s1, phone, dark');
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      const asked = () => navigate.mock.calls.splice(0).map(([, extras]) => extras);
+      const [previous, next] = element.querySelectorAll<HTMLButtonElement>('[data-stepper] button');
+      expect(previous.getAttribute('aria-disabled')).toBe('true');
+      previous.click();
+      expect(asked()).toEqual([]);
+      next.click();
+      expect(asked()).toEqual([
+        expect.objectContaining({
+          queryParams: { path: shot(2) },
+          replaceUrl: true,
+        }),
+      ]);
+
+      const press = (
+        key: string,
+        target: Element = document.body,
+        more: KeyboardEventInit = {},
+      ) => {
+        const event = new KeyboardEvent('keydown', {
+          key,
+          bubbles: true,
+          cancelable: true,
+          ...more,
+        });
+        target.dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+      document.body.append(element);
+      const input = document.createElement('input');
+      element.append(input);
+      expect(press('ArrowRight', input)).toBe(false);
+      expect(press('ArrowRight', document.body, { altKey: true })).toBe(false);
+      expect(press('ArrowLeft')).toBe(false);
+      expect(asked()).toEqual([]);
+      expect(press('ArrowRight', next)).toBe(true);
+      expect(asked()).toHaveLength(1);
+      address({ files: 'screenshots', path: shot(2) });
+      await steps(2);
+      expect(stepper()).toBe('2 of 2 s2, phone, dark');
+      expect(press('ArrowLeft')).toBe(true);
+      expect(asked()[0]?.queryParams).toEqual({ path: shot(1) });
+      element.remove();
+      await rawReads();
+    });
   });
 
   describe('review threads (qits-3668)', () => {

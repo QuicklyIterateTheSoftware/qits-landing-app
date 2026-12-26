@@ -32,9 +32,10 @@ const files = <const T extends readonly string[]>(paths: T) =>
   paths.map((path) => `files[].${path}`) as { [K in keyof T]: `files[].${T[K] & string}` };
 
 /**
- * The files a request's fold changes, against the newest release tag not holding it. `base` is
- * that tag's commit (null when the repository never released): a changed image is read there and
- * at `mergedSha`.
+ * The files a request's fold changes, one page of them (`truncated`: more follow, `total` counts
+ * all), against `base`: main as the fold took it, or the empty tree when no release came before an
+ * old request. `baseTag` is the version of the release that commit is, null when it is none. A
+ * changed image is read at `base` and at `mergedSha`.
  */
 export const LIST_RELEASE_REQUEST_CHANGES = [
   'mergedSha',
@@ -42,6 +43,7 @@ export const LIST_RELEASE_REQUEST_CHANGES = [
   'baseTag',
   ...files(FILE_WITH_PIN),
   'truncated',
+  'total',
   'detail',
 ] as const;
 

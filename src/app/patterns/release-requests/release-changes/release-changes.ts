@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -11,9 +12,10 @@ import {
   linkedSignal,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   QitsEntity,
   QitsEntityList,
@@ -52,12 +54,23 @@ import {
   shortShaOrNone,
 } from '$core/release-requests/release-request-model';
 import {
+  countByFilter,
+  FILE_FILTERS,
+  fileFilterOf,
+  fileKind,
+  type FileFilter,
+  generatedName,
+  screenshotCounts,
+} from '$core/release-requests/changed-files';
+import { releaseChangePages } from '$core/release-requests/release-change-pages';
+import {
   changeRows,
   changesLede,
   gitlinkOf,
   hoistedFile,
   isManifestPath,
   manifestDependencies,
+  namedRows,
 } from '$core/release-requests/release-changes';
 import {
   baselineHint,
@@ -70,6 +83,7 @@ import { RawImages } from '$core/githost/raw-images';
 import { loadState } from '$core/resources/load-state';
 import { ResourceFamily } from '$core/resources/resource-family';
 import { ReleaseDependencyChangesView } from '$patterns/release-requests/release-dependency-changes/release-dependency-changes';
+import { ReleasedVersion } from '$patterns/release-requests/released-version/released-version';
 import { ReleaseThreadView } from '$patterns/release-requests/release-thread/release-thread';
 import {
   ReleaseThreadStart,
@@ -87,9 +101,14 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
 
 /**
  * The Changes tab of a release request (ported from qits-projects-frontend's
- * `release-request-changes`): what the fold changes against the newest release tag that does not
- * hold it, as a file list beside the chosen file's diff. The chosen file rides in `?path=`, so it
+ * `release-request-changes`): what the fold changes against its base, which the first sentence
+ * names, as a file list beside the chosen file's diff. The chosen file rides in `?path=`, so it
  * is a link of its own and survives a tab switch.
+ *
+ * All files are listed (qits-5227): the pages after the first are read while the tab is in use
+ * (`releaseChangePages`). `?files=` filters them (`changed-files.ts`), the source changes unless
+ * the address says otherwise, so generated pictures do not cover them. An open picture has Previous
+ * and Next, also on the arrow keys, through the pictures of the filter.
  *
  * A submodule pin is not a file: choosing one shows the two pins and the sibling's commits between
  * them, and once its files are read they are nested directly under the pin's row, indented and
@@ -152,14 +171,20 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
     ReleaseDependencyChangesView,
     ReleaseThreadStart,
     ReleaseThreadView,
+    ReleasedVersion,
     ImageDiff,
     QitsCommitMessage,
     QitsEntity,
     QitsEntityList,
     QitsField,
+    RouterLink,
     Spinner,
   ],
-  host: { class: 'block' },
+  host: {
+    class: 'block',
+    '(document:keydown.arrowleft)': 'onArrow($event, -1)',
+    '(document:keydown.arrowright)': 'onArrow($event, 1)',
+  },
   template: `
     @let set = answer() ?? noChanges;
     <ui-spinner
@@ -169,14 +194,95 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
       [qitsEntity]="set"
       entityKey="mergedSha"
     >
-      <p class="m-0 mb-2 text-sm text-fg-soft" [fieldOf]="set" [qitsField]="{ derived: ['files'] }">
-        {{ lede() }}
+      @let said = lede();
+      <p class="m-0 mb-2 text-sm text-fg-soft" [fieldOf]="set" [qitsField]="ledeMark" data-lede>
+        @if (said.version; as version) {
+          {{ said.before
+          }}<app-released-version
+            [version]="version"
+            [repoName]="request().repoName"
+            [slug]="slug()"
+            [repo]="repo()"
+          />{{ said.after }}
+        } @else {
+          {{ said.before }}
+        }
       </p>
+      <p
+        class="m-0 text-sm text-fg-soft"
+        [class.mb-2]="pages.reading()"
+        role="status"
+        [fieldOf]="set"
+        [qitsField]="{ derived: ['files', 'total'] }"
+        data-reading
+      >
+        {{
+          pages.reading()
+            ? 'Reading the list: ' + files().length + ' of ' + set.total + ' files.'
+            : ''
+        }}
+      </p>
+      @if (pages.stopped()) {
+        <p
+          class="m-0 mb-2 text-sm text-danger-strong"
+          role="alert"
+          [fieldOf]="set"
+          [qitsField]="{ derived: ['files', 'total'] }"
+          data-stopped
+        >
+          Only {{ files().length }} of {{ set.total }} files could be read.
+          <button
+            type="button"
+            class="cursor-pointer border-0 bg-transparent p-0 text-accent hover:underline"
+            (click)="pages.retry()"
+          >
+            Read the list again
+          </button>
+        </p>
+      }
+      @if (filters(); as options) {
+        <nav class="mb-2 flex flex-wrap items-center gap-1" aria-label="Files shown">
+          @for (option of options; track option.key) {
+            <a
+              class="flex h-7 items-center rounded-md border px-2 text-xs font-semibold no-underline"
+              [class]="
+                filter() === option.key
+                  ? 'border-accent-line bg-accent-soft text-accent'
+                  : 'border-line bg-surface text-fg-soft'
+              "
+              [attr.aria-current]="filter() === option.key ? 'true' : null"
+              [routerLink]="[]"
+              [queryParams]="option.query"
+              queryParamsHandling="merge"
+              [fieldOf]="set"
+              [qitsField]="{ derived: ['files'] }"
+              >{{ option.label }}&ngsp;<span class="ml-1 font-normal tabular-nums">{{
+                option.count
+              }}</span></a
+            >
+          }
+        </nav>
+      }
+      @if (screenshotCounts(); as counts) {
+        <p
+          class="m-0 mb-2 text-sm text-fg-soft"
+          [fieldOf]="set"
+          [qitsField]="{ derived: ['files'] }"
+          data-screenshot-counts
+        >
+          Screenshots: {{ counts }}.
+        </p>
+      }
       <div class="grid gap-3 md:grid-cols-[minmax(14rem,22rem)_minmax(0,1fr)]">
-        <aside class="min-w-0">
+        <!-- The list scrolls by itself, so the file beside or below it stays in sight. -->
+        <aside
+          #list
+          class="relative -m-1 max-h-72 min-w-0 p-1 overflow-y-auto md:sticky md:top-[calc(var(--app-pin-top,0px)+0.5rem)] md:max-h-[calc(100dvh-6rem)] md:self-start"
+          aria-label="Changed files"
+        >
           <p
             class="m-0 mb-1 text-sm text-fg-soft"
-            [class]="set.detail ? 'block' : 'hidden'"
+            [class]="set.detail && !set.truncated ? 'block' : 'hidden'"
             [fieldOf]="set"
             qitsField="detail"
           >
@@ -189,6 +295,15 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
             "
           >
             This fold changes no files.
+          </p>
+          <p
+            class="m-0 text-sm text-fg-muted"
+            [class]="
+              set.files?.length && !pages.reading() && !entries().length ? 'block' : 'hidden'
+            "
+            data-none-of-kind
+          >
+            This fold changes none of these.
           </p>
           <ui-change-list
             label="Files this release changes"
@@ -340,10 +455,63 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
               [path]="path()"
               (showDiff)="textDiffOf.set(path())"
             />
-          } @else if (path() && !inChangeSet()) {
+          } @else if (path() && !inChangeSet() && !pages.reading() && !pages.stopped()) {
             <p class="m-0 p-3 text-sm text-fg-muted">{{ path() }} is not changed by this fold.</p>
           } @else if (image(); as shown) {
-            @if (baseline(); as stored) {
+            @if (place(); as at) {
+              <div class="mb-2 flex flex-wrap items-center gap-2 text-sm" data-stepper>
+                <button
+                  type="button"
+                  [class]="stepClass"
+                  aria-keyshortcuts="ArrowLeft"
+                  [attr.aria-disabled]="!at.previous"
+                  (click)="step(at.previous)"
+                >
+                  <span aria-hidden="true">←</span> Previous<span class="sr-only"> picture</span>
+                </button>
+                <button
+                  type="button"
+                  [class]="stepClass"
+                  aria-keyshortcuts="ArrowRight"
+                  [attr.aria-disabled]="!at.next"
+                  (click)="step(at.next)"
+                >
+                  Next<span class="sr-only"> picture</span>&ngsp;<span aria-hidden="true">→</span>
+                </button>
+                <p
+                  class="m-0 text-fg-soft tabular-nums"
+                  role="status"
+                  [fieldOf]="set"
+                  [qitsField]="{ derived: ['files'] }"
+                >
+                  {{ at.number }} of {{ at.count }}
+                  <span class="sr-only">{{ named()?.name ?? path() }}</span>
+                </p>
+              </div>
+            }
+            @if (named(); as shot) {
+              <h3
+                class="m-0 text-sm font-semibold break-words"
+                [fieldOf]="set"
+                [qitsField]="{ derived: ['files'] }"
+              >
+                {{ shot.name }}
+              </h3>
+              <p
+                class="m-0 text-sm break-all text-fg-soft"
+                [fieldOf]="set"
+                [qitsField]="{ derived: ['files'] }"
+              >
+                {{ shot.subject }}
+              </p>
+              <p
+                class="m-0 mb-2 text-xs break-all text-fg-muted"
+                [fieldOf]="set"
+                [qitsField]="{ derived: ['files'] }"
+              >
+                {{ baseline() ? hint(repoPath()) : path() }}
+              </p>
+            } @else if (baseline(); as stored) {
               <h3
                 class="m-0 font-mono text-sm font-semibold break-all"
                 [fieldOf]="set"
@@ -450,11 +618,33 @@ export class ReleaseChangesView {
   /** The read a pin's commits come from, as their data mark names it. */
   protected readonly pinSource = sourceMark(SUBMODULE_CHANGES);
 
-  /** The chosen file, from `?path=`; `''` for none. */
-  protected readonly path = toSignal(
-    this.route.queryParamMap.pipe(map((params) => params.get('path') ?? '')),
-    { initialValue: '' },
+  /** The repository the page is opened under (qits-2506); undefined under the project. */
+  readonly repo = input<string | undefined>(undefined);
+
+  /** What the address says: the chosen file (`''` for none) and the filter. */
+  private readonly asked = toSignal(
+    this.route.queryParamMap.pipe(
+      map((params) => ({
+        path: params.get('path') ?? '',
+        filter: fileFilterOf(params.get('files')),
+      })),
+    ),
+    { initialValue: { path: '', filter: undefined } },
   );
+
+  /**
+   * The chosen file; `''` for none. With the screenshots asked for and none named, the first one:
+   * they are there to be gone through.
+   */
+  protected readonly path = computed(() => {
+    const { path, filter } = this.asked();
+    return path || (filter === 'screenshots' ? this.firstScreenshot() : '');
+  });
+
+  /** A method, as the chosen file is state of the address, no value of the answer it is found in. */
+  private firstScreenshot(): string {
+    return this.files().find((file) => fileKind(file.path) === 'screenshots')?.path ?? '';
+  }
 
   /**
    * The request as its reads are addressed; undefined while none is known. A read hands on a copy:
@@ -469,6 +659,9 @@ export class ReleaseChangesView {
     this.fold();
     return address && { ...address };
   });
+
+  /** The files after `changes`' own, read page by page (qits-5227). */
+  protected readonly pages = releaseChangePages(this.changes, this.address);
 
   /** The fold's files have been read. */
   protected readonly read = computed(() => this.changes.hasValue());
@@ -523,7 +716,48 @@ export class ReleaseChangesView {
     );
   });
 
-  private readonly files = computed<readonly ChangedFile[]>(() => this.answer()?.files ?? []);
+  protected readonly files = computed<readonly ChangedFile[]>(() => [
+    ...(this.answer()?.files ?? []),
+    ...this.pages.more(),
+  ]);
+
+  private readonly counts = computed(() => countByFilter(this.files()));
+
+  /**
+   * The files listed: as the address asks, else those like the file it names, else the source
+   * changes, or the generated files when nothing else changed.
+   */
+  protected readonly filter = computed((): FileFilter => {
+    const { path, filter } = this.asked();
+    if (filter) return filter;
+    if (path) return this.wantedPin() ? 'source' : fileKind(path);
+    const counts = this.counts();
+    if (counts.source || this.pages.reading()) return 'source';
+    return counts.screenshots ? 'screenshots' : counts.pages ? 'pages' : 'source';
+  });
+
+  /** The filters with something to show, each as its address; none while all files are source. */
+  protected filters() {
+    return this.filterLinks();
+  }
+
+  private readonly filterLinks = computed(() => {
+    const counts = this.counts();
+    const shown = this.filter();
+    if (counts.source === counts.all && shown === 'source') return undefined;
+    const path = this.asked().path;
+    return FILE_FILTERS.filter(({ key }) => counts[key] || key === shown).map((option) => ({
+      ...option,
+      count: counts[option.key],
+      query: {
+        files: option.key,
+        // The open file stays open where it is listed.
+        path: path && (option.key === 'all' || option.key === fileKind(path)) ? path : null,
+      },
+    }));
+  });
+
+  protected readonly screenshotCounts = computed(() => screenshotCounts(this.files()));
 
   /** The submodule pins the fold moves, by path. */
   private readonly gitlinks = computed(
@@ -580,9 +814,43 @@ export class ReleaseChangesView {
   protected readonly pinOld = computed(() => this.expansion()?.oldSha ?? this.pin()?.oldSha);
   protected readonly pinNew = computed(() => this.expansion()?.newSha ?? this.pin()?.newSha);
 
-  protected readonly entries = computed<readonly ChangeEntry[]>(() =>
-    withBaselineLabels(changeRows(this.files(), this.expansions())),
+  protected readonly entries = computed<readonly ChangeEntry[]>(() => {
+    const filter = this.filter();
+    const files = this.files();
+    const listed =
+      filter === 'all' ? files : files.filter((file) => fileKind(file.path) === filter);
+    const rows = changeRows(listed, this.expansions());
+    // Among other files a generated one keeps its path; among its like it has its name.
+    return withBaselineLabels(
+      filter === 'screenshots' || filter === 'pages' ? namedRows(rows) : rows,
+    );
+  });
+
+  /** The pictures of the list, in its order. */
+  private readonly pictures = computed(() =>
+    this.entries().flatMap(({ path }) => (path && isShownAsImage(path) ? [path] : [])),
   );
+
+  /** Where the open picture stands among them; null when it is not listed. */
+  protected readonly place = computed(() => {
+    const pictures = this.pictures();
+    const at = pictures.indexOf(this.path());
+    if (at < 0) return null;
+    return {
+      number: at + 1,
+      count: pictures.length,
+      previous: pictures[at - 1],
+      next: pictures[at + 1],
+    };
+  });
+
+  /** The open picture's name as a person reads it, where its path gives one. */
+  protected readonly named = computed(() => generatedName(this.repoPath()));
+
+  protected readonly stepClass =
+    'h-7 cursor-pointer rounded-md border border-line-strong bg-surface px-2 text-xs font-semibold text-fg-soft hover:bg-surface-muted hover:text-fg aria-disabled:cursor-default aria-disabled:opacity-60';
+
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
 
   /** A file inside an expanded pin, as (pin, file); null for the fold's own files. */
   private readonly hoisted = computed(() => hoistedFile(this.path(), this.expansions()));
@@ -663,8 +931,14 @@ export class ReleaseChangesView {
     return read?.hasValue() ? read.value() : undefined;
   });
 
+  /** The chosen file is not among those read, and more are on their way. */
+  private mayFollow(): boolean {
+    return !!this.path() && !this.inChangeSet() && this.pages.reading();
+  }
+
   /** The patch's spinner: nothing to wait for while no patch is asked for. */
   protected readonly diffState = computed(() => {
+    if (this.mayFollow()) return 'loading';
     const read = [this.releaseDiff, this.submoduleDiff].find((diff) => diff.status() !== 'idle');
     if (read) return loadState(read);
     return this.dependenciesKnown() ? 'loaded' : 'loading';
@@ -778,9 +1052,11 @@ export class ReleaseChangesView {
     };
   });
 
-  protected readonly lede = computed(() => changesLede(this.answer()));
+  protected readonly lede = computed(() => changesLede(this.answer(), this.files()));
+  protected readonly ledeMark = { derived: ['files', 'total', 'base', 'baseTag'] } as const;
 
   constructor() {
+    this.keepChosenInSight();
     // A pin's read and an image's bytes are kept by key, so they start here, outside a reactive
     // context; the computeds read them by key.
     effect(() => {
@@ -852,11 +1128,48 @@ export class ReleaseChangesView {
     );
   }
 
-  protected open(path: string): void {
+  protected open(path: string, replaceUrl = false): void {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { path },
       queryParamsHandling: 'merge',
+      replaceUrl,
+    });
+  }
+
+  /** Goes to the picture before or after; the browser's Back leaves the pictures at once. */
+  protected step(path: string | undefined): void {
+    if (path) this.open(path, true);
+  }
+
+  /** The arrow keys do what Previous and Next do, unless they mean something else where they go. */
+  protected onArrow(event: Event, by: -1 | 1): void {
+    const { defaultPrevented, repeat, altKey, ctrlKey, metaKey, shiftKey } = event as KeyboardEvent;
+    if (defaultPrevented || repeat || altKey || ctrlKey || metaKey || shiftKey) return;
+    const target = event.target as HTMLElement;
+    if (target !== document.body && !this.host.nativeElement.contains(target)) return;
+    if (target.closest('input, textarea, select, [contenteditable]')) return;
+    const at = this.image() && this.place();
+    const next = at && (by < 0 ? at.previous : at.next);
+    if (!next) return;
+    event.preventDefault();
+    this.step(next);
+  }
+
+  /** Scrolls the list, and only it, to the chosen file once per choice. */
+  private keepChosenInSight(): void {
+    let placed = '';
+    afterRenderEffect(() => {
+      const path = this.path();
+      this.entries();
+      const box = this.list()?.nativeElement;
+      if (path === placed || !box) return;
+      const row = box.querySelector<HTMLElement>('button[aria-current="true"]');
+      if (!row) return;
+      placed = path;
+      const top = row.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      const below = top + row.offsetHeight - box.clientHeight;
+      if (top < 0 || below > 0) box.scrollTop += top - box.clientHeight / 2;
     });
   }
 }
