@@ -2956,6 +2956,93 @@
         "references": {
           "qits-call": {
             "app": "qits-workspaces-goservice",
+            "operationId": "deleteWorkspaceContainer"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "give-up-workspace-placement",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "give-up-workspace-placement: deleteWorkspaceContainer",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a stopped workspace slot",
+          "params": {
+            "agentId": "00000000-0000-4000-8000-0000000000a1",
+            "repositoryId": "00000000-0000-4000-8000-000000000013",
+            "workspaceId": "1"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/workspaces/api/workspaces/${workspaceId}/delete-container",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/workspaces/api/workspaces/1/delete-container$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/workspaces/api/workspaces/1/delete-container"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "runtimeStatus": "STOPPED"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.runtimeStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-workspaces-goservice",
             "operationId": "interruptAgent"
           },
           "qits-trigger": {

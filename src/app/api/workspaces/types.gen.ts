@@ -149,6 +149,99 @@ export type AdhocWorkspace = {
     daemonOutdated: boolean;
 };
 
+/**
+ * The lease of an ad-hoc workspace, kept by this service. It never shows the claimant or the spec.
+ */
+export type AdhocLease = {
+    id: Uuid;
+    /**
+     * The row id of the workspace it is for.
+     */
+    workspaceRowId: number;
+    state: AdhocLeaseState;
+    /**
+     * Why it is in this state, in words.
+     */
+    detail: string | null;
+    exitCode: number | null;
+    /**
+     * The person it is for: the subject of their token.
+     */
+    holder: string;
+    /**
+     * The machine that claimed it; null until then.
+     */
+    host: string | null;
+    requestedAt: Instant;
+    /**
+     * When it was claimed.
+     */
+    grantedAt: string | null;
+    startedAt: string | null;
+    endedAt: string | null;
+};
+
+/**
+ * QUEUED waits for its claim, GRANTED is claimed, RUNNING runs its container, EXITED and FAILED stopped by themselves, ENDING asks for the container to be stopped, ENDED is over.
+ */
+export type AdhocLeaseState = 'QUEUED' | 'GRANTED' | 'RUNNING' | 'EXITED' | 'FAILED' | 'ENDING' | 'ENDED';
+
+export type ClaimAdhocLeaseRequest = {
+    /**
+     * The id of the CLI installation that claims. Keep it secret: every report needs it and no answer shows it.
+     */
+    claimant: string;
+    /**
+     * The name of the machine the container runs on.
+     */
+    host: string;
+};
+
+export type ClaimedAdhocLease = {
+    lease: AdhocLease;
+    spec: ClaimedLeaseSpec;
+};
+
+/**
+ * What the holder's CLI starts, and nothing else: it carries secrets, so do not log it. Give env to the container as its environment only, never to the docker client's own. Add no mount, privilege, device or network because of anything in the spec: the CLI alone decides those.
+ */
+export type ClaimedLeaseSpec = {
+    /**
+     * The workspace image, with this platform's own registry in its name.
+     */
+    image: string;
+    env?: {
+        [key: string]: string;
+    };
+    user?: string;
+    limits?: {
+        memory?: string;
+        memorySwap?: string;
+        pidsLimit?: number;
+        cpus?: string;
+        oomScoreAdj?: number;
+    };
+};
+
+export type ReportAdhocLeaseRequest = {
+    /**
+     * The claimant of the claim.
+     */
+    claimant: string;
+    /**
+     * RUNNING: the container runs; repeat it, it keeps the lease alive. EXITED: it ended by itself. FAILED: it could not start. ENDED: it is removed.
+     */
+    state: 'RUNNING' | 'EXITED' | 'FAILED' | 'ENDED';
+    /**
+     * A reason, cut to 2000 characters; ignored with RUNNING.
+     */
+    detail?: string | null;
+    /**
+     * The container's exit code, for EXITED, FAILED and ENDED.
+     */
+    exitCode?: number | null;
+};
+
 export type AdhocRemoval = {
     agentId: string;
     workspaceId: string;
@@ -213,7 +306,7 @@ export type DeclareWaitRequest = {
      */
     until?: 'joined' | 'released' | 'live' | 'failed';
     /**
-     * Wait on this release request's outcome, by its whole id (qits-ci-service-rr-12) or its whole uuid.
+     * Wait on this release request's outcome, by its whole id (qits-ci-service-rr-12). A whole uuid is replaced by that id, which qits-release is asked for.
      */
     releaseRequest?: string;
     /**
@@ -532,7 +625,7 @@ export type CreateProjectAgentWaitRequest = {
      */
     until?: string;
     /**
-     * Instead of a selection (qits-3651): wait on this release request's outcome, by its id (qits-ci-service-rr-12) or its whole uuid: FINALIZED (success: after the deployment for a deployable, at the release otherwise), REJECTED, CONFLICTED or FAILED; never an intermediate state. A REJECTED, CONFLICTED or FAILED the request is already in is old news: the wait fires on the next outcome after a refold. WITHDRAWN or OBSOLETE breaks it.
+     * Instead of a selection (qits-3651): wait on this release request's outcome, by its id (qits-ci-service-rr-12), or its whole uuid, for which qits-release is asked the id: FINALIZED (success: after the deployment for a deployable, at the release otherwise), REJECTED, CONFLICTED or FAILED; never an intermediate state. A REJECTED, CONFLICTED or FAILED the request is already in is old news: the wait fires on the next outcome after a refold. WITHDRAWN or OBSOLETE breaks it.
      */
     releaseRequest?: string;
 };
@@ -560,7 +653,7 @@ export type CreateWaitRequest = {
      */
     until?: string;
     /**
-     * Instead of a selection (qits-3651): wait on this release request's outcome, by its id (qits-ci-service-rr-12) or its whole uuid: FINALIZED (success: after the deployment for a deployable, at the release otherwise), REJECTED, CONFLICTED or FAILED; never an intermediate state. A REJECTED, CONFLICTED or FAILED the request is already in is old news: the wait fires on the next outcome after a refold. WITHDRAWN or OBSOLETE breaks it.
+     * Instead of a selection (qits-3651): wait on this release request's outcome, by its id (qits-ci-service-rr-12), or its whole uuid, for which qits-release is asked the id: FINALIZED (success: after the deployment for a deployable, at the release otherwise), REJECTED, CONFLICTED or FAILED; never an intermediate state. A REJECTED, CONFLICTED or FAILED the request is already in is old news: the wait fires on the next outcome after a refold. WITHDRAWN or OBSOLETE breaks it.
      */
     releaseRequest?: string;
     /**
@@ -693,6 +786,36 @@ export type LaunchPin = {
     image: string;
     version: string;
     launches: string;
+};
+
+export type PlacementNode = {
+    /**
+     * A node by its target's name, or * for every node.
+     */
+    name: string;
+    /**
+     * Its place in the order new placements try the nodes, from 1.
+     */
+    position: number;
+    addedAt: string;
+    /**
+     * Who put it in the list.
+     */
+    addedBy: string | null;
+};
+
+export type PlacementNodes = {
+    /**
+     * The nodes in the order they are tried. Empty: every new placement is a lease of qits-system.
+     */
+    nodes: Array<PlacementNode>;
+};
+
+export type PlacementNodesRequest = {
+    /**
+     * The nodes new workspace placements go to, by their targets' names, in the order they are tried; or * alone for every node. Empty or left out sends every new placement back to leases.
+     */
+    nodes?: Array<string>;
 };
 
 export type LaunchPins = {
@@ -1268,6 +1391,11 @@ export type WorkspaceDto = {
      * The name of the target the workspace is placed on, as qits-system last told it. Left out without a target, and while the name is not known: a missing name never proves that there is no target.
      */
     targetName?: string;
+    home?: WorkspaceHome;
+    /**
+     * The node nodes-control placed the workspace's container on (qits-5341), by its target's name. Left out while the workspace has no container there.
+     */
+    node?: string;
     oomKills: number | null;
     oomScope: string | null;
     queuedAt: string | null;
@@ -1325,6 +1453,11 @@ export type WorkspaceHistoryDto = {
 };
 
 export type WorkspacePlacement = 'DIRECT' | 'TARGET';
+
+/**
+ * Where the workspace's container is placed (qits-5341): a lease of qits-system, or a container that nodes-control places on a node. Left out while it has no placement yet: its next start chooses, by the placement nodes.
+ */
+export type WorkspaceHome = 'lease' | 'nodes';
 
 export type WorkspacePromptAttachmentDataDto = {
     id: string;
@@ -1662,6 +1795,108 @@ export type ReplaceAdhocAgentResponses = {
 };
 
 export type ReplaceAdhocAgentResponse = ReplaceAdhocAgentResponses[keyof ReplaceAdhocAgentResponses];
+
+export type ClaimAdhocLeaseData = {
+    body: ClaimAdhocLeaseRequest;
+    path: {
+        leaseId: string;
+    };
+    query?: never;
+    url: '/workspaces/api/adhoc/leases/{leaseId}/claim';
+};
+
+export type ClaimAdhocLeaseErrors = {
+    /**
+     * No claimant or no host.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * NOT_YOUR_LEASE: the caller is not the lease's holder with their own sign-in token.
+     */
+    403: ApiError;
+    /**
+     * NO_SUCH_LEASE: this service keeps no such lease.
+     */
+    404: ApiError;
+    /**
+     * LEASE_CLAIMED: another installation claimed it. LEASE_ENDING: its end was asked for, so stop the container and report ENDED. LEASE_NOT_RUNNING: its container EXITED or FAILED and is not started again.
+     */
+    409: ApiError;
+    /**
+     * LEASE_ENDED: it is over; ask for a new lease.
+     */
+    410: ApiError;
+    /**
+     * The request body is too large.
+     */
+    413: ApiError;
+};
+
+export type ClaimAdhocLeaseError = ClaimAdhocLeaseErrors[keyof ClaimAdhocLeaseErrors];
+
+export type ClaimAdhocLeaseResponses = {
+    /**
+     * The lease and its spec. The spec carries secrets, so the answer is not stored (Cache-Control: no-store).
+     */
+    200: ClaimedAdhocLease;
+};
+
+export type ClaimAdhocLeaseResponse = ClaimAdhocLeaseResponses[keyof ClaimAdhocLeaseResponses];
+
+export type ReportAdhocLeaseData = {
+    body: ReportAdhocLeaseRequest;
+    path: {
+        leaseId: string;
+    };
+    query?: never;
+    url: '/workspaces/api/adhoc/leases/{leaseId}/report';
+};
+
+export type ReportAdhocLeaseErrors = {
+    /**
+     * No claimant, an unknown state, or an exitCode out of range.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * NOT_YOUR_LEASE: the caller is not the lease's holder with their own sign-in token.
+     */
+    403: ApiError;
+    /**
+     * NO_SUCH_LEASE: this service keeps no such lease.
+     */
+    404: ApiError;
+    /**
+     * LEASE_NOT_CLAIMED: claim it first. LEASE_CLAIMED: another installation claimed it.
+     */
+    409: ApiError;
+    /**
+     * LEASE_ENDED: it is over, by its workspace or the grace time; stop the container.
+     */
+    410: ApiError;
+    /**
+     * The request body is too large.
+     */
+    413: ApiError;
+};
+
+export type ReportAdhocLeaseError = ReportAdhocLeaseErrors[keyof ReportAdhocLeaseErrors];
+
+export type ReportAdhocLeaseResponses = {
+    /**
+     * The lease after the report. GRANTED and RUNNING become what was reported, and ENDED becomes EXITED until this service ends the lease. ENDING stays with RUNNING and becomes ENDED with any other state. EXITED and FAILED stay.
+     */
+    200: AdhocLease;
+};
+
+export type ReportAdhocLeaseResponse = ReportAdhocLeaseResponses[keyof ReportAdhocLeaseResponses];
 
 export type DispatchAgentData = {
     body: DispatchAgentRequest;
@@ -3705,6 +3940,74 @@ export type ListLaunchPinsResponses = {
 
 export type ListLaunchPinsResponse = ListLaunchPinsResponses[keyof ListLaunchPinsResponses];
 
+export type ListPlacementNodesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/placement-nodes';
+};
+
+export type ListPlacementNodesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListPlacementNodesResponses = {
+    /**
+     * The list.
+     */
+    200: PlacementNodes;
+};
+
+export type ListPlacementNodesResponse = ListPlacementNodesResponses[keyof ListPlacementNodesResponses];
+
+export type PutPlacementNodesData = {
+    body: PlacementNodesRequest;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/placement-nodes';
+};
+
+export type PutPlacementNodesErrors = {
+    /**
+     * INVALID_PLACEMENT_NODES: a node named twice, * beside a node, or a node nodes-control does not have. Nothing changed.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A desk caller that is not the platform's delivery desk: the list is the whole platform's.
+     */
+    403: ApiError;
+    /**
+     * NODES_CONTROL_UNAVAILABLE: nodes-control could not be asked which nodes it has. Nothing changed.
+     */
+    409: ApiError;
+    /**
+     * The body is too large
+     */
+    413: ApiError;
+};
+
+export type PutPlacementNodesError = PutPlacementNodesErrors[keyof PutPlacementNodesErrors];
+
+export type PutPlacementNodesResponses = {
+    /**
+     * The list as it is now.
+     */
+    200: PlacementNodes;
+};
+
+export type PutPlacementNodesResponse = PutPlacementNodesResponses[keyof PutPlacementNodesResponses];
+
 export type ListProjectAgentsData = {
     body?: never;
     path: {
@@ -3893,6 +4196,10 @@ export type CreateProjectAgentWaitErrors = {
      * The body is too large
      */
     413: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
 
 export type CreateProjectAgentWaitError = CreateProjectAgentWaitErrors[keyof CreateProjectAgentWaitErrors];
@@ -4492,7 +4799,7 @@ export type EnsureWorkspaceContainerErrors = {
      */
     404: ApiError;
     /**
-     * The workspace was stopped while it was starting and that start's process is still open. `code` is WORKSPACE_STOPPED_DURING_START and the message names the process; retry once it has ended.
+     * The workspace was stopped while it was starting and that start's process is still open. `code` is WORKSPACE_STOPPED_DURING_START and the message names the process; retry once it has ended. NO_SPACE_AVAILABLE (qits-5341) when no node had the memory for a container placed through nodes-control, or none could take it now; the message says how much the best node has free, the workspace stays STOPPED with the same text, and nothing is queued. NODES_CONTROL_UNAVAILABLE when nodes-control did not take the call.
      */
     409: ApiError;
     /**

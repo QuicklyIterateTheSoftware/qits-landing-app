@@ -130,6 +130,24 @@ describe('agent labels', () => {
     expect(runtimeLabel('RUNNING')).toBe('running');
     expect(runtimeLabel(undefined)).toBe('runtime unknown');
     expect(placementNote({ placement: 'DIRECT' })).toBe('on the platform host');
+    // A container nodes-control placed (qits-5341) names its node, and says when it is away.
+    expect(placementNote({ placement: 'TARGET', home: 'nodes', node: 'ws-proof' })).toBe(
+      'on node ws-proof',
+    );
+    expect(placementNote({ placement: 'TARGET', home: 'nodes', node: null })).toBe(
+      'no node yet: its next start chooses one',
+    );
+    expect(
+      placementNote({
+        placement: 'TARGET',
+        home: 'nodes',
+        node: 'ws-proof',
+        runtimeError: 'node away: nodes-control has heard nothing of node ws-proof since …',
+      }),
+    ).toBe('on node ws-proof, which is away');
+    expect(placementNote({ placement: 'TARGET', home: 'lease', runtimeStatus: 'RUNNING' })).toBe(
+      'placed on a runner',
+    );
     expect(placementNote({ placement: 'RUNNER', runtimeStatus: 'RUNNING' })).toBe(
       'placed on a runner',
     );

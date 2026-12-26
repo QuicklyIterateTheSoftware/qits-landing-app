@@ -1,5 +1,6 @@
 import type { Consumed } from '@qits/angular';
 import type {
+  DeleteWorkspaceContainerResponses,
   EnsureWorkspaceContainerResponses,
   RecreateWorkspaceContainerResponses,
   StopWorkspaceContainerResponses,
@@ -34,6 +35,18 @@ export const STOP_CONTAINER = ['runtimeStatus', 'affectedAgentIds'] as const;
 export type StoppedContainer = Consumed<
   StopWorkspaceContainerResponses[200],
   typeof STOP_CONTAINER
+>;
+
+/**
+ * `CONTAINER_DELETE` (qits-5341): the slot once its container is deleted; on a workspace placed
+ * through nodes-control, once its placement is given up. The page reads the slot again.
+ */
+export const DELETE_CONTAINER = ['runtimeStatus'] as const;
+
+/** A slot whose container was deleted, cut to what the page reads. */
+export type DeletedContainer = Consumed<
+  DeleteWorkspaceContainerResponses[200],
+  typeof DELETE_CONTAINER
 >;
 
 /**

@@ -12,8 +12,9 @@ import type { InteractionSlug } from '../../interactions';
 import { workspacesGoldenMasters as masters } from '../../../testing/golden-masters';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import { REFUSAL_MESSAGE } from './agent-actions.consumes';
-import { ENSURE_CONTAINER, STOP_CONTAINER } from './container-actions.consumes';
+import { DELETE_CONTAINER, ENSURE_CONTAINER, STOP_CONTAINER } from './container-actions.consumes';
 import {
+  CONTAINER_DELETE,
   CONTAINER_ENSURE,
   CONTAINER_RECREATE,
   CONTAINER_STOP,
@@ -35,6 +36,10 @@ import { refusalOf } from './refusals';
  *   is not connected" (400: the working tree cannot be proved clean). A successful recreate has no
  *   recording, so the success path is covered by the plain spec only.
  *
+ * - `deleteWorkspaceContainer` (qits-5341, Give up placement): "a stopped workspace slot" deletes its
+ *   container. qits-workspaces records no workspace placed on a node, nor the 409 `NO_SPACE_AVAILABLE`
+ *   of a start, so neither is bound yet; the plain specs cover them.
+ *
  * Does not bind the refusal of either write when qits-system cannot be asked about the slot's lease
  * (409 `TARGET_UNAVAILABLE`, "a workspace slot qits-system cannot be asked about"), the successor of
  * the retired offline-runner refusal (epic qits-1481, qits-1532); the plain spec covers it.
@@ -54,6 +59,7 @@ const OPERATIONS: readonly OwnedOperation[] = [
   'ensureWorkspaceContainer',
   'stopWorkspaceContainer',
   'recreateWorkspaceContainer',
+  'deleteWorkspaceContainer',
 ];
 
 const given = (
@@ -137,6 +143,18 @@ describe('qits-landing-app → qits-workspaces-service pact: a slot’s containe
       const outcome = await at(server.url, () => CONTAINER_STOP.fetch({ path: { id } }));
       expect(outcome.ok && outcome.value.runtimeStatus).toBe('STOPPED');
       expect(outcome.ok && outcome.value.affectedAgentIds?.length).toBe(1);
+    }));
+
+  it('give-up-workspace-placement: a stopped slot’s container is deleted', () =>
+    given(
+      STOPPED,
+      'deleteWorkspaceContainer',
+      'give-up-workspace-placement',
+      DELETE_CONTAINER,
+    ).executeTest(async (server) => {
+      const id = slotOf(STOPPED, 'deleteWorkspaceContainer');
+      const outcome = await at(server.url, () => CONTAINER_DELETE.fetch({ path: { id } }));
+      expect(outcome.ok && outcome.value.runtimeStatus).toBe('STOPPED');
     }));
 
   it('recreate-workspace-container: a working tree nobody can prove clean is refused', () =>

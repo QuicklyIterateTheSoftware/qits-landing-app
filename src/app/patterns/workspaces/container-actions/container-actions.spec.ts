@@ -43,7 +43,7 @@ const HOSTED = {
 })
 class Host {
   readonly hosted = HOSTED;
-  readonly slot = signal<Pick<SlotDetail, 'id' | 'runtimeStatus'>>({
+  readonly slot = signal<Pick<SlotDetail, 'id' | 'runtimeStatus' | 'home' | 'node'>>({
     id: ID,
     runtimeStatus: 'STOPPED',
   });
@@ -66,11 +66,12 @@ describe('ContainerActions', () => {
 
   afterEach(() => http.verify());
 
-  function render(runtimeStatus: string) {
+  function render(runtimeStatus: string, placed: Pick<SlotDetail, 'home' | 'node'> = {}) {
     const fixture = TestBed.createComponent(Host);
     fixture.componentInstance.slot.set({
       id: ID,
       runtimeStatus: runtimeStatus as SlotDetail['runtimeStatus'],
+      ...placed,
     });
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
@@ -171,5 +172,65 @@ describe('ContainerActions', () => {
       .flush(body, { status: 400, statusText: 'Bad Request' });
     await answered(fixture);
     expect(text()).toContain(`That did not work — 400 ${body.message}`);
+  });
+
+  it('offers to give a placement up only for a workspace placed on a node', () => {
+    expect(render('STOPPED').button('Give up placement')).toBeUndefined();
+    expect(render('STOPPED', { home: 'lease' }).button('Give up placement')).toBeUndefined();
+    expect(
+      render('STOPPED', { home: 'nodes', node: 'ws-proof' }).button('Give up placement'),
+    ).toBeDefined();
+  });
+
+  it('warns that /workspace is lost before it gives the placement up', async () => {
+    const { fixture, button, text } = render('RUNNING', { home: 'nodes', node: 'ws-proof' });
+    button('Give up placement').click();
+    fixture.detectChanges();
+    http.expectNone(`${SLOT}/delete-container`);
+    const warning = () =>
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('[data-give-up-warning]')
+        ?.textContent?.replace(/\s+/g, ' ');
+    expect(warning()).toContain(
+      'Giving the placement up ends the container on node ws-proof for good, and /workspace is lost',
+    );
+    button('Cancel').click();
+    fixture.detectChanges();
+    expect(warning()).toBeUndefined();
+    expect(text()).not.toContain('Giving the placement up');
+    button('Give up placement').click();
+    fixture.detectChanges();
+    button('Confirm: lose /workspace?').click();
+    await settle();
+    // No recording holds a workspace placed on a node: the recorded delete of a stopped slot's
+    // container, which on a nodes workspace gives its placement up.
+    const deletion = http.expectOne(`${SLOT}/delete-container`);
+    expect(deletion.request.method).toBe('POST');
+    deletion.flush(workspacesGoldenMaster(STOPPED, 'deleteWorkspaceContainer'));
+    await answered(fixture);
+    expect(fixture.componentInstance.changed).toBe(1);
+    expect(text()).not.toContain('That did not work');
+  });
+
+  it('says “no space available” when no node has the memory for a start', async () => {
+    const { fixture, button, text } = render('STOPPED', { home: 'nodes' });
+    button('Start').click();
+    await settle();
+    // No recording holds this refusal yet: qits-workspaces' NO_SPACE_AVAILABLE, in its own words
+    // (lifecycle/nodes.go), on the shape of the recorded 409.
+    http.expectOne(`${SLOT}/ensure-container`).flush(
+      {
+        ...workspacesGoldenMaster<object>(OFFLINE, 'ensureWorkspaceContainer'),
+        code: 'NO_SPACE_AVAILABLE',
+        message:
+          'no space available: 6144 MiB were asked for, and the most that a fitting node has free is 512 MiB',
+      },
+      { status: 409, statusText: 'Conflict' },
+    );
+    await answered(fixture);
+    expect(text()).toContain(
+      'No space available: 6144 MiB were asked for, and the most that a fitting node has free is 512 MiB. Nothing is queued: start it again later.',
+    );
+    expect(text()).not.toContain('That did not work');
   });
 });

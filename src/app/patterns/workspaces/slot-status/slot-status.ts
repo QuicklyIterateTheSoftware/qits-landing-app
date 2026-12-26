@@ -5,6 +5,7 @@ import { isAdhoc } from '$core/workspaces/adhoc';
 import type { SlotDetail } from '$core/workspaces/agents.consumes';
 import {
   daemonState,
+  nodeAway,
   placementNote,
   relativeSince,
   runtimeLabel,
@@ -34,7 +35,9 @@ const RUNTIME_TONES: Readonly<Record<string, ChipTone>> = {
  *
  * No longer shows which runner a slot is placed on (epic qits-1481): qits-workspaces-service drops
  * `workspace.runner`, so `placementNote` says only that a slot waits or is offline, with no name.
- * A later change adds the execution target back from the lease.
+ * A later change adds the execution target back from the lease. A workspace placed through
+ * nodes-control (qits-5341) names its node instead, and "node away" while nodes-control has heard
+ * nothing of that node (its runtime detail, shown beside it, says since when).
  *
  * It marks what it shows (qits-2141): the strip is the slot (`qitsEntity`, by `id`), each value its
  * field or the fields its words are derived from. The agents' count is the page's, not the slot's:
@@ -63,9 +66,29 @@ const RUNTIME_TONES: Readonly<Record<string, ChipTone>> = {
         <span
           class="text-fg-muted"
           [fieldOf]="slot()"
-          [qitsField]="{ derived: ['placement', 'runtimeStatus', 'queuedAt', 'adhoc'] }"
+          [qitsField]="{
+            derived: [
+              'placement',
+              'home',
+              'node',
+              'runtimeStatus',
+              'runtimeError',
+              'queuedAt',
+              'adhoc',
+            ],
+          }"
+          data-placement
           >{{ placement() }}</span
         >
+        @if (away()) {
+          <ui-chip
+            label="node away"
+            tone="failed"
+            [fieldOf]="slot()"
+            [qitsField]="{ derived: ['home', 'runtimeError'] }"
+            data-node-away
+          />
+        }
         @if (slot().runtimeError; as fault) {
           <span class="text-danger" role="alert" [fieldOf]="slot()" qitsField="runtimeError">{{
             fault
@@ -164,6 +187,7 @@ export class SlotStatus {
   );
   protected readonly adhoc = computed(() => isAdhoc(this.slot()));
   protected readonly placement = computed(() => placementNote(this.slot()));
+  protected readonly away = computed(() => nodeAway(this.slot()));
   protected readonly daemon = computed(() => daemonState(this.slot()));
   protected readonly daemonSince = computed(() => {
     const at = this.slot().daemonConnectedAt;

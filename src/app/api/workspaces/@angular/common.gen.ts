@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CancelWaitData, CancelWaitResponse, CaptureWorkData, CaptureWorkResponse, CleanupBranchData, CleanupBranchResponse, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentData, CreateAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, CreateWaitData, CreateWaitResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, DispatchAgentData, DispatchAgentResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetMeData, GetMeResponse, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListProjectAgentsData, ListProjectAgentsResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListWaitsData, ListWaitsResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, PutProjectAgentsData, PutProjectAgentsResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ReplaceAdhocAgentData, ReplaceAdhocAgentResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, StartAdhocAgentData, StartAdhocAgentResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SweepBranchesData, SweepBranchesResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse, UploadAgentImageData, UploadAgentImageResponse } from '../types.gen';
+import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CancelWaitData, CancelWaitResponse, CaptureWorkData, CaptureWorkResponse, ClaimAdhocLeaseData, ClaimAdhocLeaseResponse, CleanupBranchData, CleanupBranchResponse, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentData, CreateAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, CreateWaitData, CreateWaitResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, DispatchAgentData, DispatchAgentResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetMeData, GetMeResponse, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListPlacementNodesData, ListPlacementNodesResponse, ListProjectAgentsData, ListProjectAgentsResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListWaitsData, ListWaitsResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, PutPlacementNodesData, PutPlacementNodesResponse, PutProjectAgentsData, PutProjectAgentsResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ReplaceAdhocAgentData, ReplaceAdhocAgentResponse, ReportAdhocLeaseData, ReportAdhocLeaseResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, StartAdhocAgentData, StartAdhocAgentResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SweepBranchesData, SweepBranchesResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse, UploadAgentImageData, UploadAgentImageResponse } from '../types.gen';
 
 /**
  * List your ad-hoc agents
@@ -87,6 +87,30 @@ export const replaceAdhocAgentRequest = <ThrowOnError extends boolean = false>(o
     responseStyle: 'data',
     method: 'POST',
     url: '/workspaces/api/adhoc/agents/{id}/replace',
+    ...options
+});
+
+/**
+ * Claim an ad-hoc workspace's lease and get its spec
+ *
+ * Only the lease's holder may, with the token they got by signing in: no role alone opens it, nor a token of an agent, a desk or a service. The lease becomes GRANTED. The same claimant may claim again while it is GRANTED or RUNNING and gets the same answer. Report RUNNING within the grace time (QITS_WORKSPACES_ADHOC_REPORT_GRACE, 10 minutes), and keep reporting.
+ */
+export const claimAdhocLeaseRequest = <ThrowOnError extends boolean = false>(options: Options<ClaimAdhocLeaseData, ThrowOnError>): HttpRequest<ClaimAdhocLeaseResponse> => (options?.client ?? client).requestOptions<ClaimAdhocLeaseResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/adhoc/leases/{leaseId}/claim',
+    ...options
+});
+
+/**
+ * Say what the container of a claimed ad-hoc lease does
+ *
+ * Only the lease's holder may, with the claimant of the claim. Without a report for the grace time (QITS_WORKSPACES_ADHOC_REPORT_GRACE, 10 minutes) the lease ends. Read the answer's state: ENDING asks for the container to be stopped and ENDED to be reported.
+ */
+export const reportAdhocLeaseRequest = <ThrowOnError extends boolean = false>(options: Options<ReportAdhocLeaseData, ThrowOnError>): HttpRequest<ReportAdhocLeaseResponse> => (options?.client ?? client).requestOptions<ReportAdhocLeaseResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/adhoc/leases/{leaseId}/report',
     ...options
 });
 
@@ -351,7 +375,7 @@ export const restartAgentRequest = <ThrowOnError extends boolean = false>(option
 /**
  * Renew the agent's qits-idp token
  *
- * Gives a live agent a new qits-idp token without ending it (qits-4742): a token with the same claims and Git refs is minted and stored, a RUNNING agent's harness is started again on its session so it reads the new `QITS_TOKEN`, and the old token is revoked. A QUEUED or STOPPED agent is not started; its next start carries the new token. A standing agent's project-agent token is rotated in place by qits-idp: the same token id, a new value. No token value is answered. A caller holding only `qits:system` is refused (403), though the role check admits it; one holding a person's role as well is that person.
+ * Gives a live agent a new qits-idp token without ending it (qits-4742): a token with the same claims and Git refs is minted and stored, a RUNNING agent's harness is started again on its session so it reads the new `QITS_TOKEN`, and the old token is revoked. A QUEUED or STOPPED agent is not started; its next start carries the new token. An ad-hoc agent is stopped, not restarted. A standing agent's project-agent token is rotated in place by qits-idp: the same token id, a new value. No token value is answered. A caller holding only `qits:system` is refused (403), though the role check admits it; one holding a person's role as well is that person.
  */
 export const renewAgentTokenRequest = <ThrowOnError extends boolean = false>(options: Options<RenewAgentTokenData, ThrowOnError>): HttpRequest<RenewAgentTokenResponse> => (options?.client ?? client).requestOptions<RenewAgentTokenResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -541,6 +565,30 @@ export const listLaunchPinsRequest = <ThrowOnError extends boolean = false>(opti
     responseStyle: 'data',
     method: 'GET',
     url: '/workspaces/api/pins',
+    ...options
+});
+
+/**
+ * The nodes new workspace placements go to
+ *
+ * In the order they are tried (qits-5341). Empty: every new placement is a lease of qits-system, as before. * alone is every node nodes-control has.
+ */
+export const listPlacementNodesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListPlacementNodesData, ThrowOnError>): HttpRequest<ListPlacementNodesResponse> => (options?.client ?? client).requestOptions<ListPlacementNodesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/placement-nodes',
+    ...options
+});
+
+/**
+ * Replace the nodes new workspace placements go to
+ *
+ * The whole ordered list (qits-5341). Each name is a node nodes-control has, by its target's name, or the list is * alone. Every new placement reads it, so a change holds from the next start on; workspaces placed on a node before stay there until their placement is given up or they end.
+ */
+export const putPlacementNodesRequest = <ThrowOnError extends boolean = false>(options: Options<PutPlacementNodesData, ThrowOnError>): HttpRequest<PutPlacementNodesResponse> => (options?.client ?? client).requestOptions<PutPlacementNodesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/workspaces/api/placement-nodes',
     ...options
 });
 
@@ -952,6 +1000,26 @@ export const replaceAdhocAgentResource = <ThrowOnError extends boolean = false>(
 });
 
 /**
+ * Claim an ad-hoc workspace's lease and get its spec
+ *
+ * Only the lease's holder may, with the token they got by signing in: no role alone opens it, nor a token of an agent, a desk or a service. The lease becomes GRANTED. The same claimant may claim again while it is GRANTED or RUNNING and gets the same answer. Report RUNNING within the grace time (QITS_WORKSPACES_ADHOC_REPORT_GRACE, 10 minutes), and keep reporting.
+ */
+export const claimAdhocLeaseResource = <ThrowOnError extends boolean = false>(options: () => Options<ClaimAdhocLeaseData, ThrowOnError> | undefined) => httpResource<ClaimAdhocLeaseResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? claimAdhocLeaseRequest(opts) : undefined;
+});
+
+/**
+ * Say what the container of a claimed ad-hoc lease does
+ *
+ * Only the lease's holder may, with the claimant of the claim. Without a report for the grace time (QITS_WORKSPACES_ADHOC_REPORT_GRACE, 10 minutes) the lease ends. Read the answer's state: ENDING asks for the container to be stopped and ENDED to be reported.
+ */
+export const reportAdhocLeaseResource = <ThrowOnError extends boolean = false>(options: () => Options<ReportAdhocLeaseData, ThrowOnError> | undefined) => httpResource<ReportAdhocLeaseResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? reportAdhocLeaseRequest(opts) : undefined;
+});
+
+/**
  * Dispatch
  */
 export const dispatchAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<DispatchAgentData, ThrowOnError> | undefined) => httpResource<DispatchAgentResponse>(() => {
@@ -1162,7 +1230,7 @@ export const restartAgentResource = <ThrowOnError extends boolean = false>(optio
 /**
  * Renew the agent's qits-idp token
  *
- * Gives a live agent a new qits-idp token without ending it (qits-4742): a token with the same claims and Git refs is minted and stored, a RUNNING agent's harness is started again on its session so it reads the new `QITS_TOKEN`, and the old token is revoked. A QUEUED or STOPPED agent is not started; its next start carries the new token. A standing agent's project-agent token is rotated in place by qits-idp: the same token id, a new value. No token value is answered. A caller holding only `qits:system` is refused (403), though the role check admits it; one holding a person's role as well is that person.
+ * Gives a live agent a new qits-idp token without ending it (qits-4742): a token with the same claims and Git refs is minted and stored, a RUNNING agent's harness is started again on its session so it reads the new `QITS_TOKEN`, and the old token is revoked. A QUEUED or STOPPED agent is not started; its next start carries the new token. An ad-hoc agent is stopped, not restarted. A standing agent's project-agent token is rotated in place by qits-idp: the same token id, a new value. No token value is answered. A caller holding only `qits:system` is refused (403), though the role check admits it; one holding a person's role as well is that person.
  */
 export const renewAgentTokenResource = <ThrowOnError extends boolean = false>(options: () => Options<RenewAgentTokenData, ThrowOnError> | undefined) => httpResource<RenewAgentTokenResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1315,6 +1383,26 @@ export const getWorkspaceAgentTranscriptResource = <ThrowOnError extends boolean
 export const listLaunchPinsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListLaunchPinsData, ThrowOnError> | undefined) => httpResource<ListLaunchPinsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listLaunchPinsRequest(opts) : undefined;
+});
+
+/**
+ * The nodes new workspace placements go to
+ *
+ * In the order they are tried (qits-5341). Empty: every new placement is a lease of qits-system, as before. * alone is every node nodes-control has.
+ */
+export const listPlacementNodesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListPlacementNodesData, ThrowOnError> | undefined) => httpResource<ListPlacementNodesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listPlacementNodesRequest(opts) : undefined;
+});
+
+/**
+ * Replace the nodes new workspace placements go to
+ *
+ * The whole ordered list (qits-5341). Each name is a node nodes-control has, by its target's name, or the list is * alone. Every new placement reads it, so a change holds from the next start on; workspaces placed on a node before stay there until their placement is given up or they end.
+ */
+export const putPlacementNodesResource = <ThrowOnError extends boolean = false>(options: () => Options<PutPlacementNodesData, ThrowOnError> | undefined) => httpResource<PutPlacementNodesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putPlacementNodesRequest(opts) : undefined;
 });
 
 /**
