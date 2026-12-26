@@ -170,6 +170,17 @@ const marks = {
                           />
                         </td>
                         <td class="py-1.5 whitespace-nowrap">
+                          @if (row.state !== 'removing') {
+                            <button
+                              type="button"
+                              [class]="button"
+                              [attr.aria-label]="'Remove ' + row.kind + ' ' + row.name"
+                              [attr.aria-expanded]="confirming() === key(row)"
+                              (click)="ask(row)"
+                            >
+                              Remove…
+                            </button>
+                          }
                           @if (confirming() === key(row)) {
                             <span class="mr-1 text-xs text-danger" role="status"
                               >Everything in it is lost for ever.</span
@@ -184,16 +195,6 @@ const marks = {
                             </button>
                             <button type="button" [class]="button" (click)="confirming.set(null)">
                               Keep it
-                            </button>
-                          } @else if (row.state !== 'removing') {
-                            <button
-                              type="button"
-                              [class]="button"
-                              [attr.aria-label]="'Remove ' + row.kind + ' ' + row.name"
-                              [attr.aria-expanded]="confirming() === key(row)"
-                              (click)="ask(row)"
-                            >
-                              Remove…
                             </button>
                           }
                         </td>
@@ -221,7 +222,7 @@ export class NodeOrphansPage {
   protected readonly marks = marks;
   protected readonly readForbiddenText = READ_FORBIDDEN;
   protected readonly button =
-    'mr-1 cursor-pointer rounded-md border border-line bg-surface px-2 py-0.5 text-xs font-semibold text-fg-soft hover:bg-surface-muted disabled:cursor-default disabled:opacity-60';
+    'mr-1 cursor-pointer rounded-md border border-line bg-surface px-2 py-0.5 text-xs font-semibold text-fg-soft hover:bg-surface-muted disabled:cursor-default disabled:opacity-60 aria-expanded:bg-accent-soft aria-expanded:text-fg';
   protected readonly dangerButton =
     'mr-1 cursor-pointer rounded-md border border-danger-line bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger hover:bg-surface-muted disabled:cursor-default disabled:opacity-60';
 

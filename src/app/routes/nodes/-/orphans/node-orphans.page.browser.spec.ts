@@ -1,5 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../../../testing/browser/golden-master';
 import {
@@ -7,6 +8,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
 
 const PROVIDER = 'nodes-control';
 const GIVEN_UP = 'a container that was given up, asked by an admin';
@@ -42,14 +44,31 @@ describe('NodeOrphansPage (screenshots)', () => {
     return opened;
   }
 
-  it('lists the orphans with when each goes by itself', async () => {
+  it.each(['loaded', 'shell menus'])(
+    'lists the orphans with when each goes by itself (%s)',
+    async (picture) => {
+      const opened = await render(GIVEN_UP);
+      const view = page.elementLocator(opened.page);
+      await expect.element(view.getByRole('heading', { name: 'Orphans' })).toBeVisible();
+      await expect.element(view.getByRole('link', { name: 'laptop' })).toBeVisible();
+      if (picture === 'loaded') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('loaded', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'loaded');
+      }
+    },
+  );
+
+  it('opens the page of an orphan’s node', async () => {
     const opened = await render(GIVEN_UP);
     const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('heading', { name: 'Orphans' })).toBeVisible();
-    await expect.element(view.getByRole('link', { name: 'laptop' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('loaded', { kind: 'DATA' });
+    await userEvent.click(view.getByRole('link', { name: 'laptop' }));
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/nodes/laptop'));
+    await opened.idle();
+    http.match(() => true).forEach((read) => read.flush(null, { status: 404, statusText: '' }));
   });
 
   it('says “never” of an orphan nobody gave up, and asks before it removes one', async () => {
@@ -58,6 +77,9 @@ describe('NodeOrphansPage (screenshots)', () => {
     await expect.element(view.getByText('never')).toBeVisible();
     await userEvent.click(view.getByRole('button', { name: 'Remove volume work' }));
     await expect.element(view.getByText('Everything in it is lost for ever.')).toBeVisible();
+    await expect
+      .element(view.getByRole('button', { name: 'Remove volume work' }))
+      .toHaveAttribute('aria-expanded', 'true');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('confirming', { kind: 'DATA' });
