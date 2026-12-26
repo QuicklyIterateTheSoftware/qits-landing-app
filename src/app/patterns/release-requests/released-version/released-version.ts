@@ -30,7 +30,7 @@ import { ProjectReleaseRequests } from '$core/projects/project-release-requests'
         >
       }
     } @else {
-      {{ version() }}
+      <span>{{ version() }}</span>
     }
   `,
 })

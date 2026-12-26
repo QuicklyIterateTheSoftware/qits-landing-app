@@ -220,11 +220,13 @@ describe('ImageDiff (screenshots)', () => {
     });
   });
 
-  it('starts again on side by side when another image is handed', async () => {
-    const { fixture, tab, open } = await modified(await base(), await touched());
+  it('compares the next image the same way, once it has loaded', async () => {
+    const { fixture, element, tab, open } = await modified(await base(), await touched());
     await open('overlay');
+    const drawn = () => element.querySelector<HTMLImageElement>('[data-overlay-after] img')?.src;
+    const first = drawn();
     fixture.componentInstance.after.set(side(await png(120, 80, '#16a34a')));
-    await expect.poll(() => tab('side').getAttribute('aria-selected')).toBe('true');
-    expect(tab('overlay').getAttribute('aria-selected')).toBe('false');
+    await expect.poll(() => drawn() ?? first).not.toBe(first);
+    expect(tab('overlay').getAttribute('aria-selected')).toBe('true');
   });
 });

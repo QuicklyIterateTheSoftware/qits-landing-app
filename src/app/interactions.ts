@@ -557,6 +557,18 @@ export const INTERACTIONS = {
    */
   'open-failed-test-code': 'A failed test’s code opens on the Code page',
   /**
+   * `release-contracts.ts` via `CONTRACT_CHANGES` (qits-5227): the Reports tab of a release request
+   * shows the pacts and provider states its fold adds, removes and changes.
+   */
+  'show-release-request-contracts':
+    'The Reports tab of a release request shows what it changes of the contracts',
+  /**
+   * `release-coverage.ts` via `CHANGED_COVERAGE` (qits-5227): the Reports tab of a release request
+   * shows the changed lines no test ran, beside the coverage of its test report (`TEST_REPORT`).
+   */
+  'show-release-request-coverage':
+    'The Reports tab of a release request shows the changed lines no test ran',
+  /**
    * `release-parity.ts` via `RELEASE_REQUEST_REPORTS` (qits-3721): the Reports tab of a release
    * request shows its fold's CLI/landing parity report, the delta against main (added, closed) and
    * the commit and ticket that introduced each entry.

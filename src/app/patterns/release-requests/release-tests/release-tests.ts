@@ -30,7 +30,9 @@ import type { ReleaseRequest } from '$core/release-requests/release-request.cons
 import { readAddressOf, sameAddress } from '$core/release-requests/release-request-writes';
 import {
   buildRuns,
+  comparedReport,
   failedBuildStep,
+  nothingToCompare,
   testFigures,
   testKey,
   testRows,
@@ -331,20 +333,18 @@ export class ReleaseTests {
   });
 
   /** The released version's figures; none when it is this request's own release. */
-  private readonly baseline = computed(() => {
-    const released = this.answer()?.released;
-    return released && released.request !== this.request().qualifiedId ? released : undefined;
-  });
+  private readonly baseline = computed(() =>
+    comparedReport(this.answer(), this.request().qualifiedId),
+  );
   protected readonly figures = computed(() => {
     const numbers = this.shown()?.numbers;
     return numbers ? testFigures(numbers, this.baseline()?.numbers) : [];
   });
   protected readonly against = computed(() => {
     const baseline = this.baseline();
-    if (baseline) return `Changes are against the newest released version, ${baseline.version}.`;
-    return this.answer()?.released
-      ? 'This request is the newest released version, so there is no other to compare with.'
-      : 'No released version has a test report to compare with.';
+    return baseline
+      ? `Changes are against the newest released version, ${baseline.version}.`
+      : nothingToCompare(this.answer());
   });
 
   private readonly query = toSignal(this.route.queryParamMap, {

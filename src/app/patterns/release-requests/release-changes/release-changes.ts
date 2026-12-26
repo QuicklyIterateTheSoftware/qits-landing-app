@@ -62,6 +62,7 @@ import {
   generatedName,
   screenshotCounts,
 } from '$core/release-requests/changed-files';
+import { parseRange } from '$core/code/line-range';
 import { releaseChangePages } from '$core/release-requests/release-change-pages';
 import {
   changeRows,
@@ -108,7 +109,9 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
  * All files are listed (qits-5227): the pages after the first are read while the tab is in use
  * (`releaseChangePages`). `?files=` filters them (`changed-files.ts`), the source changes unless
  * the address says otherwise, so generated pictures do not cover them. An open picture has Previous
- * and Next, also on the arrow keys, through the pictures of the filter.
+ * and Next, also on the arrow keys, through the pictures of the filter. `?lines=` (`12`, `12-20`)
+ * marks lines of the chosen file's diff, in the fold's numbers, and brings the reader there: the
+ * Reports tab's coverage links them.
  *
  * A submodule pin is not a file: choosing one shows the two pins and the sibling's commits between
  * them, and once its files are read they are nested directly under the pin's row, indented and
@@ -456,7 +459,22 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
               (showDiff)="textDiffOf.set(path())"
             />
           } @else if (path() && !inChangeSet() && !pages.reading() && !pages.stopped()) {
-            <p class="m-0 p-3 text-sm text-fg-muted">{{ path() }} is not changed by this fold.</p>
+            <p class="m-0 p-3 text-sm break-words text-fg-muted">
+              @if (renamedTo(); as renamed) {
+                {{ path() }} was renamed to
+                <a
+                  class="text-accent no-underline hover:underline"
+                  [routerLink]="[]"
+                  [queryParams]="{ path: renamed, lines: null }"
+                  queryParamsHandling="merge"
+                  [fieldOf]="set"
+                  [qitsField]="{ derived: ['files'] }"
+                  >{{ renamed }}</a
+                >.
+              } @else {
+                {{ path() }} is not changed by this fold.
+              }
+            </p>
           } @else if (image(); as shown) {
             @if (place(); as at) {
               <div class="mb-2 flex flex-wrap items-center gap-2 text-sm" data-stepper>
@@ -544,6 +562,7 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
                 [path]="diffRead() ? path() : ''"
                 [selectable]="selectable()"
                 [selection]="range()"
+                [marked]="marked()"
                 (selectionChange)="choose($event)"
                 [below]="below"
                 [belowLines]="belowLines()"
@@ -621,15 +640,16 @@ export class ReleaseChangesView {
   /** The repository the page is opened under (qits-2506); undefined under the project. */
   readonly repo = input<string | undefined>(undefined);
 
-  /** What the address says: the chosen file (`''` for none) and the filter. */
+  /** What the address says: the chosen file (`''` for none), the filter and the marked lines. */
   private readonly asked = toSignal(
     this.route.queryParamMap.pipe(
       map((params) => ({
         path: params.get('path') ?? '',
         filter: fileFilterOf(params.get('files')),
+        lines: parseRange(params.get('lines')),
       })),
     ),
-    { initialValue: { path: '', filter: undefined } },
+    { initialValue: { path: '', filter: undefined, lines: null } },
   );
 
   /**
@@ -875,6 +895,13 @@ export class ReleaseChangesView {
     return this.files().some((file) => file.path === path) || !!this.hoisted();
   });
 
+  /** Where the chosen path is now, when the fold renamed that file. */
+  protected readonly renamedTo = computed(() => {
+    const path = this.path();
+    return this.files().find((file) => file.changeType === 'RENAMED' && file.oldPath === path)
+      ?.path;
+  });
+
   /**
    * A chosen manifest waits for the dependency read, which decides whether its dependency changes
    * or its diff are shown; any other file does not.
@@ -1005,6 +1032,16 @@ export class ReleaseChangesView {
     return this.selectable() ? this.chosen() : null;
   }
 
+  /** The lines the address names. */
+  protected marked(): DiffRange | null {
+    return this.markedLines();
+  }
+
+  private readonly markedLines = computed((): DiffRange | null => {
+    const { path, lines } = this.asked();
+    return path && lines ? { start: lines.startLine, end: lines.endLine } : null;
+  });
+
   protected readonly anchor = computed((): AskedAnchor | undefined => {
     const range = this.range();
     return range ? { path: this.path(), lineStart: range.start, lineEnd: range.end } : undefined;
@@ -1057,6 +1094,7 @@ export class ReleaseChangesView {
 
   constructor() {
     this.keepChosenInSight();
+    this.goToMarkedLines();
     // A pin's read and an image's bytes are kept by key, so they start here, outside a reactive
     // context; the computeds read them by key.
     effect(() => {
@@ -1131,7 +1169,7 @@ export class ReleaseChangesView {
   protected open(path: string, replaceUrl = false): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { path },
+      queryParams: { path, lines: null },
       queryParamsHandling: 'merge',
       replaceUrl,
     });
@@ -1154,6 +1192,22 @@ export class ReleaseChangesView {
     if (!next) return;
     event.preventDefault();
     this.step(next);
+  }
+
+  /** Brings the reader to the marked lines, once per address, as soon as the diff has them. */
+  private goToMarkedLines(): void {
+    let gone = '';
+    afterRenderEffect(() => {
+      const lines = this.markedLines();
+      const key = lines ? `${this.path()}#${lines.start}-${lines.end}` : '';
+      if (!key) gone = '';
+      if (key === gone || !this.diffAnswer()) return;
+      const line = this.host.nativeElement.querySelector<HTMLElement>('[data-marked]');
+      if (!line) return;
+      gone = key;
+      line.scrollIntoView?.({ block: 'center' });
+      line.focus({ preventScroll: true });
+    });
   }
 
   /** Scrolls the list, and only it, to the chosen file once per choice. */

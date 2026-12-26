@@ -1,8 +1,8 @@
-import { elapsed } from '$core/reports/reports';
+import { elapsed, percentText, pointsDelta } from '$core/reports/reports';
 import type { ReleaseRequest } from './release-request.consumes';
-import type { ListedTest, TestNumbers } from './test-report.consumes';
+import type { ListedTest, TestNumbers, TestReportAnswer } from './test-report.consumes';
 
-/** The Tests tab's rules (qits-5226), over what qits-release answers. */
+/** The test report's rules (qits-5226, qits-5227), over what qits-release answers. */
 
 /**
  * A test as an address names it: its suite and name, and which of the tests of one name it is (from
@@ -128,6 +128,48 @@ export interface TestFigure {
   readonly tone?: 'worse' | 'better';
 }
 
+/** The released report `answer` is compared with; none when it is `request`'s own release. */
+export function comparedReport(
+  answer: TestReportAnswer | undefined,
+  request: string | null | undefined,
+): TestReportAnswer['released'] {
+  const released = answer?.released;
+  return released && released.request !== request ? released : null;
+}
+
+/** Why {@link comparedReport} found none, as a sentence. */
+export const nothingToCompare = (answer: TestReportAnswer | undefined): string =>
+  answer?.released
+    ? 'This request is the newest released version, so there is no other to compare with.'
+    : 'No released version has a test report to compare with.';
+
+/**
+ * How many of the measured lines a test ran, in percent; undefined when none was measured. Rounding
+ * never says 100 while a line is left, nor 0 while one ran.
+ */
+export function coveragePercent(numbers: TestNumbers | null | undefined): number | undefined {
+  if (!numbers?.lines) return undefined;
+  const covered = numbers.covered ?? 0;
+  const percent = (covered / numbers.lines) * 100;
+  if (covered >= numbers.lines || !covered) return percent;
+  return Math.min(99.9, Math.max(0.1, percent));
+}
+
+/** The coverage, with its change in points against `before` where both were measured. */
+export function coverageFigure(
+  numbers: TestNumbers,
+  before: TestNumbers | null | undefined,
+): TestFigure {
+  const label = 'Coverage';
+  const [now, was] = [coveragePercent(numbers), coveragePercent(before)];
+  if (now === undefined) return { label, value: 'Not measured' };
+  const value = percentText(now);
+  if (was === undefined) return { label, value };
+  const points = pointsDelta(now - was);
+  const tone = points.startsWith('+') ? 'better' : points.startsWith('−') ? 'worse' : undefined;
+  return { label, value, change: `${points} points`, tone };
+}
+
 /** The report's figures, each with its change against `before`. */
 export function testFigures(
   numbers: TestNumbers,
@@ -150,6 +192,7 @@ export function testFigures(
     figure('Failed', 'failed'),
     figure('Skipped', 'skipped'),
     figure('Test time', 'durationMs', testTime),
+    coverageFigure(numbers, before),
   ];
 }
 

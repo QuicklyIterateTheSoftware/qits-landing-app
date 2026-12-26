@@ -3,6 +3,7 @@ import type {
   ListReleaseRequestChangesResponses,
   ListReleaseRequestDependencyChangesResponses,
   GetReleaseRequestSubmoduleChangesResponses,
+  GetReleaseRequestContractChangesResponses,
 } from '../../api/release';
 import type { Consumed } from '@qits/angular';
 
@@ -86,6 +87,36 @@ export const GET_SUBMODULE_CHANGES = [
   'detail',
 ] as const;
 
+const stateNames = <const P extends string>(path: P) =>
+  [`${path}.added`, `${path}.removed`, `${path}.addedTotal`, `${path}.removedTotal`] as const;
+
+/**
+ * What the fold changes of the contracts its repository commits (qits-5227): the pacts it writes as
+ * consumer, and the provider states its golden masters declare (`providerStates`; those of a pact
+ * are the ones that pact relies on). Of the names and of `leftOut` the answer may hold fewer than
+ * the totals say.
+ */
+export const GET_CONTRACT_CHANGES = [
+  'state',
+  'mergedSha',
+  'base',
+  'baseTag',
+  'pacts[].change',
+  'pacts[].consumer',
+  'pacts[].provider',
+  'pacts[].path',
+  'pacts[].interactionsBefore',
+  'pacts[].interactionsAfter',
+  'pacts[].interactionsAdded',
+  'pacts[].interactionsRemoved',
+  'pacts[].interactionsChanged',
+  ...stateNames('pacts[].providerStates'),
+  ...stateNames('providerStates'),
+  'leftOut[].path',
+  'leftOut[].reason',
+  'leftOutTotal',
+] as const;
+
 /** The fold's changes. */
 export type ReleaseChanges = Consumed<
   ListReleaseRequestChangesResponses[200],
@@ -109,3 +140,12 @@ export type SubmoduleChanges = Consumed<
   GetReleaseRequestSubmoduleChangesResponses[200],
   typeof GET_SUBMODULE_CHANGES
 >;
+
+/** What the fold changes of the repository's contracts. */
+export type ContractChanges = Consumed<
+  GetReleaseRequestContractChangesResponses[200],
+  typeof GET_CONTRACT_CHANGES
+>;
+
+/** One pact the fold adds, removes or changes. */
+export type PactChange = ContractChanges['pacts'][number];

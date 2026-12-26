@@ -58,6 +58,12 @@ export function changesLede(
   return { before: `${count}${comparedWith(set)}${pins}`, version: null, after: '' };
 }
 
+/** What a commit that is no release's is compared with, as a sentence of its own. */
+export const comparedWithMain = (base: string): string =>
+  base === EMPTY_TREE
+    ? 'No release came before this request, so everything counts as new.'
+    : `Compared with main at ${base.slice(0, 7)}.`;
+
 function comparedWith({ mergedSha, base }: ReleaseChanges): string {
   if (!mergedSha) return ': nothing has been folded yet.';
   if (!base) return '.';

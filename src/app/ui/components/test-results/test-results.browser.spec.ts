@@ -5,7 +5,7 @@ import { testFigures } from '$core/release-requests/test-report';
 import { TestResultsView } from './test-results';
 
 /** Screenshots of a test report's figures, on synthetic ones (`src/app/ui/`, no backend). */
-const NOW = { tests: 456, failed: 3, skipped: 2, durationMs: 44_448 };
+const NOW = { tests: 456, failed: 3, skipped: 2, durationMs: 44_448, lines: 9000, covered: 7731 };
 
 @Component({
   imports: [TestResultsView],
@@ -17,8 +17,22 @@ const NOW = { tests: 456, failed: 3, skipped: 2, durationMs: 44_448 };
   `,
 })
 class Results {
-  readonly worse = testFigures(NOW, { tests: 450, failed: 1, skipped: 2, durationMs: 45_000 });
-  readonly better = testFigures(NOW, { tests: 460, failed: 9, skipped: 4, durationMs: 40_000 });
+  readonly worse = testFigures(NOW, {
+    tests: 450,
+    failed: 1,
+    skipped: 2,
+    durationMs: 45_000,
+    lines: 8800,
+    covered: 7700,
+  });
+  readonly better = testFigures(NOW, {
+    tests: 460,
+    failed: 9,
+    skipped: 4,
+    durationMs: 40_000,
+    lines: 8800,
+    covered: 7300,
+  });
   readonly alone = testFigures(NOW, null);
 }
 

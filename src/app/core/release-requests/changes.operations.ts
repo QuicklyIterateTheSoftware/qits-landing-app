@@ -1,12 +1,14 @@
 import { qitsOperation } from '@qits/angular';
 import {
   getReleaseRequestChangeDiff,
+  getReleaseRequestContractChanges,
   getReleaseRequestSubmoduleChangeDiff,
   getReleaseRequestSubmoduleChanges,
   listReleaseRequestChanges,
   listReleaseRequestDependencyChanges,
 } from '../../api/release';
 import {
+  GET_CONTRACT_CHANGES,
   GET_FILE_DIFF,
   GET_SUBMODULE_CHANGES,
   LIST_RELEASE_REQUEST_CHANGES,
@@ -67,4 +69,13 @@ export const SUBMODULE_FILE_DIFF = qitsOperation({
   method: 'GET',
   call: getReleaseRequestSubmoduleChangeDiff,
   consumes: GET_FILE_DIFF,
+});
+
+/** The pacts and provider states the fold adds, removes and changes, on the Reports tab (qits-5227). */
+export const CONTRACT_CHANGES = qitsOperation({
+  provider: 'qits-release-service',
+  operationId: 'getReleaseRequestContractChanges',
+  method: 'GET',
+  call: getReleaseRequestContractChanges,
+  consumes: GET_CONTRACT_CHANGES,
 });

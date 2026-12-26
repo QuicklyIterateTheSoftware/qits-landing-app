@@ -3741,6 +3741,12 @@
     {
       "provider": "qits-release-service",
       "state": "a folded release request on a released version",
+      "operationId": "getReleaseRequestContractChanges",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a folded release request on a released version",
       "operationId": "listReleaseRequestChanges",
       "route": "projects/:slug/releases/requests/:requestId"
     },
@@ -3860,8 +3866,32 @@
     },
     {
       "provider": "qits-release-service",
+      "state": "a release request that changes the contracts of its repository",
+      "operationId": "getReleaseRequestContractChanges",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
       "state": "a release request waiting for approval by a person",
       "operationId": "getReleaseRequestApprovalEligibility",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request whose contract changes are compared in part",
+      "operationId": "getReleaseRequestContractChanges",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request whose fold has no parity report",
+      "operationId": "getReleaseRequestReports",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request whose newer test report is outdated",
+      "operationId": "getReleaseRequestChangedCoverage",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
@@ -3903,6 +3933,12 @@
     {
       "provider": "qits-release-service",
       "state": "a release request with a test report",
+      "operationId": "getReleaseRequestChangedCoverage",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request with a test report",
       "operationId": "getReleaseRequestTest",
       "route": "projects/:slug/releases/requests/:requestId"
     },
@@ -3916,6 +3952,12 @@
       "provider": "qits-release-service",
       "state": "a release request with a test report",
       "operationId": "listReleaseRequestTests",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request without a test report",
+      "operationId": "getReleaseRequestChangedCoverage",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {

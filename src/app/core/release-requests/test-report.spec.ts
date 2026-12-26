@@ -3,6 +3,7 @@ import type { ListedTest } from './test-report.consumes';
 import {
   buildRuns,
   change,
+  coverageFigure,
   filterTests,
   suiteTotals,
   testFigures,
@@ -78,17 +79,44 @@ describe('test report', () => {
     ]);
   });
 
-  it('compares the figures; only more or fewer failures are worse or better', () => {
-    const now = { tests: 4, failed: 2, skipped: 1, durationMs: 1320 };
-    const before = { tests: 3, failed: 0, skipped: 1, durationMs: 900 };
+  it('compares the figures; only failures and coverage get worse or better', () => {
+    const now = { tests: 4, failed: 2, skipped: 1, durationMs: 1320, lines: 40, covered: 31 };
+    const before = { tests: 3, failed: 0, skipped: 1, durationMs: 900, lines: 38, covered: 30 };
     expect(testFigures(now, before)).toEqual([
       { label: 'Tests', value: '4', change: '+1', tone: undefined },
       { label: 'Failed', value: '2', change: '+2', tone: 'worse' },
       { label: 'Skipped', value: '1', change: '±0', tone: undefined },
       { label: 'Test time', value: '1.3 s', change: '+420 ms', tone: undefined },
+      { label: 'Coverage', value: '77.5%', change: '−1.4 points', tone: 'worse' },
     ]);
     expect(testFigures(before, now)[1].tone).toBe('better');
     expect(testFigures(now, null)[0]).toEqual({ label: 'Tests', value: '4' });
+  });
+
+  it('rounds no coverage to all or nothing, and compares only what was measured', () => {
+    const measured = (lines: number | null, covered: number | null) => ({
+      tests: 1,
+      failed: 0,
+      skipped: 0,
+      durationMs: 1,
+      lines,
+      covered,
+    });
+    const value = (lines: number | null, covered: number | null) =>
+      coverageFigure(measured(lines, covered), measured(null, null));
+    expect(value(null, null)).toEqual({ label: 'Coverage', value: 'Not measured' });
+    expect([value(10000, 9999), value(10000, 1), value(5, 5), value(5, 0)]).toEqual([
+      { label: 'Coverage', value: '99.9%' },
+      { label: 'Coverage', value: '0.1%' },
+      { label: 'Coverage', value: '100.0%' },
+      { label: 'Coverage', value: '0.0%' },
+    ]);
+    expect(coverageFigure(measured(10000, 5001), measured(10000, 5000))).toEqual({
+      label: 'Coverage',
+      value: '50.0%',
+      change: '±0.0 points',
+      tone: undefined,
+    });
   });
 
   it('knows a running build from one that ended', () => {

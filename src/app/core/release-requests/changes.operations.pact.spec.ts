@@ -12,6 +12,7 @@ import { addGoldenInteraction } from '@qits/angular/testing';
 import { assertPactPart } from '../../../testing/pact-part';
 import { heldBy, releaseGoldenMasters as masters } from '../../../testing/golden-masters';
 import {
+  CONTRACT_CHANGES,
   RELEASE_CHANGES,
   RELEASE_DEPENDENCY_CHANGES,
   RELEASE_FILE_DIFF,
@@ -41,6 +42,7 @@ const OPERATIONS = [
   'getReleaseRequestChangeDiff',
   'getReleaseRequestSubmoduleChanges',
   'getReleaseRequestSubmoduleChangeDiff',
+  'getReleaseRequestContractChanges',
 ];
 
 let dir = '';
@@ -122,6 +124,23 @@ describe('qits-landing-app → qits-release-service pact: changes', () => {
         expect(data?.baseTag).toBeTruthy();
       },
     ));
+
+  it.each([
+    ['a release request that changes the contracts of its repository', 'CHANGED'],
+    ['a release request whose contract changes are compared in part', 'INCOMPLETE'],
+    ['a release request that changes no contract of its repository', 'NOTHING_CHANGED'],
+    [STATES.released, 'NO_CONTRACTS'],
+  ])('show-release-request-contracts: the Reports tab reads %s', (state, is) =>
+    given('show-release-request-contracts', state, CONTRACT_CHANGES).executeTest(async (server) => {
+      const { params } = masters.operation(state, 'getReleaseRequestContractChanges');
+      const { data } = await at(server.url, () =>
+        CONTRACT_CHANGES.fetch({
+          path: { repoId: params['repoId'], requestId: params['requestId'] },
+        }),
+      );
+      expect(data?.state).toBe(is);
+    }),
+  );
 
   it('show-release-request-changes: the files after the first page', () =>
     given('show-release-request-changes', STATES.furtherPage, RELEASE_CHANGES).executeTest(

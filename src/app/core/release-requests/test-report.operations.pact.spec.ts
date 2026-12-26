@@ -9,12 +9,12 @@ import { join, resolve } from 'node:path';
 import { client as releaseClient } from '../../api/release/client.gen';
 import { provideHeyApiClient } from '../../api/release/client/client.gen';
 import { assertPactPart } from '../../../testing/pact-part';
-import { releaseGoldenMasters as masters } from '../../../testing/golden-masters';
+import { heldBy, releaseGoldenMasters as masters } from '../../../testing/golden-masters';
 import type { InteractionSlug } from '../../interactions';
-import { REPORT_TEST, REPORT_TESTS, TEST_REPORT } from './test-report.operations';
+import { CHANGED_COVERAGE, REPORT_TEST, REPORT_TESTS, TEST_REPORT } from './test-report.operations';
 
 /**
- * The Tests tab's part of `pacts/qits-landing-app_qits-release-service.json` (qits-5226,
+ * The Tests tab's and the Reports tab's (qits-5227) part of `pacts/qits-landing-app_qits-release-service.json` (qits-5226,
  * `test-report.operations.ts`; `assertPactPart`), from qits-release's recordings: a report with its
  * tests and one test whole, an outdated one and the refusal of a test after the report was replaced,
  * a pruned one, and a request that never had one.
@@ -22,7 +22,12 @@ import { REPORT_TEST, REPORT_TESTS, TEST_REPORT } from './test-report.operations
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-release-service';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
-const OPERATIONS = [TEST_REPORT.operationId, REPORT_TESTS.operationId, REPORT_TEST.operationId];
+const OPERATIONS = [
+  TEST_REPORT.operationId,
+  REPORT_TESTS.operationId,
+  REPORT_TEST.operationId,
+  CHANGED_COVERAGE.operationId,
+];
 
 const REPORTED = 'a release request with a test report';
 const OUTDATED = 'a release request whose newer test report is outdated';
@@ -103,6 +108,28 @@ describe('qits-landing-app → qits-release-service pact: test report', () => {
         expected ?? null,
       );
       expect(!!data?.released).toBe(!!expected);
+    }),
+  );
+
+  it.each([
+    [REPORTED, 'UNCOVERED'],
+    [OUTDATED, 'UNCOVERED'],
+    [PRUNED, 'PRUNED'],
+    [NONE, 'NO_REPORT'],
+    ['a release request whose changed lines a test ran', 'NOTHING_UNCOVERED'],
+    ['a release request whose changed lines are compared in part', 'INCOMPLETE'],
+    ['a release request whose test report has no coverage', 'NO_COVERAGE'],
+  ])('show-release-request-coverage: the Reports tab reads the changed lines of %s', (state, is) =>
+    given(
+      CHANGED_COVERAGE,
+      state,
+      'show-release-request-coverage',
+      heldBy(masters, state, CHANGED_COVERAGE.operationId, CHANGED_COVERAGE.consumes),
+    ).executeTest(async (server) => {
+      const { data } = await at(server.url, () =>
+        CHANGED_COVERAGE.fetch({ path: path(state, CHANGED_COVERAGE.operationId) }),
+      );
+      expect(data?.state).toBe(is);
     }),
   );
 

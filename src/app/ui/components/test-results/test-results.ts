@@ -12,7 +12,10 @@ import { Stat } from '$ui/components/stat/stat';
   imports: [Stat],
   host: { class: 'block text-sm' },
   template: `
-    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div
+      class="grid grid-cols-2 gap-2"
+      [class]="figures().length > 4 ? 'sm:grid-cols-5' : 'sm:grid-cols-4'"
+    >
       @for (figure of figures(); track figure.label) {
         <ui-stat [label]="figure.label" [attr.data-figure]="figure.label">
           {{ figure.value }}

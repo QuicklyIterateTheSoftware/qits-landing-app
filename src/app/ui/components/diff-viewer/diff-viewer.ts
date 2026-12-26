@@ -138,6 +138,9 @@ const CHOSEN_CLASSES: Readonly<Record<DiffLineKind, string>> = {
   context: 'bg-warning-soft text-fg',
 };
 
+const within = ({ newLine }: DiffLine, range: DiffRange | null): boolean =>
+  !!range && newLine !== undefined && newLine >= range.start && newLine <= range.end;
+
 /**
  * One file's unified diff, line by line, added lines green, removed red, hunk headers blue (ported
  * from `@qits/ui-components`' `qits-diff-viewer`). Without a `path` it asks for a file to be
@@ -154,6 +157,10 @@ const CHOSEN_CLASSES: Readonly<Record<DiffLineKind, string>> = {
  *   alone;
  * - a line of the same hunk before the range: the range starts there instead;
  * - a line after the range, or inside it: the range ends there instead (it grows or shrinks).
+ *
+ * `marked` is a range the caller points at, such as the one a link names: drawn like the chosen one,
+ * but it is no selection. Its first line can take the focus (`data-marked`), so the caller can bring
+ * the reader there.
  *
  * Under each line whose new number is in `belowLines`, the `below` template is drawn with that
  * number, as wide as the visible part of the diff; it does not scroll sideways with the code.
@@ -178,8 +185,14 @@ const CHOSEN_CLASSES: Readonly<Record<DiffLineKind, string>> = {
         <ol class="m-0 w-max min-w-full list-none p-0">
           @for (line of lines(); track $index) {
             @let chosen = isChosen(line);
-            <li>
-              <div class="flex font-mono text-xs" [class]="lineClass(line.kind, chosen)">
+            <li
+              [attr.data-marked]="startsMarked(line) || null"
+              [attr.tabindex]="startsMarked(line) ? -1 : null"
+            >
+              <div
+                class="flex font-mono text-xs"
+                [class]="lineClass(line.kind, chosen || isMarked(line))"
+              >
                 @if (digits(); as digits) {
                   <span
                     class="sticky left-0 z-1 flex shrink-0 border-r border-line bg-surface text-right text-fg-muted select-none"
@@ -248,6 +261,8 @@ export class DiffViewer {
   readonly selectable = input(false);
   /** The chosen range, marked in the diff; the caller sets it from `selectionChange`. */
   readonly selection = input<DiffRange | null>(null);
+  /** The range the caller points at; null for none. */
+  readonly marked = input<DiffRange | null>(null);
   /** Drawn under each line of `belowLines`, with its new line number. */
   readonly below = input<TemplateRef<unknown>>();
   /** The new line numbers `below` is drawn under. */
@@ -266,9 +281,16 @@ export class DiffViewer {
     return largest ? String(largest).length : 0;
   });
 
-  protected isChosen({ newLine }: DiffLine): boolean {
-    const range = this.selection();
-    return !!range && newLine !== undefined && newLine >= range.start && newLine <= range.end;
+  protected isChosen(line: DiffLine): boolean {
+    return within(line, this.selection());
+  }
+
+  protected isMarked(line: DiffLine): boolean {
+    return within(line, this.marked());
+  }
+
+  protected startsMarked({ newLine }: DiffLine): boolean {
+    return newLine !== undefined && newLine === this.marked()?.start;
   }
 
   protected lineClass(kind: DiffLineKind, chosen: boolean): string {

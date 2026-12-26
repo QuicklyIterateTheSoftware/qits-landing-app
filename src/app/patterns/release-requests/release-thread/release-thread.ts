@@ -103,7 +103,7 @@ type ThreadWrite = 'reply' | 'save' | 'resolve';
             <a
               class="min-w-0 font-mono text-xs break-all text-accent no-underline hover:underline"
               [routerLink]="[]"
-              [queryParams]="{ tab: 'changes', path: thread().anchor?.path }"
+              [queryParams]="{ tab: 'changes', path: thread().anchor?.path, lines: null }"
               queryParamsHandling="merge"
               [fieldOf]="thread()"
               [qitsField]="marks.anchor"
