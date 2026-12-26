@@ -12,16 +12,18 @@ import { openIssues } from '$core/work/open-issues';
 import { OpenIssues } from './open-issues';
 import { resourceStub } from '../../../../testing/resource-stub';
 import { testWorkLink } from '../../../../testing/work-link';
-import { flushProjectWork } from '../../../../testing/project-work';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const issue = {
   qualifiedId: 'qits-7',
+  projectSlug: 'qits',
   archetype: 'ISSUE',
   status: 'OPEN',
   title: 'CI retry refused',
 } as const;
+
+const OPEN = '/projects/api/work?archetype=ISSUE&status=OPEN';
 
 describe('openIssues', () => {
   it('keeps the open issues and nothing else', () => {
@@ -68,10 +70,9 @@ describe('OpenIssues', () => {
     });
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(OpenIssues);
-    fixture.componentRef.setInput('slug', 'qits');
     fixture.detectChanges();
     await settle();
-    flushProjectWork(http, 'qits', { entities: [{ ...issue, title }] });
+    http.expectOne(OPEN).flush({ entities: [{ ...issue, title }] });
     await settle();
     fixture.detectChanges();
     await settle();
@@ -114,6 +115,35 @@ describe('OpenIssues', () => {
     ]);
   });
 
+  it("uses each issue's own project for its link and the references in its texts (qits-5417)", async () => {
+    const { fixture, http, element } = await render('Wait for qits-5.');
+    // The list again, with an issue of another project beside the first.
+    button(element, 'Resolve').click();
+    await settle();
+    http.expectOne('/projects/api/work/qits-7/status').flush({ status: 'RESOLVED' });
+    await settle();
+    TestBed.tick();
+    await settle();
+    const other = { ...issue, qualifiedId: 'nodes-3', projectSlug: 'nodes', title: 'See nodes-4' };
+    http.expectOne(OPEN).flush({ entities: [issue, other] });
+    await settle();
+    fixture.detectChanges();
+    await settle();
+    http.expectOne('/projects/api/work/nodes-3').flush({ ...other, description: 'After idea:9.' });
+    await settle();
+    fixture.detectChanges();
+    const rows = [...element.querySelectorAll('li')];
+    expect(rows.map((row) => row.querySelector('a')?.getAttribute('href'))).toEqual([
+      '/projects/qits/work/detail/qits-7',
+      '/projects/nodes/work/detail/nodes-3',
+    ]);
+    expect(rows.map((row) => row.querySelector('span')?.textContent?.trim())).toEqual([
+      'qits',
+      'nodes',
+    ]);
+    expect(asked).toContainEqual(['nodes', ['nodes-4']]);
+  });
+
   const button = (element: HTMLElement, text: string) =>
     Array.from(element.querySelectorAll('button')).find((b) => b.textContent?.includes(text))!;
 
@@ -148,8 +178,8 @@ describe('OpenIssues', () => {
     await settle();
     TestBed.tick();
     await settle();
-    // The move went through: the project's work is read again, and the issue leaves the list.
-    flushProjectWork(http, 'qits', { entities: [] });
+    // The move went through: the open issues are read again, and the issue leaves the list.
+    http.expectOne(OPEN).flush({ entities: [] });
     await settle();
     fixture.detectChanges();
     expect(element.querySelectorAll('li')).toHaveLength(0);

@@ -12,7 +12,7 @@
  * `openRoute(url, reads)` navigates there and answers the frame's own reads from golden masters
  * (`FrameReads`), and nothing else: a page spec answers only its page's reads. Where a page reads
  * the same thing as the frame (the project list, the project's release requests, its ACTIVE agents,
- * its work, the open workspaces), the helper answers every request for that URL (the page's and the frame's
+ * its work, the open issues, the open workspaces), the helper answers every request for that URL (the page's and the frame's
  * may be two) in the state the spec names, or leaves them all to the spec (`'unanswered'`, which
  * then answers each, `http.match`). The shell is shown in one settled state: the
  * viewport the spec sets, its menus closed. Its own states are `shell.layout.browser.spec.ts`'s.
@@ -192,13 +192,17 @@ export interface FrameReads {
   readonly workspaces?: string;
   /**
    * qits-projects' `listProjectWork` of the open project, each read `isWorkListUrl` names, all
-   * with this one recording: the shell's desk badge on every page of an open project (its OPEN
-   * issues, `ProjectOpenIssues`, qits-2976, qits-5108), and `SelectedWork`'s reads for the work
-   * pages and the agent pages' needs (qits-2494). Default `'a project with no work'`: no badge. A
-   * spec that answers them itself (the work section's, the Desk's) passes `'unanswered'`, and
-   * answers the badge's read too (`workListReads`).
+   * with this one recording: `SelectedWork`'s reads for the work pages and the agent pages' needs
+   * (qits-2494). Default `'a project with no work'`. A spec that answers them itself (the work
+   * section's) passes `'unanswered'` (`workListReads`).
    */
   readonly work?: string;
+  /**
+   * qits-projects' `listWork` of the OPEN issues of all projects: the shell's desk badge on every
+   * page (`AllOpenIssues`, qits-5417), and the Desk's own list. Default `'a project with no work'`:
+   * no badge.
+   */
+  readonly openIssues?: string;
   /**
    * qits-system's `getTargetsUsage` (the top bar's nodes menu, qits-3963: its ring shows the
    * busiest node's CPU). Default `'a target reporting its usage'`.
@@ -253,9 +257,15 @@ const FRAME_READS: readonly FrameRead[] = [
   {
     key: 'work',
     fallback: 'a project with no work',
-    // The work pages' and the shell's reads, one recording for each (qits-5108, `isWorkListUrl`).
+    // The work pages' reads, one recording for each (qits-5108, `isWorkListUrl`).
     matches: (url) => isWorkListUrl(url),
     answer: (state) => goldenMaster(state, 'listProjectWork'),
+  },
+  {
+    key: 'openIssues',
+    fallback: 'a project with no work',
+    matches: (url) => url === '/projects/api/work?archetype=ISSUE&status=OPEN',
+    answer: (state) => goldenMaster(state, 'listWork'),
   },
   {
     key: 'nodes',

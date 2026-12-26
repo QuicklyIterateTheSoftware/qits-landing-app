@@ -3,18 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page } from 'vitest/browser';
-import { goldenMaster } from '../../../../../testing/browser/golden-master';
-import {
-  openRoute,
-  provideAppRoute,
-  type OpenedRoute,
-} from '../../../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
+import { goldenMaster } from '../../../testing/browser/golden-master';
+import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../testing/browser/shell-menus';
 
 /**
- * Screenshots of the Desk page inside the shell (`openRoute`). The open project is the recorded
- * one ("a project exists"), found by the URL's slug in the recorded project list, the same as the
- * other project pages' specs.
+ * Screenshots of the Desk page inside the shell (`openRoute`), at `/desk`, of no project
+ * (qits-5417). The open issues are the frame's answer: none, or those of "two projects with open
+ * issues".
  *
  * `listDeskTriggerMessages` is answered from qits-projects' golden masters: "a project whose desk
  * received a trigger message" (a work item's line and a release request's) and "a project whose
@@ -26,7 +22,7 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
  * is its own spec's: its reads are answered with an error (`leftFor`).
  */
 
-describe('ProjectDeskPage (screenshots)', () => {
+describe('DeskPage (screenshots)', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
@@ -40,17 +36,14 @@ describe('ProjectDeskPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  async function render() {
+  async function render(openIssues = 'a project with no work', width = 1140) {
     // Tall enough for every row: a screenshot shows only what is in the viewport.
-    await page.viewport(1140, 1000);
-    // The project's work, read by the shell (the desk icon's badge) and the open issues alike:
-    // the frame's answer for both.
-    const opened = await openRoute((project) => `/projects/${project.slug}/desk`, {
-      work: 'a project with no work',
-    });
+    await page.viewport(width, 1000);
+    // Read by the shell (the desk icon's badge) and the page alike: the frame's answer for both.
+    const opened = await openRoute('/desk', { openIssues });
     return {
       opened,
-      request: http.expectOne(`/projects/api/projects/${opened.project.slug}/desk-triggers`),
+      request: http.expectOne('/projects/api/projects/qits/desk-triggers'),
     };
   }
 
@@ -78,6 +71,62 @@ describe('ProjectDeskPage (screenshots)', () => {
       quiet = open.length ? 0 : quiet + 1;
     }
   }
+
+  /** Opens the Desk with the open issues of two projects, each issue's own read answered. */
+  async function withIssues(width: number) {
+    const { opened, request } = await render('two projects with open issues', width);
+    request.flush(await goldenMaster(RECEIVED, 'listDeskTriggerMessages'));
+    // The state records the list alone: one issue's own read is another state's, the other's fails,
+    // which draws no description.
+    const issue = await goldenMaster('a project with an open issue', 'getWork');
+    for (const read of http.match((req) => /^\/projects\/api\/work\/[^/?]+$/.test(req.url))) {
+      if (read.request.url.endsWith(`/${issue.qualifiedId}`)) read.flush(issue);
+      else read.flush(null, { status: 404, statusText: 'Not Found' });
+    }
+    await opened.settled();
+    return { opened, view: page.elementLocator(opened.page) };
+  }
+
+  it.each([390, 1140])(
+    'lists the open issues of all projects, each with its project, %ipx wide (qits-5417)',
+    async (width) => {
+      const { opened, view } = await withIssues(width);
+      const { entities } = await goldenMaster('two projects with open issues', 'listWork');
+      expect(
+        new Set(entities.map((issue: { projectSlug?: string }) => issue.projectSlug)).size,
+      ).toBe(2);
+      const rows = [...opened.page.querySelectorAll('app-open-issues li')];
+      expect(rows).toHaveLength(entities.length);
+      for (const [i, issue] of entities.entries()) {
+        await expect
+          .element(view.getByRole('link', { name: issue.qualifiedId, exact: true }))
+          .toHaveAttribute(
+            'href',
+            `/projects/${issue.projectSlug}/work/detail/${issue.qualifiedId}`,
+          );
+        expect(rows[i].textContent).toContain(issue.projectSlug);
+      }
+      await expect
+        .element(
+          page
+            .getByRole('banner')
+            .getByRole('link', { name: `Desk, ${entities.length} open issues`, exact: true }),
+        )
+        .toBeVisible();
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot(`open-issues-${width}`, { kind: 'DATA' });
+    },
+  );
+
+  it('leads a project’s old Desk address to the Desk (qits-5417)', async () => {
+    const opened = await openRoute((project) => `/projects/${project.slug}/desk?from=mail`);
+    http
+      .expectOne('/projects/api/projects/qits/desk-triggers')
+      .flush(await goldenMaster(RECEIVED, 'listDeskTriggerMessages'));
+    await opened.settled();
+    expect(TestBed.inject(Router).url).toBe('/desk?from=mail');
+  });
 
   /** The outcomes recorded so far, as `interaction:outcome`. */
   const fired = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
@@ -122,7 +171,7 @@ describe('ProjectDeskPage (screenshots)', () => {
     await view.getByRole('link', { name, exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual([`open-desk-line:${outcome}`]);
-    expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/${path}`);
+    expect(TestBed.inject(Router).url).toBe(`/projects/contract-00000001/${path}`);
   });
 
   it('links a line that names a comment to that comment', async () => {
@@ -143,7 +192,7 @@ describe('ProjectDeskPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-desk-line:workItem']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/work/detail/contract-00000001-1#comment-${commentId}`,
+      `/projects/contract-00000001/work/detail/contract-00000001-1#comment-${commentId}`,
     );
   });
 
@@ -162,7 +211,7 @@ describe('ProjectDeskPage (screenshots)', () => {
       await opened.settled();
       await expect
         .element(view.getByRole('alert'))
-        .toMatchTextContent('This project’s desk trigger messages could not be read.');
+        .toMatchTextContent('The desk trigger messages could not be read.');
       await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
       if (picture === 'error') {
         await expect

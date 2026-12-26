@@ -9,7 +9,7 @@ import { LIST_DESK_TRIGGER_MESSAGES } from './desk-triggers.consumes';
  */
 
 /**
- * The messages the project's delivery desk was sent by its desk triggers (epic qits-1604),
+ * The messages a project's delivery desk was sent by its desk triggers (epic qits-1604),
  * newest `openedAt` first: every window's state, delivery bookkeeping and the lines it collected.
  */
 export const DESK_TRIGGER_MESSAGES = qitsOperation({

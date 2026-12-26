@@ -299,9 +299,9 @@ describe('RefKinds', () => {
     expect(refs()).toEqual([]);
   });
 
-  it('leads @desk to the Desk of the text’s project', async () => {
+  it('leads @desk to the Desk', async () => {
     const { refs } = await render('ask @desk, not @ops');
-    expect(refs()).toEqual(['@desk → /projects/qits/desk']);
+    expect(refs()).toEqual(['@desk → /desk']);
   });
 
   it('reads nothing on the server', async () => {

@@ -13,7 +13,7 @@ export type WorkQuery = NonNullable<ListProjectWorkData['query']>;
  *   list, and the finished pieces an open epic still shows (its epic board's DONE rows and cards,
  *   its tally of verified tasks). The Archive, and a page of an item none of these holds, read the
  *   whole list instead.
- * - {@link OPEN_ISSUES_ONLY}: the Desk's open issues and the desk icon's badge.
+ * - {@link OPEN_ISSUES_ONLY}: the Desk's open issues and the desk icon's badge, of all projects.
  * - {@link REFINED_WORK}: a project card's count of work (`countsAsWork`: REFINED, for now).
  */
 
@@ -37,7 +37,7 @@ export const OPEN_WORK_QUERIES: readonly WorkQuery[] = [
   DONE_TASKS,
 ];
 
-/** The OPEN issues, all the Desk lists and the desk icon counts (`openIssues`). */
+/** The OPEN issues (of all projects, `listWork`), all the Desk lists and the desk icon counts (`openIssues`). */
 export const OPEN_ISSUES_ONLY = { archetype: 'ISSUE', status: 'OPEN' } as const satisfies WorkQuery;
 
 /** The REFINED items, of which a project card counts the epics and tickets (`countsAsWork`). */

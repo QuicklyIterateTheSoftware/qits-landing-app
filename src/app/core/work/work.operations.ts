@@ -3,6 +3,7 @@ import {
   addWorkComment,
   getWork,
   listProjectWork,
+  listWork,
   patchWork,
   setWorkStatus,
 } from '../../api/projects';
@@ -10,6 +11,7 @@ import { GET_WORK, WORK_COMMENT } from './work-detail.consumes';
 import { PATCH_WORK_INSPIRATION, WORK_REFUSAL } from './work-writes.consumes';
 import {
   LIST_ERROR_ISSUE_TICKETS,
+  LIST_OPEN_ISSUES,
   PROJECT_CARD_WORK as PROJECT_CARD_WORK_PATHS,
   SET_WORK_STATUS,
 } from './work.consumes';
@@ -35,18 +37,16 @@ export const PROJECT_CARD_WORK = qitsOperation({
 });
 
 /**
- * A project's OPEN issues (`listProjectWork` with `archetype=ISSUE&status=OPEN`, `OPEN_ISSUES_ONLY`,
- * qits-5108), as the Desk's open issues read them (qits-1819) and the desk icon counts them
- * (`ProjectOpenIssues`): the entries without their needs' rows, which `openIssues` still narrows to
- * the OPEN issues, each shown by its qualified id and title. The same paths as the card's, which is
- * what the store bound for it.
+ * The OPEN issues of all projects (`listWork` with `archetype=ISSUE&status=OPEN`,
+ * `OPEN_ISSUES_ONLY`, qits-5417), as the Desk's open issues read them (qits-1819) and the desk icon
+ * counts them (`AllOpenIssues`), which `openIssues` still narrows to the OPEN issues.
  */
 export const OPEN_ISSUES = qitsOperation({
   provider: 'qits-projects-goservice',
-  operationId: 'listProjectWork',
+  operationId: 'listWork',
   method: 'GET',
-  call: listProjectWork,
-  consumes: PROJECT_CARD_WORK_PATHS,
+  call: listWork,
+  consumes: LIST_OPEN_ISSUES,
 });
 
 /**

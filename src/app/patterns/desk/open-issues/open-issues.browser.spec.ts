@@ -17,12 +17,14 @@ import { OpenIssues } from './open-issues';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
+const OPEN_ISSUES = 'two projects with open issues';
 const OPEN_ISSUE = 'a project with an open issue';
 
 /**
- * Screenshots of the Desk's open issues (qits-1819), 40rem wide, on qits-projects' "a project with
- * an open issue" (qits-2039): the project's work (`listProjectWork`) holds one OPEN issue, read
- * on its own (`getWork`, `app-issue-description`), whose description shows below its title.
+ * Screenshots of the Desk's open issues (qits-1819), 40rem wide, on qits-projects' "two projects
+ * with open issues" (`listWork`, qits-5417). The first issue's own read (`getWork`,
+ * `app-issue-description`) is that of "a project with an open issue" (qits-2039), whose description
+ * shows below its title; the second's is recorded nowhere and fails, which draws none.
  *
  * An issue's id is a declared exit (`open-open-issue` `issue`, epic qits-2000), shown by
  * `open-issue` and followed once, to a stub of the issue's page.
@@ -58,16 +60,13 @@ describe('OpenIssues (screenshots)', () => {
 
   /** The recorded project's open issues, its work and the issue's description answered. */
   async function shown() {
-    const work = await goldenMaster(OPEN_ISSUE, 'listProjectWork');
+    const list = await goldenMaster(OPEN_ISSUES, 'listWork');
     const issue = await goldenMaster(OPEN_ISSUE, 'getWork');
     const fixture = TestBed.createComponent(OpenIssues);
-    fixture.componentRef.setInput('slug', 'contract-00000001');
     (fixture.nativeElement as HTMLElement).style.width = '40rem';
     fixture.detectChanges();
     await settle();
-    http
-      .expectOne(`/projects/api/projects/contract-00000001/work?archetype=ISSUE&status=OPEN`)
-      .flush(work);
+    http.expectOne('/projects/api/work?archetype=ISSUE&status=OPEN').flush(list);
     // Not `whenStable()`: the issue's own read, which drawing the row starts, is a pending task
     // until it is answered (qits-2146). Draw the row, and run the effect that starts that read.
     for (let i = 0; i < 3; i++) {
@@ -78,7 +77,11 @@ describe('OpenIssues (screenshots)', () => {
     await settle();
     // No project list: `SelectedProject` reads it once a URL names a project (qits-2146).
     http.expectNone('/projects/api/projects');
-    http.expectOne(`/projects/api/work/${issue.qualifiedId}`).flush(issue);
+    for (const { qualifiedId } of list.entities) {
+      const read = http.expectOne(`/projects/api/work/${qualifiedId}`);
+      if (qualifiedId === issue.qualifiedId) read.flush(issue);
+      else read.flush(null, { status: 404, statusText: 'Not Found' });
+    }
     await settle();
     await fixture.whenStable();
     fixture.detectChanges();

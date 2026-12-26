@@ -84,7 +84,7 @@ export class RefKinds {
   private readonly pages = outcomes('open-text-ref', {
     releaseRequest: exit('projects/:slug/releases/requests/:requestId'),
     idea: exit('projects/:slug/ideas/detail/:ideaId'),
-    desk: exit('projects/:slug/desk'),
+    desk: exit('desk'),
     repository: exit('projects/:slug/components/:repo'),
     workspace: exit('projects/:slug/workspaces/:slotId'),
     machine: exit('nodes/:node'),
@@ -195,10 +195,10 @@ export class RefKinds {
         return agent ? link(this.pages.agent, agent) : undefined;
       },
     },
-    // `@desk`: the project's Desk.
+    // `@desk`: the platform's one Desk.
     {
       candidate: (word) => word.kind === 'mention' && word.value === 'desk',
-      find: (_, { project }) => link(this.pages.desk, { slug: project }),
+      find: () => link(this.pages.desk, {}),
     },
   ];
 

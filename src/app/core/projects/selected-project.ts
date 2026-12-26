@@ -15,6 +15,9 @@ export function projectSlugOf(url: string): string | undefined {
   return match ? decodeURIComponent(match[1]) : undefined;
 }
 
+/** The Desk's URL. */
+const DESK = /^\/desk(?:[/?#]|$)/;
+
 /**
  * A project as the app keeps it: only the fields it reads (`projects.consumes.ts`), its slug among
  * them. The slug is the project's one name in the app (qits-4958): in the address, in every call,
@@ -32,7 +35,7 @@ export const hasSlug = (project: ListedProject | undefined): project is Project 
  *
  * The list is this root service's own `qitsResource` over `PROJECT_LIST` (qits-2146; it was
  * a store's): the shell and every project page share it, one request. It is read once a URL
- * names a project, and kept from then on, in the browser only (the server render has no session to
+ * names a project or is the Desk's, whose texts name items of every project, and kept from then on, in the browser only (the server render has no session to
  * send). The picker reads the list on its own, so a visit to the picker alone reads it once.
  *
  * Staleness (qits-1270): no event. qits-projects emits none for a project created, renamed or
@@ -55,13 +58,13 @@ export class SelectedProject {
   /** The slug in the URL, or undefined when no project is selected. */
   readonly slug = computed(() => projectSlugOf(this.url()));
 
-  /** Whether a URL has named a project yet: the list is read from then on, and kept. */
-  private readonly wanted = linkedSignal<string | undefined, boolean>({
-    source: this.slug,
-    computation: (slug, previous) => (previous?.value ?? false) || slug !== undefined,
+  /** Whether a URL has asked for the list yet: it is read from then on, and kept. */
+  private readonly wanted = linkedSignal<boolean, boolean>({
+    source: () => this.slug() !== undefined || DESK.test(this.url()),
+    computation: (asks, previous) => (previous?.value ?? false) || asks,
   });
 
-  /** Every project, once a URL named one. */
+  /** Every project, once a URL asked for them. */
   readonly projects = qitsResource(PROJECT_LIST, () =>
     this.browser && this.wanted() ? {} : undefined,
   );

@@ -34,10 +34,11 @@ import {
  *   project with refined work, the first of two projects, and a project with none: its REFINED
  *   items (`status=REFINED`, qits-5108);
  * - `show-open-issues` (`OPEN_ISSUES`, `WORK_ITEM`), the Desk's open issues and each issue's
- *   description, in "a project with an open issue" (qits-2039): its OPEN issues
- *   (`archetype=ISSUE&status=OPEN`, qits-5108);
+ *   description: the OPEN issues of all projects in "two projects with open issues" (`listWork`
+ *   with `archetype=ISSUE&status=OPEN`, qits-5417), one issue in "a project with an open issue"
+ *   (qits-2039);
  * - `show-open-issue-count` (`OPEN_ISSUES`), the desk icon's count of the same OPEN issues
- *   (`ProjectOpenIssues`, qits-5108);
+ *   (`AllOpenIssues`, qits-5417);
  * - `comment-on-work-item` (`ADD_WORK_COMMENT`), a comment on a ticket's thread, which the Desk's
  *   Comment and Resolve write (and the work item page's thread, through `WorkDetailStore`);
  * - `move-work-item` (`MOVE_WORK`), one recorded move per status, which the Desk's Resolve sends
@@ -56,8 +57,8 @@ import {
  * qits-projects records no patch of an inspiration, so the work item page's inspiration is covered
  * by its plain spec only, as it was under `WorkWritesStore`; an interaction follows the recording.
  *
- * The card's and the open issues' reads are narrowed (qits-5108), which no golden master records
- * yet: each is composed from its state's unfiltered recording (`narrowedTo`,
+ * The card's read is narrowed (qits-5108), which no golden master records
+ * yet: it is composed from its state's unfiltered recording (`narrowedTo`,
  * `src/testing/project-work.ts`), the recorded request with the query and the recorded entities the
  * door keeps for it.
  *
@@ -87,6 +88,8 @@ const OPERATIONS: readonly OwnedOperation[] = [
 ];
 
 const OPEN_ISSUE = 'a project with an open issue';
+/** The open issues of all projects, as the door lists them (qits-5417). */
+const OPEN_ISSUES_OF_TWO = 'two projects with open issues';
 const COMMENTED = 'a ticket with a comment';
 /** A ticket made from the error issue `0123456789abcdef0123456789abcdef` (qits-2538). */
 const FROM_ERROR_ISSUE = 'a ticket made from an error issue';
@@ -191,9 +194,6 @@ const cardRead = (url: string, state: string) =>
     }),
   );
 
-/** "a project with an open issue"'s OPEN issues (`OPEN_ISSUES_ONLY`, qits-5108). */
-const openIssuesOf = (state: string) => narrowedTo(masters, state, OPEN_ISSUES_ONLY);
-
 describe('qits-landing-app → qits-projects-goservice pact: the work operations', () => {
   afterAll(() => {
     projectsClient.setConfig({ baseUrl: '' });
@@ -247,36 +247,18 @@ describe('qits-landing-app → qits-projects-goservice pact: the work operations
     }));
 
   // The Desk's open issues (`open-issues.ts`, qits-1819): an OPEN issue (qits-2039).
-  it('show-open-issues: a project with an open issue', () =>
-    bound(
-      OPEN_ISSUES,
-      'show-open-issues',
-      OPEN_ISSUE,
-      OPEN_ISSUES.consumes,
-      openIssuesOf(OPEN_ISSUE),
-    ).executeTest(async (server) => {
-      const project = param(OPEN_ISSUE, 'listProjectWork', 'projectId');
-      const { data } = await at(server.url, () =>
-        OPEN_ISSUES.fetch({ path: { project }, query: OPEN_ISSUES_ONLY }),
-      );
+  it('show-open-issues: two projects with open issues', () =>
+    bound(OPEN_ISSUES, 'show-open-issues', OPEN_ISSUES_OF_TWO).executeTest(async (server) => {
+      const { data } = await at(server.url, () => OPEN_ISSUES.fetch({ query: OPEN_ISSUES_ONLY }));
       expect(data?.entities?.length).toBeGreaterThan(0);
       expect(data?.entities?.every(keptBy(wireQuery(OPEN_ISSUES_ONLY)))).toBe(true);
     }));
 
-  // The desk icon's badge (`ProjectOpenIssues`, qits-5108): the same OPEN issues, counted.
-  it('show-open-issue-count: a project with an open issue', () =>
-    bound(
-      OPEN_ISSUES,
-      'show-open-issue-count',
-      OPEN_ISSUE,
-      OPEN_ISSUES.consumes,
-      openIssuesOf(OPEN_ISSUE),
-    ).executeTest(async (server) => {
-      const project = param(OPEN_ISSUE, 'listProjectWork', 'projectId');
-      const { data } = await at(server.url, () =>
-        OPEN_ISSUES.fetch({ path: { project }, query: OPEN_ISSUES_ONLY }),
-      );
-      expect(data?.entities?.filter(keptBy(wireQuery(OPEN_ISSUES_ONLY)))).toHaveLength(1);
+  // The desk icon's badge (`AllOpenIssues`, qits-5417): the same OPEN issues, counted.
+  it('show-open-issue-count: two projects with open issues', () =>
+    bound(OPEN_ISSUES, 'show-open-issue-count', OPEN_ISSUES_OF_TWO).executeTest(async (server) => {
+      const { data } = await at(server.url, () => OPEN_ISSUES.fetch({ query: OPEN_ISSUES_ONLY }));
+      expect(data?.entities?.filter(keptBy(wireQuery(OPEN_ISSUES_ONLY)))).not.toHaveLength(0);
     }));
 
   // An error issue's page lists the tickets made from it (qits-2538): the project's work filtered

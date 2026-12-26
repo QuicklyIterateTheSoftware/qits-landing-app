@@ -1,20 +1,19 @@
 import type { HttpRequest } from '@angular/common/http';
 import type { HttpTestingController, TestRequest } from '@angular/common/http/testing';
-import { OPEN_ISSUES_ONLY, OPEN_WORK_QUERIES } from '$core/work/work-queries';
+import { OPEN_WORK_QUERIES } from '$core/work/work-queries';
 import { wireQuery } from '../project-work';
 
 /**
- * The reads of a project's work list every work page and the shell make (qits-5108): the four
- * open reads `SelectedWork` merges (`OPEN_WORK_QUERIES`), its whole list (the Archive, or an item
- * the open reads do not hold), and the shell's desk badge (`OPEN_ISSUES_ONLY`). Not a narrower
+ * The reads of a project's work list every work page makes (qits-5108): the four
+ * open reads `SelectedWork` merges (`OPEN_WORK_QUERIES`) and its whole list (the Archive, or an item
+ * the open reads do not hold). Not the shell's desk badge, which reads all projects (`listWork`,
+ * qits-5417), nor a narrower
  * read a pattern makes of its own (the project card's REFINED work, an error issue's tickets),
  * which its spec answers.
  */
 const QUERIES: ReadonlySet<string> = new Set([
   '',
-  ...[...OPEN_WORK_QUERIES, OPEN_ISSUES_ONLY].map((query) =>
-    new URLSearchParams(wireQuery(query)).toString(),
-  ),
+  ...OPEN_WORK_QUERIES.map((query) => new URLSearchParams(wireQuery(query)).toString()),
 ]);
 
 /** Whether `url` is one of those reads, of any project (`projectId` omitted) or of one. */
@@ -38,8 +37,7 @@ export const readsWorkList = (projectId: string) => (request: HttpRequest<unknow
  *
  * Each is answered with the whole recording, as it is: the golden-master guard takes a recording
  * or a part of one, never a filtered copy, and no recording narrows `listProjectWork` by these
- * queries yet. `SelectedWork` merges its reads by id, so the page draws the recording's work once;
- * the badge counts the OPEN issues of what it gets. A closed item the open reads would not hold
+ * queries yet. `SelectedWork` merges its reads by id, so the page draws the recording's work once. A closed item the open reads would not hold
  * in production is drawn here as it was before qits-5108.
  */
 export function workListReads(

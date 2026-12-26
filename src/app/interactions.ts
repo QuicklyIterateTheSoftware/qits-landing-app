@@ -79,11 +79,11 @@ export const INTERACTIONS = {
    */
   'show-open-work': 'The work pages show the project’s work that is not closed yet',
   /**
-   * `shell.layout.ts` via `ProjectOpenIssues` (`OPEN_ISSUES` with `archetype=ISSUE&status=OPEN`,
-   * qits-5108): the banner's desk icon counts the open project's OPEN issues on its red badge
+   * `shell.layout.ts` via `AllOpenIssues` (`OPEN_ISSUES` with `archetype=ISSUE&status=OPEN`,
+   * qits-5417): the banner's desk icon counts the OPEN issues of all projects on its red badge
    * (qits-2976).
    */
-  'show-open-issue-count': 'The desk icon counts the project’s open issues',
+  'show-open-issue-count': 'The desk icon counts the open issues of all projects',
   /**
    * `wrapper-closing.ts` via `WrapperClosings` (`WRAPPER_CLOSINGS`, qits-2146): a VERIFIED ticket's
    * line, in the lists and on its page, says how its wrapper closing stands (qits-1873).
@@ -213,11 +213,10 @@ export const INTERACTIONS = {
   'show-project-release-requests':
     'The Release Requests page lists the project’s open and recently finalized release requests',
   /**
-   * `project-desk.page.ts` via `DESK_TRIGGER_MESSAGES` (qits-2146): the Desk page lists the
-   * project’s delivery desk trigger messages, newest first.
+   * `desk.page.ts` via `DESK_TRIGGER_MESSAGES` (qits-2146): the Desk page lists the delivery
+   * desk's trigger messages, newest first.
    */
-  'show-project-desk':
-    'The Desk page lists the project’s delivery-desk trigger messages, newest first',
+  'show-project-desk': 'The Desk page lists the delivery desk’s trigger messages, newest first',
   /**
    * `observability-logs.page.ts` via `TELEMETRY_SOURCES` (qits-2313): the Observability section's
    * source picker lists the telemetry buffer's platform services, with counts and reach.
@@ -2100,16 +2099,17 @@ export const INTERACTIONS = {
    */
   'open-project-card': 'A project card in the picker opens its project, its work or its components',
   /**
-   * `project-desk.page.ts`: a trigger line's item on the Desk page opens the release request's
+   * `desk.page.ts`: a trigger line's item on the Desk page opens the release request's
    * page (`releaseRequest`) or the work item's (`workItem`), at the comment the line came from
    * when it names one. Navigates only, and names no pact (epic qits-2000).
    */
   'open-desk-line': 'A trigger line’s item on the Desk page opens its release request or work item',
   /**
    * `open-issues.ts` via `OPEN_ISSUES` and `issue-description.ts` via `WORK_ITEM` (qits-2146): the
-   * Desk page lists the project's open issues, each with its description (qits-1819).
+   * Desk page lists the open issues of all projects, each with its description (qits-1819).
    */
-  'show-open-issues': 'The Desk page lists the project’s open issues, each with its description',
+  'show-open-issues':
+    'The Desk page lists the open issues of all projects, each with its description',
   /**
    * `open-issues.ts`: an open issue's id on the Desk page opens the issue's page (`issue`).
    * Navigates only, and names no pact (epic qits-2000).
@@ -2335,9 +2335,9 @@ export const INTERACTIONS = {
     'A Deployments page below Deployments in the sidebar opens that page',
   /**
    * `shell.layout.ts`: the top bar's desk icon, at its right end and at every width (qits-2792),
-   * opens the open project's desk (qits-2484). Navigates only, and names no pact.
+   * opens the Desk, on every page (qits-2484, qits-5417). Navigates only, and names no pact.
    */
-  'open-project-desk': 'The top bar’s desk icon opens the project’s desk',
+  'open-project-desk': 'The top bar’s desk icon opens the Desk',
   /**
    * `shell.layout.ts`: Settings, with the gear's icon, at the sidebar's foot (the top bar's gear
    * until qits-2792) opens the open project's settings (`setup`). Navigates only, and names no pact

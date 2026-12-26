@@ -1,6 +1,7 @@
 import type {
   DispatchWorkResponses,
   ListProjectWorkResponses,
+  ListWorkResponses,
   ListWrapperClosingsResponses,
   SetWorkStatusResponses,
 } from '../../api/projects';
@@ -58,6 +59,23 @@ export const PROJECT_CARD_WORK = [
   'entities[].priority',
   'entities[].unmetNeeds',
 ] as const satisfies readonly (typeof LIST_PROJECT_WORK)[number][];
+
+/**
+ * `OPEN_ISSUES` (`work.operations.ts`, qits-5417): the open issues of all projects (`listWork`), each
+ * by its qualified id and title, with the project it belongs to.
+ */
+export const LIST_OPEN_ISSUES = [
+  'entities[].qualifiedId',
+  'entities[].projectSlug',
+  'entities[].title',
+  'entities[].archetype',
+  'entities[].status',
+] as const;
+
+/** One open issue, as the Desk lists it. */
+export type OpenIssue = NonNullable<
+  Consumed<ListWorkResponses[200], typeof LIST_OPEN_ISSUES>['entities']
+>[number];
 
 /** One work entity, cut to what the store reads. */
 export type WorkEntry = NonNullable<

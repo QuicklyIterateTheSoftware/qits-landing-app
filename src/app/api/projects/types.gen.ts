@@ -282,6 +282,10 @@ export type DeskTriggerEvent = {
      */
     itemRef: string;
     /**
+     * The slug of the project the item belongs to, which need not be the desk's own
+     */
+    projectSlug: string;
+    /**
      * What follows the item in brackets
      */
     label: string | null;
@@ -999,7 +1003,7 @@ export type LegalMove = {
     to: string;
     kind: TransitionKind;
     /**
-     * The quality gates the move has to pass, by name (ACCEPTANCE_CRITERIA: the entity carries acceptance criteria; PERSON_APPROVAL: a person makes the move — a browser session or a person's qits CLI, never a service client or asserted headers — or, while the project sets front_desk.delivery.start_refined, its delivery desk, or its project agent on an item assigned to it — or an ad-hoc agent, which a person leads, on an item of its project assigned to its name; CHILDREN_CLOSED: every child is DONE or DROPPED and a person or the delivery desk makes the move; CHILDREN_VERIFIED: every feature and task under it is VERIFIED, DONE or DROPPED; CONDITION_MET: a ticket closing straight to DONE is tagged CONDITION and a person or the delivery desk makes the move). Only a FORWARD, SKIP or CLOSE move has any, and the key is absent when there are none. A move that fails one is a 409 naming every failing gate.
+     * The quality gates the move has to pass, by name (ACCEPTANCE_CRITERIA: the entity carries acceptance criteria; PERSON_APPROVAL: a person makes the move — a browser session or a person's qits CLI, never a service client or asserted headers — or the platform's delivery desk, on an item of any project, while the project qits sets front_desk.delivery.start_refined — or a project agent, on an item of its project assigned to it, while its own project sets that — or an ad-hoc agent, which a person leads, on an item of its project assigned to its name; CHILDREN_CLOSED: every child is DONE or DROPPED and a person or the delivery desk makes the move; CHILDREN_VERIFIED: every feature and task under it is VERIFIED, DONE or DROPPED; CONDITION_MET: a ticket closing straight to DONE is tagged CONDITION and a person or the delivery desk makes the move). Only a FORWARD, SKIP or CLOSE move has any, and the key is absent when there are none. A move that fails one is a 409 naming every failing gate.
      */
     gates?: Array<string>;
 };
@@ -5579,6 +5583,90 @@ export type StopRefinementSessionResponses = {
 
 export type StopRefinementSessionResponse = StopRefinementSessionResponses[keyof StopRefinementSessionResponses];
 
+export type ListWorkData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * true: only the items not VERIFIED, DONE or DROPPED.
+         */
+        active?: boolean;
+        archetype?: string;
+        /**
+         * Only the items assigned to this name, matched exactly after trimming both. Excludes unassigned=true.
+         */
+        assignee?: string;
+        /**
+         * Only the items this user or agent holds: the user's subject at qits-idp, or the agent's id at qits-workspaces. Excludes unassigned=true.
+         */
+        assigneeId?: string;
+        /**
+         * Only the tickets made from this qits-observability error issue: its fingerprint, 32 lower-case hex digits, matched exactly.
+         */
+        errorIssue?: string;
+        /**
+         * At most this many items (1 to 200), the first after filtering and ordering.
+         */
+        limit?: number;
+        /**
+         * priority: the backlog order instead of oldest first — bugs first, then priority (highest first), then oldest by createdAt, then id.
+         */
+        order?: 'priority';
+        /**
+         * Only the DROPPED items closed with this outcome: DUPLICATE, RESOLVED_ELSEWHERE, SUPERSEDED, OBSOLETE, INVALID or WONT_DO.
+         */
+        outcome?: WorkOutcome;
+        /**
+         * Only the children of this entity (qualified id or UUID).
+         */
+        parent?: string;
+        status?: string;
+        /**
+         * Only the items naming this entity (qualified id or UUID) as their supersededBy.
+         */
+        supersededBy?: string;
+        /**
+         * Only the items carrying this tag: RESERVED_FOR_HUMAN (any case, or its kebab form reserved-for-human).
+         */
+        tag?: string;
+        /**
+         * true: only the work an agent may take — an epic or a ticket with no assignee, in REPORTED, READY_FOR_DEV, IMPLEMENTING, IMPLEMENTED or VERIFYING, not blocked, tagged neither RESERVED_FOR_HUMAN nor CONDITION, with no unmet need. Excludes assignee and assigneeId.
+         */
+        unassigned?: boolean;
+    };
+    url: '/projects/api/work';
+};
+
+export type ListWorkErrors = {
+    /**
+     * None of archetype, status and assigneeId, or a value the list of one project refuses too
+     */
+    400: Refusal;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such parent, or no such supersededBy entity
+     */
+    404: Refusal;
+};
+
+export type ListWorkError = ListWorkErrors[keyof ListWorkErrors];
+
+export type ListWorkResponses = {
+    /**
+     * The work entities
+     */
+    200: WorkList;
+};
+
+export type ListWorkResponse = ListWorkResponses[keyof ListWorkResponses];
+
 export type CreateWorkData = {
     body: WorkCreate;
     path?: never;
@@ -6449,7 +6537,7 @@ export type DispatchWorkErrors = {
      */
     401: unknown;
     /**
-     * A delivery desk reaching for another project's item, or a qits:desk-admin token without qits:desk
+     * A desk that is not the platform's reaching for another project's item, or a qits:desk-admin token without qits:desk
      */
     403: Refusal;
     /**
@@ -7060,7 +7148,7 @@ export type SetWorkStatusErrors = {
      */
     401: unknown;
     /**
-     * A platform service moving an epic, or an agent or the delivery desk moving an entity outside its own project; nothing is written
+     * A platform service moving an epic, or an agent, or a desk that is not the platform's, moving an entity outside its own project; nothing is written
      */
     403: Refusal;
     /**

@@ -5,12 +5,11 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { EMPTY } from 'rxjs';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { client as projectsClient } from '../../../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
+import { client as projectsClient } from '../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import { WEB_SOCKET } from '$core/platform/web-socket';
-import { goldenMaster } from '../../../../../testing/golden-masters';
-import { ProjectDeskPage } from './project-desk.page';
-import { flushProjectWork } from '../../../../../testing/project-work';
+import { goldenMaster } from '../../../testing/golden-masters';
+import { DeskPage } from './desk.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -46,6 +45,7 @@ const DELIVERED_MESSAGE = {
     {
       source: 'work-verified',
       itemRef: 'contract-00000001-1580',
+      projectSlug: 'contract-00000001',
       label: 'Desk triggers read door',
       cause: 'tok-workspace-agent-contract',
       eventId: '00000000-0000-4000-8000-000000000004',
@@ -54,6 +54,8 @@ const DELIVERED_MESSAGE = {
     {
       source: 'approval-needed',
       itemRef: 'contract-service-rr-7',
+      // Its id does not say the project.
+      projectSlug: 'nodes',
       label: 'Release qits-1580; waits on manual-review: a person approves',
       cause: 'fold 5eed5eed',
       eventId: '00000000-0000-4000-8000-000000000006',
@@ -62,6 +64,7 @@ const DELIVERED_MESSAGE = {
     {
       source: 'desk-mentioned',
       itemRef: 'contract-00000001-1660',
+      projectSlug: 'contract-00000001',
       label: "Desk triggers; from qits-1580's agent",
       cause: 'comment 00000000',
       commentId: '00000000-0000-4000-8000-000000000008',
@@ -88,6 +91,7 @@ const OWED_MESSAGE = {
     {
       source: 'work-verified',
       itemRef: 'contract-00000001-1581',
+      projectSlug: 'contract-00000001',
       label: 'Another ticket',
       cause: null,
       eventId: '00000000-0000-4000-8000-000000000009',
@@ -96,18 +100,16 @@ const OWED_MESSAGE = {
   ],
 };
 
-describe('ProjectDeskPage', () => {
+describe('DeskPage', () => {
   let http: HttpTestingController;
   /** The agent dialog's terminal sockets, by URL (qits-2495). */
   let sockets: string[];
-  const list = goldenMaster('a project exists', 'listProjects');
-  const project = list.entries[0].project;
 
   beforeEach(() => {
     sockets = [];
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'projects/:slug/desk', component: ProjectDeskPage }]),
+        provideRouter([{ path: 'desk', component: DeskPage }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
@@ -136,19 +138,16 @@ describe('ProjectDeskPage', () => {
 
   afterEach(() => http.verify());
 
-  /** The page of the recorded project; its desk-trigger list asked for and returned unanswered. */
+  /** The page, with no open issue; the desk of `qits`' trigger messages asked for and returned unanswered. */
   async function render() {
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/projects/${project.slug}/desk`);
-    await settle();
-    http.expectOne('/projects/api/projects').flush(list);
-    await navigated;
+    await harness.navigateByUrl('/desk');
     harness.fixture.detectChanges();
     await settle();
     TestBed.tick();
     await settle();
-    flushProjectWork(http, project.slug, { entities: [] });
-    const request = http.expectOne(`/projects/api/projects/${project.slug}/desk-triggers`);
+    http.expectOne('/projects/api/work?archetype=ISSUE&status=OPEN').flush({ entities: [] });
+    const request = http.expectOne('/projects/api/projects/qits/desk-triggers');
     const answered = async () => {
       await settle();
       harness.fixture.detectChanges();
@@ -175,11 +174,11 @@ describe('ProjectDeskPage', () => {
     const agents = 'a project whose named agent is running';
     // The recorded start is the ui-builder's: the desk's dialog sets it aside for the list.
     http
-      .expectOne(`/projects/api/projects/${project.slug}/agents/desk/start`)
+      .expectOne('/projects/api/projects/qits/agents/desk/start')
       .flush(goldenMaster(agents, 'startAgent'));
     await run();
     http
-      .expectOne(`/projects/api/projects/${project.slug}/agents`)
+      .expectOne('/projects/api/projects/qits/agents')
       .flush(goldenMaster('a project whose agents qits-workspaces runs', 'listAgents'));
     await run();
     const dialog = element.querySelector('dialog');
@@ -210,16 +209,16 @@ describe('ProjectDeskPage', () => {
     const workLink = lines[0].querySelector('a');
     expect(workLink?.textContent?.trim()).toBe('contract-00000001-1580');
     expect(workLink?.getAttribute('href')).toBe(
-      `/projects/${project.slug}/work/detail/contract-00000001-1580`,
+      '/projects/contract-00000001/work/detail/contract-00000001-1580',
     ); // no comment, no fragment
     const requestLink = lines[1].querySelector('a');
     expect(requestLink?.textContent?.trim()).toBe('contract-service-rr-7');
     expect(requestLink?.getAttribute('href')).toBe(
-      `/projects/${project.slug}/releases/requests/contract-service-rr-7`,
+      '/projects/nodes/releases/requests/contract-service-rr-7',
     );
     expect(lines[2].textContent).toContain('comment 00000000');
     expect(lines[2].querySelector('a')?.getAttribute('href')).toBe(
-      `/projects/${project.slug}/work/detail/contract-00000001-1660#comment-00000000-0000-4000-8000-000000000008`,
+      `/projects/contract-00000001/work/detail/contract-00000001-1660#comment-00000000-0000-4000-8000-000000000008`,
     );
     // Accepted: no attempts/refusal line shown.
     const attemptsLine = Array.from(row.querySelectorAll('span')).find((span) =>
@@ -273,7 +272,7 @@ describe('ProjectDeskPage', () => {
     expect(element.querySelector('ui-spinner')?.classList.contains('hidden')).toBe(true);
     failure.querySelector('button')!.click();
     await settle();
-    const again = http.expectOne(`/projects/api/projects/${project.slug}/desk-triggers`);
+    const again = http.expectOne('/projects/api/projects/qits/desk-triggers');
     again.flush({ messages: [DELIVERED_MESSAGE] });
     await answered();
     expect(failure.classList.contains('hidden')).toBe(true);

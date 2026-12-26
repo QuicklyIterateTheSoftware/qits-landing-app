@@ -68,8 +68,8 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * step run of its release requests in the order they run, filtered by `?state=`, `?repository=` and
  * `?request=`; one step with its log at `releases/builds/<stepRunId>` (`BuildStepPage`).
  *
- * A project's delivery desk trigger messages are at `projects/<slug>/desk` (`ProjectDeskPage`,
- * epic qits-1604).
+ * The open issues of all projects and the delivery desk's trigger messages are at `desk`
+ * (`DeskPage`, epic qits-1604); the old `projects/<slug>/desk` redirects there (qits-5417).
  *
  * A repository's docs are at `projects/<slug>/repositories/<repo>/docs` (`RepositoryDocsPage`,
  * qits-2336, moved there by qits-2486, which removed the project's Docs section): the sites whose
@@ -589,9 +589,15 @@ export const routes: Routes = [
           ),
       },
       {
+        // The Desk is the platform's, not a project's (qits-5417).
         path: 'projects/:slug/desk',
-        loadComponent: () =>
-          import('./routes/projects/[slug]/desk/project-desk.page').then((m) => m.ProjectDeskPage),
+        pathMatch: 'full',
+        data: { qitsEntry: true },
+        redirectTo: movedTo('desk'),
+      },
+      {
+        path: 'desk',
+        loadComponent: () => import('./routes/desk/desk.page').then((m) => m.DeskPage),
       },
       {
         path: 'projects/:slug/components',

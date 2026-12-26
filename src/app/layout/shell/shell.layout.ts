@@ -26,7 +26,7 @@ import { SelectedProject } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
 import { WORK_TABS } from '$core/work/work-tabs';
 import { deskLabel } from '$core/work/open-issues';
-import { ProjectOpenIssues } from '$core/work/project-open-issues';
+import { AllOpenIssues } from '$core/work/all-open-issues';
 import { OPEN_ISSUES } from '$core/work/work.operations';
 import { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
 import { FinishToasts } from '$patterns/work/finish-toasts/finish-toasts';
@@ -50,20 +50,12 @@ export interface NavPage {
 }
 
 /**
- * The shell's sections: one per sidebar entry, Desk from its icon and Setup from the sidebar's
- * Settings.
+ * The shell's sections: one per sidebar entry, and Setup from the sidebar's Settings.
  */
 type SectionKey =
-  | 'work'
-  | 'releases'
-  | 'desk'
-  | 'components'
-  | 'deployments'
-  | 'observability'
-  | 'events'
-  | 'setup';
+  'work' | 'releases' | 'components' | 'deployments' | 'observability' | 'events' | 'setup';
 
-/** A page of the open project the sidebar or the desk icon leads to: its exit takes the slug alone. */
+/** A page of the open project the sidebar leads to: its exit takes the slug alone. */
 type ProjectPageExit = ExitOutcome<`projects/:slug/${
   | 'work'
   | 'work/refinement'
@@ -78,7 +70,6 @@ type ProjectPageExit = ExitOutcome<`projects/:slug/${
   | 'releases/builds'
   | 'releases/flaky-tests'
   | 'releases/agents'
-  | 'desk'
   | 'components'
   | 'deployments'
   | 'deployments/requests'
@@ -92,7 +83,7 @@ type ProjectPageExit = ExitOutcome<`projects/:slug/${
   | 'events'
   | 'setup'}`>;
 
-/** One entry of the sidebar's sections, or Desk or Setup (the icon's and Settings' sections). */
+/** One entry of the sidebar's sections, or Setup (Settings' section). */
 export interface NavLink extends NavPage {
   readonly key: SectionKey;
   /** Where the entry leads: its declared exit (epic qits-2000), with the open project's slug. */
@@ -219,7 +210,7 @@ export interface NavNote {
  *
  * Below 768px the top bar's padding and gaps tighten, so on a phone the trail keeps room for its
  * "…" and the current page beside the burger and the bar's five menus (qits-2792): the nodes
- * (qits-3963), version bumps, notifications, the open project's release requests and its desk. The
+ * (qits-3963), version bumps, notifications, the open project's release requests and the Desk. The
  * bar holds those five at
  * every width; the desk icon (qits-2484) shows on phones too since the agents menu and the gear
  * left it for the sidebar, so no burger entry stands in for it any more. The open project's agents
@@ -275,9 +266,8 @@ export interface NavNote {
  * and the project pages share (qits-2146), never a store: the open project (`SelectedProject`),
  * its release requests (`ProjectReleaseRequests`: the sidebar's Releases line and the lightning
  * menu, which the shell hands that resource) and its ACTIVE agents (`ProjectActiveAgents`: the
- * sidebar's agents menu, which the shell hands that resource) and its OPEN issues
- * (`ProjectOpenIssues`: the desk icon's badge, qits-2976; never the project's whole work,
- * qits-5108). Their staleness is each resource's `refreshOn` (see each
+ * sidebar's agents menu, which the shell hands that resource), and the OPEN issues of all projects
+ * (`AllOpenIssues`: the desk icon's badge, qits-2976, qits-5417). Their staleness is each resource's `refreshOn` (see each
  * service). What it shows of them is data the template cannot trace to a resource of its own, so
  * it carries its data marks (qits-2141) as plain attributes: the trail's project crumb
  * (`CrumbMarks`) and the sidebar's line (`data-qits-source`, `data-qits-item`, `data-qits-derived`).
@@ -336,9 +326,8 @@ export interface NavNote {
           [ui]="ui()"
         />
         <!-- The menus at the right end, the same five at every width (qits-2792): the nodes
-             (qits-3963), version bumps and notifications (always), then the open project's release requests and its desk
-             (release requests hidden while no project is open; the desk not rendered then,
-             qits-2225: a trigger nobody can reach would count against every project-less route).
+             (qits-3963), version bumps and notifications (always), then the open project's release requests
+             (hidden while no project is open) and the Desk (always: it is no project's, qits-5417).
              The agents menu and Settings are the sidebar's, the theme the Setup page's or the
              root sidebar's. Network access is no project's concern: only the sidebar without a
              project links it (qits-2485). -->
@@ -350,42 +339,39 @@ export interface NavNote {
             [requests]="releaseRequests.resource"
             [state]="releaseRequests.state()"
           />
-          @if (slug()) {
-            <!-- The badge: the open project's OPEN issues (qits-2976), none at 0; the link's name
-                 carries the count, so the badge itself is hidden from assistive technology. -->
-            <a
-              class="relative inline-flex size-9 items-center justify-center rounded-md text-fg-muted no-underline hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-active aria-[current=page]:text-fg"
-              [qitsExit]="desk.open"
-              [exitParams]="{ slug: slug() }"
-              [attr.aria-label]="deskName()"
-              [title]="deskName()"
+          <!-- The badge: the OPEN issues of all projects (qits-2976), none at 0; the link's name
+               carries the count, so the badge itself is hidden from assistive technology. -->
+          <a
+            class="relative inline-flex size-9 items-center justify-center rounded-md text-fg-muted no-underline hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-active aria-[current=page]:text-fg"
+            [qitsExit]="desk.open"
+            [attr.aria-label]="deskName()"
+            [title]="deskName()"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              class="size-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
             >
-              <svg
-                viewBox="0 0 24 24"
+              <path d="M22 12h-6l-2 3h-4l-2-3H2" />
+              <path
+                d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+              />
+            </svg>
+            @if (openIssueCount()) {
+              <span
+                class="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-danger px-1 text-center text-[0.625rem] leading-4 font-semibold text-fg-on-accent"
                 aria-hidden="true"
-                class="size-5"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                [attr.data-qits-source]="openIssueMarks.source"
+                [attr.data-qits-derived]="openIssueMarks.derived"
+                >{{ openIssueCount() }}</span
               >
-                <path d="M22 12h-6l-2 3h-4l-2-3H2" />
-                <path
-                  d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
-                />
-              </svg>
-              @if (openIssueCount()) {
-                <span
-                  class="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-danger px-1 text-center text-[0.625rem] leading-4 font-semibold text-fg-on-accent"
-                  aria-hidden="true"
-                  [attr.data-qits-source]="openIssueMarks.source"
-                  [attr.data-qits-derived]="openIssueMarks.derived"
-                  >{{ openIssueCount() }}</span
-                >
-              }
-            </a>
-          }
+            }
+          </a>
         </div>
       </header>
 
@@ -767,27 +753,26 @@ export class ShellLayout {
   };
 
   /**
-   * The desk icon, at the top bar's right end: the open project's delivery desk (qits-2484), shown
-   * at every width while a project is open (qits-2792).
+   * The desk icon, at the top bar's right end: the platform's Desk (qits-2484), shown on every
+   * page and at every width (qits-2792, qits-5417).
    */
   protected readonly desk = outcomes('open-project-desk', {
-    open: exit('projects/:slug/desk'),
+    open: exit('desk'),
   });
 
   /**
-   * The open project's OPEN issues (`ProjectOpenIssues`: `listProjectWork` with
-   * `archetype=ISSUE&status=OPEN`, qits-5108), followed for as long as the shell lives: the desk
-   * icon counts them. The shell reads none of the project's other work.
+   * The OPEN issues of all projects (`AllOpenIssues`: `listWork` with `archetype=ISSUE&status=OPEN`,
+   * qits-5417), followed for as long as the shell lives: the desk icon counts them. The shell reads
+   * no other work.
    */
-  private readonly issues = inject(ProjectOpenIssues);
+  private readonly issues = inject(AllOpenIssues);
 
   /**
-   * The open project's OPEN issues, as the Desk page lists them (`openIssues`, qits-2976): the desk
+   * The OPEN issues of all projects, as the Desk page lists them (`openIssues`, qits-2976): the desk
    * icon's red badge, none at 0, before they are read or when the read failed.
    *
-   * Staleness (qits-1270): `ProjectOpenIssues.follow`, which the shell holds while it lives:
-   * `EntityTransitioned` naming the open project (an issue resolved) or `EntityCreated` naming it
-   * (an issue raised) → the open issues, read again at most once a second, in a hidden tab once it
+   * Staleness (qits-1270): `AllOpenIssues.follow`, which the shell holds while it lives:
+   * `EntityTransitioned` naming an issue (one resolved) or `EntityCreated` naming one (one raised) → the open issues, read again at most once a second, in a hidden tab once it
    * is shown again (qits-5108). No poll.
    */
   protected readonly openIssueCount = this.issues.count;
@@ -1370,8 +1355,7 @@ export class ShellLayout {
   protected readonly trailCurrent = computed(() => (this.layer().landing ? 'page' : 'location'));
 
   /**
-   * The section the URL is in (its page or one below it): a sidebar link, Desk from its icon
-   * (qits-2484), or Setup from the sidebar's Settings.
+   * The section the URL is in (its page or one below it): a sidebar link, or Setup from the sidebar's Settings.
    * A slot's page (`workspaces/<slot id>`) is in Releases (its Agents), an idea's (`ideas/…`) in
    * Work (qits-2483).
    */
@@ -1391,13 +1375,7 @@ export class ShellLayout {
       exit: this.settings.open,
       path: this.settings.open.url({ slug }),
     };
-    const desk: NavLink = {
-      key: 'desk',
-      label: 'Desk',
-      exit: this.desk.open,
-      path: this.desk.open.url({ slug }),
-    };
-    return [...this.links(), desk, setup].find((link) => within(url, link.path));
+    return [...this.links(), setup].find((link) => within(url, link.path));
   });
 
   /** Whether the URL is `page` or one below it. */

@@ -1,36 +1,33 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { createEnvironmentInjector, DestroyRef, EnvironmentInjector, signal } from '@angular/core';
+import { createEnvironmentInjector, DestroyRef, EnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { filter, Subject } from 'rxjs';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
-import { SelectedProject } from '$core/projects/selected-project';
-import { ProjectOpenIssues } from './project-open-issues';
+import { AllOpenIssues } from './all-open-issues';
 import { WORK_REFRESH_DEBOUNCE_MS } from './selected-work';
-import { expectNoProjectWorkRead } from '../../../testing/project-work';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 const debounced = () =>
   new Promise((resolve) => setTimeout(resolve, WORK_REFRESH_DEBOUNCE_MS + 50));
 
-const PROJECT_ID = 'qits';
-/** The badge's one read: the OPEN issues only (qits-5108), as the client spells it. */
-const OPEN_ISSUES_READ = `/projects/api/projects/${PROJECT_ID}/work?archetype=ISSUE&status=OPEN`;
+/** The badge's one read: the OPEN issues of all projects (qits-5417), as the client spells it. */
+const OPEN_ISSUES_READ = '/projects/api/work?archetype=ISSUE&status=OPEN';
 
-const issue = (id: string, status = 'OPEN') => ({
-  id,
-  qualifiedId: `qits-${id}`,
+const issue = (id: string, project = 'qits') => ({
+  qualifiedId: `${project}-${id}`,
+  projectSlug: project,
   archetype: 'ISSUE',
-  status,
+  status: 'OPEN',
 });
 
-/** `ProjectOpenIssues`: the desk badge's count, from the OPEN issues alone (qits-2976, qits-5108). */
-describe('ProjectOpenIssues', () => {
+/** `AllOpenIssues`: the desk badge's count, from the OPEN issues of all projects (qits-2976, qits-5417). */
+describe('AllOpenIssues', () => {
   let http: HttpTestingController;
   let events: Subject<DomainEvent>;
-  let issues: ProjectOpenIssues;
+  let issues: AllOpenIssues;
 
   beforeEach(() => {
     events = new Subject<DomainEvent>();
@@ -39,10 +36,6 @@ describe('ProjectOpenIssues', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
-        {
-          provide: SelectedProject,
-          useValue: { slug: signal('qits'), project: signal({ slug: 'qits' }) },
-        },
         {
           provide: DomainEvents,
           useValue: {
@@ -53,7 +46,7 @@ describe('ProjectOpenIssues', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
-    issues = TestBed.inject(ProjectOpenIssues);
+    issues = TestBed.inject(AllOpenIssues);
   });
 
   afterEach(() => {
@@ -73,44 +66,57 @@ describe('ProjectOpenIssues', () => {
     await settle();
   }
 
-  const transitioned = (projectId: string): DomainEvent => ({
+  const transitioned = (projectId: string, archetype = 'ISSUE'): DomainEvent => ({
     id: `e-${projectId}`,
     name: 'EntityTransitioned',
-    payload: JSON.stringify({ entities: [{ projectId, entityId: 'x' }] }),
+    payload: JSON.stringify({ entities: [{ projectId, archetype, entityId: 'x' }] }),
+  });
+  const created = (projectId: string, archetype = 'ISSUE'): DomainEvent => ({
+    id: `c-${projectId}`,
+    name: 'EntityCreated',
+    payload: JSON.stringify({ projectId, archetype, entityId: 'x' }),
   });
 
   it('reads nothing until the shell follows it', async () => {
     await read();
-    expectNoProjectWorkRead(http, PROJECT_ID);
+    http.expectNone(OPEN_ISSUES_READ);
     expect(issues.count()).toBe(0);
   });
 
-  it('asks only for the OPEN issues, never the whole work list, and counts them', async () => {
+  it('counts the OPEN issues of all projects, with no project open', async () => {
     follower();
     await read();
-    http.expectOne(OPEN_ISSUES_READ).flush({ entities: [issue('1'), issue('2')] });
+    http.expectOne(OPEN_ISSUES_READ).flush({ entities: [issue('1'), issue('2', 'nodes')] });
     await settle();
     expect(issues.count()).toBe(2);
-    expectNoProjectWorkRead(http, PROJECT_ID);
+    http.expectNone(OPEN_ISSUES_READ);
   });
 
-  it('reads them again after a transition in the open project, not in another', async () => {
+  it('reads them again after an issue of any project moved or was raised, not after other work', async () => {
     follower();
     await read();
     http.expectOne(OPEN_ISSUES_READ).flush({ entities: [issue('1')] });
     await settle();
 
-    events.next(transitioned('another-project'));
+    events.next(transitioned('qits', 'TICKET'));
+    events.next(created('nodes', 'EPIC'));
     await debounced();
     await read();
-    expectNoProjectWorkRead(http, PROJECT_ID);
+    http.expectNone(OPEN_ISSUES_READ);
 
-    events.next(transitioned(PROJECT_ID));
+    events.next(transitioned('nodes'));
     await debounced();
     await read();
     http.expectOne(OPEN_ISSUES_READ).flush({ entities: [] });
     await settle();
     expect(issues.count()).toBe(0);
+
+    events.next(created('nodes'));
+    await debounced();
+    await read();
+    http.expectOne(OPEN_ISSUES_READ).flush({ entities: [issue('4', 'nodes')] });
+    await settle();
+    expect(issues.count()).toBe(1);
   });
 
   it('in a hidden tab reads nothing on events, then once when shown again', async () => {
@@ -120,11 +126,11 @@ describe('ProjectOpenIssues', () => {
     await settle();
 
     const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
-    events.next(transitioned(PROJECT_ID));
-    events.next(transitioned(PROJECT_ID));
+    events.next(transitioned('qits'));
+    events.next(transitioned('qits'));
     await debounced();
     await read();
-    expectNoProjectWorkRead(http, PROJECT_ID);
+    http.expectNone(OPEN_ISSUES_READ);
 
     visibility.mockReturnValue('visible');
     document.dispatchEvent(new Event('visibilitychange'));
@@ -142,16 +148,16 @@ describe('ProjectOpenIssues', () => {
     await settle();
 
     first.destroy();
-    events.next(transitioned(PROJECT_ID));
+    events.next(transitioned('qits'));
     await debounced();
     await read();
     http.expectOne(OPEN_ISSUES_READ).flush({ entities: [] });
     await settle();
 
     second.destroy();
-    events.next(transitioned(PROJECT_ID));
+    events.next(transitioned('qits'));
     await debounced();
     await read();
-    expectNoProjectWorkRead(http, PROJECT_ID);
+    http.expectNone(OPEN_ISSUES_READ);
   });
 });
