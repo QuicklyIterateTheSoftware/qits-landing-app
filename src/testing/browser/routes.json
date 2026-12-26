@@ -7,6 +7,12 @@
       "route": "agent-configuration/surfaces/:surface"
     },
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "agent-configuration"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
@@ -14,6 +20,12 @@
     }
   ],
   "src/app/routes/agent-configuration/mcp-catalog/agent-mcp-catalog.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "agent-configuration/mcp-catalog"
+    },
     {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
@@ -29,6 +41,12 @@
       "route": "agent-configuration/surfaces/:surface"
     },
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "agent-configuration/surfaces/:surface"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
@@ -41,6 +59,12 @@
       "state": "a container reported its harness capabilities",
       "operationId": "getAgentCapabilities",
       "route": "agent-configuration/surfaces/:surface"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "agent-configuration/surfaces/:surface/skills"
     },
     {
       "provider": "qits-system-goservice",
@@ -113,6 +137,12 @@
       "route": "events"
     },
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "events"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
@@ -120,6 +150,12 @@
     }
   ],
   "src/app/routes/idp/clients/idp-clients.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "idp/clients"
+    },
     {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
@@ -129,6 +165,12 @@
   ],
   "src/app/routes/idp/devices/idp-devices.page.browser.spec.ts": [
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "idp/devices"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
@@ -136,6 +178,12 @@
     }
   ],
   "src/app/routes/idp/users/idp-users.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "idp/users"
+    },
     {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
@@ -205,6 +253,12 @@
       "route": "mirror/repositories/:repository"
     },
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "mirror/repositories/:repository"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
@@ -231,6 +285,12 @@
       "route": "mirror/repositories/:repository"
     },
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "mirror/repositories"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
@@ -248,6 +308,12 @@
       "provider": "qits-artifacts-goservice",
       "state": "the default caches",
       "operationId": "listMirrorUpstreams",
+      "route": "mirror/upstreams"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "mirror/upstreams"
     },
     {
@@ -289,6 +355,12 @@
       "route": "network-access"
     },
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "network-access"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
@@ -306,6 +378,12 @@
       "provider": "nodes-control-goservice",
       "state": "nodes, asked by an admin",
       "operationId": "listNodes",
+      "route": "nodes/-/add"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "nodes/-/add"
     },
     {
@@ -332,6 +410,12 @@
       "provider": "nodes-control-goservice",
       "state": "an orphan that nobody gave up, asked by an admin",
       "operationId": "listOrphans",
+      "route": "nodes/-/orphans"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "nodes/-/orphans"
     },
     {
@@ -391,6 +475,12 @@
       "route": "nodes/:node"
     },
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "nodes/:node"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
@@ -447,6 +537,12 @@
       "route": "nodes"
     },
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "nodes"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
@@ -482,6 +578,12 @@
       "provider": "qits-onboarding-goservice",
       "state": "no onboarding tokens",
       "operationId": "mintToken",
+      "route": "onboarding"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "onboarding"
     },
     {
@@ -601,6 +703,12 @@
       "route": "orchestrator/processes/:kind"
     },
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "orchestrator/processes/:kind"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
@@ -635,7 +743,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/adoption/:version"
     },
     {
@@ -673,7 +781,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
     },
     {
@@ -717,7 +825,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
     },
     {
@@ -815,7 +923,13 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
+      "route": "artifacts/repositories/:store/images/:image"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
@@ -883,7 +997,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
     },
     {
@@ -945,7 +1059,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
     },
     {
@@ -983,7 +1097,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/artifacts"
     },
     {
@@ -1039,7 +1153,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/code"
     },
     {
@@ -1083,7 +1197,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/commits/:sha"
     },
     {
@@ -1127,7 +1241,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/commits"
     },
     {
@@ -1189,7 +1303,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/contracts/:state"
     },
     {
@@ -1287,7 +1401,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/contracts"
     },
     {
@@ -1373,7 +1487,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/contracts/excluded"
     },
     {
@@ -1435,7 +1549,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/dependents"
     },
     {
@@ -1479,7 +1593,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/depends-on"
     },
     {
@@ -1607,13 +1721,13 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/docs/:site"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/docs/:site/-/:version"
     },
     {
@@ -1663,7 +1777,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/docs"
     },
     {
@@ -1731,7 +1845,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/entities/:entity"
     },
     {
@@ -1781,7 +1895,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/entities"
     },
     {
@@ -1807,7 +1921,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/parity"
     },
     {
@@ -1875,7 +1989,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
@@ -1991,7 +2105,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
@@ -2071,7 +2185,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo"
     },
     {
@@ -2187,7 +2301,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
@@ -2219,7 +2333,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components/:repo/userflows/traces"
     },
     {
@@ -2287,7 +2401,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/components"
     },
     {
@@ -2403,7 +2517,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
@@ -2459,7 +2573,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
@@ -2503,7 +2617,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/deployments/requests"
     },
     {
@@ -2547,13 +2661,13 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/docs/read/**"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/docs/read/:site"
     },
     {
@@ -2621,7 +2735,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/events/:id"
     },
     {
@@ -2671,7 +2785,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/events"
     },
     {
@@ -2709,7 +2823,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/ideas/create"
     },
     {
@@ -2753,7 +2867,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
     },
     {
@@ -2791,7 +2905,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/ideas/detail/:ideaId"
     },
     {
@@ -2829,7 +2943,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/ideas"
     },
     {
@@ -2868,6 +2982,12 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/observability/errors/:fingerprint"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "projects/:slug/observability/errors/:fingerprint"
     },
     {
@@ -2917,7 +3037,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/observability/errors"
     },
     {
@@ -2991,7 +3111,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/observability/logs"
     },
     {
@@ -3041,7 +3161,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/observability/memory"
     },
     {
@@ -3097,7 +3217,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/observability/metrics"
     },
     {
@@ -3159,13 +3279,13 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/observability/rules"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
     },
     {
@@ -3209,7 +3329,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/observability/rules"
     },
     {
@@ -3253,7 +3373,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/observability/traces/:traceId"
     },
     {
@@ -3297,7 +3417,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/observability/traces"
     },
     {
@@ -3329,7 +3449,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug"
     },
     {
@@ -3356,6 +3476,12 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/releases/agents/:agentId"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "projects/:slug/releases/agents/:agentId"
     },
     {
@@ -3400,6 +3526,12 @@
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
+      "route": "projects/:slug/releases/agents/:agentId/chat"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "projects/:slug/releases/agents/:agentId/chat"
     },
     {
@@ -3450,6 +3582,12 @@
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
+      "route": "projects/:slug/releases/agents/:agentId/files"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "projects/:slug/releases/agents/:agentId/files"
     },
     {
@@ -3516,6 +3654,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects/:slug/releases/agents/:agentId/terminal"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a ticket that needs another",
       "operationId": "listProjectWork",
       "route": "projects/:slug/releases/agents/:agentId/terminal"
@@ -3560,6 +3704,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects/:slug/releases/agents"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a ticket that needs another",
       "operationId": "listProjectWork",
       "route": "projects/:slug/releases/agents"
@@ -3599,7 +3749,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/releases/builds/:stepRunId"
     },
     {
@@ -3661,7 +3811,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/releases/builds"
     },
     {
@@ -3699,7 +3849,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/releases/flaky-tests"
     },
     {
@@ -3779,7 +3929,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/releases/requests/:requestId"
     },
     {
@@ -4069,7 +4219,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/releases/requests"
     },
     {
@@ -4149,7 +4299,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/setup/create-repository"
     },
     {
@@ -4193,7 +4343,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/setup/orphaned-repositories"
     },
     {
@@ -4243,7 +4393,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/setup"
     },
     {
@@ -4282,6 +4432,12 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/work/acceptance"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "projects/:slug/work/acceptance"
     },
     {
@@ -4326,6 +4482,12 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/work/archive"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "projects/:slug/work/archive"
     },
     {
@@ -4386,6 +4548,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a ticket made from an error issue",
       "operationId": "createWork",
       "route": "projects/:slug/work/create"
@@ -4420,6 +4588,12 @@
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
+      "route": "projects/:slug/work/detail/:id/refinement"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "projects/:slug/work/detail/:id/refinement"
     },
     {
@@ -4638,6 +4812,12 @@
       "provider": "qits-projects-goservice",
       "state": "a project with VERIFIED tickets in every wrapper verdict",
       "operationId": "listWrapperClosings",
+      "route": "projects/:slug/work/detail/:id"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "projects/:slug/work/detail/:id"
     },
     {
@@ -5022,6 +5202,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects/:slug/work/in-progress"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/in-progress"
@@ -5072,6 +5258,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects/:slug/work/orphaned"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a project with orphaned work",
       "operationId": "listOrphanedWork",
       "route": "projects/:slug/work/orphaned"
@@ -5110,6 +5302,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects/:slug/work/refinement"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/refinement"
@@ -5144,6 +5342,12 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listProjectWork",
+      "route": "projects/:slug/work/schedule"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "projects/:slug/work/schedule"
     },
     {
@@ -5188,6 +5392,12 @@
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
+      "route": "projects/:slug/workspaces/:slotId"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "projects/:slug/workspaces/:slotId"
     },
     {
@@ -5272,6 +5482,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "no projects exist",
       "operationId": "listProjects",
       "route": "projects"
@@ -5297,13 +5513,33 @@
   ],
   "src/app/routes/public/public.page.browser.spec.ts": [
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "public"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
       "route": "public"
     }
   ],
+  "src/app/routes/root.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects"
+    }
+  ],
   "src/app/routes/system/signing-keys/system-signing-keys.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/signing-keys"
+    },
     {
       "provider": "qits-release-service",
       "state": "a generated android signing key",
@@ -5331,6 +5567,12 @@
   ],
   "src/app/routes/system/swarm/configs/[id]/swarm-config.page.browser.spec.ts": [
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/configs/:id"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmConfig",
@@ -5357,6 +5599,12 @@
   ],
   "src/app/routes/system/swarm/configs/swarm-configs.page.browser.spec.ts": [
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/configs"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmConfig",
@@ -5382,6 +5630,18 @@
     }
   ],
   "src/app/routes/system/swarm/nodes/[id]/containers/swarm-node-containers.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes/:id/containers"
+    },
     {
       "provider": "qits-system-goservice",
       "state": "a node running no containers",
@@ -5445,6 +5705,12 @@
   ],
   "src/app/routes/system/swarm/nodes/[id]/images/swarm-node-images.page.browser.spec.ts": [
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes/:id/images"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmNode",
@@ -5476,6 +5742,18 @@
     }
   ],
   "src/app/routes/system/swarm/nodes/[id]/networks/swarm-node-networks.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes/:id/networks"
+    },
     {
       "provider": "qits-system-goservice",
       "state": "a node listing no networks",
@@ -5527,6 +5805,18 @@
   ],
   "src/app/routes/system/swarm/nodes/[id]/volumes/swarm-node-volumes.page.browser.spec.ts": [
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes/:id/volumes"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a node holding no volumes",
       "operationId": "listNodeVolumes",
@@ -5577,6 +5867,12 @@
   ],
   "src/app/routes/system/swarm/nodes/swarm-nodes.page.browser.spec.ts": [
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmNode",
@@ -5609,6 +5905,12 @@
   ],
   "src/app/routes/system/swarm/secrets/swarm-secrets.page.browser.spec.ts": [
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/secrets"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "listSwarmSecrets",
@@ -5629,6 +5931,12 @@
   ],
   "src/app/routes/system/swarm/services/[id]/swarm-service.page.browser.spec.ts": [
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/services/:id"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a single-node swarm",
       "operationId": "getSwarmService",
@@ -5648,6 +5956,12 @@
     }
   ],
   "src/app/routes/system/swarm/services/swarm-services.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/services"
+    },
     {
       "provider": "qits-system-goservice",
       "state": "a single-node swarm",
@@ -5674,6 +5988,12 @@
     }
   ],
   "src/app/routes/system/targets/system-targets.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/targets"
+    },
     {
       "provider": "qits-release-service",
       "state": "a release preparer with a command running and one waiting",
@@ -5893,6 +6213,12 @@
   ],
   "src/app/routes/system/terminals/[id]/system-terminal.page.browser.spec.ts": [
     {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/terminals/:id"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
@@ -5910,6 +6236,12 @@
       "provider": "qits-idp-service",
       "state": "an admin signed in to the CLI",
       "operationId": "listUserSubjects",
+      "route": "toggles/:slug"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "toggles/:slug"
     },
     {
@@ -5938,6 +6270,12 @@
     }
   ],
   "src/app/routes/toggles/toggles.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "toggles"
+    },
     {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
