@@ -1253,13 +1253,14 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .toMatchScreenshot('changes-source-files', { kind: 'DATA' });
   });
 
-  it('goes through the changed screenshots with the arrow keys', async () => {
+  /** The first changed screenshot open; `answerSides` answers both sides of the open one. */
+  async function changedScreenshot() {
     const { opened, view } = await changesAt(
       '&files=screenshots',
       await changedScreenshotsAnswer(),
     );
     const sides = await screenshotSidesAnswer();
-    /** Answers both sides of the open picture; the same bytes are asked for once. */
+    /** The same bytes are asked for once. */
     const answerSides = async () => {
       const refs = http.match((r) => r.url.includes('/raw'));
       expect(refs).toHaveLength(2);
@@ -1272,6 +1273,11 @@ describe('ReleaseRequestPage (screenshots)', () => {
     };
     await answerSides();
     await expect.element(view.getByText('1 of 7')).toBeVisible();
+    return { opened, view, answerSides };
+  }
+
+  it('goes through the changed screenshots with the arrow keys', async () => {
+    const { opened, view, answerSides } = await changedScreenshot();
     await userEvent.keyboard('{ArrowRight}');
     await opened.settled();
     await answerSides();
@@ -1285,6 +1291,27 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('changes-screenshots', { kind: 'DATA' });
+  });
+
+  // Two lines of 200 x 12 px are new in the after image: what each comparison draws of them.
+  it.each([
+    ['Delta', '[data-delta-mask]', '4 800 pixels differ (7.50 %), within 200 × 36 px at 16, 136'],
+    ['Overlay', '[data-overlay-after] img', 'Before'],
+    ['Metadata', '[data-panel="metadata"]', 'Truecolour'],
+  ])('compares the sides of a changed screenshot: %s', async (tab, drawn, said) => {
+    const { opened, view } = await changedScreenshot();
+    await page.viewport(1140, 1400);
+    await view.getByRole('tab', { name: tab }).click();
+    await commands.parkPointer();
+    const panel = view.getByRole('tabpanel', { name: tab });
+    await expect.element(panel).toMatchTextContent(said);
+    await expect.poll(() => opened.page.querySelector(drawn)).not.toBeNull();
+    await expect
+      .element(view.getByRole('tab', { name: tab }))
+      .toHaveAttribute('aria-selected', 'true');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot(`changes-screenshots-${tab.toLowerCase()}`, { kind: 'DATA' });
   });
 
   it('lists the comments on a file the fold no longer changes', async () => {
