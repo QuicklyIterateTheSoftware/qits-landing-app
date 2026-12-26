@@ -12,10 +12,10 @@ import { OPEN_ISSUES_ONLY } from './work-queries';
 /**
  * The OPEN issues of all projects, as the banner's desk icon counts them on every page (qits-2976,
  * qits-5417): one root `qitsResource` over `OPEN_ISSUES` with `archetype=ISSUE&status=OPEN`
- * (`OPEN_ISSUES_ONLY`). It reads in the browser only, once the shell follows it. The count still
- * narrows the answer to the OPEN issues (`openIssues`), as the Desk page lists them.
+ * (`OPEN_ISSUES_ONLY`). It reads in the browser only, once the shell follows it. The Desk page
+ * lists the same read, so an event has them read once.
  *
- * Staleness (qits-1270): `follow(destroy)`, while the shell lives: `EntityTransitioned` naming an
+ * Staleness (qits-1270): `follow(destroy)`, while the shell or the Desk page lives: `EntityTransitioned` naming an
  * issue of any project (one resolved) or `EntityCreated` naming one (one raised) → the open issues,
  * read again at most once a second, and once more after a read still on its way (`owedReload`); in
  * a hidden tab, once it is shown again (`refreshOn`, qits-5108). No poll.
@@ -36,14 +36,18 @@ export class AllOpenIssues {
     this.browser && this.wanted() ? { query: OPEN_ISSUES_ONLY } : undefined,
   );
 
-  /** How many OPEN issues there are: 0 before the read answered or when it failed. */
-  readonly count = computed(
-    () =>
-      openIssues(this.resource.hasValue() ? (this.resource.value()?.entities ?? []) : []).length,
+  /** The OPEN issues last read; none before the read answered or when it failed ({@link failed}). */
+  readonly issues = computed(() =>
+    openIssues(this.resource.hasValue() ? (this.resource.value()?.entities ?? []) : []),
+  );
+
+  /** Whether the last read failed: how many issues are open is not known then. */
+  readonly failed = computed(
+    () => this.resource.status() === 'error' || this.resource.reloadError() !== undefined,
   );
 
   /** Reads the open issues again; a read on its way gets one more after it. */
-  private readonly reload = owedReload(this.resource);
+  readonly reload = owedReload(this.resource);
 
   /** Reads the open issues, and keeps them current while `destroy` lives. */
   follow(destroy: DestroyRef): void {

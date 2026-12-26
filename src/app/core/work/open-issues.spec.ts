@@ -26,6 +26,11 @@ describe('mayNameIssue', () => {
 });
 
 describe('deskLabel', () => {
+  it('does not call a failed read no open issue', () => {
+    expect(deskLabel(0, true)).toBe('Desk, open issues unknown');
+    expect(deskLabel(3, true)).toBe('Desk, open issues unknown');
+  });
+
   it('names the desk alone with no open issue', () => {
     expect(deskLabel(0)).toBe('Desk');
   });

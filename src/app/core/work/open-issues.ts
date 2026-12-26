@@ -27,8 +27,9 @@ export function mayNameIssue(event: WithPayload): boolean {
   });
 }
 
-/** The desk icon's accessible name: `Desk`, then the open issues, when any. */
-export function deskLabel(openIssueCount: number): string {
+/** The desk icon's accessible name: `Desk`, then the open issues, when any, or that their read failed. */
+export function deskLabel(openIssueCount: number, failed = false): string {
+  if (failed) return 'Desk, open issues unknown';
   if (openIssueCount <= 0) return 'Desk';
   return `Desk, ${openIssueCount} open ${openIssueCount === 1 ? 'issue' : 'issues'}`;
 }

@@ -1316,6 +1316,19 @@ describe('ShellLayout (screenshots)', () => {
     expect(deskIcon(fixture).querySelector('span')).toBeNull();
   });
 
+  it('says on the desk icon that the open issues could not be read (qits-5417)', async () => {
+    const { fixture } = await renderProject('/work/acceptance', undefined, TWO_OPEN_ISSUES);
+    const pass = movableClock();
+    await emit('EntityCreated', { projectId: 'another-project', archetype: 'ISSUE' });
+    await pass(REFRESH_DEBOUNCE_MS);
+    (await issuesReadAgain()).flush(null, { status: 503, statusText: 'Unavailable' });
+    await settle();
+    fixture.detectChanges();
+    expect(deskIcon(fixture).getAttribute('aria-label')).toBe('Desk, open issues unknown');
+    expect(deskIcon(fixture).title).toBe('Desk, open issues unknown');
+    expect(deskIcon(fixture).querySelector('span')?.textContent?.trim()).toBe('?');
+  });
+
   for (const width of [390, 1280]) {
     it(`keeps five menus in the top bar and puts agents and Settings at the sidebar’s foot, ${width}px wide (qits-2792)`, async () => {
       await page.viewport(width, 844);

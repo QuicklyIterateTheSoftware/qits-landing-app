@@ -114,4 +114,23 @@ describe('OpenIssues (screenshots)', () => {
       'open-open-issue:issue',
     ]);
   });
+
+  it('says that the issues could not be read, with Retry', async () => {
+    const fixture = TestBed.createComponent(OpenIssues);
+    (fixture.nativeElement as HTMLElement).style.width = '40rem';
+    fixture.detectChanges();
+    await settle();
+    http
+      .expectOne('/projects/api/work?archetype=ISSUE&status=OPEN')
+      .flush(null, { status: 503, statusText: 'Unavailable' });
+    await settle();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const locator = page.elementLocator(fixture.nativeElement as HTMLElement);
+    await expect
+      .element(locator.getByRole('alert'))
+      .toMatchTextContent('The open issues could not be read.');
+    await commands.parkPointer();
+    await expect.element(locator).toMatchScreenshot('error', { kind: 'ERROR' });
+  });
 });

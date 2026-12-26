@@ -362,13 +362,20 @@ export interface NavNote {
                 d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
               />
             </svg>
-            @if (openIssueCount()) {
+            @if (openIssueCount() && !openIssuesUnknown()) {
               <span
                 class="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-danger px-1 text-center text-[0.625rem] leading-4 font-semibold text-fg-on-accent"
                 aria-hidden="true"
                 [attr.data-qits-source]="openIssueMarks.source"
                 [attr.data-qits-derived]="openIssueMarks.derived"
                 >{{ openIssueCount() }}</span
+              >
+            }
+            @if (openIssuesUnknown()) {
+              <span
+                class="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-danger px-1 text-center text-[0.625rem] leading-4 font-semibold text-fg-on-accent"
+                aria-hidden="true"
+                >?</span
               >
             }
           </a>
@@ -775,10 +782,15 @@ export class ShellLayout {
    * `EntityTransitioned` naming an issue (one resolved) or `EntityCreated` naming one (one raised) → the open issues, read again at most once a second, in a hidden tab once it
    * is shown again (qits-5108). No poll.
    */
-  protected readonly openIssueCount = this.issues.count;
+  protected readonly openIssueCount = computed(() => this.issues.issues().length);
+
+  /** Whether their read failed: the badge says `?` then, not that there are none (qits-5417). */
+  protected readonly openIssuesUnknown = this.issues.failed;
 
   /** The desk icon's name and tooltip: `Desk`, or `Desk, 4 open issues` (qits-2976). */
-  protected readonly deskName = computed(() => deskLabel(this.openIssueCount()));
+  protected readonly deskName = computed(() =>
+    deskLabel(this.openIssueCount(), this.openIssuesUnknown()),
+  );
 
   /** The badge's data marks (qits-2141): a count derived from the open issues' archetypes and statuses. */
   protected readonly openIssueMarks = {

@@ -98,7 +98,7 @@ whole list (qits-5108), but `SelectedWork`'s narrow reads (`core/work/work-queri
 the VERIFIED items, the DONE features and the DONE tasks, merged by qualified id), and the whole list only
 while the Archive, or the page of an item those reads lack, wants the closed items (`wantClosed`,
 `wantClosedWhenMissing`). The shell reads no work list but its desk badge's OPEN issues of all projects
-(`AllOpenIssues`, `listWork` with `archetype=ISSUE&status=OPEN`, qits-5417), as the Desk's open issues do,
+(`AllOpenIssues`, `listWork` with `archetype=ISSUE&status=OPEN`, qits-5417), the one read the Desk lists too,
 again after an event naming an issue of any project (`mayNameIssue`); a project card reads only its
 REFINED work (`status=REFINED`). The work
 item page its own data when the event names the item (`entities[].qualifiedId`), and again after

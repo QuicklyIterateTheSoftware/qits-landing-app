@@ -80,7 +80,7 @@ describe('AllOpenIssues', () => {
   it('reads nothing until the shell follows it', async () => {
     await read();
     http.expectNone(OPEN_ISSUES_READ);
-    expect(issues.count()).toBe(0);
+    expect(issues.issues().length).toBe(0);
   });
 
   it('counts the OPEN issues of all projects, with no project open', async () => {
@@ -88,7 +88,7 @@ describe('AllOpenIssues', () => {
     await read();
     http.expectOne(OPEN_ISSUES_READ).flush({ entities: [issue('1'), issue('2', 'nodes')] });
     await settle();
-    expect(issues.count()).toBe(2);
+    expect(issues.issues().length).toBe(2);
     http.expectNone(OPEN_ISSUES_READ);
   });
 
@@ -109,14 +109,36 @@ describe('AllOpenIssues', () => {
     await read();
     http.expectOne(OPEN_ISSUES_READ).flush({ entities: [] });
     await settle();
-    expect(issues.count()).toBe(0);
+    expect(issues.issues().length).toBe(0);
 
     events.next(created('nodes'));
     await debounced();
     await read();
     http.expectOne(OPEN_ISSUES_READ).flush({ entities: [issue('4', 'nodes')] });
     await settle();
-    expect(issues.count()).toBe(1);
+    expect(issues.issues().length).toBe(1);
+  });
+
+  it('says a failed read, the first or a later one, until one goes through', async () => {
+    follower();
+    await read();
+    const refused = { status: 503, statusText: 'Unavailable' };
+    http.expectOne(OPEN_ISSUES_READ).flush(null, refused);
+    await settle();
+    expect(issues.failed()).toBe(true);
+
+    issues.reload();
+    await read();
+    http.expectOne(OPEN_ISSUES_READ).flush({ entities: [issue('1')] });
+    await settle();
+    expect(issues.failed()).toBe(false);
+
+    issues.reload();
+    await read();
+    http.expectOne(OPEN_ISSUES_READ).flush(null, refused);
+    await settle();
+    expect(issues.failed()).toBe(true);
+    expect(issues.issues()).toHaveLength(1);
   });
 
   it('in a hidden tab reads nothing on events, then once when shown again', async () => {
@@ -137,7 +159,7 @@ describe('AllOpenIssues', () => {
     await read();
     http.expectOne(OPEN_ISSUES_READ).flush({ entities: [issue('3')] });
     await settle();
-    expect(issues.count()).toBe(1);
+    expect(issues.issues().length).toBe(1);
   });
 
   it('stops following when its last follower goes', async () => {

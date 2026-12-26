@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
+import { DomainEvents } from '$core/events/domain-events';
 import { SelectedProject } from '$core/projects/selected-project';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
 import { NEVER } from 'rxjs';
@@ -64,7 +65,8 @@ describe('OpenIssues', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
-        // The work's `refreshOn` (qits-2146): a stream that never delivers.
+        // The open issues follow the domain events: a stream that never delivers.
+        { provide: DomainEvents, useValue: { on: () => NEVER } },
         { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
       ],
     });
@@ -196,6 +198,38 @@ describe('OpenIssues', () => {
       .flush({ message: 'nope' }, { status: 403, statusText: 'Forbidden' });
     await settle();
     fixture.detectChanges();
-    expect(element.querySelector('[role=alert]')?.textContent).toContain('403');
+    expect(element.querySelector('li [role=alert]')?.textContent).toContain('403');
+  });
+
+  it('says a failed read, with Retry, not that nothing waits (qits-5417)', async () => {
+    const { fixture, http, element } = await render();
+    const failure = element.querySelector('ui-load-failure')!;
+    const nothing = [...element.querySelectorAll('p')].find((p) =>
+      p.textContent?.includes('Nothing waits on a person'),
+    )!;
+    expect(failure.classList).toContain('hidden');
+    // Read again after a Resolve, which fails: the issues last read stay.
+    button(element, 'Resolve').click();
+    await settle();
+    http.expectOne('/projects/api/work/qits-7/status').flush({ status: 'RESOLVED' });
+    await settle();
+    TestBed.tick();
+    await settle();
+    http.expectOne(OPEN).flush(null, { status: 503, statusText: 'Unavailable' });
+    await settle();
+    fixture.detectChanges();
+    expect(failure.classList).not.toContain('hidden');
+    expect(failure.querySelector('[role=alert]')?.textContent).toContain('could not be read');
+    expect(nothing.classList).toContain('hidden');
+    expect(element.querySelectorAll('li')).toHaveLength(1);
+
+    button(element, 'Retry').click();
+    TestBed.tick();
+    await settle();
+    http.expectOne(OPEN).flush({ entities: [] });
+    await settle();
+    fixture.detectChanges();
+    expect(failure.classList).toContain('hidden');
+    expect(nothing.classList).not.toContain('hidden');
   });
 });

@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
+import { DomainEvents } from '$core/events/domain-events';
 import { NEVER } from 'rxjs';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -113,7 +114,8 @@ describe('DeskPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
-        // The open issues' `refreshOn` (qits-2146): a stream that never delivers.
+        // The open issues follow the domain events: a stream that never delivers.
+        { provide: DomainEvents, useValue: { on: () => NEVER } },
         { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
         // The agent dialog's terminal (qits-2495): a socket that never opens.
         {
@@ -266,7 +268,7 @@ describe('DeskPage', () => {
     const { element, request, answered } = await render();
     request.flush(null, { status: 500, statusText: 'Server Error' });
     await answered();
-    const failure = element.querySelector('ui-load-failure')!;
+    const failure = element.querySelector('ui-load-failure:not(app-open-issues *)')!;
     expect(failure.classList.contains('hidden')).toBe(false);
     expect(failure.textContent).toContain('could not be read');
     expect(element.querySelector('ui-spinner')?.classList.contains('hidden')).toBe(true);

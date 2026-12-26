@@ -1,12 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  PLATFORM_ID,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import {
   exit,
   outcomes,
@@ -16,20 +8,14 @@ import {
   QitsExit,
   QitsField,
   qitsMutation,
-  qitsResource,
 } from '@qits/angular';
-import { mayNameIssue, openIssues } from '$core/work/open-issues';
-import {
-  WORK_CREATED_EVENTS,
-  WORK_EVENTS,
-  WORK_REFRESH_DEBOUNCE_MS,
-} from '$core/work/selected-work';
+import { AllOpenIssues } from '$core/work/all-open-issues';
 import { commentRefusal } from '$core/work/work-detail';
-import { ADD_WORK_COMMENT, MOVE_WORK, OPEN_ISSUES } from '$core/work/work.operations';
+import { ADD_WORK_COMMENT, MOVE_WORK } from '$core/work/work.operations';
 import type { OpenIssue } from '$core/work/work.consumes';
-import { OPEN_ISSUES_ONLY } from '$core/work/work-queries';
 import { refusalOf } from '$core/work/moves';
 import { IssueDescription } from '$patterns/desk/issue-description/issue-description';
+import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
 
 /**
@@ -43,36 +29,41 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
  * (`app-issue-description`). An issue's id opens its page through the declared exit
  * `open-open-issue:issue`. The ids in its title are references, as in its description (qits-5272).
  *
- * It reads them through its own `qitsResource` over `OPEN_ISSUES`
- * (`archetype=ISSUE&status=OPEN`, `OPEN_ISSUES_ONLY`: never all work, qits-5108),
- * and writes through
+ * It reads them through `AllOpenIssues`, the read the banner's desk icon counts, and writes through
  * `qitsMutation`s (`ADD_WORK_COMMENT`, `MOVE_WORK`; qits-2146), in the browser only. Marks
  * (qits-2141): the list is that read, each row an issue by its qualified id, that id, its project and its title.
  *
- * Staleness (qits-1270): `EntityTransitioned` naming an issue among its `entities[]`,
- * or `EntityCreated` naming one (a new issue, qits-2976), of any project → the open issues
- * (the resource's `refreshOn`, at most once a second, as `SelectedWork.followTransitions`; in a
- * hidden tab once it is shown again, `VisibleDomainEvents`, qits-5108); a Resolve that went through
- * reads it again at once. The banner's desk icon counts the same issues (`openIssues`, over
- * `AllOpenIssues`' read of the same query).
+ * Staleness (qits-1270): `AllOpenIssues.follow`, while the page lives; a Resolve that went through
+ * reads them again at once. A read that fails says so, with Retry, above the issues last read.
  */
 @Component({
   selector: 'app-open-issues',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IssueDescription, QitsCommitMessage, QitsEntity, QitsEntityList, QitsExit, QitsField],
+  imports: [
+    IssueDescription,
+    LoadFailure,
+    QitsCommitMessage,
+    QitsEntity,
+    QitsEntityList,
+    QitsExit,
+    QitsField,
+  ],
   host: { class: 'block' },
   template: `
     <section class="mb-6" aria-label="Open issues">
       <h2 class="mt-0 mb-2 text-base font-semibold text-fg">Open issues</h2>
       <p
         class="m-0 text-sm text-fg-muted"
-        [class.hidden]="status() !== 'loaded' || issues().length > 0"
+        [class.hidden]="all.failed() || !work.hasValue() || issues().length > 0"
       >
         Nothing waits on a person.
       </p>
-      <p class="m-0 text-sm text-danger" [class.hidden]="status() !== 'error'">
-        The open issues could not be read.
-      </p>
+      <ui-load-failure
+        class="mb-2"
+        message="The open issues could not be read."
+        [class.hidden]="!all.failed()"
+        (retry)="all.reload()"
+      />
       <ul class="m-0 flex list-none flex-col gap-2 p-0" [qitsEntityList]="work">
         @for (issue of issues(); track issue.qualifiedId) {
           <li
@@ -142,25 +133,15 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
   `,
 })
 export class OpenIssues {
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-
   /** An issue's id opens its page (`open-open-issue`, epic qits-2000). */
   protected readonly opening = outcomes('open-open-issue', {
     issue: exit('projects/:slug/work/detail/:id'),
   });
 
-  /** The OPEN issues, in the browser only; read again when a move or a new item names an issue. */
-  protected readonly work = qitsResource(
-    OPEN_ISSUES,
-    () => (this.browser ? { query: OPEN_ISSUES_ONLY } : undefined),
-    {
-      refreshOn: {
-        names: [...WORK_EVENTS, ...WORK_CREATED_EVENTS],
-        debounceMs: WORK_REFRESH_DEBOUNCE_MS,
-        when: mayNameIssue,
-      },
-    },
-  );
+  /** The OPEN issues: the one read the desk icon counts too (qits-5417). */
+  protected readonly all = inject(AllOpenIssues);
+  protected readonly work = this.all.resource;
+  protected readonly issues = this.all.issues;
 
   private readonly commenting = qitsMutation(ADD_WORK_COMMENT);
   private readonly moving = qitsMutation(MOVE_WORK, { affects: () => [this.work] });
@@ -168,14 +149,9 @@ export class OpenIssues {
   private readonly drafts = signal<Readonly<Record<string, string>>>({});
   private readonly refusals = signal<Readonly<Record<string, string>>>({});
 
-  protected readonly status = computed(() => {
-    const status = this.work.status();
-    if (status === 'error') return 'error';
-    return this.work.hasValue() ? 'loaded' : undefined;
-  });
-  protected readonly issues = computed(() =>
-    openIssues(this.work.hasValue() ? (this.work.value()?.entities ?? []) : []),
-  );
+  constructor() {
+    this.all.follow(inject(DestroyRef));
+  }
 
   /** The issue's qualified id, for its page and its own read. */
   protected ref(issue: OpenIssue): string {
