@@ -47,6 +47,7 @@ import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
+import { projectOfItem } from '$core/work/work-ids';
 
 /** No requests yet. */
 const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
@@ -187,7 +188,7 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
                       <a
                         class="text-accent no-underline hover:underline"
                         [qitsExit]="opening.workItem"
-                        [exitParams]="{ slug: slug(), id: item.qualifiedId }"
+                        [exitParams]="{ slug: itemSlug(item.qualifiedId), id: item.qualifiedId }"
                         >{{ item.text }}</a
                       >
                     } @else {
@@ -290,6 +291,11 @@ export class RepositoryReleaseRequestsPage {
   protected readonly slug = computed(
     () => this.selected.slug() ?? this.paramMap().get('slug') ?? '',
   );
+
+  /** The slug of the item's own project, for its link; the open one's when the id names none. */
+  protected itemSlug(qualifiedId: string): string {
+    return projectOfItem(qualifiedId) ?? this.slug();
+  }
 
   /** The state filter (`?state=`). */
   protected readonly filter = computed(() => requestFilterOf(this.query().get('state')));

@@ -82,6 +82,17 @@ describe('AgentStatus', () => {
     expect(line({})).toBeUndefined();
   });
 
+  it('opens the item of another project in that project (qits-5428)', () => {
+    const element = render({
+      agentId: 'a-1',
+      entityId: 'nodes-32',
+      attention: { code: 'BLOCKED_NO_DESK', reason: 'No desk', since: null, waitId: null },
+    });
+    const link = element.querySelector('a[data-action]');
+    expect(link?.textContent?.trim()).toBe('Open item');
+    expect(link?.getAttribute('href')).toBe('/projects/nodes/work/detail/nodes-32');
+  });
+
   it('offers Prompt agent to an ad-hoc agent’s leader only', () => {
     const attention = { code: 'IDLE_NO_WAIT', reason: 'Idle with no wait declared' };
     const prompts = (extra: object) => {

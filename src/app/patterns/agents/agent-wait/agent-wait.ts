@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
+import { projectOfItem } from '$core/work/work-ids';
 import { ticking } from '$core/time/clock';
 import { waitSubject } from '$core/workspaces/agent-attention';
 import { relativeSince } from '$core/workspaces/agent-labels';
@@ -47,7 +48,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
           <a
             class="text-accent"
             [qitsExit]="opening.workItem"
-            [exitParams]="{ slug: slug(), id: subject().id! }"
+            [exitParams]="{ slug: itemSlug(), id: subject().id! }"
             [fieldOf]="wait()"
             [qitsField]="{
               derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
@@ -69,7 +70,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
           <a
             class="text-accent"
             [qitsExit]="opening.comments"
-            [exitParams]="{ slug: slug(), id: subject().id! }"
+            [exitParams]="{ slug: itemSlug(), id: subject().id! }"
             [fieldOf]="wait()"
             [qitsField]="{
               derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
@@ -131,6 +132,9 @@ export class AgentWaitLine {
   protected readonly slug = computed(() => this.selected.slug() ?? '');
 
   protected readonly subject = computed(() => waitSubject(this.wait(), this.waits.context()));
+
+  /** The project of the item it waits on, which may be another than the open one (qits-5428). */
+  protected readonly itemSlug = computed(() => projectOfItem(this.subject().id) ?? this.slug());
 
   protected readonly span = computed(() => {
     const { createdAt, expiresAt } = this.wait();

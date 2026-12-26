@@ -15,25 +15,19 @@ import { openEndedReleaseRequests } from '../../../testing/release-requests-pact
 import { AGENT_RELEASE_REQUESTS, AGENT_WORK } from './agent-overview.operations';
 
 /**
- * The Overview tab's part of qits-landing-app's pacts (qits-5254): the work assigned to an agent,
- * with qits-projects-goservice, and the release requests it takes part in, with qits-release-service.
- *
- * qits-projects records "work a long-running agent holds" asked for by the agent's name; the app asks
- * by its id. So the request is composed ({@link byHolderId}): the same seed and entities, with the id
- * the provider's directory of holders always gives that agent (its `testkit.HolderID`). The answer
- * also holds the agent's closed item there, hence `lists`: one or more, each of the recorded shape.
- * The release requests are recorded without the `limit` the app sends, so that is added
- * ({@link withLimit}); it keeps both recorded ones.
+ * The Overview tab's part of qits-landing-app's pacts (qits-5254): the work assigned to an agent in
+ * every project (qits-5428), with qits-projects-goservice, and the release requests it takes part
+ * in, with qits-release-service. Those are recorded without the `limit` the app sends, so that is
+ * added ({@link withLimit}); it keeps both recorded ones.
  */
 const CONSUMER = 'qits-landing-app';
 const PROJECTS = 'qits-projects-goservice';
 const RELEASE = 'qits-release-service';
-const HELD = 'work a long-running agent holds';
-const DEVELOPER_ID = '88fa0d75-9f84-4b47-8044-c2cd44e29082';
+const HELD = 'work of two projects that one agent holds';
 const TAKES_PART = 'a project with release requests an agent takes part in';
 
 const WORK_OPERATIONS: readonly OwnedOperation[] = [
-  { operationId: 'listProjectWork', interactions: ['show-agent-assigned-work'] },
+  { operationId: 'listWork', interactions: ['show-agent-assigned-work'] },
 ];
 const RELEASE_OPERATIONS: readonly OwnedOperation[] = [
   { operationId: 'listProjectReleaseRequests', interactions: ['show-agent-release-requests'] },
@@ -45,15 +39,6 @@ const releasePact = new PactV4({ consumer: CONSUMER, provider: RELEASE, dir, log
 const generated = (provider: string) => join(dir, `${CONSUMER}-${provider}.json`);
 const committed = (provider: string) =>
   resolve(process.cwd(), `pacts/${CONSUMER}_${provider}.json`);
-
-/** `masters` with the read of {@link HELD} asking for the holder's id, in place of its name. */
-const byHolderId = (masters: GoldenMasters): GoldenMasters => ({
-  ...masters,
-  operation: (state, operationId) => ({
-    ...masters.operation(state, operationId),
-    query: { assigneeId: DEVELOPER_ID },
-  }),
-});
 
 /** `masters` with the read of {@link TAKES_PART} asking for the page's first chunk. */
 const withLimit = (masters: GoldenMasters): GoldenMasters => ({
@@ -105,22 +90,22 @@ describe('qits-landing-app’s pacts: an agent’s Overview', () => {
     expect(AGENT_RELEASE_REQUESTS.provider).toBe(RELEASE);
   });
 
-  it('show-agent-assigned-work: the work assigned to an agent, by its id', () =>
-    addGoldenInteraction(workPact, byHolderId(projectsGoldenMasters), {
+  it('show-agent-assigned-work: the work assigned to an agent in every project', () =>
+    addGoldenInteraction(workPact, projectsGoldenMasters, {
       provider: 'qits-projects-goservice',
       state: HELD,
       operationId: AGENT_WORK.operationId,
       trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-agent-assigned-work' },
       consumes: AGENT_WORK.consumes,
-      lists: { '$.entities': 'atLeastOne' },
     }).executeTest(async (server) => {
       projectsClient.setConfig({ baseUrl: server.url });
-      const project = projectsGoldenMasters.operation(HELD, 'listProjectWork').params['projectId'];
+      const { agentId } = projectsGoldenMasters.operation(HELD, 'listWork').params;
       const { data, error } = await injected(() =>
-        AGENT_WORK.fetch({ path: { project }, query: { assigneeId: DEVELOPER_ID } }),
+        AGENT_WORK.fetch({ query: { assigneeId: agentId } }),
       );
       expect(error).toBeUndefined();
-      expect(data?.entities?.map((item) => item.status)).toEqual(['IMPLEMENTING']);
+      // Bound by type: the mock answers three times the first recorded item.
+      expect(data?.entities).toHaveLength(3);
     }));
 
   it('show-agent-release-requests: every release request an agent takes part in', () =>

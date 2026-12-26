@@ -80,7 +80,8 @@ export const WORK_REFRESH_DEBOUNCE_MS = REFRESH_DEBOUNCE_MS;
  * (`refreshOn`, qits-5108). Not the resources' own `refreshOn`: the resources are the app's
  * (`OpenProjectWaits` reads them from the menus), and their events are wanted only while a follower
  * lives. Its needs (epic qits-1899) are met or not by the needed item's status, which moves by
- * the same event, so the "needs" badges follow it; a needed release request, branch or date by
+ * the same event, so the "needs" badges follow it, also when it names a needed item of another
+ * project (qits-5428); a needed release request, branch or date by
  * `WorkNeedMet` (qits-5194). A work item created is `EntityCreated`
  * (qits-2976), followed the same way. qits-projects sends no event for a work item edited (its
  * needs included), deleted, reshaped or blocked: those reach the lists on the next read (`reload()`
@@ -244,7 +245,8 @@ export class SelectedWork {
   /**
    * Keeps the open project's work current while `destroy` lives: on `EntityTransitioned` naming
    * the open project in one of its `entities[]`, or `EntityCreated` (qits-2976) or `WorkNeedMet`
-   * (qits-5194) naming it itself, the work is read again, at most once a second. Nothing else of the
+   * (qits-5194) naming it itself, or one naming an item that the work needs (it may be of another
+   * project, qits-5428), the work is read again, at most once a second. Nothing else of the
    * payload is relied on: the read is what tells which items moved or arrived. However many follow
    * (a work page while it shows, an agent page), one subscription reads again, held while any
    * follower lives. A hidden tab reads again once it is shown (`refreshOn`, qits-5108).
@@ -257,7 +259,10 @@ export class SelectedWork {
         names: [...WORK_EVENTS, ...WORK_CREATED_EVENTS, ...NEED_EVENTS],
         debounceMs: WORK_REFRESH_DEBOUNCE_MS,
         when: (_, ids) => {
-          return someMayBeProject(ids.projects, this.selected.project()?.slug);
+          return (
+            someMayBeProject(ids.projects, this.selected.project()?.slug) ||
+            this.needsOneOf(ids.qualifiedIds)
+          );
         },
         refresh: () => this.reload(),
       },
@@ -268,6 +273,13 @@ export class SelectedWork {
       this.following?.unsubscribe();
       this.following = undefined;
     });
+  }
+
+  /** Whether an item of the work needs one of the items `qualifiedIds`. */
+  private needsOneOf(qualifiedIds: readonly string[]): boolean {
+    return untracked(this.loaded).some((entry) =>
+      entry.needs?.some((need) => !!need.qualifiedId && qualifiedIds.includes(need.qualifiedId)),
+    );
   }
 
   /**

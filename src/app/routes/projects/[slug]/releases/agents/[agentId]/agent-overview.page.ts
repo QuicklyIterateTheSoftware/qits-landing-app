@@ -19,7 +19,6 @@ import {
   qitsResource,
   sourceMark,
 } from '@qits/angular';
-import { mayNameProject } from '$core/events/project-ref';
 import {
   affectsReleaseRequests,
   RELEASE_REQUEST_EVENTS,
@@ -49,7 +48,8 @@ import { Tag } from '$ui/components/tag/tag';
 
 /**
  * An agent's Overview tab, at its bare address (qits-5254): what the `qits` CLI shows above an
- * agent's terminal. The work assigned to the agent (open items first), the release requests it takes
+ * agent's terminal. The work assigned to the agent in every project (open items first, each linked
+ * in its own project, qits-5428), the release requests it takes
  * part in (as qits-release orders them: open first, then the newest; read a chunk at a time, one more
  * than shows, which says whether there are more) and its open waits, each with
  * since when and until when. A long list shows in chunks (`OVERVIEW_CHUNK`).
@@ -58,8 +58,8 @@ import { Tag } from '$ui/components/tag/tag';
  * (`ProjectActiveAgents`, the shell's one read; an agent that is not ACTIVE holds none). In the
  * browser only.
  *
- * Staleness (qits-1270): `AGENT_WORK_EVENTS` about the project → the work;
- * `RELEASE_REQUEST_EVENTS` about it (`affectsReleaseRequests`) → the requests; both the resources'
+ * Staleness (qits-1270): `AGENT_WORK_EVENTS` of any project → the work;
+ * `RELEASE_REQUEST_EVENTS` about the open project (`affectsReleaseRequests`) → the requests; both the resources'
  * own `refreshOn`, debounced. The waits follow `ProjectActiveAgents`. Not announced: an item renamed.
  */
 @Component({
@@ -102,7 +102,7 @@ import { Tag } from '$ui/components/tag/tag';
               <a
                 class="min-w-56 flex-1 text-fg no-underline wrap-anywhere hover:underline"
                 [qitsExit]="openingItem.open"
-                [exitParams]="{ slug: slug(), id: item.qualifiedId ?? '' }"
+                [exitParams]="{ slug: item.projectSlug ?? '', id: item.qualifiedId ?? '' }"
               >
                 <span
                   class="mr-1 font-mono text-xs text-fg-muted"
@@ -269,16 +269,10 @@ export class AgentOverviewPage {
   protected readonly work = qitsResource(
     AGENT_WORK,
     () => {
-      const project = this.project();
       const assigneeId = this.assigneeId();
-      return project && assigneeId ? { path: { project }, query: { assigneeId } } : undefined;
+      return this.browser && assigneeId ? { query: { assigneeId } } : undefined;
     },
-    {
-      refreshOn: {
-        names: AGENT_WORK_EVENTS,
-        when: (event) => mayNameProject(event, this.project()),
-      },
-    },
+    { refreshOn: { names: AGENT_WORK_EVENTS } },
   );
 
   protected readonly requests = qitsResource(

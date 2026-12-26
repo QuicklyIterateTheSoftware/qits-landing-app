@@ -159,7 +159,7 @@ describe('ReleaseRequestsPage', () => {
     expect(row.textContent).not.toContain('queued behind');
   });
 
-  it('shows what a request carries, each work item linked, and who asked (qits-1673)', async () => {
+  it('shows what a request carries, each work item linked in its own project, and who asked (qits-1673)', async () => {
     const { element, request, answered } = await render();
     // Derived from the recorded request: a ticket's branch and a plain one beside main.
     const carrying = listedRequest({
@@ -176,7 +176,7 @@ describe('ReleaseRequestsPage', () => {
     expect(items).toHaveLength(2);
     const linked = items[0].querySelector('a[data-work-item]')!;
     expect(linked.textContent?.trim()).toBe('qits-1673');
-    expect(linked.getAttribute('href')).toBe(`/projects/${project.slug}/work/detail/qits-1673`);
+    expect(linked.getAttribute('href')).toBe('/projects/qits/work/detail/qits-1673');
     // A branch of no work item shows its name, linking to the request like the rest.
     expect(items[1].querySelector('[data-work-item]')).toBeNull();
     expect(items[1].textContent?.trim()).toBe('fix/rounding');

@@ -418,6 +418,32 @@ describe('AgentsMenu', () => {
     expect(other.querySelector('a')).toBeNull();
   });
 
+  it('links an item of another project that an agent waits on in that project (qits-5428)', async () => {
+    const { panel, open } = await render([
+      agent(1, {
+        activity: 'WAITING',
+        waits: [
+          { id: 'item', subjectKind: 'WORK_ITEM', subjectQualifiedId: 'nodes-32' },
+          { id: 'comments', subjectKind: 'COMMENTS', subjectQualifiedId: 'nodes-32' },
+        ],
+      }),
+    ]);
+    await open();
+    expect(
+      Array.from(panel.querySelectorAll('[data-wait] a')).map((a) => a.getAttribute('href')),
+    ).toEqual(['/projects/nodes/work/detail/nodes-32', '/projects/nodes/work/detail/nodes-32']);
+  });
+
+  it('opens the blocked item of another project in that project (qits-5428)', async () => {
+    const { panel, open } = await render([
+      agent(1, { ...attention('BLOCKED_NO_DESK'), entityId: 'nodes-32' }),
+    ]);
+    await open();
+    const link = panel.querySelector('[data-attention] [data-action]');
+    expect(link?.textContent?.trim()).toBe('Open item');
+    expect(link?.getAttribute('href')).toBe('/projects/nodes/work/detail/nodes-32');
+  });
+
   it('says when the item is blocked', async () => {
     const at = '2026-10-28T08:15:00Z';
     const { panel, open } = await render([

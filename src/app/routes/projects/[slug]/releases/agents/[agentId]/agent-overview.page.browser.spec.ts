@@ -14,16 +14,17 @@ import { shootShellMenus } from '../../../../../../../testing/browser/shell-menu
 /**
  * Screenshots of an agent's Overview tab (qits-5254) inside the shell and the agent's layout
  * (`openRoute`): the agent of "an agent with a saved prompt draft", with the wait that "an agent
- * whose workspace is starting" lists for it, qits-projects' "work a long-running agent holds" and
- * qits-release's "a project with release requests an agent takes part in". The clock is pinned four
- * minutes before the recorded wait ends.
+ * whose workspace is starting" lists for it, its work from qits-projects' "work of two projects that
+ * one agent holds" (qits-5428) and qits-release's "a project with release requests an agent takes
+ * part in". The clock is pinned four minutes before the recorded wait ends.
  *
  * Its exits (epic qits-2000), each followed once: an item (`open-agent-assigned-item` `open`) and a
  * request (`open-agent-release-request` `open`).
  */
 const AGENT = 'an agent with a saved prompt draft';
 const ACTIVE = 'an agent whose workspace is starting';
-const HELD = 'work a long-running agent holds';
+/** Items of two projects, one of them done. */
+const HELD = 'work of two projects that one agent holds';
 const TAKES_PART = 'a project with release requests an agent takes part in';
 const NOW = new Date('2025-12-31T23:56:00Z');
 
@@ -65,7 +66,7 @@ describe('AgentOverviewPage (screenshots)', () => {
     const { slug } = opened.project;
     return {
       opened,
-      work: http.expectOne(`/projects/api/projects/${slug}/work?assigneeId=${agent.agentId}`),
+      work: http.expectOne(`/projects/api/work?assigneeId=${agent.agentId}`),
       requests: http.expectOne(
         `/release/api/projects/${slug}/release-requests?state=all&agent=${agent.agentId}&limit=21`,
       ),
@@ -74,7 +75,7 @@ describe('AgentOverviewPage (screenshots)', () => {
 
   async function answered(width?: number, height?: number) {
     const { opened, work, requests } = await shown(width, height);
-    const held = await goldenMaster(HELD, 'listProjectWork');
+    const held = await goldenMaster(HELD, 'listWork');
     const taken = await goldenMaster(TAKES_PART, 'listProjectReleaseRequests', 'qits-release');
     work.flush(held);
     requests.flush(taken);
@@ -149,6 +150,18 @@ describe('AgentOverviewPage (screenshots)', () => {
     expect(reached()).toEqual(['open-agent-assigned-item:open']);
     expect(TestBed.inject(Router).url).toBe(
       `/projects/${opened.project.slug}/work/detail/${item.qualifiedId}`,
+    );
+  });
+
+  it('open-agent-assigned-item open: an item of another project opens in that project', async () => {
+    const { opened, held, view } = await answered();
+    const item = held.entities.find(
+      (one: { projectSlug: string }) => one.projectSlug !== opened.project.slug,
+    );
+    await view.getByRole('link', { name: item.title }).click();
+    await leftFor(opened);
+    expect(TestBed.inject(Router).url).toBe(
+      `/projects/${item.projectSlug}/work/detail/${item.qualifiedId}`,
     );
   });
 

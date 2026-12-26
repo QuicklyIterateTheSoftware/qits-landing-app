@@ -19,6 +19,8 @@ const FROM_ISSUE = 'a ticket made from an error issue';
 /** qits-idp's list of users, as an admin reads it; the project's live agents (qits-5034). */
 const ADMIN = 'an admin signed in to the CLI';
 const AGENTS = 'a project with agents needing attention';
+/** Every project's live agents (qits-5428); the one recorded is of the open project. */
+const EVERY_AGENT = 'a project with agents bound to work items';
 
 /**
  * Screenshots of the work create form (epic qits-888) inside the shell (`openRoute`; the form sits
@@ -187,8 +189,9 @@ describe('WorkCreatePage (screenshots)', () => {
   // qits-5034: the assignee is chosen from qits-idp's users and the project's live agents.
   describe('the Assignee field', () => {
     const USERS = '/idp/api/user-subjects';
+    const EVERY = '/workspaces/api/agents?state=ACTIVE';
 
-    /** The form with the Assignee list open, its users not answered yet. */
+    /** The form with the Assignee list open, its users and the other projects' agents not answered yet. */
     async function picking() {
       const opened = await open('work/create?archetype=EPIC', NO_WORK, AGENTS);
       const view = page.elementLocator(opened.page);
@@ -204,13 +207,20 @@ describe('WorkCreatePage (screenshots)', () => {
         const users = await goldenMaster(ADMIN, 'listUserSubjects', 'qits-idp');
         const { agents } = await goldenMaster(AGENTS, 'listAgents', 'qits-workspaces');
         http.expectOne(USERS).flush(users);
+        http
+          .expectOne(EVERY)
+          .flush(await goldenMaster(EVERY_AGENT, 'listAgents', 'qits-workspaces'));
         await opened.settled();
         await expect
           .element(view.getByRole('group', { name: 'Users' }).getByRole('option'))
           .toHaveTextContent(users[0].username);
         expect(
-          view.getByRole('group', { name: 'Agents' }).getByRole('option').elements(),
+          view.getByRole('group', { name: 'Agents', exact: true }).getByRole('option').elements(),
         ).toHaveLength(agents.length);
+        // The recorded agent is of the open project, so no other project has one to offer.
+        await expect
+          .element(view.getByRole('group', { name: 'Agents of other projects' }))
+          .not.toBeInTheDocument();
         await commands.parkPointer();
         if (picture === 'assignee-open') {
           await expect
@@ -249,6 +259,7 @@ describe('WorkCreatePage (screenshots)', () => {
     it('says that the users may not be listed (403), and still offers the agents', async () => {
       const { opened, view } = await picking();
       http.expectOne(USERS).flush(null, { status: 403, statusText: 'Forbidden' });
+      http.expectOne(EVERY).flush(await goldenMaster(EVERY_AGENT, 'listAgents', 'qits-workspaces'));
       await opened.settled();
       await expect
         .element(view.getByRole('group', { name: 'Users' }))
@@ -257,6 +268,20 @@ describe('WorkCreatePage (screenshots)', () => {
       await expect
         .element(page.elementLocator(opened.frame))
         .toMatchScreenshot('assignee-users-refused', { kind: 'ERROR' });
+    });
+
+    it('says that the agents of other projects could not be read, and still offers the others', async () => {
+      const { opened, view } = await picking();
+      http.expectOne(USERS).flush(await goldenMaster(ADMIN, 'listUserSubjects', 'qits-idp'));
+      http.expectOne(EVERY).flush(null, { status: 502, statusText: 'Bad Gateway' });
+      await opened.settled();
+      await expect
+        .element(view.getByRole('group', { name: 'Agents of other projects' }))
+        .toMatchTextContent('The agents of other projects could not be read.');
+      const { agents } = await goldenMaster(AGENTS, 'listAgents', 'qits-workspaces');
+      expect(
+        view.getByRole('group', { name: 'Agents', exact: true }).getByRole('option').elements(),
+      ).toHaveLength(agents.length);
     });
   });
 

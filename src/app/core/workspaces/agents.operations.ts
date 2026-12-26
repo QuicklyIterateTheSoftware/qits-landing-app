@@ -68,7 +68,8 @@ export const LIST_PROJECT_ACTIVE_AGENTS = qitsOperation({
 
 /**
  * Every project's ACTIVE agents (`listAgents?state=ACTIVE`), as far as a text names one or its
- * workspace (`RefKinds`, qits-5272).
+ * workspace (`RefKinds`, qits-5272), and as the Assignee field offers the other projects' agents
+ * (`app-assignee-picker`, qits-5428).
  */
 export const REFERABLE_AGENTS = qitsOperation({
   provider: 'qits-workspaces-goservice',

@@ -530,7 +530,7 @@ describe('ReleaseRequestPage', () => {
       expect(items).toHaveLength(2);
       const linked = items[0].querySelector('a[data-work-item]')!;
       expect(linked.textContent?.trim()).toBe('qits-1673');
-      expect(linked.getAttribute('href')).toBe(`/projects/${project.slug}/work/detail/qits-1673`);
+      expect(linked.getAttribute('href')).toBe('/projects/qits/work/detail/qits-1673');
       expect(items[1].querySelector('[data-work-item]')).toBeNull();
       expect(items[1].textContent?.trim()).toBe('bump/contract-service');
       expect(askedBy(element)).toBe('asked by agent@qits, dev');

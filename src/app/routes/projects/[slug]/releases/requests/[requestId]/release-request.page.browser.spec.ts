@@ -326,7 +326,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await view.getByRole('link', { name: 'qits-12', exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-release-request-work:item']);
-    expect(url()).toBe(`/projects/${opened.project.slug}/work/detail/qits-12`);
+    expect(url()).toBe('/projects/qits/work/detail/qits-12');
   });
 
   it('leave-release-request list: “← Release requests” opens the list', async () => {

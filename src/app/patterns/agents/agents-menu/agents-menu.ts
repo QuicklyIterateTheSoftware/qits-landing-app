@@ -4,6 +4,7 @@ import { ProjectReleaseRequests } from '$core/projects/project-release-requests'
 import { SelectedProject } from '$core/projects/selected-project';
 import { requestTone } from '$core/projects/release-request-states';
 import { lifecycleSummary, type SummaryPoint } from '$core/release-requests/release-lifecycle';
+import { projectOfItem } from '$core/work/work-ids';
 import { adhocStanding, isAdhoc } from '$core/workspaces/adhoc';
 import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';
 import {
@@ -398,7 +399,10 @@ interface AgentMenuRow {
                             <a
                               class="min-w-0 truncate text-fg"
                               [qitsExit]="waiting.workItem"
-                              [exitParams]="{ slug: slug(), id: wait.subject.id! }"
+                              [exitParams]="{
+                                slug: itemSlug(wait.subject.id),
+                                id: wait.subject.id!,
+                              }"
                               (click)="choose(menu)"
                               [fieldOf]="source"
                               [qitsField]="marks.subject"
@@ -420,7 +424,10 @@ interface AgentMenuRow {
                             <a
                               class="min-w-0 truncate text-fg"
                               [qitsExit]="waiting.comments"
-                              [exitParams]="{ slug: slug(), id: wait.subject.id! }"
+                              [exitParams]="{
+                                slug: itemSlug(wait.subject.id),
+                                id: wait.subject.id!,
+                              }"
                               (click)="choose(menu)"
                               [fieldOf]="source"
                               [qitsField]="marks.subject"
@@ -508,7 +515,7 @@ interface AgentMenuRow {
                           <a
                             class="font-semibold text-fg"
                             [qitsExit]="acting.openItem"
-                            [exitParams]="{ slug: slug(), id }"
+                            [exitParams]="{ slug: itemSlug(id), id }"
                             (click)="choose(menu)"
                             [fieldOf]="agent"
                             [qitsField]="marks.openItem"
@@ -602,6 +609,11 @@ export class AgentsMenu {
 
   /** The open project's slug, the exits' param. */
   protected readonly slug = computed(() => this.selected.slug() ?? '');
+
+  /** The project of an item an agent waits on, which may be another than the open one (qits-5428). */
+  protected itemSlug(qualifiedId: string | null): string {
+    return projectOfItem(qualifiedId) ?? this.slug();
+  }
 
   /** An agent's item, linked to the agent's page (epic qits-2000). */
   protected readonly opening = outcomes('open-menu-agent', {

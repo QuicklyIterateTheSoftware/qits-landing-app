@@ -1547,9 +1547,9 @@ export const INTERACTIONS = {
   'open-acting-agent': 'The name of an agent that acted on a release request opens its page',
   /**
    * `agent-overview.page.ts` via `AGENT_WORK` (qits-5254): the Overview tab lists the items assigned
-   * to the agent.
+   * to the agent, in every project (qits-5428).
    */
-  'show-agent-assigned-work': 'An agent’s Overview lists the work assigned to it',
+  'show-agent-assigned-work': 'An agent’s Overview lists the work assigned to it in every project',
   /**
    * `agent-overview.page.ts` via `AGENT_RELEASE_REQUESTS` (qits-5254): the Overview tab lists the
    * release requests the agent takes part in.
@@ -1807,9 +1807,15 @@ export const INTERACTIONS = {
   /**
    * `assignee-picker.ts` via `USER_SUBJECTS` (qits-5034): the Assignee field of the work form and of
    * a work item's Edit lists the users once it is used. Refused (403) for all but qits:admin: the
-   * picker says so and still offers the project's live agents (`show-project-agents`).
+   * picker says so and still offers the live agents (`agents-menu`, `list-assignable-agents`).
    */
   'list-assignable-users': 'The Assignee field lists the users an item can be given to',
+  /**
+   * `assignee-picker.ts` via `REFERABLE_AGENTS` (qits-5428): the Assignee field lists the live agents
+   * of the other projects, once it is used. The open project's are the shell's read (`agents-menu`).
+   */
+  'list-assignable-agents':
+    'The Assignee field lists the agents of other projects an item can be given to',
   /**
    * `work-create.page.ts`: Cancel on the work create form goes back to the idea it was opened from,
    * or to the project's work. Navigates only, and names no pact (epic qits-2000).

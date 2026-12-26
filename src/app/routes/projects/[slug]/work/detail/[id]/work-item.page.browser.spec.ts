@@ -837,6 +837,16 @@ describe('WorkItemPage (screenshots)', () => {
         'qits-idp',
       );
       http.expectOne('/idp/api/user-subjects').flush(users);
+      // Every project's live agents (qits-5428).
+      http
+        .expectOne('/workspaces/api/agents?state=ACTIVE')
+        .flush(
+          await goldenMaster(
+            'a project with agents bound to work items',
+            'listAgents',
+            'qits-workspaces',
+          ),
+        );
       await answered();
       const { username } = users[0];
       await expect.element(element.getByRole('option', { name: username })).toBeVisible();

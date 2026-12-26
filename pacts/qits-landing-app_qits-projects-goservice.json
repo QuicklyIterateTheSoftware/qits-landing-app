@@ -7719,7 +7719,7 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-goservice",
-            "operationId": "listProjectWork"
+            "operationId": "listWork"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
@@ -7729,39 +7729,43 @@
           }
         }
       },
-      "description": "show-agent-assigned-work: listProjectWork",
+      "description": "show-agent-assigned-work: listWork",
       "pending": false,
       "providerStates": [
         {
-          "name": "work a long-running agent holds",
+          "name": "work of two projects that one agent holds",
           "params": {
-            "projectId": "00000000-0000-4000-8000-000000000001"
+            "agentId": "00000000-0000-4000-8000-000000000001"
           }
         }
       ],
       "request": {
         "generators": {
-          "path": {
-            "expression": "/projects/api/projects/${projectId}/work",
-            "type": "ProviderState"
+          "query": {
+            "assigneeId": {
+              "expression": "${agentId}",
+              "type": "ProviderState"
+            }
           }
         },
         "matchingRules": {
-          "path": {
-            "combine": "AND",
-            "matchers": [
-              {
-                "match": "regex",
-                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000001/work$"
-              }
-            ]
+          "query": {
+            "assigneeId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000001$"
+                }
+              ]
+            }
           }
         },
         "method": "GET",
-        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/work",
+        "path": "/projects/api/work",
         "query": {
           "assigneeId": [
-            "88fa0d75-9f84-4b47-8044-c2cd44e29082"
+            "00000000-0000-4000-8000-000000000001"
           ]
         }
       },
@@ -7771,7 +7775,22 @@
             "entities": [
               {
                 "blocked": false,
-                "qualifiedId": "contract-00000001-6",
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-1",
+                "status": "IMPLEMENTING",
+                "title": "Totals round the wrong way"
+              },
+              {
+                "blocked": false,
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-1",
+                "status": "IMPLEMENTING",
+                "title": "Totals round the wrong way"
+              },
+              {
+                "blocked": false,
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-1",
                 "status": "IMPLEMENTING",
                 "title": "Totals round the wrong way"
               }
@@ -7792,13 +7811,34 @@
               "matchers": [
                 {
                   "match": "type",
-                  "min": 1
+                  "max": 3,
+                  "min": 3
                 }
               ]
             },
             "$.entities[*].blocked": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -7809,6 +7849,12 @@
               "matchers": [
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -7817,12 +7863,24 @@
               "matchers": [
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$.entities[*].title": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }

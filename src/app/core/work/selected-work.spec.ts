@@ -130,6 +130,24 @@ describe('SelectedWork', () => {
     noRead();
   });
 
+  it('reads the work again when an item of another project moves that it needs (qits-5428)', async () => {
+    follower();
+    const needs = [{ kind: 'ITEM', qualifiedId: 'nodes-32', status: 'DONE' }];
+    await answer([item('1', 'REPORTED', { needs } as Partial<WorkEntry>)]);
+    const moved = (qualifiedId: string) =>
+      events.next(event('EntityTransitioned', { entities: [{ projectId: 'nodes', qualifiedId }] }));
+    moved('nodes-33');
+    await debounced();
+    TestBed.tick();
+    await settle();
+    noRead();
+    moved('nodes-32');
+    await debounced();
+    TestBed.tick();
+    await settle();
+    expect(flushProjectWork(http, PROJECT_ID, { entities: [] })).toBe(OPEN_READS.length);
+  });
+
   it('stops reading again once every follower is gone', async () => {
     const one = follower();
     const two = follower();

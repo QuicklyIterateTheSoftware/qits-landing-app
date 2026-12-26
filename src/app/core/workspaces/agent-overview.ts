@@ -3,7 +3,7 @@ import type { AgentReleaseRequest, AgentWorkItem } from './agent-overview.consum
 
 /** The pure part of an agent's Overview tab (qits-5254). */
 
-/** The events after which the work assigned to an agent may have changed; each names the project. */
+/** The events after which the work assigned to an agent may have changed, in any project. */
 export const AGENT_WORK_EVENTS: readonly string[] = [
   'EntityTransitioned',
   'EntityAssigned',

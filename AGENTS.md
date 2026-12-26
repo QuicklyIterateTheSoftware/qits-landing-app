@@ -93,7 +93,7 @@ step event naming it, which moves where it runs and what it does there, qits-396
 `ReleaseRequestAutomationChanged` naming it, which also reads its automations again, qits-5158). The
 Components page and the project cards read a project's repositories again after a
 `SCMPublishCommit` to the wrapper's main branch (their resources' `refreshOn`, `movesWrapper`). The work pages read the
-open project's work again after `EntityTransitioned` naming it (`entities[].projectId`): never the
+open project's work again after `EntityTransitioned` naming it (`entities[].projectId`) or an item it needs (qits-5428): never the
 whole list (qits-5108), but `SelectedWork`'s narrow reads (`core/work/work-queries.ts`: `active=true`,
 the VERIFIED items, the DONE features and the DONE tasks, merged by qualified id), and the whole list only
 while the Archive, or the page of an item those reads lack, wants the closed items (`wantClosed`,
@@ -156,9 +156,12 @@ so it has no pact interaction).
 
 Who holds an epic or a ticket (qits-5034) is picked, never typed: `app-assignee-picker`
 (`patterns/work/assignee-picker/`, on the work form and in `app-work-edit`), an ARIA combobox of
-nobody, qits-idp's users (`USER_SUBJECTS`, read once the field is used, `list-assignable-users`) and
-the open project's live agents (`ProjectActiveAgents`), an agent called by its name, else its item's
-qualified id. A list that cannot be read (403 for all but qits:admin) says so in its group. The
+nobody, qits-idp's users (`USER_SUBJECTS`, read once the field is used, `list-assignable-users`),
+the open project's live agents (`ProjectActiveAgents`) and, below them, those of the other projects
+with their project (qits-5428: `REFERABLE_AGENTS`, read once the field is used,
+`list-assignable-agents`), an agent called by its name, else its item's
+qualified id. A name typed whole that several have is a user's or an agent's of the open project
+before one of another project's; if it still fits several, none is chosen. A list that cannot be read (403 for all but qits:admin) says so in its group. The
 present holder stays in the list when no group has it: a name from before the ids, a gone agent.
 `core/work/assignees.ts` builds what is sent: `assigneeType` with `assigneeId`. A write that can change a holder also says who held the item when the form was opened
 (`expectedAssignee`, qits-5133), so a change made meanwhile is a 409, shown next to the field. Only
@@ -215,7 +218,10 @@ sketch or design inlined into the description or dossier, and the old
 recording holds a running session, a saved `SKETCH` add or a refused ensure, so their paths are
 covered by plain specs only.
 
-Needs (epic qits-1899): the one ordering mechanism, "item B needs item A at a status". A need can
+Needs (epic qits-1899): the one ordering mechanism, "item B needs item A at a status". Item A may be
+of another project (qits-5428): a link to it (`app-work-ref`, a wait's subject, an agent's item, an
+item a release request carries) takes the project from its id (`projectOfItem`,
+`core/work/work-ids.ts`), never the open one. A need can
 also be a release request, a branch or a date (qits-5194; `kind`, `state` and `reason` of each,
 `core/work/work-needs.ts`): the panel shows and adds all four, says when one can no longer be met,
 and the work is read again after `WorkNeedMet`. An epic, a
@@ -230,7 +236,8 @@ Needs panel (`work-needs-panel.ts`, every archetype but ISSUE) lists them and ad
 each write is a `patchWork` of the whole `needs` list (`SET_WORK_NEEDS`, `[]` clears it),
 after which the page reads the item and the project's work again (no event follows the edit, and
 the answer omits the needs). A needed item's move is an `EntityTransitioned`, so the badges follow
-it with the project's work. Campaigns, their members and milestones, and `dependsOn` are retired:
+it with the project's work, also when the item is of another project (`SelectedWork` compares the
+event's items with the needs it holds). Campaigns, their members and milestones, and `dependsOn` are retired:
 no tab, route, store or pact interaction reads them, and a CAMPAIGN row a read still carries
 (until qits-1908 deletes them) is drawn nowhere (`WorkGraph`). The pact binds `needs[]` only in
 the state that records one ("a ticket that needs another", from `@qits/projects-golden-masters`
@@ -373,7 +380,7 @@ start by the agent, `AGENT_START`, `getAgentActiveProcess`), its waits and atten
 project's list (`ProjectActiveAgents`), shows its item (linked), its verbs, a Workspace field
 (`ws-<slot id>` → `workspaces/<slot id>`) and the tabs: the Overview at the bare address
 (`AgentOverviewPage`, qits-5254: what the `qits` CLI shows above an agent's terminal, that is the work
-assigned to the agent, `listProjectWork?assigneeId=`, the release requests it takes part in,
+assigned to the agent in every project, `listWork?assigneeId=`, each linked in its own (qits-5428), the release requests it takes part in,
 `listProjectReleaseRequests?state=all&agent=`, a long-running agent by its name, a chunk
 at a time by `limit`, and its waits with
 their start and end, which the header therefore leaves out there; anybody may read it, of an ad-hoc

@@ -308,7 +308,8 @@ export const PROJECT_AGENTS = [
 
 /**
  * `REFERABLE_AGENTS`: what a text names of an ACTIVE agent (`core/refs/ref-kinds.ts`, qits-5272): its
- * workspace (`ws-<workspaceRowId>`) and an ad-hoc one's name. The project is `projectSlug`, or that
+ * workspace (`ws-<workspaceRowId>`) and an ad-hoc one's name; the Assignee field's agents of other
+ * projects too (qits-5428). The project is `projectSlug`, or that
  * of the work item (`entityId`), where the agent has one.
  */
 export const LIST_REFERABLE_AGENTS = [

@@ -7,6 +7,7 @@ import { attentionAction } from '$core/workspaces/agent-attention';
 import type { ProjectStatusAgent } from '$core/workspaces/agents.consumes';
 import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
 import { AgentWaitLine } from '$patterns/agents/agent-wait/agent-wait';
+import { projectOfItem } from '$core/work/work-ids';
 
 /**
  * What an agent waits on and what it needs a person for (epic qits-1681), as the Agents page's rows
@@ -99,7 +100,7 @@ import { AgentWaitLine } from '$patterns/agents/agent-wait/agent-wait';
                 <a
                   class="font-semibold text-fg"
                   [qitsExit]="acting.openItem"
-                  [exitParams]="{ slug: slug(), id }"
+                  [exitParams]="{ slug: itemSlug(id), id }"
                   [fieldOf]="agent()"
                   [qitsField]="{ derived: ['attention.code', 'entityId'] }"
                   data-action
@@ -168,6 +169,11 @@ export class AgentStatus {
 
   /** The open project's slug, the exits' param. */
   protected readonly slug = computed(() => this.selected.slug() ?? '');
+
+  /** The slug of the item's own project, for its link; the open one's when the id names none. */
+  protected itemSlug(qualifiedId: string): string {
+    return projectOfItem(qualifiedId) ?? this.slug();
+  }
 
   protected readonly action = computed(() => attentionAction(this.agent(), this.waits.context()));
 }

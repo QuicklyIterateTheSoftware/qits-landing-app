@@ -44,7 +44,8 @@ const STARTING = 'an agent whose workspace is starting';
 const LEFTOVER = 'an agent with leftover work';
 const NOW = new Date('2026-01-01T00:04:00Z');
 
-const HELD = 'work a long-running agent holds';
+/** Items of two projects, one of them done. */
+const HELD = 'work of two projects that one agent holds';
 const TAKES_PART = 'a project with release requests an agent takes part in';
 
 /** The layout's own element: the routed page is a tab's, the Overview at the bare address. */
@@ -114,8 +115,8 @@ describe('AgentLayout (screenshots)', () => {
     await opened.settled();
     const { slug } = opened.project;
     http
-      .expectOne(`/projects/api/projects/${slug}/work?assigneeId=${agentId}`)
-      .flush(await goldenMaster(HELD, 'listProjectWork'));
+      .expectOne(`/projects/api/work?assigneeId=${agentId}`)
+      .flush(await goldenMaster(HELD, 'listWork'));
     http
       .expectOne(
         `/release/api/projects/${slug}/release-requests?state=all&agent=${agentId}&limit=21`,
