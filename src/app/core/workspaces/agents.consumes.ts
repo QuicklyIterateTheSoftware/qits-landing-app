@@ -17,7 +17,8 @@ import type { Consumed } from '@qits/angular';
  *
  * Who leads an ad-hoc agent or workspace (qits-4758: `adhoc`, `leader`, `host`) and a named agent's
  * `name` are left out of the answer for every other one ({@link LEFT_OUT_FIELDS}). So is
- * `agentConfigurationError` (qits-5154) where the workspace has its agent configuration.
+ * `agentConfigurationError` (qits-5154) where the workspace has its agent configuration, and a
+ * workspace's `home` and `node` (qits-5341) while it has no placement, or no container on a node.
  */
 
 /**
@@ -37,6 +38,10 @@ export const LEFT_OUT_FIELDS: ReadonlySet<string> = new Set([
   'kind',
   // Of a wait held for no item.
   'work',
+  // Where a workspace's container is placed (qits-5341): `home` while it has a placement, `node` while
+  // nodes-control has its container on one.
+  'home',
+  'node',
 ]);
 
 /**
@@ -52,6 +57,8 @@ export const LIST_PROJECT_SLOTS = [
   'entries[].workspace.runtimeStatus',
   'entries[].workspace.placement',
   'entries[].workspace.queuedAt',
+  'entries[].workspace.home',
+  'entries[].workspace.node',
   'entries[].workspace.admin',
   'entries[].workspace.adhoc',
   'entries[].workspace.leader',
@@ -106,6 +113,8 @@ export const GET_SLOT = [
   'workspace.runtimeError',
   'workspace.agentConfigurationError',
   'workspace.placement',
+  'workspace.home',
+  'workspace.node',
   'workspace.queuedAt',
   'workspace.admin',
   'workspace.daemonConnectedAt',

@@ -615,7 +615,7 @@ same. The shell draws three sidebars, and one page replaces one of them:
 | project (project sidebar)                                   | every `/projects/<slug>/**` page outside a repository (Work, Ideas, Releases, Deployments, Desk, Setup, …)  | `Qits › <project>`                       |
 | repository (repository sidebar, qits-2492)                  | `/projects/<slug>/components/<repo>/**`                                                                     | `Qits › <project> › <repo>`              |
 | UI builder (its own navigation, `SidebarOutlet`, qits-2493) | `…/components/<repo>/ui-builder`                                                                            | `Qits › <project> › <repo> › UI Builder` |
-| Nodes (its own sidebar, qits-5015)                          | `/nodes`, `/nodes/-/add`                                                                                    | `Nodes`                                  |
+| Nodes (its own sidebar, qits-5015)                          | `/nodes`, `/nodes/-/add`, `/nodes/-/orphans`                                                                | `Nodes`                                  |
 | Nodes, one node                                             | `/nodes/<node>`                                                                                             | `Nodes › <node>`                         |
 
 Every crumb but the last links its layer's landing page through `follow-breadcrumb`, which has
@@ -639,7 +639,7 @@ of them: Qits (home), Nodes (`/nodes`) and Public (`/public`). `layout/shell/pla
 (`UiEntry`, `ui/components/breadcrumbs/`) is a route of this app or, with kind `external`, an
 application at its own address, left for through an `external(...)` outcome (none yet). Another
 application is another entry there with its outcome in `switch-ui`. `uiAt(url)` says which UI a URL is
-in. A UI of its own brings its own sidebar: in Nodes the shell lists only Overview and Add a node
+in. A UI of its own brings its own sidebar: in Nodes the shell lists only Overview, Orphans and Add a node
 (`open-sidebar-nodes-page`) and the theme, in Public only Overview (`open-sidebar-public-page`) and
 the theme. Below 768px, where crumbs replace the brand, the "…" menu
 lists the UIs below the path.
@@ -678,6 +678,33 @@ also when nothing can be read any more. An old value is shown with its age, a mi
 known" or a dash, never as 0%. A storage percentage is used / (used + available), as `df` has it. A
 file system the agent cannot see is named as not measurable. When the read fails, one line says so and
 the rest of the page stays.
+
+Containers and orphans (qits-5341, nodes-control's contract §14). A node's page says what its machine can
+do (`capabilities`: gateway, Docker, swarm manager/worker/none, KVM, architecture, when Docker last
+reported; `core/nodes/node-containers.ts` has the words) and, once its agent has reported Docker
+(`dockerReportedAt`: the control service places nothing where Docker never answered), the containers
+consumers requested on it (`app-node-containers`, `CONTAINER_LIST`, `?node=` alone): consumer,
+reference, image, state (`node away (was …)` while its node is away), health, exit code and out of
+memory, memory, started, with Start, Stop and Give up (asked first: its volumes stay a week as
+orphans) and Inspect, which reads one container's Docker inspect document on demand (`CONTAINER_READ`)
+and shows it as it is in a collapsible block. The Orphans page (`/nodes/-/orphans`, `NodeOrphansPage`;
+the sidebar's Orphans and the overview's button) lists `ORPHAN_LIST`: node (linking its page), kind,
+name, size, last consumer, since, when it goes by itself (`never` for a null `deleteAt`) and state,
+each with Remove (asked first; `ORPHAN_REMOVE` by node, kind and id). The writes are an administrator's:
+a 403 says which roles (`EDIT_FORBIDDEN`), a `no-space` start nodes-control's own words. No event
+announces a container or an orphan: Refresh and each write read again, nothing polls. nodes-control
+records the containers of a known node only as asked with `consumer` too, so the pact binds
+`listContainers` by its 403 and 404 alone, the plain specs derive their rows from that recording, and
+no screenshot shows a node with containers until nodes-control records `?node=` alone.
+
+A workspace whose container nodes-control placed (`home: nodes`, qits-5341) names its node in its
+status strip and in the project's Agents page (`placementNote`), says "node away" while its runtime
+detail starts so (`nodeAway`), and offers Give up placement (`app-container-actions`, confirmed with
+the warning that `/workspace` is lost), which is `deleteWorkspaceContainer`: qits-workspaces has no
+route of its own for it, and deleting a nodes workspace's container gives its placement up. A start no
+node has the memory for (409 `NO_SPACE_AVAILABLE`) says "No space available" with the service's words,
+and that nothing is queued. `home` and `node` are in `LEFT_OUT_FIELDS`: no recording of
+qits-workspaces holds them yet, so no pact binds them.
 
 The Public page (qits-5261; `/public`, `PublicPage`, `patterns/public/`, `core/deployments/public-edge*.ts`)
 shows what the public ingress, the edge, serves, by public host, as qits-deployments asked it

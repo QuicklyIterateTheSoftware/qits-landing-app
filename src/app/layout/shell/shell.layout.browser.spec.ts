@@ -193,6 +193,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'agent-configuration', component: TestPage },
           { path: 'nodes', component: TestPage },
           { path: 'nodes/-/add', component: TestPage },
+          { path: 'nodes/-/orphans', component: TestPage },
           { path: 'nodes/:node', component: TestPage },
           { path: 'public', component: TestPage },
           { path: 'mirror/repositories', component: TestPage },
@@ -1438,7 +1439,7 @@ describe('ShellLayout (screenshots)', () => {
         .getByRole('link')
         .elements()
         .map((link) => link.textContent?.trim()),
-    ).toEqual(['Overview', 'Add a node']);
+    ).toEqual(['Overview', 'Orphans', 'Add a node']);
     await expect.element(sidebar.getByRole('group', { name: 'Theme' })).toBeVisible();
     await userEvent.click(button);
     fixture.detectChanges();
@@ -1446,7 +1447,7 @@ describe('ShellLayout (screenshots)', () => {
     expect(reached()).toEqual(['switch-ui:nodes', 'switch-ui:qits']);
   });
 
-  it('open-sidebar-nodes-page: Overview and Add a node, the open one marked current (qits-5015)', async () => {
+  it('open-sidebar-nodes-page: Overview, Orphans and Add a node, the open one marked current (qits-5015)', async () => {
     await page.viewport(1280, 800);
     const { fixture, layout } = await render('/nodes');
     const sidebar = page.getByRole('navigation', { name: 'qits' });
@@ -1456,8 +1457,16 @@ describe('ShellLayout (screenshots)', () => {
     );
     expect(markedOf(fixture)).toEqual(['Add a node']);
     await expect.element(layout).toMatchScreenshot('nodes-add', { kind: 'DATA' });
+    expect(await follow(fixture, sidebar.getByRole('link', { name: 'Orphans' }))).toBe(
+      '/nodes/-/orphans',
+    );
+    expect(markedOf(fixture)).toEqual(['Orphans']);
     expect(await follow(fixture, sidebar.getByRole('link', { name: 'Overview' }))).toBe('/nodes');
-    expect(reached()).toEqual(['open-sidebar-nodes-page:add', 'open-sidebar-nodes-page:overview']);
+    expect(reached()).toEqual([
+      'open-sidebar-nodes-page:add',
+      'open-sidebar-nodes-page:orphans',
+      'open-sidebar-nodes-page:overview',
+    ]);
   });
 
   it('switch-ui public: the menu leads to Public, whose sidebar has its Overview (qits-5261)', async () => {

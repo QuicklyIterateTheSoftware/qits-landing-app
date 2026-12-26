@@ -49,6 +49,34 @@ describe('SlotStatus', () => {
     expect(text).toContain('1 agent');
   });
 
+  it('names the node of a workspace placed through nodes-control, and when that node is away', () => {
+    expect(
+      render({ runtimeStatus: 'RUNNING', placement: 'TARGET', home: 'nodes', node: 'ws-proof' }),
+    ).toContain('runningon node ws-proof');
+    const away = render({
+      runtimeStatus: 'RUNNING',
+      placement: 'TARGET',
+      home: 'nodes',
+      node: 'ws-proof',
+      runtimeError:
+        'node away: nodes-control has heard nothing of node ws-proof since 2026-12-26T10:00:00Z; the container most probably runs on',
+    });
+    expect(away).toContain('on node ws-proof, which is awaynode awaynode away: nodes-control');
+    expect(away).not.toContain('placed on a runner');
+  });
+
+  it('says that no node had space, as the refused start left it', () => {
+    const text = render({
+      runtimeStatus: 'STOPPED',
+      placement: 'TARGET',
+      home: 'nodes',
+      runtimeError:
+        'no space available: 6144 MiB were asked for, and the most that a fitting node has free is 512 MiB',
+    });
+    expect(text).toContain('no node yet: its next start chooses one');
+    expect(text).toContain('no space available: 6144 MiB were asked for');
+  });
+
   it('says so when the daemon should be up and is not, and shows the container’s error', () => {
     const text = render({ runtimeStatus: 'RUNNING', runtimeError: 'image pull failed' });
     expect(text).toContain('Not connected');

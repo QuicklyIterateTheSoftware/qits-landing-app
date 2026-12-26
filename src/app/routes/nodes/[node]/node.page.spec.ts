@@ -16,6 +16,13 @@ const NONE = 'no nodes, asked by an admin';
 const NOT_JOINED = 'a target that has not joined, asked by an admin';
 const WRONG = 'nodes, asked by an admin with wrong values';
 const RESOURCES = 'the resources of nodes, asked by an agent of the platform';
+const DOCKER = 'a node with Docker, asked by an admin';
+/**
+ * The node's containers. nodes-control recorded the list of a known node only as asked with
+ * `consumer` too (`?consumer=qits-workspaces&node=laptop`); the page asks by `node` alone, which
+ * answers the same rows here.
+ */
+const RUNNING = 'a running container, asked by an admin';
 const API = '/nodes/api';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -61,6 +68,16 @@ describe('NodePage', () => {
     if (resources) values.flush(resources);
     else values.flush(null, { status: 503, statusText: 'Service Unavailable' });
     await redraw();
+    containers();
+    await redraw();
+  }
+
+  /** Answers every open read of the node's containers with the recorded running one. */
+  function containers(rows: object = nodesGoldenMaster(RUNNING, 'listContainers')) {
+    for (const read of http.match((request) => request.url.includes(`${API}/containers`))) {
+      expect(read.request.urlWithParams).toContain(`node=${node}`);
+      read.flush(rows);
+    }
   }
 
   async function open(name: string) {
@@ -129,6 +146,40 @@ describe('NodePage', () => {
     expect(section).toContain('CPU not known, 4 cores');
     expect(section).toContain('Memory not known');
     expect(section).toContain('Storagenot known');
+  });
+
+  it('says what its machine can do', async () => {
+    await open('laptop');
+    await answer(nodesGoldenMaster<object>(DOCKER, 'getNode'));
+    const chips = [...element().querySelectorAll('[data-capability]')].map((chip) =>
+      chip.textContent?.trim(),
+    );
+    expect(chips).toEqual(['no gateway', 'Docker', 'swarm worker', 'no KVM']);
+    expect(element().textContent!.replace(/\s+/g, ' ')).toContain('Architecture amd64');
+  });
+
+  it('reads no containers before its agent reported Docker', async () => {
+    await open('laptop');
+    await answer(laptop());
+    expect(text('[data-no-docker]')).toBe(
+      'Its agent has not reported Docker yet, so no container can run here.',
+    );
+    expect(element().querySelector('app-node-containers')).toBeNull();
+  });
+
+  it('lists the containers on it, and reads them again on Refresh', async () => {
+    const docker = () => nodesGoldenMaster<object>(DOCKER, 'getNode');
+    await open('laptop');
+    await answer(docker());
+    const row = text('[data-container]');
+    expect(row).toContain('qits-workspaces');
+    expect(row).toContain('workspace 17');
+    expect(row).toContain('running');
+    expect(row).toContain('healthy');
+    expect(text('[data-memory]')).toBe('512 MiB of 2048 MiB');
+    await press('Refresh');
+    await answer(docker());
+    expect(text('[data-container]')).toContain('workspace 17');
   });
 
   it('keeps the rest of the page when the values cannot be read', async () => {

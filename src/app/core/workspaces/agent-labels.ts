@@ -199,6 +199,27 @@ export interface Placed extends AdhocLed {
   readonly runtimeStatus?: string | null;
   readonly queuedAt?: string | null;
   readonly daemonConnectedAt?: string | null;
+  /** `lease` (qits-system's runner) or `nodes` (a container nodes-control placed), qits-5341. */
+  readonly home?: string | null;
+  /** The node nodes-control placed its container on, by its target's name. */
+  readonly node?: string | null;
+  readonly runtimeError?: string | null;
+}
+
+/**
+ * How qits-workspaces starts the runtime detail of a workspace whose node nodes-control has heard
+ * nothing of (qits-5341): the container most probably runs on, and is left alone.
+ */
+const NODE_AWAY = 'node away';
+
+/** Whether a workspace's node is away, as its runtime detail says. */
+export function nodeAway(slot: Pick<Placed, 'home' | 'runtimeError'>): boolean {
+  return slot.home === 'nodes' && (slot.runtimeError ?? '').startsWith(NODE_AWAY);
+}
+
+/** Whether a workspace's container is placed through nodes-control, so its placement can be given up. */
+export function placedOnNodes(slot: Pick<Placed, 'home'>): boolean {
+  return slot.home === 'nodes';
 }
 
 /**
@@ -216,12 +237,19 @@ function isOnRunner(placement: string | null | undefined): boolean {
  * no longer sends `workspace.runner` — so this says only that a slot waits or is offline, with no
  * name; a later change says which target it is on. An ad-hoc workspace (qits-4758) runs on its
  * leader's machine and takes no slot.
+ *
+ * A workspace whose container nodes-control placed (`home: nodes`, qits-5341) names its node, and says
+ * when that node is away (`nodeAway`); without a node yet its next start chooses one.
  */
 export function placementNote(slot: Placed, now?: Date): string {
   if (isAdhoc(slot)) {
     if (slot.runtimeStatus === 'QUEUED') return WAITS_FOR_TERMINAL;
     if (slot.runtimeStatus === 'STOPPED') return `starts again with ${restoreCommand(null)}`;
     return 'on its leader’s machine, uses no slot';
+  }
+  if (placedOnNodes(slot)) {
+    if (!slot.node) return 'no node yet: its next start chooses one';
+    return nodeAway(slot) ? `on node ${slot.node}, which is away` : `on node ${slot.node}`;
   }
   if (!isOnRunner(slot.placement)) return 'on the platform host';
   switch (slot.runtimeStatus) {

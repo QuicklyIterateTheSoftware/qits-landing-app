@@ -168,6 +168,15 @@ describe('NodesPage (screenshots)', () => {
     http.match(() => true).forEach((read) => read.flush(null, { status: 404, statusText: '' }));
   });
 
+  it('opens the orphans of every node from its Orphans button (qits-5341)', async () => {
+    const opened = await render();
+    const view = page.elementLocator(opened.page);
+    await userEvent.click(view.getByRole('button', { name: 'Orphans' }));
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/nodes/-/orphans'));
+    await opened.idle();
+    http.match(() => true).forEach((read) => read.flush(null, { status: 404, statusText: '' }));
+  });
+
   it('says who may read the nodes', async () => {
     await page.viewport(1280, 900);
     const opened = await openRoute('/nodes');

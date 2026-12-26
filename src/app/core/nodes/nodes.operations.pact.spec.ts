@@ -12,10 +12,16 @@ import { provideHeyApiClient } from '../../api/nodes/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
 import { heldBy, nodesGoldenMasters as masters } from '../../../testing/golden-masters';
 import { signInAs, stateBearer } from '../../../testing/state-bearer';
+import type { ContainerInspect, NodeDetails, OrphanEntry } from './nodes.consumes';
 import type { NodeResourcesEntry } from './nodes.consumes';
 import * as operations from './nodes.operations';
 import {
   ALLOWED_PORTS_PUT,
+  CONTAINER_GIVE_UP,
+  CONTAINER_LIST,
+  CONTAINER_READ,
+  CONTAINER_START,
+  CONTAINER_STOP,
   DIRECT_DELETE,
   DIRECT_LIST,
   DIRECT_PUT,
@@ -28,6 +34,8 @@ import {
   NODE_READ,
   NODE_REMOVE,
   NODE_RESOURCES,
+  ORPHAN_LIST,
+  ORPHAN_REMOVE,
   PUBLIC_ADDRESSES_PUT,
   SUGGESTION_ACCEPT,
   SUGGESTION_DISMISS,
@@ -43,6 +51,11 @@ import {
  * says in its own words (`nodes-refusals.ts`): the missing role (403, without a body), a value that
  * does not fit (400), what is gone (404), what somebody else decided, an address that only an admin
  * may use and one gateway too many (409), and qits-system being away (503).
+ *
+ * The containers and orphans of qits-5341 (contract §14): a node's containers are read by `?node=`
+ * alone, which nodes-control recorded only for a node it does not know (404); the answer of a known
+ * node is recorded only with `consumer` too, so the list's fields are bound by no 200 yet (the
+ * node's page specs derive their list from that recording, and say so).
  *
  * Each interaction comes from the operation itself, its request and answer from nodes-control's
  * golden masters, and each test runs the operation's own `fetch` against the mock server.
@@ -69,6 +82,17 @@ const STRANGER = 'nodes, asked by somebody without a role';
 const SUGGESTED = 'a suggested direct connection, asked by an admin';
 const DECIDED = 'a suggestion that was accepted, asked by an admin';
 const NO_SUGGESTION = 'no such suggestion, asked by an admin';
+const DOCKER = 'a node with Docker, asked by an admin';
+const RUNNING = 'a running container, asked by an admin';
+const STOPPED = 'a stopped container, asked by an admin';
+const FULL = 'a stopped container on a node without free memory, asked by an admin';
+const AWAY_NODE = 'a stopped container on a node that is away, asked by an admin';
+const GIVEN_UP = 'a container that was given up, asked by an admin';
+const UNHEARD = 'a container that its node has not heard of, asked by an admin';
+const ORPHAN = 'an orphan that nobody gave up, asked by an admin';
+const NO_CONTAINER = 'no such container, asked by an admin';
+const NO_NODE = 'no such node for containers, asked by an admin';
+const CONTAINER_STRANGER = 'containers, asked by somebody without a role';
 
 type AnyOperation = QitsOperationIdentity & {
   readonly consumes: readonly string[];
@@ -93,10 +117,24 @@ const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel:
 /** The params of `op`'s call, as `state` recorded them. */
 function paramsOf(op: AnyOperation, state: string) {
   const recorded = masters.operation(state, op.operationId);
-  const { node, other, suggestion } = recorded.params;
+  const { node, other, suggestion, container, orphan } = recorded.params;
   const pair = op === DIRECT_PUT || op === DIRECT_DELETE;
+  // An orphan's kind is written into the recorded path: `/orphans/{node}/volume/{orphan}`.
+  const kind = /\/orphans\/\{node\}\/([a-z]+)\//.exec(recorded.path)?.[1];
+  const path =
+    op === CONTAINER_LIST || op === ORPHAN_LIST
+      ? undefined
+      : op === ORPHAN_REMOVE
+        ? { node, kind, id: orphan ?? container }
+        : op.operationId.endsWith('Container')
+          ? { container }
+          : pair
+            ? { caller: node, callee: other }
+            : { node, suggestion };
+  const query = Object.keys(recorded.query).length ? { query: { node } } : {};
   return {
-    path: pair ? { caller: node, callee: other } : { node, suggestion },
+    ...(path ? { path } : {}),
+    ...query,
     ...(recorded.body === undefined ? {} : { body: recorded.body }),
   };
 }
@@ -136,6 +174,20 @@ const CASES: readonly Case[] = [
       expect(node.target).toBe('laptop');
       expect(node.report.addresses).toHaveLength(1);
     },
+  },
+  {
+    op: NODE_READ,
+    state: DOCKER,
+    interaction: 'show-node',
+    answers: (node: NodeDetails) =>
+      expect(node.capabilities).toEqual({
+        gateway: false,
+        docker: true,
+        dockerSwarm: 'worker',
+        dockerReportedAt: '2026-01-01T00:00:00Z',
+        kvm: false,
+        architecture: 'amd64',
+      }),
   },
   {
     op: NODE_READ,
@@ -359,6 +411,152 @@ const CASES: readonly Case[] = [
     refused: [503, 'system-unavailable'],
   },
   { op: JOIN_TOKEN_CREATE, state: AGENT, interaction: 'invite-node', refused: [403, null] },
+  {
+    op: CONTAINER_LIST,
+    state: NO_NODE,
+    interaction: 'show-node-containers',
+    refused: [404, 'unknown-node'],
+  },
+  {
+    op: CONTAINER_LIST,
+    state: CONTAINER_STRANGER,
+    interaction: 'show-node-containers',
+    refused: [403, null],
+  },
+  {
+    op: CONTAINER_READ,
+    state: RUNNING,
+    interaction: 'inspect-node-container',
+    answers: (container: ContainerInspect) =>
+      // Docker's own document, shown as it is.
+      expect(container.inspect).toMatchObject({ State: { Status: 'running' } }),
+  },
+  {
+    op: CONTAINER_READ,
+    state: NO_CONTAINER,
+    interaction: 'inspect-node-container',
+    refused: [404, 'unknown-container'],
+  },
+  {
+    op: CONTAINER_READ,
+    state: CONTAINER_STRANGER,
+    interaction: 'inspect-node-container',
+    refused: [403, null],
+  },
+  {
+    op: CONTAINER_START,
+    state: STOPPED,
+    interaction: 'start-node-container',
+    answers: (container: { state: string }) => expect(container.state).toBe('waiting'),
+  },
+  {
+    op: CONTAINER_START,
+    state: FULL,
+    interaction: 'start-node-container',
+    refused: [409, 'no-space'],
+  },
+  {
+    op: CONTAINER_START,
+    state: AWAY_NODE,
+    interaction: 'start-node-container',
+    refused: [409, 'node-unfit'],
+  },
+  {
+    op: CONTAINER_START,
+    state: GIVEN_UP,
+    interaction: 'start-node-container',
+    refused: [409, 'ended'],
+  },
+  {
+    op: CONTAINER_START,
+    state: NO_CONTAINER,
+    interaction: 'start-node-container',
+    refused: [404, 'unknown-container'],
+  },
+  {
+    op: CONTAINER_START,
+    state: CONTAINER_STRANGER,
+    interaction: 'start-node-container',
+    refused: [403, null],
+  },
+  {
+    op: CONTAINER_STOP,
+    state: RUNNING,
+    interaction: 'stop-node-container',
+    answers: (container: { state: string }) => expect(container.state).toBe('stopping'),
+  },
+  {
+    op: CONTAINER_STOP,
+    state: GIVEN_UP,
+    interaction: 'stop-node-container',
+    refused: [409, 'ended'],
+  },
+  {
+    op: CONTAINER_STOP,
+    state: CONTAINER_STRANGER,
+    interaction: 'stop-node-container',
+    refused: [403, null],
+  },
+  { op: CONTAINER_GIVE_UP, state: RUNNING, interaction: 'give-up-node-container' },
+  { op: CONTAINER_GIVE_UP, state: UNHEARD, interaction: 'give-up-node-container' },
+  {
+    op: CONTAINER_GIVE_UP,
+    state: NO_CONTAINER,
+    interaction: 'give-up-node-container',
+    refused: [404, 'unknown-container'],
+  },
+  {
+    op: CONTAINER_GIVE_UP,
+    state: CONTAINER_STRANGER,
+    interaction: 'give-up-node-container',
+    refused: [403, null],
+  },
+  {
+    op: ORPHAN_LIST,
+    state: GIVEN_UP,
+    interaction: 'show-node-orphans',
+    answers: ([orphan]: OrphanEntry[]) => {
+      expect(orphan.kind).toBe('volume');
+      expect(orphan.node.target).toBe('laptop');
+      expect(orphan.deleteAt).not.toBeNull();
+    },
+  },
+  {
+    op: ORPHAN_LIST,
+    state: ORPHAN,
+    interaction: 'show-node-orphans',
+    answers: ([orphan]: OrphanEntry[]) => expect(orphan.deleteAt).toBeNull(),
+  },
+  {
+    op: ORPHAN_LIST,
+    state: DOCKER,
+    interaction: 'show-node-orphans',
+    answers: (orphans: unknown[]) => expect(orphans).toEqual([]),
+  },
+  {
+    op: ORPHAN_LIST,
+    state: CONTAINER_STRANGER,
+    interaction: 'show-node-orphans',
+    refused: [403, null],
+  },
+  {
+    op: ORPHAN_REMOVE,
+    state: GIVEN_UP,
+    interaction: 'remove-node-orphan',
+    answers: (orphan: { state: string }) => expect(orphan.state).toBe('removing'),
+  },
+  {
+    op: ORPHAN_REMOVE,
+    state: NO_CONTAINER,
+    interaction: 'remove-node-orphan',
+    refused: [404, 'unknown-orphan'],
+  },
+  {
+    op: ORPHAN_REMOVE,
+    state: CONTAINER_STRANGER,
+    interaction: 'remove-node-orphan',
+    refused: [403, null],
+  },
   {
     op: JOIN_TOKEN_REVOKE,
     state: NODES,

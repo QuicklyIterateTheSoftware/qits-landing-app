@@ -29,9 +29,21 @@ export function nodesRefusal(error: unknown, forbidden: string = EDIT_FORBIDDEN)
       return 'This suggestion is gone.';
     case 'unknown-node':
       return 'There is no such node any more.';
+    case 'unknown-container':
+      return 'This container is gone: nobody requested it, or it was given up and is gone.';
+    case 'unknown-orphan':
+      return 'This orphan is gone already.';
+    case 'ended':
+      return 'This container was given up; its consumer has to request a new one.';
+    case 'no-space':
+      // nodes-control's own words: "no space available: … the most that a fitting node has free is …".
+      return message ? capitalized(message) : 'No space available: no node has the memory now.';
   }
   return message || `The control service of the nodes refused it (${error.status}).`;
 }
+
+/** `text` with its first letter upper case. */
+const capitalized = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Whether an invite was refused because no machine outside can join now. */
 export const outsideUnavailable = (error: unknown): boolean =>

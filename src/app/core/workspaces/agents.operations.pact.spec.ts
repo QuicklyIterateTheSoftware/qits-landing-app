@@ -111,7 +111,9 @@ const STANDING = 'a running standing agent';
  * a workspace runs without the agent configuration, qits-5154).
  * `name` is bound in "a running standing agent". No state records an ad-hoc agent or workspace in
  * an operation this app calls (only the CLI's own `/adhoc/agents`), so `adhoc`, `leader` and `host`
- * are bound nowhere yet; nor is `agentConfigurationError`, which no state records.
+ * are bound nowhere yet; nor is `agentConfigurationError`, which no state records. Nor are a
+ * workspace's `home` and `node` (qits-5341): the pinned `@qits/workspaces-golden-masters` has
+ * neither, and no recording of qits-workspaces' branch holds a workspace placed on a node.
  */
 const always = (paths: readonly string[]) =>
   paths.filter((path) => !LEFT_OUT_FIELDS.has(path.slice(path.lastIndexOf('.') + 1)));

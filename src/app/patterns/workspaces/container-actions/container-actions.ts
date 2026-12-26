@@ -8,7 +8,9 @@ import {
 } from '@qits/angular';
 import { notRemoved } from '$core/workspaces/agent-lists';
 import type { SlotAgent, SlotAgents, SlotDetail } from '$core/workspaces/agents.consumes';
+import { placedOnNodes } from '$core/workspaces/agent-labels';
 import {
+  CONTAINER_DELETE,
   CONTAINER_ENSURE,
   CONTAINER_RECREATE,
   CONTAINER_STOP,
@@ -18,15 +20,37 @@ import {
   outcomeOf,
   sentence,
   type ActionOutcome,
+  type Refusal,
 } from '$core/workspaces/refusals';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 
 /** Which verb is waiting on the service: one Stop must not disable the wrong button's label. */
-type Pending = 'start' | 'stop' | 'recreate' | null;
+type Pending = 'start' | 'stop' | 'recreate' | 'give-up' | null;
 
-/** The verbs that end what the slot's agents are doing, and so are confirmed first. */
-type Confirmed = 'stop' | 'recreate';
+/**
+ * The verbs that end what the slot's agents are doing, and so are confirmed first; giving a
+ * placement up loses `/workspace` too.
+ */
+type Confirmed = 'stop' | 'recreate' | 'give-up';
+
+/** qits-workspaces' code for a start that no node has the memory for (qits-5341). */
+const NO_SPACE = 'NO_SPACE_AVAILABLE';
+
+/**
+ * Why a verb did not work, as a sentence: a start no node has the memory for says so first, in
+ * qits-workspaces' words (which name the best node's free memory), and that nothing waits; any other
+ * refusal is the service's status and message.
+ */
+export function failureText(refusal: Refusal): string {
+  if (refusal.code === NO_SPACE) {
+    const words = refusal.message?.replace(/^no space available:?\s*/i, '') ?? '';
+    return sentence(
+      `No space available${words ? `: ${words}` : ''}. Nothing is queued: start it again later`,
+    );
+  }
+  return sentence(`That did not work — ${describeRefusal(refusal)}`);
+}
 
 /** An agent of the slot, as the confirm names it. */
 export type HostedAgent = Pick<SlotAgent, 'agentId' | 'entityId' | 'name'>;
@@ -51,9 +75,12 @@ export function agentName(agent: HostedAgent | undefined, agentId: string): stri
  * (`hosted`, the page's `SLOT_AGENTS` read, its agents not removed). After the verb, the agents the
  * service says it affected (`affectedAgentIds` of the answer) are named. The service refuses a slot
  * whose runner is offline (409) and a recreate whose working tree it cannot prove clean (400); the
- * refusal is said below the buttons, in the service's words. Every answer, a refusal included,
- * emits `changed`, so the page reads the slot again (a refused verb still says the row is not what
- * it looked like).
+ * refusal is said below the buttons, in the service's words. A workspace placed through
+ * nodes-control (`home: nodes`, qits-5341) also offers Give up placement, confirmed with a warning
+ * that `/workspace` is lost (`deleteWorkspaceContainer`, which gives a nodes placement up), and a
+ * start that no node has the memory for says "No space available" with the service's words. Every
+ * answer, a refusal included, emits `changed`, so the page reads the slot again (a refused verb
+ * still says the row is not what it looked like).
  *
  * The verbs write through `qitsMutation` over `container-actions.operations.ts` (qits-2146). What
  * it shows carries the data marks (qits-2141): the buttons are the slot (`qitsEntity`, by `id`),
@@ -79,11 +106,34 @@ export function agentName(agent: HostedAgent | undefined, agentId: string): stri
         [qitsField]="{ derived: ['runtimeStatus'] }"
       />
       <ui-action-button [action]="recreate()" />
+      @if (onNodes()) {
+        <ui-action-button
+          [action]="giveUp()"
+          [fieldOf]="slot()"
+          [qitsField]="{ derived: ['home'] }"
+        />
+      }
       @if (confirming()) {
         <ui-action-button [action]="cancel" />
       }
     </div>
-    @if (confirming(); as verb) {
+    @if (confirming() === 'give-up') {
+      <p
+        class="m-0 mt-1 max-w-[48rem] text-sm text-danger"
+        role="status"
+        data-give-up-warning
+        [qitsEntity]="slot()"
+        entityKey="id"
+        [fieldOf]="slot()"
+        [qitsField]="{ derived: ['home', 'node'] }"
+      >
+        Giving the placement up ends the container on
+        {{ slot().node ? 'node ' + slot().node : 'its node' }} for good, and
+        <code class="font-mono text-xs">/workspace</code> is lost: the next start places the
+        workspace anew, with an empty <code class="font-mono text-xs">/workspace</code>. Its old
+        volume stays a week as an orphan of the node. Pushed branches are not affected.
+      </p>
+    } @else if (confirming(); as verb) {
       <p
         class="m-0 mt-1 text-sm text-fg-soft"
         role="status"
@@ -137,8 +187,12 @@ export class ContainerActions {
   private readonly ensuring = qitsMutation(CONTAINER_ENSURE);
   private readonly stopping = qitsMutation(CONTAINER_STOP);
   private readonly recreating = qitsMutation(CONTAINER_RECREATE);
+  private readonly deleting = qitsMutation(CONTAINER_DELETE);
 
-  readonly slot = input.required<Pick<SlotDetail, 'id' | 'runtimeStatus'>>();
+  readonly slot = input.required<Pick<SlotDetail, 'id' | 'runtimeStatus' | 'home' | 'node'>>();
+
+  /** Whether nodes-control placed its container, so the placement can be given up (qits-5341). */
+  protected readonly onNodes = computed(() => placedOnNodes(this.slot()));
 
   /** The read of the agents the slot hosts, which a stop or recreate affects. */
   readonly hosted = input.required<HostedRead>();
@@ -224,6 +278,27 @@ export class ContainerActions {
     callback: () => void this.pressRecreate(),
   }));
 
+  protected readonly giveUp = computed((): Action => ({
+    label:
+      this.pending() === 'give-up'
+        ? 'Giving up…'
+        : this.confirming() === 'give-up'
+          ? 'Confirm: lose /workspace?'
+          : 'Give up placement',
+    variant: this.confirming() === 'give-up' ? 'danger' : 'muted',
+    disabled: this.pending() !== null,
+    details: this.confirming()
+      ? undefined
+      : {
+          title: 'Give the placement up',
+          items: [
+            'Ends the container on its node for good: /workspace is lost.',
+            'The next start places the workspace anew, on a node with the memory.',
+          ],
+        },
+    callback: () => void this.pressGiveUp(),
+  }));
+
   protected readonly cancel: Action = {
     label: 'Cancel',
     variant: 'muted',
@@ -250,6 +325,11 @@ export class ContainerActions {
       () => outcomeOf(this.recreating, { path: { id: this.id() } }),
       (recreate) => recreate.affectedAgentIds,
     );
+  }
+
+  private async pressGiveUp(): Promise<void> {
+    if (this.confirm('give-up')) return;
+    await this.run('give-up', () => outcomeOf(this.deleting, { path: { id: this.id() } }));
   }
 
   /** Asks first: true while `verb` waits for its confirmation, false once it is confirmed. */
@@ -280,7 +360,7 @@ export class ContainerActions {
     const outcome = await call();
     this.pending.set(null);
     if (!outcome.ok) {
-      this.failure.set(sentence(`That did not work — ${describeRefusal(outcome)}`));
+      this.failure.set(failureText(outcome));
     } else if (affected) {
       this.affected.set(affected(outcome.value) ?? []);
     }
