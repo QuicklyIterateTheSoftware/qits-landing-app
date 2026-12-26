@@ -16,6 +16,7 @@ Each `.ref` is one line, `sha256:<hex> <bytes>`.
 - To get the files locally run `npm run baselines:pull` (`qits artifacts baselines pull`). It
   downloads every referenced file not already present with that hash. `npm run test:browser` does
   this first in a compare run.
-- The blobs live in qits-artifacts' `ci-baselines` repository and are never deleted. A released
-  tag's baselines are retrievable: check out the tag and pull.
+- The blobs live in qits-artifacts' `ci-baselines` repository. The GC keeps those that a branch
+  or a pinned release names and deletes the rest (qits-5380). A pull of an older, unpinned release
+  can therefore miss files.
 - This directory is also the opt-in marker the platform looks for; it must exist in a checkout.

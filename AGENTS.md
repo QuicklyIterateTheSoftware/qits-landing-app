@@ -2980,7 +2980,8 @@ shell-menus.ts`) once, which shoots the page with each shell menu (the top bar's
 
 The reference PNGs under every `__screenshots__/` and the freezes under
 `src/testing/browser/freezes/` (HTML, `manifest.json`, fonts) are gitignored working-tree files. The
-blobs sit in qits-artifacts' `ci-baselines` repository and are never deleted. Git holds a mirrored
+blobs sit in qits-artifacts' `ci-baselines` repository. The GC keeps those that a branch or a pinned
+release names and deletes the rest (qits-5380). Git holds a mirrored
 tree, `.baselines/<path of the baseline>.ref`, one line `sha256:<hex> <bytes>` each, and that is what
 a review sees. Only the `screenshot-baselines` automation writes it (it runs
 `UPDATE_SNAPSHOT=all npm run test:browser`, prunes, pushes and commits the changed references); never
