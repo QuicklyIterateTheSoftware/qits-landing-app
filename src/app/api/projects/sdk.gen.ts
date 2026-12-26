@@ -840,7 +840,7 @@ export const stopRefinementSession = <ThrowOnError extends boolean = false>(opti
 /**
  * List the work of all projects
  *
- * The rows of GET /projects/api/projects/{project}/work of every project, flat and oldest first; projectSlug names the project of each. It needs at least one of archetype, status and assigneeId: the work of all projects is never answered whole. The other filters, order and limit are those of one project's list. Every role that may read one project's work may read all.
+ * The rows of GET /projects/api/projects/{project}/work of every project, flat and oldest first; projectSlug names the project of each. It needs at least one of archetype, status and assigneeId: the work of all projects is never answered whole. The other filters and order are those of one project's list. It answers at most limit items, 200 without one: the first after filtering and ordering. Every role that may read one project's work may read all.
  */
 export const listWork = <ThrowOnError extends boolean = false>(options?: Options<ListWorkData, ThrowOnError>): RequestResult<ListWorkResponses, ListWorkErrors, ThrowOnError> => (options?.client ?? client).get<ListWorkResponses, ListWorkErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -903,7 +903,7 @@ export const transitionWork = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Delete a work entity and its subtree
  *
- * Removes the entity, its descendants and their threads, each audited; the audit log outlives them. An epic's or a ticket's delete is qits:admin's, or the delivery desk's (qits:desk) in its own project; a feature's or a task's admits an agent bound to its project and obeys its epic's freeze. An issue is not deleted but moved to OBSOLETE. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
+ * Removes the entity, its descendants and their threads, each audited; the audit log outlives them. An epic's or a ticket's delete is qits:admin's, or the delivery desk's (qits:desk) in its own project; a feature's or a task's admits an agent of its project, or one that holds it, and obeys its epic's freeze. An issue is not deleted but moved to OBSOLETE. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const deleteWork = <ThrowOnError extends boolean = false>(options: Options<DeleteWorkData, ThrowOnError>): RequestResult<DeleteWorkResponses, DeleteWorkErrors, ThrowOnError> => (options.client ?? client).delete<DeleteWorkResponses, DeleteWorkErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -1252,7 +1252,7 @@ export const startWorkRefinement = <ThrowOnError extends boolean = false>(option
 /**
  * Move a work entity through its lifecycle
  *
- * Moves an epic, ticket, issue, feature or task to the target status, by the same path as the archetype's own transition and under its roles: an agent may move a ticket, an issue, a feature or a task of its own project, a platform service (qits:system) one of any project, and an epic is qits:admin's, or an agent's of its own project, which may not supersede it. The platform's delivery desk (qits:desk) moves what qits:admin-agent moves, superseding included, in every project; its scheduling (REFINED to READY_FOR_DEV) needs front_desk.delivery.start_refined of the project qits, which holds for the items of every project, and starts no agent. A feature or a task moves only once its epic is past REPORTED, and its scheduling (to READY_FOR_DEV, or back) is the epic's. Nobody moves a ticket to DONE: the platform does, once the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists. Answers the entity in the merged shape, with statusBefore.
+ * Moves an epic, ticket, issue, feature or task to the target status, by the same path as the archetype's own transition and under its roles: an agent may move a ticket, an issue, a feature or a task of its own project (one whose token names no project: what it holds, in every project), a platform service (qits:system) one of any project, and an epic is qits:admin's, or an agent's under the same rule, which may not supersede it. The platform's delivery desk (qits:desk) moves what qits:admin-agent moves, superseding included, in every project; its scheduling (REFINED to READY_FOR_DEV) needs front_desk.delivery.start_refined of the project qits, which holds for the items of every project, and starts no agent. A feature or a task moves only once its epic is past REPORTED, and its scheduling (to READY_FOR_DEV, or back) is the epic's. Nobody moves a ticket to DONE: the platform does, once the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists. Answers the entity in the merged shape, with statusBefore.
  */
 export const setWorkStatus = <ThrowOnError extends boolean = false>(options: Options<SetWorkStatusData, ThrowOnError>): RequestResult<SetWorkStatusResponses, SetWorkStatusErrors, ThrowOnError> => (options.client ?? client).post<SetWorkStatusResponses, SetWorkStatusErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

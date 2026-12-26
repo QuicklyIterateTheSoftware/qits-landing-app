@@ -1003,7 +1003,7 @@ export type LegalMove = {
     to: string;
     kind: TransitionKind;
     /**
-     * The quality gates the move has to pass, by name (ACCEPTANCE_CRITERIA: the entity carries acceptance criteria; PERSON_APPROVAL: a person makes the move — a browser session or a person's qits CLI, never a service client or asserted headers — or the platform's delivery desk, on an item of any project, while the project qits sets front_desk.delivery.start_refined — or a project agent, on an item of its project assigned to it, while its own project sets that — or an ad-hoc agent, which a person leads, on an item of its project assigned to its name; CHILDREN_CLOSED: every child is DONE or DROPPED and a person or the delivery desk makes the move; CHILDREN_VERIFIED: every feature and task under it is VERIFIED, DONE or DROPPED; CONDITION_MET: a ticket closing straight to DONE is tagged CONDITION and a person or the delivery desk makes the move). Only a FORWARD, SKIP or CLOSE move has any, and the key is absent when there are none. A move that fails one is a 409 naming every failing gate.
+     * The quality gates the move has to pass, by name (ACCEPTANCE_CRITERIA: the entity carries acceptance criteria; PERSON_APPROVAL: a person makes the move — a browser session or a person's qits CLI, never a service client or asserted headers — or the platform's delivery desk, on an item of any project, while the project qits sets front_desk.delivery.start_refined — or a project agent, on an item of its project assigned to it, while its own project sets that — or an ad-hoc agent, which a person leads, on an item of its project assigned to its name; an agent whose token names no project does so on an item of any project assigned to it, a project agent while the item's project sets that; CHILDREN_CLOSED: every child is DONE or DROPPED and a person or the delivery desk makes the move; CHILDREN_VERIFIED: every feature and task under it is VERIFIED, DONE or DROPPED; CONDITION_MET: a ticket closing straight to DONE is tagged CONDITION and a person or the delivery desk makes the move). Only a FORWARD, SKIP or CLOSE move has any, and the key is absent when there are none. A move that fails one is a 409 naming every failing gate.
      */
     gates?: Array<string>;
 };
@@ -3372,7 +3372,7 @@ export type ListPitchesErrors = {
      */
     401: unknown;
     /**
-     * An agent or the delivery desk outside its own project
+     * An agent or the delivery desk outside the project its token names
      */
     403: Refusal;
     /**
@@ -3456,7 +3456,7 @@ export type GetPitchErrors = {
      */
     401: unknown;
     /**
-     * An agent or the delivery desk outside its own project
+     * An agent or the delivery desk outside the project its token names
      */
     403: Refusal;
     /**
@@ -3494,7 +3494,7 @@ export type ArchivePitchErrors = {
      */
     401: unknown;
     /**
-     * A caller that is neither the pitch's agent nor holds qits:admin, qits:admin-agent or qits:desk-admin; or an agent or the delivery desk outside its own project
+     * A caller that is neither the pitch's agent nor holds qits:admin, qits:admin-agent or qits:desk-admin; or an agent or the delivery desk outside the project its token names
      */
     403: Refusal;
     /**
@@ -3584,7 +3584,7 @@ export type GetPitchVersionErrors = {
      */
     401: unknown;
     /**
-     * An agent or the delivery desk outside its own project
+     * An agent or the delivery desk outside the project its token names
      */
     403: Refusal;
     /**
@@ -4345,7 +4345,7 @@ export type AddImageErrors = {
      */
     401: unknown;
     /**
-     * An agent or a desk outside its own project
+     * An agent or a desk outside the project its token names
      */
     403: Refusal;
     /**
@@ -4849,7 +4849,7 @@ export type AddRefinementDesignErrors = {
      */
     401: unknown;
     /**
-     * The credential is bound to another entity, or an agent reaches another project's room
+     * The credential is bound to another entity, or an agent reaches the room of an item it may not change
      */
     403: Refusal;
     /**
@@ -4860,6 +4860,10 @@ export type AddRefinementDesignErrors = {
      * The body is larger than 64 MiB
      */
     413: Refusal;
+    /**
+     * qits-workspaces does not answer, so whether the calling agent is active could not be checked; nothing is written, try again
+     */
+    503: Refusal;
 };
 
 export type AddRefinementDesignError = AddRefinementDesignErrors[keyof AddRefinementDesignErrors];
@@ -4983,7 +4987,7 @@ export type UpdateRefinementDesignErrors = {
      */
     401: unknown;
     /**
-     * The credential is bound to another entity, or an agent reaches another project's room
+     * The credential is bound to another entity, or an agent reaches the room of an item it may not change
      */
     403: Refusal;
     /**
@@ -4998,6 +5002,10 @@ export type UpdateRefinementDesignErrors = {
      * The body is larger than 64 MiB
      */
     413: Refusal;
+    /**
+     * qits-workspaces does not answer, so whether the calling agent is active could not be checked; nothing is written, try again
+     */
+    503: Refusal;
 };
 
 export type UpdateRefinementDesignError = UpdateRefinementDesignErrors[keyof UpdateRefinementDesignErrors];
@@ -5605,7 +5613,7 @@ export type ListWorkData = {
          */
         errorIssue?: string;
         /**
-         * At most this many items (1 to 200), the first after filtering and ordering.
+         * At most this many items (1 to 200, by default 200), the first after filtering and ordering.
          */
         limit?: number;
         /**
@@ -5700,7 +5708,7 @@ export type CreateWorkErrors = {
      */
     413: Refusal;
     /**
-     * qits-idp or qits-workspaces does not answer, so the assignee could not be checked; nothing is written, try again
+     * qits-idp or qits-workspaces does not answer, so the assignee, or whether the calling agent is active, could not be checked; nothing is written, try again
      */
     503: Refusal;
 };
@@ -5811,7 +5819,7 @@ export type TransitionWorkErrors = {
      */
     401: unknown;
     /**
-     * An agent whose batch reaches outside its own project; nothing of it is written
+     * An agent whose batch writes an item outside the project its token names, or, when it names none, one it does not hold; nothing of it is written
      */
     403: Refusal;
     /**
@@ -5831,7 +5839,7 @@ export type TransitionWorkErrors = {
      */
     500: Refusal;
     /**
-     * qits-idp or qits-workspaces does not answer, so the assignee could not be checked; nothing is written, try again
+     * qits-idp or qits-workspaces does not answer, so the assignee, or whether the calling agent is active, could not be checked; nothing is written, try again
      */
     503: Refusal;
 };
@@ -5964,7 +5972,7 @@ export type PatchWorkErrors = {
      */
     401: unknown;
     /**
-     * An agent writing an entity outside its own project, or a plain agent (qits:agent without the desk roles) naming inspiredBy, null included — only the delivery desk and admins link work to an idea; nothing is written
+     * An agent writing an entity outside the project its token names, or, when it names none, one it does not hold, or a plain agent (qits:agent without the desk roles) naming inspiredBy, null included — only the delivery desk and admins link work to an idea; nothing is written
      */
     403: Refusal;
     /**
@@ -5980,7 +5988,7 @@ export type PatchWorkErrors = {
      */
     413: Refusal;
     /**
-     * qits-idp or qits-workspaces does not answer, so the assignee could not be checked; nothing is written, try again
+     * qits-idp or qits-workspaces does not answer, so the assignee, or whether the calling agent is active, could not be checked; nothing is written, try again
      */
     503: Refusal;
 };
@@ -6023,7 +6031,7 @@ export type PutWorkErrors = {
      */
     401: unknown;
     /**
-     * An agent writing outside its own project; nothing is written
+     * An agent writing an item outside the project its token names, or, when it names none, one it does not hold; nothing is written
      */
     403: Refusal;
     /**
@@ -6043,7 +6051,7 @@ export type PutWorkErrors = {
      */
     500: Refusal;
     /**
-     * qits-idp or qits-workspaces does not answer, so the assignee could not be checked; nothing is written, try again
+     * qits-idp or qits-workspaces does not answer, so the assignee, or whether the calling agent is active, could not be checked; nothing is written, try again
      */
     503: Refusal;
 };
@@ -6169,7 +6177,7 @@ export type SetWorkBlockedErrors = {
      */
     401: unknown;
     /**
-     * An agent blocking outside its own project; nothing is written
+     * An agent blocking an item outside the project its token names, or, when it names none, one it does not hold; nothing is written
      */
     403: Refusal;
     /**
@@ -6184,6 +6192,10 @@ export type SetWorkBlockedErrors = {
      * The body is larger than 64 MiB
      */
     413: Refusal;
+    /**
+     * qits-workspaces does not answer, so whether the calling agent is active could not be checked; nothing is written, try again
+     */
+    503: Refusal;
 };
 
 export type SetWorkBlockedError = SetWorkBlockedErrors[keyof SetWorkBlockedErrors];
@@ -6257,7 +6269,7 @@ export type CreateWorkChildErrors = {
      */
     401: unknown;
     /**
-     * An agent outside its own project, or a plain agent (qits:agent without the desk roles) naming inspiredBy; nothing is written
+     * An agent outside the project its token names, or, when it names none, below an item that somebody else holds; or a plain agent (qits:agent without the desk roles) naming inspiredBy; nothing is written
      */
     403: Refusal;
     /**
@@ -6349,7 +6361,7 @@ export type AddWorkCommentErrors = {
      */
     401: unknown;
     /**
-     * An agent commenting outside its own project; nothing is written
+     * An agent commenting outside the project its token names; nothing is written
      */
     403: Refusal;
     /**
@@ -6449,7 +6461,7 @@ export type EditWorkCommentErrors = {
      */
     401: unknown;
     /**
-     * An agent editing a comment outside its own project, or a caller who is not the comment's author; nothing is written
+     * An agent editing a comment outside the project its token names, or a caller who is not the comment's author; nothing is written
      */
     403: Refusal;
     /**
@@ -6633,7 +6645,7 @@ export type CreateWorkDossierPageErrors = {
      */
     401: unknown;
     /**
-     * An agent outside its own project
+     * An agent on an item outside the project its token names, or, when it names none, one it does not hold
      */
     403: Refusal;
     /**
@@ -6648,6 +6660,10 @@ export type CreateWorkDossierPageErrors = {
      * The body is larger than 64 MiB
      */
     413: Refusal;
+    /**
+     * qits-workspaces does not answer, so whether the calling agent is active could not be checked; nothing is written, try again
+     */
+    503: Refusal;
 };
 
 export type CreateWorkDossierPageError = CreateWorkDossierPageErrors[keyof CreateWorkDossierPageErrors];
@@ -6721,7 +6737,7 @@ export type InlineWorkDossierAssetErrors = {
      */
     401: unknown;
     /**
-     * An agent outside its own project
+     * An agent on an item outside the project its token names, or, when it names none, one it does not hold
      */
     403: Refusal;
     /**
@@ -6736,6 +6752,10 @@ export type InlineWorkDossierAssetErrors = {
      * The body is larger than 64 MiB
      */
     413: Refusal;
+    /**
+     * qits-workspaces does not answer, so whether the calling agent is active could not be checked; nothing is written, try again
+     */
+    503: Refusal;
 };
 
 export type InlineWorkDossierAssetError = InlineWorkDossierAssetErrors[keyof InlineWorkDossierAssetErrors];
@@ -6808,7 +6828,7 @@ export type DeleteWorkDossierPageErrors = {
      */
     401: unknown;
     /**
-     * An agent outside its own project
+     * An agent on an item outside the project its token names, or, when it names none, one it does not hold
      */
     403: Refusal;
     /**
@@ -6819,6 +6839,10 @@ export type DeleteWorkDossierPageErrors = {
      * A frozen epic
      */
     409: Refusal;
+    /**
+     * qits-workspaces does not answer, so whether the calling agent is active could not be checked; nothing is written, try again
+     */
+    503: Refusal;
 };
 
 export type DeleteWorkDossierPageError = DeleteWorkDossierPageErrors[keyof DeleteWorkDossierPageErrors];
@@ -6897,7 +6921,7 @@ export type PutWorkDossierPageErrors = {
      */
     401: unknown;
     /**
-     * An agent outside its own project
+     * An agent on an item outside the project its token names, or, when it names none, one it does not hold
      */
     403: Refusal;
     /**
@@ -6912,6 +6936,10 @@ export type PutWorkDossierPageErrors = {
      * The body is larger than 64 MiB
      */
     413: Refusal;
+    /**
+     * qits-workspaces does not answer, so whether the calling agent is active could not be checked; nothing is written, try again
+     */
+    503: Refusal;
 };
 
 export type PutWorkDossierPageError = PutWorkDossierPageErrors[keyof PutWorkDossierPageErrors];
@@ -6951,7 +6979,7 @@ export type MoveWorkDossierPageErrors = {
      */
     401: unknown;
     /**
-     * An agent outside its own project
+     * An agent on an item outside the project its token names, or, when it names none, one it does not hold
      */
     403: Refusal;
     /**
@@ -6966,6 +6994,10 @@ export type MoveWorkDossierPageErrors = {
      * The body is larger than 64 MiB
      */
     413: Refusal;
+    /**
+     * qits-workspaces does not answer, so whether the calling agent is active could not be checked; nothing is written, try again
+     */
+    503: Refusal;
 };
 
 export type MoveWorkDossierPageError = MoveWorkDossierPageErrors[keyof MoveWorkDossierPageErrors];
@@ -7001,7 +7033,7 @@ export type ReprioritizeWorkErrors = {
      */
     401: unknown;
     /**
-     * An agent ranking outside its own project; nothing is written
+     * An agent ranking an item outside the project its token names, or, when it names none, one it does not hold, or moving one that somebody else holds; nothing is written
      */
     403: Refusal;
     /**
@@ -7016,6 +7048,10 @@ export type ReprioritizeWorkErrors = {
      * The body is larger than 64 MiB
      */
     413: Refusal;
+    /**
+     * qits-workspaces does not answer, so whether the calling agent is active could not be checked; nothing is written, try again
+     */
+    503: Refusal;
 };
 
 export type ReprioritizeWorkError = ReprioritizeWorkErrors[keyof ReprioritizeWorkErrors];
@@ -7148,7 +7184,7 @@ export type SetWorkStatusErrors = {
      */
     401: unknown;
     /**
-     * A platform service moving an epic, or an agent, or a desk that is not the platform's, moving an entity outside its own project; nothing is written
+     * A platform service moving an epic, or an agent, or a desk that is not the platform's, moving an entity outside the project its token names, or, when it names none, one it does not hold; nothing is written
      */
     403: Refusal;
     /**
