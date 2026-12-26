@@ -616,7 +616,7 @@ export type EntityTransition = {
     ticketType?: TicketType;
     impetus?: string;
     /**
-     * Who holds an epic or a ticket: the name of a user or of a live agent of the project; user:<name> or agent:<name> where both have the name. The present holder restated is never refused.
+     * Who holds an epic or a ticket: the name of a user or of a live agent, of the item's project first and else of any; user:<name> or agent:<name> where both have the name. The present holder restated is never refused.
      */
     assignee?: string;
     assigneeType?: AssigneeType;
@@ -1419,6 +1419,62 @@ export type ProjectWorkWorkspaces = {
 };
 
 /**
+ * A branch of a work item that somebody gave up: its work is never released, the branch is deleted, and the git host keeps its last commit.
+ */
+export type GivenUpBranch = {
+    /**
+     * The repository's name.
+     */
+    repository: string;
+    /**
+     * The branch, e.g. ticket/qits-100.
+     */
+    branch: string;
+    /**
+     * The branch's last commit.
+     */
+    commit: string;
+    /**
+     * The ref of the git host that keeps the commit. It is fetched by its name: git fetch origin <keptRef>.
+     */
+    keptRef: string;
+    /**
+     * Why it was given up.
+     */
+    reason: string;
+    /**
+     * Who gave it up, by name; null when nobody knows the name.
+     */
+    by: string | null;
+    at: Instant;
+};
+
+/**
+ * The branch to give up, and why.
+ */
+export type GiveUpBranchRequest = {
+    /**
+     * The name of the repository that has the branch, one of the item's project.
+     */
+    repository: string;
+    /**
+     * The branch: the item's own (ticket/qits-100), which is the default, or that name with a suffix (ticket/qits-100-fix).
+     */
+    branch?: string;
+    /**
+     * Why the work of the branch is not released. It lands on the item's thread.
+     */
+    reason: string;
+};
+
+/**
+ * The branch as it is given up now.
+ */
+export type GiveUpBranchAnswer = {
+    givenUp: GivenUpBranch;
+};
+
+/**
  * What was refused, in words. error is the refusal's name, where it has one; code names the thing a 404 says is not there.
  */
 export type Refusal = {
@@ -1620,6 +1676,10 @@ export type TransitionedEntity = {
      */
     createdByName?: string;
     /**
+     * The branches of the item that somebody gave up, oldest first: their work is never released. One counts only while its branch is gone; pushed again, the branch is open work, and a VERIFIED item loses the row. Only GET of one item answers it; absent when there is none.
+     */
+    givenUpBranches?: Array<GivenUpBranch>;
+    /**
      * The qualified id of the item that answers for the drop; null when none does, or it cannot be read now.
      */
     supersededByQualifiedId: string | null;
@@ -1783,7 +1843,7 @@ export type WorkChildCreate = {
      */
     repositoryId?: string;
     /**
-     * What the child waits for (qits-1903): each entry a work item of the same project and the status it must reach, a release request, a branch or a date (qits-5194).
+     * What the child waits for (qits-1903): each entry a work item of any project and the status it must reach, a release request, a branch or a date (qits-5194).
      */
     needs?: Array<WorkNeedWrite>;
 };
@@ -1873,7 +1933,7 @@ export type WorkCreate = {
      */
     impetus?: string;
     /**
-     * Who holds an epic or a ticket: the name of a user or of a live agent of the project; user:<name> or agent:<name> where both have the name. The present holder restated is never refused.
+     * Who holds an epic or a ticket: the name of a user or of a live agent, of the item's project first and else of any; user:<name> or agent:<name> where both have the name. The present holder restated is never refused.
      */
     assignee?: string;
     assigneeType?: AssigneeType;
@@ -1898,7 +1958,7 @@ export type WorkCreate = {
      */
     tags?: Array<WorkTag>;
     /**
-     * An issue's one related work item of the same project, by qualified id or UUID.
+     * An issue's one related work item, of any project, by qualified id or UUID.
      */
     relatedTo?: string;
     /**
@@ -1906,7 +1966,7 @@ export type WorkCreate = {
      */
     errorIssue?: string;
     /**
-     * What an epic, a ticket, a feature or a task waits for (qits-1903): each entry a work item of the same project and the status it must reach. Refused on an issue.
+     * What an epic, a ticket, a feature or a task waits for (qits-1903): each entry a work item of any project and the status it must reach. Refused on an issue.
      */
     needs?: Array<WorkNeedWrite>;
 };
@@ -2087,7 +2147,7 @@ export type WorkList = {
  */
 export type WorkNeedWrite = {
     /**
-     * The needed work item of the same project — an epic, a ticket, a feature or a task — by qualified id or UUID; never the item itself.
+     * The needed work item, of any project — an epic, a ticket, a feature or a task — by qualified id or UUID; never the item itself.
      */
     item?: string;
     /**
@@ -2139,7 +2199,7 @@ export type WorkPatch = {
      */
     ticketType?: string;
     /**
-     * Who holds an epic or a ticket: the name of a user or of a live agent of the project; user:<name> or agent:<name> where both have the name. Null or blank clears the assignee. The present holder restated is never refused.
+     * Who holds an epic or a ticket: the name of a user or of a live agent, of the item's project first and else of any; user:<name> or agent:<name> where both have the name. Null or blank clears the assignee. The present holder restated is never refused.
      */
     assignee?: string | null;
     /**
@@ -2187,7 +2247,7 @@ export type WorkPatch = {
      */
     tags?: Array<WorkTag> | null;
     /**
-     * What an epic, a ticket, a feature or a task waits for (qits-1903), the whole list: each entry a work item of the same project and the status it must reach. Editable at every status, outside every scope freeze; an empty array or null clears them. A transition never changes them.
+     * What an epic, a ticket, a feature or a task waits for (qits-1903), the whole list: each entry a work item of any project and the status it must reach. Editable at every status, outside every scope freeze; an empty array or null clears them. A transition never changes them.
      */
     needs?: Array<WorkNeedWrite> | null;
     /**
@@ -2252,7 +2312,7 @@ export type WorkStatusMove = {
      */
     outcome?: WorkOutcome | null;
     /**
-     * The item that answers for the drop, by qualified id (<projectSlug>-<n>) or UUID: required with outcome DUPLICATE, RESOLVED_ELSEWHERE or SUPERSEDED, refused with OBSOLETE, INVALID or WONT_DO and with any move not into DROPPED. It must name an item of the same project, never the item itself. Reopening clears it.
+     * The item that answers for the drop, by qualified id (<projectSlug>-<n>) or UUID: required with outcome DUPLICATE, RESOLVED_ELSEWHERE or SUPERSEDED, refused with OBSOLETE, INVALID or WONT_DO and with any move not into DROPPED. It may name an item of any project, never the item itself. Reopening clears it.
      */
     supersededBy?: string | null;
     /**
@@ -2295,7 +2355,7 @@ export type WrapperClosing = {
      */
     branch: string;
     /**
-     * NO_REQUEST (no wrapper, no ledger row, or a PUSHED row naming no request), IN_FLIGHT (the row names a request whose delivery has not ended), CLOSING (LIVE, or withdrawn as the empty wrapper: the platform moves the ticket to DONE) or UNPROVEN (the row ended without the ledger proving an ending: only the git host can still close it)
+     * NO_REQUEST (no wrapper, no ledger row, or a PUSHED row naming no request), IN_FLIGHT (the row names a request whose delivery has not ended), CLOSING (LIVE, withdrawn as the empty wrapper, or the branch was given up: the platform moves the ticket to DONE) or UNPROVEN (the row ended without the ledger proving an ending: only the git host can still close it)
      */
     verdict: 'NO_REQUEST' | 'IN_FLIGHT' | 'CLOSING' | 'UNPROVEN';
     /**
@@ -5613,7 +5673,7 @@ export type ListWorkData = {
          */
         errorIssue?: string;
         /**
-         * At most this many items (1 to 200, by default 200), the first after filtering and ordering.
+         * At most this many items (1 to 200, by default 200, and all with assigneeId), the first after filtering and ordering.
          */
         limit?: number;
         /**
@@ -5684,7 +5744,7 @@ export type CreateWorkData = {
 
 export type CreateWorkErrors = {
     /**
-     * Every complaint about the body in one message: not an object, no or an unknown archetype, a property the create schema does not list, a missing required one, a value of the wrong shape, a parent of the wrong kind, a repository outside the project; or an assignee that names no user and no live agent of the project (the message lists the names), or one of each
+     * Every complaint about the body in one message: not an object, no or an unknown archetype, a property the create schema does not list, a missing required one, a value of the wrong shape, a parent of the wrong kind, a repository outside the project; or an assignee that names no user and no live agent, or a name that several projects' agents have (the message lists the names), or one of each
      */
     400: Refusal;
     /**
@@ -5811,7 +5871,7 @@ export type TransitionWorkData = {
 
 export type TransitionWorkErrors = {
     /**
-     * Every violation of the stated post-state, in one message; or an assignee that names no user and no live agent of the project (the message lists the names), or one of each
+     * Every violation of the stated post-state, in one message; or an assignee that names no user and no live agent, or a name that several projects' agents have (the message lists the names), or one of each
      */
     400: Refusal;
     /**
@@ -5964,7 +6024,7 @@ export type PatchWorkData = {
 
 export type PatchWorkErrors = {
     /**
-     * Every complaint about the body in one message: not an object, empty, a property that is a move or server-owned or unknown, one the archetype has no slot for, a null where the property cannot be cleared, a value of the wrong shape; or an assignee that names no user and no live agent of the project (the message lists the names), or one of each
+     * Every complaint about the body in one message: not an object, empty, a property that is a move or server-owned or unknown, one the archetype has no slot for, a null where the property cannot be cleared, a value of the wrong shape; or an assignee that names no user and no live agent, or a name that several projects' agents have (the message lists the names), or one of each
      */
     400: Refusal;
     /**
@@ -6023,7 +6083,7 @@ export type PutWorkData = {
 
 export type PutWorkErrors = {
     /**
-     * Every violation of the stated state, in one message; or an assignee that names no user and no live agent of the project (the message lists the names), or one of each
+     * Every violation of the stated state, in one message; or an assignee that names no user and no live agent, or a name that several projects' agents have (the message lists the names), or one of each
      */
     400: Refusal;
     /**
@@ -6208,6 +6268,64 @@ export type SetWorkBlockedResponses = {
 };
 
 export type SetWorkBlockedResponse = SetWorkBlockedResponses[keyof SetWorkBlockedResponses];
+
+export type GiveUpWorkBranchData = {
+    body: GiveUpBranchRequest;
+    path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
+        qualifiedId: string;
+    };
+    query?: never;
+    url: '/projects/api/work/{qualifiedId}/given-up-branches';
+};
+
+export type GiveUpWorkBranchErrors = {
+    /**
+     * No reason or repository, a branch that is not one of this item, or a branch name for which the git host cannot be asked whether it keeps the commit; nothing is changed
+     */
+    400: Refusal;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not the agent that holds the item, not the delivery desk of its project and not a person with qits:admin; nothing is changed
+     */
+    403: Refusal;
+    /**
+     * NO_SUCH_ENTITY: no entity with this id. Without a code: the project has no such repository, or the repository no such branch
+     */
+    404: Refusal;
+    /**
+     * BRANCH_IN_RELEASE: a release request that has not ended carries the branch, the message names it. BRANCH_MOVED: somebody pushed in the meantime. Without a name: a feature or a task, which has no branch, or a refusal of the git host
+     */
+    409: Refusal;
+    /**
+     * The body is larger than 64 MiB
+     */
+    413: Refusal;
+    /**
+     * COMMIT_NOT_KEPT: the branch is deleted, but the git host does not keep its last commit; the message names it, so that it can be pushed back within two weeks
+     */
+    502: Refusal;
+    /**
+     * qits-release, the git host or qits-workspaces does not answer; the message says whether anything was changed. The same request again is safe
+     */
+    503: Refusal;
+};
+
+export type GiveUpWorkBranchError = GiveUpWorkBranchErrors[keyof GiveUpWorkBranchErrors];
+
+export type GiveUpWorkBranchResponses = {
+    /**
+     * The branch is given up: by this request, or by one before while the branch is still gone
+     */
+    200: GiveUpBranchAnswer;
+};
+
+export type GiveUpWorkBranchResponse = GiveUpWorkBranchResponses[keyof GiveUpWorkBranchResponses];
 
 export type ListWorkChildrenData = {
     body?: never;
@@ -7176,7 +7294,7 @@ export type SetWorkStatusData = {
 
 export type SetWorkStatusErrors = {
     /**
-     * No target; a move into DROPPED without an outcome; an outcome or a supersededBy on a move not into DROPPED; DUPLICATE, RESOLVED_ELSEWHERE or SUPERSEDED without supersededBy; OBSOLETE, INVALID or WONT_DO with one; or a supersededBy naming no item, an item of another project, or the item itself. Each names the rule
+     * No target; a move into DROPPED without an outcome; an outcome or a supersededBy on a move not into DROPPED; DUPLICATE, RESOLVED_ELSEWHERE or SUPERSEDED without supersededBy; OBSOLETE, INVALID or WONT_DO with one; or a supersededBy naming no item, or the item itself. Each names the rule
      */
     400: Refusal;
     /**

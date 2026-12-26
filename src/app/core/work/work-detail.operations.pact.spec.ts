@@ -111,6 +111,9 @@ const ITEM_ONLY = [
 /** A ticket made from an error issue (qits-2538): the item alone, its `errorIssue` bound. */
 const FROM_ERROR_ISSUE = 'a ticket made from an error issue';
 
+/** A ticket one of whose branches somebody gave up (qits-5025): the item alone, its row bound. */
+const GIVEN_UP = 'a ticket with a given-up branch';
+
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-work-detail-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
 
@@ -270,6 +273,15 @@ describe('qits-landing-app → qits-projects-goservice pact: the work detail ope
         expect(data?.errorIssue).toBe(param(FROM_ERROR_ISSUE, 'getWork', 'errorIssue'));
       },
     ));
+
+  // A given-up branch (qits-5025): what the page's Given up branches shows of it.
+  it('show-work-item: the item of a ticket with a given-up branch', () =>
+    given(GIVEN_UP, WORK_DETAIL.operationId, WORK_DETAIL.consumes).executeTest(async (server) => {
+      const qualifiedId = refOf(GIVEN_UP, 'getWork');
+      const { data } = await at(server.url, () => WORK_DETAIL.fetch({ path: { qualifiedId } }));
+      expect(data?.givenUpBranches).toHaveLength(1);
+      expect(data?.givenUpBranches?.[0].branch).toBe(`ticket/${qualifiedId}`);
+    }));
 
   // What the item needs (epic qits-1899): a READY_FOR_DEV ticket needing another ticket at
   // VERIFIED, not met. Recorded by qits-projects from 2026.1106.140436 on: until the pin reaches
