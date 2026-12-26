@@ -1,6 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { DestroyRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AllOpenIssues } from '$core/work/all-open-issues';
 import { provideRouter } from '@angular/router';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { DomainEvents } from '$core/events/domain-events';
@@ -72,6 +74,9 @@ describe('OpenIssues', () => {
     });
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(OpenIssues);
+    const all = TestBed.inject(AllOpenIssues);
+    all.follow(fixture.debugElement.injector.get(DestroyRef));
+    fixture.componentRef.setInput('read', all.resource);
     fixture.detectChanges();
     await settle();
     http.expectOne(OPEN).flush({ entities: [{ ...issue, title }] });

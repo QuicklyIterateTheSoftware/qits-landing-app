@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   PLATFORM_ID,
   signal,
@@ -19,6 +20,7 @@ import {
 import { DELIVERY_DESK_PROJECT } from '$core/desk/delivery-desk';
 import type { DeskTriggerEvent, DeskTriggerMessage } from '$core/desk/desk-triggers.consumes';
 import { DESK_TRIGGER_MESSAGES } from '$core/desk/desk.operations';
+import { AllOpenIssues } from '$core/work/all-open-issues';
 import { utcMinute } from '$core/projects/release-requests';
 import { loadState } from '$core/resources/load-state';
 import { commentAnchor } from '$core/work/comment-anchor';
@@ -102,7 +104,7 @@ function when(instant: string | null | undefined): string {
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Desk" [actions]="headerActions">
-        <app-open-issues />
+        <app-open-issues [read]="openIssues.resource" />
         <h2 class="mt-0 mb-2 text-base font-semibold text-fg">Messages to the delivery desk</h2>
         <p class="mt-0 mb-4 text-sm text-fg-soft">What its desk triggers told it, newest first.</p>
         <ui-load-failure
@@ -241,6 +243,13 @@ function when(instant: string | null | undefined): string {
   `,
 })
 export class DeskPage {
+  /** The open issues of all projects, as the desk icon counts them (qits-5417). */
+  protected readonly openIssues = inject(AllOpenIssues);
+
+  constructor() {
+    this.openIssues.follow(inject(DestroyRef));
+  }
+
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   protected readonly when = when;

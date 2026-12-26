@@ -27,6 +27,11 @@ export function mayNameIssue(event: WithPayload): boolean {
   });
 }
 
+/** Whether a resource's last read failed, the first one or one after it. */
+export function readFailed(read: { status(): string; reloadError(): unknown }): boolean {
+  return read.status() === 'error' || read.reloadError() !== undefined;
+}
+
 /** The desk icon's accessible name: `Desk`, then the open issues, when any, or that their read failed. */
 export function deskLabel(openIssueCount: number, failed = false): string {
   if (failed) return 'Desk, open issues unknown';

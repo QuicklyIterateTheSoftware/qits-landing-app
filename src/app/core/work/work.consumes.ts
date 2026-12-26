@@ -72,10 +72,11 @@ export const LIST_OPEN_ISSUES = [
   'entities[].status',
 ] as const;
 
+/** The open issues of all projects, as `OPEN_ISSUES` reads them. */
+export type OpenIssueList = Consumed<ListWorkResponses[200], typeof LIST_OPEN_ISSUES>;
+
 /** One open issue, as the Desk lists it. */
-export type OpenIssue = NonNullable<
-  Consumed<ListWorkResponses[200], typeof LIST_OPEN_ISSUES>['entities']
->[number];
+export type OpenIssue = NonNullable<OpenIssueList['entities']>[number];
 
 /** One work entity, cut to what the store reads. */
 export type WorkEntry = NonNullable<

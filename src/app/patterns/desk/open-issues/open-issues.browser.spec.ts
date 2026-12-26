@@ -1,6 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { DestroyRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AllOpenIssues } from '$core/work/all-open-issues';
 import { provideRouter, Router } from '@angular/router';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { outcomeRecords } from '@qits/angular/testing/browser';
@@ -63,6 +65,9 @@ describe('OpenIssues (screenshots)', () => {
     const list = await goldenMaster(OPEN_ISSUES, 'listWork');
     const issue = await goldenMaster(OPEN_ISSUE, 'getWork');
     const fixture = TestBed.createComponent(OpenIssues);
+    const all = TestBed.inject(AllOpenIssues);
+    all.follow(fixture.debugElement.injector.get(DestroyRef));
+    fixture.componentRef.setInput('read', all.resource);
     (fixture.nativeElement as HTMLElement).style.width = '40rem';
     fixture.detectChanges();
     await settle();
@@ -117,6 +122,9 @@ describe('OpenIssues (screenshots)', () => {
 
   it('says that the issues could not be read, with Retry', async () => {
     const fixture = TestBed.createComponent(OpenIssues);
+    const all = TestBed.inject(AllOpenIssues);
+    all.follow(fixture.debugElement.injector.get(DestroyRef));
+    fixture.componentRef.setInput('read', all.resource);
     (fixture.nativeElement as HTMLElement).style.width = '40rem';
     fixture.detectChanges();
     await settle();

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import {
   exit,
   outcomes,
@@ -8,11 +8,12 @@ import {
   QitsExit,
   QitsField,
   qitsMutation,
+  type QitsResourceRef,
 } from '@qits/angular';
-import { AllOpenIssues } from '$core/work/all-open-issues';
+import { openIssues, readFailed } from '$core/work/open-issues';
 import { commentRefusal } from '$core/work/work-detail';
 import { ADD_WORK_COMMENT, MOVE_WORK } from '$core/work/work.operations';
-import type { OpenIssue } from '$core/work/work.consumes';
+import type { OpenIssue, OpenIssueList } from '$core/work/work.consumes';
 import { refusalOf } from '$core/work/moves';
 import { IssueDescription } from '$patterns/desk/issue-description/issue-description';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
@@ -29,11 +30,11 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
  * (`app-issue-description`). An issue's id opens its page through the declared exit
  * `open-open-issue:issue`. The ids in its title are references, as in its description (qits-5272).
  *
- * It reads them through `AllOpenIssues`, the read the banner's desk icon counts, and writes through
+ * It reads them through its page's `AllOpenIssues`, the read the banner's desk icon counts, and writes through
  * `qitsMutation`s (`ADD_WORK_COMMENT`, `MOVE_WORK`; qits-2146), in the browser only. Marks
  * (qits-2141): the list is that read, each row an issue by its qualified id, that id, its project and its title.
  *
- * Staleness (qits-1270): `AllOpenIssues.follow`, while the page lives; a Resolve that went through
+ * Staleness (qits-1270): `AllOpenIssues.follow`, which the page holds while it lives; a Resolve that went through
  * reads them again at once. A read that fails says so, with Retry, above the issues last read.
  */
 @Component({
@@ -54,17 +55,17 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
       <h2 class="mt-0 mb-2 text-base font-semibold text-fg">Open issues</h2>
       <p
         class="m-0 text-sm text-fg-muted"
-        [class.hidden]="all.failed() || !work.hasValue() || issues().length > 0"
+        [class.hidden]="failed() || !read().hasValue() || issues().length > 0"
       >
         Nothing waits on a person.
       </p>
       <ui-load-failure
         class="mb-2"
         message="The open issues could not be read."
-        [class.hidden]="!all.failed()"
-        (retry)="all.reload()"
+        [class.hidden]="!failed()"
+        (retry)="read().reload()"
       />
-      <ul class="m-0 flex list-none flex-col gap-2 p-0" [qitsEntityList]="work">
+      <ul class="m-0 flex list-none flex-col gap-2 p-0" [qitsEntityList]="read()">
         @for (issue of issues(); track issue.qualifiedId) {
           <li
             class="rounded-md border border-line bg-surface px-3 py-2"
@@ -138,20 +139,18 @@ export class OpenIssues {
     issue: exit('projects/:slug/work/detail/:id'),
   });
 
-  /** The OPEN issues: the one read the desk icon counts too (qits-5417). */
-  protected readonly all = inject(AllOpenIssues);
-  protected readonly work = this.all.resource;
-  protected readonly issues = this.all.issues;
+  /** The OPEN issues' read: `AllOpenIssues`', which the desk icon counts too (qits-5417). */
+  readonly read = input.required<QitsResourceRef<OpenIssueList>>();
+  protected readonly issues = computed(() =>
+    openIssues(this.read().hasValue() ? (this.read().value()?.entities ?? []) : []),
+  );
+  protected readonly failed = computed(() => readFailed(this.read()));
 
   private readonly commenting = qitsMutation(ADD_WORK_COMMENT);
-  private readonly moving = qitsMutation(MOVE_WORK, { affects: () => [this.work] });
+  private readonly moving = qitsMutation(MOVE_WORK, { affects: () => [this.read()] });
 
   private readonly drafts = signal<Readonly<Record<string, string>>>({});
   private readonly refusals = signal<Readonly<Record<string, string>>>({});
-
-  constructor() {
-    this.all.follow(inject(DestroyRef));
-  }
 
   /** The issue's qualified id, for its page and its own read. */
   protected ref(issue: OpenIssue): string {

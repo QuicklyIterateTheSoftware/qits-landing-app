@@ -4,7 +4,7 @@ import { qitsResource } from '@qits/angular';
 import type { Subscription } from 'rxjs';
 import { injectRefreshOn } from '$core/events/refresh-on';
 import { owedReload } from '$core/resources/owed-reload';
-import { mayNameIssue, openIssues } from './open-issues';
+import { mayNameIssue, openIssues, readFailed } from './open-issues';
 import { WORK_CREATED_EVENTS, WORK_EVENTS, WORK_REFRESH_DEBOUNCE_MS } from './selected-work';
 import { OPEN_ISSUES } from './work.operations';
 import { OPEN_ISSUES_ONLY } from './work-queries';
@@ -42,9 +42,7 @@ export class AllOpenIssues {
   );
 
   /** Whether the last read failed: how many issues are open is not known then. */
-  readonly failed = computed(
-    () => this.resource.status() === 'error' || this.resource.reloadError() !== undefined,
-  );
+  readonly failed = computed(() => readFailed(this.resource));
 
   /** Reads the open issues again; a read on its way gets one more after it. */
   readonly reload = owedReload(this.resource);
