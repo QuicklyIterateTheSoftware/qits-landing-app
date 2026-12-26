@@ -271,6 +271,32 @@
       "route": "nodes/-/add"
     }
   ],
+  "src/app/routes/nodes/-/orphans/node-orphans.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a container that was given up, asked by an admin",
+      "operationId": "listOrphans",
+      "route": "nodes/-/orphans"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node with Docker, asked by an admin",
+      "operationId": "listOrphans",
+      "route": "nodes/-/orphans"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "an orphan that nobody gave up, asked by an admin",
+      "operationId": "listOrphans",
+      "route": "nodes/-/orphans"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "nodes/-/orphans"
+    }
+  ],
   "src/app/routes/nodes/[node]/node.page.browser.spec.ts": [
     {
       "provider": "nodes-control-goservice",

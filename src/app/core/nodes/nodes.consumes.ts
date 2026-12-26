@@ -1,11 +1,14 @@
 import type { Consumed } from '@qits/angular';
 import type {
   CreateJoinTokenResponses,
+  GetContainerResponses,
   GetNodeResponses,
+  ListContainersResponses,
   ListDirectConnectionsResponses,
   ListNodePathsResponses,
   ListNodeResourcesResponses,
   ListNodesResponses,
+  ListOrphansResponses,
   ListSuggestionsResponses,
 } from '../../api/nodes';
 
@@ -61,6 +64,13 @@ export const READ_NODE = [
   'report.addresses[].address',
   'report.addresses[].interface',
   'report.addresses[].kind',
+  // What the agent found out about its machine (qits-5341).
+  'capabilities.gateway',
+  'capabilities.docker',
+  'capabilities.dockerSwarm',
+  'capabilities.dockerReportedAt',
+  'capabilities.kvm',
+  'capabilities.architecture',
 ] as const;
 
 /** One node, cut to what its page reads. */
@@ -156,6 +166,64 @@ export const CREATE_JOIN_TOKEN = ['line', 'expiresAt', 'node.target'] as const;
 
 /** The join token just made. */
 export type JoinTokenAnswer = Consumed<CreateJoinTokenResponses[201], typeof CREATE_JOIN_TOKEN>;
+
+/**
+ * `CONTAINER_LIST` (qits-5341): the containers that consumers requested on one node (`?node=`), for its
+ * page: who asked for it and as what, what was wanted and what is, and how it ended. No inspect
+ * document: that is `CONTAINER_READ`'s, read on demand.
+ */
+export const LIST_CONTAINERS = [
+  '[].id',
+  '[].consumer',
+  '[].reference',
+  '[].image',
+  '[].generation',
+  '[].memoryMb',
+  '[].memoryUsedBytes',
+  '[].wanted',
+  '[].state',
+  '[].lastState',
+  '[].stateSince',
+  '[].startedAt',
+  '[].exitCode',
+  '[].outOfMemory',
+  '[].health',
+  '[].problem',
+] as const;
+
+/** One container of a node, cut to what its page reads. */
+export type ContainerEntry = Consumed<ListContainersResponses[200], typeof LIST_CONTAINERS>[number];
+
+/** `CONTAINER_READ`: one container's Docker inspect document, whose form is Docker's, shown as it is. */
+export const READ_CONTAINER = ['id', 'inspect'] as const;
+
+/** One container's inspect document. */
+export type ContainerInspect = Consumed<GetContainerResponses[200], typeof READ_CONTAINER>;
+
+/** The answer of a start or a stop: the container, which the page reads again with the others. */
+export const ACTED_CONTAINER = ['state'] as const;
+
+/**
+ * `ORPHAN_LIST` (qits-5341): the containers and volumes with a label of the network that nobody has a
+ * placement for, and when each goes by itself (`deleteAt`; null: never).
+ */
+export const LIST_ORPHANS = [
+  '[].kind',
+  '[].id',
+  '[].node.target',
+  '[].name',
+  '[].sizeBytes',
+  '[].consumer',
+  '[].since',
+  '[].deleteAt',
+  '[].state',
+] as const;
+
+/** One orphan. */
+export type OrphanEntry = Consumed<ListOrphansResponses[200], typeof LIST_ORPHANS>[number];
+
+/** The answer of removing an orphan: it is `removing` until its node has done so. */
+export const REMOVED_ORPHAN = ['state'] as const;
 
 /** The refusal's fields a write reads: the service's code and its own words. */
 export const NODES_REFUSAL = ['code', 'message'] as const;

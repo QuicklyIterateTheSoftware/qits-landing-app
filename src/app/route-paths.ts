@@ -24,6 +24,7 @@ export type RoutePath =
   | 'network-access'
   | 'nodes'
   | 'nodes/-/add'
+  | 'nodes/-/orphans'
   | 'nodes/:node'
   | 'onboarding'
   | 'orchestrator'

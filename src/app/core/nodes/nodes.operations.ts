@@ -4,32 +4,44 @@ import {
   createJoinToken,
   deleteDirectConnection,
   dismissSuggestion,
+  getContainer,
   getNode,
+  giveUpContainer,
+  listContainers,
   listDirectConnections,
   listNodePaths,
   listNodeResources,
   listNodes,
+  listOrphans,
   listSuggestions,
   putAllowedPorts,
   putDirectConnection,
   putMemoryLimit,
   putPublicAddresses,
   removeNode,
+  removeOrphan,
   revokeJoinToken,
+  startContainer,
+  stopContainer,
 } from '../../api/nodes';
 import {
+  ACTED_CONTAINER,
   CREATE_JOIN_TOKEN,
   DECIDED_SUGGESTION,
   DEFINED_DIRECT,
   EDITED_NODE,
+  LIST_CONTAINERS,
   LIST_DIRECT,
   LIST_NODE_NAMES,
   LIST_NODES,
+  LIST_ORPHANS,
   LIST_PATHS,
   LIST_RESOURCES,
   LIST_SUGGESTED,
   NODES_REFUSAL,
+  READ_CONTAINER,
   READ_NODE,
+  REMOVED_ORPHAN,
 } from './nodes.consumes';
 
 /**
@@ -216,5 +228,89 @@ export const JOIN_TOKEN_REVOKE = qitsOperation({
   method: 'DELETE',
   call: revokeJoinToken,
   consumes: EDITED_NODE,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * The containers consumers requested on one node (`GET /nodes/api/containers?node=`, qits-5341),
+ * without inspect documents; 404 `unknown-node`. nodes-control announces no change of a container
+ * (contract §14): the node's page reads them again on Refresh and after each of its own writes.
+ */
+export const CONTAINER_LIST = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listContainers',
+  method: 'GET',
+  call: listContainers,
+  consumes: LIST_CONTAINERS,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/** One container, with Docker's inspect document (`GET /nodes/api/containers/{container}`); 404. */
+export const CONTAINER_READ = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'getContainer',
+  method: 'GET',
+  call: getContainer,
+  consumes: READ_CONTAINER,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Starts a container again; after `exited`, `failed` or `gone` a new generation with the same volumes.
+ * 409 `no-space` (no fit node has the memory: nothing is queued), `node-unfit`, `ended` (given up),
+ * `secrets-lost`; 404 `unknown-container`.
+ */
+export const CONTAINER_START = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'startContainer',
+  method: 'POST',
+  call: startContainer,
+  consumes: ACTED_CONTAINER,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/** Stops a container; it stays, for its logs, also while its node is away. 409 `ended`, 404. */
+export const CONTAINER_STOP = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'stopContainer',
+  method: 'POST',
+  call: stopContainer,
+  consumes: ACTED_CONTAINER,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Gives a container up for good (`DELETE`): 202 `ending` until its node has removed it, 204 when its
+ * node had not heard of it. Its volumes stay as orphans for a week. 404 `unknown-container`.
+ */
+export const CONTAINER_GIVE_UP = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'giveUpContainer',
+  method: 'DELETE',
+  call: giveUpContainer,
+  consumes: STATUS_ONLY,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/** The containers and volumes of every node that nobody has a placement for (`GET /nodes/api/orphans`). */
+export const ORPHAN_LIST = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listOrphans',
+  method: 'GET',
+  call: listOrphans,
+  consumes: LIST_ORPHANS,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Removes an orphan now, for ever, with everything in it (`DELETE /nodes/api/orphans/{node}/{kind}/{id}`):
+ * 202, `removing` until its node has done so. 404 `unknown-node`, `unknown-orphan`.
+ */
+export const ORPHAN_REMOVE = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'removeOrphan',
+  method: 'DELETE',
+  call: removeOrphan,
+  consumes: REMOVED_ORPHAN,
   errorConsumes: NODES_REFUSAL,
 });

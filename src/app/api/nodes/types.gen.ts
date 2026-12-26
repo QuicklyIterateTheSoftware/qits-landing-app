@@ -14,6 +14,43 @@ export type AddressKind = 'lan' | 'public' | 'other';
  */
 export type AddressState = 'reported' | 'no-longer-reported' | 'free';
 
+/**
+ * What the second process of a node's agent says of its Docker and of everything there that has a label of this network, whole each time.
+ */
+export type AgentContainerReport = {
+    /**
+     * The version of the agent, as in AgentReport.
+     */
+    agentVersion: string;
+    /**
+     * The X25519 public key that secrets for this node are sealed with, base64.
+     */
+    sealingKey: string;
+    /**
+     * The last wanted list whose removals were all carried out, 0 for none.
+     */
+    revision: number;
+    /**
+     * Null while Docker does not answer. Then containers and volumes are what was last known, and nothing of them is taken over.
+     */
+    docker: DockerEngine | null;
+    /**
+     * Each id once. An entry whose id is no UUID is ignored: somebody else made its label.
+     */
+    containers: Array<ReportedContainer>;
+    /**
+     * Each id once. An entry whose id is no UUID is ignored: somebody else made its label.
+     */
+    volumes: Array<ReportedVolume>;
+};
+
+export type AgentContainerReportAnswer = {
+    /**
+     * The containers whose inspect document the service has not in the version of this report. The agent sends them with putAgentContainerInspect.
+     */
+    inspect: Array<string>;
+};
+
 export type AgentPin = {
     /**
      * The image that the same release publishes: always qits/nodes-control. It names the repository of the agent.
@@ -249,6 +286,320 @@ export type AllowedPorts = {
     ports: Array<AllowedPort>;
 };
 
+/**
+ * A placement with one container in it. What the agent reports counts only for the present generation: until then those fields are null.
+ */
+export type Container = {
+    /**
+     * The UUID that the consumer chose.
+     */
+    id: string;
+    /**
+     * Who requested it.
+     */
+    consumer: string;
+    /**
+     * What it is for the consumer, for people.
+     */
+    reference: string | null;
+    node: NodeRef;
+    /**
+     * The most memory it may use, in MiB. There is no other limit.
+     */
+    memoryMb: number;
+    /**
+     * Rises with each request that makes a new container in the place of the old one, and with each start.
+     */
+    generation: number;
+    image: string;
+    /**
+     * The readable environment variables.
+     */
+    environment: {
+        [key: string]: string;
+    };
+    /**
+     * The names of the secret variables. Their values are in no answer.
+     */
+    secretNames: Array<string>;
+    /**
+     * Its own volumes, by name, those that it does not mount any more too.
+     */
+    volumes: Array<ContainerVolume>;
+    /**
+     * When the request came that holds now.
+     */
+    requestedAt: string;
+    /**
+     * The subject of who sent it.
+     */
+    requestedBy: string;
+    wanted: ContainerWanted;
+    state: ContainerState;
+    /**
+     * With node-away: the state before. Null otherwise.
+     */
+    lastState: ContainerState | null;
+    /**
+     * Since when it has this state, by the clock of the service. With node-away: the last call from the node.
+     */
+    stateSince: string;
+    startedAt: string | null;
+    finishedAt: string | null;
+    exitCode: number | null;
+    /**
+     * It ended because it needed more than memoryMb.
+     */
+    outOfMemory: boolean;
+    health: ContainerHealth;
+    /**
+     * Why it failed, for people.
+     */
+    problem: string | null;
+    /**
+     * How far the pull of the image is, while pulling.
+     */
+    pull: ContainerPull | null;
+    /**
+     * What the image was when the container was made.
+     */
+    imageDigest: string | null;
+    /**
+     * What it used when the agent last measured.
+     */
+    memoryUsedBytes: number | null;
+    /**
+     * The last report of the node that these values are from.
+     */
+    reportedAt: string | null;
+    /**
+     * Only in getContainer: Docker's inspect document of the present generation, an object, with *** for each secret value. Null until it came.
+     */
+    inspect?: unknown;
+};
+
+/**
+ * With /dev/kvm only a node that has it is chosen.
+ */
+export type ContainerDevice = '/dev/kvm' | '/dev/fuse' | '/dev/net/tun';
+
+/**
+ * What the health check of the image says. none: it has none, or nothing is known.
+ */
+export type ContainerHealth = 'none' | 'starting' | 'healthy' | 'unhealthy';
+
+/**
+ * Docker's inspect document, an object, with *** for each secret value.
+ */
+export type ContainerInspect = unknown;
+
+export type ContainerLogLine = {
+    at: string;
+    stream: ContainerLogStream;
+    /**
+     * One line. A longer one is cut after 16 KiB.
+     */
+    text: string;
+};
+
+/**
+ * Everything of a container with a terminal is stdout.
+ */
+export type ContainerLogStream = 'stdout' | 'stderr';
+
+export type ContainerLogs = {
+    /**
+     * The oldest first. Empty when there is nothing new.
+     */
+    lines: Array<ContainerLogLine>;
+    /**
+     * What to ask with for the next page, also later for new lines. Null: ask with the same as now.
+     */
+    nextCursor: string | null;
+    /**
+     * Why there are none, for people: for example no container was made yet.
+     */
+    problem: string | null;
+};
+
+export type ContainerMemory = {
+    /**
+     * In MiB.
+     */
+    memoryMb: number;
+};
+
+export type ContainerMount = {
+    /**
+     * An own volume: [a-z0-9][a-z0-9_.-]{0,62}. A shared one: its name in Docker.
+     */
+    name: string;
+    /**
+     * Where it is in the container: absolute, not /, and each path once.
+     */
+    path: string;
+    readOnly?: boolean;
+    /**
+     * Only this directory of the volume, relative. It has to exist there.
+     */
+    subpath?: string;
+};
+
+export type ContainerPull = {
+    layers: number;
+    layersDone: number;
+    /**
+     * Of the layers whose size is known already.
+     */
+    bytes: number;
+    bytesDone: number;
+};
+
+/**
+ * What the node pulls the image with. It is as secret as secrets.
+ */
+export type ContainerRegistryLogin = {
+    username: string;
+    password: string;
+};
+
+/**
+ * A request is at most 128 KiB of JSON.
+ */
+export type ContainerRequest = {
+    /**
+     * Who requests it, for example qits-workspaces. Printable characters.
+     */
+    consumer: string;
+    /**
+     * What it is for the consumer, for people. Printable characters.
+     */
+    reference?: string;
+    /**
+     * The most memory it may use, in MiB, swap included. The only limit there is.
+     */
+    memoryMb: number;
+    /**
+     * The node's target, by its name in qits-system or its id. Left out, the node with the most free memory is chosen. Only for what prepares a node.
+     */
+    node?: string;
+    image: string;
+    registryLogin?: ContainerRegistryLogin;
+    /**
+     * Left out, it is the image's.
+     */
+    entrypoint?: Array<string>;
+    /**
+     * Left out, it is the image's.
+     */
+    command?: Array<string>;
+    /**
+     * Absolute. Left out, it is the image's.
+     */
+    workingDirectory?: string;
+    /**
+     * A name or number, or two with a colon for user and group. Left out, it is the image's.
+     */
+    user?: string;
+    /**
+     * More groups of the user, by name or number.
+     */
+    groups?: Array<string>;
+    /**
+     * Environment variables that everybody who may read containers can read.
+     */
+    environment?: {
+        [key: string]: string;
+    };
+    /**
+     * Environment variables whose values are in no answer. They are sealed for the chosen node at once, and the service cannot read them again. A name has no comma, and is not in environment.
+     */
+    secrets?: {
+        [key: string]: string;
+    };
+    /**
+     * The name of a Docker network on the node. Left out, it is the node's own for containers, where they do not reach each other. host, none and container:... are refused.
+     */
+    network?: string;
+    devices?: Array<ContainerDevice>;
+    restart?: ContainerRestart;
+    /**
+     * Docker's own init is process 1 and collects what others leave behind.
+     */
+    init?: boolean;
+    /**
+     * The size of /dev/shm in MiB. Left out, it is Docker's 64.
+     */
+    sharedMemoryMb?: number;
+    /**
+     * How long it may take to end by itself when it is stopped.
+     */
+    stopTimeoutSeconds?: number;
+    /**
+     * Takes every Linux capability from it.
+     */
+    dropCapabilities?: boolean;
+    noNewPrivileges?: boolean;
+    /**
+     * What a rootless BuildKit in it needs. Only with a numeric user that is not 0, with dropCapabilities, and without noNewPrivileges.
+     */
+    imageBuilds?: boolean;
+    /**
+     * Its own volumes. They stay for every later generation, and are orphans once the container is given up. The same name may be mounted several times.
+     */
+    volumes?: Array<ContainerMount>;
+    /**
+     * Volumes of the node by their Docker name, which others may use too. One that is there is used as it is, another one is made. They are never orphans and never deleted. Names that begin with nodes- are refused.
+     */
+    sharedVolumes?: Array<ContainerMount>;
+};
+
+/**
+ * Docker itself carries it out.
+ */
+export type ContainerRestart = {
+    policy: ContainerRestartPolicy;
+    /**
+     * Only with on-failure. 0 or left out is no limit.
+     */
+    maximumRetries?: number;
+};
+
+/**
+ * Those of Docker. no when the request has none. Whatever it is, a container that went down with its machine is started again.
+ */
+export type ContainerRestartPolicy = 'no' | 'on-failure' | 'unless-stopped' | 'always';
+
+/**
+ * waiting: the node has not taken it over yet. pulling: its image. exited: it ended by itself. failed: it could not be pulled, made or started; that is tried once, see problem. gone: it was there and is not any more; startContainer makes it again. ending: it was given up. node-away: nothing new came from the node for 60 s, neither from the agent's Docker process nor its resources, see lastState.
+ */
+export type ContainerState = 'waiting' | 'pulling' | 'starting' | 'running' | 'restarting' | 'stopping' | 'stopped' | 'exited' | 'failed' | 'gone' | 'ending' | 'node-away';
+
+export type ContainerVolume = {
+    id: string;
+    /**
+     * Its name in the request.
+     */
+    name: string;
+    /**
+     * Its name in the node's Docker.
+     */
+    dockerName: string;
+    /**
+     * The present request mounts it.
+     */
+    mounted: boolean;
+    /**
+     * Null until the agent has measured it, which it does every 15 minutes.
+     */
+    sizeBytes: number | null;
+};
+
+/**
+ * running: also after it has ended by itself. ended: it was given up.
+ */
+export type ContainerWanted = 'running' | 'stopped' | 'ended';
+
 export type CpuUsage = {
     /**
      * The processors that Linux counts, as nproc shows them without limits.
@@ -315,6 +666,21 @@ export type DirectPeer = {
      */
     port: number;
 };
+
+export type DockerEngine = {
+    version: string;
+    swarm: DockerSwarm;
+    /**
+     * The machine has /dev/kvm.
+     */
+    kvm: boolean;
+    architecture: string;
+};
+
+/**
+ * What the node's Docker is in a swarm.
+ */
+export type DockerSwarm = 'none' | 'manager' | 'worker';
 
 /**
  * Where a peer can be dialled with UDP.
@@ -395,6 +761,19 @@ export type JoinTokenRequest = {
      * How long the token works. 60 when left out.
      */
     ttlMinutes?: number;
+};
+
+/**
+ * Somebody waits for a page of logs. The agent answers with putAgentContainerLogs.
+ */
+export type LogQuestion = {
+    id: string;
+    container: string;
+    /**
+     * nextCursor of the page before. Null: from the first line that there is.
+     */
+    cursor: string | null;
+    limit: number;
 };
 
 export type MemoryLimit = {
@@ -485,12 +864,40 @@ export type Node = {
      * Null until its agent has reported.
      */
     report: NodeReport | null;
+    capabilities: NodeCapabilities;
 };
 
 /**
  * not-a-dns-label: the target's name cannot be a DNS name. in-use: another node still has it.
  */
 export type NameProblem = 'not-a-dns-label' | 'in-use';
+
+/**
+ * What the agent found out about its machine. Nobody sets it by hand.
+ */
+export type NodeCapabilities = {
+    /**
+     * It reports a public IPv4 address, so other nodes can dial it. A public IPv6 address does not count, nor does anything in a WSL2 in its default mode.
+     */
+    gateway: boolean;
+    /**
+     * Its Docker answered at the last report.
+     */
+    docker: boolean;
+    dockerSwarm: DockerSwarm;
+    /**
+     * When the second process of the agent, which looks after Docker, last reported. Null when it never did.
+     */
+    dockerReportedAt: string | null;
+    /**
+     * The machine has /dev/kvm, as the second process of the agent last reported. false until it reported.
+     */
+    kvm: boolean;
+    /**
+     * The architecture of its Docker, as the second process of the agent last reported, for example amd64. Empty until it reported.
+     */
+    architecture: string;
+};
 
 /**
  * How a node's packets reach a peer, as its agent reported it.
@@ -575,6 +982,46 @@ export type NodeResources = {
  * current: at most 60 s old. out-of-date: older; the agent may be down, or not reach the service. missing: none arrived since its last join, or it has not joined.
  */
 export type NodeResourcesState = 'current' | 'out-of-date' | 'missing';
+
+/**
+ * A container or volume with a label of this network that nobody has a placement for.
+ */
+export type Orphan = {
+    kind: OrphanKind;
+    /**
+     * The id of its label.
+     */
+    id: string;
+    node: NodeRef;
+    /**
+     * A volume: its name in the request. A container: its name in Docker.
+     */
+    name: string;
+    /**
+     * Of a volume, once it was measured.
+     */
+    sizeBytes: number | null;
+    /**
+     * Who had it last.
+     */
+    consumer: string | null;
+    /**
+     * When its placement was given up. When that is not known: when it was first seen.
+     */
+    since: string;
+    /**
+     * When it is removed by itself. Null: never, because nobody is known to have given it up.
+     */
+    deleteAt: string | null;
+    state: OrphanState;
+};
+
+export type OrphanKind = 'container' | 'volume';
+
+/**
+ * running and stopped: a container. kept: a volume. removing: the node was told to remove it, and does so as soon as it can.
+ */
+export type OrphanState = 'running' | 'stopped' | 'kept' | 'removing';
 
 /**
  * direct: by the direct connection that is defined. gateway: through a gateway, which can be one of the two. none: they do not reach each other.
@@ -699,6 +1146,41 @@ export type ReportedAddress = {
     kind: AddressKind;
 };
 
+export type ReportedContainer = {
+    id: string;
+    /**
+     * The generation that it was made of.
+     */
+    generation: number;
+    consumer: string | null;
+    state: ReportedContainerState;
+    health: ContainerHealth;
+    startedAt: string | null;
+    finishedAt: string | null;
+    exitCode: number | null;
+    outOfMemory: boolean;
+    image: string;
+    imageDigest: string | null;
+    /**
+     * Without the files that Linux only keeps in memory. Null until it was measured.
+     */
+    memoryUsedBytes: number | null;
+    /**
+     * Why it failed. The service keeps the first 1000 characters, in one line.
+     */
+    problem: string | null;
+    pull: ContainerPull | null;
+    /**
+     * The SHA-256 of the inspect document that the agent would send now.
+     */
+    inspectHash: string | null;
+};
+
+/**
+ * As in ContainerState.
+ */
+export type ReportedContainerState = 'pulling' | 'starting' | 'running' | 'restarting' | 'stopping' | 'stopped' | 'exited' | 'failed' | 'gone';
+
 export type ReportedPath = {
     /**
      * The peer's id.
@@ -740,6 +1222,18 @@ export type ReportedTest = {
     testedAt: string;
 };
 
+export type ReportedVolume = {
+    id: string;
+    name: string;
+    dockerName: string;
+    consumer: string | null;
+    /**
+     * It is one of sharedVolumes, so it is never an orphan.
+     */
+    shared: boolean;
+    sizeBytes: number | null;
+};
+
 /**
  * A direct connection that a test showed to work, in the one direction that it needs.
  */
@@ -767,6 +1261,107 @@ export type Suggestion = {
 };
 
 export type SuggestionState = 'open' | 'accepted' | 'dismissed';
+
+export type WantedContainer = {
+    id: string;
+    generation: number;
+    wanted: ContainerWanted;
+    consumer: string;
+    memoryMb: number;
+    spec: WantedSpec;
+    secretNames: Array<string>;
+    /**
+     * {"secrets": {name: value}, "registryLogin": {"username", "password"} or null} as JSON, in an anonymous NaCl box for sealedFor, base64. Null when the request has neither.
+     */
+    sealed: string | null;
+    /**
+     * The sealingKey that it is sealed with.
+     */
+    sealedFor: string | null;
+};
+
+/**
+ * What the node's Docker is to run. Whatever is not in it is left alone: only wanted ended and removals remove something.
+ */
+export type WantedList = {
+    version: number;
+    /**
+     * Rises with each change of this node's list. It is not that of the peer list.
+     */
+    revision: number;
+    network: WantedNetwork;
+    containers: Array<WantedContainer>;
+    removals: Array<WantedRemoval>;
+    logs: Array<LogQuestion>;
+};
+
+export type WantedMount = {
+    /**
+     * The id for the volume's label.
+     */
+    id: string;
+    name: string;
+    /**
+     * A shared volume has its name here too.
+     */
+    dockerName: string;
+    path: string;
+    readOnly: boolean;
+    subpath: string | null;
+};
+
+/**
+ * The node's own Docker network for containers.
+ */
+export type WantedNetwork = {
+    /**
+     * The node's id.
+     */
+    id: string;
+    name: string;
+};
+
+export type WantedRemoval = {
+    kind: OrphanKind;
+    /**
+     * The id of its label.
+     */
+    id: string;
+};
+
+export type WantedRestart = {
+    policy: ContainerRestartPolicy;
+    maximumRetries: number;
+};
+
+/**
+ * The request without its secrets. Null is what the request left out.
+ */
+export type WantedSpec = {
+    image: string;
+    entrypoint: Array<string> | null;
+    command: Array<string> | null;
+    workingDirectory: string | null;
+    user: string | null;
+    groups: Array<string>;
+    environment: {
+        [key: string]: string;
+    };
+    /**
+     * Null: the network of the list.
+     */
+    network: string | null;
+    devices: Array<ContainerDevice>;
+    restart: WantedRestart;
+    init: boolean;
+    sharedMemoryMb: number | null;
+    stopTimeoutSeconds: number;
+    dropCapabilities: boolean;
+    noNewPrivileges: boolean;
+    imageBuilds: boolean;
+    volumes: Array<WantedMount>;
+    sharedVolumes: Array<WantedMount>;
+};
 
 export type GetAgentProgramData = {
     body?: never;
@@ -1653,6 +2248,494 @@ export type DismissSuggestionResponses = {
 
 export type DismissSuggestionResponse = DismissSuggestionResponses[keyof DismissSuggestionResponses];
 
+export type ListContainersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only those of this node, by its target's name in qits-system or its id.
+         */
+        node?: string;
+        /**
+         * Only those of this consumer.
+         */
+        consumer?: string;
+    };
+    url: '/nodes/api/containers';
+};
+
+export type ListContainersErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type ListContainersError = ListContainersErrors[keyof ListContainersErrors];
+
+export type ListContainersResponses = {
+    /**
+     * The oldest request first
+     */
+    200: Array<Container>;
+};
+
+export type ListContainersResponse = ListContainersResponses[keyof ListContainersResponses];
+
+export type GiveUpContainerData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        container: string;
+    };
+    query?: never;
+    url: '/nodes/api/containers/{container}';
+};
+
+export type GiveUpContainerErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-container: none has this id, or it was given up and is gone
+     */
+    404: Problem;
+};
+
+export type GiveUpContainerError = GiveUpContainerErrors[keyof GiveUpContainerErrors];
+
+export type GiveUpContainerResponses = {
+    /**
+     * It is ending. It disappears once its node has confirmed it
+     */
+    202: Container;
+    /**
+     * It is gone: its node had not heard of it yet
+     */
+    204: void;
+};
+
+export type GiveUpContainerResponse = GiveUpContainerResponses[keyof GiveUpContainerResponses];
+
+export type GetContainerData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        container: string;
+    };
+    query?: never;
+    url: '/nodes/api/containers/{container}';
+};
+
+export type GetContainerErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-container: none has this id, or it was given up and is gone
+     */
+    404: Problem;
+};
+
+export type GetContainerError = GetContainerErrors[keyof GetContainerErrors];
+
+export type GetContainerResponses = {
+    /**
+     * The container
+     */
+    200: Container;
+};
+
+export type GetContainerResponse = GetContainerResponses[keyof GetContainerResponses];
+
+export type PutContainerData = {
+    body: ContainerRequest;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        container: string;
+    };
+    query?: never;
+    url: '/nodes/api/containers/{container}';
+};
+
+export type PutContainerErrors = {
+    /**
+     * invalid-request: the message says what is wrong. It never repeats a value of the request that is secret
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: the request names a node that is not known
+     */
+    404: Problem;
+    /**
+     * no-space: no node has so much free memory, and the message says how much there is; node-unfit: the named node, or the one that it is on, is away or has no Docker or no /dev/kvm; ended: a container with this id was given up, take another id
+     */
+    409: Problem;
+};
+
+export type PutContainerError = PutContainerErrors[keyof PutContainerErrors];
+
+export type PutContainerResponses = {
+    /**
+     * It was known. It is as requested now
+     */
+    200: Container;
+    /**
+     * It has a node now
+     */
+    201: Container;
+};
+
+export type PutContainerResponse = PutContainerResponses[keyof PutContainerResponses];
+
+export type StartContainerData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        container: string;
+    };
+    query?: never;
+    url: '/nodes/api/containers/{container}/start';
+};
+
+export type StartContainerErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-container: none has this id, or it was given up and is gone
+     */
+    404: Problem;
+    /**
+     * no-space: its node has not so much free memory; node-unfit: its node is away, or has no Docker; secrets-lost: the node has another key than the one that the secrets were sealed with, so request it again with putContainer; ended: it was given up
+     */
+    409: Problem;
+};
+
+export type StartContainerError = StartContainerErrors[keyof StartContainerErrors];
+
+export type StartContainerResponses = {
+    /**
+     * The container
+     */
+    200: Container;
+};
+
+export type StartContainerResponse = StartContainerResponses[keyof StartContainerResponses];
+
+export type StopContainerData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        container: string;
+    };
+    query?: never;
+    url: '/nodes/api/containers/{container}/stop';
+};
+
+export type StopContainerErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-container: none has this id, or it was given up and is gone
+     */
+    404: Problem;
+    /**
+     * ended: it was given up
+     */
+    409: Problem;
+};
+
+export type StopContainerError = StopContainerErrors[keyof StopContainerErrors];
+
+export type StopContainerResponses = {
+    /**
+     * The container
+     */
+    200: Container;
+};
+
+export type StopContainerResponse = StopContainerResponses[keyof StopContainerResponses];
+
+export type PutContainerMemoryData = {
+    body: ContainerMemory;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        container: string;
+    };
+    query?: never;
+    url: '/nodes/api/containers/{container}/memory';
+};
+
+export type PutContainerMemoryErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-container: none has this id, or it was given up and is gone
+     */
+    404: Problem;
+    /**
+     * no-space: its node has not so much free memory; node-unfit: its node is away, or has no Docker; ended: it was given up
+     */
+    409: Problem;
+};
+
+export type PutContainerMemoryError = PutContainerMemoryErrors[keyof PutContainerMemoryErrors];
+
+export type PutContainerMemoryResponses = {
+    /**
+     * The container
+     */
+    200: Container;
+};
+
+export type PutContainerMemoryResponse = PutContainerMemoryResponses[keyof PutContainerMemoryResponses];
+
+export type RemoveContainerVolumeData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        container: string;
+        /**
+         * Its name in the request.
+         */
+        volume: string;
+    };
+    query?: never;
+    url: '/nodes/api/containers/{container}/volumes/{volume}';
+};
+
+export type RemoveContainerVolumeErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-container, or unknown-volume: the container has none of this name
+     */
+    404: Problem;
+    /**
+     * volume-in-use: the container mounts it and is wanted running, also when it has ended by itself: stop it first; ended: it was given up
+     */
+    409: Problem;
+};
+
+export type RemoveContainerVolumeError = RemoveContainerVolumeErrors[keyof RemoveContainerVolumeErrors];
+
+export type RemoveContainerVolumeResponses = {
+    /**
+     * The container without it. The node removes it as soon as nothing uses it
+     */
+    202: Container;
+};
+
+export type RemoveContainerVolumeResponse = RemoveContainerVolumeResponses[keyof RemoveContainerVolumeResponses];
+
+export type GetContainerLogsData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        container: string;
+    };
+    query?: {
+        /**
+         * nextCursor of the page before.
+         */
+        cursor?: string;
+        /**
+         * How many lines at most, 1 to 1000. 200 when left out.
+         */
+        limit?: number;
+    };
+    url: '/nodes/api/containers/{container}/logs';
+};
+
+export type GetContainerLogsErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-container: none has this id, or it was given up and is gone
+     */
+    404: Problem;
+    /**
+     * ended: it was given up
+     */
+    409: Problem;
+    /**
+     * node-away: nothing new came from its node for 60 s, or its Docker does not answer
+     */
+    503: Problem;
+    /**
+     * no-answer: the node has not answered in time
+     */
+    504: Problem;
+};
+
+export type GetContainerLogsError = GetContainerLogsErrors[keyof GetContainerLogsErrors];
+
+export type GetContainerLogsResponses = {
+    /**
+     * The page, the oldest line first
+     */
+    200: ContainerLogs;
+};
+
+export type GetContainerLogsResponse = GetContainerLogsResponses[keyof GetContainerLogsResponses];
+
+export type ListOrphansData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/orphans';
+};
+
+export type ListOrphansErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+};
+
+export type ListOrphansResponses = {
+    /**
+     * Those of all nodes, by node
+     */
+    200: Array<Orphan>;
+};
+
+export type ListOrphansResponse = ListOrphansResponses[keyof ListOrphansResponses];
+
+export type RemoveOrphanData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+        /**
+         * container or volume
+         */
+        kind: OrphanKind;
+        /**
+         * Its id in listOrphans.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/nodes/api/orphans/{node}/{kind}/{id}';
+};
+
+export type RemoveOrphanErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node, or unknown-orphan: there is none, or it belongs to a container
+     */
+    404: Problem;
+};
+
+export type RemoveOrphanError = RemoveOrphanErrors[keyof RemoveOrphanErrors];
+
+export type RemoveOrphanResponses = {
+    /**
+     * The node was told to remove it
+     */
+    202: Orphan;
+};
+
+export type RemoveOrphanResponse = RemoveOrphanResponses[keyof RemoveOrphanResponses];
+
 export type GetAgentPeersData = {
     body?: never;
     headers: {
@@ -1777,3 +2860,189 @@ export type PutAgentResourcesResponses = {
 };
 
 export type PutAgentResourcesResponse = PutAgentResourcesResponses[keyof PutAgentResourcesResponses];
+
+export type GetAgentContainersData = {
+    body?: never;
+    headers: {
+        /**
+         * The agent's signed token, a JWT with EdDSA (docs/contract.md). It works once.
+         */
+        'Nodes-Agent-Token': string;
+        /**
+         * The ETag of the last answer. Without a change the answer is 304.
+         */
+        'If-None-Match'?: string;
+        /**
+         * wait=<seconds>, 0 to 50: how long to wait for a change. Needs If-None-Match.
+         */
+        Prefer?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/nodes/api/agent/containers';
+};
+
+export type GetAgentContainersErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * agent-refused: no such node, or not its signature; clock-skew, with serverTime; or token-replayed
+     */
+    401: Problem;
+    /**
+     * rate-limited: too many calls, try again after Retry-After
+     */
+    429: Problem;
+};
+
+export type GetAgentContainersError = GetAgentContainersErrors[keyof GetAgentContainersErrors];
+
+export type GetAgentContainersResponses = {
+    /**
+     * The wanted list
+     */
+    200: WantedList;
+};
+
+export type GetAgentContainersResponse = GetAgentContainersResponses[keyof GetAgentContainersResponses];
+
+export type PutAgentContainersData = {
+    body: AgentContainerReport;
+    headers: {
+        /**
+         * The agent's signed token, a JWT with EdDSA (docs/contract.md). It works once.
+         */
+        'Nodes-Agent-Token': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/nodes/api/agent/containers';
+};
+
+export type PutAgentContainersErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * agent-refused: no such node, or not its signature; clock-skew, with serverTime; or token-replayed
+     */
+    401: Problem;
+    /**
+     * rate-limited: too many calls, try again after Retry-After
+     */
+    429: Problem;
+};
+
+export type PutAgentContainersError = PutAgentContainersErrors[keyof PutAgentContainersErrors];
+
+export type PutAgentContainersResponses = {
+    /**
+     * It replaces the last report
+     */
+    200: AgentContainerReportAnswer;
+};
+
+export type PutAgentContainersResponse = PutAgentContainersResponses[keyof PutAgentContainersResponses];
+
+export type PutAgentContainerInspectData = {
+    body: ContainerInspect;
+    headers: {
+        /**
+         * The agent's signed token, a JWT with EdDSA (docs/contract.md). It works once.
+         */
+        'Nodes-Agent-Token': string;
+        /**
+         * Its hash, as inspectHash in the report has it. Left out, it is the SHA-256 of the body.
+         */
+        'Inspect-Hash'?: string;
+    };
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        container: string;
+    };
+    query?: never;
+    url: '/nodes/api/agent/containers/{container}/inspect';
+};
+
+export type PutAgentContainerInspectErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * agent-refused: no such node, or not its signature; clock-skew, with serverTime; or token-replayed
+     */
+    401: Problem;
+    /**
+     * unknown-container: the last report of the node does not have it
+     */
+    404: Problem;
+    /**
+     * rate-limited: too many calls, try again after Retry-After
+     */
+    429: Problem;
+};
+
+export type PutAgentContainerInspectError = PutAgentContainerInspectErrors[keyof PutAgentContainerInspectErrors];
+
+export type PutAgentContainerInspectResponses = {
+    /**
+     * It replaces the last one
+     */
+    204: void;
+};
+
+export type PutAgentContainerInspectResponse = PutAgentContainerInspectResponses[keyof PutAgentContainerInspectResponses];
+
+export type PutAgentContainerLogsData = {
+    body: ContainerLogs;
+    headers: {
+        /**
+         * The agent's signed token, a JWT with EdDSA (docs/contract.md). It works once.
+         */
+        'Nodes-Agent-Token': string;
+    };
+    path: {
+        /**
+         * The id of the question in the wanted list.
+         */
+        question: string;
+    };
+    query?: never;
+    url: '/nodes/api/agent/container-logs/{question}';
+};
+
+export type PutAgentContainerLogsErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * agent-refused: no such node, or not its signature; clock-skew, with serverTime; or token-replayed
+     */
+    401: Problem;
+    /**
+     * unknown-question: nobody waits for it any more
+     */
+    404: Problem;
+    /**
+     * rate-limited: too many calls, try again after Retry-After
+     */
+    429: Problem;
+};
+
+export type PutAgentContainerLogsError = PutAgentContainerLogsErrors[keyof PutAgentContainerLogsErrors];
+
+export type PutAgentContainerLogsResponses = {
+    /**
+     * Whoever asked gets it
+     */
+    204: void;
+};
+
+export type PutAgentContainerLogsResponse = PutAgentContainerLogsResponses[keyof PutAgentContainerLogsResponses];

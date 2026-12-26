@@ -1703,6 +1703,13 @@ export const INTERACTIONS = {
    */
   'recreate-workspace-container': 'Recreate on a workspace slot replaces its container',
   /**
+   * `container-actions.ts` via `CONTAINER_DELETE` (qits-5341): Give up placement, on a workspace whose
+   * container nodes-control placed, confirmed with the warning that `/workspace` is lost; its next
+   * start places it anew.
+   */
+  'give-up-workspace-placement':
+    'Give up placement ends a workspace’s container on its node for good',
+  /**
    * `harness-setup.ts` via `HARNESS_REPORT`: the workspace page reads the slot daemon's
    * harness report, and says so when nobody signed the harness in (the agent's Terminal tab's
    * before epic qits-1667).
@@ -2230,13 +2237,41 @@ export const INTERACTIONS = {
    */
   'take-back-node-invite': 'Taking a node’s unused invite back',
   /**
+   * `node-containers.ts` via `CONTAINER_LIST` (qits-5341): a node’s page lists the containers consumers
+   * requested on it (`?node=`), read again on Refresh and after each of its writes.
+   */
+  'show-node-containers': 'A node’s page lists the containers consumers requested on it',
+  /**
+   * `node-containers.ts` via `CONTAINER_READ` (qits-5341): Inspect opens one container’s Docker inspect
+   * document, read on demand.
+   */
+  'inspect-node-container': 'Inspect shows a container’s Docker inspect document',
+  /** `node-containers.ts` via `CONTAINER_START` (qits-5341): Start on a container of a node. */
+  'start-node-container': 'Starting a container of a node again',
+  /** `node-containers.ts` via `CONTAINER_STOP` (qits-5341): Stop on a container of a node. */
+  'stop-node-container': 'Stopping a container of a node',
+  /**
+   * `node-containers.ts` via `CONTAINER_GIVE_UP` (qits-5341): Give up on a container, asked first; its
+   * volumes become orphans.
+   */
+  'give-up-node-container': 'Giving a container of a node up for good',
+  /**
+   * `node-orphans.page.ts` via `ORPHAN_LIST` (qits-5341): the containers and volumes of every node that
+   * nobody has a placement for.
+   */
+  'show-node-orphans':
+    'The Orphans page lists the containers and volumes nobody has a placement for',
+  /** `node-orphans.page.ts` via `ORPHAN_REMOVE` (qits-5341): Remove on an orphan, asked first. */
+  'remove-node-orphan': 'Removing an orphaned container or volume of a node for good',
+  /**
    * `public.page.ts` via `PUBLIC_EDGE` (qits-5261): what the public ingress serves, and where that
    * differs from what is declared.
    */
   'show-public-edge': 'The Public page shows what the public ingress serves',
   /**
    * `nodes.page.ts` (qits-5015): a node’s name in the graph opens its page (`node`), Add a node the
-   * page to add one (`add`). Navigates only, and names no pact.
+   * page to add one (`add`), Orphans the orphans of every node (`orphans`, qits-5341). Navigates only,
+   * and names no pact.
    */
   'open-node': 'The Nodes overview’s graph opens a node, and Add a node the page to add one',
   /** `node-list.ts` (qits-5015): a listed node’s name opens its page. Navigates only, and names no pact. */
@@ -2246,6 +2281,11 @@ export const INTERACTIONS = {
    * target that has not joined to its invite (`add`). Navigates only, and names no pact.
    */
   'leave-node': 'A node’s page leads to the overview or to its invite',
+  /**
+   * `node-orphans.page.ts` (qits-5341): an orphan’s node opens its page. Navigates only, and names no
+   * pact.
+   */
+  'leave-node-orphans': 'An orphan’s node opens the node’s page',
   /**
    * `node-add.page.ts` (qits-5015): Done and the way back open the overview. Navigates only, and names
    * no pact.
@@ -2416,8 +2456,8 @@ export const INTERACTIONS = {
    */
   'switch-ui': 'The heading’s menu opens another application',
   /**
-   * `shell.layout.ts` (qits-5015): the Nodes UI's pages in the sidebar, Overview and Add a node.
-   * Navigates only, and names no pact.
+   * `shell.layout.ts` (qits-5015): the Nodes UI's pages in the sidebar, Overview, Orphans (qits-5341)
+   * and Add a node. Navigates only, and names no pact.
    */
   'open-sidebar-nodes-page': 'The sidebar opens a page of Nodes',
   /**

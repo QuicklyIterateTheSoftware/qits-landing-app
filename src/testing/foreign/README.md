@@ -5,9 +5,9 @@ or `package-lock.json` (qits-5163): a new platform must build and release with i
 So the recordings of a service of another project are committed here, one directory per provider
 repository, and `src/testing/golden-masters.ts` reads them by path.
 
-| Directory                  | Copied from                                    | Release        |
-| -------------------------- | ---------------------------------------------- | -------------- |
-| `nodes-control-goservice/` | `@qits/nodes-control-golden-masters` (`nodes`) | `2026.1226.16` |
+| Directory                  | Copied from                                    | Release            |
+| -------------------------- | ---------------------------------------------- | ------------------ |
+| `nodes-control-goservice/` | `@qits/nodes-control-golden-masters` (`nodes`) | `2026.1226.125518` |
 
 They are copies of what the provider recorded, never edited by hand, and hold only the states and
 operations this app names. The contract is still checked by the provider: `contracts.pacts` in

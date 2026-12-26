@@ -211,6 +211,7 @@ export class NodesPage {
   protected readonly opening = outcomes('open-node', {
     node: exit('nodes/:node'),
     add: exit('nodes/-/add'),
+    orphans: exit('nodes/-/orphans'),
   });
 
   protected readonly readForbiddenText = READ_FORBIDDEN;
@@ -244,6 +245,12 @@ export class NodesPage {
 
   protected readonly actions: readonly Action[] = [
     { label: 'Refresh', variant: 'muted', callback: () => this.reload() },
+    {
+      label: 'Orphans',
+      variant: 'muted',
+      outcomes: [this.opening.orphans],
+      callback: () => void this.opening.orphans.go(),
+    },
     {
       label: 'Add a node',
       variant: 'success',

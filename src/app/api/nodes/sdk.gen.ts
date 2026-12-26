@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptSuggestionData, AcceptSuggestionErrors, AcceptSuggestionResponses, AskAgentUpdateData, AskAgentUpdateErrors, AskAgentUpdateResponses, CreateJoinTokenData, CreateJoinTokenErrors, CreateJoinTokenResponses, DeleteDirectConnectionData, DeleteDirectConnectionErrors, DeleteDirectConnectionResponses, DismissSuggestionData, DismissSuggestionErrors, DismissSuggestionResponses, GetAgentPeersData, GetAgentPeersErrors, GetAgentPeersResponses, GetAgentProgramData, GetAgentProgramErrors, GetAgentProgramResponses, GetAgentRolloutData, GetAgentRolloutErrors, GetAgentRolloutResponses, GetJoinScriptData, GetJoinScriptErrors, GetJoinScriptResponses, GetNodeData, GetNodeErrors, GetNodeResponses, JoinData, JoinErrors, JoinResponses, ListAgentPinsData, ListAgentPinsErrors, ListAgentPinsResponses, ListDirectConnectionsData, ListDirectConnectionsErrors, ListDirectConnectionsResponses, ListNamesData, ListNamesErrors, ListNamesResponses, ListNodePathsData, ListNodePathsErrors, ListNodePathsResponses, ListNodeResourcesData, ListNodeResourcesErrors, ListNodeResourcesResponses, ListNodesData, ListNodesErrors, ListNodesResponses, ListSuggestionsData, ListSuggestionsErrors, ListSuggestionsResponses, PutAgentReportData, PutAgentReportErrors, PutAgentReportResponses, PutAgentResourcesData, PutAgentResourcesErrors, PutAgentResourcesResponses, PutAllowedPortsData, PutAllowedPortsErrors, PutAllowedPortsResponses, PutDirectConnectionData, PutDirectConnectionErrors, PutDirectConnectionResponses, PutMemoryLimitData, PutMemoryLimitErrors, PutMemoryLimitResponses, PutPublicAddressesData, PutPublicAddressesErrors, PutPublicAddressesResponses, RemoveNodeData, RemoveNodeErrors, RemoveNodeResponses, RetryAgentRolloutData, RetryAgentRolloutErrors, RetryAgentRolloutResponses, RevokeJoinTokenData, RevokeJoinTokenErrors, RevokeJoinTokenResponses } from './types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionErrors, AcceptSuggestionResponses, AskAgentUpdateData, AskAgentUpdateErrors, AskAgentUpdateResponses, CreateJoinTokenData, CreateJoinTokenErrors, CreateJoinTokenResponses, DeleteDirectConnectionData, DeleteDirectConnectionErrors, DeleteDirectConnectionResponses, DismissSuggestionData, DismissSuggestionErrors, DismissSuggestionResponses, GetAgentContainersData, GetAgentContainersErrors, GetAgentContainersResponses, GetAgentPeersData, GetAgentPeersErrors, GetAgentPeersResponses, GetAgentProgramData, GetAgentProgramErrors, GetAgentProgramResponses, GetAgentRolloutData, GetAgentRolloutErrors, GetAgentRolloutResponses, GetContainerData, GetContainerErrors, GetContainerLogsData, GetContainerLogsErrors, GetContainerLogsResponses, GetContainerResponses, GetJoinScriptData, GetJoinScriptErrors, GetJoinScriptResponses, GetNodeData, GetNodeErrors, GetNodeResponses, GiveUpContainerData, GiveUpContainerErrors, GiveUpContainerResponses, JoinData, JoinErrors, JoinResponses, ListAgentPinsData, ListAgentPinsErrors, ListAgentPinsResponses, ListContainersData, ListContainersErrors, ListContainersResponses, ListDirectConnectionsData, ListDirectConnectionsErrors, ListDirectConnectionsResponses, ListNamesData, ListNamesErrors, ListNamesResponses, ListNodePathsData, ListNodePathsErrors, ListNodePathsResponses, ListNodeResourcesData, ListNodeResourcesErrors, ListNodeResourcesResponses, ListNodesData, ListNodesErrors, ListNodesResponses, ListOrphansData, ListOrphansErrors, ListOrphansResponses, ListSuggestionsData, ListSuggestionsErrors, ListSuggestionsResponses, PutAgentContainerInspectData, PutAgentContainerInspectErrors, PutAgentContainerInspectResponses, PutAgentContainerLogsData, PutAgentContainerLogsErrors, PutAgentContainerLogsResponses, PutAgentContainersData, PutAgentContainersErrors, PutAgentContainersResponses, PutAgentReportData, PutAgentReportErrors, PutAgentReportResponses, PutAgentResourcesData, PutAgentResourcesErrors, PutAgentResourcesResponses, PutAllowedPortsData, PutAllowedPortsErrors, PutAllowedPortsResponses, PutContainerData, PutContainerErrors, PutContainerMemoryData, PutContainerMemoryErrors, PutContainerMemoryResponses, PutContainerResponses, PutDirectConnectionData, PutDirectConnectionErrors, PutDirectConnectionResponses, PutMemoryLimitData, PutMemoryLimitErrors, PutMemoryLimitResponses, PutPublicAddressesData, PutPublicAddressesErrors, PutPublicAddressesResponses, RemoveContainerVolumeData, RemoveContainerVolumeErrors, RemoveContainerVolumeResponses, RemoveNodeData, RemoveNodeErrors, RemoveNodeResponses, RemoveOrphanData, RemoveOrphanErrors, RemoveOrphanResponses, RetryAgentRolloutData, RetryAgentRolloutErrors, RetryAgentRolloutResponses, RevokeJoinTokenData, RevokeJoinTokenErrors, RevokeJoinTokenResponses, StartContainerData, StartContainerErrors, StartContainerResponses, StopContainerData, StopContainerErrors, StopContainerResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -280,6 +280,133 @@ export const dismissSuggestion = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
+ * The containers of all nodes
+ *
+ * Without their inspect documents.
+ */
+export const listContainers = <ThrowOnError extends boolean = false>(options?: Options<ListContainersData, ThrowOnError>): RequestResult<ListContainersResponses, ListContainersErrors, ThrowOnError> => (options?.client ?? client).get<ListContainersResponses, ListContainersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/containers',
+    ...options
+});
+
+/**
+ * Give a container up
+ *
+ * The container ends, and its volumes are orphans from now on. It works while the node is away too: the container ends when the node is back.
+ */
+export const giveUpContainer = <ThrowOnError extends boolean = false>(options: Options<GiveUpContainerData, ThrowOnError>): RequestResult<GiveUpContainerResponses, GiveUpContainerErrors, ThrowOnError> => (options.client ?? client).delete<GiveUpContainerResponses, GiveUpContainerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/containers/{container}',
+    ...options
+});
+
+/**
+ * One container, with its inspect document
+ */
+export const getContainer = <ThrowOnError extends boolean = false>(options: Options<GetContainerData, ThrowOnError>): RequestResult<GetContainerResponses, GetContainerErrors, ThrowOnError> => (options.client ?? client).get<GetContainerResponses, GetContainerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/containers/{container}',
+    ...options
+});
+
+/**
+ * Request a container
+ *
+ * The caller chooses the id, so the same call can be made again after a lost answer. A new id gets a node: the one with the most free memory, and it never moves. A known id stays on its node. The same request changes nothing while the container is wanted and has not ended. Another registryLogin alone makes no other request. Another request is a new generation: a new container in the place of the old one, with the same volumes. A container that was stopped or has ended is started. There is no queue: after no-space nothing is kept.
+ */
+export const putContainer = <ThrowOnError extends boolean = false>(options: Options<PutContainerData, ThrowOnError>): RequestResult<PutContainerResponses, PutContainerErrors, ThrowOnError> => (options.client ?? client).put<PutContainerResponses, PutContainerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/containers/{container}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Start a container again
+ *
+ * A container that was stopped, has exited or failed, or is gone gets a new generation of the same request, with the same volumes. One that runs or is on its way stays as it is.
+ */
+export const startContainer = <ThrowOnError extends boolean = false>(options: Options<StartContainerData, ThrowOnError>): RequestResult<StartContainerResponses, StartContainerErrors, ThrowOnError> => (options.client ?? client).post<StartContainerResponses, StartContainerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/containers/{container}/start',
+    ...options
+});
+
+/**
+ * Stop a container
+ *
+ * Its place and its volumes stay, and so does the stopped container, for its logs. Once it has ended it takes no memory.
+ */
+export const stopContainer = <ThrowOnError extends boolean = false>(options: Options<StopContainerData, ThrowOnError>): RequestResult<StopContainerResponses, StopContainerErrors, ThrowOnError> => (options.client ?? client).post<StopContainerResponses, StopContainerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/containers/{container}/stop',
+    ...options
+});
+
+/**
+ * Change the memory of a container
+ *
+ * Without a restart, also while it runs. More than its node has free changes nothing.
+ */
+export const putContainerMemory = <ThrowOnError extends boolean = false>(options: Options<PutContainerMemoryData, ThrowOnError>): RequestResult<PutContainerMemoryResponses, PutContainerMemoryErrors, ThrowOnError> => (options.client ?? client).put<PutContainerMemoryResponses, PutContainerMemoryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/containers/{container}/memory',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove one volume of a container
+ *
+ * With everything in it. The next generation that mounts a volume of this name gets a new one.
+ */
+export const removeContainerVolume = <ThrowOnError extends boolean = false>(options: Options<RemoveContainerVolumeData, ThrowOnError>): RequestResult<RemoveContainerVolumeResponses, RemoveContainerVolumeErrors, ThrowOnError> => (options.client ?? client).delete<RemoveContainerVolumeResponses, RemoveContainerVolumeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/containers/{container}/volumes/{volume}',
+    ...options
+});
+
+/**
+ * A page of the logs of a container
+ *
+ * The node is asked for it, which takes up to 20 seconds. Without a cursor it begins with the first line that there is. To follow, ask again with nextCursor.
+ */
+export const getContainerLogs = <ThrowOnError extends boolean = false>(options: Options<GetContainerLogsData, ThrowOnError>): RequestResult<GetContainerLogsResponses, GetContainerLogsErrors, ThrowOnError> => (options.client ?? client).get<GetContainerLogsResponses, GetContainerLogsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/containers/{container}/logs',
+    ...options
+});
+
+/**
+ * Containers and volumes that nobody has a place for
+ *
+ * Only what has a label of this network. Volumes of a container that was given up are removed after a week, at deleteAt. Nothing else is ever removed by itself.
+ */
+export const listOrphans = <ThrowOnError extends boolean = false>(options?: Options<ListOrphansData, ThrowOnError>): RequestResult<ListOrphansResponses, ListOrphansErrors, ThrowOnError> => (options?.client ?? client).get<ListOrphansResponses, ListOrphansErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/orphans',
+    ...options
+});
+
+/**
+ * Remove an orphan
+ *
+ * For ever, with everything in it. The node does it as soon as it can.
+ */
+export const removeOrphan = <ThrowOnError extends boolean = false>(options: Options<RemoveOrphanData, ThrowOnError>): RequestResult<RemoveOrphanResponses, RemoveOrphanErrors, ThrowOnError> => (options.client ?? client).delete<RemoveOrphanResponses, RemoveOrphanErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/orphans/{node}/{kind}/{id}',
+    ...options
+});
+
+/**
  * The peer list of the node whose agent asks
  */
 export const getAgentPeers = <ThrowOnError extends boolean = false>(options: Options<GetAgentPeersData, ThrowOnError>): RequestResult<GetAgentPeersResponses, GetAgentPeersErrors, ThrowOnError> => (options.client ?? client).get<GetAgentPeersResponses, GetAgentPeersErrors, ThrowOnError>({ url: '/nodes/api/agent/peers', ...options });
@@ -301,6 +428,55 @@ export const putAgentReport = <ThrowOnError extends boolean = false>(options: Op
  */
 export const putAgentResources = <ThrowOnError extends boolean = false>(options: Options<PutAgentResourcesData, ThrowOnError>): RequestResult<PutAgentResourcesResponses, PutAgentResourcesErrors, ThrowOnError> => (options.client ?? client).put<PutAgentResourcesResponses, PutAgentResourcesErrors, ThrowOnError>({
     url: '/nodes/api/agent/resources',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * What the Docker of a node is to run
+ *
+ * For the second process of the agent. It waits for a change as getAgentPeers does.
+ */
+export const getAgentContainers = <ThrowOnError extends boolean = false>(options: Options<GetAgentContainersData, ThrowOnError>): RequestResult<GetAgentContainersResponses, GetAgentContainersErrors, ThrowOnError> => (options.client ?? client).get<GetAgentContainersResponses, GetAgentContainersErrors, ThrowOnError>({ url: '/nodes/api/agent/containers', ...options });
+
+/**
+ * What the Docker of a node runs
+ *
+ * At the start, on each change, and every 30 s. At most 8 MiB. What was given up is forgotten here once a report no longer has it, with Docker answering and a revision that has the change.
+ */
+export const putAgentContainers = <ThrowOnError extends boolean = false>(options: Options<PutAgentContainersData, ThrowOnError>): RequestResult<PutAgentContainersResponses, PutAgentContainersErrors, ThrowOnError> => (options.client ?? client).put<PutAgentContainersResponses, PutAgentContainersErrors, ThrowOnError>({
+    url: '/nodes/api/agent/containers',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Docker's inspect document of a container
+ *
+ * At most 256 KiB. The agent has put *** in the place of each secret value before.
+ */
+export const putAgentContainerInspect = <ThrowOnError extends boolean = false>(options: Options<PutAgentContainerInspectData, ThrowOnError>): RequestResult<PutAgentContainerInspectResponses, PutAgentContainerInspectErrors, ThrowOnError> => (options.client ?? client).put<PutAgentContainerInspectResponses, PutAgentContainerInspectErrors, ThrowOnError>({
+    url: '/nodes/api/agent/containers/{container}/inspect',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * The answer to a question about logs
+ *
+ * At most 1 MiB.
+ */
+export const putAgentContainerLogs = <ThrowOnError extends boolean = false>(options: Options<PutAgentContainerLogsData, ThrowOnError>): RequestResult<PutAgentContainerLogsResponses, PutAgentContainerLogsErrors, ThrowOnError> => (options.client ?? client).put<PutAgentContainerLogsResponses, PutAgentContainerLogsErrors, ThrowOnError>({
+    url: '/nodes/api/agent/container-logs/{question}',
     ...options,
     headers: {
         'Content-Type': 'application/json',

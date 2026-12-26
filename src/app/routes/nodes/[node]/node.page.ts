@@ -6,6 +6,7 @@ import {
   inject,
   PLATFORM_ID,
   signal,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
@@ -19,6 +20,7 @@ import {
   qitsResource,
 } from '@qits/angular';
 import { map } from 'rxjs';
+import { capabilityList, NOT_REPORTED } from '$core/nodes/node-containers';
 import { isGateway, nameProblemOf, type NodeLink } from '$core/nodes/node-links';
 import { NODES_EVENTS } from '$core/nodes/nodes-events';
 import { NodeNetwork } from '$core/nodes/node-network';
@@ -45,6 +47,7 @@ import { isMissing } from '$core/resources/resource-family';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { ConnectDialog, type ConnectRequest } from '$patterns/nodes/connect-dialog/connect-dialog';
 import { EditLine } from '$patterns/nodes/edit-line/edit-line';
+import { NodeContainers } from '$patterns/nodes/node-containers/node-containers';
 import { NodeLinks } from '$patterns/nodes/node-links/node-links';
 import { NodeResources } from '$patterns/nodes/node-resources/node-resources';
 import { TakeBackInvite } from '$patterns/nodes/take-back-invite/take-back-invite';
@@ -70,11 +73,16 @@ const KINDS: Readonly<Record<string, string>> = {
  * The node is its own read (`getNode`), so the page of a target that has not joined shows too, with
  * its invite. The others come from `NodeNetwork`, which reads this node's paths only.
  *
- * A joined node shows its memory, CPU and storage (`app-node-resources`, qits-5331).
+ * A joined node shows its memory, CPU and storage (`app-node-resources`, qits-5331), what its machine
+ * can do (gateway, Docker, swarm, KVM, architecture: `capabilities`, qits-5341) and the containers
+ * consumers requested on it, with Start, Stop, Give up and their inspect documents
+ * (`app-node-containers`, qits-5341), once its agent has reported Docker (`dockerReportedAt`): the
+ * control service places a container only where Docker answers, so before that there is none to
+ * read.
  *
  * Staleness (qits-1270): `NODES_EVENTS` read the node again, and all `NodeNetwork` holds. A field that
  * is open for editing keeps what was typed. The memory, CPU and storage are `NodeResourcesRead`'s,
- * which polls.
+ * which polls. No event announces a container's change: Refresh reads the containers again too.
  */
 @Component({
   selector: 'app-node-page',
@@ -86,6 +94,7 @@ const KINDS: Readonly<Record<string, string>> = {
     EditLine,
     EmptyText,
     LoadFailure,
+    NodeContainers,
     NodeLinks,
     NodeResources,
     PageLayoutComponent,
@@ -210,6 +219,24 @@ const KINDS: Readonly<Record<string, string>> = {
                     [entry]="resources.entry(name())"
                     [virtualDisk]="shown.report?.wsl2Nat === true"
                   />
+
+                  @if (shown.capabilities.dockerReportedAt) {
+                    <app-node-containers [node]="name()" />
+                  } @else {
+                    <section aria-labelledby="no-containers-heading">
+                      <h2 id="no-containers-heading" class="m-0 mb-1 text-base font-semibold">
+                        Containers
+                      </h2>
+                      <p
+                        class="m-0 text-sm text-fg-muted"
+                        [fieldOf]="shown"
+                        [qitsField]="{ derived: ['capabilities.dockerReportedAt'] }"
+                        data-no-docker
+                      >
+                        Its agent has not reported Docker yet, so no container can run here.
+                      </p>
+                    </section>
+                  }
                 }
 
                 <section aria-labelledby="machine-heading">
@@ -241,6 +268,34 @@ const KINDS: Readonly<Record<string, string>> = {
                       } @else {
                         No report yet
                       }
+                    </dd>
+                    <dt class="text-fg-muted">Can do</dt>
+                    <dd class="m-0 flex flex-wrap items-center gap-1.5" data-capabilities>
+                      @for (can of capabilities(shown); track can.label) {
+                        <ui-chip
+                          [label]="can.on ? can.label : 'no ' + can.label"
+                          [tone]="can.on ? 'ok' : 'neutral'"
+                          [attr.data-capability]="can.label"
+                          [fieldOf]="shown"
+                          [qitsField]="marks.capabilities"
+                        />
+                      }
+                    </dd>
+                    <dt class="text-fg-muted">Architecture</dt>
+                    <dd
+                      class="m-0"
+                      [fieldOf]="shown"
+                      [qitsField]="{ derived: ['capabilities.architecture'] }"
+                    >
+                      {{ shown.capabilities.architecture || notReported }}
+                    </dd>
+                    <dt class="text-fg-muted">Docker reported</dt>
+                    <dd
+                      class="m-0"
+                      [fieldOf]="shown"
+                      [qitsField]="{ derived: ['capabilities.dockerReportedAt'] }"
+                    >
+                      {{ minute(shown.capabilities.dockerReportedAt ?? undefined) || 'never' }}
                     </dd>
                     <dt class="text-fg-muted">Reported addresses</dt>
                     <dd class="m-0">
@@ -408,6 +463,22 @@ export class NodePage {
   protected readonly nameProblem = nameProblemOf;
   protected readonly minute = utcMinute;
   protected readonly kinds = KINDS;
+  protected readonly notReported = NOT_REPORTED;
+  protected readonly marks = {
+    capabilities: {
+      derived: [
+        'capabilities.gateway',
+        'capabilities.docker',
+        'capabilities.dockerSwarm',
+        'capabilities.kvm',
+      ],
+    },
+  } as const;
+  protected capabilities(shown: { capabilities: Parameters<typeof capabilityList>[0] }) {
+    return capabilityList(shown.capabilities);
+  }
+
+  private readonly containers = viewChild(NodeContainers);
   protected readonly memory = MEMORY;
   protected readonly ports = portsLine;
   protected readonly addresses = addressesLine;
@@ -456,6 +527,7 @@ export class NodePage {
     this.read.reload();
     this.network.reload();
     this.resources.reload();
+    this.containers()?.reload();
   }
 
   protected change(link: NodeLink): void {
