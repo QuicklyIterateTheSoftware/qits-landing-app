@@ -5826,6 +5826,357 @@
         "references": {
           "qits-call": {
             "app": "qits-githost-goservice",
+            "operationId": "getRepositoryFile"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-release-request-entities",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/code, projects/:slug/releases/requests/:requestId"
+          }
+        }
+      },
+      "description": "show-release-request-entities: getRepositoryFile",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a repository with files on main, asked for by its name",
+          "params": {
+            "directory": ".config/qits",
+            "path": ".config/qits/release.yml",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "projectSlug": "contract",
+            "repoName": "contract-service",
+            "repositoryId": "00000000-0000-4000-8000-000000000002",
+            "rev": "main",
+            "sha": "0000000000000000000000000000000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/githost/api/repositories/${repoName}/file",
+            "type": "ProviderState"
+          },
+          "query": {
+            "path": {
+              "expression": "${path}",
+              "type": "ProviderState"
+            },
+            "project": {
+              "expression": "${projectSlug}",
+              "type": "ProviderState"
+            },
+            "rev": {
+              "expression": "${rev}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/githost/api/repositories/contract-service/file$"
+              }
+            ]
+          },
+          "query": {
+            "path": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\.config/qits/release\\.yml$"
+                }
+              ]
+            },
+            "project": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract$"
+                }
+              ]
+            },
+            "rev": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^main$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/githost/api/repositories/contract-service/file",
+        "query": {
+          "path": [
+            ".config/qits/release.yml"
+          ],
+          "project": [
+            "contract"
+          ],
+          "rev": [
+            "main"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "binary": false,
+            "content": "archetype: java-service\n",
+            "path": ".config/qits/release.yml",
+            "size": 24
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.binary": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.content": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.path": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.size": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-githost-goservice",
+            "operationId": "getRepositoryTree"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-release-request-entities",
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/code, projects/:slug/releases/requests/:requestId"
+          }
+        }
+      },
+      "description": "show-release-request-entities: getRepositoryTree",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a repository with files on main, asked for by its name",
+          "params": {
+            "directory": ".config/qits",
+            "path": ".config/qits/release.yml",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "projectSlug": "contract",
+            "repoName": "contract-service",
+            "repositoryId": "00000000-0000-4000-8000-000000000002",
+            "rev": "main",
+            "sha": "0000000000000000000000000000000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/githost/api/repositories/${repoName}/tree",
+            "type": "ProviderState"
+          },
+          "query": {
+            "project": {
+              "expression": "${projectSlug}",
+              "type": "ProviderState"
+            },
+            "rev": {
+              "expression": "${rev}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/githost/api/repositories/contract-service/tree$"
+              }
+            ]
+          },
+          "query": {
+            "project": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract$"
+                }
+              ]
+            },
+            "rev": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^main$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/githost/api/repositories/contract-service/tree",
+        "query": {
+          "project": [
+            "contract"
+          ],
+          "rev": [
+            "main"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "commitSha": "0000000000000000000000000000000000000001",
+            "paths": [
+              ".config/qits/deployments.yml",
+              ".config/qits/deployments.yml",
+              ".config/qits/deployments.yml",
+              ".config/qits/deployments.yml",
+              ".config/qits/deployments.yml"
+            ],
+            "rev": "main"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.commitSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.paths": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 5,
+                  "min": 5
+                }
+              ]
+            },
+            "$.paths[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.rev": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-githost-goservice",
             "operationId": "getRepository"
           },
           "qits-trigger": {

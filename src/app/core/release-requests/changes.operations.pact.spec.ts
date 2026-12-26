@@ -111,6 +111,19 @@ describe('qits-landing-app → qits-release-service pact: changes', () => {
       },
     ));
 
+  it('show-release-request-entities: the Reports tab reads the changed files', () =>
+    given('show-release-request-entities', STATES.released, RELEASE_CHANGES).executeTest(
+      async (server) => {
+        const { params } = masters.operation(STATES.released, 'listReleaseRequestChanges');
+        const { data } = await at(server.url, () =>
+          RELEASE_CHANGES.fetch({
+            path: { repoId: params['repoId'], requestId: params['requestId'] },
+          }),
+        );
+        expect(data?.base).toBeTruthy();
+      },
+    ));
+
   it('show-release-request-changes: the version the fold is compared with', () =>
     given('show-release-request-changes', STATES.released, RELEASE_CHANGES).executeTest(
       async (server) => {

@@ -1745,6 +1745,12 @@ for another report, because the service works them out for seconds. `NOTHING_UNC
 path; a new generator's file name goes there. The line numbers are those of the report's commit, so only
 those of a report that is not outdated link to the lines (`?tab=changes&path=…&lines=6-8`, marked in the
 diff by `ui-diff-viewer`'s `marked`).
+Entities (`app-release-entities`, `core/release-requests/database-changes.ts`) is compared in the app:
+it reads both sides of the changed `docs/database/*.md` from qits-githost (twelve files, four reads at a
+time) with `parseErDiagram`, which tells it of every line it skips: those are named, never dropped in
+silence. One file holds a whole database, so the neighbours in the graph (`ui-entity-graph`'s `signs`)
+cost no read. The description names no default, index or check constraint, and the section says so. Its
+test data, `src/testing/database/changes/`, are two real changes cut to a few tables.
 
 The Changes tab lists every file the fold changes (qits-5227). `listReleaseRequestChanges` answers at
 most 2000 and says in `truncated` that more follow: `releaseChangePages`

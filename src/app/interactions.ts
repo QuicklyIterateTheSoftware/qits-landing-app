@@ -563,6 +563,13 @@ export const INTERACTIONS = {
   'show-release-request-contracts':
     'The Reports tab of a release request shows what it changes of the contracts',
   /**
+   * `release-entities.ts` via `RELEASE_CHANGES`, `REPOSITORY_FILE` and `REPOSITORY_TREE` (qits-5227):
+   * the Reports tab of a release request shows the tables that differ between the descriptions in
+   * `docs/database` at its base and at its fold.
+   */
+  'show-release-request-entities':
+    'The Reports tab of a release request shows the database tables it changes',
+  /**
    * `release-coverage.ts` via `CHANGED_COVERAGE` (qits-5227): the Reports tab of a release request
    * shows the changed lines no test ran, beside the coverage of its test report (`TEST_REPORT`).
    */

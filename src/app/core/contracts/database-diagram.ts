@@ -84,9 +84,12 @@ export function tableEntities(
  * trimmed; null when it holds none.
  */
 export function mermaidOf(markdown: string): string | null {
-  const block = /^```mermaid[^\S\n]*\n([\s\S]*?)^```[^\S\n]*$/m.exec(
-    markdown.replace(/\r\n/g, '\n'),
-  );
-  const definition = block?.[1].trim();
+  const text = markdown.replace(/\r\n/g, '\n');
+  // Not one pattern: from each of many blocks without an end it would read to the end of the text.
+  const start = /^```mermaid[^\S\n]*\n/m.exec(text);
+  if (!start) return null;
+  const body = text.slice(start.index + start[0].length);
+  const end = /^```[^\S\n]*$/m.exec(body);
+  const definition = end && body.slice(0, end.index).trim();
   return definition ? definition : null;
 }

@@ -24,7 +24,13 @@ const RELEASE_REQUEST_ANSWERS = [
 const CHANGED_SCREENSHOT_ANSWERS = ['changedScreenshotsAnswer', 'screenshotSidesAnswer'];
 
 /** The answers of `src/testing/browser/release-reports.ts` (qits-5227), as those above. */
-const RELEASE_REPORT_ANSWERS = ['generatedCoverageAnswer', 'manyContractChangesAnswer'];
+const RELEASE_REPORT_ANSWERS = [
+  'databaseChangesAnswer',
+  'databaseDescriptionAnswer',
+  'databaseTreeAnswer',
+  'generatedCoverageAnswer',
+  'manyContractChangesAnswer',
+];
 
 /**
  * The answers of `src/testing/browser/database-files.ts` (qits-5221): the database diagrams services

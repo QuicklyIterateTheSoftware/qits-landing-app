@@ -3,6 +3,7 @@ import {
   DATABASE_NAMES,
   databaseDiagram,
 } from '../../../testing/database-diagrams';
+import { mermaidOf } from './database-diagram';
 import { parseErDiagram } from './er-diagram';
 
 describe('parseErDiagram', () => {
@@ -54,7 +55,8 @@ describe('parseErDiagram', () => {
     ]);
   });
 
-  it('skips a line it does not know, and reads on', () => {
+  it('skips a line it does not know, names it, and reads on', () => {
+    const skipped: string[] = [];
     const { tables, relations } = parseErDiagram(
       [
         'erDiagram',
@@ -70,12 +72,41 @@ describe('parseErDiagram', () => {
         '  }',
         '  a }o--|| b : "b_id"',
       ].join('\n'),
+      (line) => skipped.push(line),
     );
     expect(tables.map(({ name, columns }) => [name, columns.length])).toEqual([
       ['a', 1],
       ['b', 0],
     ]);
     expect(relations).toHaveLength(1);
+    expect(skipped).toEqual([
+      'direction LR',
+      '%% not drawn: a.B: no table',
+      'odd',
+      'a ||--|{ b : has',
+    ]);
+  });
+
+  it('keeps the tables around one whose end is missing, and names what is broken', () => {
+    const skipped: string[] = [];
+    const { tables, relations } = parseErDiagram(
+      [
+        'a {',
+        '  uuid id PK',
+        'b {',
+        '  uuid id PK',
+        'b }o--|| a : "id"',
+        'a {',
+        '  text name',
+      ].join('\n'),
+      (line) => skipped.push(line),
+    );
+    expect(tables.map(({ name, columns }) => [name, columns.map((c) => c.name)])).toEqual([
+      ['a', ['name']],
+      ['b', ['id']],
+    ]);
+    expect(relations).toHaveLength(1);
+    expect(skipped).toEqual(['a {', 'b {', 'a {', 'a {']);
   });
 
   it('reads a table with a title, and one whose class is not known', () => {
@@ -106,6 +137,9 @@ describe('parseErDiagram', () => {
   it.each(DATABASE_NAMES)('reads every line of qits-%s’ file', (name) => {
     const text = DATABASE_DIAGRAMS[name];
     const { tables, relations } = databaseDiagram(name);
+    const skipped: string[] = [];
+    parseErDiagram(mermaidOf(text) ?? '', (line) => skipped.push(line));
+    expect(skipped).toEqual([]);
     const count = (pattern: RegExp) => (text.match(pattern) ?? []).length;
     expect(tables).toHaveLength(count(/^ {2}%% /gm));
     expect(text).toContain(`${tables.length} tables`);
