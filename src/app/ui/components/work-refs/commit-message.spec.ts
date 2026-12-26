@@ -89,7 +89,7 @@ describe('QitsCommitMessage', () => {
   const HREFS = [
     `/projects/qits/ideas/detail/${IDEA}`,
     '/projects/qits/ideas/detail/qits-i-12',
-    '/projects/qits/desk',
+    '/desk',
   ];
 
   beforeEach(() => {

@@ -670,7 +670,7 @@ describe('entry points (qits-2049)', () => {
 
   it('marks the front door, the old agent address, the old section addresses, the docs reader’s split forms, the old Maintenance addresses, the System pages, the OCI upstreams, the cache roots, a cache root’s page and the orchestrator’s process, beside the library’s own', () => {
     // `qitsAuthCallbackRoute` is the library's to mark (its `auth/callback`), not this app's. The
-    // old addresses of moved sections (Releases, Components, the Docs reader, Observability's slow
+    // old addresses of moved sections (Releases, the Desk (qits-5417), Components, the Docs reader, Observability's slow
     // spans) are reached only from bookmarks and outside links.
     // reader's `read/**` is where the docs app's redirect lands (qits-2337); the old Maintenance
     // addresses where qits-maintenance-frontend's `DependenciesRedirect` does (qits-2489); the swarm services,
@@ -691,6 +691,7 @@ describe('entry points (qits-2049)', () => {
       'projects/:slug/agents/:agentId',
       'projects/:slug/agents/:agentId/:tab',
       'projects/:slug/workspaces',
+      'projects/:slug/desk',
       'projects/:slug/components/:repo/docs/**',
       'projects/:slug/repositories',
       'projects/:slug/repositories/:repo',

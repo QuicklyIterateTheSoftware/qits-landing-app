@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
-import { EMPTY } from 'rxjs';
+import { NEVER } from 'rxjs';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { client as projectsClient } from '../../api/projects/client.gen';
@@ -114,7 +114,7 @@ describe('DeskPage', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         // The open issues' `refreshOn` (qits-2146): a stream that never delivers.
-        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => EMPTY } },
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
         // The agent dialog's terminal (qits-2495): a socket that never opens.
         {
           provide: WEB_SOCKET,

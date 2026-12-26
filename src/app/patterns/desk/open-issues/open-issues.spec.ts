@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
-import { EMPTY } from 'rxjs';
+import { NEVER } from 'rxjs';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { openIssues } from '$core/work/open-issues';
@@ -65,7 +65,7 @@ describe('OpenIssues', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         // The work's `refreshOn` (qits-2146): a stream that never delivers.
-        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => EMPTY } },
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
       ],
     });
     const http = TestBed.inject(HttpTestingController);

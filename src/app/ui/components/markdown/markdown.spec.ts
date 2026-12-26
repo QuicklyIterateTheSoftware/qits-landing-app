@@ -148,7 +148,7 @@ describe('Markdown', () => {
         '@ops',
       ]);
       expect(refs.map((ref) => ref.querySelector('a')?.getAttribute('href'))).toEqual([
-        '/projects/qits/desk',
+        '/desk',
         '/projects/nodes/ideas/detail/nodes-i-1',
         '/projects/qits/ideas/detail/qits-i-12',
         undefined,

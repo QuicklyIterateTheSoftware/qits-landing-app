@@ -149,7 +149,7 @@ const TEXT_REFS = [
     page: '/projects/qits/releases/requests/qits-ci-service-rr-12',
   },
   { text: `idea:${IDEA_ID}`, outcome: 'idea', page: `/projects/<project>/ideas/detail/${IDEA_ID}` },
-  { text: '@desk', outcome: 'desk', page: '/projects/<project>/desk' },
+  { text: '@desk', outcome: 'desk', page: '/desk' },
   {
     text: 'qits-ci-service',
     outcome: 'repository',
@@ -195,7 +195,7 @@ describe('Markdown with work references (browser)', () => {
           { path: 'projects/:slug/work/detail/:id', component: PageStub },
           { path: 'projects/:slug/releases/requests/:requestId', component: PageStub },
           { path: 'projects/:slug/ideas/detail/:ideaId', component: PageStub },
-          { path: 'projects/:slug/desk', component: PageStub },
+          { path: 'desk', component: PageStub },
           { path: 'projects/:slug/components/:repo', component: PageStub },
           { path: 'projects/:slug/workspaces/:slotId', component: PageStub },
           { path: 'projects/:slug/releases/agents/:agentId', component: PageStub },

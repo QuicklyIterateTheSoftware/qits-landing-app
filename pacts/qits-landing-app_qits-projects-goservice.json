@@ -9303,6 +9303,155 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-goservice",
+            "operationId": "listWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-open-issue-count",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-open-issue-count: listWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "two projects with open issues",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "secondProjectId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/projects/api/work",
+        "query": {
+          "archetype": [
+            "ISSUE"
+          ],
+          "status": [
+            "OPEN"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "entities": [
+              {
+                "archetype": "ISSUE",
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-1",
+                "status": "OPEN",
+                "title": "Lift the runner lease"
+              },
+              {
+                "archetype": "ISSUE",
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-1",
+                "status": "OPEN",
+                "title": "Lift the runner lease"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.entities": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
             "operationId": "getWork"
           },
           "qits-trigger": {
@@ -9555,6 +9704,155 @@
             "$.entities[*].unmetNeeds": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "listWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-open-issues",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-open-issues: listWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "two projects with open issues",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "secondProjectId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/projects/api/work",
+        "query": {
+          "archetype": [
+            "ISSUE"
+          ],
+          "status": [
+            "OPEN"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "entities": [
+              {
+                "archetype": "ISSUE",
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-1",
+                "status": "OPEN",
+                "title": "Lift the runner lease"
+              },
+              {
+                "archetype": "ISSUE",
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-1",
+                "status": "OPEN",
+                "title": "Lift the runner lease"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.entities": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -10658,6 +10956,7 @@
                     "itemRef": "contract-00000001-1580",
                     "label": "Desk triggers read door",
                     "occurredAt": "2026-01-01T00:00:00Z",
+                    "projectSlug": "contract-00000001",
                     "source": "work-verified"
                   },
                   {
@@ -10667,6 +10966,7 @@
                     "itemRef": "contract-00000001-1580",
                     "label": "Desk triggers read door",
                     "occurredAt": "2026-01-01T00:00:00Z",
+                    "projectSlug": "contract-00000001",
                     "source": "work-verified"
                   }
                 ],
@@ -10803,6 +11103,17 @@
                 }
               ]
             },
+            "$.messages[*].events[*].projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.messages[*].events[*].source": {
               "combine": "AND",
               "matchers": [
@@ -10936,6 +11247,7 @@
                     "itemRef": "contract-00000001-1",
                     "label": "Desk mentions carry their comment; from contract-seeder",
                     "occurredAt": "2026-01-01T00:00:00Z",
+                    "projectSlug": "contract-00000001",
                     "source": "desk-mentioned"
                   }
                 ],
@@ -11061,6 +11373,14 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.messages[*].events[*].projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },

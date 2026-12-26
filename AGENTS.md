@@ -97,9 +97,10 @@ open project's work again after `EntityTransitioned` naming it (`entities[].proj
 whole list (qits-5108), but `SelectedWork`'s narrow reads (`core/work/work-queries.ts`: `active=true`,
 the VERIFIED items, the DONE features and the DONE tasks, merged by qualified id), and the whole list only
 while the Archive, or the page of an item those reads lack, wants the closed items (`wantClosed`,
-`wantClosedWhenMissing`). The shell reads no work list but its desk badge's OPEN issues
-(`ProjectOpenIssues`, `archetype=ISSUE&status=OPEN`), as the Desk's open issues do, and a project
-card only its REFINED work (`status=REFINED`). The work
+`wantClosedWhenMissing`). The shell reads no work list but its desk badge's OPEN issues of all projects
+(`AllOpenIssues`, `listWork` with `archetype=ISSUE&status=OPEN`, qits-5417), as the Desk's open issues do,
+again after an event naming an issue of any project (`mayNameIssue`); a project card reads only its
+REFINED work (`status=REFINED`). The work
 item page its own data when the event names the item (`entities[].qualifiedId`), and again after
 `EntityCommented` naming it (`qualifiedId`; qits-1660). `WorkspaceActivity` (the work
 pages' open workspaces and ACTIVE agents) follows qits-workspaces' agent events (`ACTIVE_AGENT_EVENTS`), not `EntityTransitioned`. The
@@ -284,7 +285,7 @@ first one that knows the word wins, in this order:
 | Machine         | its target's name                                             | `NODE_NAMES`               | `nodes/:node`                    |
 | Feature toggle  | its slug, in a text that says "toggle"                        | `TOGGLE_SLUGS`             | `toggles/:slug`                  |
 | Ad-hoc agent    | `adhoc-<word>-<word>`, with `@` or not, while active          | `REFERABLE_AGENTS`         | its page                         |
-| `@desk`         | `@desk`                                                       |                            | the Desk of the text's project   |
+| `@desk`         | `@desk`                                                       |                            | the Desk (`/desk`)               |
 
 - A name must be a whole word with a hyphen in it, spelled exactly (upper and lower case count), and
   not part of an address, a path or a file name (`refWords`, `core/refs/ref-words.ts`). So `nodes`,
@@ -609,14 +610,14 @@ the layer, and none for the page within a layer, which the sidebar's highlight s
 `layout/shell/shell.layout.ts` decides it from the route alone, so the server render reads the
 same. The shell draws three sidebars, and one page replaces one of them:
 
-| Layer                                                       | Pages                                                                                                       | Trail                                    |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| root (global sidebar)                                       | `/projects`, `/system/**`, `/mirror/**`, `/orchestrator/**`, `/idp/**`, legacy `/artifacts/repositories/**` | `Qits`                                   |
-| project (project sidebar)                                   | every `/projects/<slug>/**` page outside a repository (Work, Ideas, Releases, Deployments, Desk, Setup, …)  | `Qits › <project>`                       |
-| repository (repository sidebar, qits-2492)                  | `/projects/<slug>/components/<repo>/**`                                                                     | `Qits › <project> › <repo>`              |
-| UI builder (its own navigation, `SidebarOutlet`, qits-2493) | `…/components/<repo>/ui-builder`                                                                            | `Qits › <project> › <repo> › UI Builder` |
-| Nodes (its own sidebar, qits-5015)                          | `/nodes`, `/nodes/-/add`, `/nodes/-/orphans`                                                                | `Nodes`                                  |
-| Nodes, one node                                             | `/nodes/<node>`                                                                                             | `Nodes › <node>`                         |
+| Layer                                                       | Pages                                                                                                                | Trail                                    |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| root (global sidebar)                                       | `/projects`, `/desk`, `/system/**`, `/mirror/**`, `/orchestrator/**`, `/idp/**`, legacy `/artifacts/repositories/**` | `Qits`                                   |
+| project (project sidebar)                                   | every `/projects/<slug>/**` page outside a repository (Work, Ideas, Releases, Deployments, Setup, …)                 | `Qits › <project>`                       |
+| repository (repository sidebar, qits-2492)                  | `/projects/<slug>/components/<repo>/**`                                                                              | `Qits › <project> › <repo>`              |
+| UI builder (its own navigation, `SidebarOutlet`, qits-2493) | `…/components/<repo>/ui-builder`                                                                                     | `Qits › <project> › <repo> › UI Builder` |
+| Nodes (its own sidebar, qits-5015)                          | `/nodes`, `/nodes/-/add`, `/nodes/-/orphans`                                                                         | `Nodes`                                  |
+| Nodes, one node                                             | `/nodes/<node>`                                                                                                      | `Nodes › <node>`                         |
 
 Every crumb but the last links its layer's landing page through `follow-breadcrumb`, which has
 exactly four exits: `home` (the brand, `''`), `nodes` (the brand in Nodes, `nodes`), `project` (`projects/:slug`, the crumb keeping its
@@ -1489,8 +1490,10 @@ nothing follows live.
 The top bar's menus, and the sidebar's agents menu, are built on `ui/components/dropdown/`
 (`ui-dropdown`): the trigger and the panel are projected, `opened` fires on each opening. The top
 bar holds the same five at every width (qits-2792): the nodes, version bumps, notifications, the
-open project's release requests and its desk icon (`open-project-desk`; the phone's burger entry
-for it is gone).
+open project's release requests and the desk icon (`open-project-desk`; the phone's burger entry
+for it is gone). The Desk is the platform's (qits-5417): its icon shows on every page, with or
+without a project open, and leads to `/desk`, the open issues of all projects and the messages to
+the one delivery desk, that of `qits` (`DELIVERY_DESK_PROJECT`). `/projects/<slug>/desk` redirects.
 
 The nodes menu (`app-nodes-menu`, `patterns/system/nodes-menu/`, qits-3963) reads qits-system's
 `getTargetsUsage` (`TARGETS_USAGE`, interaction `show-nodes-usage`) from the start, since its icon's
@@ -2946,7 +2949,7 @@ shell-menus.ts`) once, which shoots the page with each shell menu (the top bar's
   sidebar's agents menu) holding a declared exit open (failing a shot whose open panel shows a "Failed to load" image, qits-2719), and a page
   drawing a work reference `shootWorkRefPreview` (its preview open). A trigger
   nobody can reach on a route is not rendered there at all (a closed sidebar section's pages, the
-  agents menu, Settings and the desk icon with no project, a hidden Workspace link), never only hidden. The
+  agents menu and Settings with no project, a hidden Workspace link), never only hidden. The
   shell's other states (wide, narrow, the burger, each menu) are `shell.layout.browser.spec.ts`'s, the
   one page or layout spec that keeps stand-in routes (`TestPage`, `TallPage`). A change to the
   shell or the navigation therefore changes every page's references and freezes: regenerate them

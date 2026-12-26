@@ -75,13 +75,9 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS: readonly OwnedOperation[] = [
   {
     operationId: 'listProjectWork',
-    interactions: [
-      'show-project-work',
-      'show-open-issues',
-      'show-open-issue-count',
-      'show-error-issue-tickets',
-    ],
+    interactions: ['show-project-work', 'show-error-issue-tickets'],
   },
+  { operationId: 'listWork', interactions: ['show-open-issues', 'show-open-issue-count'] },
   { operationId: 'getWork', interactions: ['show-open-issues'] },
   'addWorkComment',
   { operationId: 'setWorkStatus', interactions: ['move-work-item'] },
