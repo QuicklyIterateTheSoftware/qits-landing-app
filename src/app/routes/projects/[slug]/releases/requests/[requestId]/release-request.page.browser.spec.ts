@@ -1260,15 +1260,19 @@ describe('ReleaseRequestPage (screenshots)', () => {
       await changedScreenshotsAnswer(),
     );
     const sides = await screenshotSidesAnswer();
-    /** The same bytes are asked for once. */
+    /** A reference is read as text, which `settled()` does not wait for; the same bytes once. */
     const answerSides = async () => {
       const refs = http.match((r) => r.url.includes('/raw'));
       expect(refs).toHaveLength(2);
       refs.forEach((read, side) => read.flush(sides[side].reference));
-      await opened.settled();
-      for (const read of http.match((r) => r.url.includes('/blobs/'))) {
-        read.flush(sides.find(({ digest }) => read.request.url.endsWith(digest))!.bytes);
-      }
+      await expect
+        .poll(() => {
+          for (const read of http.match((r) => r.url.includes('/blobs/'))) {
+            read.flush(sides.find(({ digest }) => read.request.url.endsWith(digest))!.bytes);
+          }
+          return view.getByAltText('After the change').elements().length;
+        })
+        .toBe(1);
       await opened.settled();
     };
     await answerSides();
