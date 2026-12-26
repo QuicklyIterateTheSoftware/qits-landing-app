@@ -58,7 +58,7 @@
     "@angular/compiler-cli": "^22.2.2",
     "@hey-api/openapi-ts": "0.99.0",
     "@pact-foundation/pact": "17.1.4",
-    "@qits/artifacts-goservice-golden-masters": "2026.1225.104310",
+    "@qits/artifacts-goservice-golden-masters": "2026.1226.122213",
     "@qits/deployments-goservice-golden-masters": "2026.1225.223029",
     "@qits/events-golden-masters": "2026.1210.191756",
     "@qits/githost-golden-masters": "2026.1226.120105",
