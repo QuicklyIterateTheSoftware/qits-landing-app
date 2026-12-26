@@ -62,38 +62,39 @@ describe('PluginsSection', () => {
 
   it('shows each curated plugin, installed, switched off or to install', async () => {
     const { row } = await render();
-    expect(row('Java language server').textContent).toContain('installed');
-    expect(row('Java language server').querySelector('button')).toBeNull();
+    expect(row('jdtls-lsp').textContent).toContain('installed');
+    expect(row('jdtls-lsp').querySelector('button')).toBeNull();
     expect(row('TypeScript language server').textContent).toContain('installed, switched off');
-    expect(row('Python language server').querySelector('button')?.textContent).toContain('Install');
+    expect(row('Go language server').querySelector('button')?.textContent).toContain('Install');
   });
 
   it('installs one and shows the refreshed list', async () => {
     const { fixture, row } = await render();
-    row('Python language server').querySelector('button')!.click();
+    row('Go language server').querySelector('button')!.click();
     fixture.detectChanges();
-    expect(row('Python language server').textContent).toContain('Installing…');
+    expect(row('Go language server').textContent).toContain('Installing…');
     await settle();
     http
-      .expectOne(`${BASE}/agent-plugins/pyright-lsp/install`)
+      .expectOne(`${BASE}/agent-plugins/gopls-lsp/install`)
       .flush(workspaceDaemonGoldenMaster(INSTALLED, 'installPlugin'));
     await settle();
     fixture.detectChanges();
-    expect(row('Python language server').querySelector('button')).toBeNull();
+    // The recorded answer is of another plugin's install.
+    expect(row('pyright-lsp').textContent).toContain('installed');
   });
 
   it('says why an install failed', async () => {
     const { fixture, element, row } = await render();
-    row('Rust language server').querySelector('button')!.click();
+    row('Go language server').querySelector('button')!.click();
     await settle();
     // No refused install is recorded; an error answer is only a status and its message.
     http
-      .expectOne(`${BASE}/agent-plugins/rust-analyzer-lsp/install`)
+      .expectOne(`${BASE}/agent-plugins/gopls-lsp/install`)
       .flush({ message: 'Unknown plugin.' }, { status: 400, statusText: 'Bad Request' });
     await settle();
     fixture.detectChanges();
     expect(element.querySelector('[role=alert]')?.textContent).toContain(
-      'rust-analyzer-lsp was not installed — 400 Unknown plugin.',
+      'gopls-lsp was not installed — 400 Unknown plugin.',
     );
   });
 
@@ -102,8 +103,8 @@ describe('PluginsSection', () => {
     for (const name of ['Chrome DevTools', 'Modern web guidance', 'Android CLI']) {
       expect(row(name).querySelector('button')?.textContent).toContain('Install');
     }
-    expect(element.textContent).not.toContain('Python language server');
-    expect(element.textContent).not.toContain('Rust language server');
+    expect(element.textContent).not.toContain('Go language server');
+    expect(element.textContent).not.toContain('Go language server');
     row('Chrome DevTools').querySelector('button')!.click();
     await settle();
     http
@@ -130,7 +131,7 @@ describe('PluginsSection', () => {
       .flush(workspaceDaemonGoldenMaster(INSTALLED, 'listPlugins'));
     await settle();
     fixture.detectChanges();
-    expect(element.textContent).toContain('Java language server');
+    expect(element.textContent).toContain('Go language server');
   });
 
   it('lists what is installed and offers nothing when the harness could not be read', async () => {

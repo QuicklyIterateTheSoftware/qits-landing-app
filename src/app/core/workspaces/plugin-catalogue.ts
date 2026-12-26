@@ -9,27 +9,17 @@ export interface PluginOffer {
   readonly summary: string;
 }
 
-/** Claude Code's curated set, ported from qits-workspaces-frontend. */
+/** Claude Code's curated set: the language servers that the workspace image has. */
 const CLAUDE_PLUGINS: readonly PluginOffer[] = [
   {
-    pluginId: 'jdtls-lsp',
-    name: 'Java language server',
-    summary: 'Eclipse JDT over the agent’s edits: types, references and diagnostics for Java.',
+    pluginId: 'gopls-lsp',
+    name: 'Go language server',
+    summary: 'gopls over the agent’s edits: types, references and errors for Go.',
   },
   {
     pluginId: 'typescript-lsp',
     name: 'TypeScript language server',
     summary: 'Types and references for TypeScript, which is every frontend here.',
-  },
-  {
-    pluginId: 'pyright-lsp',
-    name: 'Python language server',
-    summary: 'Pyright, for a checkout with Python in it.',
-  },
-  {
-    pluginId: 'rust-analyzer-lsp',
-    name: 'Rust language server',
-    summary: 'rust-analyzer, for a Cargo workspace.',
   },
 ];
 
@@ -62,7 +52,7 @@ export const PLUGIN_CATALOGUES: ReadonlyMap<string, readonly PluginOffer[]> = ne
   ['AGY', AGY_PLUGINS],
 ]);
 
-/** `jdtls-lsp@claude-plugins-official` → `jdtls-lsp`: the id the install takes. */
+/** `gopls-lsp@claude-plugins-official` → `gopls-lsp`: the id the install takes. */
 export function barePluginId(pluginId: string): string {
   const at = pluginId.indexOf('@');
   return at < 0 ? pluginId : pluginId.slice(0, at);

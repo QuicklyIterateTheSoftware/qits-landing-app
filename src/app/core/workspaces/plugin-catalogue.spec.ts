@@ -3,8 +3,8 @@ import { barePluginId, PLUGIN_CATALOGUES, pluginRows } from './plugin-catalogue'
 
 describe('plugin catalogue', () => {
   it('strips the marketplace from an id, and keeps a bare one', () => {
-    expect(barePluginId('jdtls-lsp@claude-plugins-official')).toBe('jdtls-lsp');
-    expect(barePluginId('jdtls-lsp')).toBe('jdtls-lsp');
+    expect(barePluginId('gopls-lsp@claude-plugins-official')).toBe('gopls-lsp');
+    expect(barePluginId('gopls-lsp')).toBe('gopls-lsp');
   });
 
   it('marks the recorded plugins installed, switched on or off, and the rest not installed', () => {
@@ -13,16 +13,12 @@ describe('plugin catalogue', () => {
       'listPlugins',
     );
     const rows = pluginRows(installed, 'CLAUDE');
-    expect(rows.map((r) => r.pluginId)).toEqual([
-      'jdtls-lsp',
-      'typescript-lsp',
-      'pyright-lsp',
-      'rust-analyzer-lsp',
-    ]);
+    // The recording has one that the catalogue does not offer.
+    expect(rows.map((r) => r.pluginId)).toEqual(['gopls-lsp', 'typescript-lsp', 'jdtls-lsp']);
     const by = new Map(rows.map((r) => [r.pluginId, r]));
     expect(by.get('jdtls-lsp')).toMatchObject({ installed: true, enabled: true });
     expect(by.get('typescript-lsp')).toMatchObject({ installed: true, enabled: false });
-    expect(by.get('pyright-lsp')).toMatchObject({ installed: false, enabled: false });
+    expect(by.get('gopls-lsp')).toMatchObject({ installed: false, enabled: false });
   });
 
   it('lists an installed plugin it does not curate under the catalogue', () => {

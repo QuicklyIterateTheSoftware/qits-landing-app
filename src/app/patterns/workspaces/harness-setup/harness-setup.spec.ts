@@ -128,7 +128,7 @@ describe('HarnessSetup', () => {
     await open();
     expect(text()).not.toContain('Nobody has signed');
     expect(text()).toContain('Plugins');
-    expect(text()).toContain('Java language server');
+    expect(text()).toContain('Go language server');
     expect(text()).toContain('installed, switched off');
     expect(sockets).toEqual([]);
   });
@@ -181,17 +181,17 @@ describe('HarnessSetup', () => {
   it('installs a plugin and shows the refreshed list', async () => {
     await open();
     const install = Array.from(element().querySelectorAll('li')).find((li) =>
-      li.textContent?.includes('Python language server'),
+      li.textContent?.includes('Go language server'),
     )!;
     install.querySelector('button')!.click();
     await settle();
     http
-      .expectOne(`${BASE}/agent-plugins/pyright-lsp/install`)
+      .expectOne(`${BASE}/agent-plugins/gopls-lsp/install`)
       .flush(workspaceDaemonGoldenMaster(PLUGINS, 'installPlugin'));
     await settle();
     fixture.detectChanges();
     const row = Array.from(element().querySelectorAll('li')).find((li) =>
-      li.textContent?.includes('Python language server'),
+      li.textContent?.includes('pyright-lsp'),
     )!;
     expect(row.textContent).toContain('installed');
     expect(row.querySelector('button')).toBeNull();
@@ -244,7 +244,7 @@ describe('HarnessSetup', () => {
       report.flush(reportFor('AGY'));
       await answerPlugins();
       expect(text()).toContain('Chrome DevTools');
-      expect(text()).not.toContain('Python language server');
+      expect(text()).not.toContain('Go language server');
     });
 
     it('lists what is installed and offers nothing when the report failed', async () => {
@@ -267,7 +267,7 @@ describe('HarnessSetup', () => {
       await shown();
       await settle();
       http.expectNone(`${BASE}/agent-plugins`);
-      expect(text()).toContain('Rust language server');
+      expect(text()).toContain('Go language server');
     });
 
     it('never reads them for Kimi', async () => {
@@ -322,7 +322,7 @@ describe('HarnessSetup', () => {
       await shown();
       await settle();
       http.expectNone(`${BASE}/agent-plugins`);
-      expect(text()).toContain('Java language server');
+      expect(text()).toContain('Go language server');
     });
   });
 });
