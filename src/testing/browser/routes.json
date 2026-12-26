@@ -4984,6 +4984,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a ticket with a given-up branch",
+      "operationId": "getWork",
+      "route": "projects/:slug/work/detail/:id"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a verified epic",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"

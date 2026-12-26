@@ -763,6 +763,11 @@ export const INTERACTIONS = {
    */
   'open-work-inspiration': 'The work item page’s “Inspired by” link opens the inspiring idea',
   /**
+   * `work-given-up.ts` (qits-5025): the commit of a given-up branch on the work item page opens the
+   * commit's page. Navigates only, and names no pact.
+   */
+  'open-given-up-commit': 'A given-up branch on the work item page opens its last commit',
+  /**
    * `work-workspaces.ts`: a workspace in the work item page's list leads to the item's agent
    * address. Navigates only (epic qits-2000).
    */

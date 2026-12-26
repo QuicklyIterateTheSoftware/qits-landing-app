@@ -236,6 +236,12 @@ no tab, route, store or pact interaction reads them, and a CAMPAIGN row a read s
 the state that records one ("a ticket that needs another", from `@qits/projects-golden-masters`
 2026.1106.140436 on; its interactions skip themselves on an older pin) and matches it at any length.
 
+Given-up branches (qits-5025): the item page lists `givenUpBranches` (`app-work-given-up`, from
+the item's own read, drawn only when there are any): repository, branch, short commit linking its page,
+reason, who, when, and the two commands that take the branch back (`takeBackCommands`,
+`core/work/given-up.ts`). It only shows them; giving one up is qits-projects' `giveUpWorkBranch`,
+which no page calls. The pact binds them only in "a ticket with a given-up branch".
+
 Work references in work text (qits-1898), with the same briefs and popover: `ui-markdown` takes the
 project's slug as `workProject` and puts `[qitsWorkRefs]` (`ui/components/work-refs/`) on its
 rendered HTML, so every work id in the text (a code span's too, not a link's) becomes a

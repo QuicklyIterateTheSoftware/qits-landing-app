@@ -11,6 +11,7 @@ import {
   type OpenedRoute,
 } from '../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
+import { shootWidth, WIDTHS } from '../../../../../../../testing/browser/shoot-width';
 import { shootWorkRefPreview } from '../../../../../../../testing/browser/work-ref-preview';
 import {
   answerWrapperClosings,
@@ -44,6 +45,11 @@ import { readsWorkList, workListReads } from '../../../../../../../testing/brows
  *   the project's work only filtered by the issue (`listProjectWork?errorIssue=`), which answers the
  *   work read here: it holds the ticket alone.
  *
+ * - a given-up branch (qits-5025): the ticket of "a ticket with a given-up branch", which records its
+ *   `getWork` alone: the project's work (so the title and the status), the thread and the dossier are
+ *   "a reported ticket"'s, whose ticket has the same qualified id. One width per test
+ *   (`shootWidth`).
+ *
  * The workspaces come from qits-workspaces' golden masters, whose ids are those of the "… in
  * detail" states: the open workspaces (a frame read `openRoute` answers) from "a project with
  * workspaces bound to work items", and each item's own (`answerWorkspaces`): the bug ticket's
@@ -56,6 +62,8 @@ import { readsWorkList, workListReads } from '../../../../../../../testing/brows
  * The links only this page draws are declared exits (epic qits-2000), each followed once: the
  * Refinement room action (`open-refinement-room` `room`, qits-3086, shown by
  * `actions-reported-ticket`), a
+ * given-up branch's commit (`app-work-given-up`'s `open-given-up-commit` `commit`, shown by
+ * `detail-ticket-given-up`), a
  * workspace in the item's history (`app-work-workspaces`' `open-workspace-agent` `open`, shown by
  * `workspaces-history`), and a ticket's error issue (`app-ticket-detail`'s
  * `open-ticket-error-issue` `issue`, shown by `detail-ticket-error-issue`). The page it leaves for is not this spec's: its reads are
@@ -88,9 +96,12 @@ const EPIC = 'Work item actions';
 const NEEDS = 'a ticket that needs another';
 /**
  * How a test answers the item's own reads (`answerDetail`): not at all (404), from the state's
- * recordings, or its item alone with the thread and dossier of another state.
+ * recordings, or its item alone with the thread and dossier of another state (`item`: the item of yet
+ * another one, which records nothing but the item).
  */
-type Detail = boolean | { readonly thread: string };
+type Detail = boolean | { readonly thread: string; readonly item?: string };
+/** A ticket one of whose branches somebody gave up (qits-5025): the item alone. */
+const GIVEN_UP = 'a ticket with a given-up branch';
 /** A bug ticket made from an error issue (qits-2538). */
 const FROM_ISSUE = 'a ticket made from an error issue';
 /**
@@ -161,7 +172,8 @@ describe('WorkItemPage (screenshots)', () => {
       thread.flush(null, { status: 404, statusText: 'Not Found' });
       return;
     }
-    const entity = await goldenMaster(state, 'getWork');
+    const from = typeof recorded === 'object' ? (recorded.item ?? state) : state;
+    const entity = await goldenMaster(from, 'getWork');
     items[0]?.flush(entity);
     const rest = typeof recorded === 'object' ? recorded.thread : state;
     thread.flush(await goldenMaster(rest, 'listWorkComments'));
@@ -510,6 +522,39 @@ describe('WorkItemPage (screenshots)', () => {
       expect(reached()).toEqual(['open-ticket-error-issue:issue']);
       expect(outcomeRecords()[0].url).toBe(
         `/projects/${opened.project.slug}/observability/errors/${FINGERPRINT}`,
+      );
+    });
+  });
+
+  // qits-5025: a branch somebody gave up, below the body: what it was, why, and the way back.
+  describe('a ticket with a given-up branch', () => {
+    const shown = () => render(REPORTED, TICKET, { thread: REPORTED, item: GIVEN_UP });
+
+    it.each(WIDTHS)('shows the branch, the reason and the way back (%s)', async (width) => {
+      const { element, opened } = await shown();
+      const given = element.getByRole('region', { name: 'Given up branches' });
+      await expect.element(given).toMatchTextContent('contract-service');
+      await expect.element(given).toMatchTextContent('The export of qits-invoices does the same.');
+      await expect.element(given).toMatchTextContent('dana.weber');
+      await expect
+        .element(given)
+        .toMatchTextContent('git push origin FETCH_HEAD:refs/heads/ticket/contract-00000001-1');
+      await fitWholePage(opened);
+      await commands.parkPointer();
+      await shootWidth(opened.frame, 'detail-ticket-given-up', width);
+    });
+
+    it('open-given-up-commit commit: the commit opens its page', async () => {
+      const { element, opened } = await shown();
+      const { givenUpBranches } = await goldenMaster(GIVEN_UP, 'getWork');
+      const { commit, repository } = givenUpBranches[0];
+      const link = element.getByRole('link', { name: commit.slice(0, 10) });
+      await expect.element(link).toHaveAttribute('title', commit);
+      (link.element() as HTMLElement).click();
+      await leftFor(opened);
+      expect(reached()).toEqual(['open-given-up-commit:commit']);
+      expect(outcomeRecords()[0].url).toBe(
+        `/projects/${opened.project.slug}/components/${repository}/commits/${commit}`,
       );
     });
   });
