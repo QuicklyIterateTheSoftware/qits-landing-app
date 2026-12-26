@@ -56,39 +56,39 @@ describe('EntityGraph', () => {
     await expect.element(view).toMatchScreenshot('unit', { kind: 'DATA' });
   });
 
-  it.each(DATABASE_NAMES)('as drawn, keeps cards and lines of qits-%s apart', async (name) => {
-    for (const width of [1120, 390, 360]) {
+  // Each width is a test of its own: the largest database is drawn once per table, and all widths in
+  // one test left it too little time on a slow node (qits-5362).
+  const drawn = DATABASE_NAMES.flatMap((name) =>
+    [1120, 390, 360].map((width) => [name, width] as const),
+  );
+  it.each(drawn)(
+    'as drawn, keeps cards and lines of qits-%s apart in %i px',
+    async (name, width) => {
       const { fixture, host } = await render(width, 1000);
-      fixture.componentInstance.diagram.set(databaseDiagram(name));
-      for (const about of [undefined, ...databaseDiagram(name).tables.map((t) => t.name)]) {
+      const diagram = databaseDiagram(name);
+      fixture.componentInstance.diagram.set(diagram);
+      for (const about of [undefined, ...diagram.tables.map((t) => t.name)]) {
         fixture.componentInstance.about.set(about);
         fixture.detectChanges();
         await fixture.whenStable();
+        const canvas = host.querySelector('[data-canvas]')!.getBoundingClientRect();
         const boxes = cards(host).map((card) => ({
           name: card.dataset['table'],
           // Every row fits: the layout's heights are the drawn ones.
           fits: card.scrollHeight <= card.clientHeight,
           rect: card.getBoundingClientRect(),
         }));
-        expect(boxes.filter(({ fits }) => !fits)).toEqual([]);
-        // The first view shows the whole width.
-        const canvas = host.querySelector('[data-canvas]')!.getBoundingClientRect();
-        const beyond = boxes.filter(
-          ({ rect }) => rect.left < canvas.left || rect.right > canvas.right,
-        );
-        expect(
-          beyond.map((box) => box.name),
-          `${about} in ${width} px`,
-        ).toEqual([]);
-        for (const [index, { rect: a }] of boxes.entries()) {
-          for (const { rect: b } of boxes.slice(index + 1)) {
+        const wrong = boxes.filter(({ fits }) => !fits).map((box) => `${box.name} is cut`);
+        for (const [index, { name: card, rect: a }] of boxes.entries()) {
+          // The first view shows the whole width.
+          if (a.left < canvas.left || a.right > canvas.right) wrong.push(`${card} is beyond`);
+          for (const { name: other, rect: b } of boxes.slice(index + 1)) {
             const apart =
               a.right < b.left || b.right < a.left || a.bottom < b.top || b.bottom < a.top;
-            expect(apart).toBe(true);
+            if (!apart) wrong.push(`${card} is on ${other}`);
           }
         }
-        const lines = [...host.querySelectorAll<SVGPathElement>('[data-line] path.fill-none')];
-        for (const line of lines) {
+        for (const line of host.querySelectorAll<SVGPathElement>('[data-line] path.fill-none')) {
           const matrix = line.getScreenCTM()!;
           const length = line.getTotalLength();
           for (let at = 2; at < length - 2; at += 5) {
@@ -97,13 +97,14 @@ describe('EntityGraph', () => {
               ({ rect }) =>
                 x > rect.left + 1 && x < rect.right - 1 && y > rect.top + 1 && y < rect.bottom - 1,
             );
-            expect(over?.name, line.parentElement?.dataset['line']).toBeUndefined();
+            if (over) wrong.push(`${line.parentElement?.dataset['line']} crosses ${over.name}`);
           }
         }
+        expect(boxes.length).toBeGreaterThan(0);
+        expect(wrong, `${about} in ${width} px`).toEqual([]);
       }
-      fixture.destroy();
-    }
-  });
+    },
+  );
 
   it('brings out the lines of the card pointed at, and fades the others', async () => {
     const { host, view } = await render(1120, 1000);
