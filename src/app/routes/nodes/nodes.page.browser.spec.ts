@@ -10,13 +10,15 @@ const PROVIDER = 'nodes-control';
 const NODES = 'nodes, asked by an admin';
 const NONE = 'no nodes, asked by an admin';
 const SUGGESTED = 'a suggested direct connection, asked by an admin';
+const RESOURCES = 'the resources of nodes, asked by an agent of the platform';
 const API = '/nodes/api';
 
 /**
  * Screenshots of the Nodes overview inside the shell, with the heading's "Nodes" and that UI's own
  * sidebar. Every answer is nodes-control's golden master: laptop and the gateway platform, whose
  * direct connection fails, and spare, which has not joined. No recording lists the gateway's own
- * paths, so that read gets the recorded empty list; one side's report is enough for the pair.
+ * paths, so that read gets the recorded empty list; one side's report is enough for the pair. The
+ * recorded memory, CPU and storage are current for laptop, and out of date for platform.
  */
 describe('NodesPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -33,6 +35,10 @@ describe('NodesPage (screenshots)', () => {
   /** Answers one round of the page's reads. */
   async function answer(opened: OpenedRoute, suggestions = NONE) {
     http.expectOne(`${API}/nodes`).flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
+    // A test may have answered this one itself.
+    for (const read of http.match(`${API}/resources`)) {
+      read.flush(await goldenMaster(RESOURCES, 'listNodeResources', PROVIDER));
+    }
     http
       .expectOne(`${API}/direct-connections`)
       .flush(await goldenMaster(NODES, 'listDirectConnections', PROVIDER));
@@ -72,6 +78,23 @@ describe('NodesPage (screenshots)', () => {
       }
     },
   );
+
+  it('says that the memory, CPU and storage could not be read, and shows the rest', async () => {
+    await page.viewport(1280, 900);
+    const opened = await openRoute('/nodes');
+    http
+      .expectOne(`${API}/resources`)
+      .flush(null, { status: 503, statusText: 'Service Unavailable' });
+    await answer(opened);
+    const view = page.elementLocator(opened.page);
+    await expect.element(view.getByText('It is not in use:')).toBeVisible();
+    await expect
+      .element(view.getByText('Memory, CPU and storage could not be read.'))
+      .toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('resources-unread', { kind: 'ERROR' });
+  });
 
   it('marks the pair of the line pressed in the graph', async () => {
     const opened = await render();
@@ -125,6 +148,9 @@ describe('NodesPage (screenshots)', () => {
     const opened = await openRoute('/nodes');
     http.expectOne(`${API}/nodes`).flush(await goldenMaster(NONE, 'listNodes', PROVIDER));
     http
+      .expectOne(`${API}/resources`)
+      .flush(await goldenMaster(RESOURCES, 'listNodeResources', PROVIDER));
+    http
       .expectOne(`${API}/direct-connections`)
       .flush(await goldenMaster(NONE, 'listDirectConnections', PROVIDER));
     http
@@ -145,7 +171,7 @@ describe('NodesPage (screenshots)', () => {
   it('says who may read the nodes', async () => {
     await page.viewport(1280, 900);
     const opened = await openRoute('/nodes');
-    for (const read of ['nodes', 'direct-connections', 'suggestions']) {
+    for (const read of ['nodes', 'resources', 'direct-connections', 'suggestions']) {
       http.expectOne(`${API}/${read}`).flush(null, { status: 403, statusText: 'Forbidden' });
     }
     await opened.settled();

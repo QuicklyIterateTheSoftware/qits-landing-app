@@ -4,9 +4,18 @@ import { provideRouter } from '@angular/router';
 import { exit, outcomes } from '@qits/angular';
 import { commands, page, userEvent } from 'vitest/browser';
 import type { InteractionSlug } from '../../../interactions';
-import { type GraphLine, NodeGraph } from './node-graph';
+import { type GraphCpu, type GraphLine, type GraphNode, NodeGraph } from './node-graph';
 
 const NAMES = ['platform', 'laptop', 'workstation-in-the-attic', 'nas', 'ws-proof'];
+
+/** Current, busy, old, not known, idle. */
+const CPUS: readonly GraphCpu[] = [
+  { text: '13%', age: null, title: 'CPU utilization: 12.5%' },
+  { text: '100%', age: null, title: 'CPU utilization: 100%' },
+  { text: '100%', age: '59m ago', title: 'CPU utilization: 100%. Out of date, received 59m ago' },
+  { text: '–', age: null, title: 'CPU utilization: not known' },
+  { text: '0%', age: null, title: 'CPU utilization: 0%' },
+];
 
 const line = (from: string, to: string, state: GraphLine['state'], label: string): GraphLine => ({
   key: `${from} ${to}`,
@@ -22,7 +31,7 @@ const line = (from: string, to: string, state: GraphLine['state'], label: string
   host: { class: 'block w-[56rem] p-4' },
   template: `
     <ui-node-graph
-      [nodes]="nodes"
+      [nodes]="nodes()"
       [lines]="lines"
       [open]="open"
       [picked]="picked()"
@@ -34,13 +43,16 @@ const line = (from: string, to: string, state: GraphLine['state'], label: string
 class Host {
   // A slug no file declares: this shot must not count as showing a real outcome (`uiSpecExits`).
   readonly open = outcomes('ui-spec' as InteractionSlug, { node: exit('nodes/:node') }).node;
-  readonly nodes = NAMES.map((name, index) => ({
-    name,
-    address: `100.97.0.${index + 1}`,
-    contact: 'last contact just now',
-    contactTitle: '1 Jan 2026 00:00:00Z',
-    gateway: name === 'platform',
-  }));
+  readonly nodes = signal<readonly GraphNode[]>(
+    NAMES.map((name, index) => ({
+      name,
+      address: `100.97.0.${index + 1}`,
+      contact: 'last contact just now',
+      contactTitle: '1 Jan 2026 00:00:00Z',
+      gateway: name === 'platform',
+      cpu: CPUS[index],
+    })),
+  );
   /** One line of each state, and one to a node that is not shown. */
   readonly lines = [
     line('laptop', 'platform', 'gateway', 'gateway'),
@@ -101,6 +113,35 @@ describe('NodeGraph (screenshots)', () => {
     await expect
       .element(page.elementLocator(element))
       .toMatchScreenshot('picked', { kind: 'DATA' });
+  });
+
+  it('names the CPU of each node in words', async () => {
+    const { element } = await render();
+    const graph = page.elementLocator(element);
+    for (const { title } of CPUS) {
+      await expect.element(graph.getByRole('img', { name: title, exact: true })).toBeVisible();
+    }
+  });
+
+  it('keeps the cards, the lines, the focus and the view when only a value changes', async () => {
+    const { fixture, element, host } = await render();
+    const card = element.querySelector<HTMLElement>('[data-node="nas"]')!;
+    const label = element.querySelector<HTMLElement>('button[aria-label$="nas: broken"]')!;
+    await userEvent.click(page.getByRole('button', { name: 'Zoom in' }));
+    await framed(element);
+    const link = card.querySelector('a')!;
+    link.focus();
+    const before = JSON.stringify(card.getBoundingClientRect());
+    host.nodes.update((nodes) =>
+      nodes.map((node) => ({ ...node, cpu: { text: '77%', age: null, title: 'CPU: 77%' } })),
+    );
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(card.querySelector('[data-cpu]')?.textContent).toContain('77%'));
+    await framed(element);
+    expect(element.querySelector('[data-node="nas"]')).toBe(card);
+    expect(element.querySelector('button[aria-label$="nas: broken"]')).toBe(label);
+    expect(document.activeElement).toBe(link);
+    expect(JSON.stringify(card.getBoundingClientRect())).toBe(before);
   });
 
   it('says who calls whom when a line is drawn from one card to another, and nothing on the canvas', async () => {

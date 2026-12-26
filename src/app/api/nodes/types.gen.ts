@@ -219,6 +219,22 @@ export type AgentReport = {
 };
 
 /**
+ * What an agent measured of its machine, whole each time: the newest values only.
+ */
+export type AgentResources = {
+    memory: MemoryUsage;
+    cpu: CpuUsage;
+    /**
+     * The writable file systems on block devices, each device once, by its shortest mount point. Each mount point once.
+     */
+    fileSystems: Array<FileSystemUsage>;
+    /**
+     * Mount points of such file systems that the agent cannot measure: another mount covers them where it runs, as systemd's ProtectHome does with /home. Each once, absolute, at most 4096 bytes.
+     */
+    unmeasurableMountPoints: Array<string>;
+};
+
+/**
  * A port that the other nodes may open on a node.
  */
 export type AllowedPort = {
@@ -231,6 +247,17 @@ export type AllowedPorts = {
      * The whole list. Empty is ping only.
      */
     ports: Array<AllowedPort>;
+};
+
+export type CpuUsage = {
+    /**
+     * The processors that Linux counts, as nproc shows them without limits.
+     */
+    cores: number;
+    /**
+     * How busy they were between the last two samples, about 5 s apart, with one decimal. Null until there are two.
+     */
+    busyPercent: number | null;
 };
 
 /**
@@ -307,6 +334,22 @@ export type Endpoint = {
 
 export type EndpointKind = 'public';
 
+/**
+ * One file system, as df counts it.
+ */
+export type FileSystemUsage = {
+    /**
+     * Absolute, at most 4096 bytes.
+     */
+    mountPoint: string;
+    sizeBytes: number;
+    usedBytes: number;
+    /**
+     * What an unprivileged user may still write: less than size minus used by what is reserved for root.
+     */
+    availableBytes: number;
+};
+
 export type Join = {
     /**
      * The join token.
@@ -359,6 +402,15 @@ export type MemoryLimit = {
      * The memory in MiB that the node's agent may use.
      */
     memoryLimitMb: number;
+};
+
+/**
+ * From /proc/meminfo: MemTotal, MemAvailable, and the difference.
+ */
+export type MemoryUsage = {
+    totalBytes: number;
+    availableBytes: number;
+    usedBytes: number;
 };
 
 export type Name = {
@@ -485,6 +537,44 @@ export type NodeReport = {
     wsl2Nat: boolean;
     addresses: Array<ReportedAddress>;
 };
+
+/**
+ * What the agent of a node last measured of its machine.
+ */
+export type NodeResources = {
+    /**
+     * The id of its target.
+     */
+    nodeId: string;
+    /**
+     * The target's name in qits-system.
+     */
+    target: string;
+    state: NodeResourcesState;
+    /**
+     * When the values arrived, by the clock of the service. Null while missing.
+     */
+    receivedAt: string | null;
+    /**
+     * Whole seconds since receivedAt, at the time of this answer. Null while missing.
+     */
+    ageSeconds: number | null;
+    memory: MemoryUsage | null;
+    cpu: CpuUsage | null;
+    /**
+     * Empty while missing.
+     */
+    fileSystems: Array<FileSystemUsage>;
+    /**
+     * File systems that the agent could not measure, because another mount covers them where it runs. Empty while missing.
+     */
+    unmeasurableMountPoints: Array<string>;
+};
+
+/**
+ * current: at most 60 s old. out-of-date: older; the agent may be down, or not reach the service. missing: none arrived since its last join, or it has not joined.
+ */
+export type NodeResourcesState = 'current' | 'out-of-date' | 'missing';
 
 /**
  * direct: by the direct connection that is defined. gateway: through a gateway, which can be one of the two. none: they do not reach each other.
@@ -837,6 +927,33 @@ export type ListNodesResponses = {
 };
 
 export type ListNodesResponse = ListNodesResponses[keyof ListNodesResponses];
+
+export type ListNodeResourcesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/resources';
+};
+
+export type ListNodeResourcesErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+};
+
+export type ListNodeResourcesResponses = {
+    /**
+     * Every node, in the order and with the nodes of listNodes
+     */
+    200: Array<NodeResources>;
+};
+
+export type ListNodeResourcesResponse = ListNodeResourcesResponses[keyof ListNodeResourcesResponses];
 
 export type ListAgentPinsData = {
     body?: never;
@@ -1621,3 +1738,42 @@ export type PutAgentReportResponses = {
 };
 
 export type PutAgentReportResponse = PutAgentReportResponses[keyof PutAgentReportResponses];
+
+export type PutAgentResourcesData = {
+    body: AgentResources;
+    headers: {
+        /**
+         * The agent's signed token, a JWT with EdDSA (docs/contract.md). It works once.
+         */
+        'Nodes-Agent-Token': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/nodes/api/agent/resources';
+};
+
+export type PutAgentResourcesErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * agent-refused: no such node, or not its signature; clock-skew, with serverTime; or token-replayed
+     */
+    401: Problem;
+    /**
+     * rate-limited: too many calls, try again after Retry-After
+     */
+    429: Problem;
+};
+
+export type PutAgentResourcesError = PutAgentResourcesErrors[keyof PutAgentResourcesErrors];
+
+export type PutAgentResourcesResponses = {
+    /**
+     * It replaces the last values
+     */
+    204: void;
+};
+
+export type PutAgentResourcesResponse = PutAgentResourcesResponses[keyof PutAgentResourcesResponses];

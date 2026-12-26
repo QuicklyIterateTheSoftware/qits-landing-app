@@ -4,6 +4,7 @@ import type {
   GetNodeResponses,
   ListDirectConnectionsResponses,
   ListNodePathsResponses,
+  ListNodeResourcesResponses,
   ListNodesResponses,
   ListSuggestionsResponses,
 } from '../../api/nodes';
@@ -79,6 +80,36 @@ export const LIST_PATHS = [
 
 /** One reported path. */
 export type NodePathEntry = Consumed<ListNodePathsResponses[200], typeof LIST_PATHS>[number];
+
+/**
+ * `NODE_RESOURCES`: the memory, CPU and storage of every target, with how old the values were when the
+ * service answered. One that has not joined, or has sent none, has none.
+ */
+export const LIST_RESOURCES = [
+  '[].target',
+  '[].state',
+  '[].receivedAt',
+  '[].ageSeconds',
+  '[].memory.totalBytes',
+  '[].memory.availableBytes',
+  '[].memory.usedBytes',
+  '[].cpu.cores',
+  '[].cpu.busyPercent',
+  '[].fileSystems[].mountPoint',
+  '[].fileSystems[].sizeBytes',
+  '[].fileSystems[].usedBytes',
+  '[].fileSystems[].availableBytes',
+  '[].unmeasurableMountPoints[]',
+] as const;
+
+/** One node's values. */
+export type NodeResourcesEntry = Consumed<
+  ListNodeResourcesResponses[200],
+  typeof LIST_RESOURCES
+>[number];
+
+/** One file system of a node. */
+export type FileSystemEntry = NodeResourcesEntry['fileSystems'][number];
 
 /** `DIRECT_LIST`: the defined direct connections, at most one for each pair. */
 export const LIST_DIRECT = [

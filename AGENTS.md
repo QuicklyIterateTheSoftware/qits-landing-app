@@ -53,7 +53,9 @@ again every 2 s while its card is on the Targets page and the page visible (`app
 `SIGN_IN_POLL_MS`, qits-2351): qits-system publishes no sign-in event, and the flow lasts seconds
 to minutes; and what the public ingress serves, read again every 30 s while the Public page is
 visible (`PublicEdgeRead`, `PUBLIC_EDGE_POLL_MS`, qits-5261): a service that disconnects from it, or a
-request, is no event. A subscriber narrows by
+request, is no event; and the nodes' memory, CPU and storage, read again every 15 s while a Nodes page is
+visible (`NodeResourcesRead`, `NODE_RESOURCES_POLL_MS`, qits-5331): the agents send them as often and
+nodes-control announces none. A subscriber narrows by
 event name and by the ids the payload names (`payloadIds`: project, request, run, work
 item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project
 only by its slug, through `core/events/project-ref.ts`, qits-4958: `projectSlug`, else a `projectId`
@@ -663,6 +665,17 @@ Done or a navigation: never in a URL, a storage, a log or a data mark. Staleness
 page shows: one node's change can show at another (a removed one is missing in the others' paths), so
 the payload is not read. The time of the last contact changes without an event and is as old as the
 last read.
+
+A joined node's memory, CPU and storage (qits-5331) come from `NODE_RESOURCES` (`listNodeResources`), one
+call for all nodes, which each page reads once and polls (`NodeResourcesRead`). The list shows them with
+the fullest file system (`app-node-usage`), the graph's cards the CPU, and the node's page all of them
+(`app-node-resources`). `core/nodes/node-resources.ts` says them in words. A value's age is the service's
+`ageSeconds` plus the time since the answer, never `receivedAt` against the browser's clock, and is
+counted anew at each attempt to read, a failed one too: so values turn out of date (over a minute old)
+also when nothing can be read any more. An old value is shown with its age, a missing one as "not
+known" or a dash, never as 0%. A storage percentage is used / (used + available), as `df` has it. A
+file system the agent cannot see is named as not measurable. When the read fails, one line says so and
+the rest of the page stays.
 
 The Public page (qits-5261; `/public`, `PublicPage`, `patterns/public/`, `core/deployments/public-edge*.ts`)
 shows what the public ingress, the edge, serves, by public host, as qits-deployments asked it

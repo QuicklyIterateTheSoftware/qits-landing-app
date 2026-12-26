@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AcceptSuggestionData, AcceptSuggestionResponse, AskAgentUpdateData, AskAgentUpdateResponse, CreateJoinTokenData, CreateJoinTokenResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DismissSuggestionData, DismissSuggestionResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetJoinScriptData, GetNodeData, GetNodeResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListNamesData, ListNamesResponse, ListNodePathsData, ListNodePathsResponse, ListNodesData, ListNodesResponse, ListSuggestionsData, ListSuggestionsResponse, PutAgentReportData, PutAgentReportResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutPublicAddressesData, PutPublicAddressesResponse, RemoveNodeData, RemoveNodeResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse } from '../types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionResponse, AskAgentUpdateData, AskAgentUpdateResponse, CreateJoinTokenData, CreateJoinTokenResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DismissSuggestionData, DismissSuggestionResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetJoinScriptData, GetNodeData, GetNodeResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListNamesData, ListNamesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodesResponse, ListSuggestionsData, ListSuggestionsResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutPublicAddressesData, PutPublicAddressesResponse, RemoveNodeData, RemoveNodeResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse } from '../types.gen';
 
 /**
  * The newest release of the agent, for a machine that joins
@@ -57,6 +57,18 @@ export const listNodesRequest = <ThrowOnError extends boolean = false>(options?:
     responseStyle: 'data',
     method: 'GET',
     url: '/nodes/api/nodes',
+    ...options
+});
+
+/**
+ * What the agent of each node last measured of its machine
+ *
+ * Memory, processors and file systems, as the agents send them every 15 seconds. They do not count as a change: no NodesChanged tells of them.
+ */
+export const listNodeResourcesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListNodeResourcesData, ThrowOnError>): HttpRequest<ListNodeResourcesResponse> => (options?.client ?? client).requestOptions<ListNodeResourcesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/resources',
     ...options
 });
 
@@ -281,6 +293,16 @@ export const putAgentReportRequest = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * What an agent measured of its machine
+ */
+export const putAgentResourcesRequest = <ThrowOnError extends boolean = false>(options: Options<PutAgentResourcesData, ThrowOnError>): HttpRequest<PutAgentResourcesResponse> => (options?.client ?? client).requestOptions<PutAgentResourcesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/agent/resources',
+    ...options
+});
+
+/**
  * The newest release of the agent, for a machine that joins
  */
 export const getAgentProgramResource = <ThrowOnError extends boolean = false>(options: () => Options<GetAgentProgramData, ThrowOnError> | undefined) => httpResource<GetAgentProgramResponse>(() => {
@@ -322,6 +344,16 @@ export const listNamesResource = <ThrowOnError extends boolean = false>(options?
 export const listNodesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListNodesData, ThrowOnError> | undefined) => httpResource<ListNodesResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listNodesRequest(opts) : undefined;
+});
+
+/**
+ * What the agent of each node last measured of its machine
+ *
+ * Memory, processors and file systems, as the agents send them every 15 seconds. They do not count as a change: no NodesChanged tells of them.
+ */
+export const listNodeResourcesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListNodeResourcesData, ThrowOnError> | undefined) => httpResource<ListNodeResourcesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listNodeResourcesRequest(opts) : undefined;
 });
 
 /**
@@ -502,4 +534,12 @@ export const getAgentPeersResource = <ThrowOnError extends boolean = false>(opti
 export const putAgentReportResource = <ThrowOnError extends boolean = false>(options: () => Options<PutAgentReportData, ThrowOnError> | undefined) => httpResource<PutAgentReportResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? putAgentReportRequest(opts) : undefined;
+});
+
+/**
+ * What an agent measured of its machine
+ */
+export const putAgentResourcesResource = <ThrowOnError extends boolean = false>(options: () => Options<PutAgentResourcesData, ThrowOnError> | undefined) => httpResource<PutAgentResourcesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putAgentResourcesRequest(opts) : undefined;
 });

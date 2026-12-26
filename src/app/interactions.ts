@@ -2156,6 +2156,11 @@ export const INTERACTIONS = {
    */
   'show-node-paths': 'The Nodes pages show which way a node reaches the others',
   /**
+   * `NodeResourcesRead` via `NODE_RESOURCES` (qits-5331): one read for all nodes, again every 15 s
+   * while the page is visible.
+   */
+  'show-node-resources': 'The Nodes pages show each node’s memory, CPU and storage',
+  /**
    * `NodeNetwork` via `DIRECT_LIST` (qits-5015): the pairs’ direct connections.
    */
   'show-direct-connections': 'The Nodes pages show the defined direct connections',

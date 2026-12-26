@@ -12,6 +12,7 @@ import { provideHeyApiClient } from '../../api/nodes/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
 import { heldBy, nodesGoldenMasters as masters } from '../../../testing/golden-masters';
 import { signInAs, stateBearer } from '../../../testing/state-bearer';
+import type { NodeResourcesEntry } from './nodes.consumes';
 import * as operations from './nodes.operations';
 import {
   ALLOWED_PORTS_PUT,
@@ -26,6 +27,7 @@ import {
   NODE_PATHS,
   NODE_READ,
   NODE_REMOVE,
+  NODE_RESOURCES,
   PUBLIC_ADDRESSES_PUT,
   SUGGESTION_ACCEPT,
   SUGGESTION_DISMISS,
@@ -60,6 +62,7 @@ const GATEWAYS = 'as many gateways as there can be, asked by an admin';
 const AWAY = 'a target that is not known here while qits-system is away, asked by an admin';
 const NO_DIRECT = 'nodes without a direct connection, asked by an admin';
 const AGENT = 'nodes, asked by an agent of the platform';
+const RESOURCES = 'the resources of nodes, asked by an agent of the platform';
 const ADMINS_DIRECT =
   'a direct connection to an address that nobody reported, asked by an agent of the platform';
 const STRANGER = 'nodes, asked by somebody without a role';
@@ -152,6 +155,18 @@ const CASES: readonly Case[] = [
     },
   },
   { op: NODE_PATHS, state: UNKNOWN, interaction: 'show-node-paths', refused: [404, null] },
+  {
+    op: NODE_RESOURCES,
+    state: RESOURCES,
+    interaction: 'show-node-resources',
+    answers: (nodes: NodeResourcesEntry[]) => {
+      expect(nodes.map(({ state }) => state)).toEqual(['current', 'out-of-date', 'missing']);
+      expect(nodes[0].cpu).toEqual({ cores: 4, busyPercent: 12.5 });
+      expect(nodes[0].fileSystems).toHaveLength(2);
+      expect(nodes[1].cpu?.busyPercent).toBeNull();
+      expect(nodes[2].memory).toBeNull();
+    },
+  },
   {
     op: DIRECT_LIST,
     state: NODES,

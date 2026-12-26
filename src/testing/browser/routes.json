@@ -315,6 +315,12 @@
       "route": "nodes/:node"
     },
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "nodes/:node"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
@@ -362,6 +368,12 @@
       "provider": "nodes-control-goservice",
       "state": "nodes, asked by an admin",
       "operationId": "listNodes",
+      "route": "nodes"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
       "route": "nodes"
     },
     {

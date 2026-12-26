@@ -7,13 +7,14 @@ import { filter, Subject } from 'rxjs';
 import { client as nodesClient } from '../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../testing/golden-masters';
-import type { NodeEntry } from '$core/nodes/nodes.consumes';
+import type { NodeEntry, NodeResourcesEntry } from '$core/nodes/nodes.consumes';
 import { DIRECT_FORBIDDEN, READ_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import { NodesPage } from './nodes.page';
 
 const NODES = 'nodes, asked by an admin';
 const NONE = 'no nodes, asked by an admin';
 const SUGGESTED = 'a suggested direct connection, asked by an admin';
+const RESOURCES = 'the resources of nodes, asked by an agent of the platform';
 const API = '/nodes/api';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -63,6 +64,12 @@ describe('NodesPage', () => {
   const list = (state: string, operation: string) => nodesGoldenMaster<object[]>(state, operation);
   const pair = (key: string) => element().querySelector<HTMLElement>(`[data-link="${key}"]`)!;
 
+  const resources = () => list(RESOURCES, 'listNodeResources') as NodeResourcesEntry[];
+  const card = (node: string) =>
+    element().querySelector<HTMLElement>(`[data-node="${node}"] [data-cpu]`)!;
+  const row = (node: string) =>
+    element().querySelector(`[data-node-row="${node}"]`)!.textContent!.replace(/\s+/g, ' ');
+
   /** Answers one round of the page's reads. */
   async function answer(suggestions = NODES, nodes = list(NODES, 'listNodes')) {
     http.expectOne(`${API}/nodes`).flush(nodes);
@@ -77,10 +84,11 @@ describe('NodesPage', () => {
     await redraw();
   }
 
-  async function open(suggestions?: string, nodes?: object[]) {
+  async function open(suggestions?: string, nodes?: object[], values: object[] = resources()) {
     fixture = TestBed.createComponent(NodesPage);
     fixture.detectChanges();
     await settle();
+    http.expectOne(`${API}/resources`).flush(values);
     await answer(suggestions, nodes);
   }
 
@@ -102,11 +110,71 @@ describe('NodesPage', () => {
     );
   });
 
+  it('shows the CPU, memory and fullest file system of each joined node', async () => {
+    await open();
+    expect(row('laptop')).toContain('CPU 12.5% of 4 cores');
+    expect(row('laptop')).toContain('Memory 2.76 GiB of 7.76 GiB (36%)');
+    expect(row('laptop')).toContain('Storage/ 42%, 92.0 GiB of 233 GiB');
+    expect(row('laptop')).not.toContain('Out of date');
+    // platform's agent has measured its CPU only once, and that is two minutes ago.
+    expect(row('platform')).toContain('CPU not known, 4 cores');
+    expect(row('platform')).toContain('Out of date, received 2m ago');
+    expect(row('spare')).not.toMatch(/CPU|Memory|Storage/);
+    expect(card('laptop').getAttribute('aria-label')).toBe('CPU utilization: 12.5%');
+    expect(card('laptop').textContent?.trim()).toBe('13%');
+    expect(card('platform').getAttribute('aria-label')).toBe('CPU utilization: not known');
+    expect(card('platform').textContent?.trim()).toBe('–');
+    expect(element().textContent).not.toMatch(/(^|\D)0%/);
+  });
+
+  it('shows a real 0%, and says when nothing was received', async () => {
+    const [laptop, platform, spare] = resources();
+    await open(NODES, undefined, [
+      { ...laptop, cpu: { cores: 4, busyPercent: 0 } },
+      { ...spare, target: platform.target },
+    ]);
+    expect(row('laptop')).toContain('CPU 0% of 4 cores');
+    expect(card('laptop').textContent?.trim()).toBe('0%');
+    expect(row('platform')).toContain('Memory, CPU and storage: nothing received yet');
+  });
+
+  it.each([
+    [500, 'Memory, CPU and storage could not be read.'],
+    [403, `Memory, CPU and storage could not be read. ${READ_FORBIDDEN}`],
+  ])('keeps the rest of the page when the values answer %i', async (status, said) => {
+    fixture = TestBed.createComponent(NodesPage);
+    fixture.detectChanges();
+    await settle();
+    http.expectOne(`${API}/resources`).flush(null, { status, statusText: 'Refused' });
+    await answer();
+    expect(element().querySelector('[data-resources-problem]')?.textContent?.trim()).toBe(said);
+    expect(row('laptop')).toContain('Memory, CPU and storage: not known');
+    expect(card('laptop').textContent?.trim()).toBe('–');
+    expect(pair('laptop platform').textContent).toContain('broken');
+  });
+
+  it('reads the values again on Refresh, and keeps the cards and what has the focus', async () => {
+    await open();
+    const link = element().querySelector<HTMLElement>('[data-node="laptop"] a')!;
+    document.body.append(element());
+    link.focus();
+    await press('Refresh');
+    const [laptop, ...others] = resources();
+    http
+      .expectOne(`${API}/resources`)
+      .flush([{ ...laptop, cpu: { cores: 4, busyPercent: 99.6 } }, ...others]);
+    await answer();
+    expect(card('laptop').textContent?.trim()).toBe('100%');
+    expect(document.activeElement).toBe(link);
+    expect(link.isConnected).toBe(true);
+  });
+
   it('says how to add the first node when none has joined', async () => {
     fixture = TestBed.createComponent(NodesPage);
     fixture.detectChanges();
     await settle();
     http.expectOne(`${API}/nodes`).flush(list(NONE, 'listNodes'));
+    http.expectOne(`${API}/resources`).flush([]);
     http.expectOne(`${API}/direct-connections`).flush(list(NONE, 'listDirectConnections'));
     http.expectOne(`${API}/suggestions`).flush(list(NONE, 'listSuggestions'));
     await redraw();
@@ -119,7 +187,7 @@ describe('NodesPage', () => {
     fixture = TestBed.createComponent(NodesPage);
     fixture.detectChanges();
     await settle();
-    for (const read of ['nodes', 'direct-connections', 'suggestions']) {
+    for (const read of ['nodes', 'resources', 'direct-connections', 'suggestions']) {
       http.expectOne(`${API}/${read}`).flush(null, { status: 403, statusText: 'Forbidden' });
     }
     await redraw();
@@ -245,6 +313,7 @@ describe('NodesPage', () => {
           ),
         );
     }, 4000);
+    http.expectOne(`${API}/resources`).flush(resources());
     http.expectOne(`${API}/direct-connections`).flush([]);
     http.expectOne(`${API}/suggestions`).flush([]);
     // Its old paths answer late, or never: they are not shown any more.

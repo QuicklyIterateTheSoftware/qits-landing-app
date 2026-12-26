@@ -1043,6 +1043,22 @@
             "strings": [],
             "listFilteredTo": null
           }
+        },
+        {
+          "operationId": "listNodeResources",
+          "method": "GET",
+          "path": "/nodes/api/resources",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
         }
       ]
     },
@@ -1190,6 +1206,36 @@
           "frozen": {
             "ids": [],
             "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "the resources of nodes, asked by an agent of the platform",
+      "slug": "the-resources-of-nodes-asked-by-an-agent-of-the-platform",
+      "params": {
+        "authorization": "Bearer contract-qits-agent"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listNodeResources",
+          "method": "GET",
+          "path": "/nodes/api/resources",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "the-resources-of-nodes-asked-by-an-agent-of-the-platform/listNodeResources.json",
+          "frozen": {
+            "ids": [
+              "$[*].nodeId"
+            ],
+            "instants": [
+              "$[*].receivedAt"
+            ],
             "strings": [],
             "listFilteredTo": null
           }

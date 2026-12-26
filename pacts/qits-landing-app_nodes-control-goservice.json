@@ -3600,7 +3600,7 @@
         "body": {
           "content": {
             "expiresAt": "2026-01-01T00:00:00Z",
-            "line": "curl --proto '=https' -fsSL https://nodes.example.org/join/sh | sudo env QITS_NODES_TOKEN='qits_node_AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.MStQhjcN9gZFt19DnzZt_GB601qY-lPiQ6noh8N85mQ' sh",
+            "line": "curl --proto '=https' -fsSL https://nodes.example.org/join/sh | sudo env QITS_NODES_TOKEN='qits_node_qk1.k5nC4XPuYsk.AwMDAwMDAwMDAwMDAwMDAwAAAABpW32Q.gPgMsbP8t9p2DDBC1-0wLi22vq6wOIfhYsZjEV8pGzHv1fSXB6iERn3iOFwf70H_BmYHtqbu_hiUKE7nK4gyDA~AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.MStQhjcN9gZFt19DnzZt_GB601qY-lPiQ6noh8N85mQ' sh",
             "node": {
               "target": "spare"
             }
@@ -3726,7 +3726,7 @@
         "body": {
           "content": {
             "expiresAt": "2026-01-01T00:00:00Z",
-            "line": "curl --proto '=https' -fsSL https://public.qits.example.org/artifacts/public/cli/nodes-join/latest | sudo env QITS_NODES_TOKEN='qits_node_AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.MStQhjcN9gZFt19DnzZt_GB601qY-lPiQ6noh8N85mQ' QITS_NODES_URL='https://nodes.public.example.org:8443' QITS_NODES_AUDIENCE='nodes-control.example.org' QITS_NODES_FILES='https://public.qits.example.org/artifacts/public/cli' sh",
+            "line": "curl --proto '=https' -fsSL -H 'Qits-Key: qk1.k5nC4XPuYsk.AwMDAwMDAwMDAwMDAwMDAwAAAABpW32Q.gPgMsbP8t9p2DDBC1-0wLi22vq6wOIfhYsZjEV8pGzHv1fSXB6iERn3iOFwf70H_BmYHtqbu_hiUKE7nK4gyDA' https://nodes.public.example.org:8443/join/sh | sudo env QITS_NODES_TOKEN='qits_node_qk1.k5nC4XPuYsk.AwMDAwMDAwMDAwMDAwMDAwAAAABpW32Q.gPgMsbP8t9p2DDBC1-0wLi22vq6wOIfhYsZjEV8pGzHv1fSXB6iERn3iOFwf70H_BmYHtqbu_hiUKE7nK4gyDA~AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.MStQhjcN9gZFt19DnzZt_GB601qY-lPiQ6noh8N85mQ' QITS_NODES_URL='https://nodes.public.example.org:8443' QITS_NODES_AUDIENCE='nodes-control.example.org' QITS_NODES_FILES='https://nodes.public.example.org:8443/join' sh",
             "node": {
               "target": "spare"
             }
@@ -4953,6 +4953,468 @@
               "matchers": [
                 {
                   "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "listNodeResources"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-resources",
+            "kind": "ui",
+            "route": "nodes, nodes/:node"
+          }
+        }
+      },
+      "description": "show-node-resources: listNodeResources",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the resources of nodes, asked by an agent of the platform",
+          "params": {
+            "authorization": "Bearer contract-qits-agent"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/resources"
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "ageSeconds": 5,
+              "cpu": {
+                "busyPercent": 12.5,
+                "cores": 4
+              },
+              "fileSystems": [
+                {
+                  "availableBytes": 138826170368,
+                  "mountPoint": "/",
+                  "sizeBytes": 250375106560,
+                  "usedBytes": 98784247808
+                },
+                {
+                  "availableBytes": 138826170368,
+                  "mountPoint": "/",
+                  "sizeBytes": 250375106560,
+                  "usedBytes": 98784247808
+                }
+              ],
+              "memory": {
+                "availableBytes": 5368709120,
+                "totalBytes": 8331116544,
+                "usedBytes": 2962407424
+              },
+              "receivedAt": "2026-01-01T00:00:00Z",
+              "state": "current",
+              "target": "laptop",
+              "unmeasurableMountPoints": [
+                "/home"
+              ]
+            },
+            {
+              "ageSeconds": 120,
+              "cpu": {
+                "busyPercent": null,
+                "cores": 4
+              },
+              "fileSystems": [
+                {
+                  "availableBytes": 138826170368,
+                  "mountPoint": "/",
+                  "sizeBytes": 250375106560,
+                  "usedBytes": 98784247808
+                },
+                {
+                  "availableBytes": 138826170368,
+                  "mountPoint": "/",
+                  "sizeBytes": 250375106560,
+                  "usedBytes": 98784247808
+                }
+              ],
+              "memory": {
+                "availableBytes": 5368709120,
+                "totalBytes": 8331116544,
+                "usedBytes": 2962407424
+              },
+              "receivedAt": "2026-01-01T00:00:00Z",
+              "state": "out-of-date",
+              "target": "platform",
+              "unmeasurableMountPoints": []
+            },
+            {
+              "ageSeconds": null,
+              "cpu": null,
+              "fileSystems": [],
+              "memory": null,
+              "receivedAt": null,
+              "state": "missing",
+              "target": "spare",
+              "unmeasurableMountPoints": []
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.ageSeconds": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.cpu.busyPercent": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.cpu.cores": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.fileSystems": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 2,
+                              "min": 2
+                            }
+                          ]
+                        },
+                        "$.fileSystems[*].availableBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.fileSystems[*].mountPoint": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.fileSystems[*].sizeBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.fileSystems[*].usedBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.memory.availableBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.memory.totalBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.memory.usedBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.receivedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.target": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.unmeasurableMountPoints": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.unmeasurableMountPoints[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.ageSeconds": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.cpu.cores": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.fileSystems": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 2,
+                              "min": 2
+                            }
+                          ]
+                        },
+                        "$.fileSystems[*].availableBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.fileSystems[*].mountPoint": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.fileSystems[*].sizeBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.fileSystems[*].usedBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.memory.availableBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.memory.totalBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.memory.usedBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.receivedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.target": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.state": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.target": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }

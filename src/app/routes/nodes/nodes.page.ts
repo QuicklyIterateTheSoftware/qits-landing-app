@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { exit, outcomes, QitsExit } from '@qits/angular';
 import { isGateway, LINK_LABELS, type NodeLink, suggestionOf, wayOf } from '$core/nodes/node-links';
 import { NodeNetwork } from '$core/nodes/node-network';
+import { cpuBadge } from '$core/nodes/node-resources';
+import { NodeResourcesRead } from '$core/nodes/node-resources-read';
 import { READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
 import type { NodeEntry } from '$core/nodes/nodes.consumes';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
@@ -35,7 +37,10 @@ function titleOf(link: NodeLink): string {
  *   suggestion, Connect directly, Change and Delete.
  * - The targets that have not joined, each leading to its invite.
  *
- * What it reads, and what keeps it fresh: `NodeNetwork`.
+ * Each joined node shows its memory, CPU and storage in the list, and its CPU in the graph
+ * (qits-5331). When they cannot be read, one line says so and the rest of the page stays.
+ *
+ * What it reads, and what keeps it fresh: `NodeNetwork` and, for those values, `NodeResourcesRead`.
  */
 @Component({
   selector: 'app-nodes-page',
@@ -52,7 +57,7 @@ function titleOf(link: NodeLink): string {
     QitsExit,
     Spinner,
   ],
-  providers: [NodeNetwork],
+  providers: [NodeNetwork, NodeResourcesRead],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[96rem] px-4 pt-6 pb-12 md:px-6 md:pt-8">
@@ -73,7 +78,7 @@ function titleOf(link: NodeLink): string {
           <ui-load-failure
             message="The nodes could not be read."
             [class.hidden]="network.state() !== 'error'"
-            (retry)="network.reload()"
+            (retry)="reload()"
           />
           <ui-spinner
             [state]="network.state()"
@@ -102,6 +107,15 @@ function titleOf(link: NodeLink): string {
                     <h2 id="nodes-heading" class="m-0 mb-2 text-base font-semibold">
                       In the network
                     </h2>
+                    @if (resources.problem(); as problem) {
+                      <p
+                        class="mt-0 mb-2 text-sm text-warning-strong"
+                        role="status"
+                        data-resources-problem
+                      >
+                        {{ problem }}
+                      </p>
+                    }
                     <app-node-list label="In the network" [nodes]="network.joined()" />
                   </section>
 
@@ -192,6 +206,7 @@ function titleOf(link: NodeLink): string {
 })
 export class NodesPage {
   protected readonly network = inject(NodeNetwork);
+  protected readonly resources = inject(NodeResourcesRead);
 
   protected readonly opening = outcomes('open-node', {
     node: exit('nodes/:node'),
@@ -213,6 +228,7 @@ export class NodesPage {
       contact: `last contact ${formatRelativeTime(node.lastContactAt)}`,
       contactTitle: formatInstant(node.lastContactAt),
       gateway: isGateway(node),
+      cpu: cpuBadge(this.resources.of(node.target)),
     })),
   );
   protected readonly lines = computed((): readonly GraphLine[] =>
@@ -227,7 +243,7 @@ export class NodesPage {
   );
 
   protected readonly actions: readonly Action[] = [
-    { label: 'Refresh', variant: 'muted', callback: () => this.network.reload() },
+    { label: 'Refresh', variant: 'muted', callback: () => this.reload() },
     {
       label: 'Add a node',
       variant: 'success',
@@ -247,6 +263,11 @@ export class NodesPage {
 
   constructor() {
     this.network.follow(() => null);
+  }
+
+  protected reload(): void {
+    this.network.reload();
+    this.resources.reload();
   }
 
   /** Opens the dialog for "`from` calls `to`", with the pair's direct connection. */

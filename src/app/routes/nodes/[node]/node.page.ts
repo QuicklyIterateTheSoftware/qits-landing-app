@@ -22,6 +22,7 @@ import { map } from 'rxjs';
 import { isGateway, nameProblemOf, type NodeLink } from '$core/nodes/node-links';
 import { NODES_EVENTS } from '$core/nodes/nodes-events';
 import { NodeNetwork } from '$core/nodes/node-network';
+import { NodeResourcesRead } from '$core/nodes/node-resources-read';
 import {
   addressesLine,
   MEMORY,
@@ -45,6 +46,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { ConnectDialog, type ConnectRequest } from '$patterns/nodes/connect-dialog/connect-dialog';
 import { EditLine } from '$patterns/nodes/edit-line/edit-line';
 import { NodeLinks } from '$patterns/nodes/node-links/node-links';
+import { NodeResources } from '$patterns/nodes/node-resources/node-resources';
 import { TakeBackInvite } from '$patterns/nodes/take-back-invite/take-back-invite';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -68,8 +70,11 @@ const KINDS: Readonly<Record<string, string>> = {
  * The node is its own read (`getNode`), so the page of a target that has not joined shows too, with
  * its invite. The others come from `NodeNetwork`, which reads this node's paths only.
  *
+ * A joined node shows its memory, CPU and storage (`app-node-resources`, qits-5331).
+ *
  * Staleness (qits-1270): `NODES_EVENTS` read the node again, and all `NodeNetwork` holds. A field that
- * is open for editing keeps what was typed.
+ * is open for editing keeps what was typed. The memory, CPU and storage are `NodeResourcesRead`'s,
+ * which polls.
  */
 @Component({
   selector: 'app-node-page',
@@ -82,6 +87,7 @@ const KINDS: Readonly<Record<string, string>> = {
     EmptyText,
     LoadFailure,
     NodeLinks,
+    NodeResources,
     PageLayoutComponent,
     QitsEntity,
     QitsExit,
@@ -89,7 +95,7 @@ const KINDS: Readonly<Record<string, string>> = {
     Spinner,
     TakeBackInvite,
   ],
-  providers: [NodeNetwork],
+  providers: [NodeNetwork, NodeResourcesRead],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-4 pt-6 pb-12 md:px-6 md:pt-8">
@@ -198,6 +204,12 @@ const KINDS: Readonly<Record<string, string>> = {
                       }
                     </ui-spinner>
                   </section>
+
+                  <app-node-resources
+                    [node]="name()"
+                    [entry]="resources.entry(name())"
+                    [virtualDisk]="shown.report?.wsl2Nat === true"
+                  />
                 }
 
                 <section aria-labelledby="machine-heading">
@@ -365,6 +377,7 @@ export class NodePage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly route = inject(ActivatedRoute);
   protected readonly network = inject(NodeNetwork);
+  protected readonly resources = inject(NodeResourcesRead);
 
   protected readonly leaving = outcomes('leave-node', {
     overview: exit('nodes'),
@@ -442,6 +455,7 @@ export class NodePage {
   protected reload(): void {
     this.read.reload();
     this.network.reload();
+    this.resources.reload();
   }
 
   protected change(link: NodeLink): void {

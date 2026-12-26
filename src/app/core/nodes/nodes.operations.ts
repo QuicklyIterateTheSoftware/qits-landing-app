@@ -7,6 +7,7 @@ import {
   getNode,
   listDirectConnections,
   listNodePaths,
+  listNodeResources,
   listNodes,
   listSuggestions,
   putAllowedPorts,
@@ -25,6 +26,7 @@ import {
   LIST_NODE_NAMES,
   LIST_NODES,
   LIST_PATHS,
+  LIST_RESOURCES,
   LIST_SUGGESTED,
   NODES_REFUSAL,
   READ_NODE,
@@ -78,6 +80,18 @@ export const NODE_PATHS = qitsOperation({
   method: 'GET',
   call: listNodePaths,
   consumes: LIST_PATHS,
+});
+
+/**
+ * What every node's agent last measured of its machine, in `NODE_LIST`'s order (qits-5331). The agents
+ * send it every 15 s and no event announces it: `NodeResourcesRead` polls.
+ */
+export const NODE_RESOURCES = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listNodeResources',
+  method: 'GET',
+  call: listNodeResources,
+  consumes: LIST_RESOURCES,
 });
 
 /** The defined direct connections, oldest first. */

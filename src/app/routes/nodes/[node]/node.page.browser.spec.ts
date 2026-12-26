@@ -15,6 +15,7 @@ const NODES = 'nodes, asked by an admin';
 const NONE = 'no nodes, asked by an admin';
 const NOT_JOINED = 'a target that has not joined, asked by an admin';
 const UNKNOWN = 'no such target, asked by an admin';
+const RESOURCES = 'the resources of nodes, asked by an agent of the platform';
 const API = '/nodes/api';
 
 /**
@@ -39,7 +40,7 @@ describe('NodePage (screenshots)', () => {
     name: string,
     answer: (read: TestRequest) => Promise<void>,
   ): Promise<OpenedRoute> {
-    await page.viewport(1280, 1300);
+    await page.viewport(1280, 1600);
     const opened = await openRoute(`/nodes/${name}`);
     await answer(http.expectOne(`${API}/nodes/${name}`));
     http
@@ -50,6 +51,9 @@ describe('NodePage (screenshots)', () => {
           : await goldenMaster(NONE, 'listDirectConnections', PROVIDER),
       );
     http.expectOne(`${API}/nodes`).flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
+    http
+      .expectOne(`${API}/resources`)
+      .flush(await goldenMaster(RESOURCES, 'listNodeResources', PROVIDER));
     http
       .expectOne(`${API}/direct-connections`)
       .flush(await goldenMaster(NODES, 'listDirectConnections', PROVIDER));
@@ -77,6 +81,7 @@ describe('NodePage (screenshots)', () => {
       const view = page.elementLocator(opened.page);
       await expect.element(view.getByRole('heading', { name: 'laptop' })).toBeVisible();
       await expect.element(view.getByText('tcp/22')).toBeVisible();
+      await expect.element(view.getByText('not measurable: its agent')).toBeVisible();
       if (picture === 'loaded') {
         await expect
           .element(page.elementLocator(opened.frame))
@@ -130,6 +135,9 @@ describe('NodePage (screenshots)', () => {
         statusText: 'Not Found',
       });
     http.expectOne(`${API}/nodes`).flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
+    http
+      .expectOne(`${API}/resources`)
+      .flush(await goldenMaster(RESOURCES, 'listNodeResources', PROVIDER));
     http
       .expectOne(`${API}/direct-connections`)
       .flush(await goldenMaster(NODES, 'listDirectConnections', PROVIDER));

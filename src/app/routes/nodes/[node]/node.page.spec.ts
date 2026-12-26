@@ -7,6 +7,7 @@ import { of, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../testing/golden-masters';
+import type { NodeResourcesEntry } from '$core/nodes/nodes.consumes';
 import { EDIT_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import { NodePage } from './node.page';
 
@@ -14,6 +15,7 @@ const NODES = 'nodes, asked by an admin';
 const NONE = 'no nodes, asked by an admin';
 const NOT_JOINED = 'a target that has not joined, asked by an admin';
 const WRONG = 'nodes, asked by an admin with wrong values';
+const RESOURCES = 'the resources of nodes, asked by an agent of the platform';
 const API = '/nodes/api';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -42,8 +44,12 @@ describe('NodePage', () => {
     await redraw();
   };
 
-  /** Answers one round of the page's reads, the node itself with `read`. */
-  async function answer(read: object) {
+  const RECORDED = nodesGoldenMaster<NodeResourcesEntry[]>(RESOURCES, 'listNodeResources');
+  const text = (selector: string) =>
+    element().querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
+
+  /** Answers one round of the page's reads, the node itself with `read`; null refuses the values. */
+  async function answer(read: object, resources: object[] | null = RECORDED) {
     http.expectOne(`${API}/nodes/${node}`).flush(read);
     http.expectOne(`${API}/nodes/${node}/paths`).flush(nodesGoldenMaster(NODES, 'listNodePaths'));
     http.expectOne(`${API}/nodes`).flush(nodesGoldenMaster(NODES, 'listNodes'));
@@ -51,6 +57,9 @@ describe('NodePage', () => {
       .expectOne(`${API}/direct-connections`)
       .flush(nodesGoldenMaster(NODES, 'listDirectConnections'));
     http.expectOne(`${API}/suggestions`).flush(nodesGoldenMaster(NONE, 'listSuggestions'));
+    const values = http.expectOne(`${API}/resources`);
+    if (resources) values.flush(resources);
+    else values.flush(null, { status: 503, statusText: 'Service Unavailable' });
     await redraw();
   }
 
@@ -86,6 +95,48 @@ describe('NodePage', () => {
     expect(text).toContain('192.168.1.20 eth0, local network');
     expect(text).toContain('tcp/22');
     expect(text).toContain('128 MB');
+  });
+
+  it('shows all values of its machine, and names what cannot be measured', async () => {
+    await open('laptop');
+    await answer(laptop());
+    const section = text('app-node-resources');
+    expect(section).toContain('Received less than a minute ago');
+    expect(section).toContain('CPU 12.5% of 4 cores');
+    expect(section).toContain('Memory 2.76 GiB of 7.76 GiB (36%) · 5.00 GiB available');
+    expect(text('[data-file-system="/"]')).toBe('/ 42% 92.0 GiB 129 GiB 233 GiB');
+    expect(text('[data-file-system="/boot/efi"]')).toBe('/boot/efi 2% 6.12 MiB 505 MiB 511 MiB');
+    expect(text('[data-unmeasurable="/home"]')).toBe(
+      '/home not measurable: its agent cannot see it',
+    );
+    expect(text('[data-virtual-disk]')).toBeUndefined();
+  });
+
+  it('says that the storage of a node in WSL2 is that of its virtual disk', async () => {
+    await open('laptop');
+    const node = nodesGoldenMaster<{ report: object }>(NODES, 'getNode');
+    await answer({ ...node, report: { ...node.report, wsl2Nat: true } });
+    expect(text('[data-virtual-disk]')).toContain('Windows may have less free');
+  });
+
+  it('shows old values with their age, and what is not known in words', async () => {
+    await open('laptop');
+    await answer(laptop(), [
+      { ...RECORDED[1], target: 'laptop', memory: null, fileSystems: [], ageSeconds: 7300 },
+    ]);
+    const section = text('app-node-resources');
+    expect(section).toContain('Received Out of date, received 2h ago');
+    expect(section).toContain('CPU not known, 4 cores');
+    expect(section).toContain('Memory not known');
+    expect(section).toContain('Storagenot known');
+  });
+
+  it('keeps the rest of the page when the values cannot be read', async () => {
+    await open('laptop');
+    await answer(laptop(), null);
+    expect(text('[data-resources-problem]')).toBe('Memory, CPU and storage could not be read.');
+    expect(text('[data-no-resources]')).toBe('Memory, CPU and storage: not known');
+    expect(element().textContent).toContain('tcp/22');
   });
 
   /** Opens `label`'s field, types `line` and saves. */
@@ -188,6 +239,7 @@ describe('NodePage', () => {
     taken.flush(nodesGoldenMaster(NODES, 'revokeJoinToken'));
     await redraw();
     await answer(nodesGoldenMaster(NOT_JOINED, 'getNode'));
+    expect(element().querySelector('app-node-resources')).toBeNull();
     expect(element().querySelector('[data-invite]')).toBeNull();
   });
 

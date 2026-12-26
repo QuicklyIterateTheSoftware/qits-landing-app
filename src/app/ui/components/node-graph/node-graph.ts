@@ -35,6 +35,18 @@ export interface GraphNode {
   readonly contact: string;
   readonly contactTitle: string;
   readonly gateway: boolean;
+  /** How busy its processors are, beside a small icon. */
+  readonly cpu: GraphCpu;
+}
+
+/** A node's CPU utilization, in the page's words. */
+export interface GraphCpu {
+  /** `13%`, or a dash. */
+  readonly text: string;
+  /** How old the value is (`2m ago`), only when it is out of date. */
+  readonly age: string | null;
+  /** All of it in words: the icon's name and its text on hover. */
+  readonly title: string;
 }
 
 /** How a line is drawn: thin, strong with an arrow, marked, dashed, dotted. */
@@ -200,13 +212,13 @@ const LABELS: Readonly<Record<GraphLineState, string>> = {
               handleType="target"
               position="center"
               [canStart]="false"
-              class="relative box-border overflow-hidden rounded-md border bg-surface px-3 py-2"
+              class="relative box-border overflow-hidden rounded-md border bg-surface px-3 py-1.5"
               [class]="node.gateway ? 'border-accent-line' : 'border-line'"
               [style.width.px]="cardWidth"
               [style.height.px]="cardHeight"
               [attr.data-node]="node.name"
             >
-              <p class="m-0 mb-0.5 flex min-w-0 items-center gap-1.5 pr-7 font-semibold">
+              <p class="m-0 flex min-w-0 items-center gap-1.5 pr-7 font-semibold">
                 <a
                   class="truncate text-accent no-underline hover:underline"
                   [qitsExit]="open()"
@@ -219,8 +231,34 @@ const LABELS: Readonly<Record<GraphLineState, string>> = {
                 }
               </p>
               <p class="m-0 truncate font-mono text-xs text-fg">{{ node.address }}</p>
-              <p class="m-0 mt-0.5 truncate text-xs text-fg-muted" [title]="node.contactTitle">
+              <p class="m-0 truncate text-xs text-fg-muted" [title]="node.contactTitle">
                 {{ node.contact }}
+              </p>
+              <p
+                role="img"
+                class="m-0 flex items-center gap-1 text-xs tabular-nums"
+                [class]="node.cpu.age ? 'text-warning-strong italic' : 'text-fg-soft'"
+                [attr.aria-label]="node.cpu.title"
+                [title]="node.cpu.title"
+                data-cpu
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  class="size-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="6" y="6" width="12" height="12" rx="1.5" />
+                  <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+                </svg>
+                {{ node.cpu.text }}
+                @if (node.cpu.age; as age) {
+                  <span>{{ age }}</span>
+                }
               </p>
               <span
                 vHandle
@@ -307,7 +345,14 @@ export class NodeGraph {
     () => new Map(this.lines().map((line) => [line.key, line] as const)),
   );
 
-  private readonly layout = computed(() => placeNodes(this.nodes().length));
+  /**
+   * The cards' names, in their order: all that the places and the lines depend on. Another value on a
+   * card is no other name, so it makes nothing anew and frames nothing again.
+   */
+  private readonly names = computed(() => this.nodes().map(({ name }) => name), {
+    equal: (a, b) => a.length === b.length && a.every((name, index) => name === b[index]),
+  });
+  private readonly layout = computed(() => placeNodes(this.names().length));
   protected readonly height = computed(() =>
     Math.min(TALLEST, Math.max(SHORTEST, this.layout().height + 2 * MARGIN + CONTROLS)),
   );
@@ -316,7 +361,7 @@ export class NodeGraph {
   protected readonly placed = linkedSignal<readonly Placed[], Node<CanvasNode>[]>({
     source: () => {
       const { places } = this.layout();
-      return this.nodes().map((node, index) => ({ id: node.name, point: places[index] }));
+      return this.names().map((id, index) => ({ id, point: places[index] }));
     },
     computation: (places, previous) => {
       const known = new Map(previous?.value.map((node) => [node.id, node]));
@@ -334,7 +379,7 @@ export class NodeGraph {
   private readonly geometry = computed(() => {
     const { places } = this.layout();
     const boxes = new Map(
-      this.nodes().map((node, index) => [node.name, { ...places[index], ...CARD }] as const),
+      this.names().map((name, index) => [name, { ...places[index], ...CARD }] as const),
     );
     return new Map(
       this.lines().flatMap((line) => {

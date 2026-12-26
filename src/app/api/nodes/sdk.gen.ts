@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptSuggestionData, AcceptSuggestionErrors, AcceptSuggestionResponses, AskAgentUpdateData, AskAgentUpdateErrors, AskAgentUpdateResponses, CreateJoinTokenData, CreateJoinTokenErrors, CreateJoinTokenResponses, DeleteDirectConnectionData, DeleteDirectConnectionErrors, DeleteDirectConnectionResponses, DismissSuggestionData, DismissSuggestionErrors, DismissSuggestionResponses, GetAgentPeersData, GetAgentPeersErrors, GetAgentPeersResponses, GetAgentProgramData, GetAgentProgramErrors, GetAgentProgramResponses, GetAgentRolloutData, GetAgentRolloutErrors, GetAgentRolloutResponses, GetJoinScriptData, GetJoinScriptErrors, GetJoinScriptResponses, GetNodeData, GetNodeErrors, GetNodeResponses, JoinData, JoinErrors, JoinResponses, ListAgentPinsData, ListAgentPinsErrors, ListAgentPinsResponses, ListDirectConnectionsData, ListDirectConnectionsErrors, ListDirectConnectionsResponses, ListNamesData, ListNamesErrors, ListNamesResponses, ListNodePathsData, ListNodePathsErrors, ListNodePathsResponses, ListNodesData, ListNodesErrors, ListNodesResponses, ListSuggestionsData, ListSuggestionsErrors, ListSuggestionsResponses, PutAgentReportData, PutAgentReportErrors, PutAgentReportResponses, PutAllowedPortsData, PutAllowedPortsErrors, PutAllowedPortsResponses, PutDirectConnectionData, PutDirectConnectionErrors, PutDirectConnectionResponses, PutMemoryLimitData, PutMemoryLimitErrors, PutMemoryLimitResponses, PutPublicAddressesData, PutPublicAddressesErrors, PutPublicAddressesResponses, RemoveNodeData, RemoveNodeErrors, RemoveNodeResponses, RetryAgentRolloutData, RetryAgentRolloutErrors, RetryAgentRolloutResponses, RevokeJoinTokenData, RevokeJoinTokenErrors, RevokeJoinTokenResponses } from './types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionErrors, AcceptSuggestionResponses, AskAgentUpdateData, AskAgentUpdateErrors, AskAgentUpdateResponses, CreateJoinTokenData, CreateJoinTokenErrors, CreateJoinTokenResponses, DeleteDirectConnectionData, DeleteDirectConnectionErrors, DeleteDirectConnectionResponses, DismissSuggestionData, DismissSuggestionErrors, DismissSuggestionResponses, GetAgentPeersData, GetAgentPeersErrors, GetAgentPeersResponses, GetAgentProgramData, GetAgentProgramErrors, GetAgentProgramResponses, GetAgentRolloutData, GetAgentRolloutErrors, GetAgentRolloutResponses, GetJoinScriptData, GetJoinScriptErrors, GetJoinScriptResponses, GetNodeData, GetNodeErrors, GetNodeResponses, JoinData, JoinErrors, JoinResponses, ListAgentPinsData, ListAgentPinsErrors, ListAgentPinsResponses, ListDirectConnectionsData, ListDirectConnectionsErrors, ListDirectConnectionsResponses, ListNamesData, ListNamesErrors, ListNamesResponses, ListNodePathsData, ListNodePathsErrors, ListNodePathsResponses, ListNodeResourcesData, ListNodeResourcesErrors, ListNodeResourcesResponses, ListNodesData, ListNodesErrors, ListNodesResponses, ListSuggestionsData, ListSuggestionsErrors, ListSuggestionsResponses, PutAgentReportData, PutAgentReportErrors, PutAgentReportResponses, PutAgentResourcesData, PutAgentResourcesErrors, PutAgentResourcesResponses, PutAllowedPortsData, PutAllowedPortsErrors, PutAllowedPortsResponses, PutDirectConnectionData, PutDirectConnectionErrors, PutDirectConnectionResponses, PutMemoryLimitData, PutMemoryLimitErrors, PutMemoryLimitResponses, PutPublicAddressesData, PutPublicAddressesErrors, PutPublicAddressesResponses, RemoveNodeData, RemoveNodeErrors, RemoveNodeResponses, RetryAgentRolloutData, RetryAgentRolloutErrors, RetryAgentRolloutResponses, RevokeJoinTokenData, RevokeJoinTokenErrors, RevokeJoinTokenResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -55,6 +55,17 @@ export const listNames = <ThrowOnError extends boolean = false>(options?: Option
 export const listNodes = <ThrowOnError extends boolean = false>(options?: Options<ListNodesData, ThrowOnError>): RequestResult<ListNodesResponses, ListNodesErrors, ThrowOnError> => (options?.client ?? client).get<ListNodesResponses, ListNodesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/nodes/api/nodes',
+    ...options
+});
+
+/**
+ * What the agent of each node last measured of its machine
+ *
+ * Memory, processors and file systems, as the agents send them every 15 seconds. They do not count as a change: no NodesChanged tells of them.
+ */
+export const listNodeResources = <ThrowOnError extends boolean = false>(options?: Options<ListNodeResourcesData, ThrowOnError>): RequestResult<ListNodeResourcesResponses, ListNodeResourcesErrors, ThrowOnError> => (options?.client ?? client).get<ListNodeResourcesResponses, ListNodeResourcesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/resources',
     ...options
 });
 
@@ -278,6 +289,18 @@ export const getAgentPeers = <ThrowOnError extends boolean = false>(options: Opt
  */
 export const putAgentReport = <ThrowOnError extends boolean = false>(options: Options<PutAgentReportData, ThrowOnError>): RequestResult<PutAgentReportResponses, PutAgentReportErrors, ThrowOnError> => (options.client ?? client).put<PutAgentReportResponses, PutAgentReportErrors, ThrowOnError>({
     url: '/nodes/api/agent/report',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * What an agent measured of its machine
+ */
+export const putAgentResources = <ThrowOnError extends boolean = false>(options: Options<PutAgentResourcesData, ThrowOnError>): RequestResult<PutAgentResourcesResponses, PutAgentResourcesErrors, ThrowOnError> => (options.client ?? client).put<PutAgentResourcesResponses, PutAgentResourcesErrors, ThrowOnError>({
+    url: '/nodes/api/agent/resources',
     ...options,
     headers: {
         'Content-Type': 'application/json',

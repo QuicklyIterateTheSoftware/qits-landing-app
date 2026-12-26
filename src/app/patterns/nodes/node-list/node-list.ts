@@ -2,20 +2,26 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
 import { isGateway } from '$core/nodes/node-links';
 import { NodeNetwork } from '$core/nodes/node-network';
+import { NodeResourcesRead } from '$core/nodes/node-resources-read';
 import type { NodeEntry } from '$core/nodes/nodes.consumes';
 import { utcMinute } from '$core/projects/release-requests';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
+import { NodeUsage } from '$patterns/nodes/node-usage/node-usage';
 import { Chip } from '$ui/components/chip/chip';
 
 /**
  * Nodes as a list (qits-5015): of one that joined what its card in the graph shows (name, address,
- * last contact, whether it is a gateway), of a target that has not joined its invite, if any. Each
- * name opens the node's page.
+ * last contact, whether it is a gateway) and its CPU, memory and storage
+ * (`app-node-usage`, qits-5331), of a target that has not joined its invite, if any. Each name opens
+ * the node's page.
+ *
+ * It reads nothing itself: the page provides `NodeNetwork` and `NodeResourcesRead`, whose comments say
+ * what keeps them fresh. Values that are out of date say so with their age.
  */
 @Component({
   selector: 'app-node-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, QitsEntity, QitsExit, QitsField],
+  imports: [Chip, NodeUsage, QitsEntity, QitsExit, QitsField],
   host: { class: 'block' },
   template: `
     <ul class="m-0 grid list-none gap-2 p-0" [class]="columns()" [attr.aria-label]="label()">
@@ -58,6 +64,11 @@ import { Chip } from '$ui/components/chip/chip';
                 >last contact {{ ago(node.lastContactAt) }}</span
               >
             </p>
+            <app-node-usage
+              class="mt-1.5"
+              [node]="node.target"
+              [entry]="resources.entry(node.target)"
+            />
           } @else if (node.joinTokenExpiresAt) {
             <p
               class="mt-1 mb-0 text-xs text-fg-soft"
@@ -79,6 +90,7 @@ export class NodeList {
   readonly columns = input('');
 
   protected readonly network = inject(NodeNetwork);
+  protected readonly resources = inject(NodeResourcesRead);
   protected readonly opening = outcomes('open-listed-node', { node: exit('nodes/:node') });
 
   protected readonly gateway = isGateway;
