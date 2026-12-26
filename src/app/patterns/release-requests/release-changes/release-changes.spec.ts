@@ -431,8 +431,45 @@ describe('ReleaseChangesView', () => {
     (rows[2].querySelector('button') as HTMLButtonElement).click();
     expect(navigate).toHaveBeenCalledWith(
       [],
-      expect.objectContaining({ queryParams: { path: `${gitlink}/README.md` } }),
+      expect.objectContaining({ queryParams: { path: `${gitlink}/README.md`, lines: null } }),
     );
+  });
+
+  it('marks the lines the address names and brings the reader there, once', async () => {
+    const { element, steps, address } = await render('README.md');
+    document.body.append(element);
+    address({ path: 'README.md', lines: '4-5' });
+    http.expectOne(CHANGES).flush(fold());
+    await steps(2);
+    http.expectOne(diffUrl('README.md')).flush(readmeDiff());
+    await steps(2);
+    const marked = element.querySelector<HTMLElement>('[data-marked]')!;
+    expect(marked.querySelector('[data-new-line]')?.textContent?.trim()).toBe('4');
+    expect(element.querySelectorAll('li > .bg-warning-soft')).toHaveLength(2);
+    expect(document.activeElement).toBe(marked);
+    marked.blur();
+    await steps(1);
+    expect(document.activeElement).toBe(document.body);
+    // Another file opens without them.
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    element.querySelector<HTMLButtonElement>('ui-change-list button')!.click();
+    expect(navigate.mock.calls[0][1]?.queryParams).toMatchObject({ lines: null });
+    element.remove();
+  });
+
+  it('leads from a file’s old name to the new one', async () => {
+    const { element, steps } = await render('docs/old.md');
+    http
+      .expectOne(CHANGES)
+      .flush(fold(changedFile('docs/new.md', { changeType: 'RENAMED', oldPath: 'docs/old.md' })));
+    await steps(2);
+    expect(element.textContent?.replace(/\s+/g, ' ')).toContain(
+      'docs/old.md was renamed to docs/new.md',
+    );
+    const link = [...element.querySelectorAll('a')].find(
+      (a) => a.textContent?.trim() === 'docs/new.md',
+    );
+    expect(link?.getAttribute('href')).toBe('/?path=docs%2Fnew.md');
   });
 
   it('keeps the text diff for a file that is no image', async () => {
@@ -707,7 +744,7 @@ describe('ReleaseChangesView', () => {
       next.click();
       expect(asked()).toEqual([
         expect.objectContaining({
-          queryParams: { path: shot(2) },
+          queryParams: { path: shot(2), lines: null },
           replaceUrl: true,
         }),
       ]);
@@ -739,7 +776,7 @@ describe('ReleaseChangesView', () => {
       await steps(2);
       expect(stepper()).toBe('2 of 2 s2, phone, dark');
       expect(press('ArrowLeft')).toBe(true);
-      expect(asked()[0]?.queryParams).toEqual({ path: shot(1) });
+      expect(asked()[0]?.queryParams).toEqual({ path: shot(1), lines: null });
       element.remove();
       await rawReads();
     });

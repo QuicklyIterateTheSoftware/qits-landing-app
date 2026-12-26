@@ -38,7 +38,7 @@ export function releaseTabs(counts: {
     { key: 'changes', label: 'Changes' },
     // Its review threads (qits-3668); only the unresolved ones are counted, none shows no count.
     { key: 'comments', label: 'Comments', count: counts.unresolvedThreads || undefined },
-    // The fold's reports (qits-3721: feature parity), read only while the tab is open.
+    // Contracts and coverage (qits-5227) and feature parity (qits-3721), read while the tab is open.
     { key: 'reports', label: 'Reports' },
   ];
 }

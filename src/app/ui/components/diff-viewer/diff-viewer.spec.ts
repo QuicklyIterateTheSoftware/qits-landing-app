@@ -122,6 +122,7 @@ describe('diff lines', () => {
       [patch]="patch()"
       [selectable]="selectable()"
       [selection]="selection()"
+      [marked]="marked()"
       [below]="note"
       [belowLines]="belowLines()"
       (selectionChange)="selection.set($event)"
@@ -133,6 +134,7 @@ class Host {
   readonly patch = signal(TWO_HUNKS);
   readonly selectable = signal(true);
   readonly selection = signal<DiffRange | null>(null);
+  readonly marked = signal<DiffRange | null>(null);
   readonly belowLines = signal<ReadonlySet<number>>(new Set());
 }
 
@@ -173,6 +175,19 @@ describe('DiffViewer', () => {
     expect(row(5)).toContain('bg-danger-soft');
     expect(row(6)).toContain('bg-success-soft');
     expect(row(7)).toContain('bg-warning-soft');
+  });
+
+  it('marks the range pointed at without choosing it, its first line able to take the focus', () => {
+    const { element, buttons, press } = shown((host) => host.marked.set({ start: 2, end: 3 }));
+    const marked = [...element.querySelectorAll('li > .bg-warning-soft')];
+    expect(marked.map((row) => row.querySelector('[data-code]')?.textContent)).toEqual([
+      '+TWO',
+      '+two and a half',
+    ]);
+    const first = element.querySelectorAll('[data-marked]');
+    expect([first.length, first[0].getAttribute('tabindex')]).toEqual([1, '-1']);
+    expect(buttons().some((button) => button.getAttribute('aria-pressed') === 'true')).toBe(false);
+    expect(press(4)).toEqual({ start: 4, end: 4 });
   });
 
   it('has no gutter for a patch without hunk headers', () => {

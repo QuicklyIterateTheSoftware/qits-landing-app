@@ -47,7 +47,7 @@ const LOADING: ImageDiffSide = { status: 'loading' };
 /** Above this many pixels on either side Delta is not offered: comparing would freeze the page. */
 export const DELTA_MAX_PIXELS = 16_000_000;
 
-/** The ways a two-sided change is drawn; Side by side first, and always the one it opens on. */
+/** The ways a two-sided change is drawn; Side by side first, the one it opens on. */
 export type ImageDiffTab = 'side' | 'delta' | 'overlay' | 'metadata';
 
 const TABS: readonly { readonly id: ImageDiffTab; readonly label: string }[] = [
@@ -104,9 +104,9 @@ const IDLE: DeltaState = { status: 'idle' };
  * One row above the images states the pixel size and byte size, as a diff for a two-sided change
  * (`1440 × 900 px → 1440 × 924 px · 84.1 KiB → 85.3 KiB`, a value that did not change written once).
  *
- * A two-sided change offers four tabs once both sides have loaded (qits-3407), and always opens on
- * Side by side: the choice is the component's own and is never remembered, so another image, or the
- * same one handed again, starts there.
+ * A two-sided change offers four tabs once both sides have loaded (qits-3407), and opens on Side by
+ * side. The chosen tab is kept for the next image handed to the same component (qits-5227), which
+ * shows Side by side until it has loaded; nothing remembers it beyond the component's life.
  * - Side by side: each image fits its column, stacked on a narrow screen, never drawn larger than it
  *   is.
  * - Delta: an exact per-pixel comparison, made when the tab is first opened and kept for the
@@ -145,8 +145,8 @@ const IDLE: DeltaState = { status: 'idle' };
             "
             [attr.aria-selected]="item.id === tab()"
             [attr.data-tab]="item.id"
-            [disabled]="item.id !== 'side' && (!ready() || (item.id === 'delta' && tooLarge()))"
-            (click)="tab.set(item.id)"
+            [disabled]="!offered(item.id)"
+            (click)="chosen.set(item.id)"
           >
             {{ item.label }}
           </button>
@@ -377,14 +377,13 @@ export class ImageDiff {
   private readonly afterBlob = computed(() => blobOf(this.after()));
   protected readonly beforeUrl = computed(() => this.urlOf(this.beforeBlob()));
   protected readonly afterUrl = computed(() => this.urlOf(this.afterBlob()));
-  /** The pair of bytes shown: every tab-local state starts again when it changes. */
+  /** The pair of bytes shown: what is worked out of them starts again when it changes. */
   private readonly shown = computed(() => [this.beforeBlob(), this.afterBlob()] as const);
 
-  /** The open tab: Side by side for every pair of bytes, never remembered. */
-  readonly tab = linkedSignal<readonly unknown[], ImageDiffTab>({
-    source: this.shown,
-    computation: () => 'side',
-  });
+  /** The tab last chosen, for every pair of bytes. */
+  protected readonly chosen = signal<ImageDiffTab>('side');
+  /** The open tab: the chosen one where this pair of bytes can be drawn so. */
+  protected readonly tab = computed(() => (this.drawable(this.chosen()) ? this.chosen() : 'side'));
   /** The overlay divider, in percent of the width from the left. */
   readonly divider = linkedSignal<readonly unknown[], number>({
     source: this.shown,
@@ -558,6 +557,16 @@ export class ImageDiff {
         void this.readHeaders(this.shown());
       });
     });
+  }
+
+  /** Whether this pair of bytes can be drawn as `tab` now. */
+  private drawable(tab: ImageDiffTab): boolean {
+    return tab === 'side' || (this.ready() && !(tab === 'delta' && this.tooLarge()));
+  }
+
+  /** The chosen tab stays enabled while its images load, so that it keeps the focus. */
+  protected offered(tab: ImageDiffTab): boolean {
+    return this.drawable(tab) || (tab === this.chosen() && !this.ready());
   }
 
   protected summary(delta: ImageDelta): string {

@@ -241,17 +241,30 @@ describe('ImageDiff', () => {
       expect(tabs(failed.element)).toEqual([]);
     });
 
-    it('starts again on Side by side when other bytes are handed', async () => {
+    it('keeps the chosen tab for the next images, once they have loaded', async () => {
       const { fixture, element } = await render();
       measure(fixture, element, [4, 3], [4, 3]);
       pick(element, 'overlay');
       fixture.detectChanges();
       expect(panel(element)).toBe('overlay');
-      fixture.componentInstance.after.set(loaded('newer'));
-      fixture.detectChanges();
-      await fixture.whenStable();
+      const { componentInstance: host } = fixture;
+      const other = async (changeType: string) => {
+        host.changeType.set(changeType);
+        host.before.set(loaded('older'));
+        host.after.set(loaded('newer'));
+        fixture.detectChanges();
+        await fixture.whenStable();
+      };
+      // An image with one side has nothing to compare; the one after it has again.
+      await other('ADDED');
+      expect(tabs(element)).toEqual([]);
+      await other('MODIFIED');
       expect(panel(element)).toBe('side');
-      expect(tabs(element)[0].selected).toBe(true);
+      // The chosen tab keeps the focus while the images load.
+      expect(tabs(element).map((tab) => tab.disabled)).toEqual([false, true, false, true]);
+      measure(fixture, element, [4, 3], [4, 3]);
+      expect(panel(element)).toBe('overlay');
+      expect(tabs(element)[2].selected).toBe(true);
     });
   });
 

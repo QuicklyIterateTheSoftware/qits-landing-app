@@ -93,6 +93,8 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { CommitChangesView } from '$patterns/release-requests/commit-changes/commit-changes';
 import { ReleaseChangesView } from '$patterns/release-requests/release-changes/release-changes';
 import { ReleaseBuilds } from '$patterns/release-requests/release-builds/release-builds';
+import { ReleaseContracts } from '$patterns/release-requests/release-contracts/release-contracts';
+import { ReleaseCoverage } from '$patterns/release-requests/release-coverage/release-coverage';
 import { ReleaseParity } from '$patterns/release-requests/release-parity/release-parity';
 import { ReleaseTests } from '$patterns/release-requests/release-tests/release-tests';
 import { ReleaseThreadsView } from '$patterns/release-requests/release-threads/release-threads';
@@ -184,9 +186,11 @@ const UNATTENDED_TITLE =
  * Commits: the commits the fold brought in, as a graph of cards under its sources (each opens its
  * changeset below the graph). Changes: what the fold changes, file by file (`?path=`).
  * Comments (qits-3668, `app-release-threads`): its review threads, the label counting the unresolved
- * ones from the request's own `threads-resolved` requirement. Reports (qits-3721,
- * `app-release-parity`): the fold's feature parity report, read only while the tab is open. The lifecycle is on the
- * overview only; the head (title, chips, tabs) is on every tab.
+ * ones from the request's own `threads-resolved` requirement. Reports: what the
+ * request changes of the contracts and which of its lines no test ran (qits-5227,
+ * `app-release-contracts`, `app-release-coverage`), then the fold's feature parity report (qits-3721,
+ * `app-release-parity`), each read only while the tab is open. The lifecycle is on the overview only;
+ * the head (title, chips, tabs) is on every tab.
  *
  * The overview shows the request's current fold (`mergedSha`) alone: its phases and gates are the
  * request's own, which qits-release scopes to that fold, and nothing of an earlier fold is merged
@@ -285,6 +289,8 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
     QitsField,
     ReleaseBuilds,
     ReleaseChangesView,
+    ReleaseContracts,
+    ReleaseCoverage,
     ReleaseParity,
     ReleaseTests,
     ReleaseDeployHold,
@@ -647,6 +653,19 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                   [slug]="slug()"
                 />
               } @else if (tab() === 'reports') {
+                <!-- What this request changes first: the contracts, which others rely on, on top. -->
+                <app-release-contracts
+                  class="mt-4"
+                  [request]="request"
+                  [slug]="slug()"
+                  [repo]="repo()"
+                />
+                <app-release-coverage
+                  class="mt-4"
+                  [request]="request"
+                  [slug]="slug()"
+                  [repo]="repo()"
+                />
                 <app-release-parity class="mt-4" [request]="request" [slug]="slug()" />
               } @else {
                 <!-- A failed build: what the failing step printed is the open question (qits-4008). -->

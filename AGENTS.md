@@ -1736,6 +1736,16 @@ the same name). A failed test's code is found in the tree at the report's commit
 `ui-test-list` draws only the rows near the visible part (`uiNearViewport`), so a row's height is
 fixed: change its classes and constants together.
 
+Reports (qits-5227) shows what the request changes against the newest released version, then the parity
+report. Each section makes its own reads and fails alone; none is a gate. Contracts
+(`app-release-contracts`, `core/release-requests/contract-changes.ts`) is read once per fold. Coverage
+(`app-release-coverage`, `core/release-requests/changed-coverage.ts`) reads the changed lines again only
+for another report, because the service works them out for seconds. `NOTHING_UNCOVERED` with
+`measuredFiles` 0 means that nothing was measured. `isGenerated` puts generated files apart by their
+path; a new generator's file name goes there. The line numbers are those of the report's commit, so only
+those of a report that is not outdated link to the lines (`?tab=changes&path=…&lines=6-8`, marked in the
+diff by `ui-diff-viewer`'s `marked`).
+
 The Changes tab lists every file the fold changes (qits-5227). `listReleaseRequestChanges` answers at
 most 2000 and says in `truncated` that more follow: `releaseChangePages`
 (`core/release-requests/release-change-pages.ts`) reads them one after the other and starts over when
@@ -2480,7 +2490,8 @@ operations' part of the file (`assertPactPart`).
 
 `ui-image-diff` compares a two-sided change itself (qits-3407), all inside the component: one row
 above the images states pixel size and byte size as before → after, and four tabs open once both
-sides have loaded, always on Side by side (never remembered). Delta decodes both Blobs on a canvas
+sides have loaded, first on Side by side. The next image in the same place keeps the chosen tab once it
+has loaded (qits-5227); nothing else remembers it. Delta decodes both Blobs on a canvas
 (`image-rasters.ts`, `ImageRasters`, which a jsdom spec replaces) only when first opened, and
 compares them exactly in the pure `image-delta.ts` (different sizes anchored top left, a pixel only
 one side covers differs; not offered above 16 MP); the differing pixels are a mask PNG drawn as a

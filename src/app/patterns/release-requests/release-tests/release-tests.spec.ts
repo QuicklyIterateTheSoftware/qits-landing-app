@@ -115,6 +115,7 @@ describe('ReleaseTests', () => {
       'Failed 2 (+2)',
       'Skipped 1 (±0)',
       'Test time 1.3 s (+420 ms)',
+      'Coverage 77.5% (−1.4 points)',
     ]);
     expect(words(element.querySelector('[data-against]'))).toContain('2026.1209.104500');
     expect(words(element.querySelector('[data-warnings]'))).toBe(
@@ -195,7 +196,7 @@ describe('ReleaseTests', () => {
     const { element, report } = await open();
     await report(reportOf(PRUNED));
     expect(words(element.querySelector('[data-pruned]'))).toContain('Only its figures are kept.');
-    expect(element.querySelectorAll('[data-figure]')).toHaveLength(4);
+    expect(element.querySelectorAll('[data-figure]')).toHaveLength(5);
     expect(element.querySelector('ui-test-list')).toBeNull();
   });
 

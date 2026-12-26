@@ -28,6 +28,10 @@ import {
   threadsByAgentsAnswer,
   type ReleaseRequestCase,
 } from '../../../../../../../testing/browser/release-requests';
+import {
+  generatedCoverageAnswer,
+  manyContractChangesAnswer,
+} from '../../../../../../../testing/browser/release-reports';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 import {
   failedTestFileAnswer,
@@ -109,6 +113,10 @@ const REPORTED = 'a release request with a test report';
 const REPORT_OUTDATED = 'a release request whose newer test report is outdated';
 const REPORT_PRUNED = 'a release request whose test report was pruned';
 const REPORT_NONE = 'a release request without a test report';
+
+/** qits-release's contract changes of a request (qits-5227): one file not read, and none committed. */
+const CONTRACTS_IN_PART = 'a release request whose contract changes are compared in part';
+const NO_CONTRACTS = RELEASED;
 
 /** A report in which every test passed or was skipped (`test-report.ts`): none is recorded. */
 const PASSED = 'passed';
@@ -1455,5 +1463,132 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('tests-none', { kind: 'DATA' });
+  });
+
+  /**
+   * The Reports tab (qits-5227): the coverage as `coverage` records it, the changed lines and the
+   * contracts the answers given. Each arrives by itself; the fold has no parity report.
+   */
+  async function reportsTab(coverage: string, changed: object, contracts: object) {
+    const { opened, view } = await shown('folded', 'reports', 1140, NO_THREADS, {
+      releaseRequests: 'released base',
+    });
+    const { request } = await releaseRequestAnswer('folded');
+    const at = (tail: string) => releaseUrl(request, tail);
+    http.expectOne(at('/changes/contracts')).flush(contracts);
+    http
+      .expectOne(at('/test-report'))
+      .flush(await goldenMaster(coverage, 'getReleaseRequestTestReport', 'qits-release'));
+    http.expectOne(at('/test-report/changed-coverage')).flush(changed);
+    http
+      .expectOne(at('/reports'))
+      .flush(
+        await goldenMaster(
+          'a release request whose fold has no parity report',
+          'getReleaseRequestReports',
+          'qits-release',
+        ),
+      );
+    await opened.settled();
+    return { opened, view };
+  }
+  const changedCoverage = (state: string) =>
+    goldenMaster(state, 'getReleaseRequestChangedCoverage', 'qits-release');
+  const contractChanges = (state: string) =>
+    goldenMaster(state, 'getReleaseRequestContractChanges', 'qits-release');
+
+  // Each width in a test of its own: the picture is of a long page.
+  const shootReports = async () => {
+    const { opened, view } = await reportsTab(
+      REPORTED,
+      await generatedCoverageAnswer(),
+      await manyContractChangesAnswer(),
+    );
+    await view.getByText('New (10)').click();
+    await view.getByText('Generated files: 125 lines, not counted above').click();
+    await expect.element(view.getByRole('list', { name: 'Generated files' })).toBeVisible();
+    await page.viewport(1140, 2600);
+    await commands.parkPointer();
+    return page.elementLocator(opened.frame);
+  };
+
+  it('shows the contracts and the coverage a request changes, on a phone', async () => {
+    const frame = await shootReports();
+    await expect.element(frame).toMatchScreenshot('reports', {
+      kind: 'DATA',
+      viewports: ['PHONE'],
+      reason: 'each width of this long page is a test of its own',
+    });
+  });
+
+  it('shows the contracts and the coverage a request changes, on a tablet', async () => {
+    const frame = await shootReports();
+    await expect.element(frame).toMatchScreenshot('reports', {
+      kind: 'DATA',
+      viewports: ['TABLET'],
+      reason: 'each width of this long page is a test of its own',
+    });
+  });
+
+  it('shows the contracts and the coverage a request changes, on a desktop', async () => {
+    const frame = await shootReports();
+    await expect.element(frame).toMatchScreenshot('reports', {
+      kind: 'DATA',
+      viewports: ['DESKTOP'],
+      reason: 'each width of this long page is a test of its own',
+    });
+  });
+
+  it('marks the coverage of an earlier commit, and names the file that was not compared', async () => {
+    const { opened, view } = await reportsTab(
+      REPORT_OUTDATED,
+      await changedCoverage(REPORT_OUTDATED),
+      await contractChanges(CONTRACTS_IN_PART),
+    );
+    await expect.element(view.getByText('OUTDATED', { exact: true })).toBeVisible();
+    await expect.element(view.getByText('it is not valid JSON')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('reports-outdated', { kind: 'DATA' });
+  });
+
+  it('says that nothing was reported yet and that the repository has no contracts', async () => {
+    const { opened, view } = await reportsTab(
+      REPORT_NONE,
+      await changedCoverage(REPORT_NONE),
+      await contractChanges(NO_CONTRACTS),
+    );
+    await expect.element(view.getByText('This repository commits no contracts')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('reports-none', { kind: 'DATA' });
+  });
+
+  it('opens uncovered lines on the Changes tab', async () => {
+    const { opened, view } = await reportsTab(
+      REPORTED,
+      await changedCoverage(REPORTED),
+      await contractChanges(NO_CONTRACTS),
+    );
+    await view.getByRole('link', { name: '6–8' }).click();
+    await leftFor(opened);
+    expect(Object.fromEntries(new URLSearchParams(url().split('?')[1]))).toEqual({
+      tab: 'changes',
+      path: 'clock/clock.go',
+      lines: '6-8',
+    });
+  });
+
+  it('marks the lines a link names in a file’s diff', async () => {
+    const { opened, view, at } = await changes('package.json&lines=4-5');
+    http
+      .expectOne(at('/changes/diff', { path: 'package.json' }))
+      .flush(await goldenMaster(BUMPED_MANIFEST, 'getReleaseRequestChangeDiff', 'qits-release'));
+    await opened.settled();
+    await expect.poll(() => opened.page.querySelector('[data-marked]')).not.toBeNull();
+    await expect.element(view.getByRole('button', { name: 'Comment on line 4' })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('changes-marked-lines', { kind: 'DATA' });
   });
 });
