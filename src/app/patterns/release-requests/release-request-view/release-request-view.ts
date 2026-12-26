@@ -94,6 +94,7 @@ import { CommitChangesView } from '$patterns/release-requests/commit-changes/com
 import { ReleaseChangesView } from '$patterns/release-requests/release-changes/release-changes';
 import { ReleaseBuilds } from '$patterns/release-requests/release-builds/release-builds';
 import { ReleaseContracts } from '$patterns/release-requests/release-contracts/release-contracts';
+import { ReleaseEntities } from '$patterns/release-requests/release-entities/release-entities';
 import { ReleaseCoverage } from '$patterns/release-requests/release-coverage/release-coverage';
 import { ReleaseParity } from '$patterns/release-requests/release-parity/release-parity';
 import { ReleaseTests } from '$patterns/release-requests/release-tests/release-tests';
@@ -187,8 +188,8 @@ const UNATTENDED_TITLE =
  * changeset below the graph). Changes: what the fold changes, file by file (`?path=`).
  * Comments (qits-3668, `app-release-threads`): its review threads, the label counting the unresolved
  * ones from the request's own `threads-resolved` requirement. Reports: what the
- * request changes of the contracts and which of its lines no test ran (qits-5227,
- * `app-release-contracts`, `app-release-coverage`), then the fold's feature parity report (qits-3721,
+ * request changes of the contracts and the database tables and which of its lines no test ran
+ * (qits-5227, `app-release-contracts`, `app-release-entities`, `app-release-coverage`), then the fold's feature parity report (qits-3721,
  * `app-release-parity`), each read only while the tab is open. The lifecycle is on the overview only;
  * the head (title, chips, tabs) is on every tab.
  *
@@ -290,6 +291,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
     ReleaseBuilds,
     ReleaseChangesView,
     ReleaseContracts,
+    ReleaseEntities,
     ReleaseCoverage,
     ReleaseParity,
     ReleaseTests,
@@ -653,10 +655,17 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                   [slug]="slug()"
                 />
               } @else if (tab() === 'reports') {
-                <!-- What this request changes first: the contracts, which others rely on, on top. -->
+                <!-- What this request changes first: the contracts, which others rely on, on top, then the tables. -->
                 <app-release-contracts
                   class="mt-4"
                   [request]="request"
+                  [slug]="slug()"
+                  [repo]="repo()"
+                />
+                <app-release-entities
+                  class="mt-4"
+                  [request]="request"
+                  [repository]="repository()"
                   [slug]="slug()"
                   [repo]="repo()"
                 />

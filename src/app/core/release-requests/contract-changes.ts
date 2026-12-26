@@ -29,31 +29,32 @@ export function interactionsText(pact: PactChange): string {
   return `${plural(before, 'interaction')} before, ${after} now: ${parts.join(', ')}`;
 }
 
+/** How many of `noun` became what: `1 pact removed, 2 new`; `''` for none. */
+export function countsText(noun: string, counts: readonly (readonly [number, string])[]): string {
+  const [first, ...rest] = counts.filter(([n]) => n);
+  return first
+    ? [`${plural(first[0], noun)} ${first[1]}`, ...rest.map(([n, word]) => `${n} ${word}`)].join(
+        ', ',
+      )
+    : '';
+}
+
 /** What changed in all: `1 pact removed, 2 new; 1 provider state removed`; `''` for nothing. */
 export function contractCounts({ pacts, providerStates }: ContractChanges): string {
   const count = (change: Change) => pacts.filter((pact) => pact.change === change).length;
-  const said = (noun: string, counts: readonly (readonly [number, string])[]) => {
-    const [first, ...rest] = counts.filter(([n]) => n);
-    return first
-      ? [
-          [
-            `${plural(first[0], noun)} ${first[1]}`,
-            ...rest.map(([n, word]) => `${n} ${word}`),
-          ].join(', '),
-        ]
-      : [];
-  };
   return [
-    ...said('pact', [
+    countsText('pact', [
       [count('REMOVED'), 'removed'],
       [count('CHANGED'), 'changed'],
       [count('ADDED'), 'new'],
     ]),
-    ...said('provider state', [
+    countsText('provider state', [
       [providerStates.removedTotal, 'removed'],
       [providerStates.addedTotal, 'new'],
     ]),
-  ].join('; ');
+  ]
+    .filter(Boolean)
+    .join('; ');
 }
 
 /** What is known of the contracts, as a sentence. */

@@ -1,6 +1,10 @@
 /// <reference path="./database/markdown.d.ts" />
 import { mermaidOf } from '$core/contracts/database-diagram';
 import { type ErDiagram, parseErDiagram } from '$core/contracts/er-diagram';
+import maintenanceAfter from './database/changes/maintenance.after.md' with { loader: 'text' };
+import maintenanceBefore from './database/changes/maintenance.before.md' with { loader: 'text' };
+import projectsAfter from './database/changes/projects.after.md' with { loader: 'text' };
+import projectsBefore from './database/changes/projects.before.md' with { loader: 'text' };
 import egressEntities from './database/egress.entities.json';
 import egressIndex from './database/egress.index.json';
 import egressListIndex from './database/egress.index.list.json';
@@ -46,4 +50,14 @@ export const EGRESS_BUNDLE = {
   index: egressIndex,
   listIndex: egressListIndex,
   diagram: egressDiagram,
+} as const;
+
+/**
+ * Two descriptions before and after real changes (qits-5227), cut to a few tables: qits-projects'
+ * around d92d85b (the leased desks dropped) to 6702d80 (`image` added), and qits-maintenance's at
+ * 2e637d3 (`ticket_id` from `uuid` to `varchar`).
+ */
+export const DATABASE_CHANGES = {
+  projects: { before: projectsBefore, after: projectsAfter },
+  maintenance: { before: maintenanceBefore, after: maintenanceAfter },
 } as const;

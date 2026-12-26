@@ -29,8 +29,12 @@ import {
   type ReleaseRequestCase,
 } from '../../../../../../../testing/browser/release-requests';
 import {
+  databaseChangesAnswer,
+  databaseDescriptionAnswer,
+  databaseTreeAnswer,
   generatedCoverageAnswer,
   manyContractChangesAnswer,
+  type DatabaseCase,
 } from '../../../../../../../testing/browser/release-reports';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 import {
@@ -1467,14 +1471,22 @@ describe('ReleaseRequestPage (screenshots)', () => {
 
   /**
    * The Reports tab (qits-5227): the coverage as `coverage` records it, the changed lines and the
-   * contracts the answers given. Each arrives by itself; the fold has no parity report.
+   * contracts the answers given, and what `database` changes. Each arrives by itself; the fold has
+   * no parity report.
    */
-  async function reportsTab(coverage: string, changed: object, contracts: object) {
+  async function reportsTab(
+    coverage: string,
+    changed: object,
+    contracts: object,
+    database: DatabaseCase = 'undescribed',
+  ) {
     const { opened, view } = await shown('folded', 'reports', 1140, NO_THREADS, {
       releaseRequests: 'released base',
     });
     const { request } = await releaseRequestAnswer('folded');
     const at = (tail: string) => releaseUrl(request, tail);
+    const list = await databaseChangesAnswer(database);
+    http.expectOne(at('/changes')).flush(list);
     http.expectOne(at('/changes/contracts')).flush(contracts);
     http
       .expectOne(at('/test-report'))
@@ -1489,6 +1501,17 @@ describe('ReleaseRequestPage (screenshots)', () => {
           'qits-release',
         ),
       );
+    await opened.settled();
+    const githost = http.match((r) => r.url.startsWith('/githost/'));
+    expect(githost).toHaveLength(database === 'tables' ? 4 : 1);
+    for (const call of githost) {
+      const query = new URL(call.request.url, 'http://githost').searchParams;
+      const path = query.get('path');
+      const side = query.get('rev') === list.base ? 'before' : 'after';
+      call.flush(
+        path ? await databaseDescriptionAnswer(path, side) : await databaseTreeAnswer(database),
+      );
+    }
     await opened.settled();
     return { opened, view };
   }
@@ -1539,12 +1562,59 @@ describe('ReleaseRequestPage (screenshots)', () => {
     });
   });
 
+  /** The tables a request changes, one removed and one new opened to their columns, and their graph. */
+  const shootEntities = async () => {
+    const { opened, view } = await reportsTab(
+      REPORT_NONE,
+      await changedCoverage(REPORT_NONE),
+      await contractChanges(NO_CONTRACTS),
+      'tables',
+    );
+    await view.getByText('5 columns', { exact: true }).click();
+    await view.getByText('9 columns', { exact: true }).click();
+    await expect
+      .poll(() => opened.page.querySelectorAll('[data-graph] [data-sign]').length)
+      .toBe(6);
+    await page.viewport(1140, 3300);
+    await commands.parkPointer();
+    return page.elementLocator(opened.frame);
+  };
+
+  it('shows the tables a request changes, on a phone', async () => {
+    const frame = await shootEntities();
+    await expect.element(frame).toMatchScreenshot('reports-entities', {
+      kind: 'DATA',
+      viewports: ['PHONE'],
+      reason: 'each width of this page with two graphs is a test of its own',
+    });
+  });
+
+  it('shows the tables a request changes, on a tablet', async () => {
+    const frame = await shootEntities();
+    await expect.element(frame).toMatchScreenshot('reports-entities', {
+      kind: 'DATA',
+      viewports: ['TABLET'],
+      reason: 'each width of this page with two graphs is a test of its own',
+    });
+  });
+
+  it('shows the tables a request changes, on a desktop', async () => {
+    const frame = await shootEntities();
+    await expect.element(frame).toMatchScreenshot('reports-entities', {
+      kind: 'DATA',
+      viewports: ['DESKTOP'],
+      reason: 'each width of this page with two graphs is a test of its own',
+    });
+  });
+
   it('marks the coverage of an earlier commit, and names the file that was not compared', async () => {
     const { opened, view } = await reportsTab(
       REPORT_OUTDATED,
       await changedCoverage(REPORT_OUTDATED),
       await contractChanges(CONTRACTS_IN_PART),
+      'migrations',
     );
+    await expect.element(view.getByText(/the description is behind them/)).toBeVisible();
     await expect.element(view.getByText('OUTDATED', { exact: true })).toBeVisible();
     await expect.element(view.getByText('it is not valid JSON')).toBeVisible();
     await expect
@@ -1557,7 +1627,9 @@ describe('ReleaseRequestPage (screenshots)', () => {
       REPORT_NONE,
       await changedCoverage(REPORT_NONE),
       await contractChanges(NO_CONTRACTS),
+      'nothing',
     );
+    await expect.element(view.getByText('No table changed')).toBeVisible();
     await expect.element(view.getByText('This repository commits no contracts')).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))

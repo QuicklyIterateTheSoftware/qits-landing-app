@@ -166,8 +166,11 @@ describe('qits-landing-app → qits-githost-service pact: code', () => {
       expect(file.binary).toBe(false);
     }));
 
-  it('show-failed-test-code: an open failed test finds its file in the tree', () =>
-    given('show-failed-test-code', STATES.files, REPOSITORY_TREE).executeTest(async (server) => {
+  it.each([
+    ['show-failed-test-code', 'an open failed test finds its file in the tree'],
+    ['show-release-request-entities', 'the Reports tab looks for descriptions of a database'],
+  ] as const)('%s: %s', (slug, _) =>
+    given(slug, STATES.files, REPOSITORY_TREE).executeTest(async (server) => {
       const op = masters.operation(STATES.files, 'getRepositoryTree');
       const { data } = await at(server.url, () =>
         REPOSITORY_TREE.fetch({
@@ -176,10 +179,14 @@ describe('qits-landing-app → qits-githost-service pact: code', () => {
         }),
       );
       expect(asTree(data).paths).toHaveLength(5);
-    }));
+    }),
+  );
 
-  it('show-failed-test-code: an open failed test reads its file', () =>
-    given('show-failed-test-code', STATES.files, REPOSITORY_FILE).executeTest(async (server) => {
+  it.each([
+    ['show-failed-test-code', 'an open failed test reads its file'],
+    ['show-release-request-entities', 'the Reports tab reads a description of a database'],
+  ] as const)('%s: %s', (slug, _) =>
+    given(slug, STATES.files, REPOSITORY_FILE).executeTest(async (server) => {
       const op = masters.operation(STATES.files, 'getRepositoryFile');
       const { rev, path } = exampleQuery(op);
       const { data } = await at(server.url, () =>
@@ -189,7 +196,8 @@ describe('qits-landing-app → qits-githost-service pact: code', () => {
         }),
       );
       expect(asFile(data).content).toBeTruthy();
-    }));
+    }),
+  );
 
   it('show-stored-repositories: the orphaned repositories page lists what the host stores', () =>
     given('show-stored-repositories', STATES.stored, {

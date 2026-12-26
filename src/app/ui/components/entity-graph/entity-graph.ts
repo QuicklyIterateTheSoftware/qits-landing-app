@@ -39,6 +39,22 @@ export interface EntityLink {
   readonly title: string;
 }
 
+/** What became of a table, on its card: the word, or on a narrow canvas the sign alone. */
+export interface EntitySign {
+  readonly sign: string;
+  readonly word: string;
+  readonly tone: 'ok' | 'failed' | 'neutral';
+}
+
+/** The colours of a card with a sign, and of the sign. */
+const SIGNED: Readonly<
+  Record<EntitySign['tone'], { readonly box: string; readonly text: string }>
+> = {
+  ok: { box: 'border-success bg-success-soft', text: 'text-success-strong' },
+  failed: { box: 'border-danger bg-danger-soft', text: 'text-danger-strong' },
+  neutral: { box: 'border-accent bg-accent-soft', text: 'text-fg' },
+};
+
 /** Free space around the drawing, in px; and the strip below it for the zoom buttons. */
 const MARGIN = 12;
 const CONTROLS = 28;
@@ -70,7 +86,7 @@ interface LineData {
  *
  * `link` draws a table's name for the tables in `linked`: a link whose `after:absolute after:inset-0`
  * makes the whole card the link. A table that is not in `linked` has its name alone. The tables in
- * `marked` stand out.
+ * `marked` stand out. With `signs`, a table in it says what became of it, and the others are plain.
  *
  * `entity-layout.ts` says where everything stands, from the numbers of rows and the canvas's width
  * alone. The canvas is for reading: dragging pans it; a pinch, Ctrl and the wheel or its buttons zoom; the
@@ -174,6 +190,21 @@ interface LineData {
                     } @else {
                       <span class="truncate" [title]="card.name">{{ card.name }}</span>
                     }
+                    @if (signs().get(card.name); as sign) {
+                      <span
+                        class="ml-auto shrink-0 pl-1.5 text-[11px] font-bold"
+                        [class]="signed[sign.tone].text"
+                        [title]="sign.word"
+                        data-sign
+                      >
+                        @if (narrow()) {
+                          <span aria-hidden="true">{{ sign.sign }}</span
+                          ><span class="sr-only">{{ sign.word }}</span>
+                        } @else {
+                          {{ sign.word }}
+                        }
+                      </span>
+                    }
                   </p>
                   @if (card.rows.length || card.keyRoom) {
                     <ul class="m-0 list-none p-0" [attr.aria-label]="'Columns of ' + card.name">
@@ -274,11 +305,15 @@ export class EntityGraph {
   readonly linked = input<ReadonlySet<string>>(new Set());
   readonly link = input<TemplateRef<EntityLink>>();
 
+  /** What became of the tables that changed, by name; without any, no card has a sign. */
+  readonly signs = input<ReadonlyMap<string, EntitySign>>(new Map());
+
   private readonly flow = viewChild(VflowComponent);
   private readonly canvas = viewChild.required<ElementRef<HTMLElement>>('canvas');
 
   protected readonly background = { type: 'dots' } as const;
   protected readonly smallest = SMALLEST;
+  protected readonly signed = SIGNED;
   protected readonly titleKey = ' alone';
   protected readonly controls = [
     { text: '−', label: 'Zoom out', press: () => void this.flow()?.zoomOut() },
@@ -296,7 +331,7 @@ export class EntityGraph {
   /** The table pointed at, or holding the focus. */
   protected readonly active = signal('');
 
-  private readonly narrow = computed(() => (this.room() || DEFAULT_ROOM) - 2 * MARGIN < NARROW);
+  protected readonly narrow = computed(() => (this.room() || DEFAULT_ROOM) - 2 * MARGIN < NARROW);
   /** Whether the cards say each column's type. */
   protected readonly types = computed(() => this.about() !== undefined && !this.narrow());
 
@@ -424,6 +459,10 @@ export class EntityGraph {
   }
 
   protected boxClass(name: string): string {
+    const signs = this.signs();
+    const sign = signs.get(name);
+    if (sign) return SIGNED[sign.tone].box;
+    if (signs.size) return 'border-line-strong bg-surface';
     if (name === this.about() || this.marked().has(name)) {
       return 'border-accent bg-accent-soft';
     }
