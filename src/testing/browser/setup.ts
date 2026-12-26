@@ -23,6 +23,8 @@
  *   `-light` / `-dark`. The page's own background and text are the theme's `--color-surface` and
  *   `--color-fg` (defined by `@qits/ui-components/theme.css`, which `src/styles.css` imports and the
  *   test page loads as its global stylesheet), so a dark shot is dark to its edges.
+ * - A picture ends with its test, also when the test reached a time limit (`followPictures`,
+ *   `pictures-in-progress.ts`, qits-5392).
  * - Every declared outcome a test reaches (`go()`, `reach()`, a `QitsExit` click) is recorded
  *   (`recordOutcomes`, epic qits-2000) and sent to the Node side, which links it to the test's
  *   screenshots in `manifest.json`; `qits-angular screenshots --check --enforce-outcomes` fails a
@@ -38,8 +40,9 @@ import {
 } from '@qits/angular/testing/browser';
 import { getTestBed } from '@angular/core/testing';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, onTestFailed } from 'vitest';
-import { commands } from 'vitest/browser';
+import { commands, page, server } from 'vitest/browser';
 import { routes } from '../../app/app.routes';
+import { followPictures, pictureEnded } from './pictures-in-progress';
 
 // Every browser spec but the dumb components' (src/app/ui/, which take synthetic inputs). The
 // library's default checks page and layout specs only.
@@ -54,13 +57,15 @@ guardGoldenMasters({
 // `{ colorSchemes: ['LIGHT'], reason }`. Besides xterm's screen-reader tree (the default), its
 // live region is frozen empty: it announces the terminal's text whenever xterm gets to it, so a
 // freeze caught it in one run and not the next (qits-2087).
-freezeScreenshots({
-  routes,
-  requireKind: true,
-  viewportSpecs: DEFAULT_ROUTE_SPECS,
-  colorSchemes: ['LIGHT', 'DARK'],
-  emptyElements: [...DEFAULT_EMPTIED_ELEMENTS, '.xterm-accessibility .live-region'],
-});
+followPictures(() =>
+  freezeScreenshots({
+    routes,
+    requireKind: true,
+    viewportSpecs: DEFAULT_ROUTE_SPECS,
+    colorSchemes: ['LIGHT', 'DARK'],
+    emptyElements: [...DEFAULT_EMPTIED_ELEMENTS, '.xterm-accessibility .live-region'],
+  }),
+);
 
 // Every declared outcome each test reaches, for the manifest and the outcome check.
 recordOutcomes();
@@ -129,10 +134,14 @@ beforeEach(async () => {
 // A spec's afterEach that throws (`http.verify()` finding an open request) stops Vitest's
 // afterEach chain, so Angular's own TestBed reset never runs. Every later test in this shared page
 // then fails with "Cannot configure the test module when the test module has already been
-// instantiated". Reset TestBed after a failed test, whatever its hooks did (qits-3054).
+// instantiated". Reset TestBed after a failed test, whatever its hooks did (qits-3054), and the
+// window's size, which such a spec's afterEach no longer reaches (qits-5392).
 beforeEach(() => {
-  onTestFailed(() => {
+  onTestFailed(async () => {
+    await pictureEnded();
     getTestBed().resetTestingModule();
+    const { width, height } = server.config.browser.viewport;
+    await page.viewport(width, height);
   });
 });
 
@@ -143,6 +152,10 @@ beforeEach(() => {
 afterEach(() => {
   document.body.removeAttribute('style');
 });
+
+// A test that reached a time limit may still be taking its picture: wait for that while the page is
+// there, before Angular's own hook takes it away, so it ends in the test it belongs to (qits-5392).
+afterEach(pictureEnded);
 
 // The routes this spec file showed its recorded answers on (the guard notes them), to the route
 // ledger: the Node side stages them, and rewrites this file's section of

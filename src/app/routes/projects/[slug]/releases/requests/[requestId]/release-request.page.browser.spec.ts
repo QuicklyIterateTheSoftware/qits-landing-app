@@ -37,6 +37,7 @@ import {
   type DatabaseCase,
 } from '../../../../../../../testing/browser/release-reports';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
+import { shootWidth, WIDTHS } from '../../../../../../../testing/browser/shoot-width';
 import {
   failedTestFileAnswer,
   failedTestTreeAnswer,
@@ -759,24 +760,26 @@ describe('ReleaseRequestPage (screenshots)', () => {
     return { opened, graph };
   }
 
-  it('draws a branch merged into another under that one, each with its own commits', async () => {
-    const { opened } = await nested();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('nested-branches', { kind: 'DATA' });
-  });
+  it.each(WIDTHS)(
+    'draws a branch merged into another under that one, each with its own commits (%s)',
+    async (width) => {
+      const { opened } = await nested();
+      await shootWidth(opened.frame, 'nested-branches', width);
+    },
+  );
 
-  it('opens the rest of a branch with more commits than its box shows at first', async () => {
-    const { opened, graph } = await nested();
-    const older = graph.getByRole('button', { name: '1 older commit' });
-    await older.click();
-    await commands.parkPointer();
-    await opened.settled();
-    await expect.element(graph).toMatchTextContent('feat(qits-13): add the table of bookings');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('nested-branches-whole', { kind: 'DATA' });
-  });
+  it.each(WIDTHS)(
+    'opens the rest of a branch with more commits than its box shows at first (%s)',
+    async (width) => {
+      const { opened, graph } = await nested();
+      const older = graph.getByRole('button', { name: '1 older commit' });
+      await older.click();
+      await commands.parkPointer();
+      await opened.settled();
+      await expect.element(graph).toMatchTextContent('feat(qits-13): add the table of bookings');
+      await shootWidth(opened.frame, 'nested-branches-whole', width);
+    },
+  );
 
   it('opens a commit of the fold to the files it changed', async () => {
     const { opened, view } = await shown('folded', 'commits');
