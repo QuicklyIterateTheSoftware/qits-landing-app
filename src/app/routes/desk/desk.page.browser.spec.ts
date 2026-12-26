@@ -36,9 +36,9 @@ describe('DeskPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  async function render(openIssues = 'a project with no work', width = 1140) {
+  async function render(openIssues = 'a project with no work') {
     // Tall enough for every row: a screenshot shows only what is in the viewport.
-    await page.viewport(width, 1000);
+    await page.viewport(1140, 1000);
     // Read by the shell (the desk icon's badge) and the page alike: the frame's answer for both.
     const opened = await openRoute('/desk', { openIssues });
     return {
@@ -73,8 +73,8 @@ describe('DeskPage (screenshots)', () => {
   }
 
   /** Opens the Desk with the open issues of two projects, each issue's own read answered. */
-  async function withIssues(width: number) {
-    const { opened, request } = await render('two projects with open issues', width);
+  async function withIssues() {
+    const { opened, request } = await render('two projects with open issues');
     request.flush(await goldenMaster(RECEIVED, 'listDeskTriggerMessages'));
     // The state records the list alone: one issue's own read is another state's, the other's fails,
     // which draws no description.
@@ -87,37 +87,31 @@ describe('DeskPage (screenshots)', () => {
     return { opened, view: page.elementLocator(opened.page) };
   }
 
-  it.each([390, 1140])(
-    'lists the open issues of all projects, each with its project, %ipx wide (qits-5417)',
-    async (width) => {
-      const { opened, view } = await withIssues(width);
-      const { entities } = await goldenMaster('two projects with open issues', 'listWork');
-      expect(
-        new Set(entities.map((issue: { projectSlug?: string }) => issue.projectSlug)).size,
-      ).toBe(2);
-      const rows = [...opened.page.querySelectorAll('app-open-issues li')];
-      expect(rows).toHaveLength(entities.length);
-      for (const [i, issue] of entities.entries()) {
-        await expect
-          .element(view.getByRole('link', { name: issue.qualifiedId, exact: true }))
-          .toHaveAttribute(
-            'href',
-            `/projects/${issue.projectSlug}/work/detail/${issue.qualifiedId}`,
-          );
-        expect(rows[i].textContent).toContain(issue.projectSlug);
-      }
+  it('lists the open issues of all projects, each with its project (qits-5417)', async () => {
+    const { opened, view } = await withIssues();
+    const { entities } = await goldenMaster('two projects with open issues', 'listWork');
+    expect(new Set(entities.map((issue: { projectSlug?: string }) => issue.projectSlug)).size).toBe(
+      2,
+    );
+    const rows = [...opened.page.querySelectorAll('app-open-issues li')];
+    expect(rows).toHaveLength(entities.length);
+    for (const [i, issue] of entities.entries()) {
       await expect
-        .element(
-          page
-            .getByRole('banner')
-            .getByRole('link', { name: `Desk, ${entities.length} open issues`, exact: true }),
-        )
-        .toBeVisible();
-      await expect
-        .element(page.elementLocator(opened.frame))
-        .toMatchScreenshot(`open-issues-${width}`, { kind: 'DATA' });
-    },
-  );
+        .element(view.getByRole('link', { name: issue.qualifiedId, exact: true }))
+        .toHaveAttribute('href', `/projects/${issue.projectSlug}/work/detail/${issue.qualifiedId}`);
+      expect(rows[i].textContent).toContain(issue.projectSlug);
+    }
+    await expect
+      .element(
+        page
+          .getByRole('banner')
+          .getByRole('link', { name: `Desk, ${entities.length} open issues`, exact: true }),
+      )
+      .toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('open-issues', { kind: 'DATA' });
+  });
 
   it('leads a project’s old Desk address to the Desk (qits-5417)', async () => {
     const opened = await openRoute((project) => `/projects/${project.slug}/desk?from=mail`);

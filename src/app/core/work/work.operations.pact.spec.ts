@@ -257,6 +257,14 @@ describe('qits-landing-app → qits-projects-goservice pact: the work operations
       expect(data?.entities?.filter(keptBy(wireQuery(OPEN_ISSUES_ONLY)))).not.toHaveLength(0);
     }));
 
+  it('show-open-issue-count: no project with an open issue counts none', () =>
+    bound(OPEN_ISSUES, 'show-open-issue-count', 'a project with no work').executeTest(
+      async (server) => {
+        const { data } = await at(server.url, () => OPEN_ISSUES.fetch({ query: OPEN_ISSUES_ONLY }));
+        expect(data?.entities).toEqual([]);
+      },
+    ));
+
   // An error issue's page lists the tickets made from it (qits-2538): the project's work filtered
   // by the issue's fingerprint, as the state recorded it.
   it('show-error-issue-tickets: the tickets made from an error issue', () =>

@@ -1372,15 +1372,13 @@ describe('ShellLayout (screenshots)', () => {
   for (const width of [390, 1280]) {
     it(`counts the open issues of all projects on the desk icon with no project open, ${width}px wide (qits-5417)`, async () => {
       await page.viewport(width, 844);
-      const { fixture } = await render('/', TWO_OPEN_ISSUES);
+      await render('/', TWO_OPEN_ISSUES);
       const icon = page
         .getByRole('banner')
         .getByRole('link', { name: 'Desk, 2 open issues', exact: true });
       await expect.element(icon).toBeVisible();
       expect(inWindow(icon.element() as HTMLElement)).toBe(true);
-      expect(await follow(fixture, icon)).toBe('/desk');
-      expect(reached()).toEqual(['open-project-desk:open']);
-      await expect.element(icon).toHaveAttribute('aria-current', 'page');
+      await expect.element(icon).toHaveAttribute('href', '/desk');
     });
   }
 

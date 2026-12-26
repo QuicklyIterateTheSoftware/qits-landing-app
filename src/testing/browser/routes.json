@@ -49,6 +49,50 @@
       "route": "agent-configuration/surfaces/:surface/skills"
     }
   ],
+  "src/app/routes/desk/desk.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "desk"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project whose desk received a trigger message",
+      "operationId": "listDeskTriggerMessages",
+      "route": "desk"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project whose desk was addressed in a comment",
+      "operationId": "listDeskTriggerMessages",
+      "route": "desk"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with an open issue",
+      "operationId": "getWork",
+      "route": "desk"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "desk"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "two projects with open issues",
+      "operationId": "listWork",
+      "route": "desk"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "desk"
+    }
+  ],
   "src/app/routes/events/events.page.browser.spec.ts": [
     {
       "provider": "qits-events-service",
@@ -2473,44 +2517,6 @@
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/deployments/requests"
-    }
-  ],
-  "src/app/routes/projects/[slug]/desk/project-desk.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/desk"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project whose desk received a trigger message",
-      "operationId": "listDeskTriggerMessages",
-      "route": "projects/:slug/desk"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project whose desk was addressed in a comment",
-      "operationId": "listDeskTriggerMessages",
-      "route": "projects/:slug/desk"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/desk"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/desk"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "projects/:slug/desk"
     }
   ],
   "src/app/routes/projects/[slug]/docs/read/[site]/docs-read-redirect.page.browser.spec.ts": [
