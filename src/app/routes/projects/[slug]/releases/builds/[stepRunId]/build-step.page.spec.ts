@@ -16,6 +16,7 @@ import {
 } from '$core/events/domain-events';
 import { FOLLOW_BREATHER_MS, FOLLOW_WAIT_SECONDS } from '$core/events/follow';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
+import { STEP_TESTS_POLL_MS } from '$core/release/live-step-tests';
 import type {
   ReleaseStep,
   ReleaseStepLogPage,
@@ -49,7 +50,7 @@ const refusedCancel = releaseGoldenMasters.body<{ message: string }>(
   'cancelReleaseRequestStep',
 );
 /** The step that failed, as its rerun answers it (no read of it alone is recorded). */
-const failed = { step: rerun.step! };
+const failed = { step: rerun.step as ReleaseStep };
 
 /** A stand-in for the browser's `EventSource`, so a spec can push frames. */
 class FakeSource implements EventSourceLike {
@@ -374,6 +375,76 @@ describe('BuildStepPage', () => {
     expect(await saved[0].text()).toBe('live\ndone\n');
     expect((click.mock.instances[0] as unknown as HTMLAnchorElement).download).toBe('step-322.log');
     click.mockRestore();
+  });
+
+  describe('the tests it ran (qits-5228)', () => {
+    /** Step 104, running, 2 of its tests failed so far. */
+    const counted = releaseGoldenMasters.body<{ step: ReleaseStep }>(
+      'a release request whose running build step counted failed tests',
+      'getProjectReleaseStep',
+    );
+    const count = (element: HTMLElement) =>
+      element.querySelector('[data-tests] [data-count]')?.textContent?.trim();
+    const failed = (element: HTMLElement) =>
+      Array.from(element.querySelectorAll('[data-failed-tests] li')).map((li) =>
+        li.textContent?.trim(),
+      );
+
+    beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }));
+
+    it('counts them against the expected total and names the failed ones', async () => {
+      const { element, answered } = await render(104);
+      read(104).flush(counted);
+      await answered();
+      expect(count(element)).toBe('1812 / ~4019, 2 failed');
+      expect(failed(element)).toEqual(counted.step.tests!.failedTests);
+      expect(element.querySelector('[data-more-failed]')).toBeNull();
+    });
+
+    it('says what an ended step counted, and how many failed tests it does not name', async () => {
+      const { element, answered } = await render(104);
+      const step = {
+        ...counted.step,
+        state: 'FAILED',
+        tests: { ...counted.step.tests, failed: 23 },
+      } as ReleaseStep;
+      read(104).flush({ step });
+      await answered();
+      expect(count(element)).toBe('1812 tests, 23 failed');
+      expect(element.querySelector('[data-more-failed]')?.textContent?.trim()).toBe('and 21 more');
+      vi.advanceTimersByTime(3 * STEP_TESTS_POLL_MS);
+      await settle();
+      http.expectNone(`/release/api/projects/${project.slug}/steps/104`);
+    });
+
+    it('reads the step alone every ten seconds while it runs, never its log', async () => {
+      const { element, answered } = await render(104);
+      read(104).flush(counted);
+      await answered();
+      logOf(counted.step).flush(lease('one\n', 'cursor-1'));
+      await answered();
+      const held = logOf(counted.step);
+      const box = element.querySelector<HTMLElement>('[data-log]')!;
+      vi.advanceTimersByTime(STEP_TESTS_POLL_MS);
+      await settle();
+      const names = [...counted.step.tests!.failedTests!, 'src/app/app.spec.ts > opens'];
+      read(104).flush({
+        step: { ...counted.step, tests: { ...counted.step.tests, failed: 3, failedTests: names } },
+      });
+      await answered();
+      expect(count(element)).toBe('1812 / ~4019, 3 failed');
+      expect(failed(element)).toEqual(names);
+      expect(element.querySelector('[data-log]')).toBe(box);
+      http.expectNone((request) => request.url.split('?')[0].endsWith('/log'));
+      expect(held.cancelled).toBe(false);
+    });
+
+    it('is not on the page without a count', async () => {
+      const { element, answered } = await render(104);
+      read(104).flush({ step: { ...counted.step, tests: null } });
+      await answered();
+      expect(element.querySelector('[data-tests], [data-failed-tests]')).toBeNull();
+    });
   });
 
   it('cancels a live step with the reason given, on the second press', async () => {

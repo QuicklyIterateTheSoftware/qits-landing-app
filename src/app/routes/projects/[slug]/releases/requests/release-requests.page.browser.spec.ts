@@ -242,6 +242,30 @@ describe('ReleaseRequestsPage (screenshots)', () => {
       .toMatchScreenshot('placement', { kind: 'DATA' });
   });
 
+  // How many tests the step a request runs ran so far (qits-5228), from qits-release's recording.
+  it('counts the tests of the step an open request runs', async () => {
+    await page.viewport(1140, 1000);
+    const opened = await openRoute((project) => `/projects/${project.slug}/releases/requests`, {
+      releaseRequests: 'unanswered',
+    });
+    const answer = await goldenMaster<ListProjectReleaseRequestsResponses[200]>(
+      'a release request whose running build step counted failed tests',
+      'listProjectReleaseRequests',
+      'qits-release',
+    );
+    for (const read of http.match(
+      `/release/api/projects/${opened.project.slug}/release-requests`,
+    )) {
+      read.flush(answer);
+    }
+    await opened.settled();
+    const placement = page.elementLocator(opened.page.querySelector('[data-placement]')!);
+    await expect.element(placement.getByText('1812 / ~4019, 2 failed')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('tests', { kind: 'DATA' });
+  });
+
   it('says so when the project has none', async () => {
     const opened = await render('none');
     const view = page.elementLocator(opened.page);

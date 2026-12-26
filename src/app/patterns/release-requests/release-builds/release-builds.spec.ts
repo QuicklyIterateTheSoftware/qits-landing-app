@@ -9,6 +9,7 @@ import { releaseGoldenMasters } from '../../../../testing/golden-masters';
 import { releaseRequest } from '../../../../testing/release-request';
 import { KEPT_WHY, keptReleaseRuns, movedReleaseRuns } from '../../../../testing/release-runs';
 import type { ReleaseBuilds as BuildsAnswer } from '$core/release-requests/release-builds.consumes';
+import { NO_LIVE_TESTS, type LiveStepTests } from '$core/release/live-step-tests';
 import { ReleaseBuilds } from './release-builds';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -206,6 +207,38 @@ describe('ReleaseBuilds', () => {
       steps.map((step) => `/projects/qits/releases/builds/${step.id}`),
     );
     expect(links[0].getAttribute('title')).toBe(`Step ${steps[0].id}: its terminal output`);
+  });
+
+  it('shows how many tests a step ran beside its chip, the page’s newer count first (qits-5228)', async () => {
+    // Derived from the recording: its step 104 runs with a count, and 105 ended with one.
+    const answer = copy();
+    const steps = answer.folds![0].pipelines![0].jobs![1].steps!;
+    const tests = { run: 10, failed: 1, skipped: 0, expected: 40 };
+    Object.assign(steps[0], { state: 'RUNNING', tests });
+    Object.assign(steps[1], { tests });
+    const fixture = await rendered(answer);
+    const element = fixture.nativeElement as HTMLElement;
+    const counts = () =>
+      Array.from(element.querySelectorAll('[data-tests] [data-count]')).map(text);
+    expect(counts()).toEqual(['10 / ~40, 1 failed', '10 tests, 1 failed']);
+    const live = (map: LiveStepTests) => {
+      fixture.componentRef.setInput('liveTests', map);
+      fixture.detectChanges();
+    };
+    live(new Map([[steps[0].id!, { ...tests, run: 30 }]]));
+    expect(counts()[0]).toBe('30 / ~40, 1 failed');
+    // The page read the request again and dropped its counts: the last one stays until the builds
+    // are read again, too.
+    live(NO_LIVE_TESTS);
+    expect(counts()[0]).toBe('30 / ~40, 1 failed');
+    fixture.componentRef.setInput('request', { ...request, updatedAt: '2026-02-01T00:00:00Z' });
+    fixture.detectChanges();
+    await settle();
+    Object.assign(steps[0], { state: 'SUCCEEDED', tests: { ...tests, run: 41 } });
+    http.expectOne(BUILDS).flush(JSON.parse(JSON.stringify(answer)));
+    await settle();
+    fixture.detectChanges();
+    expect(counts()[0]).toBe('41 tests, 1 failed');
   });
 
   /** The recording's current fold with hand-made runs: no recording holds a kept step. */

@@ -14,6 +14,7 @@ import {
   type EventSourceLike,
 } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
+import { STEP_TESTS_POLL_MS } from '$core/release/live-step-tests';
 import type { ProjectReleaseSteps } from '$core/release/release-steps.consumes';
 import { goldenMaster, releaseGoldenMasters } from '../../../../../../testing/golden-masters';
 import { ProjectBuildsPage } from './project-builds.page';
@@ -257,6 +258,81 @@ describe('ProjectBuildsPage', () => {
     await answered();
     expect(failure.classList.contains('hidden')).toBe(true);
     expect(rows(element)).toHaveLength(recorded.steps!.length);
+  });
+
+  describe('the tests a step ran (qits-5228)', () => {
+    const counted = releaseGoldenMasters.body<ProjectReleaseSteps>(
+      'a release request whose running build step counted a part of its tests',
+      'listProjectReleaseSteps',
+    );
+    const tests = (element: HTMLElement) =>
+      Array.from(element.querySelectorAll('[data-step]')).map(
+        (row) => row.querySelector('[data-tests] [data-count]')?.textContent?.trim() ?? '',
+      );
+
+    beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }));
+
+    it('shows a running step’s count, and what an ended one counted', async () => {
+      const { element, answered } = await render();
+      const [running, ...others] = counted.steps!;
+      // Derived from the recording: a step that ended with the same count.
+      const ended = { ...running, id: 90, state: 'FAILED', queue: { group: 'FINISHED' } };
+      ended.tests = { ...running.tests!, failed: 2 };
+      read().flush({ ...counted, steps: [running, ...others, ended] });
+      await answered();
+      expect(tests(element)).toEqual([
+        '1812 / ~4019',
+        ...others.map(() => ''),
+        '1812 tests, 2 failed',
+      ]);
+    });
+
+    it('reads the running steps alone every ten seconds, narrowed as the page is', async () => {
+      const { element, answered } = await render('?request=csa-rr-1');
+      read().flush(counted);
+      await answered();
+      const row = element.querySelector('[data-step]');
+      vi.advanceTimersByTime(STEP_TESTS_POLL_MS);
+      await settle();
+      const poll = read();
+      const query = new URL(poll.request.urlWithParams, 'http://app').searchParams;
+      expect(Object.fromEntries(query)).toEqual({ state: 'RUNNING', request: 'csa-rr-1' });
+      const [running] = counted.steps!;
+      poll.flush({
+        ...counted,
+        steps: [{ ...running, tests: { ...running.tests, run: 2000, failed: 1 } }],
+      });
+      await answered();
+      // The count alone moved: every row is there, the same element.
+      expect(tests(element)[0]).toBe('2000 / ~4019, 1 failed');
+      expect(rows(element)).toHaveLength(counted.steps!.length);
+      expect(element.querySelector('[data-step]')).toBe(row);
+    });
+
+    it('reads nothing while no step runs that may have tests', async () => {
+      const { answered } = await render();
+      // Derived from the recording: the running step is a checkout, which has none.
+      read().flush({
+        ...counted,
+        steps: counted.steps!.map((step) =>
+          step.state === 'RUNNING' ? { ...step, phase: 'checkout', tests: null } : step,
+        ),
+      });
+      await answered();
+      vi.advanceTimersByTime(3 * STEP_TESTS_POLL_MS);
+      await settle();
+      http.expectNone((request) => request.url.split('?')[0] === STEPS_URL);
+    });
+
+    it('shows a page without counts as before, from an older service too', async () => {
+      const { element, answered } = await render();
+      read().flush({
+        ...counted,
+        steps: counted.steps!.map((step, i) => ({ ...step, tests: i ? undefined : null })),
+      });
+      await answered();
+      expect(element.querySelector('ui-test-count')).toBeNull();
+    });
   });
 
   describe('staleness (qits-1270)', () => {

@@ -180,6 +180,7 @@ describe('release builds', () => {
       step: 's',
       state: state as 'SKIPPED',
       detail,
+      tests: null,
     });
 
     it('titles a release’s jobs by the phases that ran and their place, and folds what was kept', () => {

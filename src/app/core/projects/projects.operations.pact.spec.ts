@@ -114,6 +114,8 @@ const givenRelease = (
 
 /** qits-release's state whose requests run, wait for memory and queue (qits-3953). */
 const STEPS = 'a project with steps running, next and waiting';
+/** qits-release's request whose running step counted its tests, two failed (qits-5228). */
+const COUNTED = 'a release request whose running build step counted failed tests';
 
 const param = (golden: GoldenMasters, state: string, operationId: string, name: string) =>
   golden.operation(state, operationId).params[name];
@@ -260,6 +262,23 @@ describe('qits-landing-app → qits-release-service pact: project release reques
         const groups = (data?.requests ?? []).map((request) => request.queue?.group);
         expect(groups).toContain('RUNNING');
         expect(groups).toContain('NEXT');
+      },
+    ));
+
+  it('show-project-release-requests: a request with the tests its running step ran (qits-5228)', () =>
+    givenRelease(PROJECT_RELEASE_REQUESTS, COUNTED, 'show-project-release-requests').executeTest(
+      async (server) => {
+        const projectId = param(
+          releaseGoldenMasters,
+          COUNTED,
+          'listProjectReleaseRequests',
+          'projectId',
+        );
+        const { data, error } = await atRelease(server.url, () =>
+          PROJECT_RELEASE_REQUESTS.fetch({ path: { projectId } }),
+        );
+        expect(error).toBeUndefined();
+        expect(data?.requests?.[0].placement?.tests?.failed).toBeGreaterThan(0);
       },
     ));
 });

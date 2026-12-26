@@ -8,7 +8,8 @@ import type { Consumed } from '@qits/angular';
  * fold, and its runs (`pipelines`: one per move of a worktree, newest first; the worktree's kind,
  * name and label, qits-4009), each with its jobs: where a job runs (`place`: `PREPARER` or
  * `CONTAINER`) and its steps by phase, name and state, with the service's own sentence (`detail`,
- * such as why a step was skipped; qits-4253).
+ * such as why a step was skipped; qits-4253) and the tests it ran (`tests`, qits-5228; no recording of
+ * the builds holds a count yet, so the pact does not bind it).
  *
  * The answer also holds each fold's one `pipeline` (qits-4251), its jobs without the worktree they
  * belong to around them. The tab reads `pipelines`: it groups by worktree, and it alone holds a move
@@ -48,6 +49,10 @@ export const GET_RELEASE_REQUEST_BUILDS = [
   'folds[].pipelines[].jobs[].steps[].step',
   'folds[].pipelines[].jobs[].steps[].state',
   'folds[].pipelines[].jobs[].steps[].detail',
+  'folds[].pipelines[].jobs[].steps[].tests.run',
+  'folds[].pipelines[].jobs[].steps[].tests.failed',
+  'folds[].pipelines[].jobs[].steps[].tests.skipped',
+  'folds[].pipelines[].jobs[].steps[].tests.expected',
 ] as const;
 
 /** The builds answer, cut to what the tab reads. */

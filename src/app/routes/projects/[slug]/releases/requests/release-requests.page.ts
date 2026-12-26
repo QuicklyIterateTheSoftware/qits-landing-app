@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { sourceMark } from '@qits/angular';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { PROJECT_RELEASE_REQUESTS } from '$core/projects/projects.operations';
+import { liveStepTests, readRunningSteps } from '$core/release/live-step-tests';
+import { placementCountsTests } from '$core/release/step-tests';
 import { SelectedProject } from '$core/projects/selected-project';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
@@ -30,7 +32,9 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
  * about the open project → its release requests, the shell's resource's `refreshOn`
  * (`ProjectReleaseRequests`, which lives at least as long as the page). The page subscribes no
  * second time: the same answer read twice per burst would only double the call. A refresh keeps
- * the rows on show (no spinner).
+ * the rows on show (no spinner). No event tells how many tests a running step ran (qits-5228): while
+ * a request runs a step that may have tests, the page reads the project's running steps alone every
+ * 10 s for it (`liveStepTests`), never the requests.
  */
 @Component({
   selector: 'app-release-requests-page',
@@ -52,7 +56,12 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
         <ui-spinner [state]="state()" class="min-h-48" [class.hidden]="state() === 'error'">
           <ul class="m-0 flex list-none flex-col gap-2 p-0" [attr.data-qits-source]="source">
             @for (request of requests(); track request.qualifiedId) {
-              <li app-release-request-row [request]="request" [slug]="slug()"></li>
+              <li
+                app-release-request-row
+                [request]="request"
+                [slug]="slug()"
+                [liveTests]="liveTests().get(request.placement?.stepRunId ?? 0)"
+              ></li>
             }
           </ul>
           <p
@@ -78,6 +87,16 @@ export class ReleaseRequestsPage {
   protected readonly requests = this.shared.requests;
 
   protected readonly state = this.shared.state;
+
+  /** The running steps' test counts, by step run id, newer than the requests' own. */
+  protected readonly liveTests = liveStepTests({
+    shown: this.requests,
+    active: () => this.requests().some((request) => placementCountsTests(request.placement)),
+    read: async () => {
+      const projectId = this.selected.project()?.slug;
+      return projectId ? readRunningSteps(projectId) : undefined;
+    },
+  });
 
   /** Reads the list again after a failed read. */
   protected retry(): void {

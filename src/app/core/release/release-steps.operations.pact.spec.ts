@@ -38,6 +38,11 @@ const OPERATIONS: readonly OwnedOperation[] = [
 const STEPS = 'a project with steps running, next and waiting';
 /** A request whose build failed: its step's stored log, a refused cancel and a rerun. */
 const FAILED = 'a mirrored release request whose build failed';
+/** Step 104 runs and counted a part of its tests; two of them failed; or none can guess the total. */
+const COUNTED = 'a release request whose running build step counted a part of its tests';
+const COUNTED_FAILED = 'a release request whose running build step counted failed tests';
+const COUNTED_FIRST =
+  'a release request whose running build step counts the tests of its repository for the first time';
 /** No such request or step: a 404. */
 const MISSING = 'no release request with the given id';
 
@@ -134,6 +139,32 @@ describe('qits-landing-app → qits-release-service pact: the Builds pages', () 
       expect(data?.step?.id).toBe(stepRunId);
       expect(data?.step?.queue?.group).toBe('NEXT');
     }));
+
+  it('show-project-builds: a running step with the tests it ran so far (qits-5228)', () =>
+    given('show-project-builds', COUNTED, PROJECT_RELEASE_STEPS).executeTest(async (server) => {
+      const { projectId } = params(COUNTED, 'listProjectReleaseSteps');
+      const { data, error } = await at(server.url, () =>
+        PROJECT_RELEASE_STEPS.fetch({ path: { projectId } }),
+      );
+      expect(error).toBeUndefined();
+      expect(data?.steps?.find((step) => step.tests)?.tests?.run).toBeGreaterThan(0);
+    }));
+
+  // Its count against a guess with the failed tests' names, and one nobody can guess the total of.
+  for (const state of [COUNTED_FAILED, COUNTED_FIRST]) {
+    it(`show-release-step: the tests it ran, in "${state}" (qits-5228)`, () =>
+      given('show-release-step', state, PROJECT_RELEASE_STEP).executeTest(async (server) => {
+        const { projectId } = params(state, 'getProjectReleaseStep');
+        const stepRunId = stepRunIdOf(state, 'getProjectReleaseStep');
+        const { data, error } = await at(server.url, () =>
+          PROJECT_RELEASE_STEP.fetch({ path: { projectId, stepRunId } }),
+        );
+        expect(error).toBeUndefined();
+        expect(data?.step?.tests?.run).toBeGreaterThan(0);
+        expect(data?.step?.tests?.failedTests).toHaveLength(data?.step?.tests?.failed ?? -1);
+        expect(data?.step?.tests?.expected === null).toBe(state === COUNTED_FIRST);
+      }));
+  }
 
   it('show-release-step: a step of no request of the project is a 404', () =>
     given('show-release-step', MISSING, PROJECT_RELEASE_STEP).executeTest(async (server) => {

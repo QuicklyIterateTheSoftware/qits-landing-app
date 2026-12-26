@@ -30,6 +30,7 @@ import {
   shortShaOrNone,
 } from '$core/release-requests/release-request-model';
 import { plainText } from '$core/release/ansi';
+import { NO_LIVE_TESTS, type LiveStepTests } from '$core/release/live-step-tests';
 import { RELEASE_BUILDS } from '$core/release-requests/release-request.operations';
 import { loadState } from '$core/resources/load-state';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
@@ -247,6 +248,7 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
                           [attempt]="row.runs > 1 ? row.runs : 0"
                           [of]="row.runs"
                           [slug]="slug()"
+                          [liveTests]="counts()"
                         />
                         @if (row.earlier.length) {
                           <details
@@ -276,6 +278,7 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
                                   [attempt]="row.runs - 1 - i"
                                   [of]="row.runs"
                                   [slug]="slug()"
+                                  [liveTests]="counts()"
                                 />
                               </div>
                             }
@@ -298,6 +301,11 @@ export class ReleaseBuilds {
   readonly request = input.required<ReleaseRequest>();
   /** The open project's slug, for the steps' pages. */
   readonly slug = input('');
+  /**
+   * The running steps' test counts the page reads again (qits-5228); none from a page that does not.
+   * The builds themselves are never read for a count.
+   */
+  readonly liveTests = input<LiveStepTests>(NO_LIVE_TESTS);
 
   /**
    * Which disclosures the reader opened or closed, by fold (and worktree): a live read draws the
@@ -361,6 +369,19 @@ export class ReleaseBuilds {
   });
 
   protected readonly folds = computed(() => foldsInOrder(this.answer()));
+
+  /**
+   * The counts shown over the builds' own. The page drops its counts when it reads the request
+   * again, and the builds follow a moment later: until they answer, the last counts stay.
+   */
+  protected readonly counts = linkedSignal<
+    { readonly answer: BuildsAnswer | undefined; readonly live: LiveStepTests },
+    LiveStepTests
+  >({
+    source: () => ({ answer: this.answer(), live: this.liveTests() }),
+    computation: ({ answer, live }, previous) =>
+      previous && previous.source.answer === answer && !live.size ? previous.value : live,
+  });
 
   protected readonly state = computed(() => loadState(this.builds));
 }

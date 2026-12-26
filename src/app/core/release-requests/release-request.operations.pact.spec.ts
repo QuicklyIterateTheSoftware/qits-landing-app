@@ -66,6 +66,10 @@ const STATES = {
   kept: 'a finalized release request that kept the preparation of its fold',
   waitingForMemory: 'a mirrored release request waiting for release memory',
   buildingOnMemory: 'a mirrored release request building on release memory',
+  counted: 'a release request whose running build step counted a part of its tests',
+  countedFailed: 'a release request whose running build step counted failed tests',
+  countedFirst:
+    'a release request whose running build step counts the tests of its repository for the first time',
 } as const;
 
 const RELEASE_OPERATIONS: readonly OwnedOperation[] = [
@@ -261,6 +265,21 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
         );
         expect(request.placement.node).toBeTruthy();
         expect(data?.request?.placement?.node).toBe(request.placement.node);
+      }));
+  }
+
+  // How many tests the step it runs ran so far (qits-5228), with failures, and without a guess.
+  for (const state of [STATES.counted, STATES.countedFailed, STATES.countedFirst]) {
+    it(`show-release-request: the running step's tests, in "${state}"`, () =>
+      given('show-release-request', state, RELEASE_REQUEST).executeTest(async (server) => {
+        const { params } = masters.operation(state, 'getProjectReleaseRequest');
+        const ref = params['qualifiedId'];
+        const { data } = await atRelease(server.url, () =>
+          RELEASE_REQUEST.fetch({ path: { projectId: params['projectId'], ref } }),
+        );
+        const tests = data?.request?.placement?.tests;
+        expect(tests?.run).toBeGreaterThan(0);
+        expect(tests?.expected === null).toBe(state === STATES.countedFirst);
       }));
   }
 

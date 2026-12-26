@@ -11,7 +11,9 @@ import type {
  * What the Builds pages read of one step run (qits-3953): its request (qualified id, state), its
  * project's slug, repository, worktree, phase and step, state and attempt, its place in the queue (group,
  * position, reason, predicted start and finish), its target, the memory it asks for and holds,
- * how it ended (exit code, OOM, failure, detail), its times and durations, and where its log is.
+ * how it ended (exit code, OOM, failure, detail), its times and durations, where its log is, and how
+ * many tests its attempt ran (`tests`, qits-5228; an older qits-release answers none, and the pact
+ * binds them where a recording holds a count).
  */
 const STEP_FIELDS = [
   'id',
@@ -43,6 +45,10 @@ const STEP_FIELDS = [
   'durationSeconds',
   'expectedSeconds',
   'logPath',
+  'tests.run',
+  'tests.failed',
+  'tests.skipped',
+  'tests.expected',
 ] as const;
 
 type Prefixed<P extends string, T extends readonly string[]> = { [K in keyof T]: `${P}${T[K]}` };
@@ -64,8 +70,11 @@ export const LIST_PROJECT_RELEASE_STEPS = [
   'counts.finished',
 ] as const;
 
-/** `PROJECT_RELEASE_STEP` (`getProjectReleaseStep`): one step run, the same row. */
-export const GET_PROJECT_RELEASE_STEP = prefixed('step.');
+/**
+ * `PROJECT_RELEASE_STEP` (`getProjectReleaseStep`): one step run, the same row, with the names of its
+ * first failed tests (qits-5228).
+ */
+export const GET_PROJECT_RELEASE_STEP = [...prefixed('step.'), 'step.tests.failedTests'] as const;
 
 /** `CANCEL_RELEASE_STEP` (`cancelReleaseRequestStep`): the step as the cancel left it. */
 export const CANCELLED_RELEASE_STEP = prefixed('step.');

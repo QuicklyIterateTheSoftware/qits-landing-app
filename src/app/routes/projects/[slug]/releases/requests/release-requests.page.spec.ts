@@ -17,6 +17,8 @@ import {
   queuedRequest,
   requestsInEveryState,
 } from '../../../../../../testing/release-request';
+import { STEP_TESTS_POLL_MS } from '$core/release/live-step-tests';
+import type { ProjectReleaseSteps } from '$core/release/release-steps.consumes';
 import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
 import { participantsOf, requestItems } from '$core/projects/release-requests';
 import { ReleaseRequestsPage } from './release-requests.page';
@@ -257,5 +259,50 @@ describe('ReleaseRequestsPage', () => {
       waiting.queue!.reason!,
     );
     expect(rows[3].querySelector('[data-queue-note]')).toBeNull();
+  });
+
+  describe('the tests a running step ran (qits-5228)', () => {
+    const counted = releaseGoldenMasters.body<{ requests: ReleaseRequestEntry[] }>(
+      'a release request whose running build step counted failed tests',
+      'listProjectReleaseRequests',
+    );
+    const steps = releaseGoldenMasters.body<ProjectReleaseSteps>(
+      'a release request whose running build step counted a part of its tests',
+      'listProjectReleaseSteps',
+    );
+    const STEPS_URL = `/release/api/projects/${project.slug}/steps`;
+    const count = (element: HTMLElement) =>
+      element.querySelector('[data-placement] [data-count]')?.textContent?.trim();
+
+    beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }));
+    afterEach(() => vi.useRealTimers());
+
+    it('shows the count beside the step, and reads the running steps alone for a newer one', async () => {
+      const { element, request, answered } = await render();
+      request.flush(counted);
+      await answered();
+      expect(count(element)).toBe('1812 / ~4019, 2 failed');
+      const row = element.querySelector('li');
+      vi.advanceTimersByTime(STEP_TESTS_POLL_MS);
+      await settle();
+      const poll = http.expectOne((call) => call.url.split('?')[0] === STEPS_URL);
+      expect(poll.request.urlWithParams).toBe(`${STEPS_URL}?state=RUNNING`);
+      const [running] = steps.steps!;
+      poll.flush({ ...steps, steps: [{ ...running, tests: { ...running.tests, run: 2000 } }] });
+      await answered();
+      expect(count(element)).toBe('2000 / ~4019');
+      expect(element.querySelector('li')).toBe(row);
+      http.expectNone(`/release/api/projects/${project.slug}/release-requests`);
+    });
+
+    it('reads nothing while no request runs a step', async () => {
+      const { element, request, answered } = await render();
+      request.flush({ requests: requestsInEveryState() });
+      await answered();
+      expect(element.querySelector('ui-test-count')).toBeNull();
+      vi.advanceTimersByTime(3 * STEP_TESTS_POLL_MS);
+      await settle();
+      http.expectNone((call) => call.url.split('?')[0] === STEPS_URL);
+    });
   });
 });

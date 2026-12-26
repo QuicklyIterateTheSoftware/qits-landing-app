@@ -3595,6 +3595,18 @@
       "route": "projects/:slug/releases/builds/:stepRunId"
     },
     {
+      "provider": "qits-release-service",
+      "state": "a release request whose running build step counted failed tests",
+      "operationId": "getProjectReleaseStep",
+      "route": "projects/:slug/releases/builds/:stepRunId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request whose running build step counts the tests of its repository for the first time",
+      "operationId": "getProjectReleaseStep",
+      "route": "projects/:slug/releases/builds/:stepRunId"
+    },
+    {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
@@ -3623,6 +3635,12 @@
     {
       "provider": "qits-release-service",
       "state": "a project with steps running, next and waiting",
+      "operationId": "listProjectReleaseSteps",
+      "route": "projects/:slug/releases/builds"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request whose running build step counted a part of its tests",
       "operationId": "listProjectReleaseSteps",
       "route": "projects/:slug/releases/builds"
     },
@@ -3908,6 +3926,24 @@
     },
     {
       "provider": "qits-release-service",
+      "state": "a release request whose running build step counted a part of its tests",
+      "operationId": "getProjectReleaseRequest",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request whose running build step counted failed tests",
+      "operationId": "getProjectReleaseRequest",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request whose running build step counts the tests of its repository for the first time",
+      "operationId": "getProjectReleaseRequest",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
       "state": "a release request whose test report was pruned",
       "operationId": "getReleaseRequestTestReport",
       "route": "projects/:slug/releases/requests/:requestId"
@@ -4013,6 +4049,12 @@
     {
       "provider": "qits-release-service",
       "state": "a project with steps running, next and waiting",
+      "operationId": "listProjectReleaseRequests",
+      "route": "projects/:slug/releases/requests"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request whose running build step counted failed tests",
       "operationId": "listProjectReleaseRequests",
       "route": "projects/:slug/releases/requests"
     },

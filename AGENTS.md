@@ -55,7 +55,9 @@ to minutes; and what the public ingress serves, read again every 30 s while the 
 visible (`PublicEdgeRead`, `PUBLIC_EDGE_POLL_MS`, qits-5261): a service that disconnects from it, or a
 request, is no event; and the nodes' memory, CPU and storage, read again every 15 s while a Nodes page is
 visible (`NodeResourcesRead`, `NODE_RESOURCES_POLL_MS`, qits-5331): the agents send them as often and
-nodes-control announces none. A subscriber narrows by
+nodes-control announces none; and how many tests a running release step ran so far, read again every
+10 s while a running build or automation step is on the page and the page visible (`liveStepTests`,
+`STEP_TESTS_POLL_MS`, `core/release/live-step-tests.ts`, qits-5228). A subscriber narrows by
 event name and by the ids the payload names (`payloadIds`: project, request, run, work
 item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project
 only by its slug, through `core/events/project-ref.ts`, qits-4958: `projectSlug`, else a `projectId`
@@ -1905,8 +1907,16 @@ and a read again of the step keeps the lines and the scroll. Once the container 
 the one the service kept (`STORED`, paged by `stored:<offset>`; `cut` says where lines were left
 out), read to its end; then Download log saves it as plain text. Both pages follow
 `RELEASE_STEP_EVENTS` (`core/release/release-step-events.ts`: the step and request events, with and
-without the `shadow.` prefix); the log takes the step's state from its page. Nothing polls; a live
-step's elapsed time ticks from `startedAt` (`ticking`, `core/time/clock.ts`). On a request's page
+without the `shadow.` prefix); the log takes the step's state from its page. A live
+step's elapsed time ticks from `startedAt` (`ticking`, `core/time/clock.ts`). Only a step's test
+count is polled (qits-5228): `ui-test-count` shows `1812 / ~4019, 2 failed` for a running step,
+`1812 tests` without an expected total or past it, and for an ended step what it counted; a screen
+reader reads a sentence instead, and no live region announces it (`testCount`,
+`core/release/step-tests.ts`). It is on a step's row, its page (with the failed tests' names), its
+chip on a request's Builds tab, and beside the step a request runs now, on its page and in the
+list. `liveStepTests` reads the running steps alone (the step's page: that step alone) and lays
+their counts over the page's own answer, which is not read again: the log, the scroll and what is
+open stay. A new answer of the page drops the counts read before it. On a request's page
 (qits-4008) the step it runs now links to its step page (`open-request-step`, the placement's
 `stepRunId`), and a request whose build is red opens the failing step's output on its Overview
 (`buildVerdict.stepRunId`), with a link to the step. The request's Builds tab (qits-4009,

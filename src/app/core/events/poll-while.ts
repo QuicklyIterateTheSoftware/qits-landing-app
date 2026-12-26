@@ -31,7 +31,8 @@ export interface PollWhileOptions {
  * runner's sign-in flow, which moves on with no event (`target-sign-in.ts`; it was a qits-ci run's
  * live output until qits-ci was retired), and what the public ingress does (`public-edge-read.ts`,
  * qits-5261), and the memory, CPU and storage of the nodes, which their agents send every 15 s
- * (`node-resources-read.ts`, qits-5331). So while `active()` holds AND the document is visible,
+ * (`node-resources-read.ts`, qits-5331), and how many tests a running release step ran so far
+ * (`core/release/live-step-tests.ts`, qits-5228). So while `active()` holds AND the document is visible,
  * `refresh` runs every `everyMs`; it stops as soon as either ends (a finished flow, a hidden tab)
  * and starts again when both hold. Everything an event does announce still follows the event
  * (`refreshOn`), never this.

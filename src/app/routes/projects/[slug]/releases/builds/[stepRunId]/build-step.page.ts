@@ -27,6 +27,8 @@ import {
   aboutStep,
   RELEASE_STEP_EVENTS,
 } from '$core/release/release-step-events';
+import { liveStepTests, readStep } from '$core/release/live-step-tests';
+import { countsTests, failedTests } from '$core/release/step-tests';
 import type { ReleaseStep } from '$core/release/release-steps.consumes';
 import {
   CANCEL_RELEASE_STEP,
@@ -61,6 +63,7 @@ import type { Action } from '$ui/components/action-button/action';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { TestCountView } from '$ui/components/test-count/test-count';
 
 /**
  * One step run of the open project, at `/projects/<slug>/releases/builds/<stepRunId>` (qits-3953):
@@ -71,7 +74,9 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  *   why it was skipped (its detail, qits-4253).
  * - Facts: its request (the request's page, `open-build-step-request`), repository, worktree,
  *   target, memory asked for and held, queued, started, ended, how long it ran against what it
- *   usually takes, and the predicted start and finish.
+ *   usually takes, how many tests it ran (`ui-test-count`, qits-5228), and the predicted start and
+ *   finish.
+ * - Failed tests: the first 20 names its count has, and how many more there are.
  * - Log: `app-step-log`, live while the step runs, the stored tail after.
  * - Cancel (a live step; the first press asks for an optional reason and "Confirm cancel?") and
  *   Rerun (an ended step: runs again the pipeline that holds it, then opens the step the service
@@ -84,7 +89,9 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * Staleness (qits-1270): while the step is live, `RELEASE_STEP_EVENTS` naming the open project
  * (`aboutProjectSteps`: another step's start moves this one's place in the queue); once it ended,
  * only events of its own step or request (`aboutStep`) → the step, debounced 1 s. The log follows
- * its own step's events (`app-step-log`). No polling: only the clock moves (`ticking`).
+ * its own step's events (`app-step-log`). The clock moves (`ticking`) while the step is live. No event
+ * tells its test count: while it runs and may have tests, the step alone is read every 10 s for it
+ * (`liveStepTests`), which leaves the step on show, and so its log, as it is.
  */
 @Component({
   selector: 'app-build-step-page',
@@ -98,6 +105,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
     QitsField,
     Spinner,
     StepLog,
+    TestCountView,
   ],
   host: { class: 'block' },
   template: `
@@ -302,6 +310,12 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                 >
                   {{ duration(step) }}
                 </dd>
+                @if (tests(); as tests) {
+                  <dt class="text-fg-muted">Tests</dt>
+                  <dd class="m-0" [fieldOf]="step" [qitsField]="marks.tests" data-tests>
+                    <ui-test-count [tests]="tests" [live]="live(step.state)" />
+                  </dd>
+                }
                 @if (
                   until(step.queue?.predictedStartAt) &&
                   (step.queue?.group === 'NEXT' || step.queue?.group === 'WAITING')
@@ -330,6 +344,35 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                   </dd>
                 }
               </dl>
+
+              @if (failed().names.length) {
+                <section class="mb-6" aria-labelledby="build-step-failed-tests" data-failed-tests>
+                  <h2 id="build-step-failed-tests" class="mt-0 mb-2 text-base font-semibold">
+                    Failed tests
+                  </h2>
+                  <div class="rounded-md border border-danger-line bg-danger-soft px-3 py-2">
+                    <ul
+                      class="m-0 flex list-none flex-col gap-1 p-0 font-mono text-xs"
+                      [fieldOf]="step"
+                      [qitsField]="marks.failedTests"
+                    >
+                      @for (name of failed().names; track $index) {
+                        <li class="wrap-anywhere">{{ name }}</li>
+                      }
+                    </ul>
+                    @if (failed().more; as more) {
+                      <p
+                        class="mt-1 mb-0 text-xs text-fg-soft"
+                        [fieldOf]="step"
+                        [qitsField]="marks.failedTests"
+                        data-more-failed
+                      >
+                        and {{ more }} more
+                      </p>
+                    }
+                  </div>
+                </section>
+              }
 
               <section aria-labelledby="build-step-log">
                 <h2 id="build-step-log" class="mt-0 mb-2 text-base font-semibold">Log</h2>
@@ -424,6 +467,29 @@ export class BuildStepPage {
   /** The time the elapsed time and the predictions are counted to. */
   private readonly now = ticking(() => isLiveStep(this.shown()?.state));
 
+  /** The step's test count, read again while it runs and may have tests (qits-5228). */
+  private readonly liveTests = liveStepTests({
+    shown: this.shown,
+    active: () => {
+      const step = this.shown();
+      return !!step && countsTests(step);
+    },
+    read: async () => {
+      const projectId = this.projectId();
+      const id = this.shown()?.id;
+      return projectId && typeof id === 'number' ? readStep(projectId, id) : undefined;
+    },
+  });
+
+  /** The newest count of the step; none while nothing was counted. */
+  protected readonly tests = computed(() => {
+    const step = this.shown();
+    return this.liveTests().get(step?.id ?? 0) ?? step?.tests;
+  });
+
+  /** The failed tests that count names. */
+  protected readonly failed = computed(() => failedTests(this.tests()));
+
   /** What Cancel or Rerun was refused with, in words. */
   protected readonly refusal = signal<string | null>(null);
   /** What a rerun said it runs again. */
@@ -469,6 +535,7 @@ export class BuildStepPage {
   protected readonly marks = MARKS;
   protected readonly stateLabel = stepStateLabel;
   protected readonly requestStateLabel = requestStateLabel;
+  protected readonly live = isLiveStep;
   protected readonly tone = stepTone;
   protected readonly place = (step: ReleaseStep) => queueChip(step.queue);
   protected readonly mb = formatMb;
@@ -573,6 +640,8 @@ const MARKS = {
   target: { derived: ['targetName', 'startedAt'] },
   memory: { derived: ['memoryMb', 'memoryHeldMb'] },
   duration: { derived: ['state', 'startedAt', 'durationSeconds', 'expectedSeconds'] },
+  tests: { derived: ['tests', 'state'] },
+  failedTests: { derived: ['tests'] },
   predictedStart: { derived: ['queue.predictedStartAt', 'queue.group'] },
   predictedFinish: { derived: ['queue.predictedFinishAt', 'queue.group'] },
   log: { derived: ['id', 'requestQualifiedId', 'state', 'logPath'] },

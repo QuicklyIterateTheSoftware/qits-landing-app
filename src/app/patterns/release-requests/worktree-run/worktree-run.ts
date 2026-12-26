@@ -8,7 +8,7 @@ import {
   PREPARER_EXPLAINED,
   readJob,
 } from '$core/release-requests/release-builds';
-import type { FoldPipeline } from '$core/release-requests/release-builds.consumes';
+import type { FoldPipeline, RunStep } from '$core/release-requests/release-builds.consumes';
 import type { StepState } from '$core/release-requests/release-lifecycle';
 import {
   formatInstant,
@@ -16,8 +16,11 @@ import {
   shortShaOrNone,
 } from '$core/release-requests/release-request-model';
 import { plainText } from '$core/release/ansi';
+import { NO_LIVE_TESTS, type LiveStepTests } from '$core/release/live-step-tests';
+import { isLiveStep } from '$core/release/release-steps';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { Popover } from '$ui/components/popover/popover';
+import { TestCountView } from '$ui/components/test-count/test-count';
 
 /** A state's chip tone, as the lifecycle colours it. */
 const TONES: Readonly<Record<StepState, ChipTone>> = {
@@ -38,7 +41,8 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
  * then its jobs (qits-4253, `readJob`), each a group of its own: its title on a line (`Checkout · on
  * the node's preparer`, by the phases of its steps and its place; the word "preparer" is explained in
  * a popover, on hover, focus or a tap), then its steps, wrapping below it. Each step is a chip that
- * opens the step's page with its terminal output (`open-fold-step`).
+ * opens the step's page with its terminal output (`open-fold-step`), and beside it how many tests the
+ * step ran (`ui-test-count`, qits-5228).
  *
  * A job's skipped steps fold into one line (`3 steps kept from the fold build`, `4 steps skipped`);
  * opened, it lists them as links with the service's own sentence. A release working in the fold
@@ -50,7 +54,7 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
 @Component({
   selector: 'app-worktree-run',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, Popover, QitsEntity, QitsExit, QitsField],
+  imports: [Chip, Popover, QitsEntity, QitsExit, QitsField, TestCountView],
   host: { class: 'block' },
   template: `
     <div [qitsEntity]="run()" entityKey="id" data-run>
@@ -120,7 +124,7 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
           @if (job.steps.length) {
             <ul class="m-0 mt-0.5 flex list-none flex-wrap items-center gap-1 p-0">
               @for (step of job.steps; track step.id) {
-                <li class="flex">
+                <li class="flex flex-wrap items-center gap-x-1">
                   <a
                     class="no-underline hover:underline"
                     [qitsExit]="opening.step"
@@ -135,6 +139,16 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
                       [qitsField]="marks.jobs"
                     />
                   </a>
+                  @if (testsOf(step); as tests) {
+                    <ui-test-count
+                      class="mr-1 text-fg-soft"
+                      [tests]="tests"
+                      [live]="live(step.state)"
+                      [fieldOf]="run()"
+                      [qitsField]="marks.jobs"
+                      data-tests
+                    />
+                  }
                 </li>
               }
             </ul>
@@ -196,6 +210,8 @@ export class WorktreeRun {
   readonly of = input(1);
   /** The open project's slug, for the steps' pages. */
   readonly slug = input('');
+  /** The running steps' test counts that are newer than the run's own (qits-5228). */
+  readonly liveTests = input<LiveStepTests>(NO_LIVE_TESTS);
 
   /** A step chip opens the step's page, with its terminal output (qits-4009). */
   protected readonly opening = outcomes('open-fold-step', {
@@ -215,6 +231,13 @@ export class WorktreeRun {
   protected readonly ago = (iso: string | null | undefined) => formatRelativeTime(iso);
   protected readonly word = buildWord;
   protected readonly marks = MARKS;
+
+  protected readonly live = isLiveStep;
+
+  /** The step's test count, the newest that was read. */
+  protected testsOf(step: RunStep) {
+    return this.liveTests().get(step.id ?? 0) ?? step.tests;
+  }
 
   protected tone(word: string | null | undefined): ChipTone {
     return TONES[buildStateOf(word)];

@@ -28,6 +28,10 @@ import { shootShellMenus } from '../../../../../../../testing/browser/shell-menu
 const STEPS = 'a project with steps running, next and waiting';
 const FAILED = 'a mirrored release request whose build failed';
 const MISSING = 'no release request with the given id';
+/** Step 104 runs and counted its tests (qits-5228): two failed; or their total cannot be guessed. */
+const COUNTED_FAILED = 'a release request whose running build step counted failed tests';
+const COUNTED_FIRST =
+  'a release request whose running build step counts the tests of its repository for the first time';
 const NOW = new Date('2026-01-01T00:01:00Z');
 
 describe('BuildStepPage (screenshots)', () => {
@@ -137,6 +141,36 @@ describe('BuildStepPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('failed', { kind: 'DATA' });
+  });
+
+  /** Step 104 of `state`, running, its tests counted so far and its log not yet answered. */
+  async function counted(state: string) {
+    const { opened, read } = await render(104);
+    const recorded = await goldenMaster(state, 'getProjectReleaseStep', 'qits-release');
+    read().flush(recorded);
+    await opened.settled();
+    logOf(recorded.step);
+    return { opened, step: recorded.step, view: page.elementLocator(opened.page) };
+  }
+
+  it('counts a running step’s tests and names the failed ones', async () => {
+    const { opened, step, view } = await counted(COUNTED_FAILED);
+    await expect.element(view.getByText('1812 / ~4019, 2 failed')).toBeVisible();
+    const failed = view.getByRole('region', { name: 'Failed tests' });
+    for (const name of step.tests!.failedTests) {
+      await expect.element(failed).toMatchTextContent(name);
+    }
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('tests-failed', { kind: 'DATA' });
+  });
+
+  it('counts a running step’s tests where the total cannot be guessed', async () => {
+    const { opened, view } = await counted(COUNTED_FIRST);
+    await expect.element(view.getByText('1812 tests', { exact: true })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('tests-first', { kind: 'DATA' });
   });
 
   it('cancel-release-step cancelled: Cancel, a reason, Confirm: the step ends cancelled', async () => {

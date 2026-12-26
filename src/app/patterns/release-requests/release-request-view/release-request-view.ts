@@ -90,6 +90,7 @@ import { BranchBoxesView, type CommitEntry } from '$ui/components/branch-boxes/b
 import { branchBoxes, hasParents, unsortedBoxes } from '$core/release-requests/branch-boxes';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { TestCountView } from '$ui/components/test-count/test-count';
 import { CommitChangesView } from '$patterns/release-requests/commit-changes/commit-changes';
 import { ReleaseChangesView } from '$patterns/release-requests/release-changes/release-changes';
 import { ReleaseBuilds } from '$patterns/release-requests/release-builds/release-builds';
@@ -104,6 +105,8 @@ import { releaseTabOf, releaseTabs, type ReleaseTab } from '$core/release-reques
 import { ReleaseLaneHeader } from '$patterns/release-requests/release-lane-header/release-lane-header';
 import { isLiveTicking, liveReleaseSeconds, releaseTimingOf } from '$core/release/last-release';
 import { RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
+import { liveStepTests, readRunningSteps } from '$core/release/live-step-tests';
+import { placementCountsTests } from '$core/release/step-tests';
 import { ticking } from '$core/time/clock';
 import { formatSeconds } from '$core/time/duration';
 import {
@@ -241,7 +244,9 @@ const UNATTENDED_TITLE =
  * request → its automations, while the overview is open. The threads'
  * events, and a state move or change of the request (a new fold moves the anchors) → its threads,
  * while Comments or Changes is open. The project's repositories follow a `SCMPublishCommit` to
- * the wrapper's main branch (`movesWrapper`).
+ * the wrapper's main branch (`movesWrapper`). No event tells how many tests the running step ran
+ * (qits-5228): while the request runs a step that may have tests, its running steps alone are read
+ * every 10 s for it (`liveStepTests`), and none of the reads above is made for it.
  */
 /**
  * What the request itself is read again after: its own events, and its steps' (qits-3961: a step
@@ -306,6 +311,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
     Spinner,
     StepLog,
     FailureList,
+    TestCountView,
   ],
   host: { class: 'block' },
   template: `
@@ -492,6 +498,9 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                       >{{ now.label }}</span
                     >
                   }
+                  @if (now.running && tests(); as tests) {
+                    <ui-test-count [tests]="tests" live data-tests />
+                  }
                 </p>
               }
 
@@ -646,7 +655,12 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                   [slug]="slug()"
                 />
               } @else if (tab() === 'builds') {
-                <app-release-builds class="mt-4" [request]="request" [slug]="slug()" />
+                <app-release-builds
+                  class="mt-4"
+                  [request]="request"
+                  [slug]="slug()"
+                  [liveTests]="liveTests()"
+                />
               } @else if (tab() === 'tests') {
                 <app-release-tests
                   class="mt-4"
@@ -1301,6 +1315,26 @@ export class ReleaseRequestView implements OpenReleaseRequest {
 
   /** The request, once read. */
   protected readonly row = computed(() => this.answer()?.request);
+
+  /**
+   * The running steps' test counts, by step run id (qits-5228): read again while the request runs a
+   * step that may have tests, for the line that names it and the Builds tab.
+   */
+  protected readonly liveTests = liveStepTests({
+    shown: this.row,
+    active: () => placementCountsTests(this.row()?.placement),
+    read: async () => {
+      const projectId = this.projectId();
+      const request = this.row()?.qualifiedId;
+      return projectId && request ? readRunningSteps(projectId, { request }) : undefined;
+    },
+  });
+
+  /** The test count of the step the request runs now, the newest that was read. */
+  protected readonly tests = computed(() => {
+    const placement = this.row()?.placement;
+    return this.liveTests().get(placement?.stepRunId ?? 0) ?? placement?.tests;
+  });
 
   protected readonly duration = formatSeconds;
 

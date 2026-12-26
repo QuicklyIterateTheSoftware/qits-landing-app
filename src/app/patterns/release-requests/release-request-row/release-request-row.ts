@@ -22,12 +22,14 @@ import {
   queueChip,
   queueForecastAt,
 } from '$core/release/release-steps';
+import type { StepTests } from '$core/release/step-tests';
 import { ticking } from '$core/time/clock';
 import { formatSeconds } from '$core/time/duration';
 import { attentionOf, lifecycleSummary } from '$core/release-requests/release-lifecycle';
 import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { Chip, chipClass } from '$ui/components/chip/chip';
 import { LifecycleLine } from '$ui/components/lifecycle-line/lifecycle-line';
+import { TestCountView } from '$ui/components/test-count/test-count';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
 
 /**
@@ -50,7 +52,7 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
  * `queueChip`: `running`, `next #2`, `waiting`), and below, why it waits and when it is predicted to
  * start and finish (`queueForecastAt`). Above that, where it runs and what it does there (qits-3961):
  * its node and its container's memory (`placementNode`), and the step it runs or what it waits for
- * (`placementNow`).
+ * (`placementNow`), with how many tests that step ran so far (`ui-test-count`, qits-5228).
  *
  * The row is a component of its own so that what it shows is traced to the client's answer (its
  * `request` input is a `ReleaseRequestEntry`) and carries the data marks (qits-2141): the row is
@@ -59,7 +61,16 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
 @Component({
   selector: 'li[app-release-request-row]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AgentName, Chip, LifecycleLine, QitsEntity, QitsExit, QitsField, ReleaseWithdraw],
+  imports: [
+    AgentName,
+    Chip,
+    LifecycleLine,
+    QitsEntity,
+    QitsExit,
+    QitsField,
+    ReleaseWithdraw,
+    TestCountView,
+  ],
   host: {
     class: 'rounded-md border px-3 py-2',
     '[class]':
@@ -281,6 +292,15 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
             data-now
             >{{ now.label }}</span
           >
+          @if (now.running && tests(); as tests) {
+            <ui-test-count
+              [tests]="tests"
+              live
+              [fieldOf]="row"
+              [qitsField]="{ derived: ['placement', 'placement.tests'] }"
+              data-tests
+            />
+          }
         </p>
       }
       @if (row.queue?.reason || forecast(row.queue)) {
@@ -314,6 +334,10 @@ export class ReleaseRequestRow {
   readonly request = input.required<ReleaseRequestEntry>();
   /** The open project's slug, the links' param. */
   readonly slug = input.required<string>();
+
+  /** The running step's test count, where the page has a newer one than the request (qits-5228). */
+  readonly liveTests = input<StepTests | undefined>();
+  protected readonly tests = computed(() => this.liveTests() ?? this.request().placement?.tests);
 
   protected readonly summary = lifecycleSummary;
   protected readonly plain = plainText;

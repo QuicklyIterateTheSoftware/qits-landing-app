@@ -15,6 +15,8 @@ import { SelectedProject } from '$core/projects/selected-project';
 import { aboutProjectSteps, RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import type { ProjectReleaseSteps, ReleaseStepRow } from '$core/release/release-steps.consumes';
 import { PROJECT_RELEASE_STEPS } from '$core/release/release-steps.operations';
+import { liveStepTests, readRunningSteps } from '$core/release/live-step-tests';
+import { countsTests } from '$core/release/step-tests';
 import {
   endedAs,
   filtered,
@@ -41,6 +43,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { TestCountView } from '$ui/components/test-count/test-count';
 
 /** No steps yet. */
 const NO_STEPS: ProjectReleaseSteps = {
@@ -62,8 +65,8 @@ const NO_STEPS: ProjectReleaseSteps = {
  * log, `open-release-step`), its request's qualified id (the request's page,
  * `open-build-request`), repository, and its worktree by kind with where its job runs (`release
  * 2026.1222.2044 · on the preparer`, qits-4253; the raw name in the title); then its target, the memory it asks for and
- * holds, when it was queued, started and ended, how long it ran against what it usually takes, and
- * what the queue predicts; then why it waits, or how it ended (exit code, OOM, failure).
+ * holds, when it was queued, started and ended, how long it ran against what it usually takes, how
+ * many tests it ran (`ui-test-count`, qits-5228), and what the queue predicts; then why it waits, or how it ended (exit code, OOM, failure).
  *
  * The filters are the query, sent to the service as they are: `?state=` (a group, `LIVE`, or
  * `FAILED`), `?repository=` (a name), `?request=` (a qualified id; the request page's Builds link
@@ -74,9 +77,10 @@ const NO_STEPS: ProjectReleaseSteps = {
  *
  * Staleness (qits-1270): `RELEASE_STEP_EVENTS` (`ReleaseRequestStepChanged`,
  * `ReleaseRequestStateChanged`, `ReleaseRequestChanged`, with or without the `shadow.` prefix)
- * naming the open project (`aboutProjectSteps`) → the steps, debounced 1 s. No polling: only the
- * page's clock moves (`ticking`), once a second while a step is live, for the elapsed times and the
- * predictions.
+ * naming the open project (`aboutProjectSteps`) → the steps, debounced 1 s. The page's clock
+ * moves (`ticking`) once a second while a step is live, for the elapsed times and the predictions.
+ * No event tells a running step's test count: while one runs that may have tests, the running steps
+ * alone are read every 10 s for it (`liveStepTests`).
  */
 @Component({
   selector: 'app-project-builds-page',
@@ -91,6 +95,7 @@ const NO_STEPS: ProjectReleaseSteps = {
     QitsField,
     RouterLink,
     Spinner,
+    TestCountView,
   ],
   host: { class: 'block' },
   template: `
@@ -282,6 +287,15 @@ const NO_STEPS: ProjectReleaseSteps = {
                               >{{ duration(step) }}</span
                             >
                           }
+                          @if (tests(step); as tests) {
+                            <ui-test-count
+                              [tests]="tests"
+                              [live]="live(step.state)"
+                              [fieldOf]="step"
+                              [qitsField]="marks.tests"
+                              data-tests
+                            />
+                          }
                           @if (forecast(step); as forecast) {
                             <span [fieldOf]="step" [qitsField]="marks.forecast" data-forecast>{{
                               forecast
@@ -408,12 +422,23 @@ export class ProjectBuildsPage {
   ]);
 
   /** Whether a step is live: the clock ticks only then. */
-  private readonly live = computed(() =>
+  private readonly anyLive = computed(() =>
     (this.answer().steps ?? []).some((step) => isLiveStep(step.state)),
   );
 
   /** The time the elapsed times and predictions are counted to. */
-  private readonly now = ticking(() => this.live());
+  private readonly now = ticking(() => this.anyLive());
+
+  /** The running steps' test counts, read again while one runs that may have tests (qits-5228). */
+  private readonly liveTests = liveStepTests({
+    shown: this.answer,
+    active: () => (this.answer().steps ?? []).some(countsTests),
+    read: async () => {
+      const projectId = this.projectId();
+      const { repository, request } = stepQueryOf(this.filters());
+      return projectId ? readRunningSteps(projectId, { repository, request }) : undefined;
+    },
+  });
 
   protected readonly state = computed((): LoadState => loadState(this.steps));
 
@@ -443,6 +468,7 @@ export class ProjectBuildsPage {
   protected readonly on = 'border-accent-line bg-accent-soft text-accent';
   protected readonly off = 'border-line bg-surface text-fg-soft';
   protected readonly stateLabel = stepStateLabel;
+  protected readonly live = isLiveStep;
   protected readonly tone = stepTone;
   protected readonly worktree = worktreeAndPlace;
   protected readonly mb = formatMb;
@@ -467,6 +493,11 @@ export class ProjectBuildsPage {
 
   protected late(step: ReleaseStepRow): boolean {
     return overdue(step, this.at());
+  }
+
+  /** The step's test count, the newest that was read. */
+  protected tests(step: ReleaseStepRow) {
+    return this.liveTests().get(step.id ?? 0) ?? step.tests;
   }
 
   protected forecast(step: ReleaseStepRow): string {
@@ -506,6 +537,7 @@ const MARKS = {
   startedAt: { derived: ['startedAt'] },
   finishedAt: { derived: ['finishedAt'] },
   duration: { derived: ['state', 'startedAt', 'durationSeconds', 'expectedSeconds'] },
+  tests: { derived: ['tests', 'state'] },
   forecast: { derived: ['queue.group', 'queue.predictedStartAt', 'queue.predictedFinishAt'] },
   reason: { derived: ['queue.reason'] },
   ended: { derived: ['state', 'exitCode', 'oomKilled', 'failure'] },

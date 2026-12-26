@@ -35,7 +35,8 @@ export const GET_PROJECT = ['project.name', 'project.slug'] as const;
  * ended), which every reader keeps, and each request's `queue` says where it stands: `running`,
  * `next #2`, `waiting` with its reason, and the predicted finish. qits-3961: `placement` says
  * where it runs and what it does there: its node and its container's memory, and the step it runs
- * or what it waits for (`placementNode`, `placementNow`).
+ * or what it waits for (`placementNode`, `placementNow`), and how many tests that step ran so far
+ * (`placement.tests`, qits-5228).
  */
 export const LIST_PROJECT_RELEASE_REQUESTS = [
   'requests[].qualifiedId',
@@ -96,6 +97,10 @@ export const LIST_PROJECT_RELEASE_REQUESTS = [
   'requests[].placement.waitNode',
   'requests[].placement.detail',
   'requests[].placement.stepRunId',
+  'requests[].placement.tests.run',
+  'requests[].placement.tests.failed',
+  'requests[].placement.tests.skipped',
+  'requests[].placement.tests.expected',
   'requests[].releaseSeconds',
   'requests[].p95ReleaseSeconds',
   'requests[].timing.elapsedSeconds',

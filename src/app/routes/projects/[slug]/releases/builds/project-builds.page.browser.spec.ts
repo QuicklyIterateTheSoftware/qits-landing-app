@@ -22,6 +22,8 @@ import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
  * (`open-build-request`). The page each leaves for is its own spec's (`leftFor`).
  */
 const STEPS = 'a project with steps running, next and waiting';
+/** Step 104 runs and counted a part of its tests (qits-5228). */
+const COUNTED = 'a release request whose running build step counted a part of its tests';
 const NOW = new Date('2026-01-01T00:01:00Z');
 
 describe('ProjectBuildsPage (screenshots)', () => {
@@ -82,6 +84,19 @@ describe('ProjectBuildsPage (screenshots)', () => {
       }
     },
   );
+
+  it('counts the tests of a running step against the expected total', async () => {
+    const { opened, read } = await render();
+    read().flush(await goldenMaster(COUNTED, 'listProjectReleaseSteps', 'qits-release'));
+    await opened.settled();
+    const running = page.elementLocator(
+      opened.page.querySelector('section[data-group="RUNNING"] [data-tests]')!,
+    );
+    await expect.element(running.getByText('1812 / ~4019')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('tests', { kind: 'DATA' });
+  });
 
   it('keeps every row on screen at 390px', async () => {
     const opened = await shown();

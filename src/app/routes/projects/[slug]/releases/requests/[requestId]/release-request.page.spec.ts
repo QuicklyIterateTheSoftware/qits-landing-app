@@ -22,6 +22,9 @@ import {
   type EventSourceLike,
 } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
+import { STEP_TESTS_POLL_MS } from '$core/release/live-step-tests';
+import type { ProjectReleaseSteps } from '$core/release/release-steps.consumes';
+import type { ReleaseBuilds } from '$core/release-requests/release-builds.consumes';
 import {
   githostGoldenMaster,
   goldenMaster,
@@ -289,6 +292,106 @@ describe('ReleaseRequestPage', () => {
       expect(folds[1].textContent).toContain('Main moved since the fold');
       const tab = element.querySelector('nav[aria-label="Release request views"] a[aria-current]');
       expect(tab?.textContent?.trim()).toBe('Builds');
+    });
+  });
+
+  describe('the tests its running step ran (qits-5228)', () => {
+    const counted = releaseGoldenMasters.body<{ request: ReleaseRequestDto }>(
+      'a release request whose running build step counted failed tests',
+      'getProjectReleaseRequest',
+    );
+    const steps = releaseGoldenMasters.body<ProjectReleaseSteps>(
+      'a release request whose running build step counted a part of its tests',
+      'listProjectReleaseSteps',
+    );
+    const ref = counted.request.qualifiedId;
+    const STEPS_URL = `/release/api/projects/${project.slug}/steps`;
+    const count = (element: HTMLElement, within = '[data-placement]') =>
+      element.querySelector(`${within} [data-count]`)?.textContent?.trim();
+    /** The poll's read, answered with step 104 running at `run` tests. */
+    const answerPoll = (run: number) => {
+      const poll = http.expectOne((call) => call.url.split('?')[0] === STEPS_URL);
+      const [running] = steps.steps!;
+      poll.flush({ ...steps, steps: [{ ...running, tests: { ...running.tests, run } }] });
+      return poll.request.urlWithParams;
+    };
+    /** Answers what the page reads after the request with an error. */
+    const refuseRest = () => {
+      for (const call of http.match(() => true)) {
+        call.flush(null, { status: 500, statusText: 'Server Error' });
+      }
+    };
+
+    beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }));
+    afterEach(() => vi.useRealTimers());
+
+    it('shows the count beside the step, and reads its running steps alone for a newer one', async () => {
+      const { element, answered } = await render(ref);
+      read(ref).flush(counted);
+      await answered();
+      refuseRest();
+      await answered();
+      expect(count(element)).toBe('1812 / ~4019, 2 failed');
+      vi.advanceTimersByTime(STEP_TESTS_POLL_MS);
+      await settle();
+      expect(answerPoll(2000)).toBe(`${STEPS_URL}?request=${ref}&state=RUNNING`);
+      await answered();
+      expect(count(element)).toBe('2000 / ~4019');
+      // Neither the request nor anything that follows it was read again.
+      expect(http.match(() => true)).toHaveLength(0);
+    });
+
+    it('stops while the page is hidden', async () => {
+      const { answered } = await render(ref);
+      read(ref).flush(counted);
+      await answered();
+      refuseRest();
+      await answered();
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+      try {
+        document.dispatchEvent(new Event('visibilitychange'));
+        await answered();
+        vi.advanceTimersByTime(3 * STEP_TESTS_POLL_MS);
+        await settle();
+        expect(http.match(() => true)).toHaveLength(0);
+      } finally {
+        delete (document as { visibilityState?: string }).visibilityState;
+      }
+    });
+
+    it('reads nothing without a running step', async () => {
+      const { element, answered } = await render(request.qualifiedId);
+      read(request.qualifiedId).flush(recorded);
+      await answered();
+      refuseRest();
+      await answered();
+      expect(element.querySelector('ui-test-count')).toBeNull();
+      vi.advanceTimersByTime(3 * STEP_TESTS_POLL_MS);
+      await settle();
+      expect(http.match(() => true)).toHaveLength(0);
+    });
+
+    it('shows the newer count on the Builds tab too, without reading the builds again', async () => {
+      const { element, answered } = await render(ref, 'builds');
+      read(ref).flush(counted);
+      await answered();
+      const builds = releaseGoldenMasters.body<ReleaseBuilds>(
+        'a release request folded again after its release failed',
+        'getReleaseRequestBuilds',
+      );
+      // Derived from the recording: its step 104 (build/npm test) still runs.
+      const step = builds.folds![0].pipelines![0].jobs![1].steps![0];
+      expect(step.id).toBe(104);
+      step.state = 'RUNNING';
+      http.expectOne(releaseUrl(counted.request, '/builds')).flush(builds);
+      refuseRest();
+      await answered();
+      vi.advanceTimersByTime(STEP_TESTS_POLL_MS);
+      await settle();
+      answerPoll(2000);
+      await answered();
+      expect(count(element, 'app-worktree-run')).toBe('2000 / ~4019');
+      expect(http.match(() => true)).toHaveLength(0);
     });
   });
 

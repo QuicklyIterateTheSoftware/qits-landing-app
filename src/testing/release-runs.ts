@@ -28,6 +28,7 @@ const job = (name: string, place: RunJob['place'], steps: readonly StepLine[]): 
     step,
     state,
     detail,
+    tests: null,
   })),
 });
 const run = (

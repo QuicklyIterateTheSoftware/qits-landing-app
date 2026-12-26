@@ -85,6 +85,11 @@ const FAILED_BUILD = 'a mirrored release request whose build failed';
 /** qits-release's request running step 104 (build/npm test) on a node (qits-3961). */
 const BUILDING = 'a mirrored release request building on release memory';
 
+/** Its step 104 runs and counted its tests (qits-5228). */
+const COUNTED = 'a release request whose running build step counted a part of its tests';
+const COUNTED_FAILED = 'a release request whose running build step counted failed tests';
+const COUNTED_FIRST =
+  'a release request whose running build step counts the tests of its repository for the first time';
 /** qits-release's request whose step 104 waits for release memory on its node (qits-3961). */
 const WAITING_FOR_MEMORY = 'a mirrored release request waiting for release memory';
 
@@ -428,6 +433,32 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('placement-running', { kind: 'DATA' });
+  });
+
+  // The tests that step ran so far (qits-5228): against a guess, with failures, without a guess.
+  it.each([
+    ['tests', COUNTED, '1812 / ~4019'],
+    ['tests-failed', COUNTED_FAILED, '1812 / ~4019, 2 failed'],
+    ['tests-first', COUNTED_FIRST, '1812 tests'],
+  ])('counts the tests of the step a request runs (%s)', async (picture, state, count) => {
+    const { opened, element } = await placed(state);
+    const placement = page.elementLocator(element.querySelector('[data-placement]')!);
+    await expect.element(placement.getByText(count, { exact: true })).toBeVisible();
+    if (picture === 'tests') {
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot('placement-tests', { kind: 'DATA' });
+    }
+    if (picture === 'tests-failed') {
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot('placement-tests-failed', { kind: 'DATA' });
+    }
+    if (picture === 'tests-first') {
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot('placement-tests-first', { kind: 'DATA' });
+    }
   });
 
   it('shows the node a request waits on and what it waits for', async () => {
