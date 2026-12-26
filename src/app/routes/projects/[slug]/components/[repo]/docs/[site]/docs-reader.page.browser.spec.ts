@@ -154,53 +154,57 @@ describe('DocsReaderPage (screenshots)', () => {
   /** The outcomes the test reached, as their marks name them. */
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
-  it('reads a userflows site’s newest of main in place: every story, the legend and a diagram', async ({
-    skip,
-  }) => {
-    await recordedOrSkip(skip, [[MARKDOWN, 'getDocsVersion']]);
-    const opened = await open('@userflows/contract-userflows');
-    const { version } = await markdown(opened, MARKDOWN);
-    const view = page.elementLocator(opened.page);
-    // The page's own title; a story's `# …` is a level-1 heading too, inside the story.
-    await expect
-      .element(view.getByRole('heading', { level: 1, name: 'contract-userflows', exact: true }))
-      .toBeVisible();
-    expect(stories(opened)).toEqual([
-      'README.md',
-      'alpha/first-story/user-story.md',
-      'beta/second-story/user-story.md',
-      'third-story/user-story.md',
-    ]);
-    // The legend, the recorded story by its own title.
-    const legend = view.getByRole('navigation', { name: 'Stories' });
-    await expect.element(legend.getByRole('link', { name: 'First story' })).toBeVisible();
-    await expect.element(view.getByText('This page could not be read.').first()).toBeVisible();
-    // The Version select shows main's versions, the newest read; the Branch select both branches.
-    const versions = view.getByRole('combobox', { name: 'Version' });
-    await expect.element(versions).toHaveValue(version);
-    await expect.element(view.getByRole('combobox', { name: 'Branch' })).toHaveValue('main');
-    // The relative screenshot is the docs store's file beside the story, spelled as the generated
-    // client spells it (qits-2409), which `ui-markdown` fetches with the bearer where the app signs
-    // in with one (not in this spec: its own address).
-    await vi.waitFor(() =>
-      expect(opened.page.querySelector('img[alt="screenshot"]')?.getAttribute('src')).toMatch(
-        /\/artifacts\/docs\/docs\/%40userflows%2Fcontract-userflows\/-\/[0-9a-f]+\/alpha%2Ffirst-story%2Fscreenshot\.png$/,
-      ),
-    );
-    // mermaid loads lazily on the first diagram, then draws it: slower than the default second.
-    await vi.waitFor(
-      () => expect(opened.page.querySelector('qits-mermaid-diagram svg')).not.toBeNull(),
-      { timeout: 10_000 },
-    );
-    // The sidebar's Docs entry stays current.
-    await expect
-      .element(page.getByRole('navigation', { name: 'qits' }).getByRole('link', { name: 'Docs' }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('userflows', { kind: 'DATA' });
-    await shootShellMenus(opened, 'userflows');
-  });
+  it.for(['userflows', 'shell menus'])(
+    'reads a userflows site’s newest of main in place: every story, the legend and a diagram (%s)',
+    async (picture, { skip }) => {
+      await recordedOrSkip(skip, [[MARKDOWN, 'getDocsVersion']]);
+      const opened = await open('@userflows/contract-userflows');
+      const { version } = await markdown(opened, MARKDOWN);
+      const view = page.elementLocator(opened.page);
+      // The page's own title; a story's `# …` is a level-1 heading too, inside the story.
+      await expect
+        .element(view.getByRole('heading', { level: 1, name: 'contract-userflows', exact: true }))
+        .toBeVisible();
+      expect(stories(opened)).toEqual([
+        'README.md',
+        'alpha/first-story/user-story.md',
+        'beta/second-story/user-story.md',
+        'third-story/user-story.md',
+      ]);
+      // The legend, the recorded story by its own title.
+      const legend = view.getByRole('navigation', { name: 'Stories' });
+      await expect.element(legend.getByRole('link', { name: 'First story' })).toBeVisible();
+      await expect.element(view.getByText('This page could not be read.').first()).toBeVisible();
+      // The Version select shows main's versions, the newest read; the Branch select both branches.
+      const versions = view.getByRole('combobox', { name: 'Version' });
+      await expect.element(versions).toHaveValue(version);
+      await expect.element(view.getByRole('combobox', { name: 'Branch' })).toHaveValue('main');
+      // The relative screenshot is the docs store's file beside the story, spelled as the generated
+      // client spells it (qits-2409), which `ui-markdown` fetches with the bearer where the app signs
+      // in with one (not in this spec: its own address).
+      await vi.waitFor(() =>
+        expect(opened.page.querySelector('img[alt="screenshot"]')?.getAttribute('src')).toMatch(
+          /\/artifacts\/docs\/docs\/%40userflows%2Fcontract-userflows\/-\/[0-9a-f]+\/alpha%2Ffirst-story%2Fscreenshot\.png$/,
+        ),
+      );
+      // mermaid loads lazily on the first diagram, then draws it: slower than the default second.
+      await vi.waitFor(
+        () => expect(opened.page.querySelector('qits-mermaid-diagram svg')).not.toBeNull(),
+        { timeout: 10_000 },
+      );
+      // The sidebar's Docs entry stays current.
+      await expect
+        .element(page.getByRole('navigation', { name: 'qits' }).getByRole('link', { name: 'Docs' }))
+        .toHaveAttribute('aria-current', 'page');
+      if (picture === 'userflows') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('userflows', { kind: 'DATA' });
+      } else {
+        await shootShellMenus(opened, 'userflows');
+      }
+    },
+  );
 
   it('keeps one category’s stories at ?category=', async ({ skip }) => {
     await recordedOrSkip(skip, [[MARKDOWN, 'getDocsVersion']]);
