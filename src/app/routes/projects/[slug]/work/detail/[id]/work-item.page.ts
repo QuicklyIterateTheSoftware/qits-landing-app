@@ -66,6 +66,7 @@ import { TicketDetail } from '$patterns/work/detail/ticket-detail/ticket-detail'
 import { WorkBlock } from '$patterns/work/detail/work-block/work-block';
 import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
 import { WorkEdit } from '$patterns/work/detail/work-edit/work-edit';
+import { WorkGivenUp } from '$patterns/work/detail/work-given-up/work-given-up';
 import { WorkReshape } from '$patterns/work/detail/work-reshape/work-reshape';
 import {
   ACTIVE_AGENT_EVENTS,
@@ -119,6 +120,8 @@ const notBuiltYet = (): void => undefined;
  * Below the body, the item's inspiration (`app-work-inspiration`, epic qits-888, every archetype as
  * of qits-1792): "Inspired by <idea title>" linking the idea, set or cleared there (`patchWork`),
  * after which the item's own read is read again.
+ * Then the item's given-up branches, only when it has any (`app-work-given-up`, qits-5025), from its
+ * own read.
  * Last, the item's workspaces in every state, newest first (`WORK_ITEM_WORKSPACES`, by the item's
  * id); the page also wants the open workspaces (`WorkWorkspaces`), for its cards' Workspace links.
  *
@@ -175,6 +178,7 @@ const notBuiltYet = (): void => undefined;
     WorkBlock,
     WorkDrop,
     WorkEdit,
+    WorkGivenUp,
     WorkReshape,
     WorkInspiration,
     WorkNeedsBadge,
@@ -340,6 +344,7 @@ const notBuiltYet = (): void => undefined;
                 [inspiredByQualifiedId]="entity.inspiredByQualifiedId"
                 (changed)="inspirationChanged()"
               />
+              <app-work-given-up class="mt-8" [item]="item" [slug]="slug()" />
             }
           }
           <app-work-workspaces

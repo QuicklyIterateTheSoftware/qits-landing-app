@@ -218,7 +218,7 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
     expect(reached()).toEqual(['open-repository-release-request:request']);
   });
 
-  it('open-repository-release-request workItem: a work item a request carries opens its page', async () => {
+  it('open-repository-release-request workItem: a work item a request carries opens in its own project', async () => {
     const reads = await open('?state=open');
     const answer = await goldenMaster(STEPS, 'listRepositoryReleaseRequests', 'qits-release');
     reads.requests().flush(answer);
@@ -227,9 +227,7 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
       page.elementLocator(reads.opened.page).getByRole('link', { name: 'qits-12' }).first(),
     );
     await leftFor(reads.opened);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${reads.opened.project.slug}/work/detail/qits-12`,
-    );
+    expect(TestBed.inject(Router).url).toBe('/projects/qits/work/detail/qits-12');
     expect(reached()).toEqual(['open-repository-release-request:workItem']);
   });
 

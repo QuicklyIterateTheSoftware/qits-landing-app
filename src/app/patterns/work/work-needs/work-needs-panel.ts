@@ -23,7 +23,7 @@ import { WorkRef } from '$patterns/work/work-ref/work-ref';
  * A work item's needs on its page (epic qits-1899, qits-5194): each item it needs, linked
  * (`app-work-ref`), and the status it needs; each release request, branch and date; where each stands
  * now, and whether it is met, or can no longer be met and why. Remove drops one; Add a need asks for
- * the kind first (`NEED_KINDS`), then for an item of the project (its qualified id, `qits-1897`) and
+ * the kind first (`NEED_KINDS`), then for an item of any project (its qualified id, `qits-1897`) and
  * a status (the walk, then DROPPED: `NEED_STATUSES`), a release request's qualified id, a branch with
  * its repository and, when it is another one, its project, or a time in the browser's zone. Each write sends the whole list through
  * `qitsMutation(SET_WORK_NEEDS)` (`patchWork` with `needs`; `[]` clears it; qits-2146). `changed` fires once the

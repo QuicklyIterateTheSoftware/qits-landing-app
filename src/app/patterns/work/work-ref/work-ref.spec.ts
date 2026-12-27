@@ -72,6 +72,14 @@ describe('WorkRef', () => {
     expect(link.textContent?.trim()).toBe('qits-999');
   });
 
+  it('links an item of another project in that project (qits-5428)', () => {
+    const { link, panel } = render('nodes-32');
+    expect(link.textContent?.trim()).toBe('nodes-32');
+    for (const a of [link, panel.querySelector('a')!]) {
+      expect(a.getAttribute('href')).toBe('/projects/nodes/work/detail/nodes-32');
+    }
+  });
+
   it('on a finger, opens the preview on a tap instead of following the tag, and links the item in it', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.componentRef.setInput('qualifiedId', 'qits-622');

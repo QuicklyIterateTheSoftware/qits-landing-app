@@ -280,6 +280,14 @@ describe('AgentLayout', () => {
     expect(warnings[0].closest('section')?.getAttribute('aria-labelledby')).toBe('agent-workspace');
   });
 
+  it('links the item of another project in that project (qits-5428)', async () => {
+    const element = await openRecorded({ entityId: 'nodes-32' });
+    const link = [...element.querySelectorAll('a')].find(
+      (a) => a.textContent?.trim() === 'nodes-32',
+    );
+    expect(link?.getAttribute('href')).toBe('/projects/nodes/work/detail/nodes-32');
+  });
+
   it('gives an agent with its configuration no such warning', async () => {
     const element = await openRecorded({});
     expect(element.querySelector(warning)).toBeNull();

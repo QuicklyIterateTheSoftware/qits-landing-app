@@ -45,7 +45,8 @@ import { LEFT_OUT_FIELDS } from './agents.consumes';
  *   with their open waits and attention, the same request and state as the agents menu's
  *   `agents-menu` interaction, under the page's own trigger;
  * - "a project with agents bound to work items" (`find-text-references`, qits-5272): every ACTIVE
- *   agent, to know the workspace or the ad-hoc agent a text names;
+ *   agent, to know the workspace or the ad-hoc agent a text names; and the same request under
+ *   `list-assignable-agents` (qits-5428), the agents of other projects the Assignee field offers;
  * - `agents-menu` (qits-2146: the agents menu reads `LIST_PROJECT_ACTIVE_AGENTS` through
  *   `ProjectActiveAgents`; moved here from `agents.store.pact.spec.ts` unchanged, where the agent
  *   page's `AgentsStore.loadProjectAgents` makes the same request): "a project with agents needing
@@ -142,6 +143,7 @@ const OPERATIONS: readonly OwnedOperation[] = [
       'agents-menu',
       'show-work-item-agent',
       'find-text-references',
+      'list-assignable-agents',
     ],
   },
 ];
@@ -244,6 +246,16 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
       );
       expect(data?.agents?.map((agent) => agent.workspaceRowId)).toEqual([1]);
       expect(data?.agents?.[0].entityId).toMatch(/-\d+$/);
+    }));
+
+  it('list-assignable-agents: every ACTIVE agent, with what names it and its project', () =>
+    given(REFERABLE_AGENTS, BOUND, 'list-assignable-agents').executeTest(async (server) => {
+      const { data } = await at(server.url, () =>
+        REFERABLE_AGENTS.fetch({ query: { state: 'ACTIVE' } }),
+      );
+      expect(data?.agents?.map((agent) => agent.entityId)).toEqual([
+        expect.stringMatching(/^.+-\d+$/),
+      ]);
     }));
 
   it('agents-menu: the project’s ACTIVE agents, with their waits and attention', () =>

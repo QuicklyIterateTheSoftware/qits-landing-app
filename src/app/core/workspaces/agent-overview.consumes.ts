@@ -1,5 +1,5 @@
 import type { Consumed } from '@qits/angular';
-import type { ListProjectWorkResponses } from '../../api/projects';
+import type { ListWorkResponses } from '../../api/projects';
 import type { ListProjectReleaseRequestsResponses } from '../../api/release';
 
 /**
@@ -7,9 +7,10 @@ import type { ListProjectReleaseRequestsResponses } from '../../api/release';
  * field, add it here.
  */
 
-/** `AGENT_WORK`: each item assigned to the agent. */
+/** `AGENT_WORK`: each item assigned to the agent, with the project it is of. */
 export const LIST_AGENT_WORK = [
   'entities[].qualifiedId',
+  'entities[].projectSlug',
   'entities[].title',
   'entities[].status',
   'entities[].blocked',
@@ -17,7 +18,7 @@ export const LIST_AGENT_WORK = [
 
 /** One item assigned to an agent. */
 export type AgentWorkItem = NonNullable<
-  Consumed<ListProjectWorkResponses[200], typeof LIST_AGENT_WORK>['entities']
+  Consumed<ListWorkResponses[200], typeof LIST_AGENT_WORK>['entities']
 >[number];
 
 /** `AGENT_RELEASE_REQUESTS`: each release request the agent takes part in. */

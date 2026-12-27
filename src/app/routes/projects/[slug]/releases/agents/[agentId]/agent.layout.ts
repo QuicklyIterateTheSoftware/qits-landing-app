@@ -60,6 +60,7 @@ import { AdminMark } from '$ui/components/admin-mark/admin-mark';
 import { AgentConfigurationWarning } from '$ui/components/agent-configuration-warning/agent-configuration-warning';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { projectOfItem } from '$core/work/work-ids';
 
 /**
  * One agent, at `/projects/<slug>/agents/<agent id>` (epic qits-1681, before it epic qits-1230's
@@ -153,7 +154,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                       <a
                         class="font-semibold text-accent no-underline hover:underline"
                         [qitsExit]="item.open"
-                        [exitParams]="{ slug: slug(), id }"
+                        [exitParams]="{ slug: itemSlug(id), id }"
                         [fieldOf]="agent"
                         qitsField="entityId"
                         >{{ agent.entityId }}</a
@@ -387,6 +388,11 @@ export class AgentLayout implements OpenAgentRead {
 
   /** The open project's slug, the exits' param. */
   protected readonly slug = computed(() => this.selected.slug() ?? '');
+
+  /** The slug of the item's own project, for its link; the open one's when the id names none. */
+  protected itemSlug(qualifiedId: string): string {
+    return projectOfItem(qualifiedId) ?? this.slug();
+  }
 
   /** The agent's id in the URL. */
   readonly agentId = toSignal(

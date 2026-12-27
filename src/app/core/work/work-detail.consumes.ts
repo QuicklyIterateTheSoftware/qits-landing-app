@@ -30,6 +30,8 @@ import type { Consumed } from '@qits/angular';
  * each need's kind and state, why it can no longer be met, and a branch's or a date's own members
  * (bound in `RELEASE_NEEDS_STATE`). Its tags, for
  * Reserve for a person (qits-3087).
+ * An epic's or a ticket's given-up branches (`givenUpBranches`, qits-5025; the answer omits it when
+ * there are none, so it binds only in "a ticket with a given-up branch").
  */
 export const GET_WORK = [
   'qualifiedId',
@@ -61,6 +63,13 @@ export const GET_WORK = [
   'needs[].at',
   'unmetNeeds',
   'tags',
+  'givenUpBranches[].repository',
+  'givenUpBranches[].branch',
+  'givenUpBranches[].commit',
+  'givenUpBranches[].keptRef',
+  'givenUpBranches[].reason',
+  'givenUpBranches[].by',
+  'givenUpBranches[].at',
 ] as const;
 
 /**

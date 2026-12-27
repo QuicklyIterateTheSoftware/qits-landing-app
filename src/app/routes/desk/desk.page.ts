@@ -32,8 +32,8 @@ import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
-/** A qualified id of this shape is a release request's (`<repository>-rr-<n>`), never a work item's. */
-const RELEASE_REQUEST_REF = /-rr-\d+$/;
+/** A whole ref of this shape is a release request's (`<repository>-rr-<n>`). */
+const RELEASE_REQUEST_REF = /^\S+-rr-\d+$/;
 
 /** A trigger message's state, as a chip's tone. */
 function stateTone(state: string | undefined): ChipTone {
@@ -64,10 +64,12 @@ function when(instant: string | null | undefined): string {
  * Each row shows the window's state (OPEN, OWED, DELIVERED, QUEUED or FAILED), when it opened and,
  * once closed, when; while it is not yet accepted (`acceptedAt` null — OWED or FAILED) how many
  * deliveries were tried and the last one's refusal, when the service gave one. Below that, the
- * lines it collected: each event's source, the item it names — linking to the work item's or the
- * release request's own page in the project the line names (`projectSlug`), where the qualified
- * id's shape says which, plain text otherwise
- * (`app.routes.ts` has both routes), through the declared exits of `open-desk-line` — its label and its cause. A line that names a comment (a
+ * lines it collected: each event's source, the item it names, its label and its cause. The item
+ * links into the project the line names (`projectSlug`), through the declared exits of
+ * `open-desk-line` (`app.routes.ts` has both routes): to the release request's page for a ref
+ * without white space that ends in `-rr-<n>`, to the work item's page for a ref that is exactly
+ * `<projectSlug>-<number>`. Any other ref (a UUID, `target <name>`, `branch <name>`) is plain text,
+ * and an empty one is not shown. A line that names a comment (a
  * `desk-mentioned` one carries `commentId`, qits-1660) links to that comment on the work item page
  * (`#comment-<commentId>`), so a person can read exactly what the desk was told about. The exact text sent to the desk is
  * in a collapsible `<details>`, hidden while the window is still OPEN: it collects while the desk
@@ -192,9 +194,13 @@ function when(instant: string | null | undefined): string {
                           >{{ event.itemRef }}</a
                         >
                       } @else {
-                        <span class="font-mono" [fieldOf]="event" qitsField="itemRef">{{
-                          event.itemRef
-                        }}</span>
+                        <span
+                          class="font-mono"
+                          [class.hidden]="!event.itemRef"
+                          [fieldOf]="event"
+                          qitsField="itemRef"
+                          >{{ event.itemRef }}</span
+                        >
                       }
                       <span
                         [class.hidden]="!event.label"
@@ -314,15 +320,13 @@ export class DeskPage {
     return event.eventId ?? `${event.source ?? ''}:${event.itemRef ?? ''}`;
   }
 
-  /**
-   * Which page an event's `itemRef` opens: the release request's for one shaped like a release
-   * request's (`-rr-<n>`), the work item's for any other qualified id, none without a ref or a
-   * project — which the template then shows as plain text.
-   */
+  /** Which page an event's `itemRef` opens, none when the template shows it as plain text. */
   protected linked(event: DeskTriggerEvent): 'releaseRequest' | 'workItem' | undefined {
-    const ref = event.itemRef;
-    if (!ref || !event.projectSlug) return undefined;
-    return RELEASE_REQUEST_REF.test(ref) ? 'releaseRequest' : 'workItem';
+    const { itemRef: ref, projectSlug: slug } = event;
+    if (!ref || !slug) return undefined;
+    if (RELEASE_REQUEST_REF.test(ref)) return 'releaseRequest';
+    const isItem = ref.startsWith(`${slug}-`) && /^\d+$/.test(ref.slice(slug.length + 1));
+    return isItem ? 'workItem' : undefined;
   }
 
   /** The fragment of the link: the comment the line came from, when it names one (qits-1660). */

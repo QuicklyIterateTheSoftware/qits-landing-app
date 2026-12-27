@@ -136,6 +136,7 @@ import {
   repositoryRef,
   sameRepository,
 } from '$core/repositories/repository-ref';
+import { projectOfItem } from '$core/work/work-ids';
 
 const PRIORITY_TITLE =
   'The highest priority among this request’s branches. Nothing is reordered by it yet.';
@@ -343,7 +344,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                     <a
                       class="font-mono text-xl wrap-anywhere text-accent no-underline hover:underline"
                       [qitsExit]="work.item"
-                      [exitParams]="{ slug: slug(), id: item.qualifiedId }"
+                      [exitParams]="{ slug: itemSlug(item.qualifiedId), id: item.qualifiedId }"
                       data-work-item
                       >{{ item.text }}</a
                     >
@@ -1280,6 +1281,11 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   );
 
   protected readonly slug = computed(() => this.selected.slug() ?? '');
+
+  /** The slug of the item's own project, for its link; the open one's when the id names none. */
+  protected itemSlug(qualifiedId: string): string {
+    return projectOfItem(qualifiedId) ?? this.slug();
+  }
 
   /** The open project's slug, in the browser only (the server render holds no token). */
   private readonly projectId = computed(() =>

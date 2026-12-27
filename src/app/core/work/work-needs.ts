@@ -1,8 +1,8 @@
 import { formatInstant } from '$core/release-requests/release-request-model';
 
 /**
- * What a work item needs (epic qits-1899, qits-5194), one of four kinds: another item of its project
- * at a status, a release request (of any project, met at FINALIZED), a branch (of any project, met
+ * What a work item needs (epic qits-1899, qits-5194), one of four kinds, the first three of any
+ * project (qits-5428): another item at a status, a release request (met at FINALIZED), a branch (met
  * once it is live) or a date. A needed item's need is met once that item is at or past the status
  * along the walk (DROPPED meets only a DROPPED need). qits-projects says of each whether it is
  * `met`, and `unmetNeeds` counts the rest, those that can no longer be met (`IMPOSSIBLE`) too.

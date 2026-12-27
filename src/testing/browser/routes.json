@@ -3492,8 +3492,8 @@
     },
     {
       "provider": "qits-projects-goservice",
-      "state": "work a long-running agent holds",
-      "operationId": "listProjectWork",
+      "state": "work of two projects that one agent holds",
+      "operationId": "listWork",
       "route": "projects/:slug/releases/agents/:agentId"
     },
     {
@@ -4578,6 +4578,12 @@
     },
     {
       "provider": "qits-workspaces-goservice",
+      "state": "a project with agents bound to work items",
+      "operationId": "listAgents",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
       "state": "a project with agents needing attention",
       "operationId": "listAgents",
       "route": "projects/:slug/work/create"
@@ -4990,6 +4996,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a ticket with a given-up branch",
+      "operationId": "getWork",
+      "route": "projects/:slug/work/detail/:id"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a verified epic",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
@@ -5160,6 +5172,12 @@
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
+      "route": "projects/:slug/work/detail/:id"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a project with agents bound to work items",
+      "operationId": "listAgents",
       "route": "projects/:slug/work/detail/:id"
     },
     {

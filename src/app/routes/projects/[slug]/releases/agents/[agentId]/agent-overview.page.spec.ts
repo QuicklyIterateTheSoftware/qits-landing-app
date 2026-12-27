@@ -16,7 +16,7 @@ import { AgentOverviewPage } from './agent-overview.page';
 
 const SLUG = 'contract-00000001';
 const AGENT_ID = '00000000-0000-4000-8000-0000000000a1';
-const WORK_URL = `/projects/api/projects/${SLUG}/work?assigneeId=${AGENT_ID}`;
+const WORK_URL = `/projects/api/work?assigneeId=${AGENT_ID}`;
 const requestsUrl = (agent: string, limit = 21) =>
   `/release/api/projects/${SLUG}/release-requests?state=all&agent=${agent}&limit=${limit}`;
 const WAITS_URL = `/workspaces/api/agents?projectId=${SLUG}&state=ACTIVE`;
@@ -80,13 +80,25 @@ describe('AgentOverviewPage', () => {
   const empty = (element: HTMLElement) => element.querySelector('p[uiEmptyText]')!;
   const failure = (element: HTMLElement) => element.querySelector('ui-load-failure')!;
 
-  it('lists the work, the release requests and the waits, each linked', async () => {
+  it('lists the work of every project, the release requests and the waits, each linked', async () => {
     const fixture = create();
     await run(fixture);
     http.expectOne(WORK_URL).flush({
       entities: [
-        { qualifiedId: 'qits-2', title: 'Old', status: 'DONE', blocked: false },
-        { qualifiedId: 'qits-5', title: 'Current', status: 'IMPLEMENTING', blocked: true },
+        {
+          qualifiedId: `${SLUG}-2`,
+          projectSlug: SLUG,
+          title: 'Old',
+          status: 'DONE',
+          blocked: false,
+        },
+        {
+          qualifiedId: 'nodes-5',
+          projectSlug: 'nodes',
+          title: 'Current',
+          status: 'IMPLEMENTING',
+          blocked: true,
+        },
       ],
     });
     http.expectOne(requestsUrl(AGENT_ID)).flush({
@@ -120,10 +132,12 @@ describe('AgentOverviewPage', () => {
 
     const work = section(fixture, 'agent-work');
     expect(rows(work)).toHaveLength(2);
-    expect(rows(work)[0]).toMatch(/qits-5 Current.*blocked/);
-    expect(work.querySelector('a')?.getAttribute('href')).toBe(
-      `/projects/${SLUG}/work/detail/qits-5`,
-    );
+    expect(rows(work)[0]).toMatch(/nodes-5 Current.*blocked/);
+    // Each in its own project, not in the open one (qits-5428).
+    expect([...work.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      '/projects/nodes/work/detail/nodes-5',
+      `/projects/${SLUG}/work/detail/${SLUG}-2`,
+    ]);
     const requests = section(fixture, 'agent-requests');
     expect(rows(requests)[0]).toMatch(/qapp-rr-4\s*qits-app\s*tests/);
     expect(rows(requests)[1]).toContain('2026.1.1');
@@ -140,6 +154,28 @@ describe('AgentOverviewPage', () => {
       expect(failure(list).classList.contains('hidden')).toBe(true);
     }
     http.verify();
+  });
+
+  it('links an item of another project that the agent waits on in that project (qits-5428)', async () => {
+    const fixture = create();
+    await run(fixture);
+    http.expectOne(WAITS_URL).flush({
+      agents: [
+        {
+          agentId: AGENT_ID,
+          waits: [
+            { id: 'w-1', subjectKind: 'WORK_ITEM', subjectQualifiedId: 'nodes-32' },
+            { id: 'w-2', subjectKind: 'COMMENTS', subjectQualifiedId: 'nodes-32' },
+          ],
+        },
+      ],
+    });
+    await run(fixture);
+    const links = [...section(fixture, 'agent-waits').querySelectorAll('a')];
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/projects/nodes/work/detail/nodes-32',
+      '/projects/nodes/work/detail/nodes-32',
+    ]);
   });
 
   it('says that a list is empty, once it was read', async () => {
@@ -252,7 +288,8 @@ describe('AgentOverviewPage', () => {
       stream.onmessage?.({
         data: JSON.stringify({ id: `${name}-1`, name, payload: JSON.stringify(payload) }),
       });
-    say('EntityAssigned', { projectSlug: SLUG, qualifiedId: 'qits-5' });
+    // An item of another project, which the agent may hold too (qits-5428).
+    say('EntityAssigned', { projectSlug: 'nodes', qualifiedId: 'nodes-5' });
     say('ReleaseRequestStateChanged', { projectSlug: SLUG, qualifiedId: 'qapp-rr-9' });
     // One wait each: `expectOne` takes the request, so a second try would miss it.
     for (const url of [WORK_URL, requestsUrl(AGENT_ID)]) {

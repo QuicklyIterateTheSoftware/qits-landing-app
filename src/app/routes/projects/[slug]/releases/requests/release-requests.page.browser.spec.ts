@@ -162,7 +162,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     await view.getByRole('link', { name: 'qits-13', exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-listed-release-request:workItem']);
-    expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/work/detail/qits-13`);
+    expect(TestBed.inject(Router).url).toBe('/projects/qits/work/detail/qits-13');
   });
 
   /** The page of a request agents acted on, each agent named by qits-workspaces' recording of it. */

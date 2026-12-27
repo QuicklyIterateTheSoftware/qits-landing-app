@@ -1,22 +1,23 @@
 import { qitsOperation } from '@qits/angular';
-import { listProjectWork } from '../../api/projects';
+import { listWork } from '../../api/projects';
 import { listProjectReleaseRequests } from '../../api/release';
 import { LIST_AGENT_RELEASE_REQUESTS, LIST_AGENT_WORK } from './agent-overview.consumes';
 
 /**
  * The reads of an agent's Overview tab (qits-5254), the lists the `qits` CLI shows above an agent's
- * terminal; `agent-overview.operations.pact.spec.ts` binds them.
+ * terminal; `agent-overview.operations.pact.spec.ts` binds both.
  */
 
 /**
- * Every item assigned to an agent, closed ones too (`listProjectWork?assigneeId=<agent id>`). By the
- * id, never the name: a later agent may have the same one.
+ * Every item assigned to an agent, in every project, closed ones too (`listWork?assigneeId=<agent
+ * id>`, qits-5428); without a `limit` the answer is whole. By the id, never the name: another agent
+ * may have the same one.
  */
 export const AGENT_WORK = qitsOperation({
   provider: 'qits-projects-goservice',
-  operationId: 'listProjectWork',
+  operationId: 'listWork',
   method: 'GET',
-  call: listProjectWork,
+  call: listWork,
   consumes: LIST_AGENT_WORK,
 });
 

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { exit, outcomes, QitsExit } from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
 import { SelectedWork } from '$core/work/selected-work';
+import { projectOfItem } from '$core/work/work-ids';
 import { WORK_MARKS } from '$core/work/work-marks';
 import { Popover } from '$ui/components/popover/popover';
 import { Tag } from '$ui/components/tag/tag';
@@ -10,12 +11,12 @@ import { TagLink } from '$ui/components/tag-link/tag-link';
 /**
  * A reference to a work item by its qualified id: a tag "<Archetype>: <id>" (e.g. "Ticket:
  * qits-622"; just the id while the item is not known) that links to the item's page,
- * `/projects/<slug>/work/detail/<id>`. An id rather than a title, because titles are often too
+ * `/projects/<slug>/work/detail/<id>`, in the item's own project (qits-5428). An id rather than a title, because titles are often too
  * long for a tag.
  *
  * While the pointer or the focus is on it, a popover previews the item: its id, archetype and
  * status, and its title. The item comes from `SelectedWork`, which the work pages load already, so
- * the preview costs no request. The popover is always rendered and switched by CSS, so the
+ * the preview costs no request; an item of another project is not in it and shows its id alone. The popover is always rendered and switched by CSS, so the
  * server and the browser render the same markup.
  *
  * On a finger or a pen (`tapToOpen`, as `@qits/ui-components`' `<qits-work-ref>` in a commit
@@ -93,9 +94,9 @@ export class WorkRef {
     openFromPreview: exit('projects/:slug/work/detail/:id'),
   });
 
-  /** The item's page's params. */
+  /** The item's page's params: its id names its project. */
   protected readonly params = computed(() => ({
-    slug: this.selected.slug() ?? '',
+    slug: projectOfItem(this.qualifiedId()) ?? this.selected.slug() ?? '',
     id: this.qualifiedId(),
   }));
 

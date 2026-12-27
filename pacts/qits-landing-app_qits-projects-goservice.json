@@ -7719,7 +7719,7 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-goservice",
-            "operationId": "listProjectWork"
+            "operationId": "listWork"
           },
           "qits-trigger": {
             "app": "qits-landing-app",
@@ -7729,39 +7729,43 @@
           }
         }
       },
-      "description": "show-agent-assigned-work: listProjectWork",
+      "description": "show-agent-assigned-work: listWork",
       "pending": false,
       "providerStates": [
         {
-          "name": "work a long-running agent holds",
+          "name": "work of two projects that one agent holds",
           "params": {
-            "projectId": "00000000-0000-4000-8000-000000000001"
+            "agentId": "00000000-0000-4000-8000-000000000001"
           }
         }
       ],
       "request": {
         "generators": {
-          "path": {
-            "expression": "/projects/api/projects/${projectId}/work",
-            "type": "ProviderState"
+          "query": {
+            "assigneeId": {
+              "expression": "${agentId}",
+              "type": "ProviderState"
+            }
           }
         },
         "matchingRules": {
-          "path": {
-            "combine": "AND",
-            "matchers": [
-              {
-                "match": "regex",
-                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000001/work$"
-              }
-            ]
+          "query": {
+            "assigneeId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000001$"
+                }
+              ]
+            }
           }
         },
         "method": "GET",
-        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/work",
+        "path": "/projects/api/work",
         "query": {
           "assigneeId": [
-            "88fa0d75-9f84-4b47-8044-c2cd44e29082"
+            "00000000-0000-4000-8000-000000000001"
           ]
         }
       },
@@ -7771,9 +7775,24 @@
             "entities": [
               {
                 "blocked": false,
-                "qualifiedId": "contract-00000001-6",
-                "status": "IMPLEMENTING",
-                "title": "Totals round the wrong way"
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-2",
+                "status": "DONE",
+                "title": "Search forgets the last filter"
+              },
+              {
+                "blocked": false,
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-2",
+                "status": "DONE",
+                "title": "Search forgets the last filter"
+              },
+              {
+                "blocked": false,
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-2",
+                "status": "DONE",
+                "title": "Search forgets the last filter"
               }
             ]
           },
@@ -7792,13 +7811,34 @@
               "matchers": [
                 {
                   "match": "type",
-                  "min": 1
+                  "max": 3,
+                  "min": 3
                 }
               ]
             },
             "$.entities[*].blocked": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -7809,6 +7849,12 @@
               "matchers": [
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -7817,12 +7863,24 @@
               "matchers": [
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$.entities[*].title": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -9375,7 +9433,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-open-issue-count",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "desk"
           }
         }
       },
@@ -26281,6 +26340,225 @@
                       }
                     }
                   ]
+                }
+              ]
+            },
+            "$.qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.ticketType": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.unmetNeeds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "getWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-work-item",
+            "kind": "ui",
+            "route": "projects/:slug/work/detail/:id"
+          }
+        }
+      },
+      "description": "show-work-item: getWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket with a given-up branch",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1",
+            "repoName": "contract-service"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-1$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/work/contract-00000001-1"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "archetype": "TICKET",
+            "assignee": null,
+            "assigneeId": null,
+            "assigneeType": null,
+            "blocked": false,
+            "description": null,
+            "givenUpBranches": [
+              {
+                "at": "2026-01-01T00:00:00Z",
+                "branch": "ticket/contract-00000001-1",
+                "by": "dana.weber",
+                "commit": "0000000000000000000000000000000000000001",
+                "keptRef": "refs/qits/given-up/ticket/contract-00000001-1/0000000000000000000000000000000000000001",
+                "reason": "The export of qits-invoices does the same.",
+                "repository": "contract-service"
+              }
+            ],
+            "impetus": "Seeded work.",
+            "implementedAt": null,
+            "implementingAt": null,
+            "qualifiedId": "contract-00000001-1",
+            "repositoryName": null,
+            "tags": [],
+            "ticketType": "BUG",
+            "unmetNeeds": 0
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.blocked": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.givenUpBranches": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.givenUpBranches[*].at": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.givenUpBranches[*].branch": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.givenUpBranches[*].by": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.givenUpBranches[*].commit": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.givenUpBranches[*].keptRef": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.givenUpBranches[*].reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.givenUpBranches[*].repository": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.impetus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },

@@ -31,6 +31,7 @@ import { Chip, chipClass } from '$ui/components/chip/chip';
 import { LifecycleLine } from '$ui/components/lifecycle-line/lifecycle-line';
 import { TestCountView } from '$ui/components/test-count/test-count';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
+import { projectOfItem } from '$core/work/work-ids';
 
 /**
  * One row of the Release Requests page (`li[app-release-request-row]`, qits-2146): a request of
@@ -154,7 +155,7 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
                 <a
                   class="font-mono text-sm wrap-anywhere text-accent no-underline hover:underline"
                   [qitsExit]="opening.workItem"
-                  [exitParams]="{ slug: slug(), id: item.qualifiedId }"
+                  [exitParams]="{ slug: itemSlug(item.qualifiedId), id: item.qualifiedId }"
                   data-work-item
                   >{{ item.text }}</a
                 >
@@ -332,7 +333,7 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
 export class ReleaseRequestRow {
   /** The request, as the project's list answered it. */
   readonly request = input.required<ReleaseRequestEntry>();
-  /** The open project's slug, the links' param. */
+  /** The open project's slug, the links' param; a work item's link takes its own project's. */
   readonly slug = input.required<string>();
 
   /** The running step's test count, where the page has a newer one than the request (qits-5228). */
@@ -383,6 +384,11 @@ export class ReleaseRequestRow {
     attention: exit('projects/:slug/releases/requests/:requestId'),
     workItem: exit('projects/:slug/work/detail/:id'),
   });
+
+  /** The slug of the item's own project, for its link; the open one's when the id names none. */
+  protected itemSlug(qualifiedId: string): string {
+    return projectOfItem(qualifiedId) ?? this.slug();
+  }
 
   protected watched(request: ReleaseRequestEntry): boolean {
     return !nobodyWatching(request);

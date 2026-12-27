@@ -361,7 +361,7 @@ describe('ReleaseRequestView', () => {
     expect(element.textContent).not.toContain('[object Object]');
   });
 
-  it('names what the request carries by its branches, a work item linked', async () => {
+  it('names what the request carries by its branches, a work item linked in its own project', async () => {
     const [main, ticket] = releaseRequest().sources;
     const { element, words } = await open(
       releaseRequest({ sources: [main, ticket, { ...ticket, name: 'maintenance/dependencies' }] }),
@@ -369,7 +369,7 @@ describe('ReleaseRequestView', () => {
     const items = [...element.querySelectorAll('h1 [data-item]')];
     expect(items.map(words)).toEqual(['qits-12', 'maintenance/dependencies']);
     expect(items.map((item) => item.querySelector('a')?.getAttribute('href') ?? null)).toEqual([
-      `/projects/${project.slug}/work/detail/qits-12`,
+      '/projects/qits/work/detail/qits-12',
       null,
     ]);
   });
