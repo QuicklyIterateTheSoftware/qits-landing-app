@@ -11,7 +11,6 @@ import {
   coresText,
   peak,
   shownSteps,
-  total,
   usageByNode,
   waitText,
   type NodeUsage,
@@ -24,6 +23,9 @@ import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 
+/** `12.5 MiB/s`. */
+const rateText = (bytes: number): string => `${formatBytes(bytes)}/s`;
+
 /** The legend: this request, then the rest of the node where the points have it. */
 function legend(points: readonly AreaPoint[], text: (series: number) => string): AreaSeries[] {
   const series: AreaSeries[] = [{ name: 'this request', tone: 'own', value: text(0) }];
@@ -34,10 +36,10 @@ function legend(points: readonly AreaPoint[], text: (series: number) => string):
 }
 
 /**
- * What a release request used of its node, on its Reports tab (qits-5539): CPU, written bytes and
- * memory over time, each under what everything else on the node used, so a node that was full shows at
- * a glance. Below, the same by step, and what the node was short of while a step ran. Information
- * only, never a gate.
+ * What a release request used of its node, on its Reports tab (qits-5539): CPU, disk writes a second
+ * and memory over time, each under what everything else on the node used, so a bottleneck shows at a
+ * glance. The total written is this request's alone. Below, the same by step, and what the node was
+ * short of while a step ran. Information only, never a gate.
  *
  * Image builds run in the node's shared builder, so they count for the rest of the node.
  *
@@ -119,12 +121,10 @@ function legend(points: readonly AreaPoint[], text: (series: number) => string):
                 [formatValue]="cores"
               />
               <ui-area-chart
-                [label]="
-                  node.usage.diskEstimated ? 'Written to disk (estimate)' : 'Written to disk'
-                "
+                [label]="node.usage.diskEstimated ? 'Disk writes (estimate)' : 'Disk writes'"
                 [series]="node.disk"
                 [points]="node.usage.disk"
-                [formatValue]="bytes"
+                [formatValue]="rate"
               />
               <ui-area-chart
                 label="Memory"
@@ -216,7 +216,10 @@ export class ReleaseUsage {
     return (answer ? usageByNode(answer) : []).map((usage: NodeUsage) => ({
       usage,
       cpu: legend(usage.cpu, (i) => `${coresText(average(usage.cpu, i))} on average`),
-      disk: legend(usage.disk, (i) => `${formatBytes(total(usage.disk, i))} in total`),
+      disk: legend(usage.disk, (i) => {
+        const most = `${rateText(peak(usage.disk, i))} at most`;
+        return i === 0 ? `${formatBytes(usage.writtenBytes)} in total, ${most}` : most;
+      }),
       memory: legend(usage.memory, (i) => `${formatBytes(peak(usage.memory, i))} at most`),
     }));
   });
@@ -226,6 +229,7 @@ export class ReleaseUsage {
   protected readonly marks = MARKS;
   protected readonly bytes = formatBytes;
   protected readonly cores = coresText;
+  protected readonly rate = rateText;
   protected readonly seconds = formatSeconds;
   protected readonly instant = formatInstant;
   protected readonly wait = waitText;

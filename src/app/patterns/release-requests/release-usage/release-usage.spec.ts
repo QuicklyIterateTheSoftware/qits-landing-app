@@ -65,7 +65,11 @@ describe('ReleaseUsage', () => {
     expect(text('[data-node] > p')).toEqual([
       'lab · 12 cores · 29.8 GiB of memory · also there: csa-rr-0',
     ]);
-    expect(text('ui-area-chart strong.text-sm')).toEqual(['CPU', 'Written to disk', 'Memory']);
+    expect(text('ui-area-chart strong.text-sm')).toEqual(['CPU', 'Disk writes', 'Memory']);
+    expect(text('[data-legend]').slice(2, 4)).toEqual([
+      '57.2 MiB in total, 977 KiB/s at most this request',
+      '1.91 MiB/s at most rest of the node',
+    ]);
     expect(text('[data-step]')).toHaveLength(1);
     expect(text('[data-step]')[0]).toContain('npm test FAILED');
     expect(text('[data-step] td').slice(1)).toEqual([
@@ -98,7 +102,7 @@ describe('ReleaseUsage', () => {
       })),
     });
     expect(text('[data-node] > p')).toEqual(['Unknown node · 12 cores']);
-    expect(text('ui-area-chart strong.text-sm')[1]).toBe('Written to disk (estimate)');
+    expect(text('ui-area-chart strong.text-sm')[1]).toBe('Disk writes (estimate)');
     expect(text('[data-legend]')).toHaveLength(4);
     expect(text('table')).toEqual([]);
   });

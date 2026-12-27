@@ -11,11 +11,14 @@ export interface NodeUsage {
   readonly others: readonly string[];
   /** Each point's values: this request, then the rest of the node where it is known. */
   readonly cpu: readonly AreaPoint[];
-  /** Written so far, over all the containers. */
+  /** Writes in bytes a second. */
   readonly disk: readonly AreaPoint[];
   readonly memory: readonly AreaPoint[];
-  /** Whether the rest of the node is known. */
+  /** What this request alone wrote there in all. */
+  readonly writtenBytes: number;
+  /** Whether the writes of the rest of the node are known. */
   readonly restOfDisk: boolean;
+  /** Whether the memory of the rest of the node is known. */
   readonly restOfMemory: boolean;
 }
 
@@ -38,32 +41,33 @@ export function usageByNode(answer: ReleaseUsageAnswer): NodeUsage[] {
     const cpu: AreaPoint[] = [];
     const disk: AreaPoint[] = [];
     const memory: AreaPoint[] = [];
-    // A container counts from its own start, so what the earlier ones wrote is added.
-    let [written, nodeWritten] = [0, 0];
+    let writtenBytes = 0;
     for (const container of containers) {
       if (cpu.length) for (const line of [cpu, disk, memory]) line.push({ x: 0, values: null });
+      // Each point has the total so far of its container: the difference is what its seconds wrote.
+      let [before, nodeBefore] = [0, 0];
       container.points.forEach((point, i) => {
         const x = Date.parse(point.at);
         const use = beside(point.cores, point.nodeCores, true);
         const held = beside(point.memoryBytes, point.nodeMemoryBytes, restOfMemory);
-        if (i === 0) {
-          // A point is of the seconds before it, so the areas start with those.
-          const start = x - 1000 * point.seconds;
-          cpu.push({ x: start, values: use });
-          disk.push({ x: start, values: beside(written, nodeWritten, restOfDisk) });
-          memory.push({ x: start, values: held });
+        const written = Math.max(before, point.writtenBytes ?? 0);
+        const nodeWritten = Math.max(nodeBefore, point.nodeWrittenBytes ?? 0);
+        const perSecond = (bytes: number) => (point.seconds > 0 ? bytes / point.seconds : 0);
+        const rate = beside(
+          perSecond(written - before),
+          perSecond(nodeWritten - nodeBefore),
+          restOfDisk,
+        );
+        writtenBytes += written - before;
+        [before, nodeBefore] = [written, nodeWritten];
+        // A point is of the seconds before it, so the areas start with those.
+        const starts = i === 0 ? [x - 1000 * point.seconds, x] : [x];
+        for (const at of starts) {
+          cpu.push({ x: at, values: use });
+          disk.push({ x: at, values: rate });
+          memory.push({ x: at, values: held });
         }
-        cpu.push({ x, values: use });
-        const own = written + (point.writtenBytes ?? 0);
-        disk.push({
-          x,
-          values: beside(own, nodeWritten + (point.nodeWrittenBytes ?? 0), restOfDisk),
-        });
-        memory.push({ x, values: held });
       });
-      const last = container.points[container.points.length - 1];
-      written += last.writtenBytes ?? 0;
-      nodeWritten += last.nodeWrittenBytes ?? 0;
     }
     return {
       name: containers[0].targetName,
@@ -74,6 +78,7 @@ export function usageByNode(answer: ReleaseUsageAnswer): NodeUsage[] {
       cpu,
       disk,
       memory,
+      writtenBytes,
       restOfDisk,
       restOfMemory,
     };
@@ -95,10 +100,6 @@ export function average(points: readonly AreaPoint[], series: number): number {
 /** The highest value of a series. */
 export const peak = (points: readonly AreaPoint[], series: number): number =>
   Math.max(0, ...points.map((point) => point.values?.[series] ?? 0));
-
-/** The last value of a series: the total of a running sum. */
-export const total = (points: readonly AreaPoint[], series: number): number =>
-  points.filter((point) => point.values).at(-1)?.values?.[series] ?? 0;
 
 /** `0.4 cores`, `12 cores`: one decimal below ten. */
 export function coresText(cores: number): string {

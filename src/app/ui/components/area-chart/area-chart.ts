@@ -102,7 +102,7 @@ const KEYS = { own: 'bg-accent', rest: 'bg-fg-faint' } as const;
         <span class="ml-auto font-mono tabular-nums" data-at>{{ time(at.point.x) }}</span>
       }
     </div>
-    <div class="grid grid-cols-[3.75rem_minmax(0,1fr)] gap-x-2">
+    <div class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-2">
       <div
         class="flex flex-col justify-between text-right font-mono text-[0.6875rem] leading-none text-fg-muted tabular-nums"
         [style.height.px]="height()"

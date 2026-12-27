@@ -3,8 +3,8 @@ import type { GetReleaseRequestUsageResponses } from '../../api/release';
 
 /**
  * `RELEASE_USAGE` (`getReleaseRequestUsage`, qits-5539): what a release request used of its node over
- * time and by step, beside what everything else there used. A node's disk and memory are null where
- * they are not known.
+ * time and by step, beside what everything else there used. A node's writes and memory are null
+ * where they are not known.
  */
 export const GET_RELEASE_USAGE = [
   'totals.seconds',
