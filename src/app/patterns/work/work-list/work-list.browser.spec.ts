@@ -120,8 +120,10 @@ describe('WorkList (screenshots)', () => {
   // The board stacked, as In Progress draws it below md (qits-1861).
   it('the board: each item with its own status, handles on the top-level items only', async () => {
     const { element, locator: list } = await shown('board', EVERY_STATUS);
-    await expect.element(list).toMatchTextContent('Implementing ticket');
+    await expect.element(list).toMatchTextContent('Implementing epic');
     await expect.element(list).toMatchTextContent('Started task');
+    // Nobody holds the recorded tickets: they wait on the Schedule tab (qits-5519).
+    await expect.element(list).not.toMatchTextContent('Implementing ticket');
     await expect.element(list).not.toMatchTextContent('Reported ticket');
     await expect.element(list).not.toMatchTextContent('Verified ticket');
     const items = [...element.querySelectorAll('app-epic-list-item, app-ticket-list-item')];
@@ -148,14 +150,15 @@ describe('WorkList (screenshots)', () => {
       'button[aria-label="Move contract-00000001-5"]',
     )!;
     handle.focus();
-    // Picked up, one place down, dropped: the Ready for Dev epic now sits above the implementing one.
+    // Picked up, one place down, dropped: the Ready for Dev epic now sits below the implementing one,
+    // above the implemented one.
     await userEvent.keyboard('[Space]');
     await userEvent.keyboard('{ArrowDown}');
     await userEvent.keyboard('[Space]');
     await new Promise((resolve) => setTimeout(resolve));
     const request = http.expectOne('/projects/api/work/contract-00000001-5/priority');
     expect(request.request.method).toBe('PUT');
-    expect(request.request.body).toEqual({ above: 'contract-00000001-7' });
+    expect(request.request.body).toEqual({ above: 'contract-00000001-9' });
     request.flush(await goldenMaster(RANKED, 'reprioritizeWork'));
     await new Promise((resolve) => setTimeout(resolve));
   });

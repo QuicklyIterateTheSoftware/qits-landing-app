@@ -52,7 +52,19 @@ class OneTicket {
   readonly columns = BOARD_COLUMNS.map((c) => ({ label: c.label, body: c.body, header: c.header }));
   private readonly work = inject(SelectedWork);
   private readonly qualifiedId = routedQualifiedId();
-  readonly node = computed(() => nodeOf(this.work.graph().tree('board'), this.qualifiedId));
+  /**
+   * The ticket as the board places it. Nobody holds most of the recorded ones, so the app has those
+   * on the Schedule tab (qits-5519): they are drawn here in their status' column all the same.
+   */
+  readonly node = computed(() => {
+    const graph = this.work.graph();
+    const held = nodeOf(graph.tree('board'), this.qualifiedId);
+    const free = nodeOf(graph.tree('schedule'), this.qualifiedId);
+    return (
+      held ??
+      (free && { ...free, column: BOARD_COLUMNS.findIndex((c) => c.status === free.entry.status) })
+    );
+  });
 }
 
 const EVERY_STATUS = 'a project with work in every status';
