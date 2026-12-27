@@ -171,8 +171,8 @@ importers:
         specifier: ^2026.1227.134456
         version: 2026.1227.134456
       '@qits/workspaces-golden-masters':
-        specifier: 2026.1227.35013
-        version: 2026.1227.35013
+        specifier: 2026.1227.161351
+        version: 2026.1227.161351
       '@tailwindcss/postcss':
         specifier: ^4.3.3
         version: 4.3.3
@@ -1679,8 +1679,8 @@ packages:
   '@qits/workspace-daemon-golden-masters@2026.1227.134456':
     resolution: {integrity: sha512-OYjopCOJvh75td/+gYoqLvGzegnOgQWz6VF9zfkKxriDLmViKFJJMd6SAGVsK/7FQSqYxqOw8LuTdC97kHZdMw==}
 
-  '@qits/workspaces-golden-masters@2026.1227.35013':
-    resolution: {integrity: sha512-VUsQ+L0TVfcEb0BDkD/lgSncmTkcqqTcQuaYYC05JeSqGcduPb0XZiu0bJ0psadiMkD4P9qa7rPEG9l+brHgoQ==}
+  '@qits/workspaces-golden-masters@2026.1227.161351':
+    resolution: {integrity: sha512-5SlMSMB4PR0RMJEWv2m5t1Mul0rgLRsmhLK19cTtMZIo70imikd2paDQHII9My25xql0oHaLcUkCExDBtJTpDQ==}
 
   '@rolldown/binding-android-arm-eabi@1.2.8':
     resolution: {integrity: sha512-tN5aztYkKCte4i5SIrrz5yK/HMjEuCqCSCJa418jOV8tZ1cBY3YF2otxB1ktPxzsLA1BeTqwapK0bfjxNvHJVw==}
@@ -5645,7 +5645,7 @@ snapshots:
 
   '@qits/workspace-daemon-golden-masters@2026.1227.134456': {}
 
-  '@qits/workspaces-golden-masters@2026.1227.35013': {}
+  '@qits/workspaces-golden-masters@2026.1227.161351': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.8':
     optional: true
