@@ -199,14 +199,22 @@ describe('WorkLayout', () => {
       await harness.fixture.whenStable();
     };
     const parts = (harness: RouterTestingHarness) => {
-      const select = harness.routeNativeElement!.querySelector('select')!;
-      const options = () => [...select.options].map((o) => o.textContent?.trim());
-      const choose = async (label: string) => {
-        select.value = [...select.options].find((o) => o.textContent?.trim() === label)!.value;
-        select.dispatchEvent(new Event('change'));
+      const bar = harness.routeNativeElement!.querySelector<HTMLElement>('[data-assigned-to]')!;
+      const buttons = () => [...bar.querySelectorAll<HTMLButtonElement>('button')];
+      const labels = () => buttons().map((one) => one.textContent?.trim());
+      const pressed = () =>
+        buttons().flatMap((one) =>
+          one.getAttribute('aria-pressed') === 'true' ? [one.textContent?.trim()] : [],
+        );
+      const click = async (label: string) => {
+        buttons()
+          .find((one) => one.textContent?.trim() === label)!
+          .click();
         await harness.fixture.whenStable();
       };
-      return { select, options, choose };
+      const allShows = () => !buttons()[0].classList.contains('invisible');
+      const hidden = () => bar.classList.contains('hidden');
+      return { bar, labels, pressed, click, allShows, hidden };
     };
 
     it('offers every holder, marks the gone one, and counts what the choice keeps', async () => {
@@ -214,20 +222,96 @@ describe('WorkLayout', () => {
         { entities: [{ qualifiedId: ticket }] },
       ]);
       await answer(harness, held);
-      const { options, choose, select } = parts(harness);
-      expect(options()).toEqual(['Everyone', 'Unassigned', 'dana.weber', 'red-fox (Orphan)']);
+      const { labels, pressed, click, allShows, hidden } = parts(harness);
+      expect(labels()).toEqual(['All', 'Unassigned', 'dana.weber', 'red-fox (Orphan)']);
+      expect(pressed()).toEqual([]);
       expect(counts()).toEqual([2, 4, 9, 2, undefined, undefined]);
-      await choose('red-fox (Orphan)');
+      await click('red-fox (Orphan)');
       expect(counts()).toEqual([1, 0, 0, 0, undefined, undefined]);
-      await choose('Unassigned');
+      expect(allShows()).toBe(false);
+      await click('Unassigned');
+      expect(pressed()).toEqual(['Unassigned', 'red-fox (Orphan)']);
+      expect(counts()).toEqual([1, 4, 9, 2, undefined, undefined]);
+      expect(allShows()).toBe(true);
+      await click('red-fox (Orphan)');
       expect(counts()).toEqual([0, 4, 9, 2, undefined, undefined]);
-      // It stays on another tab, and Orphaned has none.
+      // It stays on another tab. Orphaned has none, and shows the others' counts unfiltered.
       await harness.navigateByUrl(`/projects/${project.slug}/work/acceptance`);
-      expect(select.selectedOptions[0].textContent?.trim()).toBe('Unassigned');
-      const hidden = () => select.closest('div')!.classList.contains('hidden');
+      expect(pressed()).toEqual(['Unassigned']);
       expect(hidden()).toBe(false);
       await harness.navigateByUrl(`/projects/${project.slug}/work/orphaned`);
       expect(hidden()).toBe(true);
+      expect(counts()).toEqual([2, 4, 9, 2, undefined, undefined]);
+    });
+
+    it('turns every button off with All', async () => {
+      const { harness, counts } = await shown('refinement');
+      await answer(harness, held);
+      const { pressed, click, allShows } = parts(harness);
+      await click('Unassigned');
+      await click('dana.weber');
+      await click('All');
+      expect(pressed()).toEqual([]);
+      expect(allShows()).toBe(false);
+      expect(document.activeElement?.textContent?.trim()).toBe('Unassigned');
+      expect(counts()).toEqual([2, 4, 9, 2, undefined, undefined]);
+    });
+
+    it('finds the holders of the Archive in a list, with a button for those chosen', async () => {
+      const { harness } = await shown('archive');
+      await answer(harness, held);
+      const { bar, labels, pressed } = parts(harness);
+      expect(labels()).toEqual(['All', 'Unassigned']);
+      const field = bar.querySelector('input')!;
+      const type = async (text: string) => {
+        field.value = text;
+        field.dispatchEvent(new Event('input'));
+        await harness.fixture.whenStable();
+      };
+      const key = async (name: string) => {
+        field.dispatchEvent(new KeyboardEvent('keydown', { key: name, cancelable: true }));
+        await harness.fixture.whenStable();
+      };
+      const options = () =>
+        [...bar.querySelectorAll('[role=option]')].map((one) => [
+          one.querySelector('.truncate')!.textContent?.trim(),
+          one.getAttribute('aria-selected'),
+        ]);
+      await type('FOX');
+      expect(field.getAttribute('aria-expanded')).toBe('true');
+      expect(options()).toEqual([['red-fox', 'false']]);
+      await key('Enter');
+      await type('');
+      await key('ArrowDown');
+      expect(field.getAttribute('aria-activedescendant')).toBe('assignee-toggles-0');
+      await key('Enter');
+      expect(options()).toEqual([
+        ['dana.weber', 'true'],
+        ['red-fox', 'true'],
+      ]);
+      expect(pressed()).toEqual(['dana.weber', 'red-fox']);
+      await type('nobody of that name');
+      expect(bar.textContent).toContain('No assignee matches.');
+      await key('Escape');
+      expect(field.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('lists at most 50 holders, and says how many more there are', async () => {
+      const { harness } = await shown('archive');
+      await answer(harness, {
+        entities: [
+          ...held.entities,
+          ...Array.from({ length: 60 }, (_, i): WorkEntry => ({
+            ...held.entities.find((e) => e.qualifiedId === ticket)!,
+            qualifiedId: `many-${i}`,
+            assignee: `agent-${i}`,
+            assigneeId: `b-${i}`,
+          })),
+        ],
+      });
+      const { bar } = parts(harness);
+      expect(bar.querySelectorAll('[role=option]')).toHaveLength(50);
+      expect(bar.textContent).toContain('12 more. Type to find them.');
     });
 
     it('marks nobody and says so when it is not known who is gone', async () => {
@@ -236,19 +320,19 @@ describe('WorkLayout', () => {
         { status: 503, statusText: 'Service Unavailable' },
       ]);
       await answer(harness, held);
-      const { options } = parts(harness);
-      expect(options()).toEqual(['Everyone', 'Unassigned', 'dana.weber', 'red-fox']);
-      const note = [...harness.routeNativeElement!.querySelectorAll('span')].find((span) =>
+      const { labels } = parts(harness);
+      expect(labels()).toEqual(['All', 'Unassigned', 'dana.weber', 'red-fox']);
+      const note = [...harness.routeNativeElement!.querySelectorAll('p')].find((span) =>
         span.textContent?.includes('not known now which holders are gone'),
       )!;
       expect(note.classList.contains('hidden')).toBe(false);
     });
 
     it('reads the work and who is gone again when a holder changes', async () => {
-      const { harness } = await shown('refinement');
+      const { harness } = await shown('refinement', [{ entities: [{ qualifiedId: ticket }] }]);
       await answer(harness, held);
-      const { options, choose, select } = parts(harness);
-      await choose('red-fox');
+      const { labels, click, pressed } = parts(harness);
+      await click('red-fox (Orphan)');
       events.next({
         name: 'EntityAssigned',
         payload: JSON.stringify({ projectId: project.slug, projectSlug: project.slug }),
@@ -264,9 +348,9 @@ describe('WorkLayout', () => {
             : e,
         ),
       });
-      // The chosen one stays offered, though it holds nothing now.
-      expect(options()).toEqual(['Everyone', 'Unassigned', 'dana.weber', 'red-fox']);
-      expect(select.selectedOptions[0].textContent?.trim()).toBe('red-fox');
+      // The chosen one stays offered, though it holds nothing now, and is not called gone.
+      expect(labels()).toEqual(['All', 'Unassigned', 'dana.weber', 'red-fox']);
+      expect(pressed()).toEqual(['red-fox']);
     });
   });
 

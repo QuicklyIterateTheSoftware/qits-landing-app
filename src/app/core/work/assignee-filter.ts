@@ -8,8 +8,6 @@ import { SelectedWork } from './selected-work';
 import type { WorkEntry } from './work.consumes';
 import { WorkGraph } from './work-tree';
 
-/** The choice of every item, held or not. */
-export const EVERYONE = '';
 /** The choice of the items nobody holds. No holder's key: those start with a type or `NAME`. */
 export const UNASSIGNED = 'UNASSIGNED';
 
@@ -22,7 +20,7 @@ export interface WorkHolder {
   readonly orphaned: boolean;
 }
 
-/** Who holds `entry` itself; {@link UNASSIGNED} for nobody. */
+/** Who holds `entry` itself, as it says; {@link UNASSIGNED} for nobody. */
 export function holderKey(entry: WorkEntry): string {
   const name = entry.assignee?.trim();
   if (entry.assigneeType && entry.assigneeId) {
@@ -32,19 +30,41 @@ export function holderKey(entry: WorkEntry): string {
 }
 
 /**
- * The entries that `choice` ({@link EVERYONE}, {@link UNASSIGNED} or a holder's key) keeps. Only an
- * epic and a ticket have a holder: a feature or a task goes with its epic. One whose epic is not
- * among the entries (a closed one, qits-5108) is kept for everyone only.
+ * The key a holder's key stands for among `entries` (qits-5519). Work from before the ids holds a
+ * name only: where exactly one holder with an id has that name, the two are one.
  */
-export function assignedTo(entries: readonly WorkEntry[], choice: string): readonly WorkEntry[] {
-  if (choice === EVERYONE) return entries;
+export function holderKeys(entries: readonly WorkEntry[]): (key: string) => string {
+  const byName = new Map<string, Set<string>>();
+  for (const entry of entries) {
+    const name = entry.assignee?.trim();
+    const key = holderKey(entry);
+    if (!name || key.startsWith('NAME ')) continue;
+    byName.set(name, (byName.get(name) ?? new Set()).add(key));
+  }
+  return (key) => {
+    const known = key.startsWith('NAME ') ? byName.get(key.slice('NAME '.length)) : undefined;
+    return known?.size === 1 ? [...known][0] : key;
+  };
+}
+
+/**
+ * The entries that `choices` ({@link UNASSIGNED} and holders' keys) keep: those of any of them, and
+ * all for none. Only an epic and a ticket have a holder: a feature or a task goes with its epic. One
+ * whose epic is not among the entries (a closed one, qits-5108) is kept only when nothing is chosen.
+ */
+export function assignedTo(
+  entries: readonly WorkEntry[],
+  choices: ReadonlySet<string>,
+): readonly WorkEntry[] {
+  if (!choices.size) return entries;
+  const keyOf = holderKeys(entries);
   const byId = new Map(entries.map((entry) => [entry.qualifiedId, entry]));
   return entries.filter((entry) => {
     let root: WorkEntry | undefined = entry;
     for (let hops = 0; root?.parentQualifiedId && hops < 16; hops++) {
       root = byId.get(root.parentQualifiedId);
     }
-    return root !== undefined && holderKey(root) === choice;
+    return root !== undefined && choices.has(keyOf(holderKey(root)));
   });
 }
 
@@ -57,8 +77,9 @@ export function holdersOf(
   orphaned: ReadonlySet<string>,
 ): readonly WorkHolder[] {
   const holders = new Map<string, WorkHolder>();
+  const keyOf = holderKeys(entries);
   for (const entry of entries) {
-    const key = holderKey(entry);
+    const key = keyOf(holderKey(entry));
     // An issue is no work of these pages (`WorkGraph`).
     if (key === UNASSIGNED || entry.archetype === 'ISSUE') continue;
     const known = holders.get(key);
@@ -74,8 +95,9 @@ export function holdersOf(
 }
 
 /**
- * The work pages' filter by holder (qits-5498): one choice for all tabs, kept while a person moves
- * between them, and back to everyone in another project. The pages draw {@link graph}, the open
+ * The work pages' filter by holder (qits-5498): any number of holders, and the work nobody holds
+ * (qits-5519); nothing chosen keeps everything. One selection for all tabs, kept while a person moves
+ * between them, and empty in another project. The pages draw {@link graph}, the open
  * project's work (`SelectedWork`) without what the choice leaves out; an item's own page and the
  * moves read `SelectedWork`, whatever is chosen.
  *
@@ -101,16 +123,21 @@ export class AssigneeFilter {
   private readonly reload = owedReload(this.orphans);
 
   /** What was chosen, in which project. */
-  private readonly chosen = signal<{ project: string | undefined; holder: WorkHolder } | undefined>(
-    undefined,
-  );
-  private readonly current = computed(() => {
-    const chosen = this.chosen();
-    return chosen && chosen.project === this.work.projectId() ? chosen.holder : undefined;
+  private readonly chosen = signal<{
+    readonly project: string | undefined;
+    readonly holders: readonly WorkHolder[];
+  }>({ project: undefined, holders: [] });
+  private readonly current = computed((): readonly WorkHolder[] => {
+    const { project, holders } = this.chosen();
+    if (project !== this.work.projectId()) return [];
+    const keyOf = holderKeys(this.work.entries());
+    return holders.map((holder) => ({ ...holder, key: keyOf(holder.key) }));
   });
 
-  /** {@link EVERYONE}, {@link UNASSIGNED} or the chosen holder's key. */
-  readonly choice = computed(() => this.current()?.key ?? EVERYONE);
+  /** What is chosen: {@link UNASSIGNED} and holders' keys; empty for everything. */
+  readonly choices = computed(
+    (): ReadonlySet<string> => new Set(this.current().map((holder) => holder.key)),
+  );
 
   private readonly orphaned = computed(
     (): ReadonlySet<string> =>
@@ -124,30 +151,43 @@ export class AssigneeFilter {
   /** It is not known who is gone: the read failed, and no earlier answer is held. */
   readonly orphansUnknown = computed(() => this.orphans.status() === 'error');
 
-  /** The holders to choose from; the chosen one stays when it holds nothing listed any more. */
+  /**
+   * The holders to choose from. A chosen one stays, behind the others, when it holds nothing listed
+   * any more; whether it is gone is not known then, so it is not marked.
+   */
   readonly holders = computed((): readonly WorkHolder[] => {
     const holders = holdersOf(this.work.entries(), this.orphaned());
-    const current = this.current();
-    return !current ||
-      current.key === UNASSIGNED ||
-      holders.some((holder) => holder.key === current.key)
-      ? holders
-      : [...holders, current];
+    const listed = new Set([UNASSIGNED, ...holders.map((holder) => holder.key)]);
+    const rest = this.current().filter((holder) => !listed.has(holder.key));
+    return [...holders, ...rest.map((holder) => ({ ...holder, orphaned: false }))];
   });
 
-  /** The open project's work that the choice keeps. */
+  /** The open project's work that the choices keep. */
   readonly graph = computed(() =>
-    this.choice() === EVERYONE
-      ? this.work.graph()
-      : new WorkGraph(assignedTo(this.work.entries(), this.choice())),
+    this.choices().size
+      ? new WorkGraph(assignedTo(this.work.entries(), this.choices()))
+      : this.work.graph(),
   );
 
-  choose(key: string): void {
+  /** Chooses `key` ({@link UNASSIGNED} or a holder's) too, or no longer. */
+  toggle(key: string): void {
+    const current = this.current();
     const holder =
       key === UNASSIGNED
         ? { key, name: '', orphaned: false }
         : this.holders().find((one) => one.key === key);
-    this.chosen.set(holder && { project: this.work.projectId(), holder });
+    if (!holder) return;
+    this.chosen.set({
+      project: this.work.projectId(),
+      holders: this.choices().has(key)
+        ? current.filter((one) => one.key !== key)
+        : [...current, holder],
+    });
+  }
+
+  /** Chooses nothing: everything shows. */
+  clear(): void {
+    this.chosen.set({ project: undefined, holders: [] });
   }
 
   /** Reads who is gone, and keeps it current, while `destroy` lives and `offered` holds. */
