@@ -215,7 +215,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
                       app-worker-entry
                       [worker]="worker"
                       [mode]="mode()"
-                      [note]="notes().get(worker.id)"
+                      [queued]="queued().get(worker.id)"
                       [readOnly]="readOnly()"
                       (ended)="hasEnded($event)"
                       (forbidden)="forbid()"
@@ -264,9 +264,15 @@ import { Spinner } from '$ui/components/spinner/spinner';
                       This is the trial: nothing of it is done. The lists show how it would be.
                     </p>
                   }
+                  <h3 class="mt-4 mb-1 text-sm font-semibold">
+                    <span [fieldOf]="shown" [qitsField]="marks.mode">{{
+                      shown.mode === 'DRY' ? 'Would be in work' : 'In work'
+                    }}</span
+                    >: <span [fieldOf]="shown" [qitsField]="marks.open">{{ shown.open }}</span>
+                  </h3>
                   @if (shown.note) {
                     <p
-                      class="mt-0 mb-2 rounded-md border border-warning-line bg-warning-soft px-3 py-2 text-sm text-warning-strong wrap-anywhere"
+                      class="mt-0 mb-1 text-sm text-fg-soft wrap-anywhere"
                       role="status"
                       [fieldOf]="shown"
                       qitsField="note"
@@ -275,16 +281,6 @@ import { Spinner } from '$ui/components/spinner/spinner';
                       {{ shown.note }}
                     </p>
                   }
-
-                  <h3 class="mt-4 mb-1 text-sm font-semibold">
-                    <span [fieldOf]="shown" [qitsField]="marks.mode">{{
-                      shown.mode === 'DRY' ? 'Would be in work' : 'In work'
-                    }}</span
-                    >: <span [fieldOf]="shown" [qitsField]="marks.open">{{ shown.open }}</span> of
-                    <span [fieldOf]="shown" [qitsField]="marks.most">{{
-                      shown.settings.open
-                    }}</span>
-                  </h3>
                   @if (shown.items.length) {
                     <app-queue-items label="In work" [items]="shown.items" />
                   } @else {
@@ -380,9 +376,9 @@ export class WorkWorkersPage {
   protected readonly queueFailure = computed(() => failureOf('The queue', this.queueRead));
   protected readonly workersFailure = computed(() => failureOf('The workers', this.workers));
 
-  /** Why the queue gives a worker no more, by the worker's id. */
-  protected readonly notes = computed(
-    () => new Map((this.queue()?.workers ?? []).map((worker) => [worker.id, worker.note])),
+  /** What the queue knows of each worker, by its id. */
+  protected readonly queued = computed(
+    () => new Map((this.queue()?.workers ?? []).map((worker) => [worker.id, worker])),
   );
 
   /** The time of the last read, against which the pass is judged. */
@@ -401,7 +397,6 @@ export class WorkWorkersPage {
     mode: { derived: ['mode'] },
     next: { derived: ['next'] },
     open: { derived: ['open'] },
-    most: { derived: ['settings.open'] },
     at: { derived: ['at'] },
   } as const;
   protected readonly minute = (instant: string) => utcMinute(instant);

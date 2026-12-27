@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { QitsEntity, QitsField, qitsMutation } from '@qits/angular';
 import { utcMinute } from '$core/projects/release-requests';
 import {
-  OPEN_RANGE,
+  batchesInWords,
+  NEW_WORKER_AT_RANGE,
+  PER_WORKER_RANGE,
   PER_WORKSPACE_RANGE,
   QUEUE_MODES,
   workersRefusal,
@@ -18,7 +20,8 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 interface Draft {
   readonly mode?: QueueMode;
   /** The numbers as they are typed. */
-  readonly open?: string;
+  readonly perWorker?: string;
+  readonly newWorkerAt?: string;
   readonly workersPerWorkspace?: string;
 }
 
@@ -33,8 +36,8 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
 
 /**
  * The settings of the queue that gives work to the workers (qits-5552), once for the platform: off,
- * trial or on, how many tickets are in work at the same time, and how many workers share one
- * workspace. Save sends only what was changed here (`WORK_QUEUE_SET`), so a change that somebody else
+ * trial or on, how many tickets a worker gets, at how many tickets left the next worker comes, and how
+ * many workers share one workspace. A sentence says both numbers of the tickets in one, as typed. Save sends only what was changed here (`WORK_QUEUE_SET`), so a change that somebody else
  * made meanwhile to another setting stays. What is typed stays when the queue is read again.
  *
  * With `readOnly` (the service refused a change for the caller's role) the values show and nothing
@@ -79,29 +82,63 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
         </div>
       </fieldset>
 
-      <div>
-        <label class="block text-sm font-semibold" for="queue-open"
-          >Tickets in work at the same time</label
-        >
-        <p id="queue-open-hint" class="mt-0 mb-1 text-xs text-fg-soft">
-          {{ openRange.min }} to {{ openRange.max }}. A lower number takes no ticket from anybody:
-          the queue waits until fewer are open.
-        </p>
-        <input
-          id="queue-open"
-          type="number"
-          inputmode="numeric"
-          [class]="field"
-          [min]="openRange.min"
-          [max]="openRange.max"
-          [value]="openText()"
-          [disabled]="locked()"
-          [attr.aria-invalid]="open() === undefined"
-          aria-describedby="queue-open-hint"
+      <div class="flex flex-col gap-3">
+        <div>
+          <label class="block text-sm font-semibold" for="queue-per-worker"
+            >Tickets per worker</label
+          >
+          <p id="queue-per-worker-hint" class="mt-0 mb-1 text-xs text-fg-soft">
+            {{ perWorkerRange.min }} to {{ perWorkerRange.max }}.
+          </p>
+          <input
+            id="queue-per-worker"
+            type="number"
+            inputmode="numeric"
+            [class]="field"
+            [min]="perWorkerRange.min"
+            [max]="perWorkerRange.max"
+            [value]="perWorkerText()"
+            [disabled]="locked()"
+            [attr.aria-invalid]="perWorker() === undefined"
+            aria-describedby="queue-per-worker-hint queue-batches"
+            [fieldOf]="queue()"
+            [qitsField]="{ derived: ['settings.perWorker'] }"
+            (input)="change({ perWorker: text($event) })"
+          />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold" for="queue-new-worker-at"
+            >Next worker when this many are left</label
+          >
+          <p id="queue-new-worker-at-hint" class="mt-0 mb-1 text-xs text-fg-soft">
+            {{ newWorkerAtRange.min }} to {{ newWorkerAtRange.max }}, and lower than the tickets per
+            worker.
+          </p>
+          <input
+            id="queue-new-worker-at"
+            type="number"
+            inputmode="numeric"
+            [class]="field"
+            [min]="newWorkerAtRange.min"
+            [max]="newWorkerAtRange.max"
+            [value]="newWorkerAtText()"
+            [disabled]="locked()"
+            [attr.aria-invalid]="newWorkerAt() === undefined || tooMany()"
+            aria-describedby="queue-new-worker-at-hint queue-batches"
+            [fieldOf]="queue()"
+            [qitsField]="{ derived: ['settings.newWorkerAt'] }"
+            (input)="change({ newWorkerAt: text($event) })"
+          />
+        </div>
+        <p
+          id="queue-batches"
+          class="m-0 min-h-10 text-sm text-fg"
           [fieldOf]="queue()"
-          [qitsField]="{ derived: ['settings.open'] }"
-          (input)="change({ open: text($event) })"
-        />
+          [qitsField]="{ derived: ['settings.perWorker', 'settings.newWorkerAt'] }"
+          data-batches
+        >
+          {{ batches() }}
+        </p>
       </div>
 
       <div>
@@ -135,7 +172,13 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
             class="m-0 text-sm text-danger"
             role="alert"
             [fieldOf]="queue()"
-            [qitsField]="{ derived: ['settings.open', 'settings.workersPerWorkspace'] }"
+            [qitsField]="{
+              derived: [
+                'settings.perWorker',
+                'settings.newWorkerAt',
+                'settings.workersPerWorkspace',
+              ],
+            }"
           >
             {{ invalid() }}
           </p>
@@ -155,7 +198,14 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
             <ui-action-button
               [action]="saving()"
               [fieldOf]="queue()"
-              [qitsField]="{ derived: ['mode', 'settings.open', 'settings.workersPerWorkspace'] }"
+              [qitsField]="{
+                derived: [
+                  'mode',
+                  'settings.perWorker',
+                  'settings.newWorkerAt',
+                  'settings.workersPerWorkspace',
+                ],
+              }"
             />
             @if (changed()) {
               <ui-action-button [action]="undo" />
@@ -190,7 +240,8 @@ export class QueueSettings {
   private readonly setting = qitsMutation(WORK_QUEUE_SET, { offline: 'online-only' });
 
   protected readonly modes = QUEUE_MODES;
-  protected readonly openRange = OPEN_RANGE;
+  protected readonly perWorkerRange = PER_WORKER_RANGE;
+  protected readonly newWorkerAtRange = NEW_WORKER_AT_RANGE;
   protected readonly perWorkspaceRange = PER_WORKSPACE_RANGE;
   protected readonly field = FIELD;
 
@@ -202,13 +253,34 @@ export class QueueSettings {
   protected readonly locked = computed(() => this.readOnly() || this.busy());
 
   protected readonly mode = computed(() => this.draft().mode ?? this.queue().mode);
-  protected readonly openText = computed(
-    () => this.draft().open ?? String(this.queue().settings.open),
+  protected readonly perWorkerText = computed(
+    () => this.draft().perWorker ?? String(this.queue().settings.perWorker),
+  );
+  protected readonly newWorkerAtText = computed(
+    () => this.draft().newWorkerAt ?? String(this.queue().settings.newWorkerAt),
   );
   protected readonly perWorkspaceText = computed(
     () => this.draft().workersPerWorkspace ?? String(this.queue().settings.workersPerWorkspace),
   );
-  protected readonly open = computed(() => numberIn(this.openText(), OPEN_RANGE));
+  protected readonly perWorker = computed(() => numberIn(this.perWorkerText(), PER_WORKER_RANGE));
+  protected readonly newWorkerAt = computed(() =>
+    numberIn(this.newWorkerAtText(), NEW_WORKER_AT_RANGE),
+  );
+
+  /** The next worker would come before the last one has got through any ticket. */
+  protected readonly tooMany = computed(() => {
+    const [perWorker, newWorkerAt] = [this.perWorker(), this.newWorkerAt()];
+    return perWorker !== undefined && newWorkerAt !== undefined && newWorkerAt >= perWorker;
+  });
+
+  /** What both numbers do, as typed; empty while they are none. */
+  protected readonly batches = computed(() => {
+    const [perWorker, newWorkerAt] = [this.perWorker(), this.newWorkerAt()];
+    return perWorker === undefined || newWorkerAt === undefined || this.tooMany()
+      ? ''
+      : batchesInWords(perWorker, newWorkerAt);
+  });
+
   protected readonly perWorkspace = computed(() =>
     numberIn(this.perWorkspaceText(), PER_WORKSPACE_RANGE),
   );
@@ -217,12 +289,14 @@ export class QueueSettings {
   private readonly body = computed(() => {
     const { mode, settings } = this.queue();
     const draft = this.draft();
-    const open = draft.open === undefined ? undefined : this.open();
+    const perWorker = draft.perWorker === undefined ? undefined : this.perWorker();
+    const newWorkerAt = draft.newWorkerAt === undefined ? undefined : this.newWorkerAt();
     const workersPerWorkspace =
       draft.workersPerWorkspace === undefined ? undefined : this.perWorkspace();
     const body = {
       ...(draft.mode !== undefined && draft.mode !== mode ? { mode: draft.mode } : {}),
-      ...(open !== undefined && open !== settings.open ? { open } : {}),
+      ...(perWorker !== undefined && perWorker !== settings.perWorker ? { perWorker } : {}),
+      ...(newWorkerAt !== undefined && newWorkerAt !== settings.newWorkerAt ? { newWorkerAt } : {}),
       ...(workersPerWorkspace !== undefined && workersPerWorkspace !== settings.workersPerWorkspace
         ? { workersPerWorkspace }
         : {}),
@@ -233,8 +307,18 @@ export class QueueSettings {
   protected readonly invalid = computed(() => {
     const draft = this.draft();
     const wrong = [
-      ...(draft.open !== undefined && this.open() === undefined
-        ? [`Tickets in work: a whole number from ${OPEN_RANGE.min} to ${OPEN_RANGE.max}.`]
+      ...(draft.perWorker !== undefined && this.perWorker() === undefined
+        ? [
+            `Tickets per worker: a whole number from ${PER_WORKER_RANGE.min} to ${PER_WORKER_RANGE.max}.`,
+          ]
+        : []),
+      ...(draft.newWorkerAt !== undefined && this.newWorkerAt() === undefined
+        ? [
+            `Next worker when this many are left: a whole number from ${NEW_WORKER_AT_RANGE.min} to ${NEW_WORKER_AT_RANGE.max}.`,
+          ]
+        : []),
+      ...((draft.perWorker !== undefined || draft.newWorkerAt !== undefined) && this.tooMany()
+        ? ['The next worker must come at fewer tickets than one worker gets.']
         : []),
       ...(draft.workersPerWorkspace !== undefined && this.perWorkspace() === undefined
         ? [

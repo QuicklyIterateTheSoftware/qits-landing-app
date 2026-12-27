@@ -1,7 +1,14 @@
 import { QitsApiError } from '@qits/angular';
 import { BUSY, ENDING, REFUSED, WORK_QUEUES } from '../../../testing/workers';
 import { WORK_QUEUE_SET } from './workers.operations';
-import { changedSincePass, mayForce, passIsOld, workersRefusal, workerState } from './workers';
+import {
+  batchesInWords,
+  changedSincePass,
+  mayForce,
+  passIsOld,
+  workersRefusal,
+  workerState,
+} from './workers';
 
 describe('workerState', () => {
   it.each([
@@ -18,6 +25,16 @@ describe('workerState', () => {
     [{ ...BUSY, state: 'ENDED' }, 'ended'],
   ])('says it in a word or two (%#)', (worker, label) => {
     expect(workerState(worker).label).toBe(label);
+  });
+});
+
+describe('batchesInWords', () => {
+  it.each([
+    [10, 5, 'When 5 tickets or fewer are in work, a new worker starts with the next 10.'],
+    [2, 1, 'When 1 ticket or none is in work, a new worker starts with the next 2.'],
+    [1, 0, 'When no ticket is in work, a new worker starts with the next one.'],
+  ])('says %i per worker and the next at %i', (perWorker, newWorkerAt, sentence) => {
+    expect(batchesInWords(perWorker, newWorkerAt)).toBe(sentence);
   });
 });
 
@@ -55,10 +72,14 @@ describe('the age of a pass', () => {
 
 describe('workersRefusal', () => {
   it('shows the service’s words for a refusal it does not know', () => {
-    const failure = new QitsApiError(400, { message: 'open must be from 1 to 50' }, WORK_QUEUE_SET);
+    const failure = new QitsApiError(
+      400,
+      { message: 'perWorker must be from 1 to 50' },
+      WORK_QUEUE_SET,
+    );
     expect(workersRefusal('settings', failure)).toEqual({
       text: 'The settings were not saved.',
-      detail: 'open must be from 1 to 50',
+      detail: 'perWorker must be from 1 to 50',
     });
   });
 });

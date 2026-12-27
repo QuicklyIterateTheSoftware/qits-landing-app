@@ -12,7 +12,8 @@ export const GET_WORK_QUEUE = [
   'mode',
   'passedAt',
   'open',
-  'settings.open',
+  'settings.perWorker',
+  'settings.newWorkerAt',
   'settings.workersPerWorkspace',
   'settings.changedBy',
   'settings.changedAt',
@@ -23,6 +24,8 @@ export const GET_WORK_QUEUE = [
   'items[].holder',
   'workers[].id',
   'workers[].note',
+  'workers[].waitsFor',
+  'workers[].waitsSince',
   'next[].qualifiedId',
   'next[].title',
   'next[].status',
@@ -38,6 +41,9 @@ export const GET_WORK_QUEUE = [
 
 /** The queue, cut to what the page reads. */
 export type WorkQueueView = Consumed<GetWorkQueueResponses[200], typeof GET_WORK_QUEUE>;
+
+/** What the queue knows of one worker: why it gets no more, and what it waits for. */
+export type QueuedWorker = WorkQueueView['workers'][number];
 
 /** `WORKER_LIST`: the workers that have not ended, each with the open items it holds. */
 export const LIST_WORKERS = [

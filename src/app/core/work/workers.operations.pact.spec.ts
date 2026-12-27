@@ -109,9 +109,11 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
       consumes: WORK_QUEUE_SET.consumes,
     }).executeTest(async (server) => {
       const { data } = await at(server.url, () =>
-        WORK_QUEUE_SET.fetch({ body: { mode: 'DRY', open: 5, workersPerWorkspace: 2 } }),
+        WORK_QUEUE_SET.fetch({
+          body: { mode: 'DRY', perWorker: 5, newWorkerAt: 2, workersPerWorkspace: 2 },
+        }),
       );
-      expect(data?.settings.open).toBe(5);
+      expect(data?.settings.perWorker).toBe(5);
     }));
 
   it('show-workers: the Workers tab lists the workers and what they hold', () =>

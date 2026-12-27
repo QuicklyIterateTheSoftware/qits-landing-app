@@ -9,7 +9,7 @@ import {
   type QueueMode,
   type WorkersRefusal,
 } from '$core/work/workers';
-import type { END_WORKER, WorkerEntry as Worker } from '$core/work/workers.consumes';
+import type { END_WORKER, QueuedWorker, WorkerEntry as Worker } from '$core/work/workers.consumes';
 import { WORKER_END } from '$core/work/workers.operations';
 import { QueueItems } from '$patterns/work/queue-items/queue-items';
 import type { Action } from '$ui/components/action-button/action';
@@ -109,15 +109,28 @@ type Asking = 'end' | 'force' | null;
           {{ ending() }}
         </p>
       }
-      @if (noteShown(); as why) {
-        <p
-          class="m-0 text-sm text-fg-soft wrap-anywhere"
-          [fieldOf]="worker()"
-          [qitsField]="{ derived: ['state'] }"
-          data-note
-        >
-          It gets no more tickets: {{ why }}
-        </p>
+      @if (queued(); as known) {
+        @if (known.waitsFor) {
+          <p
+            class="m-0 text-sm text-fg-soft wrap-anywhere"
+            [fieldOf]="known"
+            [qitsField]="{ derived: ['waitsFor', 'waitsSince'] }"
+            data-waits
+          >
+            {{ waits(known) }}
+          </p>
+        }
+        <!-- An ending worker's own line says it already. -->
+        @if (known.note && worker().state !== 'ENDING') {
+          <p
+            class="m-0 text-sm text-fg-soft wrap-anywhere"
+            [fieldOf]="known"
+            [qitsField]="{ derived: ['note'] }"
+            data-note
+          >
+            It gets no more tickets: {{ known.note }}
+          </p>
+        }
       }
 
       @if (asking(); as asked) {
@@ -211,8 +224,8 @@ type Asking = 'end' | 'force' | null;
 export class WorkerEntry {
   readonly worker = input.required<Worker>();
 
-  /** Why the queue gives it no more, as its last pass said. */
-  readonly note = input<string | null | undefined>(undefined);
+  /** What the queue's last pass knew of it: why it gets no more, and what it waits for. */
+  readonly queued = input<QueuedWorker | undefined>(undefined);
 
   /** The queue's mode; undefined while it is not known. */
   readonly mode = input<QueueMode | undefined>(undefined);
@@ -254,11 +267,6 @@ export class WorkerEntry {
       : `Decommission ${this.worker().name}?`,
   );
 
-  /** An ending worker's own line says it already. */
-  protected readonly noteShown = computed(() =>
-    this.worker().state === 'ENDING' ? undefined : this.note(),
-  );
-
   protected readonly ending = computed(() => {
     const { endingAt, endingBy, heldBecause } = this.worker();
     const since = endingAt ? ` since ${utcMinute(endingAt)}` : '';
@@ -294,6 +302,10 @@ export class WorkerEntry {
     disabled: this.busy(),
     callback: () => this.asked.set(null),
   }));
+
+  protected waits({ waitsFor, waitsSince }: QueuedWorker): string {
+    return `It waits for ${waitsFor}${waitsSince ? ` since ${utcMinute(waitsSince)}` : ''}.`;
+  }
 
   protected text(event: Event): string {
     return (event.target as HTMLInputElement).value;

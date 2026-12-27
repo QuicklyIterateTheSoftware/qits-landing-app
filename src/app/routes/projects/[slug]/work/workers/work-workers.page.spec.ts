@@ -156,7 +156,8 @@ describe('WorkWorkersPage', () => {
     expect(listed('Left alone')).toEqual([
       'shop-50 Sort the invoices reported it has a refinement room',
     ]);
-    expect(textOf(element())).toContain('In work: 3 of 10');
+    expect(textOf(element())).toContain('In work: 3 The next worker comes');
+    expect(shown('[data-queue-note]')).toBe(WORK_QUEUES.on.note);
     expect(shown('[data-actions-heading]')).toBe('What it did last');
     expect(listed('Actions')).toEqual([
       '2026-12-27 18:12 UTC mail-7 (Send each reminder only once) is assigned to worker-2.',
@@ -172,7 +173,7 @@ describe('WorkWorkersPage', () => {
     expect(shown('[data-actions-heading]')).toBe('What it would do now');
     expect(textOf(element())).toContain('This is the trial: nothing of it is done.');
     // A pass on trial counts what it would give out.
-    expect(textOf(element())).toContain('Would be in work: 3 of 10');
+    expect(textOf(element())).toContain('Would be in work: 3 ');
     expect(listed('Actions')).toHaveLength(2);
   });
 
@@ -188,7 +189,8 @@ describe('WorkWorkersPage', () => {
     expect(textOf(element())).not.toContain('Nothing waits');
     expect(listed('Open tickets of worker-1', entry('worker-1'))).toHaveLength(2);
     expect(shown('[data-changed]')).toContain('these are the defaults');
-    expect(element().querySelector<HTMLInputElement>('#queue-open')!.value).toBe('10');
+    expect(element().querySelector<HTMLInputElement>('#queue-per-worker')!.value).toBe('10');
+    expect(element().querySelector<HTMLInputElement>('#queue-new-worker-at')!.value).toBe('5');
     expect(element().querySelector<HTMLInputElement>('#queue-per-workspace')!.value).toBe('1');
   });
 
@@ -203,6 +205,10 @@ describe('WorkWorkersPage', () => {
     expect(textOf(entry('worker-3'))).toContain(
       'It does not start: The harness is not signed in on atlas.',
     );
+    expect(shown('[data-waits]', entry('worker-1'))).toBe(
+      'It waits for the release of shop-41 since 2026-12-27 17:55 UTC.',
+    );
+    expect(shown('[data-waits]', entry('worker-2'))).toBeUndefined();
     expect(shown('[data-note]', entry('worker-1'))).toBe('It gets no more tickets: it had its 10');
     expect(shown('[data-facts]', entry('worker-1'))).toBe(
       'Made by the queue, 2026-12-27 15:02 UTC · on atlas · last sign of life 2026-12-27 18:29 UTC',
@@ -232,7 +238,7 @@ describe('WorkWorkersPage', () => {
     await answer('trial', 'several');
   });
 
-  it('sends both numbers, and none that is out of its range', async () => {
+  it('checks the numbers, says in a sentence what they do, and sends them', async () => {
     await open('on');
     const type = async (id: string, value: string) => {
       const field = element().querySelector<HTMLInputElement>(id)!;
@@ -240,27 +246,34 @@ describe('WorkWorkersPage', () => {
       field.dispatchEvent(new Event('input'));
       await redraw();
     };
-    await type('#queue-open', '51');
-    expect(alerts()).toEqual(['Tickets in work: a whole number from 1 to 50.']);
+    const batches = () => textOf(element().querySelector('[data-batches]'));
+    expect(batches()).toBe(
+      'When 5 tickets or fewer are in work, a new worker starts with the next 10.',
+    );
+    await type('#queue-per-worker', '51');
+    expect(alerts()).toEqual(['Tickets per worker: a whole number from 1 to 50.']);
+    expect(batches()).toBe('');
     expect(button('Save')!.disabled).toBe(true);
-    await type('#queue-open', '4');
+    await type('#queue-per-worker', '5');
+    expect(alerts()).toEqual(['The next worker must come at fewer tickets than one worker gets.']);
+    expect(button('Save')!.disabled).toBe(true);
+    await type('#queue-per-worker', '8');
+    await type('#queue-new-worker-at', '50');
+    expect(alerts()).toEqual(['Next worker when this many are left: a whole number from 0 to 49.']);
+    await type('#queue-new-worker-at', '3');
+    // The sentence goes by what is typed.
+    expect(batches()).toBe(
+      'When 3 tickets or fewer are in work, a new worker starts with the next 8.',
+    );
     await type('#queue-per-workspace', '2');
     expect(alerts()).toEqual([]);
     await press('Save');
     const save = write('PATCH', QUEUE);
-    expect(save.request.body).toEqual({ open: 4, workersPerWorkspace: 2 });
+    expect(save.request.body).toEqual({ perWorker: 8, newWorkerAt: 3, workersPerWorkspace: 2 });
     await refuse(save, 503, { message: 'The database does not answer.' });
     expect(alerts()[0]).toContain('not known whether the settings were saved');
     // What was typed stays.
-    expect(element().querySelector<HTMLInputElement>('#queue-open')!.value).toBe('4');
-  });
-
-  // Criterion 2.
-  it('says beside the setting that a lower number takes no ticket from anybody', async () => {
-    await open('on');
-    expect(textOf(element().querySelector('#queue-open-hint'))).toBe(
-      '1 to 50. A lower number takes no ticket from anybody: the queue waits until fewer are open.',
-    );
+    expect(element().querySelector<HTMLInputElement>('#queue-per-worker')!.value).toBe('8');
   });
 
   it('says beside the setting that workers of one workspace can interrupt each other', async () => {

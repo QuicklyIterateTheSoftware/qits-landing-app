@@ -2359,11 +2359,11 @@ export type WorkQueue = {
 export type WorkQueueMode = 'OFF' | 'DRY' | 'ON';
 
 /**
- * The numbers of the queue. open, workersPerWorkspace and the mode are set with setWorkQueue, once for the platform, and count from the next pass on; startAt is in project.yml of the project qits.
+ * The numbers of the queue. They and the mode are set with setWorkQueue, once for the platform, and count from the next pass on; startAt is in project.yml of the project qits.
  */
 export type WorkQueueSettings = {
     /**
-     * How many workers may share one workspace. Only kept for now (qits-5553): each worker has its own.
+     * How many workers may share one workspace (qits-5553).
      */
     workersPerWorkspace: number;
     /**
@@ -2372,13 +2372,13 @@ export type WorkQueueSettings = {
     changedBy: string | null;
     changedAt: string | null;
     /**
-     * How many items the queue keeps in work.
-     */
-    open: number;
-    /**
-     * How many items the queue gives one worker in its life, finished ones too: always 10.
+     * How many items the queue gives one worker in its life, finished ones too, those it gave back not. It gets them at once, as far as there are any.
      */
     perWorker: number;
+    /**
+     * A new worker is created when at most this many items are in work, over all workers and projects. It is lower than perWorker.
+     */
+    newWorkerAt: number;
     /**
      * The first status at which an item is given out: REPORTED or READY_FOR_DEV.
      */
@@ -2391,9 +2391,13 @@ export type WorkQueueSettings = {
 export type WorkQueueChange = {
     mode?: WorkQueueMode;
     /**
-     * How many items the queue keeps in work, 1 to 50. A lower number takes nothing from anybody: the queue waits until fewer are open.
+     * How many items the queue gives one worker, 1 to 50. A lower number takes nothing from anybody.
      */
-    open?: number;
+    perWorker?: number;
+    /**
+     * At how many items in work the next worker is created, 0 to 49, and lower than perWorker.
+     */
+    newWorkerAt?: number;
     /**
      * How many workers may share one workspace, 1 to 10.
      */
@@ -2511,6 +2515,14 @@ export type WorkQueueWorker = {
      * Why it gets no more items.
      */
     note: string | null;
+    /**
+     * What it declared to wait for, the oldest open wait; null for none. While it has one it is not called silent.
+     */
+    waitsFor: string | null;
+    /**
+     * Since when it waits for that.
+     */
+    waitsSince: string | null;
 };
 
 export type WorkQueueAction = {
@@ -3230,6 +3242,10 @@ export type GetDevelopmentGuideErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * qits-workspaces did not say what kind of agent the caller is
+     */
+    503: Refusal;
 };
 
 export type GetDevelopmentGuideError = GetDevelopmentGuideErrors[keyof GetDevelopmentGuideErrors];
@@ -6725,7 +6741,7 @@ export type SetWorkQueueData = {
 
 export type SetWorkQueueErrors = {
     /**
-     * Nothing to set, or a number out of its range
+     * Nothing to set, a number out of its range, or newWorkerAt not lower than perWorker
      */
     400: Refusal;
     /**

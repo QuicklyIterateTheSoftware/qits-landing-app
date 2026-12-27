@@ -477,7 +477,7 @@ export const startAgentRequest = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
- * What a project's delivery desk may do
+ * What the delivery desk may do
  *
  * The settings of front_desk.delivery in the wrapper's project.yml, each with its default when the wrapper declares none. The platform has one delivery desk, that of the project qits, and it serves every project: startRefined of qits holds for the items of every project. In any other project the settings are ignored and read as off.
  */
@@ -501,7 +501,7 @@ export const getDeskOpeningRequest = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
- * The messages the project's delivery desk was sent by its desk triggers
+ * The messages the delivery desk was sent by its desk triggers
  *
  * Newest first by openedAt, every state: OPEN (collecting), OWED (closed, not yet taken — attempts, lastStatus and lastDetail say why), QUEUED (told, with acceptedAt, and not taken yet; SENT is the same of an older window), DELIVERED (the desk took it, at confirmedAt), UNDELIVERED (an idle desk did not take it, with the issue filed for it), FAILED (never to be delivered) and REDUNDANT (closed without a prompt: no line still held). Each carries the lines it collected, by admittedAt then itemRef, the dropped ones included with droppedAt and droppedReason. limit defaults to 20 and may be 1 to 100. An unknown project is a 404.
  */
@@ -997,7 +997,7 @@ export const setWorkBlockedRequest = <ThrowOnError extends boolean = false>(opti
 /**
  * The queue that gives work to the workers
  *
- * What the last pass of the queue saw and did, or would do (qits-5422). The queue keeps a number of epics and tickets of all projects in work: it gives what can start to the platform's workers, returned items first, then bugs, then by priority, then the oldest, and creates and ends workers for that. It is off until somebody sets another mode.
+ * What the last pass of the queue saw and did, or would do (qits-5422). The queue gives the epics and tickets of all projects that can start to the platform's workers, returned items first, then bugs, then by priority, then the oldest. Each worker gets up to perWorker items at once; the next worker is created when at most newWorkerAt items are in work. A worker that is done is ended. It is off until somebody sets another mode.
  */
 export const getWorkQueueRequest = <ThrowOnError extends boolean = false>(options?: Options<GetWorkQueueData, ThrowOnError>): HttpRequest<GetWorkQueueResponse> => (options?.client ?? client).requestOptions<GetWorkQueueResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1129,7 +1129,7 @@ export const addWorkCommentRequest = <ThrowOnError extends boolean = false>(opti
 /**
  * Delete a comment
  *
- * Removes a comment from a work entity's thread; audited. qits:admin, qits:admin-agent, or the project's delivery desk (qits:desk) on an entity of its own project; never a plain agent.
+ * Removes a comment from a work entity's thread; audited. qits:admin, qits:admin-agent, or the delivery desk (qits:desk); never a plain agent.
  */
 export const deleteWorkCommentRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteWorkCommentData, ThrowOnError>): HttpRequest<DeleteWorkCommentResponse> => (options?.client ?? client).requestOptions<DeleteWorkCommentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1727,7 +1727,7 @@ export const startAgentResource = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * What a project's delivery desk may do
+ * What the delivery desk may do
  *
  * The settings of front_desk.delivery in the wrapper's project.yml, each with its default when the wrapper declares none. The platform has one delivery desk, that of the project qits, and it serves every project: startRefined of qits holds for the items of every project. In any other project the settings are ignored and read as off.
  */
@@ -1747,7 +1747,7 @@ export const getDeskOpeningResource = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * The messages the project's delivery desk was sent by its desk triggers
+ * The messages the delivery desk was sent by its desk triggers
  *
  * Newest first by openedAt, every state: OPEN (collecting), OWED (closed, not yet taken — attempts, lastStatus and lastDetail say why), QUEUED (told, with acceptedAt, and not taken yet; SENT is the same of an older window), DELIVERED (the desk took it, at confirmedAt), UNDELIVERED (an idle desk did not take it, with the issue filed for it), FAILED (never to be delivered) and REDUNDANT (closed without a prompt: no line still held). Each carries the lines it collected, by admittedAt then itemRef, the dropped ones included with droppedAt and droppedReason. limit defaults to 20 and may be 1 to 100. An unknown project is a 404.
  */
@@ -2155,7 +2155,7 @@ export const setWorkBlockedResource = <ThrowOnError extends boolean = false>(opt
 /**
  * The queue that gives work to the workers
  *
- * What the last pass of the queue saw and did, or would do (qits-5422). The queue keeps a number of epics and tickets of all projects in work: it gives what can start to the platform's workers, returned items first, then bugs, then by priority, then the oldest, and creates and ends workers for that. It is off until somebody sets another mode.
+ * What the last pass of the queue saw and did, or would do (qits-5422). The queue gives the epics and tickets of all projects that can start to the platform's workers, returned items first, then bugs, then by priority, then the oldest. Each worker gets up to perWorker items at once; the next worker is created when at most newWorkerAt items are in work. A worker that is done is ended. It is off until somebody sets another mode.
  */
 export const getWorkQueueResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetWorkQueueData, ThrowOnError> | undefined) => httpResource<GetWorkQueueResponse>(() => {
     const opts = options ? options() : undefined;
@@ -2265,7 +2265,7 @@ export const addWorkCommentResource = <ThrowOnError extends boolean = false>(opt
 /**
  * Delete a comment
  *
- * Removes a comment from a work entity's thread; audited. qits:admin, qits:admin-agent, or the project's delivery desk (qits:desk) on an entity of its own project; never a plain agent.
+ * Removes a comment from a work entity's thread; audited. qits:admin, qits:admin-agent, or the delivery desk (qits:desk); never a plain agent.
  */
 export const deleteWorkCommentResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteWorkCommentData, ThrowOnError> | undefined) => httpResource<DeleteWorkCommentResponse>(() => {
     const opts = options ? options() : undefined;
