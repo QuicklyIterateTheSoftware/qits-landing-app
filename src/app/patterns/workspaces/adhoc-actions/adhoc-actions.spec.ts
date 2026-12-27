@@ -21,8 +21,11 @@ const conflict = { status: 409, statusText: 'Conflict' };
 
 describe('AdhocActions', () => {
   let http: HttpTestingController;
+  let now: number;
 
   beforeEach(() => {
+    now = 1_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -33,7 +36,10 @@ describe('AdhocActions', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    http.verify();
+  });
 
   function render(agents: readonly AdhocTarget[], whole = false) {
     const fixture = TestBed.createComponent(AdhocActions);
@@ -50,7 +56,9 @@ describe('AdhocActions', () => {
       await settle();
       fixture.detectChanges();
     };
-    const press = async (label: string) => {
+    /** A press, a second after the one before, or as soon after it as `after` says. */
+    const press = async (label: string, after = 1000) => {
+      now += after;
       element.querySelectorAll('button')[labels().indexOf(label)].click();
       await turn();
     };
@@ -60,7 +68,18 @@ describe('AdhocActions', () => {
       await turn();
     };
     const text = () => element.textContent?.replace(/\s+/g, ' ') ?? '';
-    return { labels, press, answer, text, changed: () => changed };
+    const list = (next: readonly AdhocTarget[]) => {
+      fixture.componentRef.setInput('agents', next);
+      fixture.detectChanges();
+    };
+    const clickTwice = async (label: string) => {
+      now += 1000;
+      const button = element.querySelectorAll('button')[labels().indexOf(label)];
+      button.click();
+      button.click();
+      await turn();
+    };
+    return { labels, press, clickTwice, list, answer, text, changed: () => changed };
   }
 
   it('asks first, then stops the agent', async () => {
@@ -112,6 +131,35 @@ describe('AdhocActions', () => {
     );
     expect(text()).toContain('fox was not discarded — 403 Another person leads this agent.');
     expect(labels()).not.toContain('Discard anyway');
+  });
+
+  it('takes a double click for a question, not for its answer', async () => {
+    const { press, labels } = render([fox]);
+    await press('Stop');
+    await press('Confirm stop?', 200);
+    expect(labels()).toContain('Confirm stop?');
+  });
+
+  it('sends a confirmed verb once, however fast the clicks', async () => {
+    const { press, clickTwice, answer, changed } = render([fox]);
+    await press('Stop');
+    await clickTwice('Confirm stop?');
+    await answer('POST', at('a1', '/stop'), STOPPED());
+    expect(changed()).toBe(1);
+  });
+
+  it('drops the question when the agent stops, and a refusal when it is gone', async () => {
+    const { press, list, answer, labels, text } = render([fox, owl], true);
+    await press('Stop');
+    list([{ ...fox, runState: 'STOPPED' }, owl]);
+    expect(labels()).toEqual(['Discard']);
+    expect(text()).not.toContain('Stops');
+    await press('Discard');
+    await press('Confirm discard?');
+    await answer('DELETE', at('a1', '?force=false'), LEFTOVER(), conflict);
+    await answer('DELETE', at('a2', '?force=false'), REMOVED());
+    list([owl]);
+    expect(labels()).toEqual(['Discard']);
   });
 
   it('stops only the running agents of a workspace', async () => {

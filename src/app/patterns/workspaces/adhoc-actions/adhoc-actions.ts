@@ -20,6 +20,9 @@ interface Refused {
   readonly refusal: Refusal;
 }
 
+/** A click this soon after the first is the second half of a double click, not a confirmation. */
+const DOUBLE_CLICK_MS = 500;
+
 const nameOf = (agent: AdhocTarget) => agent.name || `agent ${agent.agentId?.split('-')[0]}`;
 
 /**
@@ -27,7 +30,7 @@ const nameOf = (agent: AdhocTarget) => agent.name || `agent ${agent.agentId?.spl
  * agents of an ad-hoc workspace on the workspace's (`whole`): its container stops with its last
  * running agent, and the workspace goes with its last agent, so ending all of them ends it.
  *
- * - **Stop**, while one runs, confirmed.
+ * - **Stop**, while one runs, confirmed; a double click only asks.
  * - **Discard**, confirmed, first without force. What the service refuses with a 409 (work that was
  *   not pushed, a busy agent, a daemon that does not answer) is said in its words, and "Discard
  *   anyway" sends the refused ones again with `force`.
@@ -95,9 +98,19 @@ export class AdhocActions {
   readonly changed = output<void>();
 
   protected readonly pending = signal<Verb | null>(null);
-  protected readonly confirming = signal<Verb | null>(null);
-  /** The agents a discard was refused for, which force may discard. */
-  protected readonly kept = signal<readonly Refused[]>([]);
+  private readonly asking = signal<Verb | null>(null);
+  private askedAt = 0;
+  /** The verb asked about; a stop only while there is something to stop. */
+  protected readonly confirming = computed(() =>
+    this.asking() === 'stop' && !this.running().length ? null : this.asking(),
+  );
+  private readonly refused = signal<readonly Refused[]>([]);
+  /** The agents a discard was refused for, which force may discard; not one gone since. */
+  protected readonly kept = computed(() =>
+    this.refused().filter(({ agent }) =>
+      this.agents().some(({ agentId }) => agentId === agent.agentId),
+    ),
+  );
   protected readonly problem = signal<string | null>(null);
 
   protected readonly running = computed(() =>
@@ -116,7 +129,7 @@ export class AdhocActions {
     const files = `The files of a removed workspace stay on ${machine}; to delete them too, use qits agents adhoc remove there instead.`;
     return this.whole()
       ? `Removes ${this.names(this.agents())} for good, and the workspace with them. ${files}`
-      : `Removes the agent, its worktree and its conversation for good. Its workspace goes with its last agent. ${files}`;
+      : `Removes the agent for good: it cannot be restored. Its workspace goes with its last agent. ${files}`;
   });
 
   protected readonly stop = computed(() => this.asked('stop', 'Stop', 'Stopping…'));
@@ -139,8 +152,8 @@ export class AdhocActions {
     variant: 'muted',
     disabled: this.pending() !== null,
     callback: () => {
-      this.confirming.set(null);
-      this.kept.set([]);
+      this.asking.set(null);
+      this.refused.set([]);
     },
   }));
 
@@ -161,14 +174,19 @@ export class AdhocActions {
       disabled: this.pending() !== null || !this.agents().length,
       callback: () => {
         this.problem.set(null);
-        if (!confirming) return this.confirming.set(verb);
+        if (!confirming) {
+          this.askedAt = Date.now();
+          return this.asking.set(verb);
+        }
+        if (Date.now() - this.askedAt < DOUBLE_CLICK_MS) return;
         void this.run(verb, verb === 'stop' ? this.running() : this.agents(), false);
       },
     };
   }
 
   private async run(verb: Verb, agents: readonly AdhocTarget[], force: boolean): Promise<void> {
-    this.confirming.set(null);
+    if (this.pending()) return;
+    this.asking.set(null);
     this.pending.set(verb);
     this.problem.set(null);
     const refused: Refused[] = [];
@@ -182,7 +200,7 @@ export class AdhocActions {
     }
     this.pending.set(null);
     const forcible = verb === 'discard' && !force;
-    this.kept.set(forcible ? refused.filter(({ refusal }) => refusal.status === 409) : []);
+    this.refused.set(forcible ? refused.filter(({ refusal }) => refusal.status === 409) : []);
     const failed = refused.filter(({ refusal }) => !forcible || refusal.status !== 409);
     if (failed.length) {
       this.problem.set(
