@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { PLATFORM_ID, type Provider } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { QitsStaleReads } from '@qits/angular';
 import { filter, Subject } from 'rxjs';
 import { client as projectsClient } from '../../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
@@ -679,6 +680,8 @@ describe('WorkWorkersPage', () => {
     await refuse(http.expectOne(WORKERS), 503);
     expect(alerts()).toHaveLength(2);
     expect(alerts()[1]).toContain('What you see is from before.');
+    // The shell's note of failed reads would say it a second time.
+    expect(TestBed.inject(QitsStaleReads).all()).toEqual([]);
     expect(listed('In work')).toHaveLength(3);
     expect(entry('worker-1')).toBeTruthy();
   });

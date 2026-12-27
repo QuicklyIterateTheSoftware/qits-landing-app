@@ -376,8 +376,12 @@ export class WorkWorkersPage {
   private readonly endedLine = viewChild<ElementRef<HTMLElement>>('endedLine');
 
   /** In the browser only: the server render holds no token. */
-  protected readonly queueRead = qitsResource(WORK_QUEUE, () => (this.browser ? {} : undefined));
-  protected readonly workers = qitsResource(WORKER_LIST, () => (this.browser ? {} : undefined));
+  protected readonly queueRead = qitsResource(WORK_QUEUE, () => (this.browser ? {} : undefined), {
+    showsReloadError: true,
+  });
+  protected readonly workers = qitsResource(WORKER_LIST, () => (this.browser ? {} : undefined), {
+    showsReloadError: true,
+  });
 
   protected readonly queue = computed(() =>
     this.queueRead.hasValue() ? this.queueRead.value() : undefined,
