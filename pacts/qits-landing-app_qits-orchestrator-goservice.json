@@ -477,7 +477,6 @@
                   "pins.deployments",
                   "pins.deployments",
                   "pins.deployments",
-                  "pins.deployments",
                   "pins.deployments"
                 ],
                 "error": null,
@@ -494,6 +493,30 @@
                 "status": "SUCCEEDED",
                 "summary": "2 test baselines pinned by 7 refs (branches and kept tags)",
                 "target": "githost"
+              },
+              {
+                "dependsOn": [
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments"
+                ],
+                "error": null,
+                "finishedAt": "2026-01-01T00:00:00Z",
+                "httpStatus": 200,
+                "id": "artifacts.plan",
+                "name": "Plan the registry collection",
+                "request": {
+                  "method": "POST",
+                  "url": "http://dev-qits-artifacts:8080/artifacts/api/gc/plan"
+                },
+                "responseBytes": 31,
+                "startedAt": "2026-01-01T00:00:00Z",
+                "status": "SUCCEEDED",
+                "summary": "plan executable",
+                "target": "artifacts"
               },
               {
                 "dependsOn": [
@@ -516,31 +539,6 @@
                 "status": "SKIPPED",
                 "summary": null,
                 "target": "artifacts"
-              },
-              {
-                "dependsOn": [
-                  "usage.before",
-                  "usage.before",
-                  "usage.before",
-                  "usage.before",
-                  "usage.before",
-                  "usage.before",
-                  "usage.before"
-                ],
-                "error": null,
-                "finishedAt": "2026-01-01T00:00:00Z",
-                "httpStatus": 200,
-                "id": "containers.volumes",
-                "name": "Collect orphan volumes",
-                "request": {
-                  "method": "POST",
-                  "url": "http://dev-qits-system:8080/system/api/targets/{id}/docker/gc/volumes"
-                },
-                "responseBytes": 247,
-                "startedAt": "2026-01-01T00:00:00Z",
-                "status": "SUCCEEDED",
-                "summary": "1 of 1 target answered — localhost (NODE): 0 volumes removed, 0 kept of 0 examined",
-                "target": "system"
               },
               {
                 "dependsOn": [
@@ -889,86 +887,6 @@
                             }
                           ]
                         },
-                        "$.error": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.finishedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.id": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.name": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.startedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.status": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.target": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 3,
-                      "rules": {
-                        "$.dependsOn": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.dependsOn[*]": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
                         "$.finishedAt": {
                           "combine": "AND",
                           "matchers": [
@@ -1044,6 +962,86 @@
                           ]
                         },
                         "$.summary": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.target": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 3,
+                      "rules": {
+                        "$.dependsOn": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "min": 0
+                            }
+                          ]
+                        },
+                        "$.dependsOn[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.error": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.finishedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.startedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.status": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -2115,7 +2113,6 @@
                   "pins.deployments",
                   "pins.deployments",
                   "pins.deployments",
-                  "pins.deployments",
                   "pins.deployments"
                 ],
                 "error": null,
@@ -2129,6 +2126,27 @@
                 "status": "PENDING",
                 "summary": null,
                 "target": "githost"
+              },
+              {
+                "dependsOn": [
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments"
+                ],
+                "error": null,
+                "finishedAt": null,
+                "httpStatus": null,
+                "id": "artifacts.plan",
+                "name": "Plan the registry collection",
+                "request": null,
+                "responseBytes": null,
+                "startedAt": null,
+                "status": "PENDING",
+                "summary": null,
+                "target": "artifacts"
               },
               {
                 "dependsOn": [
@@ -2633,6 +2651,60 @@
                     },
                     {
                       "index": 6,
+                      "rules": {
+                        "$.dependsOn": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "min": 0
+                            }
+                          ]
+                        },
+                        "$.dependsOn[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.target": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 7,
                       "rules": {
                         "$.dependsOn": {
                           "combine": "AND",
