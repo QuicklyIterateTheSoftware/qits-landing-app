@@ -240,12 +240,12 @@ describe('CommitChangesView', () => {
     const parent = 'a'.repeat(40);
 
     /** The recorded commit, its one file a deleted baseline reference. */
-    function deletedBaseline() {
+    function deletedBaseline(path = REF) {
       const changes = goldenMaster(STATE, 'listCommitChanges');
       changes.parent = null;
       changes.files[0] = {
         ...changes.files[0],
-        path: REF,
+        path,
         changeType: 'DELETED',
         oldSha: 'b'.repeat(40),
         newSha: null,
@@ -283,6 +283,23 @@ describe('CommitChangesView', () => {
       );
       const row = element.querySelector('ui-change-list li button')!;
       expect(row.textContent?.replace(/\s+/g, ' ').trim()).toBe(`D ${IMAGE}`);
+    });
+
+    it('shows a deleted frozen page before only, drawn as the page (qits-5501)', async () => {
+      const path = '.baselines/src/testing/browser/freezes/x.browser.spec.ts/a-light.html.ref';
+      const { element, step, steps } = await render(parent);
+      http.expectOne(CHANGES).flush(deletedBaseline(path));
+      await step();
+      const old = new Blob(['<p>old</p>'], { type: 'text/html' });
+      http
+        .expectOne((req) => req.urlWithParams.endsWith(encodeURIComponent(path)))
+        .flush(new Blob([`sha256:${DIGEST} ${old.size}\n`]));
+      await steps(4);
+      http.expectOne(`/artifacts/api/repositories/ci-baselines/blobs/${DIGEST}`).flush(old);
+      await steps(4);
+      const frames = [...element.querySelectorAll('ui-image-diff figure iframe')];
+      expect(frames.map((frame) => frame.getAttribute('srcdoc'))).toEqual(['<p>old</p>']);
+      expect(element.querySelector('ui-diff-viewer')).toBeNull();
     });
 
     it('says a malformed reference is malformed, and asks the store for nothing', async () => {

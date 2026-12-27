@@ -1275,7 +1275,7 @@ const CSS_URL = /url\(\s*(['"]?)([^'")]*)\1\s*\)/g;
 const SRC_ATTRIBUTE = /\bsrc=(["'])([^"']*)\1/g;
 
 /** The bundle path (`assets/<file>`) a relative reference points at, or undefined. */
-function assetOf(reference: string): string | undefined {
+export function assetOf(reference: string): string | undefined {
   if (/^[a-z][a-z0-9+.-]*:/i.test(reference) || reference.startsWith('/')) return undefined;
   const match = /(?:^|\/)(assets\/.+)$/.exec(reference);
   return match?.[1];

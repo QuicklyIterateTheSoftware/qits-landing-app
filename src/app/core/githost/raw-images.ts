@@ -5,7 +5,7 @@ import { askedKey, type AskedRepository } from '$core/repositories/repository-re
 import { ResourceFamily } from '$core/resources/resource-family';
 import {
   BASELINE_MESSAGES,
-  baselineImagePath,
+  isBaselineRef,
   parseBaselineRef,
   type BaselineRef,
 } from './baseline-ref';
@@ -87,7 +87,7 @@ export class RawImages {
   side(read: ImageRead | null): ImageSide {
     if (!read) return NO_IMAGE;
     const key = rawImageKey(read.repository, read.rev, read.path);
-    return baselineImagePath(read.path) ? this.baselineSide(key) : imageSideOf(this.read(key));
+    return isBaselineRef(read.path) ? this.baselineSide(key) : imageSideOf(this.read(key));
   }
 
   /**

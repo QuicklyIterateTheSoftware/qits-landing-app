@@ -21,7 +21,11 @@ const RELEASE_REQUEST_ANSWERS = [
 ];
 
 /** The answers of `src/testing/browser/changed-screenshots.ts` (qits-5227), as those above. */
-const CHANGED_SCREENSHOT_ANSWERS = ['changedScreenshotsAnswer', 'screenshotSidesAnswer'];
+const CHANGED_SCREENSHOT_ANSWERS = [
+  'changedScreenshotsAnswer',
+  'pageSidesAnswer',
+  'screenshotSidesAnswer',
+];
 
 /** The answers of `src/testing/browser/release-reports.ts` (qits-5227), as those above. */
 const RELEASE_REPORT_ANSWERS = [

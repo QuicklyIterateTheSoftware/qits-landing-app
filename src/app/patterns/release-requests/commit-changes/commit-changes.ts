@@ -13,12 +13,12 @@ import type { CommitChanges, CommitFileDiff } from '$core/code/history.consumes'
 import { COMMIT_CHANGES, COMMIT_FILE_DIFF } from '$core/code/history.operations';
 import {
   baselineHint,
-  baselineImagePath,
-  isShownAsImage,
+  baselinePicturePath,
+  isShownAsPicture,
   withBaselineLabels,
 } from '$core/githost/baseline-ref';
 import { imageReads } from '$core/githost/raw-image';
-import { RawImages } from '$core/githost/raw-images';
+import { ChangedPictures } from '$core/githost/changed-pictures';
 import { githostAddress, type AskedRepository } from '$core/repositories/repository-ref';
 import { githostRefusal } from '$core/githost/githost-refusal';
 import { loadState } from '$core/resources/load-state';
@@ -46,7 +46,8 @@ const suffix = (reason: string | undefined): string => (reason ? ` ${reason}` : 
  *
  * A screenshot baseline held as a store reference (`.baselines/<image>.ref`, qits-3013) is listed
  * and shown as the image it stands for, read from the artifact store through `RawImages`, with a
- * line saying git holds its reference; a reference to anything else keeps its text diff.
+ * line saying git holds its reference; a frozen page (`….html.ref`, qits-5501) the
+ * same way, drawn as the page; a reference to anything else keeps its text diff.
  *
  * Marks (qits-2141): the list is the commit's files (derived from its read's `files`), the patch
  * is the chosen file (`qitsEntity` by `path`, its own read), an image's sides derived from the
@@ -159,7 +160,7 @@ const suffix = (reason: string | undefined): string => (reason ? ` ${reason}` : 
   `,
 })
 export class CommitChangesView {
-  private readonly images = inject(RawImages);
+  private readonly pictureReads = inject(ChangedPictures);
 
   readonly repository = input.required<AskedRepository | undefined>();
   readonly sha = input.required<string>();
@@ -201,7 +202,7 @@ export class CommitChangesView {
   protected readonly entries = computed(() => withBaselineLabels(this.answer().files ?? []));
 
   /** The image the chosen file stands for, when it is a baseline reference; null otherwise. */
-  protected readonly baseline = computed(() => baselineImagePath(this.selected()));
+  protected readonly baseline = computed(() => baselinePicturePath(this.selected()));
 
   protected readonly hint = baselineHint;
 
@@ -210,7 +211,7 @@ export class CommitChangesView {
     const repository = this.repository();
     const commitHash = this.sha();
     const path = this.selected();
-    if (!repository || !commitHash || !path || isShownAsImage(path)) return undefined;
+    if (!repository || !commitHash || !path || isShownAsPicture(path)) return undefined;
     const address = githostAddress(repository);
     return { path: { ...address.path, commitHash }, query: { ...address.query, path } };
   });
@@ -235,7 +236,7 @@ export class CommitChangesView {
   /** Where each side of the chosen image is read; null when the chosen file is no image. */
   private readonly imageChange = computed(() => {
     const path = this.selected();
-    if (!isShownAsImage(path)) return null;
+    if (!isShownAsPicture(path)) return null;
     const changes = this.answer();
     const file = changes.files?.find((entry) => entry.path === path);
     if (!file) return null;
@@ -254,8 +255,8 @@ export class CommitChangesView {
     if (!change) return null;
     return {
       changeType: change.changeType,
-      before: this.images.side(change.reads.before),
-      after: this.images.side(change.reads.after),
+      before: this.pictureReads.side(change.reads.before),
+      after: this.pictureReads.side(change.reads.after),
     };
   });
 
@@ -265,7 +266,7 @@ export class CommitChangesView {
       const image = this.imageChange();
       untracked(() => {
         for (const read of [image?.reads.before, image?.reads.after]) {
-          if (read) this.images.image(read.repository, read.rev, read.path);
+          if (read) this.pictureReads.start(read);
         }
       });
     });

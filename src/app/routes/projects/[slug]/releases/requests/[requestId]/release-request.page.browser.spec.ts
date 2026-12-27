@@ -8,6 +8,7 @@ import { provideTestPlatformOrigins } from '../../../../../../../testing/platfor
 import { answerActingAgents } from '../../../../../../../testing/browser/acting-agents';
 import {
   changedScreenshotsAnswer,
+  pageSidesAnswer,
   screenshotSidesAnswer,
 } from '../../../../../../../testing/browser/changed-screenshots';
 import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
@@ -1362,6 +1363,39 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot(`changes-screenshots-${tab.toLowerCase()}`, { kind: 'DATA' });
+  });
+
+  // qits-5501: a frozen page in the screenshots' viewer, drawn as the page.
+  it.each([
+    ['Side by side', 'ui-page-frame iframe', 'After'],
+    ['HTML', 'ui-diff-viewer li', '+<h1>Tasks</h1>'],
+  ])('shows a changed frozen page: %s', async (tab, drawn, said) => {
+    const { opened, view } = await changesAt('&files=pages', await changedScreenshotsAnswer());
+    const sides = await pageSidesAnswer();
+    http
+      .match((r) => r.url.includes('/raw'))
+      .forEach((read, side) => read.flush(sides[side].reference));
+    await expect
+      .poll(() => {
+        for (const read of http.match((r) => r.url.includes('/blobs/'))) {
+          read.flush(sides.find(({ digest }) => read.request.url.endsWith(digest))!.bytes);
+        }
+        return opened.page.querySelectorAll('ui-page-frame').length;
+      })
+      .toBe(2);
+    await opened.settled();
+    await page.viewport(1140, 1400);
+    await expect.element(view.getByText('1 of 2')).toBeVisible();
+    await expect.element(view.getByRole('tab', { name: tab })).toBeEnabled();
+    await view.getByRole('tab', { name: tab }).click();
+    await commands.parkPointer();
+    await expect.element(view.getByRole('tabpanel', { name: tab })).toMatchTextContent(said);
+    await expect.poll(() => opened.page.querySelector(drawn)).not.toBeNull();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot(`changes-pages-${tab.toLowerCase().replaceAll(' ', '-')}`, {
+        kind: 'DATA',
+      });
   });
 
   it('lists the comments on a file the fold no longer changes', async () => {

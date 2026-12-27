@@ -1807,7 +1807,7 @@ only git's empty tree as `base` means that. The version links to its release req
 (`app-released-version`) when the shell's list has it. `?files=` filters (`source`, `screenshots`,
 `pages`, `all`; `core/release-requests/changed-files.ts`): without it the source files, or the kind of
 the file in `?path=`. An open picture has Previous and Next and the arrow keys, through the filter's
-pictures; `?files=screenshots` alone opens the first. The approval requirement
+pictures; `?files=screenshots` or `?files=pages` alone opens the first. The approval requirement
 `automation:screenshot-baselines` links there. `ui-change-list` draws fifty rows at a time
 (`uiNearViewport`), so never look for a row far down without scrolling to it. No recording holds a
 screenshot baseline: `src/testing/browser/changed-screenshots.ts` names the recorded files so.
@@ -2558,6 +2558,16 @@ one side covers differs; not offered above 16 MP); the differing pixels are a ma
 CSS mask over `bg-danger`, so the highlight follows the scheme. Overlay's divider is a
 `role="slider"` dragged by pointer (with capture) or moved by keys. Metadata reads a PNG's IHDR
 (`image-metadata.ts`) and shows blob ids only when a caller passes `ids` (neither call site does yet).
+
+A changed frozen page (`.baselines/….html.ref`, qits-5501) shows in the same viewer, in both places.
+`ChangedPictures` (`core/githost/changed-pictures.ts`) hands both views their sides: an image as
+`RawImages` has it, a page with the fonts it names put into it by value, each read through its own
+reference at the same commit. `ui-page-frame` draws it in an `<iframe sandbox="allow-same-origin">`,
+never with `allow-scripts`, inert, in the window its file name says (`phone`, `tablet`, `desktop`,
+else 800 x 600), as tall as the page and scaled to its column. Delta draws both documents to pixels as
+SVG images (`ImageRasters.draw`; a browser that refuses says they could not be compared). A page has a
+fifth tab, HTML: the markup's line diff, made here (`line-diff.ts`, a line per tag), as git holds only
+the digests. The references of `manifest.json` and the fonts keep their text diff.
 
 A manifest a dependency bump in the fold moved (qits-2913) shows on the Changes tab as what the
 bump moved, instead of its text diff: `app-release-changes` reads qits-release's

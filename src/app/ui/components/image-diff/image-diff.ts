@@ -14,7 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Spinner } from '$ui/components/spinner/spinner';
-import { deltaSummary, imageDelta, type ImageDelta } from './image-delta';
+import { deltaSummary, imageDelta, type ImageDelta, type Raster } from './image-delta';
 import {
   byteSize,
   colourTypeName,
@@ -26,11 +26,14 @@ import {
   type PngHeader,
 } from './image-metadata';
 import { ImageRasters } from './image-rasters';
+import { htmlLines, linePatch } from './line-diff';
+import { PageFrame, type FrozenPage } from './page-frame';
+import { DiffViewer } from '$ui/components/diff-viewer/diff-viewer';
 
 /** One side of an image change: still coming, the image's bytes, or why there is none. */
 export type ImageDiffSide =
   | { readonly status: 'loading' }
-  | { readonly status: 'loaded'; readonly blob: Blob }
+  | { readonly status: 'loaded'; readonly blob: Blob; readonly page?: FrozenPage }
   | { readonly status: 'error'; readonly message: string };
 
 /**
@@ -48,7 +51,7 @@ const LOADING: ImageDiffSide = { status: 'loading' };
 export const DELTA_MAX_PIXELS = 16_000_000;
 
 /** The ways a two-sided change is drawn; Side by side first, the one it opens on. */
-export type ImageDiffTab = 'side' | 'delta' | 'overlay' | 'metadata';
+export type ImageDiffTab = 'side' | 'delta' | 'overlay' | 'metadata' | 'html';
 
 const TABS: readonly { readonly id: ImageDiffTab; readonly label: string }[] = [
   { id: 'side', label: 'Side by side' },
@@ -57,11 +60,15 @@ const TABS: readonly { readonly id: ImageDiffTab; readonly label: string }[] = [
   { id: 'metadata', label: 'Metadata' },
 ];
 
+/** What a frozen page has besides (qits-5501). */
+const PAGE_TABS: typeof TABS = [...TABS, { id: 'html', label: 'HTML' }];
+
 /** One drawn side: its heading, its state, and the object URL of its bytes once loaded. */
 interface Pane {
   readonly label: string;
   readonly side: ImageDiffSide;
   readonly url: string | null;
+  readonly page: FrozenPage | null;
 }
 
 interface Dimensions {
@@ -120,6 +127,10 @@ const IDLE: DeltaState = { status: 'idle' };
  * Images of different pixel sizes are anchored at the top left on the larger canvas; a pixel only
  * one of them covers differs.
  *
+ * A side that is a frozen page (`page`, qits-5501) is drawn in a frame (`ui-page-frame`) wherever an
+ * image is drawn, with the same tabs and one more: HTML, the inline diff of its markup. Delta draws
+ * both pages to pixels first; a browser that cannot says that they could not be compared.
+ *
  * A side still coming shows the spinner. A side that failed says why in a sentence (`message`), and
  * so do bytes the browser cannot draw: never a broken image icon, and only Side by side. The bytes
  * are shown through object URLs, made in the browser only and revoked when a side changes and when
@@ -128,12 +139,16 @@ const IDLE: DeltaState = { status: 'idle' };
 @Component({
   selector: 'ui-image-diff',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Spinner],
+  imports: [DiffViewer, PageFrame, Spinner],
   host: { class: 'block min-w-0' },
   template: `
     @if (tabsShown()) {
-      <div role="tablist" aria-label="Compare the images" class="mb-2 flex flex-wrap gap-1">
-        @for (item of tabs; track item.id) {
+      <div
+        role="tablist"
+        [attr.aria-label]="'Compare the ' + noun() + 's'"
+        class="mb-2 flex flex-wrap gap-1"
+      >
+        @for (item of tabs(); track item.id) {
           <button
             type="button"
             role="tab"
@@ -154,8 +169,8 @@ const IDLE: DeltaState = { status: 'idle' };
       </div>
       @if (tooLarge()) {
         <p class="m-0 mb-2 text-xs text-fg-muted" data-delta-unavailable>
-          Delta is not offered for images above 16 megapixels, so comparing them cannot freeze the
-          page.
+          Delta is not offered for {{ noun() }}s above 16 megapixels, so comparing them cannot
+          freeze the page.
         </p>
       }
     }
@@ -178,13 +193,23 @@ const IDLE: DeltaState = { status: 'idle' };
               [style.max-width.px]="state.delta.width"
               [style.aspect-ratio]="state.delta.width + ' / ' + state.delta.height"
             >
-              <img
-                class="absolute top-0 left-0 block h-auto max-w-none opacity-30"
-                [src]="afterUrl()"
-                alt="After the change, faded"
-                draggable="false"
-                [style.width.%]="share(afterSize()?.width, state.delta.width)"
-              />
+              @if (afterPage(); as page) {
+                <ui-page-frame
+                  class="absolute! top-0 left-0 max-w-none! opacity-30"
+                  [page]="page"
+                  [height]="afterSize()?.height"
+                  label="After the change, faded"
+                  [style.width.%]="share(afterSize()?.width, state.delta.width)"
+                />
+              } @else {
+                <img
+                  class="absolute top-0 left-0 block h-auto max-w-none opacity-30"
+                  [src]="afterUrl()"
+                  alt="After the change, faded"
+                  draggable="false"
+                  [style.width.%]="share(afterSize()?.width, state.delta.width)"
+                />
+              }
               @if (state.maskUrl) {
                 <div
                   class="absolute inset-0 bg-danger"
@@ -204,7 +229,9 @@ const IDLE: DeltaState = { status: 'idle' };
               }
             </div>
           } @else if (state.status === 'failed') {
-            <p class="m-0 text-sm text-fg-muted" role="status">The images could not be compared.</p>
+            <p class="m-0 text-sm text-fg-muted" role="status">
+              The {{ noun() }}s could not be compared.
+            </p>
           } @else {
             <ui-spinner state="loading" class="min-h-24" />
           }
@@ -228,25 +255,45 @@ const IDLE: DeltaState = { status: 'idle' };
               (pointerup)="release($event)"
               (pointercancel)="release($event)"
             >
-              <img
-                class="pointer-events-none absolute top-0 left-0 block h-auto max-w-none"
-                [src]="beforeUrl()"
-                alt="Before the change"
-                draggable="false"
-                [style.width.%]="share(beforeSize()?.width, canvas.width)"
-              />
+              @if (beforePage(); as page) {
+                <ui-page-frame
+                  class="pointer-events-none absolute! top-0 left-0 max-w-none!"
+                  [page]="page"
+                  [height]="beforeSize()?.height"
+                  label="Before the change"
+                  [style.width.%]="share(beforeSize()?.width, canvas.width)"
+                />
+              } @else {
+                <img
+                  class="pointer-events-none absolute top-0 left-0 block h-auto max-w-none"
+                  [src]="beforeUrl()"
+                  alt="Before the change"
+                  draggable="false"
+                  [style.width.%]="share(beforeSize()?.width, canvas.width)"
+                />
+              }
               <div
                 class="pointer-events-none absolute inset-0 bg-surface-muted"
                 data-overlay-after
                 [style.clip-path]="'inset(0 0 0 ' + divider() + '%)'"
               >
-                <img
-                  class="absolute top-0 left-0 block h-auto max-w-none"
-                  [src]="afterUrl()"
-                  alt="After the change"
-                  draggable="false"
-                  [style.width.%]="share(afterSize()?.width, canvas.width)"
-                />
+                @if (afterPage(); as page) {
+                  <ui-page-frame
+                    class="absolute! top-0 left-0 max-w-none!"
+                    [page]="page"
+                    [height]="afterSize()?.height"
+                    label="After the change"
+                    [style.width.%]="share(afterSize()?.width, canvas.width)"
+                  />
+                } @else {
+                  <img
+                    class="absolute top-0 left-0 block h-auto max-w-none"
+                    [src]="afterUrl()"
+                    alt="After the change"
+                    draggable="false"
+                    [style.width.%]="share(afterSize()?.width, canvas.width)"
+                  />
+                }
               </div>
               <span
                 class="pointer-events-none absolute top-1 left-1 rounded bg-surface px-1 text-xs font-semibold text-fg-soft"
@@ -314,6 +361,18 @@ const IDLE: DeltaState = { status: 'idle' };
           </table>
         </div>
       }
+      @case ('html') {
+        <div role="tabpanel" aria-label="HTML" data-panel="html">
+          @if (htmlPatch(); as patch) {
+            <p class="m-0 mb-2 text-xs text-fg-muted">
+              One line per tag, so the line numbers are not the stored file’s.
+            </p>
+            <ui-diff-viewer path="HTML" [patch]="patch" />
+          } @else {
+            <p class="m-0 text-sm text-fg-muted" role="status">The HTML does not differ.</p>
+          }
+        </div>
+      }
       @default {
         <div
           [class]="panes().length > 1 ? 'grid gap-3 sm:grid-cols-2' : 'grid gap-3'"
@@ -334,7 +393,14 @@ const IDLE: DeltaState = { status: 'idle' };
                 <p class="m-0 text-sm text-fg-muted" role="status">The image could not be shown.</p>
               } @else {
                 <ui-spinner [state]="pane.url ? 'loaded' : 'loading'" class="min-h-24">
-                  @if (pane.url) {
+                  @if (pane.url && pane.page) {
+                    <ui-page-frame
+                      [page]="pane.page"
+                      [height]="sizes()[pane.url]?.height"
+                      [label]="pane.label + ' the change'"
+                      (sized)="sizedAs(pane.url, $event)"
+                    />
+                  } @else if (pane.url) {
                     <img
                       class="block h-auto max-w-full"
                       [src]="pane.url"
@@ -365,7 +431,21 @@ export class ImageDiff {
   /** The sides' blob ids for the Metadata tab, where the caller has them; left out otherwise. */
   readonly ids = input<ImageDiffIds | undefined>(undefined);
 
-  protected readonly tabs = TABS;
+  /** The sides' documents where they are frozen pages, the same object while it is the same page. */
+  protected readonly beforePage = computed(() => pageOf(this.before()), { equal: samePage });
+  protected readonly afterPage = computed(() => pageOf(this.after()), { equal: samePage });
+  private readonly isPage = computed(() => !!(this.beforePage() ?? this.afterPage()));
+  protected readonly noun = computed(() => (this.isPage() ? 'page' : 'image'));
+
+  protected readonly tabs = computed(() => (this.isPage() ? PAGE_TABS : TABS));
+
+  /** The change of the markup, worked out only while the HTML tab is open. */
+  protected readonly htmlPatch = computed(() =>
+    linePatch(
+      htmlLines(this.beforePage()?.source ?? ''),
+      htmlLines(this.afterPage()?.source ?? ''),
+    ),
+  );
 
   /** Each loaded image's pixel size, by object URL, read from its load. */
   protected readonly sizes = signal<Readonly<Record<string, Dimensions>>>({});
@@ -403,8 +483,18 @@ export class ImageDiff {
   private dragging: number | null = null;
 
   protected readonly panes = computed<readonly Pane[]>(() => {
-    const before: Pane = { label: 'Before', side: this.before(), url: this.beforeUrl() };
-    const after: Pane = { label: 'After', side: this.after(), url: this.afterUrl() };
+    const before: Pane = {
+      label: 'Before',
+      side: this.before(),
+      url: this.beforeUrl(),
+      page: this.beforePage(),
+    };
+    const after: Pane = {
+      label: 'After',
+      side: this.after(),
+      url: this.afterUrl(),
+      page: this.afterPage(),
+    };
     switch (this.changeType()) {
       case 'ADDED':
         return [after];
@@ -451,7 +541,7 @@ export class ImageDiff {
     ),
   );
 
-  /** `The images differ in size: 390 × 844 → 390 × 868 px`; null when they do not. */
+  /** `The ${this.noun()}s differ in size: 390 × 844 → 390 × 868 px`; null when they do not. */
   protected readonly sizeNote = computed(() => {
     const before = this.beforeSize();
     const after = this.afterSize();
@@ -561,7 +651,10 @@ export class ImageDiff {
 
   /** Whether this pair of bytes can be drawn as `tab` now. */
   private drawable(tab: ImageDiffTab): boolean {
-    return tab === 'side' || (this.ready() && !(tab === 'delta' && this.tooLarge()));
+    return (
+      tab === 'side' ||
+      (this.ready() && !(tab === 'delta' && this.tooLarge()) && !(tab === 'html' && !this.isPage()))
+    );
   }
 
   /** The chosen tab stays enabled while its images load, so that it keeps the focus. */
@@ -596,6 +689,10 @@ export class ImageDiff {
       ...sizes,
       [url]: { width: image.naturalWidth, height: image.naturalHeight },
     }));
+  }
+
+  protected sizedAs(url: string, size: Dimensions): void {
+    this.sizes.update((sizes) => ({ ...sizes, [url]: size }));
   }
 
   protected failed(url: string): void {
@@ -661,8 +758,8 @@ export class ImageDiff {
     try {
       if (!before || !after) throw new Error('A side is missing.');
       const [old, now] = await Promise.all([
-        this.rasters.decode(before),
-        this.rasters.decode(after),
+        this.pixelsOf(before, this.beforePage(), this.beforeSize()),
+        this.pixelsOf(after, this.afterPage(), this.afterSize()),
       ]);
       const delta = imageDelta(old, now);
       const maskUrl = delta.count ? await this.rasters.maskUrl(delta) : null;
@@ -676,12 +773,20 @@ export class ImageDiff {
     }
   }
 
+  private pixelsOf(blob: Blob, page: FrozenPage | null, size: Dimensions | null): Promise<Raster> {
+    return page && size
+      ? this.rasters.draw(page.html, size.width, size.height)
+      : this.rasters.decode(blob);
+  }
+
   private async readHeaders(pair: readonly unknown[]): Promise<void> {
     const [before, after] = await Promise.all([
       headerOf(this.beforeBlob()),
       headerOf(this.afterBlob()),
     ]);
-    if (untracked(this.shown) === pair) this.headers.set({ before, after });
+    if (untracked(this.shown) !== pair) return;
+    const html = { format: 'HTML', png: null };
+    this.headers.set(untracked(this.isPage) ? { before: html, after: html } : { before, after });
   }
 
   private sizeOf(url: string | null): Dimensions | null {
@@ -694,6 +799,11 @@ export class ImageDiff {
 }
 
 const blobOf = (side: ImageDiffSide) => (side.status === 'loaded' ? side.blob : null);
+
+const pageOf = (side: ImageDiffSide) => (side.status === 'loaded' ? (side.page ?? null) : null);
+
+const samePage = (a: FrozenPage | null, b: FrozenPage | null) =>
+  a === b || (!!a && !!b && a.html === b.html && a.width === b.width && a.height === b.height);
 
 const clamp = (percent: number) => Math.min(100, Math.max(0, percent));
 
