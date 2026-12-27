@@ -25,8 +25,8 @@ export function signedInAndroidAppUrl(origin: string): string {
 }
 
 /**
- * The Android app's download link on `origin` (the `public` host, `PlatformOrigins.page('public')`):
- * the fixed `latest` URL, or '' while the origin is not known (the server render). The Onboarding
+ * The Android app's download link on `origin` (the public host: `httpsOriginOf` the token's
+ * `pageUrl`, else `PlatformOrigins.page('public')`): the fixed `latest` URL, or '' while the origin is not known (the server render). The Onboarding
  * page's install step offers it (the Network access page offers `signedInAndroidAppUrl`). With `key`,
  * a download key (qits-5197), the link carries it as `?k=<key>`: the public host lets a phone that
  * has not joined download only with the key of the token it was given.
@@ -35,6 +35,20 @@ export function androidAppUrl(origin: string, key?: string | null): string {
   if (!origin) return '';
   const url = `${origin}${ANDROID_APP_LATEST_PATH}`;
   return key ? `${url}?k=${encodeURIComponent(key)}` : url;
+}
+
+/**
+ * The origin of an https URL, with its port unless that is 443; null for anything else. The public
+ * host is taken from a minted token's `pageUrl`: qits-onboarding knows where it is (qits-5347).
+ */
+export function httpsOriginOf(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const { protocol, origin } = new URL(url);
+    return protocol === 'https:' ? origin : null;
+  } catch {
+    return null;
+  }
 }
 
 /** A download key: `qk1.<kid>.<payload>.<sig>`, 135 characters of unpadded base64url (qits-5197). */
