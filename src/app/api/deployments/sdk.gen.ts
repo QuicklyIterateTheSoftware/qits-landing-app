@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AlignResolversData, AlignResolversErrors, AlignResolversResponses, ApproveDeploymentRequestData, ApproveDeploymentRequestErrors, ApproveDeploymentRequestResponses, ApproveEndpointData, ApproveEndpointErrors, ApproveEndpointResponses, CheckHostClaimsData, CheckHostClaimsErrors, CheckHostClaimsResponses, CreateEnvironmentData, CreateEnvironmentErrors, CreateEnvironmentResponses, DeclineDeploymentRequestData, DeclineDeploymentRequestErrors, DeclineDeploymentRequestResponses, DecommissionApplicationData, DecommissionApplicationErrors, DecommissionApplicationResponses, DeleteEnvironmentData, DeleteEnvironmentErrors, DeleteEnvironmentResponses, DeleteServiceData, DeleteServiceErrors, DeleteServiceResponses, DeleteSettingData, DeleteSettingErrors, DeleteSettingResponses, GetDeploymentRequestData, GetDeploymentRequestErrors, GetDeploymentRequestResponses, GetEgressGrantsData, GetEgressGrantsErrors, GetEgressGrantsResponses, GetEnvironmentData, GetEnvironmentErrors, GetEnvironmentResponses, GetPublicClaimsData, GetPublicClaimsErrors, GetPublicClaimsResponses, GetPublicEdgeData, GetPublicEdgeErrors, GetPublicEdgeResponses, GetRepositoryActiveDeploymentsData, GetRepositoryActiveDeploymentsErrors, GetRepositoryActiveDeploymentsResponses, GetResolverDriftData, GetResolverDriftErrors, GetResolverDriftResponses, GetSplitCheckData, GetSplitCheckErrors, GetSplitCheckResponses, ListApplicationsData, ListApplicationsErrors, ListApplicationsResponses, ListDatabaseClaimsData, ListDatabaseClaimsErrors, ListDatabaseClaimsResponses, ListDecommissionsData, ListDecommissionsErrors, ListDecommissionsResponses, ListDeploymentRequestsData, ListDeploymentRequestsErrors, ListDeploymentRequestsResponses, ListDeploymentsData, ListDeploymentsErrors, ListDeploymentsResponses, ListEndpointsData, ListEndpointsErrors, ListEndpointsResponses, ListEnvironmentLinksData, ListEnvironmentLinksErrors, ListEnvironmentLinksResponses, ListEnvironmentsData, ListEnvironmentsErrors, ListEnvironmentsResponses, ListIdpClientClaimsData, ListIdpClientClaimsErrors, ListIdpClientClaimsResponses, ListNamesData, ListNamesErrors, ListNamesResponses, ListPinsData, ListPinsErrors, ListPinsResponses, ListPublicNamesData, ListPublicNamesErrors, ListPublicNamesResponses, ListServicesData, ListServicesErrors, ListServicesResponses, ListSettingsData, ListSettingsErrors, ListSettingsResponses, ListToggleClaimsData, ListToggleClaimsErrors, ListToggleClaimsResponses, PreviewSettingsData, PreviewSettingsErrors, PreviewSettingsResponses, PutSettingData, PutSettingErrors, PutSettingResponses, RedeployApplicationData, RedeployApplicationErrors, RedeployApplicationResponses, RefuseEndpointData, RefuseEndpointErrors, RefuseEndpointResponses, RemoveAutoResolveData, RemoveAutoResolveErrors, RemoveAutoResolveResponses, RestartApplicationData, RestartApplicationErrors, RestartApplicationResponses, RetireApplicationData, RetireApplicationErrors, RetireApplicationResponses, RollbackApplicationData, RollbackApplicationErrors, RollbackApplicationResponses, ScaleApplicationData, ScaleApplicationErrors, ScaleApplicationResponses, SetAutoResolveData, SetAutoResolveErrors, SetAutoResolveResponses, SoftwareReleasedData, SoftwareReleasedErrors, SoftwareReleasedResponses, StartApplicationData, StartApplicationErrors, StartApplicationResponses, UpdateEnvironmentData, UpdateEnvironmentErrors, UpdateEnvironmentResponses, UpsertServiceData, UpsertServiceErrors, UpsertServiceResponses } from './types.gen';
+import type { AlignResolversData, AlignResolversErrors, AlignResolversResponses, ApproveDeploymentRequestData, ApproveDeploymentRequestErrors, ApproveDeploymentRequestResponses, CheckHostClaimsData, CheckHostClaimsErrors, CheckHostClaimsResponses, CreateEnvironmentData, CreateEnvironmentErrors, CreateEnvironmentResponses, DeclineDeploymentRequestData, DeclineDeploymentRequestErrors, DeclineDeploymentRequestResponses, DecommissionApplicationData, DecommissionApplicationErrors, DecommissionApplicationResponses, DeleteEnvironmentData, DeleteEnvironmentErrors, DeleteEnvironmentResponses, DeleteServiceData, DeleteServiceErrors, DeleteServiceResponses, DeleteSettingData, DeleteSettingErrors, DeleteSettingResponses, GetDeploymentRequestData, GetDeploymentRequestErrors, GetDeploymentRequestResponses, GetEgressGrantsData, GetEgressGrantsErrors, GetEgressGrantsResponses, GetEnvironmentData, GetEnvironmentErrors, GetEnvironmentResponses, GetPublicClaimsData, GetPublicClaimsErrors, GetPublicClaimsResponses, GetPublicEdgeData, GetPublicEdgeErrors, GetPublicEdgeResponses, GetRepositoryActiveDeploymentsData, GetRepositoryActiveDeploymentsErrors, GetRepositoryActiveDeploymentsResponses, GetResolverDriftData, GetResolverDriftErrors, GetResolverDriftResponses, GetSplitCheckData, GetSplitCheckErrors, GetSplitCheckResponses, ListApplicationsData, ListApplicationsErrors, ListApplicationsResponses, ListDatabaseClaimsData, ListDatabaseClaimsErrors, ListDatabaseClaimsResponses, ListDecommissionsData, ListDecommissionsErrors, ListDecommissionsResponses, ListDeploymentRequestsData, ListDeploymentRequestsErrors, ListDeploymentRequestsResponses, ListDeploymentsData, ListDeploymentsErrors, ListDeploymentsResponses, ListEndpointsData, ListEndpointsErrors, ListEndpointsResponses, ListEnvironmentLinksData, ListEnvironmentLinksErrors, ListEnvironmentLinksResponses, ListEnvironmentsData, ListEnvironmentsErrors, ListEnvironmentsResponses, ListIdpClientClaimsData, ListIdpClientClaimsErrors, ListIdpClientClaimsResponses, ListNamesData, ListNamesErrors, ListNamesResponses, ListPinsData, ListPinsErrors, ListPinsResponses, ListPublicNamesData, ListPublicNamesErrors, ListPublicNamesResponses, ListServicesData, ListServicesErrors, ListServicesResponses, ListSettingsData, ListSettingsErrors, ListSettingsResponses, ListToggleClaimsData, ListToggleClaimsErrors, ListToggleClaimsResponses, PreviewSettingsData, PreviewSettingsErrors, PreviewSettingsResponses, PutSettingData, PutSettingErrors, PutSettingResponses, RedeployApplicationData, RedeployApplicationErrors, RedeployApplicationResponses, RemoveAutoResolveData, RemoveAutoResolveErrors, RemoveAutoResolveResponses, RestartApplicationData, RestartApplicationErrors, RestartApplicationResponses, RetireApplicationData, RetireApplicationErrors, RetireApplicationResponses, RollbackApplicationData, RollbackApplicationErrors, RollbackApplicationResponses, ScaleApplicationData, ScaleApplicationErrors, ScaleApplicationResponses, SetAutoResolveData, SetAutoResolveErrors, SetAutoResolveResponses, SoftwareReleasedData, SoftwareReleasedErrors, SoftwareReleasedResponses, StartApplicationData, StartApplicationErrors, StartApplicationResponses, UpdateEnvironmentData, UpdateEnvironmentErrors, UpdateEnvironmentResponses, UpsertServiceData, UpsertServiceErrors, UpsertServiceResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -77,7 +77,7 @@ export const retireApplication = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
- * Roll one application in one tier back to an earlier version that served there — no build, start-first only
+ * Roll one application in one tier back to an earlier version that served there — no build, stop-first only with acceptDowntime
  */
 export const rollbackApplication = <ThrowOnError extends boolean = false>(options: Options<RollbackApplicationData, ThrowOnError>): RequestResult<RollbackApplicationResponses, RollbackApplicationErrors, ThrowOnError> => (options.client ?? client).post<RollbackApplicationResponses, RollbackApplicationErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -333,7 +333,7 @@ export const getPublicClaims = <ThrowOnError extends boolean = false>(options?: 
 /**
  * The public endpoints that applications declare in .config/qits/endpoints.yml
  *
- * What is declared, with every port in `publishes:` of a deployments.yml, which application has it, and what a person has refused. A path is public once it is deployed and not refused, and the public ingress runs. The path prefixes of public.yml are not in it, see /deployments/api/public-claims. A port that docker reports as published is always in it, whatever is declared.
+ * What is declared, with every port in `publishes:` of a deployments.yml, and which application has it. A path is public once it is deployed and not refused, and the public ingress runs. The path prefixes of public.yml are not in it, see /deployments/api/public-claims. A port that docker reports as published is always in it, whatever is declared.
  */
 export const listEndpoints = <ThrowOnError extends boolean = false>(options?: Options<ListEndpointsData, ThrowOnError>): RequestResult<ListEndpointsResponses, ListEndpointsErrors, ThrowOnError> => (options?.client ?? client).get<ListEndpointsResponses, ListEndpointsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -349,28 +349,6 @@ export const listEndpoints = <ThrowOnError extends boolean = false>(options?: Op
 export const getPublicEdge = <ThrowOnError extends boolean = false>(options?: Options<GetPublicEdgeData, ThrowOnError>): RequestResult<GetPublicEdgeResponses, GetPublicEdgeErrors, ThrowOnError> => (options?.client ?? client).get<GetPublicEdgeResponses, GetPublicEdgeErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/deployments/api/public-edge',
-    ...options
-});
-
-/**
- * Open a refused public endpoint again, as a person
- *
- * An endpoint that nobody refused is open without it.
- */
-export const approveEndpoint = <ThrowOnError extends boolean = false>(options: Options<ApproveEndpointData, ThrowOnError>): RequestResult<ApproveEndpointResponses, ApproveEndpointErrors, ThrowOnError> => (options.client ?? client).post<ApproveEndpointResponses, ApproveEndpointErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/deployments/api/endpoints/{id}/approve',
-    ...options
-});
-
-/**
- * Refuse a public endpoint, as a person
- *
- * The path or port is free for other applications then. A port that is open is closed: its service is restarted without it, once the deployment that is running, if any, is done. The refusal holds for every later version, and a deployment that still publishes the port fails.
- */
-export const refuseEndpoint = <ThrowOnError extends boolean = false>(options: Options<RefuseEndpointData, ThrowOnError>): RequestResult<RefuseEndpointResponses, RefuseEndpointErrors, ThrowOnError> => (options.client ?? client).post<RefuseEndpointResponses, RefuseEndpointErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/deployments/api/endpoints/{id}/refuse',
     ...options
 });
 

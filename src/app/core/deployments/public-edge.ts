@@ -24,10 +24,18 @@ export const EDGE_READ_FORBIDDEN =
 
 /** A path's state, as its chip says it. */
 export type PathState =
-  'live' | 'down' | 'undeclared' | 'still served' | 'not public' | 'not served' | 'unknown';
+  | 'live'
+  | 'closed'
+  | 'down'
+  | 'undeclared'
+  | 'still served'
+  | 'not public'
+  | 'not served'
+  | 'unknown';
 
 export const PATH_TONES: Readonly<Record<PathState, ChipTone>> = {
   live: 'ok',
+  closed: 'neutral',
   down: 'failed',
   undeclared: 'waiting',
   'still served': 'waiting',
@@ -57,7 +65,8 @@ export function pathState(path: PublicPath, known: boolean): PathState {
   if (!known || typeof path.live !== 'boolean') return 'unknown';
   if (path.difference === 'down') return 'down';
   if (path.difference === 'undeclared') return 'undeclared';
-  return path.live ? 'live' : 'not served';
+  if (path.live) return 'live';
+  return path.expected && path.onDemand ? 'closed' : 'not served';
 }
 
 /** Whether the ingress does other than what is declared for a path in `state`. */
@@ -75,6 +84,8 @@ export function pathSentence(path: PublicPath, known: boolean): string {
   switch (pathState(path, known)) {
     case 'live':
       return `Live${since(path.liveSince)}.`;
+    case 'closed':
+      return 'Closed: its service opens it only while somebody needs it, such as a join while an invitation is open.';
     case 'down':
       return `Down${since(path.differenceSince)}: it is declared and deployed, but no service answers for it at the edge.`;
     case 'undeclared':

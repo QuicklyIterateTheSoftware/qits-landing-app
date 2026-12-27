@@ -6146,6 +6146,7 @@
                 "application": "contract-app",
                 "difference": "none",
                 "differenceSince": null,
+                "expected": false,
                 "host": "contract.public.wohlben.eu",
                 "lastRequestAt": null,
                 "live": false,
@@ -6161,6 +6162,7 @@
                 "application": "contract-app",
                 "difference": "down",
                 "differenceSince": "2026-01-01T00:00:00Z",
+                "expected": true,
                 "host": "contract.public.wohlben.eu",
                 "lastRequestAt": null,
                 "live": false,
@@ -6176,6 +6178,7 @@
                 "application": "contract-app",
                 "difference": "none",
                 "differenceSince": null,
+                "expected": true,
                 "host": "contract.public.wohlben.eu",
                 "lastRequestAt": "2026-01-01T00:00:00Z",
                 "live": true,
@@ -6191,6 +6194,7 @@
                 "application": "contract-app",
                 "difference": "undeclared",
                 "differenceSince": "2026-01-01T00:00:00Z",
+                "expected": false,
                 "host": "contract.public.wohlben.eu",
                 "lastRequestAt": "2026-01-01T00:00:00Z",
                 "live": true,
@@ -6252,6 +6256,14 @@
                           ]
                         },
                         "$.difference": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.expected": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -6329,6 +6341,14 @@
                           ]
                         },
                         "$.differenceSince": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.expected": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -6414,6 +6434,14 @@
                           ]
                         },
                         "$.difference": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.expected": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -6523,6 +6551,14 @@
                           ]
                         },
                         "$.differenceSince": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.expected": {
                           "combine": "AND",
                           "matchers": [
                             {

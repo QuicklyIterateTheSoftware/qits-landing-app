@@ -129,6 +129,16 @@ describe('PublicPage', () => {
     ).toBeTruthy();
   });
 
+  it('shows a path that opens on demand as closed, and as no difference', async () => {
+    await open('closed');
+    expect(states()).toEqual([
+      ['/join', 'live'],
+      ['/connect', 'closed'],
+    ]);
+    expect(element().querySelector('[data-differences]')).toBeNull();
+    expect(row('/connect').textContent).toContain('opens it only while somebody needs it');
+  });
+
   it('names no difference when there is none', async () => {
     await open('agreeing');
     expect(element().querySelector('[data-differences]')).toBeNull();

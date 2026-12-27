@@ -102,6 +102,7 @@ const UNKNOWN_REQUEST = 'a held deployment request and a release request nobody 
  * hold it yet: the interaction skips itself until they do.
  */
 const PUBLIC_INGRESS = 'a public ingress with a path that is down';
+const ON_DEMAND = 'a public ingress with a path that opens on demand';
 const LIST = PROJECT_DEPLOYMENT_REQUESTS.operationId;
 /** Whether the pinned golden masters record any state; until then the spec writes no pact. */
 const RECORDED =
@@ -510,6 +511,16 @@ describe('qits-landing-app → qits-deployments-goservice pact: the Deployments 
           'live',
           'undeclared',
         ]);
+      }),
+  );
+
+  it.skipIf(!isRecorded(ON_DEMAND, PUBLIC_EDGE.operationId, masters))(
+    'show-public-edge: a path that opens on demand is closed, not down',
+    () =>
+      given(PUBLIC_EDGE, ON_DEMAND, 'show-public-edge').executeTest(async (server) => {
+        const { data, error } = await at(server.url, () => PUBLIC_EDGE.fetch({}));
+        expect(error).toBeUndefined();
+        expect(data?.paths.map((path) => pathState(path, true))).toEqual(['closed']);
       }),
   );
 });

@@ -37,8 +37,21 @@ describe('the public edge in words', () => {
   });
 
   it('calls a path that nobody expects and nobody serves not served, never down', () => {
-    const path = { ...at('/hooks'), difference: 'none' as const };
+    const path = { ...at('/hooks'), expected: false, difference: 'none' as const };
     expect(pathState(path, true)).toBe('not served');
+  });
+
+  it('calls a path that opens on demand closed, which is no difference', () => {
+    const door = PUBLIC_EDGES.closed.paths.find((each) => each.path === '/connect')!;
+    expect(pathState(door, true)).toBe('closed');
+    expect(pathSentence(door, true)).toContain('opens it only while somebody needs it');
+    expect(differences(PUBLIC_EDGES.closed.paths, true)).toEqual([]);
+
+    expect(pathState({ ...door, live: true }, true)).toBe('live');
+    expect(pathState(door, false)).toBe('unknown');
+    expect(pathState({ ...door, refused: true }, true)).toBe('not public');
+    // Its release is not deployed: then nothing would open it.
+    expect(pathState({ ...door, expected: false }, true)).toBe('not served');
   });
 
   it('never says down or live of what is not known, whatever the answer holds', () => {

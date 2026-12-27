@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AlignResolversData, AlignResolversResponse, ApproveDeploymentRequestData, ApproveDeploymentRequestResponse, ApproveEndpointData, ApproveEndpointResponse, CheckHostClaimsData, CheckHostClaimsResponse, CreateEnvironmentData, CreateEnvironmentResponse, DeclineDeploymentRequestData, DeclineDeploymentRequestResponse, DecommissionApplicationData, DecommissionApplicationResponse, DeleteEnvironmentData, DeleteEnvironmentResponse, DeleteServiceData, DeleteServiceResponse, DeleteSettingData, DeleteSettingResponse, GetDeploymentRequestData, GetDeploymentRequestResponse, GetEgressGrantsData, GetEgressGrantsResponse, GetEnvironmentData, GetEnvironmentResponse, GetPublicClaimsData, GetPublicClaimsResponse, GetPublicEdgeData, GetPublicEdgeResponse, GetRepositoryActiveDeploymentsData, GetRepositoryActiveDeploymentsResponse, GetResolverDriftData, GetResolverDriftResponse, GetSplitCheckData, GetSplitCheckResponse, ListApplicationsData, ListApplicationsResponse2, ListDatabaseClaimsData, ListDatabaseClaimsResponse2, ListDecommissionsData, ListDecommissionsResponse2, ListDeploymentRequestsData, ListDeploymentRequestsResponse2, ListDeploymentsData, ListDeploymentsResponse2, ListEndpointsData, ListEndpointsResponse, ListEnvironmentLinksData, ListEnvironmentLinksResponse, ListEnvironmentsData, ListEnvironmentsResponse2, ListIdpClientClaimsData, ListIdpClientClaimsResponse2, ListNamesData, ListNamesResponse, ListPinsData, ListPinsResponse2, ListPublicNamesData, ListPublicNamesResponse, ListServicesData, ListServicesResponse2, ListSettingsData, ListSettingsResponse2, ListToggleClaimsData, ListToggleClaimsResponse2, PreviewSettingsData, PreviewSettingsResponse, PutSettingData, PutSettingResponse, RedeployApplicationData, RedeployApplicationResponse, RefuseEndpointData, RefuseEndpointResponse, RemoveAutoResolveData, RemoveAutoResolveResponse, RestartApplicationData, RestartApplicationResponse, RetireApplicationData, RetireApplicationResponse, RollbackApplicationData, RollbackApplicationResponse, ScaleApplicationData, ScaleApplicationResponse, SetAutoResolveData, SetAutoResolveResponse, SoftwareReleasedData, StartApplicationData, StartApplicationResponse, UpdateEnvironmentData, UpdateEnvironmentResponse, UpsertServiceData, UpsertServiceResponse } from '../types.gen';
+import type { AlignResolversData, AlignResolversResponse, ApproveDeploymentRequestData, ApproveDeploymentRequestResponse, CheckHostClaimsData, CheckHostClaimsResponse, CreateEnvironmentData, CreateEnvironmentResponse, DeclineDeploymentRequestData, DeclineDeploymentRequestResponse, DecommissionApplicationData, DecommissionApplicationResponse, DeleteEnvironmentData, DeleteEnvironmentResponse, DeleteServiceData, DeleteServiceResponse, DeleteSettingData, DeleteSettingResponse, GetDeploymentRequestData, GetDeploymentRequestResponse, GetEgressGrantsData, GetEgressGrantsResponse, GetEnvironmentData, GetEnvironmentResponse, GetPublicClaimsData, GetPublicClaimsResponse, GetPublicEdgeData, GetPublicEdgeResponse, GetRepositoryActiveDeploymentsData, GetRepositoryActiveDeploymentsResponse, GetResolverDriftData, GetResolverDriftResponse, GetSplitCheckData, GetSplitCheckResponse, ListApplicationsData, ListApplicationsResponse2, ListDatabaseClaimsData, ListDatabaseClaimsResponse2, ListDecommissionsData, ListDecommissionsResponse2, ListDeploymentRequestsData, ListDeploymentRequestsResponse2, ListDeploymentsData, ListDeploymentsResponse2, ListEndpointsData, ListEndpointsResponse, ListEnvironmentLinksData, ListEnvironmentLinksResponse, ListEnvironmentsData, ListEnvironmentsResponse2, ListIdpClientClaimsData, ListIdpClientClaimsResponse2, ListNamesData, ListNamesResponse, ListPinsData, ListPinsResponse2, ListPublicNamesData, ListPublicNamesResponse, ListServicesData, ListServicesResponse2, ListSettingsData, ListSettingsResponse2, ListToggleClaimsData, ListToggleClaimsResponse2, PreviewSettingsData, PreviewSettingsResponse, PutSettingData, PutSettingResponse, RedeployApplicationData, RedeployApplicationResponse, RemoveAutoResolveData, RemoveAutoResolveResponse, RestartApplicationData, RestartApplicationResponse, RetireApplicationData, RetireApplicationResponse, RollbackApplicationData, RollbackApplicationResponse, ScaleApplicationData, ScaleApplicationResponse, SetAutoResolveData, SetAutoResolveResponse, SoftwareReleasedData, StartApplicationData, StartApplicationResponse, UpdateEnvironmentData, UpdateEnvironmentResponse, UpsertServiceData, UpsertServiceResponse } from '../types.gen';
 
 /**
  * Every application deployed here — environment applications and platform services
@@ -67,7 +67,7 @@ export const retireApplicationRequest = <ThrowOnError extends boolean = false>(o
 });
 
 /**
- * Roll one application in one tier back to an earlier version that served there — no build, start-first only
+ * Roll one application in one tier back to an earlier version that served there — no build, stop-first only with acceptDowntime
  */
 export const rollbackApplicationRequest = <ThrowOnError extends boolean = false>(options: Options<RollbackApplicationData, ThrowOnError>): HttpRequest<RollbackApplicationResponse> => (options?.client ?? client).requestOptions<RollbackApplicationResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -315,7 +315,7 @@ export const getPublicClaimsRequest = <ThrowOnError extends boolean = false>(opt
 /**
  * The public endpoints that applications declare in .config/qits/endpoints.yml
  *
- * What is declared, with every port in `publishes:` of a deployments.yml, which application has it, and what a person has refused. A path is public once it is deployed and not refused, and the public ingress runs. The path prefixes of public.yml are not in it, see /deployments/api/public-claims. A port that docker reports as published is always in it, whatever is declared.
+ * What is declared, with every port in `publishes:` of a deployments.yml, and which application has it. A path is public once it is deployed and not refused, and the public ingress runs. The path prefixes of public.yml are not in it, see /deployments/api/public-claims. A port that docker reports as published is always in it, whatever is declared.
  */
 export const listEndpointsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListEndpointsData, ThrowOnError>): HttpRequest<ListEndpointsResponse> => (options?.client ?? client).requestOptions<ListEndpointsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -333,30 +333,6 @@ export const getPublicEdgeRequest = <ThrowOnError extends boolean = false>(optio
     responseStyle: 'data',
     method: 'GET',
     url: '/deployments/api/public-edge',
-    ...options
-});
-
-/**
- * Open a refused public endpoint again, as a person
- *
- * An endpoint that nobody refused is open without it.
- */
-export const approveEndpointRequest = <ThrowOnError extends boolean = false>(options: Options<ApproveEndpointData, ThrowOnError>): HttpRequest<ApproveEndpointResponse> => (options?.client ?? client).requestOptions<ApproveEndpointResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/deployments/api/endpoints/{id}/approve',
-    ...options
-});
-
-/**
- * Refuse a public endpoint, as a person
- *
- * The path or port is free for other applications then. A port that is open is closed: its service is restarted without it, once the deployment that is running, if any, is done. The refusal holds for every later version, and a deployment that still publishes the port fails.
- */
-export const refuseEndpointRequest = <ThrowOnError extends boolean = false>(options: Options<RefuseEndpointData, ThrowOnError>): HttpRequest<RefuseEndpointResponse> => (options?.client ?? client).requestOptions<RefuseEndpointResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/deployments/api/endpoints/{id}/refuse',
     ...options
 });
 
@@ -547,7 +523,7 @@ export const retireApplicationResource = <ThrowOnError extends boolean = false>(
 });
 
 /**
- * Roll one application in one tier back to an earlier version that served there — no build, start-first only
+ * Roll one application in one tier back to an earlier version that served there — no build, stop-first only with acceptDowntime
  */
 export const rollbackApplicationResource = <ThrowOnError extends boolean = false>(options: () => Options<RollbackApplicationData, ThrowOnError> | undefined) => httpResource<RollbackApplicationResponse>(() => {
     const opts = options ? options() : undefined;
@@ -747,7 +723,7 @@ export const getPublicClaimsResource = <ThrowOnError extends boolean = false>(op
 /**
  * The public endpoints that applications declare in .config/qits/endpoints.yml
  *
- * What is declared, with every port in `publishes:` of a deployments.yml, which application has it, and what a person has refused. A path is public once it is deployed and not refused, and the public ingress runs. The path prefixes of public.yml are not in it, see /deployments/api/public-claims. A port that docker reports as published is always in it, whatever is declared.
+ * What is declared, with every port in `publishes:` of a deployments.yml, and which application has it. A path is public once it is deployed and not refused, and the public ingress runs. The path prefixes of public.yml are not in it, see /deployments/api/public-claims. A port that docker reports as published is always in it, whatever is declared.
  */
 export const listEndpointsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListEndpointsData, ThrowOnError> | undefined) => httpResource<ListEndpointsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -762,26 +738,6 @@ export const listEndpointsResource = <ThrowOnError extends boolean = false>(opti
 export const getPublicEdgeResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetPublicEdgeData, ThrowOnError> | undefined) => httpResource<GetPublicEdgeResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getPublicEdgeRequest(opts) : undefined;
-});
-
-/**
- * Open a refused public endpoint again, as a person
- *
- * An endpoint that nobody refused is open without it.
- */
-export const approveEndpointResource = <ThrowOnError extends boolean = false>(options: () => Options<ApproveEndpointData, ThrowOnError> | undefined) => httpResource<ApproveEndpointResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? approveEndpointRequest(opts) : undefined;
-});
-
-/**
- * Refuse a public endpoint, as a person
- *
- * The path or port is free for other applications then. A port that is open is closed: its service is restarted without it, once the deployment that is running, if any, is done. The refusal holds for every later version, and a deployment that still publishes the port fails.
- */
-export const refuseEndpointResource = <ThrowOnError extends boolean = false>(options: () => Options<RefuseEndpointData, ThrowOnError> | undefined) => httpResource<RefuseEndpointResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? refuseEndpointRequest(opts) : undefined;
 });
 
 /**

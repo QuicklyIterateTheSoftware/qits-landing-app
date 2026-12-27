@@ -194,7 +194,8 @@ export type ApplicationContainer = NonNullable<
  * `getPublicEdge` (qits-5261): what the running public ingress serves, compared with what is
  * declared, as the Public page draws it. `live` is null while the ingress could not be asked, and the
  * figures are those of its last good answer, given at `askedAt`. `refused`: its application does not
- * have the path.
+ * have the path. `expected`: a deployed release declares it. `onDemand`: the application opens it only
+ * while somebody needs it (qits-5479).
  */
 export const GET_PUBLIC_EDGE = [
   'state',
@@ -206,6 +207,8 @@ export const GET_PUBLIC_EDGE = [
   'paths[].url',
   'paths[].project',
   'paths[].application',
+  'paths[].expected',
+  'paths[].onDemand',
   'paths[].live',
   'paths[].difference',
   'paths[].liveSince',

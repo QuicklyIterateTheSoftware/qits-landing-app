@@ -44,7 +44,7 @@ import { Chip } from '$ui/components/chip/chip';
           [label]="state()"
           [tone]="tones[state()]"
           [fieldOf]="shown"
-          [qitsField]="{ derived: ['live', 'difference', 'refused'] }"
+          [qitsField]="{ derived: ['live', 'difference', 'refused', 'expected', 'onDemand'] }"
         />
       </p>
       <p
@@ -52,7 +52,15 @@ import { Chip } from '$ui/components/chip/chip';
         data-sentence
         [fieldOf]="shown"
         [qitsField]="{
-          derived: ['live', 'liveSince', 'difference', 'differenceSince', 'refused'],
+          derived: [
+            'live',
+            'liveSince',
+            'difference',
+            'differenceSince',
+            'refused',
+            'expected',
+            'onDemand',
+          ],
         }"
       >
         {{ sentence() }}
