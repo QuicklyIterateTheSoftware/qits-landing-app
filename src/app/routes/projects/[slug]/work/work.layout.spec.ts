@@ -250,6 +250,29 @@ describe('WorkLayout', () => {
       expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined]);
     });
 
+    it('keeps each count of the row as wide as it is unfiltered', async () => {
+      const { harness, counts } = await shown('refinement');
+      const reported = held.entities.find((e) => e.qualifiedId === ticket)!;
+      await answer(harness, {
+        entities: [
+          ...held.entities,
+          ...Array.from({ length: 10 }, (_, i): WorkEntry => ({
+            ...reported,
+            qualifiedId: `more-${i}`,
+          })),
+        ],
+      });
+      const width = () =>
+        harness.routeNativeElement!.querySelector<HTMLElement>('nav[aria-label=Work] li a span')!
+          .style.minWidth;
+      expect(counts()[0]).toBe(12);
+      const unfiltered = width();
+      expect(unfiltered).toContain('2ch');
+      await parts(harness).click('dana.weber');
+      expect(counts()[0]).toBe(1);
+      expect(width()).toBe(unfiltered);
+    });
+
     it('turns every button off with All', async () => {
       const { harness, counts } = await shown('refinement');
       await answer(harness, held);

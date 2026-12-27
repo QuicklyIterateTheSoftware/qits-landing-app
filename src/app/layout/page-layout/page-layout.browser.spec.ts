@@ -209,6 +209,18 @@ describe('PageLayoutComponent (screenshots)', () => {
       .toMatchScreenshot('pinned', { kind: 'DATA' });
   });
 
+  // Firefox puts what clears a pinned float below where it is pinned: a scrolled page's content moved
+  // further down with every change of it (qits-5542). These specs run in Chromium, which does not, so
+  // this holds the rule and not the effect.
+  it('pins the actions without a float', () => {
+    const { element } = shown(Scrolled);
+    const layout = element.querySelector('app-page-layout')!;
+    for (const part of [layout, ...layout.children]) {
+      expect(getComputedStyle(part).float).toBe('none');
+      expect(getComputedStyle(part).clear).toBe('none');
+    }
+  });
+
   it('pins the actions below the top bar, and tells their height to the content', async () => {
     const { fixture, element } = shown(ScrolledUnderBar);
     await fixture.whenStable();

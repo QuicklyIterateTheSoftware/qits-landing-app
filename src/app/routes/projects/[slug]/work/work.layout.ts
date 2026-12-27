@@ -150,7 +150,8 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
                 [exitParams]="{ slug: slug() }"
                 >{{ tab.label }}
                 <span
-                  class="rounded-full bg-surface-muted px-1.5 text-xs font-normal text-fg-soft tabular-nums"
+                  class="box-border rounded-full bg-surface-muted px-1.5 text-center text-xs font-normal text-fg-soft tabular-nums"
+                  [style.min-width]="'calc(' + tab.digits + 'ch + 0.75rem)'"
                   [attr.data-qits-source]="workSource"
                   data-qits-derived="status archetype"
                   [class.hidden]="work.state() !== 'loaded' || tab.count === undefined"
@@ -260,7 +261,8 @@ export class WorkLayout {
    * Progress with its view settings (`viewSettings`).
    */
   protected readonly tabs = computed(() => {
-    const graph = this.filterable() ? this.assignees.graph() : this.work.graph();
+    const all = this.work.graph();
+    const graph = this.filterable() ? this.assignees.graph() : all;
     const holdsClosed = this.work.holdsClosed();
     return WORK_TABS.flatMap((tab) => {
       const exit = this.exits[tab.segment];
@@ -271,6 +273,9 @@ export class WorkLayout {
               label: tab.label,
               exit,
               count: tab.countsClosed && !holdsClosed ? undefined : tab.count?.(graph),
+              // The row keeps each count as wide as unfiltered: narrower ones could unwrap the row,
+              // and move the page below it (qits-5519).
+              digits: String(tab.count?.(all) ?? 0).length,
               viewSettings: tab.segment === 'in-progress',
             },
           ]

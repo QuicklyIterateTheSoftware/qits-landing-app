@@ -53,13 +53,14 @@ interface ShownGroup {
  * scrolls, so they pin just below the shell's top bar (its height). Their height is
  * `--page-actions-h` on this component, measured in the browser
  * (0 on the server and while there are no actions), so what pins inside the content (the board's
- * headings) sits below them instead of under them. The actions float right and come
- * first; the header after them is a box of its own (flex) beside the float, so a long title wraps
- * there first. Once less than 12rem is left beside the actions, the header moves below them: the
- * actions keep line 1. With `titleUncut` it moves once the title's longest word does not fit beside
- * them. The content clears both. A float's sticky box is bound by this component's
- * whole box, not by a row, which is why it is not a flex or grid row. Pinned, the actions keep a
- * surface background.
+ * headings) sits below them instead of under them. This component is a wrapping, reversed flex row:
+ * the actions come first, at the right, and the header takes the room beside them, so a long title
+ * wraps there first. Once less than 12rem is left beside the actions, the header moves below them:
+ * the actions keep line 1. With `titleUncut` it moves once the title's longest word does not fit
+ * beside them. The content takes a line of its own. The actions are an item of the component itself,
+ * not of a row inside it, so their sticky box is bound by the whole component. They must not float:
+ * Firefox puts what clears a pinned float below where it is pinned, so every change of a scrolled
+ * page pushed the content further down (qits-5542). Pinned, the actions keep a surface background.
  * Fallback content (`<ng-content>`'s own children) shows the inputs only when nothing is
  * projected, so the server and the browser render the same markup.
  *
@@ -69,11 +70,14 @@ interface ShownGroup {
   selector: 'app-page-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ActionButton, QitsCommitMessage],
-  host: { class: 'flow-root', '[style.--page-actions-h]': "actionsHeight() + 'px'" },
+  host: {
+    class: 'flex flex-row-reverse flex-wrap items-start',
+    '[style.--page-actions-h]': "actionsHeight() + 'px'",
+  },
   template: `
     <div
       #actionsBar
-      class="sticky top-[var(--app-pin-top,0px)] z-40 float-right flex min-h-10 max-w-full flex-wrap items-start justify-end-safe gap-x-4 gap-y-2 bg-surface py-1 pl-3 empty:hidden"
+      class="sticky top-[var(--app-pin-top,0px)] z-40 flex min-h-10 max-w-full flex-none flex-wrap items-start justify-end-safe gap-x-4 gap-y-2 bg-surface py-1 pl-3 empty:hidden"
       data-page-actions
     >
       <ng-content select="[slot=actions], [uiPageActions]">
@@ -99,7 +103,7 @@ interface ShownGroup {
       </ng-content>
     </div>
     <div
-      class="flex min-h-10 min-w-[min(12rem,100%)] items-center"
+      class="flex min-h-10 min-w-[min(12rem,100%)] flex-1 items-center"
       [style.min-width]="titleUncut() ? 'min-content' : null"
     >
       <ng-content select="[slot=header], [uiPageHeader]">
@@ -118,7 +122,7 @@ interface ShownGroup {
         </h1>
       </ng-content>
     </div>
-    <div class="clear-both pt-6">
+    <div class="w-full min-w-0 flex-none pt-6">
       <ng-content />
     </div>
   `,
