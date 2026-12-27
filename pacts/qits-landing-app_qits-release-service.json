@@ -9280,7 +9280,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-agent-release-requests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "agents/:agentId"
           }
         }
       },

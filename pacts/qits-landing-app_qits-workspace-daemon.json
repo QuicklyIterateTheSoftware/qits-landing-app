@@ -1181,7 +1181,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-agent-plugins",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "workspaces/:slotId"
           }
         }
       },
@@ -1300,7 +1301,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-agent-sign-in",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "workspaces/:slotId"
           }
         }
       },
@@ -1427,7 +1429,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-agent-sign-in",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "workspaces/:slotId"
           }
         }
       },
