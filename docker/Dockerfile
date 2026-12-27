@@ -64,7 +64,7 @@ COPY . .
 # THE LOCKFILE IS INSTALLED EXACTLY AS COMMITTED (qits-731): pnpm-lock.yaml names no host, so each
 # package comes from the registry written below. The install needs only a credential, which arrives
 # from the secret mount. pnpm is the version `packageManager` names, fetched with the image's npm
-# (qits-5494).
+# (qits-5494). It trusts the committed lockfile: checking each package's age would download 232 MB.
 #
 # THE `_authToken` KEY MUST MATCH THE REGISTRY URL EXACTLY, TRAILING SLASH INCLUDED. npm looks the
 # token up under the scheme-less form of the registry it is about to dial and does not normalise the
@@ -112,7 +112,7 @@ RUN --mount=type=secret,id=qits-npm-token \
         "${hosted_url#*:}" "$token" \
         "${proxy_url#*:}" "$token" >> ~/.npmrc; ) ; \
     npm install --global --no-audit --no-fund "$(node -p 'require("./package.json").packageManager')" \
-      && pnpm install --frozen-lockfile --ignore-scripts && npm run build || exit; \
+      && pnpm_config_trust_lockfile=true pnpm install --frozen-lockfile --ignore-scripts && npm run build || exit; \
     set -eu; \
     out=dist/qits-landing-app; \
     mkdir -p /src/sourcemaps; \

@@ -1,0 +1,16 @@
+# pnpm's settings (qits-5494).
+
+# The app is zoneless. This telemetry package lists zone.js as a peer it does not need.
+packageExtensions:
+  '@opentelemetry/instrumentation-user-interaction':
+    peerDependenciesMeta:
+      zone.js:
+        optional: true
+
+# pnpm takes no version younger than a day, against hijacked packages. Our own releases are exempt.
+minimumReleaseAgeExclude:
+  - '@qits/*'
+
+# pnpm-lock.yaml stays one YAML document: without this, pnpm 12 also locks its own version there, and
+# the platform's readers of the file (dependency bumps, among others) find no package.
+pmOnFail: ignore

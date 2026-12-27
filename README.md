@@ -96,7 +96,7 @@ a change to `package.json`, run `pnpm install --lockfile-only --no-frozen-lockfi
 entry with `tarball:` is a mistake, and the release would fail on it with 401.
 
 **No `zone.js`.** The app is zoneless. One telemetry package lists `zone.js` as a peer it does not need, so
-`pnpm.packageExtensions` in `package.json` makes that peer optional.
+`pnpm-workspace.yaml` makes that peer optional.
 
 ## The port, the health path, and where they are spelled
 
