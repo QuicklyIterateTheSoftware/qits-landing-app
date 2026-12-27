@@ -7776,23 +7776,23 @@
               {
                 "blocked": false,
                 "projectSlug": "contract-00000001",
-                "qualifiedId": "contract-00000001-1",
-                "status": "IMPLEMENTING",
-                "title": "Totals round the wrong way"
+                "qualifiedId": "contract-00000001-2",
+                "status": "DONE",
+                "title": "Search forgets the last filter"
               },
               {
                 "blocked": false,
                 "projectSlug": "contract-00000001",
-                "qualifiedId": "contract-00000001-1",
-                "status": "IMPLEMENTING",
-                "title": "Totals round the wrong way"
+                "qualifiedId": "contract-00000001-2",
+                "status": "DONE",
+                "title": "Search forgets the last filter"
               },
               {
                 "blocked": false,
                 "projectSlug": "contract-00000001",
-                "qualifiedId": "contract-00000001-1",
-                "status": "IMPLEMENTING",
-                "title": "Totals round the wrong way"
+                "qualifiedId": "contract-00000001-2",
+                "status": "DONE",
+                "title": "Search forgets the last filter"
               }
             ]
           },
@@ -9470,14 +9470,14 @@
                 "projectSlug": "contract-00000001",
                 "qualifiedId": "contract-00000001-1",
                 "status": "OPEN",
-                "title": "Lift the runner lease"
+                "title": "Decide the retention of the logs"
               },
               {
                 "archetype": "ISSUE",
                 "projectSlug": "contract-00000001",
                 "qualifiedId": "contract-00000001-1",
                 "status": "OPEN",
-                "title": "Lift the runner lease"
+                "title": "Decide the retention of the logs"
               }
             ]
           },
@@ -9900,14 +9900,14 @@
                 "projectSlug": "contract-00000001",
                 "qualifiedId": "contract-00000001-1",
                 "status": "OPEN",
-                "title": "Lift the runner lease"
+                "title": "Decide the retention of the logs"
               },
               {
                 "archetype": "ISSUE",
                 "projectSlug": "contract-00000001",
                 "qualifiedId": "contract-00000001-1",
                 "status": "OPEN",
-                "title": "Lift the runner lease"
+                "title": "Decide the retention of the logs"
               }
             ]
           },
