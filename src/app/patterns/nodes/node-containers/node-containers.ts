@@ -1,12 +1,15 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   PLATFORM_ID,
   signal,
+  viewChild,
 } from '@angular/core';
 import { QitsEntity, QitsEntityList, QitsField, qitsMutation, qitsResource } from '@qits/angular';
 import {
@@ -239,6 +242,7 @@ const marks = {
                       <tr class="border-b border-line-subtle" data-confirm>
                         <td colspan="7" class="p-0">
                           <div
+                            #question
                             class="sticky left-0 w-[100cqw] py-1.5 text-right"
                             [fieldOf]="row"
                             [qitsField]="marks.verbs"
@@ -371,6 +375,11 @@ export class NodeContainers {
 
   /** The container whose Give up waits for its confirmation. */
   protected readonly confirming = signal<string | null>(null);
+  /** The open confirmation. It opens below its row, so the page scrolls to it when it is not seen. */
+  private readonly question = viewChild<ElementRef<HTMLElement>>('question');
+  private readonly showQuestion = afterRenderEffect(() =>
+    this.question()?.nativeElement.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }),
+  );
   /** The container a write is under way for. */
   protected readonly busy = signal<string | null>(null);
   protected readonly refusal = signal<string | null>(null);

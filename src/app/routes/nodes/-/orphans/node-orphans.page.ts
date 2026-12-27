@@ -1,11 +1,14 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   PLATFORM_ID,
   signal,
+  viewChild,
 } from '@angular/core';
 import {
   exit,
@@ -187,7 +190,7 @@ const marks = {
                       @if (confirming() === key(row)) {
                         <tr class="border-b border-line-subtle" data-confirm>
                           <td colspan="9" class="p-0">
-                            <div class="sticky left-0 w-[100cqw] py-1.5 text-right">
+                            <div #question class="sticky left-0 w-[100cqw] py-1.5 text-right">
                               <span class="mr-2 text-xs text-danger" role="status"
                                 >Everything in it is lost for ever.</span
                               >
@@ -241,6 +244,11 @@ export class NodeOrphansPage {
   protected readonly forbidden = computed(() => readForbidden(this.list));
 
   protected readonly confirming = signal<string | null>(null);
+  /** The open confirmation. It opens below its row, so the page scrolls to it when it is not seen. */
+  private readonly question = viewChild<ElementRef<HTMLElement>>('question');
+  private readonly showQuestion = afterRenderEffect(() =>
+    this.question()?.nativeElement.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }),
+  );
   protected readonly busy = signal(false);
   protected readonly refusal = signal<string | null>(null);
   private readonly removal = qitsMutation(ORPHAN_REMOVE);

@@ -102,6 +102,21 @@ describe('NodeOrphansPage (screenshots)', () => {
     }
   });
 
+  it('scrolls to the question of a row at the lower edge of the screen (qits-5551)', async () => {
+    const opened = await render(ORPHAN);
+    const view = page.elementLocator(opened.page);
+    const ask = view.getByRole('button', { name: 'Remove volume work' }).element() as HTMLElement;
+    ask.scrollIntoView({ inline: 'nearest' });
+    await page.viewport(390, Math.ceil(ask.getBoundingClientRect().bottom) + 60);
+    ask.scrollIntoView({ block: 'end', inline: 'nearest' });
+    ask.click();
+    const keep = view.getByRole('button', { name: 'Keep it' });
+    await expect.element(keep).toBeVisible();
+    await vi.waitFor(() =>
+      expect(keep.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight),
+    );
+  });
+
   it('says so when no node has an orphan', async () => {
     const opened = await render(DOCKER);
     const view = page.elementLocator(opened.page);
