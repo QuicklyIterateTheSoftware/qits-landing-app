@@ -8924,7 +8924,7 @@
             "app": "qits-landing-app",
             "interaction": "show-targets",
             "kind": "ui",
-            "route": "system/targets"
+            "route": "onboarding, system/targets"
           }
         }
       },

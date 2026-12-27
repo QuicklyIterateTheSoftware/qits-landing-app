@@ -448,7 +448,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-device-link",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "network-access"
           }
         }
       },

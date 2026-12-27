@@ -255,7 +255,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "mint-onboarding-token",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "onboarding"
           }
         }
       },
