@@ -1,0 +1,161 @@
+import { QitsApiError, QitsOfflineError } from '@qits/angular';
+import type { ChipTone } from '$ui/components/chip/chip';
+import type { WorkerEntry, WorkQueueView } from './workers.consumes';
+
+/** The queue's mode: off, trial or on. */
+export type QueueMode = WorkQueueView['mode'];
+
+/** The modes as the page offers them. */
+export const QUEUE_MODES: readonly {
+  readonly mode: QueueMode;
+  readonly label: string;
+  readonly means: string;
+}[] = [
+  { mode: 'OFF', label: 'Off', means: 'It gives out nothing.' },
+  { mode: 'DRY', label: 'Trial', means: 'It only shows what it would do.' },
+  {
+    mode: 'ON',
+    label: 'On',
+    means: 'It gives tickets to the workers, and makes and ends workers for that.',
+  },
+];
+
+/** What each number may be, as qits-projects takes it. */
+export const OPEN_RANGE = { min: 1, max: 50 } as const;
+export const PER_WORKSPACE_RANGE = { min: 1, max: 10 } as const;
+
+/**
+ * The events after which a worker or what it holds may have changed. No event tells of a pass of the
+ * queue, nor of what still holds an ending worker: the page reads those every {@link WORKERS_POLL_MS}.
+ */
+export const WORKERS_EVENTS: readonly string[] = [
+  'EntityAssigned',
+  'EntityTransitioned',
+  'AgentStarted',
+  'AgentStartRefused',
+  'AgentActivityChanged',
+  'AgentHarnessExited',
+  'AgentObsolete',
+  'AgentRemoved',
+];
+
+/** How often the page reads again while it is visible: a pass comes every half minute. */
+export const WORKERS_POLL_MS = 15_000;
+
+/** After this long without a pass, the queue's lists are called old. */
+const PASS_OLD_MS = 5 * 60_000;
+
+/** Whether the queue should have made a pass again long ago. */
+export function passIsOld(queue: Pick<WorkQueueView, 'mode' | 'passedAt'>, now: number): boolean {
+  return queue.mode !== 'OFF' && !!queue.passedAt && now - Date.parse(queue.passedAt) > PASS_OLD_MS;
+}
+
+/** Whether the settings changed after the pass that the lists are from. */
+export function changedSincePass(queue: Pick<WorkQueueView, 'passedAt' | 'settings'>): boolean {
+  const { changedAt } = queue.settings;
+  return !!changedAt && !!queue.passedAt && Date.parse(changedAt) > Date.parse(queue.passedAt);
+}
+
+/** What a worker is doing, in a word or two, and how that looks. */
+export function workerState(
+  worker: Pick<WorkerEntry, 'state' | 'runState' | 'activity' | 'startRefusal'>,
+): { readonly label: string; readonly tone: ChipTone } {
+  if (worker.state === 'ENDED') return { label: 'ended', tone: 'neutral' };
+  if (worker.state === 'ENDING') return { label: 'ending', tone: 'waiting' };
+  if (worker.startRefusal) return { label: 'does not start', tone: 'failed' };
+  if (worker.runState === 'STOPPED') return { label: 'stopped', tone: 'failed' };
+  if (worker.runState === 'QUEUED' || worker.state === 'STARTED') {
+    return { label: 'starting', tone: 'waiting' };
+  }
+  switch (worker.activity) {
+    case 'BUSY':
+      return { label: 'working', tone: 'ok' };
+    case 'WAITING':
+      return { label: 'waiting', tone: 'waiting' };
+    case 'IDLE':
+      return { label: 'idle', tone: 'neutral' };
+    case 'ENDED':
+      return { label: 'session ended', tone: 'failed' };
+    default:
+      return { label: 'running', tone: 'neutral' };
+  }
+}
+
+/**
+ * Whether the end by force is offered: the worker was asked to end and has not yet, or it does not
+ * run, so it cannot hand over. Any other one is asked first.
+ */
+export function mayForce(
+  worker: Pick<WorkerEntry, 'state' | 'runState' | 'startRefusal'>,
+): boolean {
+  return worker.state === 'ENDING' || worker.runState === 'STOPPED' || !!worker.startRefusal;
+}
+
+/** Said instead of the controls to somebody without the right. */
+export const WORKERS_READ_ONLY =
+  'You can see this page but not change it. That takes the role qits:admin or qits:admin-agent, or the platform’s desk.';
+
+/** Why a write did not go through, for a person. */
+export interface WorkersRefusal {
+  readonly text: string;
+  /** The service's own words, where the page's do not say all. */
+  readonly detail?: string;
+  /** The caller may not change anything here. */
+  readonly forbidden?: boolean;
+  /** Nobody knows whether it was done, so it is sent again as the same request. */
+  readonly unknown?: boolean;
+}
+
+/** What was tried. */
+export type WorkersWrite = 'create' | 'end' | 'settings';
+
+const UNKNOWN: Readonly<Record<WorkersWrite, string>> = {
+  create:
+    'No answer, so it is not known whether the worker was made. Try again: that makes no second one.',
+  end: 'No answer, so it is not known whether the worker ends. You can send it again.',
+  settings: 'No answer, so it is not known whether the settings were saved. You can save again.',
+};
+
+const NOT_DONE: Readonly<Record<WorkersWrite, string>> = {
+  create: 'No worker was made.',
+  end: 'The worker was not ended.',
+  settings: 'The settings were not saved.',
+};
+
+/** The refusals of a new worker that have a name. */
+const NAMED: Readonly<Record<string, string>> = {
+  WORKERS_OFF: 'Workers are switched off on this platform.',
+  NO_SPACE_AVAILABLE: 'No node has room for another workspace.',
+  WORKER_NOT_FILLED: 'No node could put the files into its workspace.',
+  CAPACITY_UNKNOWN: 'It is not known now whether a node has room. Try again in a moment.',
+};
+
+/** {@link WorkersRefusal} of what the failed run of a write threw. */
+export function workersRefusal(write: WorkersWrite, failure: unknown): WorkersRefusal {
+  if (failure instanceof QitsOfflineError) {
+    return { text: `${NOT_DONE[write]} This browser is offline.` };
+  }
+  const status = failure instanceof QitsApiError ? (failure.status ?? 0) : 0;
+  const body = (failure instanceof QitsApiError ? failure.error : undefined) as
+    { readonly message?: unknown; readonly error?: unknown } | null | undefined;
+  const detail =
+    typeof body?.message === 'string' && body.message.trim() ? body.message : undefined;
+  if (status === 403) return { text: `${NOT_DONE[write]} ${WORKERS_READ_ONLY}`, forbidden: true };
+  if (status === 404 && write === 'end') return { text: 'This worker is gone already.' };
+  const named = typeof body?.error === 'string' ? NAMED[body.error] : undefined;
+  if (named) return { text: `${NOT_DONE[write]} ${named}`, detail };
+  if (status === 0 || status >= 500) return { text: UNKNOWN[write], detail, unknown: true };
+  return { text: NOT_DONE[write], detail };
+}
+
+/** Why a read failed: a 503 has the words of the service, which name what does not answer. */
+export function workersReadFailure(what: string, error: unknown): string {
+  if (error instanceof QitsApiError && error.status === 403) {
+    return `${what} could not be read: your roles do not allow it.`;
+  }
+  const body = error instanceof QitsApiError ? error.error : undefined;
+  const message = (body as { readonly message?: unknown } | null | undefined)?.message;
+  return typeof message === 'string' && message.trim()
+    ? `${what} could not be read: ${message}`
+    : `${what} could not be read.`;
+}

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddImageData, AddImageErrors, AddImageResponses, AddPitchVersionData, AddPitchVersionErrors, AddPitchVersionResponses, AddRefinementDesignData, AddRefinementDesignErrors, AddRefinementDesignResponses, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentErrors, AddRefinementPromptAttachmentResponses, AddWorkCommentData, AddWorkCommentErrors, AddWorkCommentResponses, ArchiveIdeaData, ArchiveIdeaErrors, ArchiveIdeaResponses, ArchivePitchData, ArchivePitchErrors, ArchivePitchResponses, CreateIdeaData, CreateIdeaErrors, CreateIdeaResponses, CreatePitchData, CreatePitchErrors, CreatePitchResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateWorkChildData, CreateWorkChildErrors, CreateWorkChildResponses, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageErrors, CreateWorkDossierPageResponses, CreateWorkErrors, CreateWorkResponses, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryErrors, DeleteAgentMcpCatalogEntryResponses, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialErrors, DeleteAgentMcpCredentialResponses, DeleteImageData, DeleteImageErrors, DeleteImageResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeleteRefinementDesignData, DeleteRefinementDesignErrors, DeleteRefinementDesignResponses, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentErrors, DeleteRefinementPromptAttachmentResponses, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftErrors, DeleteRefinementPromptDraftResponses, DeleteWorkCommentData, DeleteWorkCommentErrors, DeleteWorkCommentResponses, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageErrors, DeleteWorkDossierPageResponses, DeleteWorkErrors, DeleteWorkResponses, DiscardRefinementData, DiscardRefinementErrors, DiscardRefinementResponses, DispatchWorkData, DispatchWorkErrors, DispatchWorkResponses, EditWorkCommentData, EditWorkCommentErrors, EditWorkCommentResponses, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryErrors, EnsureAgentConfigRepositoryResponses, EnsureRefinementContainerData, EnsureRefinementContainerErrors, EnsureRefinementContainerResponses, EnsureRefinementSessionData, EnsureRefinementSessionErrors, EnsureRefinementSessionResponses, GetAgentCapabilitiesData, GetAgentCapabilitiesErrors, GetAgentCapabilitiesResponses, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentErrors, GetAgentConfigurationDocumentResponses, GetAgentConfigurationErrors, GetAgentConfigurationResponses, GetAgentLastAnswerData, GetAgentLastAnswerErrors, GetAgentLastAnswerResponses, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryErrors, GetAgentMcpCatalogEntryResponses, GetAgentSurfaceData, GetAgentSurfaceErrors, GetAgentSurfaceResponses, GetDevelopmentGuideData, GetDevelopmentGuideErrors, GetDevelopmentGuideResponses, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerErrors, GetFrontDeskLastAnswerResponses, GetIdeaData, GetIdeaErrors, GetIdeaResponses, GetImageContentData, GetImageContentErrors, GetImageContentResponses, GetImageData, GetImageErrors, GetImageResponses, GetPitchData, GetPitchErrors, GetPitchResponses, GetPitchVersionData, GetPitchVersionErrors, GetPitchVersionResponses, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryErrors, GetProjectDeliveryResponses, GetProjectErrors, GetProjectResponses, GetRefinementData, GetRefinementDesignData, GetRefinementDesignErrors, GetRefinementDesignResponses, GetRefinementErrors, GetRefinementPromptAttachmentContentData, GetRefinementPromptAttachmentContentErrors, GetRefinementPromptAttachmentContentResponses, GetRefinementPromptDraftData, GetRefinementPromptDraftErrors, GetRefinementPromptDraftResponses, GetRefinementResponses, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaErrors, GetWorkArchetypeSchemaResponses, GetWorkAuditData, GetWorkAuditErrors, GetWorkAuditResponses, GetWorkData, GetWorkDispatchData, GetWorkDispatchErrors, GetWorkDispatchResponses, GetWorkDossierAssetContentData, GetWorkDossierAssetContentErrors, GetWorkDossierAssetContentResponses, GetWorkDossierPageData, GetWorkDossierPageErrors, GetWorkDossierPageResponses, GetWorkErrors, GetWorkRefinementData, GetWorkRefinementErrors, GetWorkRefinementResponses, GetWorkResponses, GiveUpWorkBranchData, GiveUpWorkBranchErrors, GiveUpWorkBranchResponses, InlineWorkDossierAssetData, InlineWorkDossierAssetErrors, InlineWorkDossierAssetResponses, ListAgentMcpCatalogData, ListAgentMcpCatalogErrors, ListAgentMcpCatalogResponses, ListAgentMcpCredentialsData, ListAgentMcpCredentialsErrors, ListAgentMcpCredentialsResponses, ListAgentsData, ListAgentsErrors, ListAgentsResponses, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsErrors, ListAgentSurfaceRevisionsResponses, ListAgentSurfacesData, ListAgentSurfacesErrors, ListAgentSurfacesResponses, ListDeskTriggerMessagesData, ListDeskTriggerMessagesErrors, ListDeskTriggerMessagesResponses, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsErrors, ListDevelopmentGuideVariantsResponses, ListIdeasData, ListIdeasErrors, ListIdeasResponses, ListLaunchPinsData, ListLaunchPinsErrors, ListLaunchPinsResponses, ListOrphanedWorkData, ListOrphanedWorkErrors, ListOrphanedWorkResponses, ListPitchesData, ListPitchesErrors, ListPitchesResponses, ListProjectRefinementsData, ListProjectRefinementsErrors, ListProjectRefinementsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProjectWorkBriefsData, ListProjectWorkBriefsErrors, ListProjectWorkBriefsResponses, ListProjectWorkData, ListProjectWorkErrors, ListProjectWorkResponses, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesErrors, ListProjectWorkWorkspacesResponses, ListRefinementDesignsData, ListRefinementDesignsErrors, ListRefinementDesignsResponses, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsErrors, ListRefinementPromptAttachmentsResponses, ListRefinementsData, ListRefinementsErrors, ListRefinementsResponses, ListWorkArchetypesData, ListWorkArchetypesErrors, ListWorkArchetypesResponses, ListWorkChildrenData, ListWorkChildrenErrors, ListWorkChildrenResponses, ListWorkCommentsData, ListWorkCommentsErrors, ListWorkCommentsResponses, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsErrors, ListWorkDossierAssetsResponses, ListWorkDossierData, ListWorkDossierErrors, ListWorkDossierResponses, ListWorkErrors, ListWorkResponses, ListWorkWorkspacesData, ListWorkWorkspacesErrors, ListWorkWorkspacesResponses, ListWrapperClosingsData, ListWrapperClosingsErrors, ListWrapperClosingsResponses, MoveWorkDossierPageData, MoveWorkDossierPageErrors, MoveWorkDossierPageResponses, PatchIdeaData, PatchIdeaErrors, PatchIdeaResponses, PatchWorkData, PatchWorkErrors, PatchWorkResponses, PromptAgentData, PromptAgentErrors, PromptAgentResponses, PromptFrontDeskData, PromptFrontDeskErrors, PromptFrontDeskResponses, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageErrors, PutWorkDossierPageResponses, PutWorkErrors, PutWorkResponses, ReconcileProjectData, ReconcileProjectErrors, ReconcileProjectResponses, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentErrors, ReplaceRefinementPromptAttachmentResponses, ReportWorkAgentWaitingData, ReportWorkAgentWaitingErrors, ReportWorkAgentWaitingResponses, ReprioritizeIdeaData, ReprioritizeIdeaErrors, ReprioritizeIdeaResponses, ReprioritizeWorkData, ReprioritizeWorkErrors, ReprioritizeWorkResponses, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryErrors, SaveAgentMcpCatalogEntryResponses, SaveRefinementPromptDraftData, SaveRefinementPromptDraftErrors, SaveRefinementPromptDraftResponses, SetAgentMcpCredentialData, SetAgentMcpCredentialErrors, SetAgentMcpCredentialResponses, SetWorkBlockedData, SetWorkBlockedErrors, SetWorkBlockedResponses, SetWorkStatusData, SetWorkStatusErrors, SetWorkStatusResponses, StartAgentData, StartAgentErrors, StartAgentResponses, StartWorkRefinementData, StartWorkRefinementErrors, StartWorkRefinementResponses, StopRefinementSessionData, StopRefinementSessionErrors, StopRefinementSessionResponses, StreamProjectEventsData, StreamProjectEventsErrors, StreamProjectEventsResponse, StreamProjectEventsResponses, StreamRefinementEventsData, StreamRefinementEventsErrors, StreamRefinementEventsResponse, StreamRefinementEventsResponses, SweepStaleBranchesData, SweepStaleBranchesErrors, SweepStaleBranchesResponses, TransitionWorkData, TransitionWorkErrors, TransitionWorkResponses, UnarchiveIdeaData, UnarchiveIdeaErrors, UnarchiveIdeaResponses, UpdateAgentSurfaceData, UpdateAgentSurfaceErrors, UpdateAgentSurfaceResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRefinementDesignData, UpdateRefinementDesignErrors, UpdateRefinementDesignResponses } from './types.gen';
+import type { AddImageData, AddImageErrors, AddImageResponses, AddPitchVersionData, AddPitchVersionErrors, AddPitchVersionResponses, AddRefinementDesignData, AddRefinementDesignErrors, AddRefinementDesignResponses, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentErrors, AddRefinementPromptAttachmentResponses, AddWorkCommentData, AddWorkCommentErrors, AddWorkCommentResponses, ArchiveIdeaData, ArchiveIdeaErrors, ArchiveIdeaResponses, ArchivePitchData, ArchivePitchErrors, ArchivePitchResponses, CreateIdeaData, CreateIdeaErrors, CreateIdeaResponses, CreatePitchData, CreatePitchErrors, CreatePitchResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateWorkChildData, CreateWorkChildErrors, CreateWorkChildResponses, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageErrors, CreateWorkDossierPageResponses, CreateWorkerData, CreateWorkerErrors, CreateWorkerResponses, CreateWorkErrors, CreateWorkResponses, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryErrors, DeleteAgentMcpCatalogEntryResponses, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialErrors, DeleteAgentMcpCredentialResponses, DeleteImageData, DeleteImageErrors, DeleteImageResponses, DeleteProjectData, DeleteProjectErrors, DeleteProjectResponses, DeleteRefinementDesignData, DeleteRefinementDesignErrors, DeleteRefinementDesignResponses, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentErrors, DeleteRefinementPromptAttachmentResponses, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftErrors, DeleteRefinementPromptDraftResponses, DeleteWorkCommentData, DeleteWorkCommentErrors, DeleteWorkCommentResponses, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageErrors, DeleteWorkDossierPageResponses, DeleteWorkErrors, DeleteWorkResponses, DiscardRefinementData, DiscardRefinementErrors, DiscardRefinementResponses, DispatchWorkData, DispatchWorkErrors, DispatchWorkResponses, EditWorkCommentData, EditWorkCommentErrors, EditWorkCommentResponses, EndWorkerData, EndWorkerErrors, EndWorkerResponses, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryErrors, EnsureAgentConfigRepositoryResponses, EnsureRefinementContainerData, EnsureRefinementContainerErrors, EnsureRefinementContainerResponses, EnsureRefinementSessionData, EnsureRefinementSessionErrors, EnsureRefinementSessionResponses, GetAgentCapabilitiesData, GetAgentCapabilitiesErrors, GetAgentCapabilitiesResponses, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentErrors, GetAgentConfigurationDocumentResponses, GetAgentConfigurationErrors, GetAgentConfigurationResponses, GetAgentLastAnswerData, GetAgentLastAnswerErrors, GetAgentLastAnswerResponses, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryErrors, GetAgentMcpCatalogEntryResponses, GetAgentSurfaceData, GetAgentSurfaceErrors, GetAgentSurfaceResponses, GetDevelopmentGuideData, GetDevelopmentGuideErrors, GetDevelopmentGuideResponses, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerErrors, GetFrontDeskLastAnswerResponses, GetIdeaData, GetIdeaErrors, GetIdeaResponses, GetImageContentData, GetImageContentErrors, GetImageContentResponses, GetImageData, GetImageErrors, GetImageResponses, GetPitchData, GetPitchErrors, GetPitchResponses, GetPitchVersionData, GetPitchVersionErrors, GetPitchVersionResponses, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryErrors, GetProjectDeliveryResponses, GetProjectErrors, GetProjectResponses, GetRefinementData, GetRefinementDesignData, GetRefinementDesignErrors, GetRefinementDesignResponses, GetRefinementErrors, GetRefinementPromptAttachmentContentData, GetRefinementPromptAttachmentContentErrors, GetRefinementPromptAttachmentContentResponses, GetRefinementPromptDraftData, GetRefinementPromptDraftErrors, GetRefinementPromptDraftResponses, GetRefinementResponses, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaErrors, GetWorkArchetypeSchemaResponses, GetWorkAuditData, GetWorkAuditErrors, GetWorkAuditResponses, GetWorkData, GetWorkDispatchData, GetWorkDispatchErrors, GetWorkDispatchResponses, GetWorkDossierAssetContentData, GetWorkDossierAssetContentErrors, GetWorkDossierAssetContentResponses, GetWorkDossierPageData, GetWorkDossierPageErrors, GetWorkDossierPageResponses, GetWorkErrors, GetWorkQueueData, GetWorkQueueErrors, GetWorkQueueResponses, GetWorkRefinementData, GetWorkRefinementErrors, GetWorkRefinementResponses, GetWorkResponses, GiveUpWorkBranchData, GiveUpWorkBranchErrors, GiveUpWorkBranchResponses, InlineWorkDossierAssetData, InlineWorkDossierAssetErrors, InlineWorkDossierAssetResponses, ListAgentMcpCatalogData, ListAgentMcpCatalogErrors, ListAgentMcpCatalogResponses, ListAgentMcpCredentialsData, ListAgentMcpCredentialsErrors, ListAgentMcpCredentialsResponses, ListAgentsData, ListAgentsErrors, ListAgentsResponses, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsErrors, ListAgentSurfaceRevisionsResponses, ListAgentSurfacesData, ListAgentSurfacesErrors, ListAgentSurfacesResponses, ListDeskTriggerMessagesData, ListDeskTriggerMessagesErrors, ListDeskTriggerMessagesResponses, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsErrors, ListDevelopmentGuideVariantsResponses, ListIdeasData, ListIdeasErrors, ListIdeasResponses, ListLaunchPinsData, ListLaunchPinsErrors, ListLaunchPinsResponses, ListOrphanedWorkData, ListOrphanedWorkErrors, ListOrphanedWorkResponses, ListPitchesData, ListPitchesErrors, ListPitchesResponses, ListProjectRefinementsData, ListProjectRefinementsErrors, ListProjectRefinementsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListProjectWorkBriefsData, ListProjectWorkBriefsErrors, ListProjectWorkBriefsResponses, ListProjectWorkData, ListProjectWorkErrors, ListProjectWorkResponses, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesErrors, ListProjectWorkWorkspacesResponses, ListRefinementDesignsData, ListRefinementDesignsErrors, ListRefinementDesignsResponses, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsErrors, ListRefinementPromptAttachmentsResponses, ListRefinementsData, ListRefinementsErrors, ListRefinementsResponses, ListWorkArchetypesData, ListWorkArchetypesErrors, ListWorkArchetypesResponses, ListWorkChildrenData, ListWorkChildrenErrors, ListWorkChildrenResponses, ListWorkCommentsData, ListWorkCommentsErrors, ListWorkCommentsResponses, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsErrors, ListWorkDossierAssetsResponses, ListWorkDossierData, ListWorkDossierErrors, ListWorkDossierResponses, ListWorkErrors, ListWorkersData, ListWorkersErrors, ListWorkersResponses, ListWorkResponses, ListWorkWorkspacesData, ListWorkWorkspacesErrors, ListWorkWorkspacesResponses, ListWrapperClosingsData, ListWrapperClosingsErrors, ListWrapperClosingsResponses, MoveWorkDossierPageData, MoveWorkDossierPageErrors, MoveWorkDossierPageResponses, PatchIdeaData, PatchIdeaErrors, PatchIdeaResponses, PatchWorkData, PatchWorkErrors, PatchWorkResponses, PromptAgentData, PromptAgentErrors, PromptAgentResponses, PromptFrontDeskData, PromptFrontDeskErrors, PromptFrontDeskResponses, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageErrors, PutWorkDossierPageResponses, PutWorkErrors, PutWorkResponses, ReconcileProjectData, ReconcileProjectErrors, ReconcileProjectResponses, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentErrors, ReplaceRefinementPromptAttachmentResponses, ReportWorkAgentWaitingData, ReportWorkAgentWaitingErrors, ReportWorkAgentWaitingResponses, ReprioritizeIdeaData, ReprioritizeIdeaErrors, ReprioritizeIdeaResponses, ReprioritizeWorkData, ReprioritizeWorkErrors, ReprioritizeWorkResponses, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryErrors, SaveAgentMcpCatalogEntryResponses, SaveRefinementPromptDraftData, SaveRefinementPromptDraftErrors, SaveRefinementPromptDraftResponses, SetAgentMcpCredentialData, SetAgentMcpCredentialErrors, SetAgentMcpCredentialResponses, SetWorkBlockedData, SetWorkBlockedErrors, SetWorkBlockedResponses, SetWorkQueueData, SetWorkQueueErrors, SetWorkQueueResponses, SetWorkStatusData, SetWorkStatusErrors, SetWorkStatusResponses, StartAgentData, StartAgentErrors, StartAgentResponses, StartWorkRefinementData, StartWorkRefinementErrors, StartWorkRefinementResponses, StopRefinementSessionData, StopRefinementSessionErrors, StopRefinementSessionResponses, StreamProjectEventsData, StreamProjectEventsErrors, StreamProjectEventsResponse, StreamProjectEventsResponses, StreamRefinementEventsData, StreamRefinementEventsErrors, StreamRefinementEventsResponse, StreamRefinementEventsResponses, SweepStaleBranchesData, SweepStaleBranchesErrors, SweepStaleBranchesResponses, TransitionWorkData, TransitionWorkErrors, TransitionWorkResponses, UnarchiveIdeaData, UnarchiveIdeaErrors, UnarchiveIdeaResponses, UpdateAgentSurfaceData, UpdateAgentSurfaceErrors, UpdateAgentSurfaceResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRefinementDesignData, UpdateRefinementDesignErrors, UpdateRefinementDesignResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -325,7 +325,7 @@ export const listPitches = <ThrowOnError extends boolean = false>(options: Optio
 /**
  * Pitch a mock of one screenshot: the pitch and its version 1
  *
- * Only a named agent of the project pitches, and the pitch is that agent's; anyone else is a 403. The HTML is at most qits.projects.pitch-max-bytes (413), and not empty (400).
+ * Only a named agent of the project, or the platform's UI builder, pitches, and the pitch is that agent's; anyone else is a 403. The HTML is at most qits.projects.pitch-max-bytes (413), and not empty (400).
  */
 export const createPitch = <ThrowOnError extends boolean = false>(options: Options<CreatePitchData, ThrowOnError>): RequestResult<CreatePitchResponses, CreatePitchErrors, ThrowOnError> => (options.client ?? client).post<CreatePitchResponses, CreatePitchErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -448,7 +448,9 @@ export const ensureAgentConfigRepository = <ThrowOnError extends boolean = false
 });
 
 /**
- * The project's named agents: the desk, then every other, prompted or not
+ * The platform's named agents: the desk, then every other, prompted or not
+ *
+ * There is one desk and one UI builder for all projects, so every project's list is the same.
  */
 export const listAgents = <ThrowOnError extends boolean = false>(options: Options<ListAgentsData, ThrowOnError>): RequestResult<ListAgentsResponses, ListAgentsErrors, ThrowOnError> => (options.client ?? client).get<ListAgentsResponses, ListAgentsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -468,7 +470,7 @@ export const getAgentLastAnswer = <ThrowOnError extends boolean = false>(options
 /**
  * Hand a named agent a prompt
  *
- * The desk receives the text behind the brief pointer, as on the front desk's own door; any other agent receives the text alone, and is started for it when it does not run. qits-workspaces keeps the prompt until the agent's session takes it: at once when idle, else when its turn ends or once it is up.
+ * The desk receives the text behind the brief pointer, as on the front desk's own door; any other agent receives the text alone, and is started for it when it does not run. qits-workspaces keeps the prompt until the agent's session takes it: at once when idle, else when its turn ends or once it is up. There is one agent of each name for all projects.
  */
 export const promptAgent = <ThrowOnError extends boolean = false>(options: Options<PromptAgentData, ThrowOnError>): RequestResult<PromptAgentResponses, PromptAgentErrors, ThrowOnError> => (options.client ?? client).post<PromptAgentResponses, PromptAgentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -483,7 +485,7 @@ export const promptAgent = <ThrowOnError extends boolean = false>(options: Optio
 /**
  * Start a named agent if it is not running
  *
- * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped, and qits-workspaces is told which agents to run in the project's workspace. The desk runs there only while the project keeps it (ALWAYS_ON, or delivery on). A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
+ * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped, and qits-workspaces is told which agents to run in the workspace of the project qits, which has the one desk and the one UI builder of all projects. The desk runs there only while that project keeps it (ALWAYS_ON, or delivery on). A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
  */
 export const startAgent = <ThrowOnError extends boolean = false>(options: Options<StartAgentData, ThrowOnError>): RequestResult<StartAgentResponses, StartAgentErrors, ThrowOnError> => (options.client ?? client).post<StartAgentResponses, StartAgentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -523,7 +525,7 @@ export const streamProjectEvents = <ThrowOnError extends boolean = false>(option
 });
 
 /**
- * The last answer the project's front desk gave
+ * The last answer the platform's front desk gave
  */
 export const getFrontDeskLastAnswer = <ThrowOnError extends boolean = false>(options: Options<GetFrontDeskLastAnswerData, ThrowOnError>): RequestResult<GetFrontDeskLastAnswerResponses, GetFrontDeskLastAnswerErrors, ThrowOnError> => (options.client ?? client).get<GetFrontDeskLastAnswerResponses, GetFrontDeskLastAnswerErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -532,9 +534,9 @@ export const getFrontDeskLastAnswer = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * Hand the project's front desk a prompt
+ * Hand the platform's front desk a prompt
  *
- * The desk receives the text prefixed with the brief pointer — run `qits help guide` and follow the brief, with the desk guide's current hash — and a blank line, so it re-reads its guide only when that hash moved. qits-workspaces keeps the prompt until the desk's session takes it.
+ * The desk receives the text prefixed with the brief pointer — run `qits help guide` and follow the brief, with the desk guide's current hash — and a blank line, so it re-reads its guide only when that hash moved. qits-workspaces keeps the prompt until the desk's session takes it. There is one front desk for all projects, whichever the path names.
  */
 export const promptFrontDesk = <ThrowOnError extends boolean = false>(options: Options<PromptFrontDeskData, ThrowOnError>): RequestResult<PromptFrontDeskResponses, PromptFrontDeskErrors, ThrowOnError> => (options.client ?? client).post<PromptFrontDeskResponses, PromptFrontDeskErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -723,7 +725,7 @@ export const discardRefinement = <ThrowOnError extends boolean = false>(options:
 /**
  * Ask for a refinement room's session
  *
- * Stamps the room's demand, so its session is wanted for the idle window, and tells qits-workspaces, which runs the session as an agent in the project's workspace. Answers the room at once.
+ * Stamps the room's demand, so its session is wanted for the idle window, and tells qits-workspaces, which runs the session as an agent in the workspace of the project qits, as those of all projects. Answers the room at once.
  */
 export const ensureRefinementSession = <ThrowOnError extends boolean = false>(options: Options<EnsureRefinementSessionData, ThrowOnError>): RequestResult<EnsureRefinementSessionResponses, EnsureRefinementSessionErrors, ThrowOnError> => (options.client ?? client).post<EnsureRefinementSessionResponses, EnsureRefinementSessionErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -997,6 +999,73 @@ export const getWorkAudit = <ThrowOnError extends boolean = false>(options: Opti
 export const setWorkBlocked = <ThrowOnError extends boolean = false>(options: Options<SetWorkBlockedData, ThrowOnError>): RequestResult<SetWorkBlockedResponses, SetWorkBlockedErrors, ThrowOnError> => (options.client ?? client).post<SetWorkBlockedResponses, SetWorkBlockedErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/work/{qualifiedId}/blocked',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * The queue that gives work to the workers
+ *
+ * What the last pass of the queue saw and did, or would do (qits-5422). The queue keeps a number of epics and tickets of all projects in work: it gives what can start to the platform's workers, returned items first, then bugs, then by priority, then the oldest, and creates and ends workers for that. It is off until somebody sets another mode.
+ */
+export const getWorkQueue = <ThrowOnError extends boolean = false>(options?: Options<GetWorkQueueData, ThrowOnError>): RequestResult<GetWorkQueueResponses, GetWorkQueueErrors, ThrowOnError> => (options?.client ?? client).get<GetWorkQueueResponses, GetWorkQueueErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/api/work/queue',
+    ...options
+});
+
+/**
+ * Set the mode and the numbers of the queue
+ *
+ * Sets what the body names, once for the platform (qits-5552). It counts from the next pass on, within half a minute and without a deployment. Who changed what and when is kept. A lower number takes no item from anybody.
+ */
+export const setWorkQueue = <ThrowOnError extends boolean = false>(options: Options<SetWorkQueueData, ThrowOnError>): RequestResult<SetWorkQueueResponses, SetWorkQueueErrors, ThrowOnError> => (options.client ?? client).patch<SetWorkQueueResponses, SetWorkQueueErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/api/work/queue',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * The platform's workers
+ *
+ * The workers that have not ended, as qits-workspaces answers now, each with the open items it holds: those its end would leave to nobody. It works with every mode of the queue.
+ */
+export const listWorkers = <ThrowOnError extends boolean = false>(options?: Options<ListWorkersData, ThrowOnError>): RequestResult<ListWorkersResponses, ListWorkersErrors, ThrowOnError> => (options?.client ?? client).get<ListWorkersResponses, ListWorkersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/api/workers',
+    ...options
+});
+
+/**
+ * Create a worker by hand
+ *
+ * Creates a worker, also while the queue is off or others have not run yet. With the queue on it gets items as any other one; without one it stays for an hour at least. It answers at once, and the worker starts after that.
+ */
+export const createWorker = <ThrowOnError extends boolean = false>(options: Options<CreateWorkerData, ThrowOnError>): RequestResult<CreateWorkerResponses, CreateWorkerErrors, ThrowOnError> => (options.client ?? client).post<CreateWorkerResponses, CreateWorkerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/api/workers',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * End a worker by hand
+ *
+ * Asks for the end of a worker, and answers at once. It gets nothing more, pushes, and writes on each of its items where that stands; then it is discarded, and its open items are nobody's and come first in the queue. Until then heldBecause says what it waits for. With force it goes now, and leftOver says what it left. An ENDING worker can still be ended by force. openItems are the items that the end leaves to nobody.
+ */
+export const endWorker = <ThrowOnError extends boolean = false>(options: Options<EndWorkerData, ThrowOnError>): RequestResult<EndWorkerResponses, EndWorkerErrors, ThrowOnError> => (options.client ?? client).post<EndWorkerResponses, EndWorkerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/projects/api/workers/{workerId}/end',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -1282,7 +1351,7 @@ export const getWorkRefinement = <ThrowOnError extends boolean = false>(options:
 /**
  * Open (or find) a work entity's refinement room
  *
- * Find-or-create: an entity has at most one room, and a second open answers the first. The room is a session of the project's front desk, asked for by the open. Refused for a feature or a task, an entity not at REPORTED, one an ACTIVE agent works on, a project with no wrapper, and beyond the project's refinement-sessions cap. The path names the entity (an epic or a ticket) by qualified id (<projectSlug>-<n>) or UUID.
+ * Find-or-create: an entity has at most one room, and a second open answers the first. The room is a session beside the platform's front desk, asked for by the open. Refused for a feature or a task, an entity not at REPORTED, one an ACTIVE agent works on, a project with no wrapper, and beyond the refinement-sessions cap, which counts the rooms of all projects. The path names the entity (an epic or a ticket) by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const startWorkRefinement = <ThrowOnError extends boolean = false>(options: Options<StartWorkRefinementData, ThrowOnError>): RequestResult<StartWorkRefinementResponses, StartWorkRefinementErrors, ThrowOnError> => (options.client ?? client).post<StartWorkRefinementResponses, StartWorkRefinementErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

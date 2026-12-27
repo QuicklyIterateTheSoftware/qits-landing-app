@@ -1,0 +1,510 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { PLATFORM_ID, type Provider } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { filter, Subject } from 'rxjs';
+import { client as projectsClient } from '../../../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
+import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
+import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
+import { WORKERS_POLL_MS } from '$core/work/workers';
+import {
+  BUSY,
+  ENDING,
+  WORK_QUEUES,
+  WORKER_LISTS,
+  WORKERS_NOW,
+  type WorkerListCase,
+  type WorkQueueCase,
+} from '../../../../../../testing/workers';
+import { WorkWorkersPage } from './work-workers.page';
+
+const QUEUE = '/projects/api/work/queue';
+const WORKERS = '/projects/api/workers';
+
+/** The generated client builds its request after a few awaits; let them run. */
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+/** The Workers tab (qits-5552), on answers written by the document (`testing/workers.ts`). */
+describe('WorkWorkersPage', () => {
+  let http: HttpTestingController;
+  let fixture: ComponentFixture<WorkWorkersPage>;
+  let events: Subject<DomainEvent>;
+  /** What `pollWhile` started, called by hand in place of waiting. */
+  let polls: (() => void)[];
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: WORKERS_NOW });
+    polls = [];
+    const started = globalThis.setInterval;
+    vi.spyOn(globalThis, 'setInterval').mockImplementation(((run: () => void, every: number) => {
+      if (every !== WORKERS_POLL_MS) return started(run, every);
+      polls.push(run);
+      return started(() => undefined, 1 << 30);
+    }) as typeof setInterval);
+    configure();
+  });
+
+  function configure(...providers: Provider[]) {
+    events = new Subject<DomainEvent>();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(projectsClient),
+        {
+          provide: DomainEvents,
+          useValue: {
+            on: (names: readonly string[]) =>
+              events.pipe(filter((event) => names.includes(event.name ?? ''))),
+          },
+        },
+        ...providers,
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+  }
+
+  afterEach(() => {
+    http.verify();
+    fixture.destroy();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  const element = () => fixture.nativeElement as HTMLElement;
+  const textOf = (node: Element | null | undefined) =>
+    node?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+  const redraw = async () => {
+    for (let turn = 0; turn < 3; turn++) {
+      TestBed.tick();
+      await settle();
+      fixture.detectChanges();
+    }
+  };
+  /** The text of the visible element that `selector` finds; undefined for none. */
+  const shown = (selector: string, within: ParentNode = element()) => {
+    const found = [...within.querySelectorAll(selector)].find(
+      (each) => !each.closest('.hidden, .invisible'),
+    );
+    return found && textOf(found);
+  };
+  const button = (label: string, within: ParentNode = element()) =>
+    [...within.querySelectorAll('button')].find(
+      (each) =>
+        !each.closest('.hidden') &&
+        (textOf(each) === label || each.getAttribute('aria-label') === label),
+    );
+  const press = async (label: string, within?: ParentNode) => {
+    const found = button(label, within);
+    if (!found) throw new Error(`no button "${label}"`);
+    found.click();
+    await redraw();
+  };
+  const entry = (name: string) => element().querySelector(`[data-worker="${name}"]`)!;
+  const listed = (label: string, within: ParentNode = element()) =>
+    [...within.querySelectorAll(`ul[aria-label="${label}"] > li`)].map(textOf);
+  const alerts = () =>
+    [...element().querySelectorAll('[role=alert]')]
+      .filter((each) => !each.closest('.hidden'))
+      .map(textOf);
+
+  const answerQueue = (name: WorkQueueCase) =>
+    http.expectOne({ url: QUEUE, method: 'GET' }).flush(WORK_QUEUES[name]);
+  const answerWorkers = (name: WorkerListCase) =>
+    http.expectOne({ url: WORKERS, method: 'GET' }).flush(WORKER_LISTS[name]);
+  const answer = async (queue: WorkQueueCase, workers: WorkerListCase) => {
+    answerQueue(queue);
+    answerWorkers(workers);
+    await redraw();
+  };
+  const start = async () => {
+    fixture = TestBed.createComponent(WorkWorkersPage);
+    fixture.detectChanges();
+    await redraw();
+  };
+  const open = async (queue: WorkQueueCase, workers: WorkerListCase = 'several') => {
+    await start();
+    await answer(queue, workers);
+  };
+  const write = (method: string, url: string) => http.expectOne({ url, method });
+  const refuse = async (
+    request: ReturnType<typeof write>,
+    status: number,
+    body: object | null = null,
+  ) => {
+    request.flush(body, { status, statusText: 'Refused' });
+    await redraw();
+  };
+
+  // Criterion 3.
+  it('shows what is in work and with whom, what comes next, and what is left alone and why', async () => {
+    await open('on');
+    expect(listed('In work')).toEqual([
+      'shop-41 Export the invoices as CSV implementing with worker-1',
+      'shop-44 Round the totals verifying with worker-1',
+      'mail-7 Send each reminder only once implementing with worker-2',
+    ]);
+    expect(listed('Next')).toEqual([
+      'shop-39 The basket forgets its last line implementing given back',
+      'mail-12 Name the sender in the subject reported',
+    ]);
+    expect(listed('Left alone')).toEqual([
+      'shop-50 Sort the invoices reported it has a refinement room',
+    ]);
+    expect(textOf(element())).toContain('In work: 3 of 10');
+    expect(shown('[data-actions-heading]')).toBe('What it did last');
+    expect(listed('Actions')).toEqual([
+      '2026-12-27 18:12 UTC mail-7 (Send each reminder only once) is assigned to worker-2.',
+    ]);
+    // An item opens in its own project.
+    expect(element().querySelector('ul[aria-label="Left alone"] a')?.getAttribute('href')).toBe(
+      '/projects/shop/work/detail/shop-50',
+    );
+  });
+
+  it('says in the trial what would be done, and that nothing of it is', async () => {
+    await open('trial');
+    expect(shown('[data-actions-heading]')).toBe('What it would do now');
+    expect(textOf(element())).toContain('This is the trial: nothing of it is done.');
+    expect(listed('Actions')).toHaveLength(2);
+  });
+
+  it('says why the queue gives out no more, and that a list is cut', async () => {
+    await open('more');
+    expect(shown('[data-note]')).toContain('No node has room');
+    expect(shown('[data-more]')).toBe('Only the first 2 are shown.');
+  });
+
+  it('lists the workers with their tickets while the queue is off, and says that it plans nothing', async () => {
+    await open('off');
+    expect(shown('[data-queue-off]')).toContain('The queue is off');
+    expect(textOf(element())).not.toContain('Nothing waits');
+    expect(listed('Open tickets of worker-1', entry('worker-1'))).toHaveLength(2);
+    expect(shown('[data-changed]')).toContain('these are the defaults');
+    expect(element().querySelector<HTMLInputElement>('#queue-open')!.value).toBe('10');
+    expect(element().querySelector<HTMLInputElement>('#queue-per-workspace')!.value).toBe('1');
+  });
+
+  it('shows what each worker does, why one does not start and what holds an ending one', async () => {
+    await open('on');
+    expect(
+      ['worker-1', 'worker-2', 'worker-3'].map((name) => shown('ui-chip', entry(name))),
+    ).toEqual(['working', 'ending', 'does not start']);
+    expect(shown('[data-ending]', entry('worker-2'))).toBe(
+      `It is ending since 2026-12-27 18:20 UTC, asked by dana.weber. What still holds it: ${ENDING.heldBecause}`,
+    );
+    expect(textOf(entry('worker-3'))).toContain(
+      'It does not start: The harness is not signed in on atlas.',
+    );
+    expect(shown('[data-note]', entry('worker-1'))).toBe('It gets no more tickets: it had its 10');
+    expect(shown('[data-facts]', entry('worker-1'))).toBe(
+      'Made by the queue, 2026-12-27 15:02 UTC · on atlas · last sign of life 2026-12-27 18:29 UTC',
+    );
+  });
+
+  // Criteria 1 and 4.
+  it('sends only what was changed, and shows the settings as they were answered', async () => {
+    await open('off');
+    const trial = element().querySelector<HTMLInputElement>('input[value=DRY]')!;
+    expect(button('Save')!.disabled).toBe(true);
+    trial.click();
+    await redraw();
+    // A read meanwhile takes nothing back that was typed.
+    polls.forEach((run) => run());
+    await redraw();
+    await answer('off', 'several');
+    expect(trial.checked).toBe(true);
+    await press('Save');
+    const save = write('PATCH', QUEUE);
+    expect(save.request.body).toEqual({ mode: 'DRY' });
+    save.flush(WORK_QUEUES.trial);
+    await redraw();
+    expect(element().querySelector('form [role=status]')?.textContent).toContain('Saved.');
+    expect(shown('[data-changed]')).toContain('dana.weber');
+    expect(shown('[data-actions-heading]')).toBe('What it would do now');
+    await answer('trial', 'several');
+  });
+
+  it('sends both numbers, and none that is out of its range', async () => {
+    await open('on');
+    const type = async (id: string, value: string) => {
+      const field = element().querySelector<HTMLInputElement>(id)!;
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+      await redraw();
+    };
+    await type('#queue-open', '51');
+    expect(alerts()).toEqual(['Tickets in work: a whole number from 1 to 50.']);
+    expect(button('Save')!.disabled).toBe(true);
+    await type('#queue-open', '4');
+    await type('#queue-per-workspace', '2');
+    expect(alerts()).toEqual([]);
+    await press('Save');
+    const save = write('PATCH', QUEUE);
+    expect(save.request.body).toEqual({ open: 4, workersPerWorkspace: 2 });
+    await refuse(save, 503, { message: 'The database does not answer.' });
+    expect(alerts()[0]).toContain('not known whether the settings were saved');
+    // What was typed stays.
+    expect(element().querySelector<HTMLInputElement>('#queue-open')!.value).toBe('4');
+  });
+
+  it('says beside the setting that workers of one workspace can interrupt each other', async () => {
+    await open('off');
+    expect(textOf(element().querySelector('#queue-per-workspace-hint'))).toBe(
+      '1 to 10. They share the workspace’s memory, so two big builds at the same time can interrupt both.',
+    );
+  });
+
+  // Criterion 5.
+  it('takes every control away once a change is refused for the role, and still shows everything', async () => {
+    await open('on');
+    await press('New worker');
+    await refuse(write('POST', WORKERS), 403, { message: 'no' });
+    await answer('on', 'several');
+    expect(shown('[data-read-only]')).toContain('You can see this page but not change it.');
+    for (const label of ['New worker', 'Save', 'Decommission worker-1', 'End worker-2 by force']) {
+      expect([label, button(label)]).toEqual([label, undefined]);
+    }
+    expect(
+      [...element().querySelectorAll<HTMLInputElement>('form input')].every((each) =>
+        each.matches(':disabled'),
+      ),
+    ).toBe(true);
+    expect(listed('In work')).toHaveLength(3);
+    expect(entry('worker-1')).toBeTruthy();
+  });
+
+  it.each(['settings', 'end'])('does so for the %s as well', async (what) => {
+    await open('on');
+    if (what === 'settings') {
+      element().querySelector<HTMLInputElement>('input[value=OFF]')!.click();
+      await redraw();
+      await press('Save');
+      await refuse(write('PATCH', QUEUE), 403);
+      // What counts shows again, not what was refused.
+      expect(element().querySelector<HTMLInputElement>('input[value=ON]')!.checked).toBe(true);
+    } else {
+      await press('Decommission worker-1');
+      await press('Decommission it');
+      await refuse(write('POST', `${WORKERS}/${BUSY.id}/end`), 403);
+      expect(element().querySelector('[role=alertdialog]')).toBeNull();
+    }
+    expect(shown('[data-read-only]')).toBeTruthy();
+    expect(button('New worker')).toBeUndefined();
+  });
+
+  // Criterion 8.
+  it.each([
+    ['on', 'The queue gives it tickets.'],
+    ['off', 'It waits for tickets that somebody assigns to it, because the queue is not on.'],
+  ] as const)('makes a worker with the queue %s', async (queue, then) => {
+    await open(queue);
+    await press('New worker');
+    expect(button('Making it…')!.disabled).toBe(true);
+    const made = write('POST', WORKERS);
+    expect(made.request.body.requestKey).toMatch(/^[0-9a-f-]{36}$/);
+    made.flush({ ...BUSY, name: 'worker-4' });
+    await redraw();
+    expect(shown('[data-made]')).toBe(`worker-4 is made and starts now. ${then}`);
+    await answer(queue, 'several');
+    // The next press is another worker.
+    await press('New worker');
+    const next = write('POST', WORKERS);
+    expect(next.request.body.requestKey).not.toBe(made.request.body.requestKey);
+    next.flush({ ...BUSY, name: 'worker-5' });
+    await redraw();
+    await answer(queue, 'several');
+  });
+
+  it.each([
+    ['WORKERS_OFF', 409, 'No worker was made. Workers are switched off on this platform.'],
+    ['NO_SPACE_AVAILABLE', 409, 'No worker was made. No node has room for another workspace.'],
+    [
+      'WORKER_NOT_FILLED',
+      409,
+      'No worker was made. No node could put the files into its workspace.',
+    ],
+    [
+      'CAPACITY_UNKNOWN',
+      503,
+      'No worker was made. It is not known now whether a node has room. Try again in a moment.',
+    ],
+  ])('says %s in words', async (error, status, text) => {
+    await open('on');
+    await press('New worker');
+    await refuse(write('POST', WORKERS), status, { error, message: 'atlas has 2 GB free.' });
+    expect(alerts()).toEqual([`${text}atlas has 2 GB free.`]);
+    expect(button('Try again')).toBeUndefined();
+    await answer('on', 'several');
+  });
+
+  it('sends the same request again when no answer came, so that there is no second worker', async () => {
+    await open('on');
+    await press('New worker');
+    const first = write('POST', WORKERS);
+    first.error(new ProgressEvent('error'));
+    await redraw();
+    expect(alerts()[0]).toContain('No answer, so it is not known whether the worker was made.');
+    await answer('on', 'several');
+    await press('Try again');
+    const again = write('POST', WORKERS);
+    expect(again.request.body).toEqual(first.request.body);
+    again.flush({ ...BUSY, name: 'worker-4' });
+    await redraw();
+    expect(alerts()).toEqual([]);
+    expect(shown('[data-made]')).toContain('worker-4');
+    await answer('on', 'several');
+  });
+
+  it('offers no new worker where workers are switched off', async () => {
+    await open('off', 'switchedOff');
+    expect(shown('[data-switched-off]')).toContain('Workers are switched off');
+    expect(button('New worker')!.disabled).toBe(true);
+    expect(textOf(element())).toContain('There is no worker.');
+  });
+
+  // Criterion 9.
+  it('names the tickets that become unassigned before it decommissions a worker', async () => {
+    await open('on');
+    await press('Decommission worker-1');
+    const question = entry('worker-1').querySelector('[role=alertdialog]')!;
+    expect(textOf(question)).toContain('Decommission worker-1?');
+    expect(textOf(question)).toContain('pushes its work and writes on each ticket where it stands');
+    expect(textOf(question)).not.toContain('can be lost');
+    expect(listed('Tickets that become unassigned', question)).toEqual([
+      'shop-41 Export the invoices as CSV implementing with worker-1',
+      'shop-44 Round the totals verifying with worker-1',
+    ]);
+    expect(shown('[data-may-follow]', question)).toBe(
+      'The queue is on, so a new worker may follow by itself.',
+    );
+    await press('Keep it');
+    expect(element().querySelector('[role=alertdialog]')).toBeNull();
+    http.expectNone(`${WORKERS}/${BUSY.id}/end`);
+
+    await press('Decommission worker-1');
+    await press('Decommission it');
+    const end = write('POST', `${WORKERS}/${BUSY.id}/end`);
+    expect(end.request.body).toEqual({ force: false });
+    end.flush({ ...BUSY, state: 'ENDING' });
+    await redraw();
+    const said = shown('[data-ended]')!;
+    expect(said).toContain('worker-1 gets nothing more and hands over. Then it ends.');
+    expect(said).toContain('shop-41 Export the invoices as CSV');
+    expect(said).toContain('a new worker may follow');
+    await answer('on', 'several');
+  });
+
+  it('says nothing of a new worker while the queue is off', async () => {
+    await open('off');
+    await press('Decommission worker-1');
+    expect(element().querySelector('[data-may-follow]')).toBeNull();
+  });
+
+  // Criterion 10.
+  it('ends by force only after a question of its own that names what can be lost', async () => {
+    await open('on');
+    // One that works is asked first; one that ends or does not run can be forced.
+    expect(button('End worker-1 by force')).toBeUndefined();
+    expect(button('End worker-3 by force')).toBeTruthy();
+    expect(button('Decommission worker-2')).toBeUndefined();
+    await press('End worker-2 by force');
+    http.expectNone(`${WORKERS}/${ENDING.id}/end`);
+    const question = entry('worker-2').querySelector('[role=alertdialog]')!;
+    expect(textOf(question)).toContain('End worker-2 by force?');
+    expect(textOf(question)).toContain('Work that it has not pushed can be lost.');
+    expect(listed('Tickets that become unassigned', question)).toHaveLength(1);
+    const why = question.querySelector<HTMLInputElement>('input')!;
+    why.value = ' It does not answer. ';
+    why.dispatchEvent(new Event('input'));
+    await press('End it by force');
+    const end = write('POST', `${WORKERS}/${ENDING.id}/end`);
+    expect(end.request.body).toEqual({ force: true, reason: 'It does not answer.' });
+    end.flush({ ...ENDING, state: 'ENDED', leftOver: '2 commits of mail-relay' });
+    await redraw();
+    const said = shown('[data-ended]')!;
+    expect(said).toContain('worker-2 was ended by force.');
+    expect(said).toContain('Left behind: 2 commits of mail-relay');
+    await answer('on', 'busy');
+  });
+
+  it.each([
+    [404, 'This worker is gone already.'],
+    [503, 'No answer, so it is not known whether the worker ends. You can send it again.'],
+  ])('says why a worker was not ended (%i)', async (status, text) => {
+    await open('on');
+    await press('Decommission worker-1');
+    await press('Decommission it');
+    await refuse(write('POST', `${WORKERS}/${BUSY.id}/end`), status);
+    expect(alerts()).toEqual([text]);
+  });
+
+  it('shows no empty text and no old data while it loads or cannot read', async () => {
+    await start();
+    expect(shown('ui-spinner [aria-label=Loading]')).toBe('');
+    expect(shown('[data-queue-off]')).toBeUndefined();
+    expect(
+      [...element().querySelectorAll('p')].find((p) => textOf(p) === 'There is no worker.')
+        ?.className,
+    ).toContain('invisible');
+    await refuse(http.expectOne(QUEUE), 500);
+    await refuse(http.expectOne(WORKERS), 503, { message: 'qits-workspaces does not answer.' });
+    expect(alerts().map((each) => each.replace(/ Retry$/, ''))).toEqual([
+      'The queue could not be read.',
+      'The workers could not be read: qits-workspaces does not answer.',
+    ]);
+    await press('Retry');
+    await answer('on', 'several');
+    expect(alerts()).toEqual([]);
+    expect(entry('worker-1')).toBeTruthy();
+  });
+
+  it('keeps what it showed when a later read fails, and says that it is from before', async () => {
+    await open('on');
+    polls.forEach((run) => run());
+    await redraw();
+    await refuse(http.expectOne(QUEUE), 500);
+    await refuse(http.expectOne(WORKERS), 503);
+    expect(alerts()).toHaveLength(2);
+    expect(alerts()[1]).toContain('What you see is from before.');
+    expect(listed('In work')).toHaveLength(3);
+    expect(entry('worker-1')).toBeTruthy();
+  });
+
+  it('says that the queue has not looked yet, and that lists of long ago are old', async () => {
+    await open('noPass');
+    expect(shown('[data-no-pass]')).toContain('has not looked at the tickets yet');
+    polls.forEach((run) => run());
+    await redraw();
+    await answer('on', 'several');
+    expect(shown('[data-passed]')).toBe('As of 2026-12-27 18:30 UTC.');
+    expect(shown('[data-old]')).toBeUndefined();
+    vi.setSystemTime(WORKERS_NOW.getTime() + 6 * 60_000);
+    polls.forEach((run) => run());
+    await redraw();
+    await answer('on', 'several');
+    expect(shown('[data-old]')).toContain('These lists are old');
+  });
+
+  it('reads again after an event about a worker or an item', async () => {
+    await open('on');
+    vi.useRealTimers();
+    vi.useFakeTimers();
+    events.next({ id: '1', name: 'AgentRemoved', payload: '{}' });
+    vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
+    vi.useRealTimers();
+    await redraw();
+    await answer('on', 'busy');
+    expect(element().querySelectorAll('[data-worker]')).toHaveLength(1);
+  });
+
+  it('reads nothing on the server', async () => {
+    TestBed.resetTestingModule();
+    configure({ provide: PLATFORM_ID, useValue: 'server' });
+    await start();
+    expect(shown('ui-spinner [aria-label=Loading]')).toBe('');
+  });
+});

@@ -40,7 +40,7 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * bearer sign-in, `app.config.ts`), back to the page they asked for.
  *
  * The work section: `projects/<slug>/work` is `WorkLayout`, a row of tabs over its pages
- * (`refinement`, `schedule`, `in-progress`, `acceptance`, `archive`, `orphaned`). An item's page is at
+ * (`refinement`, `schedule`, `in-progress`, `acceptance`, `archive`, `orphaned`, `workers`). An item's page is at
  * `work/detail/<qualified id>`, so an id can never be taken for a tab; it sits outside the layout,
  * with no tabs, and its refinement room at `work/detail/<qualified id>/refinement`
  * (`RefinementRoomPage`, qits-3086), its view in `?tab=`. `/work` opens `in-progress` by a `redirectTo`, not a page as at the root: the
@@ -469,6 +469,14 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./routes/projects/[slug]/work/orphaned/work-orphaned.page').then(
                 (m) => m.WorkOrphanedPage,
+              ),
+          },
+          {
+            // The platform's workers and their queue (qits-5552): the same below every project.
+            path: 'workers',
+            loadComponent: () =>
+              import('./routes/projects/[slug]/work/workers/work-workers.page').then(
+                (m) => m.WorkWorkersPage,
               ),
           },
         ],

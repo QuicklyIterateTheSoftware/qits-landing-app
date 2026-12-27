@@ -57,7 +57,9 @@ request, is no event; and the nodes' memory, CPU and storage, read again every 1
 visible (`NodeResourcesRead`, `NODE_RESOURCES_POLL_MS`, qits-5331): the agents send them as often and
 nodes-control announces none; and how many tests a running release step ran so far, read again every
 10 s while a running build or automation step is on the page and the page visible (`liveStepTests`,
-`STEP_TESTS_POLL_MS`, `core/release/live-step-tests.ts`, qits-5228). A subscriber narrows by
+`STEP_TESTS_POLL_MS`, `core/release/live-step-tests.ts`, qits-5228); and the passes of the queue of
+work with what holds a worker that ends, read again every 15 s while the Workers page is visible
+(`WORKERS_POLL_MS`, `core/work/workers.ts`, qits-5552). A subscriber narrows by
 event name and by the ids the payload names (`payloadIds`: project, request, run, work
 item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project
 only by its slug, through `core/events/project-ref.ts`, qits-4958: `projectSlug`, else a `projectId`
@@ -175,12 +177,23 @@ address qits-projects' issue about it links to, lists `ORPHANED_WORK` (`listOrph
 has no count: the other tabs read it for the filter below, that page for itself. A 503 means "not known now" and shows the service's message,
 never an empty list. It reads again after `ORPHANED_WORK_EVENTS` (`core/work/orphaned-work.ts`).
 
+The platform's workers and the queue that gives them tickets (qits-5552): the Workers tab
+(`work/workers`, `WorkWorkersPage`). Both serve every project, so the tab is the same below each one,
+has no count and no holder filter. `app-queue-settings` sends only the fields that were changed;
+`app-worker-entry` asks before Decommission, and in a question of its own before the end by force.
+New worker keeps its request key while the outcome is not known, so that a second press makes no
+second worker. The words for states and refusals are in `core/work/workers.ts`. The app does not know
+the caller's roles: the first 403 takes the page's controls away and says who may change it. No event
+tells of a pass or of what holds an ending worker, so the page also polls both reads
+(`WORKERS_POLL_MS`). qits-projects records one state of it only, so the specs answer from
+`src/testing/workers.ts`, typed by the contract; the pact spec binds the recorded one.
+
 A ticket nobody holds is not in progress, whatever its status (qits-5519): `WorkGraph` puts one on the
 board's statuses in the schedule, and the Schedule tab lists the started ones apart ("Started, nobody
 assigned"). An epic without a holder stays on the board.
 
 "Assigned to" (qits-5498, `AssigneeFilter`, `core/work/assignee-filter.ts`; drawn by `WorkLayout` with
-`app-assignee-toggles`, qits-5519) filters every work tab but Orphaned, and the tabs' counts, by holder:
+`app-assignee-toggles`, qits-5519) filters every work tab but Orphaned and Workers, and the tabs' counts, by holder:
 a toggle button for each holder of what the tab shows (`drawnOn`), Unassigned where nobody holds some
 of it, "(Orphan)" behind one that is gone.
 The agents known by a token name only (`tok-workspace-…`, from before the ids) are one, "Unnamed agents".

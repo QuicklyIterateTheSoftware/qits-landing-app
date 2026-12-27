@@ -8,6 +8,7 @@ import { routes } from './app.routes';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { WorkAcceptancePage } from './routes/projects/[slug]/work/acceptance/work-acceptance.page';
 import { WorkOrphanedPage } from './routes/projects/[slug]/work/orphaned/work-orphaned.page';
+import { WorkWorkersPage } from './routes/projects/[slug]/work/workers/work-workers.page';
 import { WorkArchivePage } from './routes/projects/[slug]/work/archive/work-archive.page';
 import { WorkItemPage } from './routes/projects/[slug]/work/detail/[id]/work-item.page';
 import { WorkInProgressPage } from './routes/projects/[slug]/work/in-progress/work-in-progress.page';
@@ -109,6 +110,7 @@ describe('work routes', () => {
     ['acceptance', WorkAcceptancePage],
     ['archive', WorkArchivePage],
     ['orphaned', WorkOrphanedPage],
+    ['workers', WorkWorkersPage],
   ])('opens work/%s in the work layout', async (tab, page) => {
     expect(await opened(`/projects/qits/work/${tab}`)).toEqual([WorkLayout, page]);
   });

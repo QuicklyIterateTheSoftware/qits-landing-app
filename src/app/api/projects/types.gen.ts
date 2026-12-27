@@ -588,6 +588,10 @@ export type EntitySummary = {
     tags: Array<WorkTag>;
     needs?: Array<NeedRef>;
     unmetNeeds?: number;
+    /**
+     * Since when the open item waits for a new holder, after its agent gave it back or was ended; absent for any other item.
+     */
+    returnedAt?: string;
 };
 
 /**
@@ -1137,7 +1141,7 @@ export type NamedAgentRefusal = {
 
 export type NamedAgents = {
     /**
-     * Every named agent of the project, the desk first
+     * Every named agent, the desk first
      */
     agents: Array<NamedAgent>;
 };
@@ -1605,7 +1609,13 @@ export type RefinementDto = {
      */
     repositoryName: string | null;
     label: string;
+    /**
+     * STOPPED, STARTING, RUNNING or FAILED; FAILED also while qits-workspaces did not take the room's agent, which is asked for again within a minute
+     */
     runtimeStatus: string;
+    /**
+     * Why the session is not up, where that is known.
+     */
     runtimeError: string | null;
     agentActivity: string | null;
     createdAt: Instant;
@@ -1817,6 +1827,10 @@ export type TransitionedEntity = {
     errorIssue?: string;
     needs?: Array<NeedRef>;
     unmetNeeds?: number;
+    /**
+     * Since when the open item waits for a new holder, after its agent gave it back or was ended; absent for any other item.
+     */
+    returnedAt?: string;
 };
 
 export type Uuid = string;
@@ -2246,15 +2260,15 @@ export type WorkList = {
 };
 
 /**
- * One thing this work waits for, of one of four kinds (qits-5194). A work item: item and status, met once the item is at or past the status on the walk; a DROPPED need is met by DROPPED alone. A release request: releaseRequest, met once it is FINALIZED. A branch: repository and branch, and project when it is another one, met once the branch is live. A date: at, met once it has passed.
+ * One thing this work waits for, of one of four kinds (qits-5194). A work item: item and status, met once the item is at or past the status on the walk; a DROPPED need is met by DROPPED alone, and an issue at RESOLVED. A release request: releaseRequest, met once it is FINALIZED. A branch: repository and branch, and project when it is another one, met once the branch is live. A date: at, met once it has passed.
  */
 export type WorkNeedWrite = {
     /**
-     * The needed work item, of any project — an epic, a ticket, a feature or a task — by qualified id or UUID; never the item itself.
+     * The needed work item, of any project — an epic, a ticket, a feature, a task or an issue — by qualified id or UUID; never the item itself.
      */
     item?: string;
     /**
-     * REPORTED, REFINED, READY_FOR_DEV, IMPLEMENTING, IMPLEMENTED, VERIFYING, VERIFIED, DONE or DROPPED.
+     * REPORTED, REFINED, READY_FOR_DEV, IMPLEMENTING, IMPLEMENTED, VERIFYING, VERIFIED, DONE or DROPPED; of an issue RESOLVED.
      */
     status?: string;
     /**
@@ -2280,6 +2294,215 @@ export type WorkNeedWrite = {
 };
 
 export type WorkOutcome = 'DUPLICATE' | 'RESOLVED_ELSEWHERE' | 'SUPERSEDED' | 'OBSOLETE' | 'INVALID' | 'WONT_DO';
+
+/**
+ * The queue as its last pass saw it (qits-5422). With mode OFF there is no pass, and all but the settings is empty: listWorkers tells what the workers hold then.
+ */
+export type WorkQueue = {
+    mode: WorkQueueMode;
+    /**
+     * When the last pass in this mode was; null for none.
+     */
+    passedAt: string | null;
+    settings: WorkQueueSettings;
+    /**
+     * How many items are in work: the epics and tickets that are not VERIFIED, DONE or DROPPED and that a worker holds, or, until the change-over is done, a standing agent or the agent of one ticket.
+     */
+    open: number;
+    /**
+     * Why the queue gives out no more although items wait, or why a pass did nothing, and which workers do not work.
+     */
+    note: string | null;
+    /**
+     * The items in work.
+     */
+    items: Array<WorkQueueItem>;
+    /**
+     * The workers that have not ended, the oldest first.
+     */
+    workers: Array<WorkQueueWorker>;
+    /**
+     * The items that can start, in the order they are given out, 50 at most.
+     */
+    next: Array<WorkQueueItem>;
+    /**
+     * How many items can start.
+     */
+    waiting: number;
+    /**
+     * The items the queue leaves alone although nobody holds them and nothing blocks them; note says why.
+     */
+    heldUp: Array<WorkQueueItem>;
+    /**
+     * DRY: what this pass would have done. ON: what the last passes did, the newest first, 50 at most.
+     */
+    actions: Array<WorkQueueAction>;
+};
+
+/**
+ * OFF: the platform assigns nothing by itself. DRY: a pass only says what it would do. ON: it does it.
+ */
+export type WorkQueueMode = 'OFF' | 'DRY' | 'ON';
+
+/**
+ * The numbers of the queue. open, workersPerWorkspace and the mode are set with setWorkQueue, once for the platform, and count from the next pass on; startAt is in project.yml of the project qits.
+ */
+export type WorkQueueSettings = {
+    /**
+     * How many workers may share one workspace. Only kept for now (qits-5553): each worker has its own.
+     */
+    workersPerWorkspace: number;
+    /**
+     * Who last set the mode or a number; null while nobody has, so that they are the defaults.
+     */
+    changedBy: string | null;
+    changedAt: string | null;
+    /**
+     * How many items the queue keeps in work.
+     */
+    open: number;
+    /**
+     * How many items the queue gives one worker in its life, finished ones too: always 10.
+     */
+    perWorker: number;
+    /**
+     * The first status at which an item is given out: REPORTED or READY_FOR_DEV.
+     */
+    startAt: string;
+};
+
+/**
+ * What to set; what is left out stays. At least one is needed.
+ */
+export type WorkQueueChange = {
+    mode?: WorkQueueMode;
+    /**
+     * How many items the queue keeps in work, 1 to 50. A lower number takes nothing from anybody: the queue waits until fewer are open.
+     */
+    open?: number;
+    /**
+     * How many workers may share one workspace, 1 to 10.
+     */
+    workersPerWorkspace?: number;
+};
+
+export type PlatformWorkers = {
+    /**
+     * Workers can be created: qits-workspaces has them turned on (QITS_WORKSPACES_WORKERS_ENABLED).
+     */
+    enabled: boolean;
+    /**
+     * The workers that have not ended, the oldest first.
+     */
+    workers: Array<PlatformWorker>;
+};
+
+/**
+ * A worker as qits-workspaces answers it now, with the items it holds here.
+ */
+export type PlatformWorker = {
+    id: string;
+    name: string;
+    /**
+     * STARTED: it has not run yet. WORKING. ENDING: it is asked to end, gets nothing more and hands over; there is no way back. ENDED.
+     */
+    state: string;
+    /**
+     * QUEUED, RUNNING or STOPPED
+     */
+    runState: string;
+    /**
+     * IDLE, BUSY, WAITING or ENDED: what its harness does; null while that is not known.
+     */
+    activity: string | null;
+    node: string | null;
+    createdAt: string;
+    /**
+     * Who made it by hand; null when the queue did.
+     */
+    createdBy: string | null;
+    endingAt: string | null;
+    /**
+     * Who asked for its end by hand; null when nobody has.
+     */
+    endingBy: string | null;
+    /**
+     * Why an ENDING worker has not ended yet, such as work that never reached the git host.
+     */
+    heldBecause: string | null;
+    /**
+     * What an end by force left behind, as far as its workspace could still say.
+     */
+    leftOver: string | null;
+    /**
+     * Why it does not start.
+     */
+    startRefusal: string | null;
+    lastActivityAt: string | null;
+    /**
+     * The epics and tickets it holds that are not VERIFIED, DONE or DROPPED. Its end leaves them to nobody, and they come first in the queue; after a request to end, they are those it had then.
+     */
+    openItems: Array<WorkQueueItem>;
+};
+
+export type CreatePlatformWorker = {
+    /**
+     * Names this request, 100 characters at most: sent again, it is answered with the worker it made.
+     */
+    requestKey?: string;
+};
+
+export type EndPlatformWorker = {
+    /**
+     * Why, 500 characters at most.
+     */
+    reason?: string;
+    /**
+     * true: it goes at once, without a handover, and what it has not pushed is lost. Only for one that does not answer. Without it, the end is orderly.
+     */
+    force?: boolean;
+};
+
+export type WorkQueueItem = {
+    qualifiedId: string;
+    archetype: string;
+    title: string;
+    status: string;
+    priority: number;
+    /**
+     * Its holder left it, so it comes before all others.
+     */
+    returned: boolean;
+    holder: string | null;
+    holderId: string | null;
+    note: string | null;
+};
+
+export type WorkQueueWorker = {
+    id: string;
+    name: string;
+    /**
+     * STARTED, WORKING or ENDING, as qits-workspaces says.
+     */
+    state: string;
+    /**
+     * How many of the items in work it holds.
+     */
+    open: number;
+    /**
+     * How many items it ever got, without those it gave back.
+     */
+    had: number;
+    /**
+     * Why it gets no more items.
+     */
+    note: string | null;
+};
+
+export type WorkQueueAction = {
+    at: string;
+    text: string;
+};
 
 /**
  * A JSON merge patch (RFC 7396) of one work item. The fields differ for each type: `qits work details --entity <id>` shows the item's type, and `qits work schema --archetype <type> --for update` its fields. An absent property is left as it is; an explicit null clears it. At least one property must be named. status, archetype, membership, supersededBy and blocked are refused with the API that moves them; slug and createdBy are server-owned; any other property is refused as unknown. A property the entity's archetype has no slot for is refused (impetus on an epic).
@@ -3576,7 +3799,7 @@ export type CreatePitchErrors = {
      */
     401: unknown;
     /**
-     * A caller that is not a named agent of the project, whatever its roles
+     * A caller that is neither a named agent of the project nor the platform's UI builder, whatever its roles
      */
     403: Refusal;
     /**
@@ -4169,7 +4392,7 @@ export type PromptAgentErrors = {
      */
     404: NamedAgentRefusal;
     /**
-     * The agent was removed at qits-workspaces, the project has no slug, or its name is the name of several
+     * The agent was removed at qits-workspaces, there is no project qits, whose workspace runs it, or the project's name is the name of several
      */
     409: NamedAgentRefusal;
     /**
@@ -5296,7 +5519,7 @@ export type EnsureRefinementSessionErrors = {
      */
     404: Refusal;
     /**
-     * REFINEMENT_SESSIONS_FULL: the project already runs as many refinement sessions as qits.projects.refinement-sessions-max allows; the message names them
+     * REFINEMENT_SESSIONS_FULL: the platform already runs as many refinement sessions, of all projects, as qits.projects.refinement-sessions-max allows; the message names them
      */
     409: Refusal;
     /**
@@ -5897,7 +6120,7 @@ export type CreateWorkErrors = {
      */
     401: unknown;
     /**
-     * An agent creating in a project other than its own, a plain agent (qits:agent without the desk roles) naming inspiredBy — only the delivery desk and admins link work to an idea — or an issue from anyone but the delivery desk or a platform service (qits:system); nothing is written
+     * An agent creating in a project other than its own, a plain agent (qits:agent without the desk roles) naming inspiredBy — only the delivery desk and admins link work to an idea — or an issue from anyone but the delivery desk, a platform service (qits:system) or the agent that holds the item in relatedTo; nothing is written
      */
     403: Refusal;
     /**
@@ -6185,7 +6408,7 @@ export type PatchWorkErrors = {
      */
     404: Refusal;
     /**
-     * The owning epic's status freezes what the patch touches, the acceptance criteria are changed from READY_FOR_DEV on, or a priority is written on a DONE or DROPPED entity; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item; or ASSIGNEE_HELD: it takes the item from its holder without overwriteAssignee=true and without stating them. The message says who holds it
+     * The owning epic's status freezes what the patch touches, the acceptance criteria are changed from READY_FOR_DEV on, or a priority is written on a DONE or DROPPED entity; or ASSIGNEE_CHANGED in error: the write changes the assignee, and somebody else than the stated holder has the item; or ASSIGNEE_HELD: it takes the item from its holder without overwriteAssignee=true and without stating them. The message says who holds it. Or an agent gives back an item that waits for nothing
      */
     409: Refusal;
     /**
@@ -6413,6 +6636,198 @@ export type SetWorkBlockedResponses = {
 };
 
 export type SetWorkBlockedResponse = SetWorkBlockedResponses[keyof SetWorkBlockedResponses];
+
+export type GetWorkQueueData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/projects/api/work/queue';
+};
+
+export type GetWorkQueueErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetWorkQueueResponses = {
+    /**
+     * The queue
+     */
+    200: WorkQueue;
+};
+
+export type GetWorkQueueResponse = GetWorkQueueResponses[keyof GetWorkQueueResponses];
+
+export type SetWorkQueueData = {
+    body: WorkQueueChange;
+    path?: never;
+    query?: never;
+    url: '/projects/api/work/queue';
+};
+
+export type SetWorkQueueErrors = {
+    /**
+     * Nothing to set, or a number out of its range
+     */
+    400: Refusal;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed; or the desk of one project, which serves only that one
+     */
+    403: Refusal;
+    /**
+     * The body is larger than 64 MiB
+     */
+    413: Refusal;
+};
+
+export type SetWorkQueueError = SetWorkQueueErrors[keyof SetWorkQueueErrors];
+
+export type SetWorkQueueResponses = {
+    /**
+     * The queue, with the settings as they are now
+     */
+    200: WorkQueue;
+};
+
+export type SetWorkQueueResponse = SetWorkQueueResponses[keyof SetWorkQueueResponses];
+
+export type ListWorkersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/projects/api/workers';
+};
+
+export type ListWorkersErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * qits-workspaces did not say which workers there are
+     */
+    503: Refusal;
+};
+
+export type ListWorkersError = ListWorkersErrors[keyof ListWorkersErrors];
+
+export type ListWorkersResponses = {
+    /**
+     * The workers
+     */
+    200: PlatformWorkers;
+};
+
+export type ListWorkersResponse = ListWorkersResponses[keyof ListWorkersResponses];
+
+export type CreateWorkerData = {
+    body: CreatePlatformWorker;
+    path?: never;
+    query?: never;
+    url: '/projects/api/workers';
+};
+
+export type CreateWorkerErrors = {
+    /**
+     * The key is too long
+     */
+    400: Refusal;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed; or the desk of one project, which serves only that one
+     */
+    403: Refusal;
+    /**
+     * As error: WORKERS_OFF, no workers are created; NO_SPACE_AVAILABLE, no node has room for another workspace; WORKER_NOT_FILLED, no node could fill its workspace
+     */
+    409: Refusal;
+    /**
+     * The body is larger than 64 MiB
+     */
+    413: Refusal;
+    /**
+     * CAPACITY_UNKNOWN, or qits-workspaces did not answer. With the same requestKey, sending it again makes no second worker
+     */
+    503: Refusal;
+};
+
+export type CreateWorkerError = CreateWorkerErrors[keyof CreateWorkerErrors];
+
+export type CreateWorkerResponses = {
+    /**
+     * The worker
+     */
+    200: PlatformWorker;
+};
+
+export type CreateWorkerResponse = CreateWorkerResponses[keyof CreateWorkerResponses];
+
+export type EndWorkerData = {
+    body: EndPlatformWorker;
+    path: {
+        /**
+         * The worker's id, as listWorkers has it.
+         */
+        workerId: string;
+    };
+    query?: never;
+    url: '/projects/api/workers/{workerId}/end';
+};
+
+export type EndWorkerErrors = {
+    /**
+     * The reason is too long
+     */
+    400: Refusal;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed; or the desk of one project, which serves only that one
+     */
+    403: Refusal;
+    /**
+     * No such worker
+     */
+    404: Refusal;
+    /**
+     * The body is larger than 64 MiB
+     */
+    413: Refusal;
+    /**
+     * qits-workspaces did not answer. Sending it again is safe
+     */
+    503: Refusal;
+};
+
+export type EndWorkerError = EndWorkerErrors[keyof EndWorkerErrors];
+
+export type EndWorkerResponses = {
+    /**
+     * The worker, and the items its end leaves to nobody
+     */
+    200: PlatformWorker;
+};
+
+export type EndWorkerResponse = EndWorkerResponses[keyof EndWorkerResponses];
 
 export type SweepStaleBranchesData = {
     body: StaleBranchSweepRequest;
@@ -7450,7 +7865,7 @@ export type StartWorkRefinementErrors = {
      */
     404: Refusal;
     /**
-     * The entity cannot be refined now, or REFINEMENT_SESSIONS_FULL: the project already runs as many refinement sessions as qits.projects.refinement-sessions-max allows
+     * The entity cannot be refined now, or REFINEMENT_SESSIONS_FULL: the platform already runs as many refinement sessions, of all projects, as qits.projects.refinement-sessions-max allows
      */
     409: Refusal;
     /**

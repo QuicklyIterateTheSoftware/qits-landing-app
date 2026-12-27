@@ -40,7 +40,7 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
  * A project's work section, at `/projects/<slug>/work/…`: its pages (Refinement, Schedule,
  * In Progress, Acceptance, Archive, in the order work moves through them), each with its count once
  * the work is loaded (epics and tickets; on Schedule both its lists, REFINED and READY_FOR_DEV), then
- * Orphaned (qits-5036, no count: only its page reads it), and the page below. `/work` opens In Progress. Each page's link is a declared exit (`switch-work-tab`,
+ * Orphaned (qits-5036) and Workers (qits-5552), without a count, and the page below. `/work` opens In Progress. Each page's link is a declared exit (`switch-work-tab`,
  * one per tab, epic qits-2000), marked current while its page is open (`[qitsExit]` sets
  * `aria-current`).
  *
@@ -75,7 +75,7 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
  *
  * Above the page, "Assigned to" filters the work by who holds it (qits-5498, `AssigneeFilter`;
  * `app-assignee-toggles`): a toggle button each, and a searchable list on the Archive (qits-5519).
- * It counts for every tab but Orphaned, the tabs' counts included; Orphaned shows them unfiltered.
+ * It counts for every tab but Orphaned and Workers, the tabs' counts included; those two show them unfiltered.
  */
 @Component({
   selector: 'app-work-layout',
@@ -240,6 +240,7 @@ export class WorkLayout {
     acceptance: exit('projects/:slug/work/acceptance'),
     archive: exit('projects/:slug/work/archive'),
     orphaned: exit('projects/:slug/work/orphaned'),
+    workers: exit('projects/:slug/work/workers'),
   });
 
   /** Each tab's exit, by its segment (`WORK_TABS`). */
@@ -250,6 +251,7 @@ export class WorkLayout {
     acceptance: this.switching.acceptance,
     archive: this.switching.archive,
     orphaned: this.switching.orphaned,
+    workers: this.switching.workers,
   };
 
   /** The open project's slug, the tabs' exits' param. */
@@ -301,10 +303,14 @@ export class WorkLayout {
     this.tabs().find((tab) => tab.segment === this.current()),
   );
 
-  /** Whether the open page follows the filter by holder: every tab but Orphaned, a list of its own. */
+  /** Whether the open page follows the filter by holder: Orphaned and Workers have lists of their own. */
   protected readonly filterable = computed(() => {
     const segment = this.current();
-    return segment !== 'orphaned' && WORK_TABS.some((tab) => tab.segment === segment);
+    return (
+      segment !== 'orphaned' &&
+      segment !== 'workers' &&
+      WORK_TABS.some((tab) => tab.segment === segment)
+    );
   });
 
   private readonly pinned = viewChild.required<ElementRef<HTMLElement>>('pinned');

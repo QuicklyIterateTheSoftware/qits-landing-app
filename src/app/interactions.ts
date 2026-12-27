@@ -187,6 +187,20 @@ export const INTERACTIONS = {
    */
   'show-orphaned-work': 'The Orphaned tab lists the work whose holder is gone',
   /**
+   * `work-workers.page.ts` via `WORK_QUEUE` (qits-5552): the queue's settings, and what its last pass
+   * saw and did.
+   */
+  'show-work-queue': 'The Workers tab shows the queue that gives work to the workers',
+  /** `queue-settings.ts` via `WORK_QUEUE_SET` (qits-5552): Save sends what was changed. */
+  'set-work-queue':
+    'Saving the settings on the Workers tab turns the queue off, on or to the trial',
+  /** `work-workers.page.ts` via `WORKER_LIST` (qits-5552): the workers with their open tickets. */
+  'show-workers': 'The Workers tab lists the platform’s workers and what each one holds',
+  /** `work-workers.page.ts` via `WORKER_CREATE` (qits-5552): one request key for each press. */
+  'create-worker': 'New worker on the Workers tab makes one, with the queue on or off',
+  /** `worker-entry.ts` via `WORKER_END` (qits-5552): Decommission, or the end by force. */
+  'end-worker': 'Decommission on the Workers tab ends a worker and frees its tickets',
+  /**
    * `work-item.page.ts` via `WorkMoves` (`DISPATCH_WORK`): Dispatch (the whole flow) or the next
    * phase's button.
    */
@@ -774,7 +788,7 @@ export const INTERACTIONS = {
    * `work.layout.ts`: the work section's tabs, one exit each. Navigates only (epic qits-2000).
    */
   'switch-work-tab':
-    'The work section’s tabs open Refinement, Schedule, In Progress, Acceptance, Archive or Orphaned',
+    'The work section’s tabs open Refinement, Schedule, In Progress, Acceptance, Archive, Orphaned or Workers',
   /**
    * `work-schedule.page.ts`: an item's title on the Schedule tab opens its page. Navigates only
    * (epic qits-2000).
@@ -782,6 +796,8 @@ export const INTERACTIONS = {
   'open-scheduled-item': 'An item’s title on the Schedule tab opens the item’s page',
   /** `work-orphaned.page.ts`: an item on the Orphaned tab opens its page. Navigates only. */
   'open-orphaned-item': 'An item on the Orphaned tab opens the item’s page',
+  /** `queue-items.ts`: a ticket on the Workers tab opens its page. Navigates only. */
+  'open-queue-item': 'A ticket on the Workers tab opens the item’s page',
   /**
    * `work-agent.layout.ts`: the item's old agent address leaves, with no trigger, for its ACTIVE
    * agent's page on the same tab, or for the item's page when it has none. Navigates only (epic

@@ -1,0 +1,485 @@
+import { isPlatformBrowser } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  PLATFORM_ID,
+  signal,
+} from '@angular/core';
+import { QitsEntity, QitsEntityList, QitsField, qitsMutation, qitsResource } from '@qits/angular';
+import { pollWhile } from '$core/events/poll-while';
+import { refreshOn } from '$core/events/refresh-on';
+import { utcMinute } from '$core/projects/release-requests';
+import { loadState } from '$core/resources/load-state';
+import { owedReload } from '$core/resources/owed-reload';
+import {
+  changedSincePass,
+  passIsOld,
+  WORKERS_EVENTS,
+  WORKERS_POLL_MS,
+  WORKERS_READ_ONLY,
+  workersReadFailure,
+  workersRefusal,
+  type WorkersRefusal,
+} from '$core/work/workers';
+import type { WorkQueueView } from '$core/work/workers.consumes';
+import { WORK_QUEUE, WORKER_CREATE, WORKER_LIST } from '$core/work/workers.operations';
+import { PageLayoutComponent } from '$layout/page-layout/page-layout';
+import { QueueItems } from '$patterns/work/queue-items/queue-items';
+import { QueueSettings } from '$patterns/work/queue-settings/queue-settings';
+import { WorkerEntry, type EndedWorker } from '$patterns/work/worker-entry/worker-entry';
+import type { Action } from '$ui/components/action-button/action';
+import { ActionButton } from '$ui/components/action-button/action-button';
+import { LoadFailure } from '$ui/components/load-failure/load-failure';
+import { EmptyText } from '$ui/components/spinner/empty-text';
+import { Spinner } from '$ui/components/spinner/spinner';
+
+/**
+ * The Workers tab, at `/projects/<slug>/work/workers` (qits-5552): the platform's workers, the agents
+ * that do tickets by themselves, and the queue that gives them tickets. Both serve every project, so
+ * the page is the same below each one.
+ *
+ * - **Settings** (`app-queue-settings`): off, trial or on, and the two numbers.
+ * - **Workers** (`WORKER_LIST`, `app-worker-entry`): each with its open tickets, also with the queue
+ *   off. **New worker** (`WORKER_CREATE`) and Decommission work with the queue off, too.
+ * - **The queue** (`WORK_QUEUE`): what its last pass saw: what is in work, what comes next, what it
+ *   leaves alone and why, and what it did or, in the trial, would do. Off, there is no pass, and the
+ *   page says that instead of showing empty lists.
+ *
+ * A press on New worker has one request key, kept while it is not known whether the worker was made,
+ * so that pressing again makes no second one.
+ *
+ * The app does not know the caller's roles: the first change that is refused with 403 takes every
+ * control off the page, and the page says who may change it.
+ *
+ * Staleness (qits-1270): `WORKERS_EVENTS` read both again; no event tells of a pass, nor of what
+ * holds an ending worker, so both are read every `WORKERS_POLL_MS` while the page is visible, too. A
+ * failed read again keeps what was shown, and says so; a pass that is long over is called old.
+ */
+@Component({
+  selector: 'app-work-workers-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ActionButton,
+    EmptyText,
+    LoadFailure,
+    PageLayoutComponent,
+    QitsEntity,
+    QitsEntityList,
+    QitsField,
+    QueueItems,
+    QueueSettings,
+    Spinner,
+    WorkerEntry,
+  ],
+  host: { class: 'block' },
+  template: `
+    <div class="mx-auto max-w-[72rem] px-6 pt-6 pb-12">
+      <app-page-layout title="Workers" [actions]="actions()">
+        <p class="mt-0 mb-4 max-w-[48rem] text-sm text-fg-soft">
+          Workers are agents that do tickets and epics by themselves. The queue gives them the next
+          ones. Both serve all projects.
+        </p>
+        @if (readOnly()) {
+          <p
+            class="mt-0 mb-4 rounded-md border border-warning-line bg-warning-soft px-3 py-2 text-sm text-warning-strong"
+            role="status"
+            data-read-only
+          >
+            {{ readOnlyText }}
+          </p>
+        }
+        @if (refusal(); as refused) {
+          <div
+            class="mb-4 rounded-md border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger-strong"
+            role="alert"
+            data-refused
+          >
+            <p class="m-0 wrap-anywhere">{{ refused.text }}</p>
+            @if (refused.detail) {
+              <p class="mt-1 mb-0 text-xs wrap-anywhere">{{ refused.detail }}</p>
+            }
+            @if (refused.unknown) {
+              <ui-action-button class="mt-2" [action]="again()" />
+            }
+          </div>
+        }
+        @if (made(); as name) {
+          <p
+            class="mt-0 mb-4 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
+            role="status"
+            data-made
+          >
+            {{ name }} is made and starts now.
+            {{
+              mode() === 'ON'
+                ? 'The queue gives it tickets.'
+                : 'It waits for tickets that somebody assigns to it, because the queue is not on.'
+            }}
+          </p>
+        }
+        @if (ended(); as end) {
+          <div
+            class="mb-4 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
+            role="status"
+            data-ended
+          >
+            <p class="m-0">
+              @if (end.force) {
+                {{ end.worker.name }} was ended by force.
+              } @else {
+                {{ end.worker.name }} gets nothing more and hands over. Then it ends.
+              }
+            </p>
+            @if (end.worker.leftOver) {
+              <p class="mt-1 mb-0 text-danger-strong wrap-anywhere">
+                Left behind: {{ end.worker.leftOver }}
+              </p>
+            }
+            @if (end.worker.openItems.length) {
+              <p class="mt-1 mb-0">
+                {{ end.force ? 'These tickets are' : 'After that, these tickets are' }} unassigned
+                and come first in the queue:
+              </p>
+              <app-queue-items label="Unassigned tickets" [items]="end.worker.openItems" />
+            }
+            @if (mode() === 'ON') {
+              <p class="mt-1 mb-0">The queue is on, so a new worker may follow by itself.</p>
+            }
+          </div>
+        }
+
+        <div class="flex flex-col gap-10">
+          <section aria-labelledby="settings-heading">
+            <h2 id="settings-heading" class="m-0 mb-2 text-lg font-semibold">Settings</h2>
+            <ui-load-failure
+              class="mb-2"
+              [message]="queueFailure()"
+              [class.hidden]="!queueFailure()"
+              (retry)="reload()"
+            />
+            <ui-spinner
+              class="min-h-32"
+              [state]="queueState()"
+              [class.hidden]="queueState() === 'error'"
+            >
+              @if (queue(); as shown) {
+                <app-queue-settings
+                  [qitsEntityList]="queueRead"
+                  [queue]="shown"
+                  [readOnly]="readOnly()"
+                  (changedTo)="hasChanged($event)"
+                  (forbidden)="forbid()"
+                />
+              }
+            </ui-spinner>
+          </section>
+
+          <section aria-labelledby="workers-heading">
+            <h2 id="workers-heading" class="m-0 mb-2 text-lg font-semibold">Workers</h2>
+            @if (list()?.enabled === false) {
+              <p class="mt-0 mb-2 text-sm text-warning-strong" role="status" data-switched-off>
+                Workers are switched off on this platform, so no new one can be made.
+              </p>
+            }
+            <ui-load-failure
+              class="mb-2"
+              [message]="workersFailure()"
+              [class.hidden]="!workersFailure()"
+              (retry)="reload()"
+            />
+            <ui-spinner
+              class="min-h-16"
+              [state]="workersState()"
+              [class.hidden]="workersState() === 'error'"
+            >
+              @if (list()?.workers?.length) {
+                <ul
+                  class="m-0 flex list-none flex-col gap-3 p-0"
+                  aria-label="Workers"
+                  [qitsEntityList]="workers"
+                >
+                  @for (worker of list()?.workers; track worker.id) {
+                    <li
+                      app-worker-entry
+                      [worker]="worker"
+                      [mode]="mode()"
+                      [note]="notes().get(worker.id)"
+                      [readOnly]="readOnly()"
+                      (ended)="hasEnded($event)"
+                      (forbidden)="forbid()"
+                    ></li>
+                  }
+                </ul>
+              } @else {
+                <p uiEmptyText class="m-0 text-sm text-fg-muted">There is no worker.</p>
+              }
+            </ui-spinner>
+          </section>
+
+          @if (queue(); as shown) {
+            <div [qitsEntityList]="queueRead">
+              <section aria-labelledby="queue-heading" [qitsEntity]="shown" entityKey="mode">
+                <h2 id="queue-heading" class="m-0 mb-1 text-lg font-semibold">The queue</h2>
+                @if (shown.mode === 'OFF') {
+                  <p class="m-0 text-sm text-fg-soft" data-queue-off>
+                    The queue is off, so it plans nothing and there is nothing to show here. Workers
+                    keep the tickets they have.
+                  </p>
+                } @else if (!shown.passedAt) {
+                  <p class="m-0 text-sm text-fg-soft" role="status" data-no-pass>
+                    The queue has not looked at the tickets yet. That takes up to half a minute.
+                  </p>
+                } @else {
+                  <p
+                    class="mt-0 mb-1 text-xs text-fg-muted"
+                    [fieldOf]="shown"
+                    [qitsField]="marks.passedAt"
+                    data-passed
+                  >
+                    As of {{ minute(shown.passedAt) }}.
+                    @if (waitsForPass()) {
+                      The settings changed after that: they count from the next look on.
+                    }
+                  </p>
+                  @if (old()) {
+                    <p class="mt-0 mb-2 text-sm text-warning-strong" role="status" data-old>
+                      These lists are old: the queue looks every half minute, and it has not for
+                      more than five minutes.
+                    </p>
+                  }
+                  @if (shown.note) {
+                    <p
+                      class="mt-0 mb-2 rounded-md border border-warning-line bg-warning-soft px-3 py-2 text-sm text-warning-strong wrap-anywhere"
+                      role="status"
+                      [fieldOf]="shown"
+                      qitsField="note"
+                      data-note
+                    >
+                      {{ shown.note }}
+                    </p>
+                  }
+
+                  <h3 class="mt-4 mb-1 text-sm font-semibold">
+                    In work:
+                    <span [fieldOf]="shown" [qitsField]="marks.open">{{ shown.open }}</span> of
+                    <span [fieldOf]="shown" [qitsField]="marks.most">{{
+                      shown.settings.open
+                    }}</span>
+                  </h3>
+                  @if (shown.items.length) {
+                    <app-queue-items label="In work" [items]="shown.items" />
+                  } @else {
+                    <p uiEmptyText class="m-0 text-sm text-fg-muted">Nothing is in work.</p>
+                  }
+
+                  <h3 class="mt-6 mb-1 text-sm font-semibold">
+                    Next:
+                    <span [fieldOf]="shown" qitsField="waiting">{{ shown.waiting }}</span>
+                  </h3>
+                  @if (shown.next.length) {
+                    <app-queue-items label="Next" [items]="shown.next" />
+                    @if (shown.waiting > shown.next.length) {
+                      <p class="mt-1 mb-0 text-xs text-fg-muted" data-more>
+                        Only the first {{ shown.next.length }} are shown.
+                      </p>
+                    }
+                  } @else {
+                    <p uiEmptyText class="m-0 text-sm text-fg-muted">Nothing waits.</p>
+                  }
+
+                  <h3 class="mt-6 mb-1 text-sm font-semibold">Left alone, and why</h3>
+                  @if (shown.heldUp.length) {
+                    <app-queue-items label="Left alone" [items]="shown.heldUp" />
+                  } @else {
+                    <p uiEmptyText class="m-0 text-sm text-fg-muted">Nothing is left alone.</p>
+                  }
+
+                  <h3 class="mt-6 mb-1 text-sm font-semibold" data-actions-heading>
+                    {{ shown.mode === 'DRY' ? 'What it would do now' : 'What it did last' }}
+                  </h3>
+                  @if (shown.mode === 'DRY') {
+                    <p class="mt-0 mb-1 text-xs text-fg-soft">
+                      This is the trial: nothing of it is done.
+                    </p>
+                  }
+                  @if (shown.actions.length) {
+                    <ul class="m-0 list-none p-0 text-sm" aria-label="Actions">
+                      @for (action of shown.actions; track $index) {
+                        <li
+                          class="flex flex-wrap gap-x-3 border-b border-line-subtle py-1.5 last:border-b-0"
+                          [qitsEntity]="action"
+                          entityKey="at"
+                        >
+                          @if (shown.mode === 'ON') {
+                            <span
+                              class="text-xs leading-5 whitespace-nowrap text-fg-muted"
+                              [fieldOf]="action"
+                              [qitsField]="marks.at"
+                              >{{ minute(action.at) }}</span
+                            >
+                          }
+                          <span class="min-w-0 wrap-anywhere" [fieldOf]="action" qitsField="text">{{
+                            action.text
+                          }}</span>
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p uiEmptyText class="m-0 text-sm text-fg-muted">Nothing.</p>
+                  }
+                }
+              </section>
+            </div>
+          }
+        </div>
+      </app-page-layout>
+    </div>
+  `,
+})
+export class WorkWorkersPage {
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+
+  /** In the browser only: the server render holds no token. */
+  protected readonly queueRead = qitsResource(WORK_QUEUE, () => (this.browser ? {} : undefined));
+  protected readonly workers = qitsResource(WORKER_LIST, () => (this.browser ? {} : undefined));
+
+  protected readonly queue = computed(() =>
+    this.queueRead.hasValue() ? this.queueRead.value() : undefined,
+  );
+  protected readonly list = computed(() =>
+    this.workers.hasValue() ? this.workers.value() : undefined,
+  );
+  protected readonly mode = computed(() => this.queue()?.mode);
+  protected readonly queueState = computed(() => loadState(this.queueRead));
+  protected readonly workersState = computed(() => loadState(this.workers));
+
+  /** Why the last read failed, the first or a later one; empty when it did not. */
+  protected readonly queueFailure = computed(() => failureOf('The queue', this.queueRead));
+  protected readonly workersFailure = computed(() => failureOf('The workers', this.workers));
+
+  /** Why the queue gives a worker no more, by the worker's id. */
+  protected readonly notes = computed(
+    () => new Map((this.queue()?.workers ?? []).map((worker) => [worker.id, worker.note])),
+  );
+
+  /** The time of the last read, against which the pass is judged. */
+  private readonly now = signal(Date.now());
+  protected readonly old = computed(() => {
+    const queue = this.queue();
+    return !!queue && passIsOld(queue, this.now());
+  });
+  protected readonly waitsForPass = computed(() => {
+    const queue = this.queue();
+    return !!queue && changedSincePass(queue);
+  });
+
+  protected readonly marks = {
+    passedAt: { derived: ['passedAt'] },
+    open: { derived: ['open'] },
+    most: { derived: ['settings.open'] },
+    at: { derived: ['at'] },
+  } as const;
+  protected readonly minute = (instant: string) => utcMinute(instant);
+  protected readonly readOnlyText = WORKERS_READ_ONLY;
+
+  /** A change was refused for the caller's role. */
+  protected readonly readOnly = signal(false);
+
+  private readonly creating = qitsMutation(WORKER_CREATE, { offline: 'online-only' });
+  protected readonly busy = signal(false);
+  /** The key of a press whose outcome is not known; the next press sends it again. */
+  private requestKey: string | undefined;
+  protected readonly made = signal<string | null>(null);
+  protected readonly ended = signal<EndedWorker | null>(null);
+  protected readonly refusal = signal<WorkersRefusal | null>(null);
+
+  protected readonly actions = computed((): readonly Action[] =>
+    this.readOnly()
+      ? []
+      : [
+          {
+            label: this.busy() ? 'Making it…' : 'New worker',
+            variant: 'success',
+            disabled: this.busy() || this.list()?.enabled === false,
+            callback: () => void this.create(),
+          },
+        ],
+  );
+
+  protected readonly again = computed((): Action => ({
+    label: 'Try again',
+    variant: 'muted',
+    disabled: this.busy(),
+    callback: () => void this.create(),
+  }));
+
+  private readonly rereadQueue = owedReload(this.queueRead);
+  private readonly rereadWorkers = owedReload(this.workers);
+
+  constructor() {
+    refreshOn({ names: WORKERS_EVENTS, refresh: () => this.reload() });
+    pollWhile({ active: () => true, everyMs: WORKERS_POLL_MS, refresh: () => this.reload() });
+  }
+
+  protected reload(): void {
+    this.now.set(Date.now());
+    this.rereadQueue();
+    this.rereadWorkers();
+  }
+
+  protected forbid(): void {
+    this.readOnly.set(true);
+    this.refusal.set(null);
+  }
+
+  protected hasChanged(queue: WorkQueueView): void {
+    this.queueRead.set(queue);
+    this.reload();
+  }
+
+  protected hasEnded(ended: EndedWorker): void {
+    this.said();
+    this.ended.set(ended);
+    this.reload();
+  }
+
+  protected async create(): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.said();
+    this.requestKey ??= crypto.randomUUID();
+    try {
+      const worker = await this.creating.run({ body: { requestKey: this.requestKey } });
+      this.requestKey = undefined;
+      this.made.set(worker?.name ?? 'The worker');
+    } catch (failure) {
+      const refusal = workersRefusal('create', failure);
+      if (!refusal.unknown) this.requestKey = undefined;
+      if (refusal.forbidden) this.forbid();
+      else this.refusal.set(refusal);
+    } finally {
+      this.busy.set(false);
+    }
+    this.reload();
+  }
+
+  /** Takes back what the page said about the last action. */
+  private said(): void {
+    this.made.set(null);
+    this.ended.set(null);
+    this.refusal.set(null);
+  }
+}
+
+/** Why the last read of `what` failed, in words; empty when it did not. */
+function failureOf(
+  what: string,
+  read: { status(): string; error(): unknown; reloadError(): unknown },
+): string {
+  if (read.status() === 'error') return workersReadFailure(what, read.error());
+  return read.reloadError() === undefined
+    ? ''
+    : `${workersReadFailure(what, read.reloadError())} What you see is from before.`;
+}

@@ -62,6 +62,7 @@ describe('WorkLayout', () => {
               'acceptance',
               'archive',
               'orphaned',
+              'workers',
             ].map((path) => ({
               path,
               component: TestPage,
@@ -124,7 +125,7 @@ describe('WorkLayout', () => {
     return { harness, links, counts, answered };
   }
 
-  it('links the five phases in workflow order, then Orphaned, no Campaigns or Milestones, and marks the current one', async () => {
+  it('links the five phases in workflow order, then Orphaned and Workers, no Campaigns or Milestones, and marks the current one', async () => {
     const { links, answered } = await shown('acceptance');
     await answered('a project with no work');
     expect(links().map((a) => [a.firstChild?.textContent?.trim(), a.getAttribute('href')])).toEqual(
@@ -135,6 +136,7 @@ describe('WorkLayout', () => {
         ['Acceptance', `/projects/${project.slug}/work/acceptance`],
         ['Archive', `/projects/${project.slug}/work/archive`],
         ['Orphaned', `/projects/${project.slug}/work/orphaned`],
+        ['Workers', `/projects/${project.slug}/work/workers`],
       ],
     );
     expect(links().map((a) => a.getAttribute('aria-current'))).toEqual([
@@ -144,18 +146,27 @@ describe('WorkLayout', () => {
       'page',
       null,
       null,
+      null,
     ]);
+  });
+
+  it('draws no holder filter on Workers, which is the same for every project (qits-5552)', async () => {
+    const { harness, answered } = await shown('workers');
+    await answered('a project with work in every status');
+    expect(
+      harness.routeNativeElement!.querySelector('[data-assigned-to]')!.classList.contains('hidden'),
+    ).toBe(true);
   });
 
   it('counts the epics and tickets on each page once the work is loaded', async () => {
     const { counts, answered } = await shown('in-progress');
-    expect(counts()).toEqual(Array(6).fill(undefined));
+    expect(counts()).toEqual(Array(7).fill(undefined));
     await answered('a project with work in every status');
     // Schedule: the REFINED and the READY_FOR_DEV epic and ticket, and the three started tickets,
     // which nobody holds (qits-5519). In Progress: an epic per board status (READY_FOR_DEV first),
     // and the started epic; not its feature. No
     // Archive count: the open reads hold no closed epic or ticket (qits-5108).
-    expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined]);
+    expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined, undefined]);
   });
 
   it('counts the Archive once a page reads the closed items too (qits-5108)', async () => {
@@ -172,7 +183,7 @@ describe('WorkLayout', () => {
     await settle();
     TestBed.tick();
     await settle();
-    expect(counts()).toEqual([2, 7, 5, 2, 4, undefined]);
+    expect(counts()).toEqual([2, 7, 5, 2, 4, undefined, undefined]);
   });
 
   describe('Assigned to (qits-5498)', () => {
@@ -227,13 +238,13 @@ describe('WorkLayout', () => {
       // Nobody else holds what the tab shows, and none of it is unassigned.
       expect(labels()).toEqual(['All', 'dana.weber', 'red-fox (Orphan)']);
       expect(pressed()).toEqual([]);
-      expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined]);
+      expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined, undefined]);
       await click('red-fox (Orphan)');
-      expect(counts()).toEqual([1, 0, 0, 0, undefined, undefined]);
+      expect(counts()).toEqual([1, 0, 0, 0, undefined, undefined, undefined]);
       expect(allShows()).toBe(false);
       await click('dana.weber');
       expect(pressed()).toEqual(['dana.weber', 'red-fox (Orphan)']);
-      expect(counts()).toEqual([2, 0, 0, 0, undefined, undefined]);
+      expect(counts()).toEqual([2, 0, 0, 0, undefined, undefined, undefined]);
       expect(allShows()).toBe(true);
       await click('dana.weber');
       // The choice stays on another tab, behind those who hold what that one shows.
@@ -242,12 +253,12 @@ describe('WorkLayout', () => {
       expect(pressed()).toEqual(['red-fox (Orphan)']);
       await click('red-fox (Orphan)');
       await click('Unassigned');
-      expect(counts()).toEqual([0, 7, 5, 2, undefined, undefined]);
+      expect(counts()).toEqual([0, 7, 5, 2, undefined, undefined, undefined]);
       expect(hidden()).toBe(false);
       // Orphaned has none, and shows the others' counts unfiltered.
       await harness.navigateByUrl(`/projects/${project.slug}/work/orphaned`);
       expect(hidden()).toBe(true);
-      expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined]);
+      expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined, undefined]);
     });
 
     it('keeps each count of the row as wide as it is unfiltered', async () => {
@@ -283,7 +294,7 @@ describe('WorkLayout', () => {
       expect(pressed()).toEqual([]);
       expect(allShows()).toBe(false);
       expect(document.activeElement?.textContent?.trim()).toBe('dana.weber');
-      expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined]);
+      expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined, undefined]);
     });
 
     /** The same two holders, of the closed epic and ticket. */
@@ -514,6 +525,7 @@ describe('WorkLayout', () => {
       ['Acceptance', `/projects/${project.slug}/work/acceptance`, '2', null],
       ['Archive', `/projects/${project.slug}/work/archive`, '', null],
       ['Orphaned', `/projects/${project.slug}/work/orphaned`, '', null],
+      ['Workers', `/projects/${project.slug}/work/workers`, '', null],
     ]);
     expect(links().every((a) => a.hasAttribute('data-qits-outcome'))).toBe(true);
     expect(name().textContent?.replace(/\s+/g, ' ').trim()).toBe('Schedule 7');
@@ -564,7 +576,7 @@ describe('WorkLayout', () => {
     vi.useRealTimers();
     await settle();
     expectNoProjectWorkRead(http, project.slug);
-    expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined]);
+    expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined, undefined]);
     // The open workspaces are `WorkspacesStore.follow`'s, narrowed (or not) on their own.
     for (const read of http.match(OPEN_WORKSPACES)) {
       read.flush(workspacesGoldenMaster(BOUND, 'listOpenWorkspaces'));
@@ -584,7 +596,7 @@ describe('WorkLayout', () => {
     await settle();
     http.expectOne(`/projects/api/projects/${project.slug}/work/orphaned`).flush({ entities: [] });
     await answered('a project with no work');
-    expect(counts()).toEqual([0, 0, 0, 0, undefined, undefined]);
+    expect(counts()).toEqual([0, 0, 0, 0, undefined, undefined, undefined]);
     // The open workspaces follow qits-workspaces' agent events, not a work item's move (qits-1270).
     http.expectNone(OPEN_WORKSPACES);
   });

@@ -223,6 +223,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'projects/:slug/work/acceptance', component: TestPage },
           { path: 'projects/:slug/work/archive', component: TestPage },
           { path: 'projects/:slug/work/orphaned', component: TestPage },
+          { path: 'projects/:slug/work/workers', component: TestPage },
           { path: 'projects/:slug/work/detail/:item', component: TestPage },
           { path: 'projects/:slug/ideas', component: TestPage },
           { path: 'projects/:slug/releases', component: TestPage },
@@ -845,6 +846,7 @@ describe('ShellLayout (screenshots)', () => {
     { label: 'Acceptance', segment: 'acceptance', outcome: 'acceptance' },
     { label: 'Archive', segment: 'archive', outcome: 'archive' },
     { label: 'Orphaned', segment: 'orphaned', outcome: 'orphaned' },
+    { label: 'Workers', segment: 'workers', outcome: 'workers' },
   ] as const;
 
   for (const work of WORK_PAGES) {

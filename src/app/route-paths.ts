@@ -107,6 +107,7 @@ export type RoutePath =
   | 'projects/:slug/work/orphaned'
   | 'projects/:slug/work/refinement'
   | 'projects/:slug/work/schedule'
+  | 'projects/:slug/work/workers'
   | 'public'
   | 'system'
   | 'system/signing-keys'

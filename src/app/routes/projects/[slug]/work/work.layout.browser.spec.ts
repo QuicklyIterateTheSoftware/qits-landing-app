@@ -84,6 +84,7 @@ describe('WorkLayout (screenshots)', () => {
       // No count until the Archive has read the closed items (qits-5108).
       'Archive',
       'Orphaned',
+      'Workers',
     ]);
     expect(tabs.elements().map((a) => a.getAttribute('href'))).toEqual([
       `/projects/${project.slug}/work/refinement`,
@@ -92,6 +93,7 @@ describe('WorkLayout (screenshots)', () => {
       `/projects/${project.slug}/work/acceptance`,
       `/projects/${project.slug}/work/archive`,
       `/projects/${project.slug}/work/orphaned`,
+      `/projects/${project.slug}/work/workers`,
     ]);
     await expect.element(tabs.nth(2)).toHaveAttribute('aria-current', 'page');
     await expect.element(tabs.nth(0)).not.toHaveAttribute('aria-current');
@@ -120,7 +122,7 @@ describe('WorkLayout (screenshots)', () => {
       .toBeVisible();
   });
 
-  // qits-5498: the filter by holder, above every tab's page but Orphaned's.
+  // qits-5498: the filter by holder, above every tab's page but Orphaned's and Workers'.
   it('filters the page and the counts by who holds the work', async () => {
     const { opened, locate, frame, work } = await shown('in-progress');
     work.flush(await goldenMaster('an epic in detail', 'listProjectWork'));
@@ -271,11 +273,13 @@ describe('WorkLayout (screenshots)', () => {
       // No count until the Archive has read the closed items (qits-5108).
       'Archive',
       'Orphaned',
+      'Workers',
     ]);
     expect(links.elements().map((a) => a.getAttribute('aria-current'))).toEqual([
       null,
       null,
       'page',
+      null,
       null,
       null,
       null,
@@ -315,6 +319,7 @@ describe('WorkLayout (screenshots)', () => {
     ['acceptance', 'Acceptance', 'acceptance'],
     ['archive', 'Archive', 'archive'],
     ['orphaned', 'Orphaned', 'orphaned'],
+    ['workers', 'Workers', 'workers'],
   ])('switch-work-tab %s: the %s tab opens its page', async (outcome, label, segment) => {
     const { opened, locate, work, project } = await shown(
       segment === 'archive' ? 'refinement' : 'archive',

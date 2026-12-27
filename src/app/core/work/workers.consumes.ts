@@ -1,0 +1,83 @@
+import type { Consumed } from '@qits/angular';
+import type { GetWorkQueueResponses, ListWorkersResponses } from '../../api/projects';
+
+/**
+ * What the Workers page (qits-5552) reads from qits-projects. Each operation in
+ * `workers.operations.ts` declares its list as its `consumes`, and
+ * `workers.operations.pact.spec.ts` binds the same lists. To read another field, add it here.
+ */
+
+/** `WORK_QUEUE` and `WORK_QUEUE_SET`: the queue as its last pass saw it, and its settings. */
+export const GET_WORK_QUEUE = [
+  'mode',
+  'passedAt',
+  'open',
+  'settings.open',
+  'settings.workersPerWorkspace',
+  'settings.changedBy',
+  'settings.changedAt',
+  'note',
+  'items[].qualifiedId',
+  'items[].title',
+  'items[].status',
+  'items[].holder',
+  'workers[].id',
+  'workers[].note',
+  'next[].qualifiedId',
+  'next[].title',
+  'next[].status',
+  'next[].returned',
+  'waiting',
+  'heldUp[].qualifiedId',
+  'heldUp[].title',
+  'heldUp[].status',
+  'heldUp[].note',
+  'actions[].at',
+  'actions[].text',
+] as const;
+
+/** The queue, cut to what the page reads. */
+export type WorkQueueView = Consumed<GetWorkQueueResponses[200], typeof GET_WORK_QUEUE>;
+
+/** `WORKER_LIST`: the workers that have not ended, each with the open items it holds. */
+export const LIST_WORKERS = [
+  'enabled',
+  'workers[].id',
+  'workers[].name',
+  'workers[].state',
+  'workers[].runState',
+  'workers[].activity',
+  'workers[].node',
+  'workers[].createdAt',
+  'workers[].createdBy',
+  'workers[].endingAt',
+  'workers[].endingBy',
+  'workers[].heldBecause',
+  'workers[].startRefusal',
+  'workers[].lastActivityAt',
+  'workers[].openItems[].qualifiedId',
+  'workers[].openItems[].title',
+  'workers[].openItems[].status',
+] as const;
+
+/** The workers, cut to what the page reads. */
+export type WorkerList = Consumed<ListWorkersResponses[200], typeof LIST_WORKERS>;
+
+/** One of them. */
+export type WorkerEntry = WorkerList['workers'][number];
+
+/** `WORKER_CREATE`: the name of the new worker. */
+export const CREATE_WORKER = ['name'] as const;
+
+/** `WORKER_END`: what became of it, and the items that its end leaves to nobody. */
+export const END_WORKER = [
+  'name',
+  'state',
+  'leftOver',
+  'openItems[].qualifiedId',
+  'openItems[].title',
+  'openItems[].status',
+] as const;
+
+/** What a refusal says: the service's own words, and the refusal's name where it has one. */
+export const WORKERS_REFUSAL = ['message', 'error'] as const;

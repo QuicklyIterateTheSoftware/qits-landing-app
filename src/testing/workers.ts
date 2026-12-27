@@ -1,0 +1,185 @@
+import type {
+  PlatformWorker,
+  PlatformWorkers,
+  WorkQueue,
+  WorkQueueItem,
+} from '../app/api/projects';
+
+/**
+ * Answers of qits-projects about the workers and their queue (qits-5552), typed by its document, for
+ * the plain and the screenshot specs. Its recordings hold one state only, `a queue with an item in
+ * work` (a queue that is on, and a worker that has not run yet), which the pact spec binds. A case here
+ * goes once qits-projects records it.
+ */
+
+/** The clock of the specs. */
+export const WORKERS_NOW = new Date('2026-12-27T18:30:10Z');
+
+const item = (
+  qualifiedId: string,
+  title: string,
+  status: string,
+  over: Partial<WorkQueueItem> = {},
+): WorkQueueItem => ({
+  qualifiedId,
+  archetype: 'TICKET',
+  title,
+  status,
+  priority: 0,
+  returned: false,
+  holder: null,
+  holderId: null,
+  note: null,
+  ...over,
+});
+
+const BUSY_ID = '00000000-0000-4000-8000-000000000011';
+const ENDING_ID = '00000000-0000-4000-8000-000000000012';
+const REFUSED_ID = '00000000-0000-4000-8000-000000000013';
+
+const EXPORT = item('shop-41', 'Export the invoices as CSV', 'IMPLEMENTING', {
+  holder: 'worker-1',
+  holderId: BUSY_ID,
+});
+const ROUND = item('shop-44', 'Round the totals', 'VERIFYING', {
+  holder: 'worker-1',
+  holderId: BUSY_ID,
+});
+const MAIL = item('mail-7', 'Send each reminder only once', 'IMPLEMENTING', {
+  holder: 'worker-2',
+  holderId: ENDING_ID,
+});
+
+const worker = (over: Partial<PlatformWorker>): PlatformWorker => ({
+  id: BUSY_ID,
+  name: 'worker-1',
+  state: 'WORKING',
+  runState: 'RUNNING',
+  activity: 'BUSY',
+  node: 'atlas',
+  createdAt: '2026-12-27T15:02:00Z',
+  createdBy: null,
+  endingAt: null,
+  endingBy: null,
+  heldBecause: null,
+  leftOver: null,
+  startRefusal: null,
+  lastActivityAt: '2026-12-27T18:29:00Z',
+  openItems: [],
+  ...over,
+});
+
+export const BUSY = worker({ openItems: [EXPORT, ROUND] });
+export const IDLE = worker({ activity: 'IDLE' });
+export const ENDING = worker({
+  id: ENDING_ID,
+  name: 'worker-2',
+  state: 'ENDING',
+  activity: 'IDLE',
+  createdBy: 'dana.weber',
+  endingAt: '2026-12-27T18:20:00Z',
+  endingBy: 'dana.weber',
+  heldBecause: 'mail-relay has 2 commits that never reached the git host.',
+  openItems: [MAIL],
+});
+export const REFUSED = worker({
+  id: REFUSED_ID,
+  name: 'worker-3',
+  state: 'STARTED',
+  runState: 'QUEUED',
+  activity: null,
+  node: null,
+  startRefusal: 'The harness is not signed in on atlas.',
+  lastActivityAt: null,
+});
+
+export const WORKER_LISTS = {
+  several: { enabled: true, workers: [BUSY, ENDING, REFUSED] },
+  busy: { enabled: true, workers: [BUSY] },
+  none: { enabled: true, workers: [] },
+  /** No worker can be made on this platform. */
+  switchedOff: { enabled: false, workers: [] },
+} satisfies Record<string, PlatformWorkers>;
+
+export type WorkerListCase = keyof typeof WORKER_LISTS;
+
+const off: WorkQueue = {
+  mode: 'OFF',
+  passedAt: null,
+  open: 0,
+  settings: {
+    open: 10,
+    workersPerWorkspace: 1,
+    changedBy: null,
+    changedAt: null,
+    perWorker: 10,
+    startAt: 'REPORTED',
+  },
+  note: null,
+  items: [],
+  workers: [],
+  next: [],
+  waiting: 0,
+  heldUp: [],
+  actions: [],
+};
+
+const on: WorkQueue = {
+  ...off,
+  mode: 'ON',
+  passedAt: '2026-12-27T18:30:00Z',
+  open: 3,
+  settings: {
+    ...off.settings,
+    changedBy: 'dana.weber',
+    changedAt: '2026-12-27T14:58:00Z',
+  },
+  items: [EXPORT, ROUND, MAIL],
+  workers: [
+    { id: BUSY_ID, name: 'worker-1', state: 'WORKING', open: 2, had: 10, note: 'it had its 10' },
+    { id: ENDING_ID, name: 'worker-2', state: 'ENDING', open: 1, had: 4, note: 'it is ending' },
+  ],
+  next: [
+    item('shop-39', 'The basket forgets its last line', 'IMPLEMENTING', { returned: true }),
+    item('mail-12', 'Name the sender in the subject', 'REPORTED'),
+  ],
+  waiting: 2,
+  heldUp: [item('shop-50', 'Sort the invoices', 'REPORTED', { note: 'it has a refinement room' })],
+  actions: [
+    {
+      at: '2026-12-27T18:12:30Z',
+      text: 'mail-7 (Send each reminder only once) is assigned to worker-2.',
+    },
+  ],
+};
+
+export const WORK_QUEUES = {
+  /** Nobody has set anything: the defaults. */
+  off,
+  on,
+  trial: {
+    ...on,
+    mode: 'DRY',
+    actions: [
+      {
+        at: '2026-12-27T18:30:00Z',
+        text: 'mail-12 (Name the sender in the subject) is assigned to worker-1.',
+      },
+      {
+        at: '2026-12-27T18:30:00Z',
+        text: 'worker-4 is created: 4 items are in work, and no worker has a free place.',
+      },
+    ],
+  },
+  /** Just turned on: no pass yet. */
+  noPass: { ...off, mode: 'ON', settings: on.settings },
+  /** On, and there is nothing to do; more wait than one answer lists in `more`. */
+  idle: { ...on, open: 0, items: [], workers: [], next: [], waiting: 0, heldUp: [], actions: [] },
+  more: {
+    ...on,
+    waiting: 61,
+    note: 'No node has room for another workspace: the capacity is used up',
+  },
+} satisfies Record<string, WorkQueue>;
+
+export type WorkQueueCase = keyof typeof WORK_QUEUES;

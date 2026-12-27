@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, DispatchWorkData, DispatchWorkResponse, EditWorkCommentData, EditWorkCommentResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDispatchData, GetWorkDispatchResponse, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, GiveUpWorkBranchData, GiveUpWorkBranchResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListRefinementsData, ListRefinementsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, SweepStaleBranchesData, SweepStaleBranchesResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
+import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkerData, CreateWorkerResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, DispatchWorkData, DispatchWorkResponse, EditWorkCommentData, EditWorkCommentResponse, EndWorkerData, EndWorkerResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDispatchData, GetWorkDispatchResponse, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkQueueData, GetWorkQueueResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, GiveUpWorkBranchData, GiveUpWorkBranchResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListRefinementsData, ListRefinementsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkersData, ListWorkersResponse, ListWorkResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkQueueData, SetWorkQueueResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, SweepStaleBranchesData, SweepStaleBranchesResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
 
 /**
  * Catalogue
@@ -313,7 +313,7 @@ export const listPitchesRequest = <ThrowOnError extends boolean = false>(options
 /**
  * Pitch a mock of one screenshot: the pitch and its version 1
  *
- * Only a named agent of the project pitches, and the pitch is that agent's; anyone else is a 403. The HTML is at most qits.projects.pitch-max-bytes (413), and not empty (400).
+ * Only a named agent of the project, or the platform's UI builder, pitches, and the pitch is that agent's; anyone else is a 403. The HTML is at most qits.projects.pitch-max-bytes (413), and not empty (400).
  */
 export const createPitchRequest = <ThrowOnError extends boolean = false>(options: Options<CreatePitchData, ThrowOnError>): HttpRequest<CreatePitchResponse> => (options?.client ?? client).requestOptions<CreatePitchResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -431,7 +431,9 @@ export const ensureAgentConfigRepositoryRequest = <ThrowOnError extends boolean 
 });
 
 /**
- * The project's named agents: the desk, then every other, prompted or not
+ * The platform's named agents: the desk, then every other, prompted or not
+ *
+ * There is one desk and one UI builder for all projects, so every project's list is the same.
  */
 export const listAgentsRequest = <ThrowOnError extends boolean = false>(options: Options<ListAgentsData, ThrowOnError>): HttpRequest<ListAgentsResponse> => (options?.client ?? client).requestOptions<ListAgentsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -453,7 +455,7 @@ export const getAgentLastAnswerRequest = <ThrowOnError extends boolean = false>(
 /**
  * Hand a named agent a prompt
  *
- * The desk receives the text behind the brief pointer, as on the front desk's own door; any other agent receives the text alone, and is started for it when it does not run. qits-workspaces keeps the prompt until the agent's session takes it: at once when idle, else when its turn ends or once it is up.
+ * The desk receives the text behind the brief pointer, as on the front desk's own door; any other agent receives the text alone, and is started for it when it does not run. qits-workspaces keeps the prompt until the agent's session takes it: at once when idle, else when its turn ends or once it is up. There is one agent of each name for all projects.
  */
 export const promptAgentRequest = <ThrowOnError extends boolean = false>(options: Options<PromptAgentData, ThrowOnError>): HttpRequest<PromptAgentResponse> => (options?.client ?? client).requestOptions<PromptAgentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -465,7 +467,7 @@ export const promptAgentRequest = <ThrowOnError extends boolean = false>(options
 /**
  * Start a named agent if it is not running
  *
- * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped, and qits-workspaces is told which agents to run in the project's workspace. The desk runs there only while the project keeps it (ALWAYS_ON, or delivery on). A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
+ * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped, and qits-workspaces is told which agents to run in the workspace of the project qits, which has the one desk and the one UI builder of all projects. The desk runs there only while that project keeps it (ALWAYS_ON, or delivery on). A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
  */
 export const startAgentRequest = <ThrowOnError extends boolean = false>(options: Options<StartAgentData, ThrowOnError>): HttpRequest<StartAgentResponse> => (options?.client ?? client).requestOptions<StartAgentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -509,7 +511,7 @@ export const streamProjectEventsRequest = <ThrowOnError extends boolean = false>
 });
 
 /**
- * The last answer the project's front desk gave
+ * The last answer the platform's front desk gave
  */
 export const getFrontDeskLastAnswerRequest = <ThrowOnError extends boolean = false>(options: Options<GetFrontDeskLastAnswerData, ThrowOnError>): HttpRequest<GetFrontDeskLastAnswerResponse> => (options?.client ?? client).requestOptions<GetFrontDeskLastAnswerResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -519,9 +521,9 @@ export const getFrontDeskLastAnswerRequest = <ThrowOnError extends boolean = fal
 });
 
 /**
- * Hand the project's front desk a prompt
+ * Hand the platform's front desk a prompt
  *
- * The desk receives the text prefixed with the brief pointer — run `qits help guide` and follow the brief, with the desk guide's current hash — and a blank line, so it re-reads its guide only when that hash moved. qits-workspaces keeps the prompt until the desk's session takes it.
+ * The desk receives the text prefixed with the brief pointer — run `qits help guide` and follow the brief, with the desk guide's current hash — and a blank line, so it re-reads its guide only when that hash moved. qits-workspaces keeps the prompt until the desk's session takes it. There is one front desk for all projects, whichever the path names.
  */
 export const promptFrontDeskRequest = <ThrowOnError extends boolean = false>(options: Options<PromptFrontDeskData, ThrowOnError>): HttpRequest<PromptFrontDeskResponse> => (options?.client ?? client).requestOptions<PromptFrontDeskResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -711,7 +713,7 @@ export const discardRefinementRequest = <ThrowOnError extends boolean = false>(o
 /**
  * Ask for a refinement room's session
  *
- * Stamps the room's demand, so its session is wanted for the idle window, and tells qits-workspaces, which runs the session as an agent in the project's workspace. Answers the room at once.
+ * Stamps the room's demand, so its session is wanted for the idle window, and tells qits-workspaces, which runs the session as an agent in the workspace of the project qits, as those of all projects. Answers the room at once.
  */
 export const ensureRefinementSessionRequest = <ThrowOnError extends boolean = false>(options: Options<EnsureRefinementSessionData, ThrowOnError>): HttpRequest<EnsureRefinementSessionResponse> => (options?.client ?? client).requestOptions<EnsureRefinementSessionResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -981,6 +983,66 @@ export const setWorkBlockedRequest = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * The queue that gives work to the workers
+ *
+ * What the last pass of the queue saw and did, or would do (qits-5422). The queue keeps a number of epics and tickets of all projects in work: it gives what can start to the platform's workers, returned items first, then bugs, then by priority, then the oldest, and creates and ends workers for that. It is off until somebody sets another mode.
+ */
+export const getWorkQueueRequest = <ThrowOnError extends boolean = false>(options?: Options<GetWorkQueueData, ThrowOnError>): HttpRequest<GetWorkQueueResponse> => (options?.client ?? client).requestOptions<GetWorkQueueResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/api/work/queue',
+    ...options
+});
+
+/**
+ * Set the mode and the numbers of the queue
+ *
+ * Sets what the body names, once for the platform (qits-5552). It counts from the next pass on, within half a minute and without a deployment. Who changed what and when is kept. A lower number takes no item from anybody.
+ */
+export const setWorkQueueRequest = <ThrowOnError extends boolean = false>(options: Options<SetWorkQueueData, ThrowOnError>): HttpRequest<SetWorkQueueResponse> => (options?.client ?? client).requestOptions<SetWorkQueueResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PATCH',
+    url: '/projects/api/work/queue',
+    ...options
+});
+
+/**
+ * The platform's workers
+ *
+ * The workers that have not ended, as qits-workspaces answers now, each with the open items it holds: those its end would leave to nobody. It works with every mode of the queue.
+ */
+export const listWorkersRequest = <ThrowOnError extends boolean = false>(options?: Options<ListWorkersData, ThrowOnError>): HttpRequest<ListWorkersResponse> => (options?.client ?? client).requestOptions<ListWorkersResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/api/workers',
+    ...options
+});
+
+/**
+ * Create a worker by hand
+ *
+ * Creates a worker, also while the queue is off or others have not run yet. With the queue on it gets items as any other one; without one it stays for an hour at least. It answers at once, and the worker starts after that.
+ */
+export const createWorkerRequest = <ThrowOnError extends boolean = false>(options: Options<CreateWorkerData, ThrowOnError>): HttpRequest<CreateWorkerResponse> => (options?.client ?? client).requestOptions<CreateWorkerResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/projects/api/workers',
+    ...options
+});
+
+/**
+ * End a worker by hand
+ *
+ * Asks for the end of a worker, and answers at once. It gets nothing more, pushes, and writes on each of its items where that stands; then it is discarded, and its open items are nobody's and come first in the queue. Until then heldBecause says what it waits for. With force it goes now, and leftOver says what it left. An ENDING worker can still be ended by force. openItems are the items that the end leaves to nobody.
+ */
+export const endWorkerRequest = <ThrowOnError extends boolean = false>(options: Options<EndWorkerData, ThrowOnError>): HttpRequest<EndWorkerResponse> => (options?.client ?? client).requestOptions<EndWorkerResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/projects/api/workers/{workerId}/end',
+    ...options
+});
+
+/**
  * Remove the stale branches of finished work items
  *
  * The platform's clean-up. A branch that belongs by its name to a ticket or an epic (ticket/<id>, epic/<id>, or that with -<suffix>), in a repository of any project, is removed when the item is DONE or DROPPED, main lacks commits of it, and the newest of these is more than 14 days old. It stays while a release request that has not ended carries it, while an agent works on it, and when anything needed to decide cannot be read. The git host keeps the last commit under refs/qits/given-up/<branch>/<commit>; the item shows it among its given-up branches, and its thread has the way back, without an event. One call removes a bounded number of branches and says whether there is more.
@@ -1235,7 +1297,7 @@ export const getWorkRefinementRequest = <ThrowOnError extends boolean = false>(o
 /**
  * Open (or find) a work entity's refinement room
  *
- * Find-or-create: an entity has at most one room, and a second open answers the first. The room is a session of the project's front desk, asked for by the open. Refused for a feature or a task, an entity not at REPORTED, one an ACTIVE agent works on, a project with no wrapper, and beyond the project's refinement-sessions cap. The path names the entity (an epic or a ticket) by qualified id (<projectSlug>-<n>) or UUID.
+ * Find-or-create: an entity has at most one room, and a second open answers the first. The room is a session beside the platform's front desk, asked for by the open. Refused for a feature or a task, an entity not at REPORTED, one an ACTIVE agent works on, a project with no wrapper, and beyond the refinement-sessions cap, which counts the rooms of all projects. The path names the entity (an epic or a ticket) by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const startWorkRefinementRequest = <ThrowOnError extends boolean = false>(options: Options<StartWorkRefinementData, ThrowOnError>): HttpRequest<StartWorkRefinementResponse> => (options?.client ?? client).requestOptions<StartWorkRefinementResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1519,7 +1581,7 @@ export const listPitchesResource = <ThrowOnError extends boolean = false>(option
 /**
  * Pitch a mock of one screenshot: the pitch and its version 1
  *
- * Only a named agent of the project pitches, and the pitch is that agent's; anyone else is a 403. The HTML is at most qits.projects.pitch-max-bytes (413), and not empty (400).
+ * Only a named agent of the project, or the platform's UI builder, pitches, and the pitch is that agent's; anyone else is a 403. The HTML is at most qits.projects.pitch-max-bytes (413), and not empty (400).
  */
 export const createPitchResource = <ThrowOnError extends boolean = false>(options: () => Options<CreatePitchData, ThrowOnError> | undefined) => httpResource<CreatePitchResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1615,7 +1677,9 @@ export const ensureAgentConfigRepositoryResource = <ThrowOnError extends boolean
 });
 
 /**
- * The project's named agents: the desk, then every other, prompted or not
+ * The platform's named agents: the desk, then every other, prompted or not
+ *
+ * There is one desk and one UI builder for all projects, so every project's list is the same.
  */
 export const listAgentsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListAgentsData, ThrowOnError> | undefined) => httpResource<ListAgentsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1633,7 +1697,7 @@ export const getAgentLastAnswerResource = <ThrowOnError extends boolean = false>
 /**
  * Hand a named agent a prompt
  *
- * The desk receives the text behind the brief pointer, as on the front desk's own door; any other agent receives the text alone, and is started for it when it does not run. qits-workspaces keeps the prompt until the agent's session takes it: at once when idle, else when its turn ends or once it is up.
+ * The desk receives the text behind the brief pointer, as on the front desk's own door; any other agent receives the text alone, and is started for it when it does not run. qits-workspaces keeps the prompt until the agent's session takes it: at once when idle, else when its turn ends or once it is up. There is one agent of each name for all projects.
  */
 export const promptAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<PromptAgentData, ThrowOnError> | undefined) => httpResource<PromptAgentResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1643,7 +1707,7 @@ export const promptAgentResource = <ThrowOnError extends boolean = false>(option
 /**
  * Start a named agent if it is not running
  *
- * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped, and qits-workspaces is told which agents to run in the project's workspace. The desk runs there only while the project keeps it (ALWAYS_ON, or delivery on). A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
+ * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped, and qits-workspaces is told which agents to run in the workspace of the project qits, which has the one desk and the one UI builder of all projects. The desk runs there only while that project keeps it (ALWAYS_ON, or delivery on). A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
  */
 export const startAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<StartAgentData, ThrowOnError> | undefined) => httpResource<StartAgentResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1679,7 +1743,7 @@ export const streamProjectEventsResource = <ThrowOnError extends boolean = false
 });
 
 /**
- * The last answer the project's front desk gave
+ * The last answer the platform's front desk gave
  */
 export const getFrontDeskLastAnswerResource = <ThrowOnError extends boolean = false>(options: () => Options<GetFrontDeskLastAnswerData, ThrowOnError> | undefined) => httpResource<GetFrontDeskLastAnswerResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1687,9 +1751,9 @@ export const getFrontDeskLastAnswerResource = <ThrowOnError extends boolean = fa
 });
 
 /**
- * Hand the project's front desk a prompt
+ * Hand the platform's front desk a prompt
  *
- * The desk receives the text prefixed with the brief pointer — run `qits help guide` and follow the brief, with the desk guide's current hash — and a blank line, so it re-reads its guide only when that hash moved. qits-workspaces keeps the prompt until the desk's session takes it.
+ * The desk receives the text prefixed with the brief pointer — run `qits help guide` and follow the brief, with the desk guide's current hash — and a blank line, so it re-reads its guide only when that hash moved. qits-workspaces keeps the prompt until the desk's session takes it. There is one front desk for all projects, whichever the path names.
  */
 export const promptFrontDeskResource = <ThrowOnError extends boolean = false>(options: () => Options<PromptFrontDeskData, ThrowOnError> | undefined) => httpResource<PromptFrontDeskResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1845,7 +1909,7 @@ export const discardRefinementResource = <ThrowOnError extends boolean = false>(
 /**
  * Ask for a refinement room's session
  *
- * Stamps the room's demand, so its session is wanted for the idle window, and tells qits-workspaces, which runs the session as an agent in the project's workspace. Answers the room at once.
+ * Stamps the room's demand, so its session is wanted for the idle window, and tells qits-workspaces, which runs the session as an agent in the workspace of the project qits, as those of all projects. Answers the room at once.
  */
 export const ensureRefinementSessionResource = <ThrowOnError extends boolean = false>(options: () => Options<EnsureRefinementSessionData, ThrowOnError> | undefined) => httpResource<EnsureRefinementSessionResponse>(() => {
     const opts = options ? options() : undefined;
@@ -2067,6 +2131,56 @@ export const setWorkBlockedResource = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * The queue that gives work to the workers
+ *
+ * What the last pass of the queue saw and did, or would do (qits-5422). The queue keeps a number of epics and tickets of all projects in work: it gives what can start to the platform's workers, returned items first, then bugs, then by priority, then the oldest, and creates and ends workers for that. It is off until somebody sets another mode.
+ */
+export const getWorkQueueResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetWorkQueueData, ThrowOnError> | undefined) => httpResource<GetWorkQueueResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getWorkQueueRequest(opts) : undefined;
+});
+
+/**
+ * Set the mode and the numbers of the queue
+ *
+ * Sets what the body names, once for the platform (qits-5552). It counts from the next pass on, within half a minute and without a deployment. Who changed what and when is kept. A lower number takes no item from anybody.
+ */
+export const setWorkQueueResource = <ThrowOnError extends boolean = false>(options: () => Options<SetWorkQueueData, ThrowOnError> | undefined) => httpResource<SetWorkQueueResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? setWorkQueueRequest(opts) : undefined;
+});
+
+/**
+ * The platform's workers
+ *
+ * The workers that have not ended, as qits-workspaces answers now, each with the open items it holds: those its end would leave to nobody. It works with every mode of the queue.
+ */
+export const listWorkersResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListWorkersData, ThrowOnError> | undefined) => httpResource<ListWorkersResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listWorkersRequest(opts) : undefined;
+});
+
+/**
+ * Create a worker by hand
+ *
+ * Creates a worker, also while the queue is off or others have not run yet. With the queue on it gets items as any other one; without one it stays for an hour at least. It answers at once, and the worker starts after that.
+ */
+export const createWorkerResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateWorkerData, ThrowOnError> | undefined) => httpResource<CreateWorkerResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? createWorkerRequest(opts) : undefined;
+});
+
+/**
+ * End a worker by hand
+ *
+ * Asks for the end of a worker, and answers at once. It gets nothing more, pushes, and writes on each of its items where that stands; then it is discarded, and its open items are nobody's and come first in the queue. Until then heldBecause says what it waits for. With force it goes now, and leftOver says what it left. An ENDING worker can still be ended by force. openItems are the items that the end leaves to nobody.
+ */
+export const endWorkerResource = <ThrowOnError extends boolean = false>(options: () => Options<EndWorkerData, ThrowOnError> | undefined) => httpResource<EndWorkerResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? endWorkerRequest(opts) : undefined;
+});
+
+/**
  * Remove the stale branches of finished work items
  *
  * The platform's clean-up. A branch that belongs by its name to a ticket or an epic (ticket/<id>, epic/<id>, or that with -<suffix>), in a repository of any project, is removed when the item is DONE or DROPPED, main lacks commits of it, and the newest of these is more than 14 days old. It stays while a release request that has not ended carries it, while an agent works on it, and when anything needed to decide cannot be read. The git host keeps the last commit under refs/qits/given-up/<branch>/<commit>; the item shows it among its given-up branches, and its thread has the way back, without an event. One call removes a bounded number of branches and says whether there is more.
@@ -2279,7 +2393,7 @@ export const getWorkRefinementResource = <ThrowOnError extends boolean = false>(
 /**
  * Open (or find) a work entity's refinement room
  *
- * Find-or-create: an entity has at most one room, and a second open answers the first. The room is a session of the project's front desk, asked for by the open. Refused for a feature or a task, an entity not at REPORTED, one an ACTIVE agent works on, a project with no wrapper, and beyond the project's refinement-sessions cap. The path names the entity (an epic or a ticket) by qualified id (<projectSlug>-<n>) or UUID.
+ * Find-or-create: an entity has at most one room, and a second open answers the first. The room is a session beside the platform's front desk, asked for by the open. Refused for a feature or a task, an entity not at REPORTED, one an ACTIVE agent works on, a project with no wrapper, and beyond the refinement-sessions cap, which counts the rooms of all projects. The path names the entity (an epic or a ticket) by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const startWorkRefinementResource = <ThrowOnError extends boolean = false>(options: () => Options<StartWorkRefinementData, ThrowOnError> | undefined) => httpResource<StartWorkRefinementResponse>(() => {
     const opts = options ? options() : undefined;

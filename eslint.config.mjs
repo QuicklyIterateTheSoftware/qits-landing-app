@@ -53,6 +53,12 @@ const DATABASE_FILE_ANSWERS = [
 const PUBLIC_EDGE_ANSWERS = ['publicEdgeAnswer'];
 
 /**
+ * The answers of `src/testing/browser/workers.ts` (qits-5552): typed by the contract, for the cases
+ * of the workers and their queue that qits-projects does not record.
+ */
+const WORKERS_ANSWERS = ['workQueueAnswer', 'workerListAnswer'];
+
+/**
  * The answers of `src/testing/browser/test-report.ts` (qits-5226): qits-githost's recorded tree and
  * file with a failed test's source put in, and qits-release's recorded report with no failure, which no
  * recording holds.
@@ -93,7 +99,7 @@ export default tseslint.config(
         'error',
         {
           allowTokens: ['ANDROID_APP_FETCH', 'EVENT_SOURCE', 'WEB_SOCKET', 'WIREGUARD_KEYS'],
-          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...CHANGED_SCREENSHOT_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS, ...RELEASE_REPORT_ANSWERS, ...TEST_REPORT_ANSWERS].join('|')})$`,
+          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...CHANGED_SCREENSHOT_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS, ...RELEASE_REPORT_ANSWERS, ...TEST_REPORT_ANSWERS, ...WORKERS_ANSWERS].join('|')})$`,
         },
       ],
       // The screenshot specs' app route helper sets every client up, as `app.config.ts` does
