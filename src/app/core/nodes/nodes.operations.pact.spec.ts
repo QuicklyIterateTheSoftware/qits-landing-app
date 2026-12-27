@@ -14,6 +14,7 @@ import { heldBy, nodesGoldenMasters as masters } from '../../../testing/golden-m
 import { signInAs, stateBearer } from '../../../testing/state-bearer';
 import type { ContainerInspect, NodeDetails, OrphanEntry } from './nodes.consumes';
 import type { NodeResourcesEntry } from './nodes.consumes';
+import type { SetSubnetAnswer, SubnetsAnswer } from './nodes.consumes';
 import * as operations from './nodes.operations';
 import {
   ALLOWED_PORTS_PUT,
@@ -34,12 +35,15 @@ import {
   NODE_READ,
   NODE_REMOVE,
   NODE_RESOURCES,
+  NODE_SWARM_CREATE,
   ORPHAN_LIST,
   ORPHAN_REMOVE,
   PUBLIC_ADDRESSES_PUT,
+  SUBNET_LIST,
   SUGGESTION_ACCEPT,
   SUGGESTION_DISMISS,
   SUGGESTION_LIST,
+  SWARM_SUBNET_PUT,
 } from './nodes.operations';
 
 /**
@@ -56,6 +60,9 @@ import {
  * alone, which nodes-control recorded only for a node it does not know (404); the answer of a known
  * node is recorded only with `consumer` too, so the list's fields are bound by no 200 yet (the
  * node's page specs derive their list from that recording, and say so).
+ *
+ * The subnets and the switch to a swarm of qits-5336 (contract §18): every refusal that nodes-control
+ * recorded for the two writes, those of `subnet-conflict` with their conflicts.
  *
  * Each interaction comes from the operation itself, its request and answer from nodes-control's
  * golden masters, and each test runs the operation's own `fetch` against the mock server.
@@ -93,6 +100,17 @@ const ORPHAN = 'an orphan that nobody gave up, asked by an admin';
 const NO_CONTAINER = 'no such container, asked by an admin';
 const NO_NODE = 'no such node for containers, asked by an admin';
 const CONTAINER_STRANGER = 'containers, asked by somebody without a role';
+const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
+const CONFLICTING = 'a node whose subnet for a swarm conflicts, asked by an admin';
+const WITH_SUBNET = 'a node with a subnet for a swarm, asked by an admin';
+const WITHOUT_SUBNET = 'a node without a subnet for a swarm, asked by an admin';
+const SWITCHING = 'a node that is being switched to a swarm, asked by an admin';
+const SWITCHED = 'a node that was switched to a swarm, asked by an admin';
+const SWITCH_FAILED = 'a node whose switch to a swarm failed, asked by an admin';
+const NO_DOCKER = 'a node without Docker, with a subnet for a swarm, asked by an admin';
+const PLATFORM_HOST = 'the machine of the platform, with a subnet for a swarm, asked by an admin';
+const UNREPORTED = 'a node beside one whose agent does not report its subnets, asked by an admin';
+const SUBNET_AWAY = 'a node that is away, with a subnet for a swarm, asked by an admin';
 
 type AnyOperation = QitsOperationIdentity & {
   readonly consumes: readonly string[];
@@ -122,7 +140,7 @@ function paramsOf(op: AnyOperation, state: string) {
   // An orphan's kind is written into the recorded path: `/orphans/{node}/volume/{orphan}`.
   const kind = /\/orphans\/\{node\}\/([a-z]+)\//.exec(recorded.path)?.[1];
   const path =
-    op === CONTAINER_LIST || op === ORPHAN_LIST
+    op === CONTAINER_LIST || op === ORPHAN_LIST || op === SUBNET_LIST
       ? undefined
       : op === ORPHAN_REMOVE
         ? { node, kind, id: orphan ?? container }
@@ -575,6 +593,90 @@ const CASES: readonly Case[] = [
     interaction: 'take-back-node-invite',
     refused: [403, null],
   },
+  {
+    op: SUBNET_LIST,
+    state: TWO_SWARMS,
+    interaction: 'show-node-subnets',
+    answers: ({ conflicts }: SubnetsAnswer) => {
+      expect(conflicts).toHaveLength(1);
+      expect(conflicts[0].first.kind).toBe('swarm');
+    },
+  },
+  {
+    op: SUBNET_LIST,
+    state: CONFLICTING,
+    interaction: 'show-node-subnets',
+    answers: ({ nodes }: SubnetsAnswer) => expect(nodes).toHaveLength(3),
+  },
+  ...[WITH_SUBNET, WITHOUT_SUBNET, SWITCHING, SWITCHED, SWITCH_FAILED, NO_DOCKER].map(
+    (state): Case => ({
+      op: SUBNET_LIST,
+      state,
+      interaction: 'show-node-subnets',
+      answers: ({ nodes }: SubnetsAnswer) => expect(nodes[0].node.target).toBe('laptop'),
+    }),
+  ),
+  {
+    op: SUBNET_LIST,
+    state: NONE,
+    interaction: 'show-node-subnets',
+    answers: ({ nodes }: SubnetsAnswer) => expect(nodes).toEqual([]),
+  },
+  { op: SUBNET_LIST, state: STRANGER, interaction: 'show-node-subnets', refused: [403, null] },
+  ...[WITH_SUBNET, WITHOUT_SUBNET].map((state): Case => ({
+    op: SWARM_SUBNET_PUT,
+    state,
+    interaction: 'edit-node-swarm-subnet',
+    answers: ({ setting }: SetSubnetAnswer) => expect(setting).not.toBeNull(),
+  })),
+  {
+    op: SWARM_SUBNET_PUT,
+    state: CONFLICTING,
+    interaction: 'edit-node-swarm-subnet',
+    answers: ({ settingConflicts }: SetSubnetAnswer) =>
+      expect(settingConflicts[0].second.kind).toBe('network'),
+  },
+  ...(
+    [
+      [WRONG, 400, 'invalid-request'],
+      [UNKNOWN, 404, 'unknown-node'],
+      [TWO_SWARMS, 409, 'in-swarm'],
+      [SWITCHING, 409, 'switch-running'],
+      [AGENT, 403, null],
+      [STRANGER, 403, null],
+    ] as const
+  ).map(([state, status, code]): Case => ({
+    op: SWARM_SUBNET_PUT,
+    state,
+    interaction: 'edit-node-swarm-subnet',
+    refused: [status, code],
+  })),
+  ...[WITH_SUBNET, SWITCH_FAILED].map((state): Case => ({
+    op: NODE_SWARM_CREATE,
+    state,
+    interaction: 'switch-node-to-swarm',
+    answers: (node: { switch: { state: string } }) => expect(node.switch.state).toBe('requested'),
+  })),
+  ...(
+    [
+      [UNKNOWN, 404, 'unknown-node'],
+      [PLATFORM_HOST, 409, 'platform-host'],
+      [TWO_SWARMS, 409, 'in-swarm'],
+      [SWITCHING, 409, 'switch-running'],
+      [WITHOUT_SUBNET, 409, 'no-subnet'],
+      [SUBNET_AWAY, 503, 'node-away'],
+      [NO_DOCKER, 409, 'no-docker'],
+      [UNREPORTED, 409, 'subnets-unknown'],
+      [CONFLICTING, 409, 'subnet-conflict'],
+      [AGENT, 403, null],
+      [STRANGER, 403, null],
+    ] as const
+  ).map(([state, status, code]): Case => ({
+    op: NODE_SWARM_CREATE,
+    state,
+    interaction: 'switch-node-to-swarm',
+    refused: [status, code],
+  })),
 ];
 
 describe('qits-landing-app → nodes-control-goservice pact: the Nodes pages’ operations', () => {
@@ -604,14 +706,24 @@ describe('qits-landing-app → nodes-control-goservice pact: the Nodes pages’ 
     const read =
       state === NOT_JOINED && op === NODE_READ
         ? [...heldBy(masters, state, op.operationId, op.consumes), 'report']
-        : op.consumes;
+        : !refused && (op === SUBNET_LIST || op === SWARM_SUBNET_PUT)
+          ? // Without a swarm, a setting or a switch, their fields are bound in another state.
+            heldBy(masters, state, op.operationId, op.consumes)
+          : op.consumes;
     return addGoldenInteraction(pact, masters, {
       provider: PROVIDER,
       state,
       operationId: op.operationId,
       trigger: { kind: 'ui', app: CONSUMER, interaction },
-      // A read's refusal is told by its status; a 403 has no body.
-      consumes: refused ? (code === null ? [] : (op.errorConsumes ?? [])) : read,
+      // A read's refusal is told by its status; a 403 has no body. Of a switch's refusals only
+      // `subnet-conflict` has `conflicts`.
+      consumes: refused
+        ? code === null
+          ? []
+          : op === NODE_SWARM_CREATE
+            ? heldBy(masters, state, op.operationId, op.errorConsumes ?? [])
+            : (op.errorConsumes ?? [])
+        : read,
     }).executeTest(async (server) => {
       TestBed.configureTestingModule({
         providers: [

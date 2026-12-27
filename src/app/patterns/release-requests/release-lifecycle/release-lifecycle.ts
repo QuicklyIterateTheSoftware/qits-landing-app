@@ -248,11 +248,10 @@ const RAIL: Readonly<Record<StepState, string>> = {
                   @if (step.decision; as decision) {
                     <p class="m-0 mt-0.5 break-words text-fg-soft" data-decision>
                       {{ decision.verb }}
-                      <app-agent-name
-                        [name]="decision.name"
-                        [agentId]="decision.agentId"
-                        [project]="slug()"
-                      />{{ decision.when }} {{ plain(step.detail) }}
+                      <app-agent-name [name]="decision.name" [agentId]="decision.agentId" />{{
+                        decision.when
+                      }}
+                      {{ plain(step.detail) }}
                     </p>
                   } @else if (step.detail) {
                     <p class="m-0 mt-0.5 break-words text-fg-soft">{{ plain(step.detail) }}</p>

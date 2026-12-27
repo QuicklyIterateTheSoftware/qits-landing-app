@@ -8,7 +8,7 @@ import {
   type TemplateRef,
   viewChild,
 } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { QITS_DOMAIN_EVENTS, QITS_LEAVE_APP } from '@qits/angular';
 import { outcomeRecords } from '@qits/angular/testing/browser';
@@ -137,7 +137,7 @@ class PinnedPage {}
  * Each top-bar menu, and the sidebar's agents menu (qits-2792), is also opened on a phone and on a
  * wide screen, its reads answered with the golden masters its own browser spec uses, to show where
  * its panel lies. The top bar holds the same five menus at every width (the nodes, bumps,
- * notifications, release requests, the desk icon); the agents menu and Settings sit at the sidebar's foot; the
+ * notifications, release requests, the desk icon); the agents menu (on every page, qits-5418) and Settings sit at the sidebar's foot; the
  * theme radios are the root sidebar's, below Network access (with a project open, the Setup
  * page's).
  *
@@ -148,7 +148,8 @@ class PinnedPage {}
  * (`follow-breadcrumb`: home, the project, the repository). The trail names the sidebar's layers
  * (qits-2570): one table per layer holds what it reads on each page of it, and which entry the
  * sidebar highlights there instead. The agents and release menus' own exits are followed in their own specs.
- * The global sections shown with no project open open a section of this app (System,
+ * The global sections shown with no project open open a section of this app (Agents,
+ * `open-sidebar-agents`, qits-5418, System,
  * `open-sidebar-system`, qits-2344, Mirror,
  * `open-sidebar-mirror`, qits-2357, and Orchestrator, `open-sidebar-orchestrator`, qits-2359, each
  * to a stand-in route, with System's own pages below it
@@ -225,8 +226,8 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'projects/:slug/work/detail/:item', component: TestPage },
           { path: 'projects/:slug/ideas', component: TestPage },
           { path: 'projects/:slug/releases', component: TestPage },
-          { path: 'projects/:slug/releases/agents', component: TestPage },
-          { path: 'projects/:slug/releases/agents/:agentId', component: TestPage },
+          { path: 'agents', component: TestPage },
+          { path: 'agents/:agentId', component: TestPage },
           { path: 'projects/:slug/releases/requests', component: TestPage },
           { path: 'projects/:slug/releases/requests/:requestId', component: TestPage },
           { path: 'projects/:slug/releases/builds', component: TestPage },
@@ -250,7 +251,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'projects/:slug/docs', component: TestPage },
           { path: 'projects/:slug/events', component: TestPage },
           { path: 'projects/:slug/setup', component: TestPage },
-          { path: 'projects/:slug/workspaces/:slotId', component: TestPage },
+          { path: 'workspaces/:slotId', component: TestPage },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -314,8 +315,18 @@ describe('ShellLayout (screenshots)', () => {
   }
 
   /**
-   * The layout at the root, with no project open: only the nodes and the open issues of all
-   * projects are read (`SelectedProject` reads the project list once a URL names a project,
+   * The agents menu's read, from the start on every route (qits-5418), refused: its own browser spec
+   * draws agents; here its badge stays hidden and the row shows its name alone.
+   */
+  function refuseAgents() {
+    http
+      .expectOne('/workspaces/api/agents?state=ACTIVE')
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+  }
+
+  /**
+   * The layout at the root, with no project open: only the nodes, the active agents and the open
+   * issues of all projects are read (`SelectedProject` reads the project list once a URL names a project,
    * qits-2146), the issues as `openIssues` records them.
    */
   async function render(url = '/', openIssues = NO_OPEN_ISSUE) {
@@ -324,6 +335,7 @@ describe('ShellLayout (screenshots)', () => {
     fixture.detectChanges();
     await settle();
     http.expectNone('/projects/api/projects');
+    refuseAgents();
     await answerNodes();
     await answerOpenIssues(openIssues);
     await settle();
@@ -367,6 +379,7 @@ describe('ShellLayout (screenshots)', () => {
     expect(links.elements().map((link) => link.textContent?.trim())).toEqual([
       'Projects',
       'Events',
+      'Agents',
       'System',
       'Mirror',
       'Orchestrator',
@@ -432,11 +445,7 @@ describe('ShellLayout (screenshots)', () => {
       TestBed.tick();
       await settle();
     }
-    // The agents menu's read, refused: its own browser spec draws agents; here its badge stays
-    // hidden and the bar shows only its icon.
-    http
-      .expectOne(`/workspaces/api/agents?projectId=${project.slug}&state=ACTIVE`)
-      .flush(null, { status: 403, statusText: 'Forbidden' });
+    refuseAgents();
     await answerNodes();
     await answerOpenIssues(openIssues);
     await settle();
@@ -536,7 +545,6 @@ describe('ShellLayout (screenshots)', () => {
       'Requests',
       'Builds',
       'Flaky tests',
-      'Agents',
       'Components',
       'Deployments',
       'Observability',
@@ -857,10 +865,9 @@ describe('ShellLayout (screenshots)', () => {
 
   /** The Releases pages below Releases in the sidebar (qits-2482), with their segment and outcome. */
   const RELEASES_PAGES = [
-    { label: 'Requests', segment: 'requests', from: '/releases/agents' },
+    { label: 'Requests', segment: 'requests', from: '/releases/builds' },
     { label: 'Builds', segment: 'builds', from: '/releases/requests' },
     { label: 'Flaky tests', segment: 'flaky-tests', from: '/releases/requests' },
-    { label: 'Agents', segment: 'agents', from: '/releases/requests' },
   ] as const;
 
   for (const releases of RELEASES_PAGES) {
@@ -1405,15 +1412,19 @@ describe('ShellLayout (screenshots)', () => {
     });
   }
 
-  it('shows no agents or Settings with no project open', async () => {
-    await render();
-    await expect
-      .element(page.getByRole('button', { name: 'Agents', includeHidden: true }))
-      .not.toBeInTheDocument();
-    await expect
-      .element(page.getByRole('link', { name: 'Settings', includeHidden: true }))
-      .not.toBeInTheDocument();
-  });
+  for (const url of ['/', '/nodes', '/public']) {
+    it(`keeps the agents menu, and no Settings, at the sidebar’s foot with no project open, on ${url} (qits-5418)`, async () => {
+      await page.viewport(1280, 800);
+      await render(url);
+      const navigation = page.getByRole('navigation', { name: 'qits' });
+      await expect
+        .element(navigation.getByRole('button', { name: 'Agents', exact: true }))
+        .toBeVisible();
+      await expect
+        .element(page.getByRole('link', { name: 'Settings', includeHidden: true }))
+        .not.toBeInTheDocument();
+    });
+  }
 
   it('chooses the theme in the root sidebar, below Network access (qits-2792)', async () => {
     await page.viewport(1280, 800);
@@ -1598,6 +1609,7 @@ describe('ShellLayout (screenshots)', () => {
     expect(labels).toEqual([
       'Projects',
       'Events',
+      'Agents',
       'System',
       'Mirror',
       'Orchestrator',
@@ -1633,6 +1645,21 @@ describe('ShellLayout (screenshots)', () => {
     await expect.element(entry).not.toHaveAttribute('aria-current');
     expect(await follow(fixture, entry)).toBe('/events');
     expect(reached()).toEqual(['open-sidebar-events:open']);
+    await expect.element(entry).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('open-sidebar-agents open: the sidebar’s Agents opens the agents of all projects, marked current there and on a slot’s page', async () => {
+    await page.viewport(1280, 800);
+    const { fixture, layout } = await render('/workspaces/3');
+    const entry = page
+      .getByRole('navigation', { name: 'qits' })
+      .getByRole('link', { name: 'Agents', exact: true });
+    await expect.element(entry).toHaveAttribute('href', '/agents');
+    // A slot's page is reached from the Agents page alone (qits-5418).
+    await expect.element(entry).toHaveAttribute('aria-current', 'page');
+    await expect.element(layout).toMatchScreenshot('slot', { kind: 'DATA' });
+    expect(await follow(fixture, entry)).toBe('/agents');
+    expect(reached()).toEqual(['open-sidebar-agents:open']);
     await expect.element(entry).toHaveAttribute('aria-current', 'page');
   });
 
@@ -1727,6 +1754,7 @@ describe('ShellLayout (screenshots)', () => {
     expect(labels).toEqual([
       'Projects',
       'Events',
+      'Agents',
       'System',
       'Services',
       'Nodes',
@@ -1842,6 +1870,7 @@ describe('ShellLayout (screenshots)', () => {
     expect(labels).toEqual([
       'Projects',
       'Events',
+      'Agents',
       'System',
       'Mirror',
       'Caches',
@@ -1957,6 +1986,7 @@ describe('ShellLayout (screenshots)', () => {
     expect(labels).toEqual([
       'Projects',
       'Events',
+      'Agents',
       'System',
       'Mirror',
       'Orchestrator',
@@ -2044,19 +2074,6 @@ describe('ShellLayout (screenshots)', () => {
       .map((link) => link.textContent?.trim());
     // The project's sections end with Events; Settings is the sidebar's foot (qits-2792).
     expect(labels.slice(-2)).toEqual(['Events', 'Settings']);
-  });
-
-  it('marks Releases › Agents current on a slot’s page, the trail naming the project only', async () => {
-    const { fixture, project, layout } = await renderProject('/workspaces/3');
-    const navigation = page.getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'Agents', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    await expect
-      .element(navigation.getByRole('link', { name: /^Releases/ }))
-      .toHaveAttribute('aria-current', 'true');
-    expect(trailOf(fixture).labels).toEqual(['Qits', project.name]);
-    await expect.element(layout).toMatchScreenshot('slot', { kind: 'DATA' });
   });
 
   it('keeps Releases › Requests current on a release request’s page, the trail naming the project only', async () => {
@@ -2178,8 +2195,6 @@ describe('ShellLayout (screenshots)', () => {
     { path: '/releases/builds', marked: 'Builds', current: 'location' },
     { path: '/releases/builds/322', marked: 'Builds', current: 'location' },
     { path: '/releases/flaky-tests', marked: 'Flaky tests', current: 'location' },
-    { path: '/releases/agents', marked: 'Agents', current: 'location' },
-    { path: '/workspaces/3', marked: 'Agents', current: 'location' },
     { path: '/components', marked: 'Components', current: 'location' },
     { path: '/deployments/requests', marked: 'Requests', current: 'location' },
     { path: '/observability/logs', marked: 'Logs', current: 'location' },
@@ -2321,16 +2336,16 @@ describe('ShellLayout (screenshots)', () => {
 
   /**
    * The sidebar's agents menu (qits-2792; the top bar's before): each opening reads the agents
-   * again; the first read (`renderProject`) was refused.
+   * again; the first read (`refuseAgents`) was refused.
    */
   const AGENTS: Menu = {
     button: 'Agents',
     sidebar: true,
-    panel: "The project's agents",
+    panel: 'Active agents',
     shot: 'agents',
-    answer: async (projectSlug) => {
+    answer: async () => {
       http
-        .expectOne(`/workspaces/api/agents?projectId=${projectSlug}&state=ACTIVE`)
+        .expectOne(`/workspaces/api/agents?state=ACTIVE`)
         .flush(
           await goldenMaster(
             'a project with agents needing attention',
@@ -2399,7 +2414,11 @@ describe('ShellLayout (screenshots)', () => {
   /** A work item's page with `menu` opened from its button, and its reads answered. */
   async function openMenu(menu: Menu) {
     const rendered = await renderProject('/work/detail/qits-112', menu.requests);
-    const { fixture, project } = rendered;
+    return { ...rendered, ...(await opened(menu, rendered.fixture, rendered.project.slug)) };
+  }
+
+  /** Opens `menu` from its button in the rendered layout, and answers its reads. */
+  async function opened(menu: Menu, fixture: ComponentFixture<ShellLayout>, projectSlug = '') {
     if (menu.sidebar && window.innerWidth < 768) {
       await userEvent.click(page.getByRole('button', { name: 'Navigation' }));
       fixture.detectChanges();
@@ -2408,14 +2427,14 @@ describe('ShellLayout (screenshots)', () => {
     await userEvent.click(button);
     fixture.detectChanges();
     await settle();
-    await menu.answer(project.slug);
+    await menu.answer(projectSlug);
     await settle();
     await fixture.whenStable();
     fixture.detectChanges();
     const panel = page.getByRole('region', { name: menu.panel, exact: true });
     await expect.element(panel).toBeVisible();
     const header = (fixture.nativeElement as HTMLElement).querySelector('header')!;
-    return { ...rendered, button: button.element(), panel: panel.element(), header };
+    return { button: button.element(), panel: panel.element(), header };
   }
 
   for (const menu of [PATH, ...MENUS, AGENTS]) {
@@ -2463,13 +2482,31 @@ describe('ShellLayout (screenshots)', () => {
     await expect.element(layout).toMatchScreenshot('menu-agents-desktop', { kind: 'DATA' });
   });
 
+  for (const [name, width, url] of [
+    ['root', 1280, '/'],
+    ['root-phone', 390, '/'],
+    ['nodes', 1280, '/nodes'],
+    ['public', 1280, '/public'],
+  ] as const) {
+    it(`opens the agents menu whole within the window with no project open (${name}, qits-5418)`, async () => {
+      await page.viewport(width, 800);
+      const { fixture, layout } = await render(url);
+      const { panel } = await opened(AGENTS, fixture);
+      const box = panel.getBoundingClientRect();
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(window.innerWidth);
+      expect(panel.querySelectorAll('li a[href^="/agents/"]').length).toBeGreaterThan(0);
+      await expect.element(layout).toMatchScreenshot(`menu-agents-${name}`, { kind: 'DATA' });
+    });
+  }
+
   it('closes the burger’s navigation on a choice in the agents menu, as a sidebar link does (qits-2792)', async () => {
     await page.viewport(390, 844);
-    const { fixture, panel, project } = await openMenu(AGENTS);
+    const { fixture, panel } = await openMenu(AGENTS);
     const agent = panel.querySelector<HTMLAnchorElement>('li a')!;
     expect(agent).not.toBeNull();
     const target = agent.getAttribute('href')!;
-    expect(target).toMatch(new RegExp(`^/projects/${project.slug}/releases/agents/`));
+    expect(target).toMatch(/^\/agents\//);
     await userEvent.click(agent);
     await settle();
     await fixture.whenStable();

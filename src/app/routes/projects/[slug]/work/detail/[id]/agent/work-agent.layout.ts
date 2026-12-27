@@ -54,10 +54,10 @@ export class WorkAgentLayout {
   private readonly following = outcomes(
     'follow-work-item-agent',
     {
-      toAgent: exit('projects/:slug/releases/agents/:agentId'),
-      toAgentChat: exit('projects/:slug/releases/agents/:agentId/chat'),
-      toAgentFiles: exit('projects/:slug/releases/agents/:agentId/files'),
-      toAgentTerminal: exit('projects/:slug/releases/agents/:agentId/terminal'),
+      toAgent: exit('agents/:agentId'),
+      toAgentChat: exit('agents/:agentId/chat'),
+      toAgentFiles: exit('agents/:agentId/files'),
+      toAgentTerminal: exit('agents/:agentId/terminal'),
       toItem: exit('projects/:slug/work/detail/:id'),
     },
     { triggered: false },
@@ -101,7 +101,7 @@ export class WorkAgentLayout {
     const agents = read.hasValue() ? (read.value()?.agents ?? []) : [];
     const agentId = agents.find((agent) => agent.state === 'ACTIVE')?.agentId;
     if (!agentId) return item;
-    const params = { slug, agentId };
+    const params = { agentId };
     switch (this.tab) {
       case 'chat':
         return () => this.following.toAgentChat.go(params, replaceUrl);

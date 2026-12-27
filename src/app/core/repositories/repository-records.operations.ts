@@ -3,7 +3,6 @@ import { listProjectRepositoryRecords } from '../../api/githost';
 import {
   LIST_PROJECT_REPOSITORIES,
   PROJECT_CARD,
-  PROJECT_WRAPPER,
   REPOSITORY_NAMES,
   REPOSITORY_PAGE,
   UNDECLARED_REPOSITORIES,
@@ -23,20 +22,8 @@ import {
  */
 
 /**
- * The project's repositories, as far as the Agents page reads them (`PROJECT_WRAPPER`): which one
- * is the wrapper, and its main branch (whose commits read the list again), and each repository's id.
- */
-export const LIST_PROJECT_WRAPPER = qitsOperation({
-  provider: 'qits-githost-goservice',
-  operationId: 'listProjectRepositoryRecords',
-  method: 'GET',
-  call: listProjectRepositoryRecords,
-  consumes: PROJECT_WRAPPER,
-});
-
-/**
  * The project's repositories, as far as a project card reads them (`PROJECT_CARD`): what
- * `LIST_PROJECT_WRAPPER` reads, and whether each one is archived. The card counts the live ones and
+ * names the wrapper and each repository, and whether each one is archived. The card counts the live ones and
  * sums their lines per language; the archived ones' lines make one row of their own.
  */
 export const PROJECT_CARD_REPOSITORIES = qitsOperation({

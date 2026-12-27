@@ -9275,6 +9275,185 @@
         "references": {
           "qits-call": {
             "app": "qits-release-service",
+            "operationId": "listReleaseRequests"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-agent-release-requests",
+            "kind": "ui",
+            "route": "agents/:agentId"
+          }
+        }
+      },
+      "description": "show-agent-release-requests: listReleaseRequests",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "release requests of two projects an agent takes part in",
+          "params": {
+            "agentId": "00000000-0000-4000-8000-000000000015"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "query": {
+            "agent": {
+              "expression": "${agentId}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "agent": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000015$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/release/api/release-requests",
+        "query": {
+          "agent": [
+            "00000000-0000-4000-8000-000000000015"
+          ],
+          "limit": [
+            "21"
+          ],
+          "state": [
+            "all"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "requests": [
+              {
+                "detail": null,
+                "projectSlug": "contract",
+                "qualifiedId": "csa-rr-2",
+                "repoName": "contract-suite-app",
+                "state": "PENDING",
+                "updatedAt": "2026-01-01T00:00:00Z",
+                "version": null
+              },
+              {
+                "detail": null,
+                "projectSlug": "contract",
+                "qualifiedId": "csa-rr-2",
+                "repoName": "contract-suite-app",
+                "state": "PENDING",
+                "updatedAt": "2026-01-01T00:00:00Z",
+                "version": null
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.requests": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.requests[*].projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.requests[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.requests[*].repoName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.requests[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.requests[*].updatedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
             "operationId": "listProjectLastReleases"
           },
           "qits-trigger": {

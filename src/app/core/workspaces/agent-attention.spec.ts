@@ -103,7 +103,7 @@ describe('agent attention', () => {
         text: `Step run ${RUN_ID}`,
         state: 'RUNNING',
         id: RUN_ID,
-        project: 'contract',
+        project: null,
       });
       expect(waitSubject(runWait, { slug: 'contract' }).id).toBe(RUN_ID);
     });
@@ -133,25 +133,29 @@ describe('agent attention', () => {
       expect(unresolved.id).toBeNull();
     });
 
+    it('says the subject’s own project, whichever is open (qits-5418)', () => {
+      const none: WaitContext = { slug: '' };
+      const of = (wait: WaitLike, subjectProjectSlug: string | null, context = none) =>
+        waitSubject({ ...wait, subjectProjectSlug }, context).project;
+      expect(of(requestWait, 'ledger', ctx)).toBe('ledger');
+      expect(of(runWait, 'ledger')).toBe('ledger');
+      expect(of(itemWait, 'ledger')).toBe('ledger');
+      // Not looked up yet: an item's id says its project, a request's and a run's do not.
+      expect(of(itemWait, null)).toBe('contract');
+      expect(of(commentsWait, null, ctx)).toBe('contract');
+      expect(of(requestWait, null)).toBeNull();
+      expect(of(requestWait, null, { slug: 'another', releaseRequests: [] })).toBeNull();
+      expect(of(runWait, null, ctx)).toBeNull();
+    });
+
     it('shows anything else by its label, with no link', () => {
       expect(waitSubject(otherWait, ctx)).toEqual({
         kind: 'OTHER',
         text: 'the owner to reply',
         state: undefined,
         id: null,
-        project: 'contract',
+        project: null,
       });
-    });
-
-    it('says the project of the subject, the open one while the wait names none (qits-5404)', () => {
-      const project = (wait: WaitLike, subjectProjectSlug: string | null) =>
-        waitSubject({ ...wait, subjectProjectSlug }, { slug: 'qits' }).project;
-      expect(project(requestWait, 'nodes')).toBe('nodes');
-      expect(project(runWait, 'nodes')).toBe('nodes');
-      expect(project(requestWait, null)).toBe('qits');
-      expect(project(runWait, null)).toBe('qits');
-      // An item's id names its project, also before the subject was looked up.
-      expect(project(itemWait, null)).toBe('contract');
     });
   });
 

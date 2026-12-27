@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
-import { SelectedProject } from '$core/projects/selected-project';
 import { ticking } from '$core/time/clock';
 import { waitSubject } from '$core/workspaces/agent-attention';
 import { relativeSince } from '$core/workspaces/agent-labels';
@@ -11,7 +10,8 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
 /**
  * One open wait of an agent, a line: what it waits on (`waitSubject`), linked where that has a page
  * (`open-agent-wait`, one exit per kind; a CI run is a qits-release step run, qits-4063), its state
- * and, for a wait that can no longer be met, why. With `times` also since when it is open, when it
+ * and, for a wait that can no longer be met, why. The page is in the subject's own project; while that
+ * is not known there is no link (qits-5418). With `times` also since when it is open, when it
  * ends at the latest, and the item it is held for (qits-5254).
  *
  * It reads nothing itself: a subject's state may come from the release requests or the work the app
@@ -30,12 +30,12 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
       entityKey="id"
     >
       <span>waits on</span>
-      @switch (slug() && subject().id ? subject().kind : null) {
+      @switch (subject().project && subject().id ? subject().kind : null) {
         @case ('RELEASE_REQUEST') {
           <a
             class="text-accent"
             [qitsExit]="opening.releaseRequest"
-            [exitParams]="{ slug: subject().project, requestId: subject().id! }"
+            [exitParams]="{ slug: subject().project!, requestId: subject().id! }"
             [fieldOf]="wait()"
             [qitsField]="{
               derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
@@ -47,7 +47,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
           <a
             class="text-accent"
             [qitsExit]="opening.workItem"
-            [exitParams]="{ slug: subject().project, id: subject().id! }"
+            [exitParams]="{ slug: subject().project!, id: subject().id! }"
             [fieldOf]="wait()"
             [qitsField]="{
               derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
@@ -59,7 +59,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
           <a
             class="text-accent"
             [qitsExit]="opening.step"
-            [exitParams]="{ slug: subject().project, stepRunId: subject().id! }"
+            [exitParams]="{ slug: subject().project!, stepRunId: subject().id! }"
             [fieldOf]="wait()"
             [qitsField]="{ derived: ['subjectKind', 'subjectRef', 'label'] }"
             >{{ subject().text }}</a
@@ -69,7 +69,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
           <a
             class="text-accent"
             [qitsExit]="opening.comments"
-            [exitParams]="{ slug: subject().project, id: subject().id! }"
+            [exitParams]="{ slug: subject().project!, id: subject().id! }"
             [fieldOf]="wait()"
             [qitsField]="{
               derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
@@ -115,7 +115,6 @@ export class AgentWaitLine {
   /** Whether to say since when the wait is open and when it ends. */
   readonly times = input(false);
 
-  private readonly selected = inject(SelectedProject);
   private readonly waits = inject(OpenProjectWaits);
   private readonly now = ticking(() => this.times());
 
@@ -126,9 +125,6 @@ export class AgentWaitLine {
     comments: exit('projects/:slug/work/detail/:id'),
     step: exit('projects/:slug/releases/builds/:stepRunId'),
   });
-
-  /** The open project's slug: no link without it. The link's own is the subject's (`project`). */
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
 
   protected readonly subject = computed(() => waitSubject(this.wait(), this.waits.context()));
 

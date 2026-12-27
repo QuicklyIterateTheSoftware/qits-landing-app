@@ -42,11 +42,7 @@ const ADMIN = 'an admin signed in to the CLI';
 const NOT_AN_ADMIN = 'a person without the admin role signed in to the CLI';
 
 /** Where an ad-hoc agent or workspace names its leader; no page spec can show one yet. */
-const ADHOC_ROUTES = [
-  'projects/:slug/releases/agents',
-  'projects/:slug/releases/agents/:agentId',
-  'projects/:slug/workspaces/:slotId',
-];
+const ADHOC_ROUTES = ['agents', 'agents/:agentId', 'workspaces/:slotId'];
 
 const RECORDED =
   isRecorded(ADMIN, USER_SUBJECTS.operationId, masters) &&

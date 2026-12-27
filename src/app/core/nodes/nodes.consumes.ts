@@ -1,6 +1,7 @@
 import type { Consumed } from '@qits/angular';
 import type {
   CreateJoinTokenResponses,
+  CreateNodeSwarmResponses,
   GetContainerResponses,
   GetNodeResponses,
   ListContainersResponses,
@@ -9,7 +10,9 @@ import type {
   ListNodeResourcesResponses,
   ListNodesResponses,
   ListOrphansResponses,
+  ListSubnetsResponses,
   ListSuggestionsResponses,
+  PutSwarmSubnetResponses,
 } from '../../api/nodes';
 
 /**
@@ -227,3 +230,108 @@ export const REMOVED_ORPHAN = ['state'] as const;
 
 /** The refusal's fields a write reads: the service's code and its own words. */
 export const NODES_REFUSAL = ['code', 'message'] as const;
+
+/**
+ * `SUBNET_LIST` (qits-5336, nodes-control's contract §18): every node's swarm, Docker networks, the
+ * subnet set for a swarm of it with what that would conflict with, and its last switch; all
+ * conflicts; and a free subnet for the next swarm. The networks of the machine itself
+ * (`localNetworks`) are not read.
+ */
+export const LIST_SUBNETS = [
+  'nodes[].node.target',
+  'nodes[].state',
+  'nodes[].reportedAt',
+  'nodes[].swarmState',
+  'nodes[].swarm.id',
+  'nodes[].swarm.role',
+  'nodes[].swarm.subnets[]',
+  'nodes[].swarm.networkSize',
+  'nodes[].networks[].name',
+  'nodes[].networks[].driver',
+  'nodes[].networks[].scope',
+  'nodes[].networks[].subnets[]',
+  'nodes[].setting.subnet',
+  'nodes[].setting.networkSize',
+  'nodes[].settingConflicts[].first.kind',
+  'nodes[].settingConflicts[].first.subnet',
+  'nodes[].settingConflicts[].first.name',
+  'nodes[].settingConflicts[].first.nodes[].target',
+  'nodes[].settingConflicts[].second.kind',
+  'nodes[].settingConflicts[].second.subnet',
+  'nodes[].settingConflicts[].second.name',
+  'nodes[].settingConflicts[].second.nodes[].target',
+  'conflicts[].first.kind',
+  'conflicts[].first.subnet',
+  'conflicts[].first.name',
+  'conflicts[].first.nodes[].target',
+  'conflicts[].second.kind',
+  'conflicts[].second.subnet',
+  'conflicts[].second.name',
+  'conflicts[].second.nodes[].target',
+  'nodes[].switch.state',
+  'nodes[].switch.subnet',
+  'nodes[].switch.networkSize',
+  'nodes[].switch.problem',
+  'nodes[].switch.requestedAt',
+  'nodes[].switch.endedAt',
+  'suggested.subnet',
+  'suggested.networkSize',
+] as const;
+
+/** The subnets of all nodes, cut to what the pages read. */
+export type SubnetsAnswer = Consumed<ListSubnetsResponses[200], typeof LIST_SUBNETS>;
+
+/** One node with its subnets. */
+export type NodeSubnetsEntry = SubnetsAnswer['nodes'][number];
+
+/** Two uses of subnets that overlap and must not. */
+export type SubnetConflictEntry = SubnetsAnswer['conflicts'][number];
+
+/** One use of a subnet, and on which nodes. */
+export type SubnetUseEntry = SubnetConflictEntry['first'];
+
+/**
+ * `SWARM_SUBNET_PUT` (qits-5336): the node's setting as stored, with what a switch with it would
+ * conflict with.
+ */
+export const SET_SUBNET = [
+  'setting.subnet',
+  'setting.networkSize',
+  'settingConflicts[].first.kind',
+  'settingConflicts[].first.subnet',
+  'settingConflicts[].first.name',
+  'settingConflicts[].first.nodes[].target',
+  'settingConflicts[].second.kind',
+  'settingConflicts[].second.subnet',
+  'settingConflicts[].second.name',
+  'settingConflicts[].second.nodes[].target',
+] as const;
+
+/** The setting just stored. */
+export type SetSubnetAnswer = Consumed<PutSwarmSubnetResponses[200], typeof SET_SUBNET>;
+
+/** `NODE_SWARM_CREATE` (qits-5336): the switch is requested; what becomes of it is read again. */
+export const REQUESTED_SWITCH = ['switch.state'] as const;
+
+/** The switch just requested. */
+export type RequestedSwitchAnswer = Consumed<
+  CreateNodeSwarmResponses[202],
+  typeof REQUESTED_SWITCH
+>;
+
+/**
+ * The refusal of a switch (qits-5336): the code and words of `NODES_REFUSAL`, and of
+ * `subnet-conflict` every conflict, as the message is cut after a few.
+ */
+export const SWITCH_REFUSAL = [
+  'code',
+  'message',
+  'conflicts[].first.kind',
+  'conflicts[].first.subnet',
+  'conflicts[].first.name',
+  'conflicts[].first.nodes[].target',
+  'conflicts[].second.kind',
+  'conflicts[].second.subnet',
+  'conflicts[].second.name',
+  'conflicts[].second.nodes[].target',
+] as const;

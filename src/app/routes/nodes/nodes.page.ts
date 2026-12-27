@@ -4,6 +4,8 @@ import { isGateway, LINK_LABELS, type NodeLink, suggestionOf, wayOf } from '$cor
 import { NodeNetwork } from '$core/nodes/node-network';
 import { cpuBadge } from '$core/nodes/node-resources';
 import { NodeResourcesRead } from '$core/nodes/node-resources-read';
+import { describeConflict } from '$core/nodes/node-subnets';
+import { NodeSubnetsRead } from '$core/nodes/node-subnets-read';
 import { READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
 import type { NodeEntry } from '$core/nodes/nodes.consumes';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
@@ -38,9 +40,12 @@ function titleOf(link: NodeLink): string {
  * - The targets that have not joined, each leading to its invite.
  *
  * Each joined node shows its memory, CPU and storage in the list, and its CPU in the graph
- * (qits-5331). When they cannot be read, one line says so and the rest of the page stays.
+ * (qits-5331), and the subnet of its swarm in the list (qits-5336). A node whose subnets conflict with
+ * others is marked in both, with every conflict in words. When the values or the subnets cannot be
+ * read, one line says so and the rest of the page stays.
  *
- * What it reads, and what keeps it fresh: `NodeNetwork` and, for those values, `NodeResourcesRead`.
+ * What it reads, and what keeps it fresh: `NodeNetwork`, `NodeResourcesRead` for the values and
+ * `NodeSubnetsRead` for the subnets.
  */
 @Component({
   selector: 'app-nodes-page',
@@ -57,7 +62,7 @@ function titleOf(link: NodeLink): string {
     QitsExit,
     Spinner,
   ],
-  providers: [NodeNetwork, NodeResourcesRead],
+  providers: [NodeNetwork, NodeResourcesRead, NodeSubnetsRead],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[96rem] px-4 pt-6 pb-12 md:px-6 md:pt-8">
@@ -112,6 +117,15 @@ function titleOf(link: NodeLink): string {
                         class="mt-0 mb-2 text-sm text-warning-strong"
                         role="status"
                         data-resources-problem
+                      >
+                        {{ problem }}
+                      </p>
+                    }
+                    @if (subnets.problem(); as problem) {
+                      <p
+                        class="mt-0 mb-2 text-sm text-warning-strong"
+                        role="status"
+                        data-subnets-problem
                       >
                         {{ problem }}
                       </p>
@@ -207,6 +221,7 @@ function titleOf(link: NodeLink): string {
 export class NodesPage {
   protected readonly network = inject(NodeNetwork);
   protected readonly resources = inject(NodeResourcesRead);
+  protected readonly subnets = inject(NodeSubnetsRead);
 
   protected readonly opening = outcomes('open-node', {
     node: exit('nodes/:node'),
@@ -230,6 +245,7 @@ export class NodesPage {
       contactTitle: formatInstant(node.lastContactAt),
       gateway: isGateway(node),
       cpu: cpuBadge(this.resources.of(node.target)),
+      conflict: this.conflict(node.target),
     })),
   );
   protected readonly lines = computed((): readonly GraphLine[] =>
@@ -275,6 +291,13 @@ export class NodesPage {
   protected reload(): void {
     this.network.reload();
     this.resources.reload();
+    this.subnets.reload();
+  }
+
+  /** Every conflict of the node's subnets in one text, for its card; null without one. */
+  private conflict(target: string): string | null {
+    const conflicts = this.subnets.conflictsOf(target).map(describeConflict);
+    return conflicts.length ? `Subnet conflict: ${conflicts.join('; ')}` : null;
   }
 
   /** Opens the dialog for "`from` calls `to`", with the pair's direct connection. */

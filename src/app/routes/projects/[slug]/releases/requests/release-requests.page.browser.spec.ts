@@ -192,7 +192,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-acting-agent:agent']);
     expect(TestBed.inject(Router).url).toBe(href);
-    expect(href).toMatch(/^\/projects\/qits\/releases\/agents\/[0-9a-f-]+$/);
+    expect(href).toMatch(/^\/agents\/[0-9a-f-]+$/);
   });
 
   // Where an open request runs and what it does there (qits-3961, the service's `placement`):

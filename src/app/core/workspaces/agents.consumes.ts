@@ -45,15 +45,13 @@ export const LEFT_OUT_FIELDS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * `LIST_WRAPPER_SLOTS` (`agents.operations.ts`), the Agents page's Workspaces: the wrapper's slots
- * (`listWorkspaces`, ACTIVE only), each with its label, container state and placement.
- *
- * No longer reads `workspace.runner` (epic qits-1481, ahead of qits-workspaces-service dropping
- * it): the page no longer names which runner a slot is on.
+ * `ACTIVE_SLOTS` (`agents.operations.ts`), the Agents page's Workspaces: the slots of all projects
+ * (`listWorkspaces`, ACTIVE only), each with its label, project, container state and placement.
  */
-export const LIST_PROJECT_SLOTS = [
+export const LIST_ACTIVE_SLOTS = [
   'entries[].workspace.id',
   'entries[].workspace.workspaceId',
+  'entries[].workspace.projectSlug',
   'entries[].workspace.runtimeStatus',
   'entries[].workspace.placement',
   'entries[].workspace.queuedAt',
@@ -65,38 +63,12 @@ export const LIST_PROJECT_SLOTS = [
   'entries[].workspace.host',
 ] as const;
 
-/** One slot of the project's list, cut to what the page reads. */
-export type ProjectSlot = NonNullable<
+/** One slot of that list, cut to what the page reads. */
+export type ActiveSlot = NonNullable<
   NonNullable<
-    Consumed<ListWorkspacesResponses[200], typeof LIST_PROJECT_SLOTS>['entries']
+    Consumed<ListWorkspacesResponses[200], typeof LIST_ACTIVE_SLOTS>['entries']
   >[number]['workspace']
 >;
-
-/**
- * `LIST_WRAPPER_AGENTS` (`agents.operations.ts`), the Agents page: every agent (`listAgents`,
- * unfiltered, newest first), of which the page keeps those not removed that a
- * listed slot hosts (`workspaceRowId`) or that work on an item of the project (`entityId`), to count those each slot hosts (`workspaceRowId`) and
- * to follow their lifecycle events (`agentId`). Each with its item, its slot, its run state and
- * what it waits on (qits-1229).
- */
-export const LIST_PROJECT_AGENTS = [
-  'agents[].agentId',
-  'agents[].workspaceRowId',
-  'agents[].entityId',
-  'agents[].entityTitle',
-  'agents[].entityStatus',
-  'agents[].state',
-  'agents[].runState',
-  'agents[].admin',
-  'agents[].activity',
-  'agents[].waitingOn',
-  'agents[].waitingOnSince',
-] as const;
-
-/** One agent of the project's list, cut to what the page reads. */
-export type ProjectAgent = NonNullable<
-  Consumed<ListAgentsResponses[200], typeof LIST_PROJECT_AGENTS>['agents']
->[number];
 
 /**
  * `SLOT_DETAIL` (`agents.operations.ts`): one slot (`getWorkspace`) and its status
@@ -201,11 +173,13 @@ export type ItemAgent = NonNullable<
  * `AGENT_DETAIL`, an agent's page (`agents/<agent id>`, epic qits-1681): the agent (`getAgent`, in
  * any state), with what it works on (its item, the item's status and block), where (its slot, and
  * why that runs without the agent configuration, qits-5154), how it runs and what it waits on. Its
- * open waits and its attention come from the project's list (`PROJECT_AGENTS`), which the recorded
+ * open waits and its attention come from the ACTIVE agents (`LIST_ALL_ACTIVE_AGENTS`), which the recorded
  * `getAgent` does not carry.
  */
 export const GET_AGENT = [
   'agentId',
+  'projectSlug',
+  'repositoryProjectSlug',
   'workspaceRowId',
   'entityId',
   'entityTitle',
@@ -233,37 +207,28 @@ export type AgentDetail = Consumed<GetAgentResponses[200], typeof GET_AGENT>;
 
 /**
  * `NAMED_AGENT`: what a name of an agent shows and links (`core/workspaces/agent-names.ts`,
- * qits-5274): its own name, or the work item it works on, and the project its page is in.
+ * qits-5274): its own name, or the work item it works on.
  */
-export const GET_NAMED_AGENT = [
-  'name',
-  'entityId',
-  'projectSlug',
-  'repositoryProjectSlug',
-] as const;
+export const GET_NAMED_AGENT = ['name', 'entityId'] as const;
 
 /** One agent, by what names it. */
 export type NamedAgent = Consumed<GetAgentResponses[200], typeof GET_NAMED_AGENT>;
 
 /**
- * `LIST_PROJECT_ACTIVE_AGENTS` (`agents.operations.ts`: the Agents page, and `ProjectActiveAgents`
- * for the agents menu and the agent page), the project's agents with what each waits on and what it
- * needs a person for (epic qits-1681): `listAgents?projectId=&state=ACTIVE`, every ACTIVE agent
- * whose repository is one of the project's. Each with its item (and the item's status and block),
- * its slot, how it runs, its activity, its open waits with their subjects, and its attention; and
+ * `ACTIVE_AGENTS` (`agents.operations.ts`, read by `ActiveAgents`): the ACTIVE agents of all projects
+ * with what each waits on and what it needs a person for (epic qits-1681). Each with its project
+ * (`projectSlug`, else `repositoryProjectSlug`: `projectOfAgent`), its item (and the item's status
+ * and block), its slot, how it runs, its activity, its open waits with their subjects and the
+ * project of each (null until qits-workspaces looked the subject up), and its attention; and
  * its start-up phase (qits-2007: `phase` QUEUED, PROVISIONING, STARTING or READY, null once stopped
- * or while its stopped workspace waits for a turn, and `phaseSince`, when it entered it), which the agents menu's chip reads. Its
- * harness and its branch in the wrapper, which the Agents page's rows show (`app-agent-row`): read
- * since qits-2143, when the row's input took this type; until then the rows showed them from the
- * answer without the pact binding them.
- *
- * A list of its own, beside `LIST_PROJECT_AGENTS`, until the pinned
- * `@qits/workspaces-golden-masters` holds state `a project with agents needing attention`: the pact
- * binds every field listed here, and the older states lack `waits`, `attention`, `blockedAt` and
- * `deskAskedAt`.
+ * or while its stopped workspace waits for a turn, and `phaseSince`, when it entered it), which the
+ * agents menu's chip reads. Its harness and its branch in the wrapper show in the Agents page's rows
+ * (`app-agent-row`).
  */
-export const PROJECT_AGENTS = [
+export const LIST_ALL_ACTIVE_AGENTS = [
   'agents[].agentId',
+  'agents[].projectSlug',
+  'agents[].repositoryProjectSlug',
   'agents[].workspaceRowId',
   'agents[].entityId',
   'agents[].entityTitle',
@@ -324,13 +289,13 @@ export const LIST_REFERABLE_AGENTS = [
 /** The ACTIVE agents, by what a text names of them. */
 export type ReferableAgents = Consumed<ListAgentsResponses[200], typeof LIST_REFERABLE_AGENTS>;
 
-/** One of the project's ACTIVE agents, with its waits and attention, cut to what the page reads. */
-export type ProjectStatusAgent = NonNullable<
-  Consumed<ListAgentsResponses[200], typeof PROJECT_AGENTS>['agents']
+/** One of the ACTIVE agents, with its waits and attention, cut to what the page reads. */
+export type ListedAgent = NonNullable<
+  Consumed<ListAgentsResponses[200], typeof LIST_ALL_ACTIVE_AGENTS>['agents']
 >[number];
 
-/** One open wait of a project's agent, cut to what the page reads. */
-export type AgentWait = NonNullable<ProjectStatusAgent['waits']>[number];
+/** One open wait of an agent, cut to what the page reads. */
+export type AgentWait = NonNullable<ListedAgent['waits']>[number];
 
-/** What a project's agent needs a person for, cut to what the page reads. */
-export type AgentAttention = NonNullable<ProjectStatusAgent['attention']>;
+/** What an agent needs a person for, cut to what the page reads. */
+export type AgentAttention = NonNullable<ListedAgent['attention']>;

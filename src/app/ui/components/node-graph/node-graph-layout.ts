@@ -1,5 +1,12 @@
 /** The size of a node's card in the graph, in px. */
 export const CARD = { width: 208, height: 88 } as const;
+/** How much higher a card with a conflict is: the row that says so. */
+export const CONFLICT_ROW = 20;
+/**
+ * The height every card has room for, with a conflict or without one. So a conflict that comes or goes
+ * moves no card.
+ */
+export const ROOM = CARD.height + CONFLICT_ROW;
 
 export interface Place {
   readonly x: number;
@@ -24,10 +31,10 @@ export function placeNodes(count: number): NodeLayout {
     return {
       places,
       width: count === 0 ? 0 : (count - 1) * step + CARD.width,
-      height: count === 0 ? 0 : CARD.height,
+      height: count === 0 ? 0 : ROOM,
     };
   }
-  const across = Math.max(290, (count * CARD.width * 1.6) / (2 * Math.PI));
+  const across = Math.max(290, (count * CARD.width * 1.65) / (2 * Math.PI));
   const down = Math.max(224, across * 0.62);
   const middles = Array.from({ length: count }, (_, index) => {
     const angle = (2 * Math.PI * index) / count - Math.PI / 2;
@@ -38,7 +45,7 @@ export function placeNodes(count: number): NodeLayout {
   return {
     places: middles.map(({ x, y }) => ({ x: Math.round(x - left), y: Math.round(y - top) })),
     width: Math.round(Math.max(...middles.map(({ x }) => x)) - left) + CARD.width,
-    height: Math.round(Math.max(...middles.map(({ y }) => y)) - top) + CARD.height,
+    height: Math.round(Math.max(...middles.map(({ y }) => y)) - top) + ROOM,
   };
 }
 

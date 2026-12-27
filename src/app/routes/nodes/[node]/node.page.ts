@@ -25,6 +25,7 @@ import { isGateway, nameProblemOf, type NodeLink } from '$core/nodes/node-links'
 import { NODES_EVENTS } from '$core/nodes/nodes-events';
 import { NodeNetwork } from '$core/nodes/node-network';
 import { NodeResourcesRead } from '$core/nodes/node-resources-read';
+import { NodeSubnetsRead } from '$core/nodes/node-subnets-read';
 import {
   addressesLine,
   MEMORY,
@@ -50,6 +51,7 @@ import { EditLine } from '$patterns/nodes/edit-line/edit-line';
 import { NodeContainers } from '$patterns/nodes/node-containers/node-containers';
 import { NodeLinks } from '$patterns/nodes/node-links/node-links';
 import { NodeResources } from '$patterns/nodes/node-resources/node-resources';
+import { NodeSubnets } from '$patterns/nodes/node-subnets/node-subnets';
 import { TakeBackInvite } from '$patterns/nodes/take-back-invite/take-back-invite';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -80,6 +82,9 @@ const KINDS: Readonly<Record<string, string>> = {
  * control service places a container only where Docker answers, so before that there is none to
  * read.
  *
+ * Its Docker subnets, their conflicts, the subnet for a new swarm and the switch to one are
+ * `app-node-subnets`'s (qits-5336), over `NodeSubnetsRead`.
+ *
  * Staleness (qits-1270): `NODES_EVENTS` read the node again, and all `NodeNetwork` holds. A field that
  * is open for editing keeps what was typed. The memory, CPU and storage are `NodeResourcesRead`'s,
  * which polls. No event announces a container's change: Refresh reads the containers again too.
@@ -97,6 +102,7 @@ const KINDS: Readonly<Record<string, string>> = {
     NodeContainers,
     NodeLinks,
     NodeResources,
+    NodeSubnets,
     PageLayoutComponent,
     QitsEntity,
     QitsExit,
@@ -104,7 +110,7 @@ const KINDS: Readonly<Record<string, string>> = {
     Spinner,
     TakeBackInvite,
   ],
-  providers: [NodeNetwork, NodeResourcesRead],
+  providers: [NodeNetwork, NodeResourcesRead, NodeSubnetsRead],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-4 pt-6 pb-12 md:px-6 md:pt-8">
@@ -218,6 +224,12 @@ const KINDS: Readonly<Record<string, string>> = {
                     [node]="name()"
                     [entry]="resources.entry(name())"
                     [virtualDisk]="shown.report?.wsl2Nat === true"
+                  />
+
+                  <app-node-subnets
+                    [node]="name()"
+                    [entry]="subnets.of(name())"
+                    [conflicts]="subnets.conflictsOf(name())"
                   />
 
                   @if (shown.capabilities.dockerReportedAt) {
@@ -433,6 +445,7 @@ export class NodePage {
   private readonly route = inject(ActivatedRoute);
   protected readonly network = inject(NodeNetwork);
   protected readonly resources = inject(NodeResourcesRead);
+  protected readonly subnets = inject(NodeSubnetsRead);
 
   protected readonly leaving = outcomes('leave-node', {
     overview: exit('nodes'),
@@ -527,6 +540,7 @@ export class NodePage {
     this.read.reload();
     this.network.reload();
     this.resources.reload();
+    this.subnets.reload();
     this.containers()?.reload();
   }
 

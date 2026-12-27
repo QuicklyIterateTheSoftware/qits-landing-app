@@ -1,33 +1,37 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
 import { isGateway } from '$core/nodes/node-links';
+import { NodeSubnetsRead } from '$core/nodes/node-subnets-read';
 import { NodeNetwork } from '$core/nodes/node-network';
 import { NodeResourcesRead } from '$core/nodes/node-resources-read';
 import type { NodeEntry } from '$core/nodes/nodes.consumes';
 import { utcMinute } from '$core/projects/release-requests';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
+import { NodeSwarmSubnet } from '$patterns/nodes/node-swarm-subnet/node-swarm-subnet';
 import { NodeUsage } from '$patterns/nodes/node-usage/node-usage';
 import { Chip } from '$ui/components/chip/chip';
 
 /**
  * Nodes as a list (qits-5015): of one that joined what its card in the graph shows (name, address,
  * last contact, whether it is a gateway) and its CPU, memory and storage
- * (`app-node-usage`, qits-5331), of a target that has not joined its invite, if any. Each name opens
- * the node's page.
+ * (`app-node-usage`, qits-5331), the subnet of its swarm and its conflicts (`app-node-swarm-subnet`,
+ * qits-5336); of a target that has not joined its invite, if any. Each name opens the node's
+ * page.
  *
- * It reads nothing itself: the page provides `NodeNetwork` and `NodeResourcesRead`, whose comments say
- * what keeps them fresh. Values that are out of date say so with their age.
+ * It reads nothing itself: the page provides `NodeNetwork`, `NodeResourcesRead` and `NodeSubnetsRead`,
+ * whose comments say what keeps them fresh. Values that are out of date say so with their age.
  */
 @Component({
   selector: 'app-node-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, NodeUsage, QitsEntity, QitsExit, QitsField],
+  imports: [Chip, NodeSwarmSubnet, NodeUsage, QitsEntity, QitsExit, QitsField],
   host: { class: 'block' },
   template: `
     <ul class="m-0 grid list-none gap-2 p-0" [class]="columns()" [attr.aria-label]="label()">
       @for (node of nodes(); track node.target) {
         <li
-          class="min-w-0 rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          class="min-w-0 rounded-md border bg-surface px-3 py-2 text-sm"
+          [class]="conflicts(node).length ? 'border-danger-line' : 'border-line'"
           [attr.data-node-row]="node.target"
           [qitsEntity]="node"
           entityKey="target"
@@ -69,6 +73,12 @@ import { Chip } from '$ui/components/chip/chip';
               [node]="node.target"
               [entry]="resources.entry(node.target)"
             />
+            <app-node-swarm-subnet
+              class="mt-1.5"
+              [node]="node.target"
+              [entry]="subnets.of(node.target)"
+              [conflicts]="conflicts(node)"
+            />
           } @else if (node.joinTokenExpiresAt) {
             <p
               class="mt-1 mb-0 text-xs text-fg-soft"
@@ -91,9 +101,11 @@ export class NodeList {
 
   protected readonly network = inject(NodeNetwork);
   protected readonly resources = inject(NodeResourcesRead);
+  protected readonly subnets = inject(NodeSubnetsRead);
   protected readonly opening = outcomes('open-listed-node', { node: exit('nodes/:node') });
 
   protected readonly gateway = isGateway;
+  protected readonly conflicts = (node: NodeEntry) => this.subnets.conflictsOf(node.target);
   protected readonly minute = utcMinute;
   protected readonly instant = formatInstant;
   protected readonly ago = (iso: string | null) => formatRelativeTime(iso);

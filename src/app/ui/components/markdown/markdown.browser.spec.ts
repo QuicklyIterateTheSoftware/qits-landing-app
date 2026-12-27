@@ -155,10 +155,10 @@ const TEXT_REFS = [
     outcome: 'repository',
     page: '/projects/qits/components/qits-ci-service',
   },
-  { text: 'ws-812', outcome: 'workspace', page: '/projects/qits/workspaces/812' },
+  { text: 'ws-812', outcome: 'workspace', page: '/workspaces/812' },
   { text: 'ws-proof', outcome: 'machine', page: '/nodes/ws-proof' },
   { text: 'desk-dark-mode', outcome: 'toggle', page: '/toggles/desk-dark-mode' },
-  { text: 'adhoc-amber-newt', outcome: 'agent', page: '/projects/qits/releases/agents/a1' },
+  { text: 'adhoc-amber-newt', outcome: 'agent', page: '/agents/a1' },
 ] as const;
 
 /** The lists the references are looked up in (a dumb component: synthetic input), by address. */
@@ -197,8 +197,8 @@ describe('Markdown with work references (browser)', () => {
           { path: 'projects/:slug/ideas/detail/:ideaId', component: PageStub },
           { path: 'desk', component: PageStub },
           { path: 'projects/:slug/components/:repo', component: PageStub },
-          { path: 'projects/:slug/workspaces/:slotId', component: PageStub },
-          { path: 'projects/:slug/releases/agents/:agentId', component: PageStub },
+          { path: 'workspaces/:slotId', component: PageStub },
+          { path: 'agents/:agentId', component: PageStub },
           { path: 'nodes/:node', component: PageStub },
           { path: 'toggles/:slug', component: PageStub },
         ]),

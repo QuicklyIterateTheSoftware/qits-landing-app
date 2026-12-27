@@ -7,7 +7,7 @@ import {
   patchWork,
   setWorkStatus,
 } from '../../api/projects';
-import { GET_WORK, WORK_COMMENT } from './work-detail.consumes';
+import { GET_ITEM_NEEDS, GET_WORK, WORK_COMMENT } from './work-detail.consumes';
 import { PATCH_WORK_INSPIRATION, WORK_REFUSAL } from './work-writes.consumes';
 import {
   LIST_ERROR_ISSUE_TICKETS,
@@ -71,6 +71,15 @@ export const WORK_ITEM = qitsOperation({
   method: 'GET',
   call: getWork,
   consumes: GET_WORK,
+});
+
+/** One work item's needs (`getWork`, by qualified id), for what its agent waits on (qits-2494). */
+export const ITEM_NEEDS = qitsOperation({
+  provider: 'qits-projects-goservice',
+  operationId: 'getWork',
+  method: 'GET',
+  call: getWork,
+  consumes: GET_ITEM_NEEDS,
 });
 
 /** A comment on a work item's thread (`addWorkComment`): the comment as written. */

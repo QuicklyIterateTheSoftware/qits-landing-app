@@ -754,11 +754,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                     [qitsField]="{ derived: ['participantDetails', 'sources'] }"
                     >asked by
                     @for (who of participants(request); track $index) {
-                      <app-agent-name
-                        [name]="who.name"
-                        [agentId]="who.agentId"
-                        [project]="slug()"
-                      />
+                      <app-agent-name [name]="who.name" [agentId]="who.agentId" />
                       @if (!$last) {
                         <span>, </span>
                       }
@@ -961,7 +957,6 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                             <app-agent-name
                               [name]="move.movedBy || none"
                               [agentId]="move.movedByAgentId"
-                              [project]="slug()"
                           /></span>
                           <span
                             class="text-xs text-fg-muted"

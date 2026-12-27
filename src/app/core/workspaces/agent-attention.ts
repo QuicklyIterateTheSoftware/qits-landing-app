@@ -1,10 +1,10 @@
 import { projectOfItem } from '$core/work/work-ids';
 
 /**
- * What a project's agents need a person for, and what each of their waits waits on (epic qits-1681).
- * Pure: the caller hands in what the functions would otherwise inject — the project's slug, the
- * project's release requests (`ProjectReleaseRequests`) and the open project's work;
- * `OpenProjectWaits` gathers them.
+ * What agents need a person for, and what each of their waits waits on (epic qits-1681).
+ * Pure: the caller hands in what the functions would otherwise inject: the open project's slug, its
+ * release requests (`ProjectReleaseRequests`) and its work; `OpenProjectWaits` gathers them. A wait's
+ * subject may be of any project (qits-5418): then the wait's own fields say all there is to say.
  *
  * The shapes are structural, so any cut of qits-workspaces' `AgentDto` and `WaitView`, and of
  * qits-projects' release requests and work entries, that holds these fields will do.
@@ -34,7 +34,7 @@ export interface WaitLike {
   /** The subject as the wait was opened on it: a qualified id, an id, or a step run's id. */
   readonly subjectRef?: string | null;
   readonly subjectQualifiedId?: string | null;
-  /** The slug of the subject's project; null until it was looked up. */
+  /** The slug of the subject's project; null until qits-workspaces looked the subject up. */
   readonly subjectProjectSlug?: string | null;
   readonly subjectState?: string | null;
 }
@@ -79,8 +79,8 @@ export interface WorkLike {
 /** What `waitSubject` and `attentionAction` need beside the wait: the open project's context. */
 export interface WaitContext {
   /**
-   * The open project's slug. The functions build no link: the callers pick a declared exit by the
-   * subject's `kind` and `id` (epic qits-2000).
+   * The open project's slug, empty with none open. The functions build no link: the callers pick a
+   * declared exit by the subject's `kind`, `project` and `id` (epic qits-2000).
    */
   readonly slug: string;
   /** The project's release requests, matched by `subjectQualifiedId` or `subjectRef`. */
@@ -107,12 +107,8 @@ export interface WaitSubject {
    * the declared exit by `kind` (epic qits-2000). Null for OTHER, or an unresolved subject.
    */
   readonly id: string | null;
-  /**
-   * The slug of the project the subject's page is in, which may be another than the open one: the
-   * one desk waits on requests of every project (qits-5404). A work item's is the one its id names;
-   * any other's the one the wait names, or the open project while it names none.
-   */
-  readonly project: string;
+  /** The slug of the subject's own project; null while it is not known, and then nothing links. */
+  readonly project: string | null;
 }
 
 /**
@@ -163,7 +159,6 @@ export function namesSubject(
 /** What the wait `wait` waits on, as one line (see {@link WaitSubject}). */
 export function waitSubject(wait: WaitLike, ctx: WaitContext): WaitSubject {
   const label = wait.label ?? '';
-  const project = wait.subjectProjectSlug || ctx.slug;
   switch (wait.subjectKind) {
     case 'RELEASE_REQUEST': {
       const request = ctx.releaseRequests?.find((r) => namesSubject(wait, r));
@@ -174,7 +169,8 @@ export function waitSubject(wait: WaitLike, ctx: WaitContext): WaitSubject {
         state: request?.state ?? wait.subjectState ?? undefined,
         gates: request?.gates ?? [],
         id: qualifiedId ?? null,
-        project,
+        // Its id does not name its project: only the wait does, or the open project's own list.
+        project: wait.subjectProjectSlug ?? ((request && ctx.slug) || null),
       };
     }
     case 'CI_RUN': {
@@ -186,7 +182,7 @@ export function waitSubject(wait: WaitLike, ctx: WaitContext): WaitSubject {
         text: stepRunId ? `Step run ${stepRunId}` : label,
         state: wait.subjectState ?? undefined,
         id: stepRunId ?? null,
-        project,
+        project: wait.subjectProjectSlug ?? null,
       };
     }
     case 'WORK_ITEM':
@@ -196,7 +192,7 @@ export function waitSubject(wait: WaitLike, ctx: WaitContext): WaitSubject {
       const itemText = qualifiedId ?? (label || (wait.subjectRef ?? ''));
       const target = {
         id: qualifiedId ?? null,
-        project: projectOfItem(qualifiedId) ?? project,
+        project: wait.subjectProjectSlug ?? projectOfItem(qualifiedId) ?? null,
       };
       return wait.subjectKind === 'WORK_ITEM'
         ? {
@@ -218,7 +214,7 @@ export function waitSubject(wait: WaitLike, ctx: WaitContext): WaitSubject {
         text: label,
         state: wait.subjectState ?? undefined,
         id: null,
-        project,
+        project: null,
       };
   }
 }
