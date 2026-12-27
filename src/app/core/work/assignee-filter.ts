@@ -11,6 +11,13 @@ import { WorkGraph } from './work-tree';
 /** The choice of the items nobody holds. No holder's key: those start with a type or `NAME`. */
 export const UNASSIGNED = 'UNASSIGNED';
 
+/**
+ * The agents known only by the name of their token (`tok-workspace-agent-…`), from before a holder
+ * had an id. Each held an item or two and nobody can read the names, so they are one holder.
+ */
+const UNNAMED = 'UNNAMED';
+const TOKEN_NAME = /^tok-workspace-/;
+
 /** One user or agent that holds work, as the filter offers it. */
 export interface WorkHolder {
   /** Who it is: its type and id, or the name of a holder from before the ids. */
@@ -26,21 +33,30 @@ export function holderKey(entry: WorkEntry): string {
   if (entry.assigneeType && entry.assigneeId) {
     return `${entry.assigneeType} ${entry.assigneeId.toLowerCase()}`;
   }
-  return name ? `NAME ${name}` : UNASSIGNED;
+  if (!name) return UNASSIGNED;
+  return TOKEN_NAME.test(name) ? UNNAMED : `NAME ${name}`;
 }
+
+/** The work nobody holds, as a choice. */
+export const NOBODY: WorkHolder = { key: UNASSIGNED, name: 'Unassigned', orphaned: false };
 
 /**
  * The key a holder's key stands for among `entries` (qits-5519). Work from before the ids holds a
- * name only: where exactly one holder with an id has that name, the two are one.
+ * name only: where exactly one holder with an id has that name, among the entries or the `chosen`
+ * (whose work may be on another tab), the two are one.
  */
-export function holderKeys(entries: readonly WorkEntry[]): (key: string) => string {
+export function holderKeys(
+  entries: readonly WorkEntry[],
+  chosen: readonly WorkHolder[] = [],
+): (key: string) => string {
   const byName = new Map<string, Set<string>>();
-  for (const entry of entries) {
-    const name = entry.assignee?.trim();
-    const key = holderKey(entry);
-    if (!name || key.startsWith('NAME ')) continue;
-    byName.set(name, (byName.get(name) ?? new Set()).add(key));
-  }
+  const add = (name: string | undefined, key: string) => {
+    if (name && /^(USER|AGENT) /.test(key)) {
+      byName.set(name, (byName.get(name) ?? new Set()).add(key));
+    }
+  };
+  for (const { name, key } of chosen) add(name, key);
+  for (const entry of entries) add(entry.assignee?.trim(), holderKey(entry));
   return (key) => {
     const known = key.startsWith('NAME ') ? byName.get(key.slice('NAME '.length)) : undefined;
     return known?.size === 1 ? [...known][0] : key;
@@ -55,9 +71,9 @@ export function holderKeys(entries: readonly WorkEntry[]): (key: string) => stri
 export function assignedTo(
   entries: readonly WorkEntry[],
   choices: ReadonlySet<string>,
+  keyOf = holderKeys(entries),
 ): readonly WorkEntry[] {
   if (!choices.size) return entries;
-  const keyOf = holderKeys(entries);
   const byId = new Map(entries.map((entry) => [entry.qualifiedId, entry]));
   return entries.filter((entry) => {
     let root: WorkEntry | undefined = entry;
@@ -75,9 +91,9 @@ export function assignedTo(
 export function holdersOf(
   entries: readonly WorkEntry[],
   orphaned: ReadonlySet<string>,
+  keyOf = holderKeys(entries),
 ): readonly WorkHolder[] {
   const holders = new Map<string, WorkHolder>();
-  const keyOf = holderKeys(entries);
   for (const entry of entries) {
     const key = keyOf(holderKey(entry));
     // An issue is no work of these pages (`WorkGraph`).
@@ -85,7 +101,8 @@ export function holdersOf(
     const known = holders.get(key);
     holders.set(key, {
       key,
-      name: known?.name || entry.assignee?.trim() || 'No name',
+      name:
+        known?.name || (key === UNNAMED ? 'Unnamed agents' : entry.assignee?.trim() || 'No name'),
       orphaned: !!known?.orphaned || orphaned.has(entry.qualifiedId ?? ''),
     });
   }
@@ -130,9 +147,10 @@ export class AssigneeFilter {
   private readonly current = computed((): readonly WorkHolder[] => {
     const { project, holders } = this.chosen();
     if (project !== this.work.projectId()) return [];
-    const keyOf = holderKeys(this.work.entries());
+    const keyOf = holderKeys(this.work.entries(), holders);
     return holders.map((holder) => ({ ...holder, key: keyOf(holder.key) }));
   });
+  private readonly keyOf = computed(() => holderKeys(this.work.entries(), this.current()));
 
   /** What is chosen: {@link UNASSIGNED} and holders' keys; empty for everything. */
   readonly choices = computed(
@@ -151,36 +169,35 @@ export class AssigneeFilter {
   /** It is not known who is gone: the read failed, and no earlier answer is held. */
   readonly orphansUnknown = computed(() => this.orphans.status() === 'error');
 
-  /**
-   * The holders to choose from. A chosen one stays, behind the others, when it holds nothing listed
-   * any more; whether it is gone is not known then, so it is not marked.
-   */
-  readonly holders = computed((): readonly WorkHolder[] => {
-    const holders = holdersOf(this.work.entries(), this.orphaned());
-    const listed = new Set([UNASSIGNED, ...holders.map((holder) => holder.key)]);
-    const rest = this.current().filter((holder) => !listed.has(holder.key));
-    return [...holders, ...rest.map((holder) => ({ ...holder, orphaned: false }))];
+  /** The holders of all the work read. */
+  private readonly listed = computed(() => this.holdersAmong(this.work.entries()));
+
+  /** The chosen holders, as they are {@link listed}. One that holds nothing
+   * listed any more is not marked: whether it is gone is not known then. */
+  readonly chosenHolders = computed((): readonly WorkHolder[] => {
+    const listed = new Map(this.listed().map((holder) => [holder.key, holder]));
+    return this.current().map((holder) => listed.get(holder.key) ?? { ...holder, orphaned: false });
   });
 
   /** The open project's work that the choices keep. */
   readonly graph = computed(() =>
     this.choices().size
-      ? new WorkGraph(assignedTo(this.work.entries(), this.choices()))
+      ? new WorkGraph(assignedTo(this.work.entries(), this.choices(), this.keyOf()))
       : this.work.graph(),
   );
 
-  /** Chooses `key` ({@link UNASSIGNED} or a holder's) too, or no longer. */
-  toggle(key: string): void {
+  /** The holders of `entries`, some of the work read. */
+  holdersAmong(entries: readonly WorkEntry[]): readonly WorkHolder[] {
+    return holdersOf(entries, this.orphaned(), this.keyOf());
+  }
+
+  /** Chooses `holder` (or {@link NOBODY}) too, or no longer. */
+  toggle(holder: WorkHolder): void {
     const current = this.current();
-    const holder =
-      key === UNASSIGNED
-        ? { key, name: '', orphaned: false }
-        : this.holders().find((one) => one.key === key);
-    if (!holder) return;
     this.chosen.set({
       project: this.work.projectId(),
-      holders: this.choices().has(key)
-        ? current.filter((one) => one.key !== key)
+      holders: this.choices().has(holder.key)
+        ? current.filter((one) => one.key !== holder.key)
         : [...current, holder],
     });
   }

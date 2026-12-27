@@ -21,6 +21,7 @@ import { WORK_CRITERIA } from '$core/work/work-detail.operations';
 import { Markdown } from '$ui/components/markdown/markdown';
 import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
+import { Tag } from '$ui/components/tag/tag';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { WorkRef } from '$patterns/work/work-ref/work-ref';
 
@@ -42,7 +43,7 @@ const REFINED = 'REFINED';
 
 /**
  * The Schedule tab, at `/projects/<slug>/work/schedule`: where a person decides which refined work
- * an agent may start (qits-887). Two lists, epics and tickets only (a feature or a task moves with
+ * an agent may start (qits-887). Three lists, epics and tickets only (a feature or a task moves with
  * its epic), each with its acceptance criteria (`WorkCriteriaReads`, one `getWork` read per item:
  * the project's work list does not carry them):
  *
@@ -52,6 +53,8 @@ const REFINED = 'REFINED';
  *   and tasks along (the service's cascade).
  * - **Scheduled, not started**: every READY_FOR_DEV epic and ticket. "Unschedule" moves one back to
  *   REFINED.
+ * - **Started, nobody assigned**: every ticket past READY_FOR_DEV and not verified that nobody holds,
+ *   with its status (qits-5519). It is not on In Progress: it waits here for somebody.
  *
  * Each item's title opens its page (the declared exit `open-scheduled-item` `open`, epic
  * qits-2000); its work reference does too (`app-work-ref`'s own).
@@ -63,7 +66,16 @@ const REFINED = 'REFINED';
 @Component({
   selector: 'app-work-schedule-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EmptyText, Markdown, NgTemplateOutlet, PageLayoutComponent, QitsExit, Spinner, WorkRef],
+  imports: [
+    EmptyText,
+    Markdown,
+    NgTemplateOutlet,
+    PageLayoutComponent,
+    QitsExit,
+    Spinner,
+    Tag,
+    WorkRef,
+  ],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-6 pb-12">
@@ -155,6 +167,41 @@ const REFINED = 'REFINED';
                 Nothing scheduled.
               </p>
             </section>
+
+            <section
+              class="flex-col gap-3"
+              [class]="unheld().length ? 'flex' : 'hidden'"
+              aria-labelledby="schedule-unheld"
+            >
+              <h2 id="schedule-unheld" class="m-0 text-lg font-semibold text-fg">
+                Started, nobody assigned
+              </h2>
+              <p class="m-0 text-sm text-fg-soft">
+                Tickets somebody started and nobody holds now. Once assigned, one is in progress
+                again.
+              </p>
+              <ul
+                class="m-0 flex list-none flex-col gap-2 p-0"
+                [attr.data-qits-source]="marks.source"
+              >
+                @for (row of unheld(); track row.qualifiedId) {
+                  <li
+                    class="flex items-start gap-3 rounded-md border border-line bg-surface p-3 text-sm"
+                    [attr.data-qits-source]="marks.source"
+                    [attr.data-qits-item]="marks.item(row.entry)"
+                  >
+                    <ng-container
+                      *ngTemplateOutlet="item; context: { $implicit: row }"
+                    ></ng-container>
+                    <ui-tag
+                      class="shrink-0"
+                      data-qits-derived="status"
+                      [label]="(row.entry.status ?? '').toLowerCase()"
+                    />
+                  </li>
+                }
+              </ul>
+            </section>
           </div>
         </ui-spinner>
       </app-page-layout>
@@ -226,6 +273,7 @@ export class WorkSchedulePage {
 
   protected readonly toSchedule = computed(() => this.rows(this.lists().toSchedule));
   protected readonly scheduled = computed(() => this.rows(this.lists().scheduled));
+  protected readonly unheld = computed(() => this.rows(this.lists().unheld));
 
   /** The ticked items that are still to schedule and not moving: what "Schedule" sends. */
   protected readonly chosen = computed(() =>
@@ -254,8 +302,8 @@ export class WorkSchedulePage {
     // In the browser only, as the work: the server render holds no token to send.
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
       effect(() => {
-        const { toSchedule, scheduled } = this.lists();
-        const refs = [...toSchedule, ...scheduled].flatMap((e) =>
+        const { toSchedule, scheduled, unheld } = this.lists();
+        const refs = [...toSchedule, ...scheduled, ...unheld].flatMap((e) =>
           e.qualifiedId ? [e.qualifiedId] : [],
         );
         untracked(() => {

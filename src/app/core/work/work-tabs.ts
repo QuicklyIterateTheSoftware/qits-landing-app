@@ -1,3 +1,4 @@
+import type { WorkEntry } from './work.consumes';
 import type { WorkGraph } from './work-tree';
 
 /** One page of the work section, below `/projects/<slug>/work`. */
@@ -25,10 +26,10 @@ export const WORK_TABS: readonly WorkTab[] = [
   {
     segment: 'schedule',
     label: 'Schedule',
-    // Both of the page's lists: REFINED to schedule, READY_FOR_DEV scheduled and not started.
+    // All of the page's lists: to schedule, scheduled and not started, started and held by nobody.
     count: (graph) => {
-      const { toSchedule, scheduled } = graph.scheduling();
-      return toSchedule.length + scheduled.length;
+      const { toSchedule, scheduled, unheld } = graph.scheduling();
+      return toSchedule.length + scheduled.length + unheld.length;
     },
   },
   { segment: 'in-progress', label: 'In Progress', count: (graph) => graph.count('board') },
@@ -41,6 +42,44 @@ export const WORK_TABS: readonly WorkTab[] = [
   },
   { segment: 'orphaned', label: 'Orphaned' },
 ];
+
+/** What a tab draws beside the work's own phases. */
+export interface DrawnOptions {
+  /** In Progress draws each epic with a board of its own, and Acceptance leaves those out. */
+  readonly epicBoards: boolean;
+  /** The items agents are on: In Progress draws them whatever their status. */
+  readonly agentItems: ReadonlySet<string>;
+}
+
+/**
+ * The epics and tickets the tab `segment` draws, itself or a piece of theirs (qits-5519): who holds
+ * them is whom that tab's filter offers.
+ */
+export function drawnOn(
+  segment: string | undefined,
+  graph: WorkGraph,
+  { epicBoards, agentItems }: DrawnOptions,
+): readonly WorkEntry[] {
+  switch (segment) {
+    case 'refinement':
+      return graph.tree('backlog').map((node) => node.entry);
+    case 'schedule': {
+      const { toSchedule, scheduled, unheld } = graph.scheduling();
+      return [...toSchedule, ...scheduled, ...unheld];
+    }
+    case 'in-progress':
+      return [
+        ...graph.tree('board'),
+        ...graph.treeOf(agentItems, ['backlog', 'schedule', 'acceptance', 'archive']),
+      ].map((node) => node.entry);
+    case 'acceptance':
+      return graph.tree('acceptance', { withoutEpicBoards: epicBoards }).map((node) => node.entry);
+    case 'archive':
+      return graph.tree('archive').map((node) => node.entry);
+    default:
+      return [];
+  }
+}
 
 /**
  * The segment below `work/` that holds one item's page: `work/detail/<qualified id>`. A segment

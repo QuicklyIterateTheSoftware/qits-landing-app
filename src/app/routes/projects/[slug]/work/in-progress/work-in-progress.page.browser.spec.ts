@@ -22,6 +22,10 @@ import { workListReads } from '../../../../../../testing/browser/work-reads';
 
 const EVERY_STATUS = 'a project with work in every status';
 const MIXED = 'an implementing epic with features in mixed statuses';
+/** An epic on the board, and a ticket somebody holds. */
+const HELD = 'an epic in detail';
+const HELD_EPIC = 'Export invoices for the accountants';
+const HELD_TICKET = 'Invoice totals are off by one cent';
 
 describe('WorkInProgressPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -61,7 +65,7 @@ describe('WorkInProgressPage (screenshots)', () => {
   const epicBoards = (root: Element) =>
     [...root.querySelectorAll('app-epic-board > article')].map((a) => a.getAttribute('aria-label'));
 
-  it('draws each epic on the board with its own epic board, then one board for the tickets', async () => {
+  it('draws each epic on the board with its own epic board, and no ticket nobody holds', async () => {
     // Tall enough for every board: the shell shows only what is in the viewport.
     await page.viewport(1040, 3400);
     const { opened, element } = await shown();
@@ -74,15 +78,27 @@ describe('WorkInProgressPage (screenshots)', () => {
       'Verifying epic',
       'Started epic',
     ]);
-    const boards = root.querySelectorAll<HTMLElement>('app-kanban-board');
-    expect(boards).toHaveLength(1);
-    const rest = page.elementLocator(boards[0]);
-    await expect.element(rest).toMatchTextContent('Ready for dev ticket');
-    await expect.element(rest).toMatchTextContent('Verifying ticket');
-    await expect.element(rest).not.toMatchTextContent('Implementing epic');
+    // The recorded tickets have no holder: they wait on the Schedule tab (qits-5519).
+    expect(root.querySelector('app-kanban-board')).toBeNull();
+    await expect.element(element).not.toMatchTextContent('Implementing ticket');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('epic-boards-data', { kind: 'DATA' });
+  });
+
+  it('draws one board for the tickets somebody holds, after the epic boards', async () => {
+    await page.viewport(1040, 1400);
+    const { opened, element } = await shown(true, HELD);
+    const root = element.element();
+    expect(epicBoards(root)).toEqual([HELD_EPIC]);
+    const boards = root.querySelectorAll<HTMLElement>('app-kanban-board');
+    expect(boards).toHaveLength(1);
+    const rest = page.elementLocator(boards[0]);
+    await expect.element(rest).toMatchTextContent(HELD_TICKET);
+    await expect.element(rest).not.toMatchTextContent(HELD_EPIC);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('epic-boards-ticket-data', { kind: 'DATA' });
   });
 
   it('opens each shell menu over the boards', async () => {
@@ -118,10 +134,12 @@ describe('WorkInProgressPage (screenshots)', () => {
     await expect
       .element(element.getByRole('heading', { level: 1 }))
       .toMatchTextContent('In Progress');
-    await expect.element(element).toMatchTextContent('Ready for dev ticket');
+    await expect.element(element).toMatchTextContent('Ready for dev epic');
     await expect.element(element).toMatchTextContent('Implementing epic');
     await expect.element(element).toMatchTextContent('Implemented epic');
-    await expect.element(element).toMatchTextContent('Verifying ticket');
+    await expect.element(element).toMatchTextContent('Verifying epic');
+    // Nobody holds the recorded tickets.
+    await expect.element(element).not.toMatchTextContent('Verifying ticket');
     await expect.element(element).not.toMatchTextContent('Reported ticket');
     // Refined work waits on the Schedule tab.
     await expect.element(element).not.toMatchTextContent('Refined ticket');
@@ -209,7 +227,7 @@ describe('WorkInProgressPage (screenshots)', () => {
     expect(board.getBoundingClientRect().width).toBe(0);
     const stacked = root.querySelector<HTMLElement>('.md\\:hidden > app-work-list')!;
     expect(stacked.getBoundingClientRect().width).toBeGreaterThan(0);
-    await expect.element(page.elementLocator(stacked)).toMatchTextContent('Implementing ticket');
+    await expect.element(page.elementLocator(stacked)).toMatchTextContent('Implementing epic');
     await expect.element(page.elementLocator(stacked)).toMatchTextContent('Started task');
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
     // The top-level epics and tickets carry a handle, as on the board; an epic's features and
@@ -230,15 +248,15 @@ describe('WorkInProgressPage (screenshots)', () => {
 
   it('stacks the epic boards’ epics first on a phone, then the rest', async () => {
     await page.viewport(390, 844);
-    const { opened, element } = await shown();
+    const { opened, element } = await shown(true, HELD);
     const root = element.element();
     for (const board of root.querySelectorAll<HTMLElement>('app-epic-board, app-kanban-board')) {
       expect(board.getBoundingClientRect().width).toBe(0);
     }
     const stacked = root.querySelector<HTMLElement>('.md\\:hidden > app-work-list')!;
     const text = stacked.textContent ?? '';
-    expect(text.indexOf('Started task')).toBeGreaterThan(-1);
-    expect(text.indexOf('Ready for dev ticket')).toBeGreaterThan(text.indexOf('Started epic'));
+    expect(text.indexOf(HELD_EPIC)).toBeGreaterThan(-1);
+    expect(text.indexOf(HELD_TICKET)).toBeGreaterThan(text.indexOf(HELD_EPIC));
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
   });
 

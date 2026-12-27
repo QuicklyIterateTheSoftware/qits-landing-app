@@ -16491,7 +16491,7 @@
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
             "kind": "ui",
-            "route": "projects/:slug/work/detail/:id"
+            "route": "projects/:slug/work/detail/:id, projects/:slug/work/in-progress"
           }
         }
       },

@@ -27,6 +27,8 @@ const entry = (title: string, archetype: string, status?: string, parent?: strin
     archetype: archetype as WorkEntry['archetype'],
     status: status as WorkEntry['status'],
     parentQualifiedId: parent && (ids.get(parent) ?? parent),
+    // A ticket nobody holds is not on the board (qits-5519).
+    ...(archetype === 'TICKET' ? { assignee: 'dana' } : {}),
   } as WorkEntry;
 };
 
@@ -102,6 +104,31 @@ describe('WorkGraph', () => {
       'IMPLEMENTED@2',
       'VERIFYING@3',
     ]);
+  });
+
+  it('keeps a ticket nobody holds off the board, in the schedule (qits-5519)', () => {
+    const free = (title: string, status: string) => ({
+      ...entry(title, 'TICKET', status),
+      assignee: null,
+    });
+    const graph = new WorkGraph([
+      free('ready', 'READY_FOR_DEV'),
+      free('started', 'IMPLEMENTING'),
+      free('verifying', 'VERIFYING'),
+      free('verified', 'VERIFIED'),
+      free('reported', 'REPORTED'),
+      entry('held', 'TICKET', 'IMPLEMENTED'),
+      entry('epic of nobody', 'EPIC', 'IMPLEMENTING'),
+    ]);
+    const titles = (list: readonly WorkEntry[]) => list.map((e) => e.title);
+    expect(graph.tree('board').map(shape)).toEqual(['held@2', 'epic of nobody@1']);
+    expect(graph.count('board')).toBe(2);
+    const { toSchedule, scheduled, unheld } = graph.scheduling();
+    expect(toSchedule).toEqual([]);
+    expect(titles(scheduled)).toEqual(['ready']);
+    expect(titles(unheld)).toEqual(['started', 'verifying']);
+    expect(graph.count('acceptance')).toBe(1);
+    expect(graph.count('backlog')).toBe(1);
   });
 
   it('lands a READY_FOR_DEV epic and ticket on the board, in the Ready for Dev column', () => {

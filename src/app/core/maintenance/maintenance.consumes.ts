@@ -25,7 +25,7 @@ import type { Consumed } from '@qits/angular';
  * repositories are owed a bump and how many of those a release request already carries; then each
  * owed repository: why it stands where it does (`HELD`: a release request carries its bump;
  * `BLOCKED`: it waits on the owed repositories in `blockedBy`; `READY`: nothing owed sits below
- * it), and what its bump moves.
+ * it; `NEXT_RELEASE`: not owed, only pact states moved), and what its bump moves.
  */
 export const BUMP_STANDING = [
   'owed',

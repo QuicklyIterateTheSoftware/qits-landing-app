@@ -66,21 +66,16 @@ describe('KanbanBoard (screenshots)', () => {
 
   it('a board with work in every status: Ready for Dev, Implementing, Implemented, Verifying', async () => {
     const { element, locator } = await shown(EVERY_STATUS);
-    // The column headers, left to right, each with its count: an epic and a ticket per status,
-    // plus a second implementing epic with its started feature and task.
+    // The column headers, left to right, each with its count: an epic per status, plus a second implementing epic with its started feature and task.
     const headers = [...element.querySelectorAll('ui-board > div:first-child > div')]
       .map((h) => h.textContent?.replace(/\s+/g, ' ').trim())
       .filter(Boolean);
-    expect(headers).toEqual(['Ready for Dev 2', 'Implementing 5', 'Implemented 2', 'Verifying 2']);
+    expect(headers).toEqual(['Ready for Dev 1', 'Implementing 4', 'Implemented 1', 'Verifying 1']);
     for (const title of [
       'Ready for dev epic',
-      'Ready for dev ticket',
       'Implementing epic',
-      'Implementing ticket',
       'Implemented epic',
-      'Implemented ticket',
       'Verifying epic',
-      'Verifying ticket',
       // An implementing epic with a started feature and task, both in Implementing.
       'Started epic',
       'Started feature',
@@ -88,6 +83,8 @@ describe('KanbanBoard (screenshots)', () => {
     ]) {
       await expect.element(locator).toMatchTextContent(title);
     }
+    // Nobody holds the recorded tickets: they wait on the Schedule tab (qits-5519).
+    await expect.element(locator).not.toMatchTextContent('Implementing ticket');
     // Nor Backlog, Schedule, Acceptance nor Archive work on the board.
     await expect.element(locator).not.toMatchTextContent('Reported ticket');
     await expect.element(locator).not.toMatchTextContent('Refined ticket');
@@ -128,14 +125,15 @@ describe('KanbanBoard (screenshots)', () => {
       'button[aria-label="Move contract-00000001-5"]',
     )!;
     handle.focus();
-    // Picked up, one place down, dropped: the Ready for Dev epic now sits above the implementing one.
+    // Picked up, one place down, dropped: the Ready for Dev epic now sits below the implementing one,
+    // above the implemented one.
     await userEvent.keyboard('[Space]');
     await userEvent.keyboard('{ArrowDown}');
     await userEvent.keyboard('[Space]');
     await settle();
     const request = http.expectOne('/projects/api/work/contract-00000001-5/priority');
     expect(request.request.method).toBe('PUT');
-    expect(request.request.body).toEqual({ above: 'contract-00000001-7' });
+    expect(request.request.body).toEqual({ above: 'contract-00000001-9' });
     request.flush(await goldenMaster(RANKED, 'reprioritizeWork'));
     await settle();
   });
@@ -143,7 +141,7 @@ describe('KanbanBoard (screenshots)', () => {
   it('highlights the card the text selection is in', async () => {
     const { element, locator } = await shown(EVERY_STATUS);
     const title = [...element.querySelectorAll('ui-board-card a')].find(
-      (link) => link.textContent?.trim() === 'Implemented ticket',
+      (link) => link.textContent?.trim() === 'Started task',
     )!;
     const range = document.createRange();
     range.selectNodeContents(title);

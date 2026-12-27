@@ -151,10 +151,11 @@ describe('WorkLayout', () => {
     const { counts, answered } = await shown('in-progress');
     expect(counts()).toEqual(Array(6).fill(undefined));
     await answered('a project with work in every status');
-    // Schedule: the REFINED and the READY_FOR_DEV epic and ticket. In Progress: an epic and a
-    // ticket per board status (READY_FOR_DEV first), and the started epic; not its feature. No
+    // Schedule: the REFINED and the READY_FOR_DEV epic and ticket, and the three started tickets,
+    // which nobody holds (qits-5519). In Progress: an epic per board status (READY_FOR_DEV first),
+    // and the started epic; not its feature. No
     // Archive count: the open reads hold no closed epic or ticket (qits-5108).
-    expect(counts()).toEqual([2, 4, 9, 2, undefined, undefined]);
+    expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined]);
   });
 
   it('counts the Archive once a page reads the closed items too (qits-5108)', async () => {
@@ -171,7 +172,7 @@ describe('WorkLayout', () => {
     await settle();
     TestBed.tick();
     await settle();
-    expect(counts()).toEqual([2, 4, 9, 2, 4, undefined]);
+    expect(counts()).toEqual([2, 7, 5, 2, 4, undefined]);
   });
 
   describe('Assigned to (qits-5498)', () => {
@@ -223,45 +224,68 @@ describe('WorkLayout', () => {
       ]);
       await answer(harness, held);
       const { labels, pressed, click, allShows, hidden } = parts(harness);
-      expect(labels()).toEqual(['All', 'Unassigned', 'dana.weber', 'red-fox (Orphan)']);
+      // Nobody else holds what the tab shows, and none of it is unassigned.
+      expect(labels()).toEqual(['All', 'dana.weber', 'red-fox (Orphan)']);
       expect(pressed()).toEqual([]);
-      expect(counts()).toEqual([2, 4, 9, 2, undefined, undefined]);
+      expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined]);
       await click('red-fox (Orphan)');
       expect(counts()).toEqual([1, 0, 0, 0, undefined, undefined]);
       expect(allShows()).toBe(false);
-      await click('Unassigned');
-      expect(pressed()).toEqual(['Unassigned', 'red-fox (Orphan)']);
-      expect(counts()).toEqual([1, 4, 9, 2, undefined, undefined]);
+      await click('dana.weber');
+      expect(pressed()).toEqual(['dana.weber', 'red-fox (Orphan)']);
+      expect(counts()).toEqual([2, 0, 0, 0, undefined, undefined]);
       expect(allShows()).toBe(true);
-      await click('red-fox (Orphan)');
-      expect(counts()).toEqual([0, 4, 9, 2, undefined, undefined]);
-      // It stays on another tab. Orphaned has none, and shows the others' counts unfiltered.
+      await click('dana.weber');
+      // The choice stays on another tab, behind those who hold what that one shows.
       await harness.navigateByUrl(`/projects/${project.slug}/work/acceptance`);
-      expect(pressed()).toEqual(['Unassigned']);
+      expect(labels()).toEqual(['All', 'Unassigned', 'red-fox (Orphan)']);
+      expect(pressed()).toEqual(['red-fox (Orphan)']);
+      await click('red-fox (Orphan)');
+      await click('Unassigned');
+      expect(counts()).toEqual([0, 7, 5, 2, undefined, undefined]);
       expect(hidden()).toBe(false);
+      // Orphaned has none, and shows the others' counts unfiltered.
       await harness.navigateByUrl(`/projects/${project.slug}/work/orphaned`);
       expect(hidden()).toBe(true);
-      expect(counts()).toEqual([2, 4, 9, 2, undefined, undefined]);
+      expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined]);
     });
 
     it('turns every button off with All', async () => {
       const { harness, counts } = await shown('refinement');
       await answer(harness, held);
       const { pressed, click, allShows } = parts(harness);
-      await click('Unassigned');
+      await click('red-fox');
       await click('dana.weber');
       await click('All');
       expect(pressed()).toEqual([]);
       expect(allShows()).toBe(false);
-      expect(document.activeElement?.textContent?.trim()).toBe('Unassigned');
-      expect(counts()).toEqual([2, 4, 9, 2, undefined, undefined]);
+      expect(document.activeElement?.textContent?.trim()).toBe('dana.weber');
+      expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined]);
     });
 
-    it('finds the holders of the Archive in a list, with a button for those chosen', async () => {
+    /** The same two holders, of the closed epic and ticket. */
+    const closed = {
+      entities: entities.map((e): WorkEntry => {
+        if (e.status !== 'DONE') return e;
+        if (e.archetype === 'EPIC')
+          return { ...e, assignee: 'dana.weber', assigneeType: 'USER', assigneeId: 'u-1' };
+        return e.archetype === 'TICKET'
+          ? { ...e, assignee: 'red-fox', assigneeType: 'AGENT', assigneeId: 'a-1' }
+          : e;
+      }),
+    };
+    /** The Archive tab, the closed work read as its page wants it. */
+    const archive = async (body = closed) => {
       const { harness } = await shown('archive');
-      await answer(harness, held);
+      TestBed.inject(SelectedWork).wantClosed(TestBed.inject(DestroyRef));
+      await answer(harness, body);
+      return harness;
+    };
+
+    it('finds the holders of the Archive in a list, with a button for those chosen', async () => {
+      const harness = await archive();
       const { bar, labels, pressed } = parts(harness);
-      expect(labels()).toEqual(['All', 'Unassigned']);
+      expect(labels()).toEqual(['All']);
       const field = bar.querySelector('input')!;
       const type = async (text: string) => {
         field.value = text;
@@ -283,26 +307,46 @@ describe('WorkLayout', () => {
       await key('Enter');
       await type('');
       await key('ArrowDown');
-      expect(field.getAttribute('aria-activedescendant')).toBe('assignee-toggles-0');
+      await key('ArrowDown');
+      expect(field.getAttribute('aria-activedescendant')).toBe('assignee-toggles-1');
       await key('Enter');
       expect(options()).toEqual([
+        ['Unassigned', 'false'],
         ['dana.weber', 'true'],
         ['red-fox', 'true'],
       ]);
-      expect(pressed()).toEqual(['dana.weber', 'red-fox']);
+      // In the order chosen.
+      expect(pressed()).toEqual(['red-fox', 'dana.weber']);
       await type('nobody of that name');
       expect(bar.textContent).toContain('No assignee matches.');
       await key('Escape');
       expect(field.getAttribute('aria-expanded')).toBe('false');
     });
 
+    it('keeps the button of a holder turned off until the tab changes', async () => {
+      const harness = await archive();
+      const { bar, labels, click, pressed } = parts(harness);
+      const options = [...bar.querySelectorAll<HTMLElement>('[role=option]')];
+      for (const option of options.slice(1)) option.click();
+      await harness.fixture.whenStable();
+      expect(pressed()).toEqual(['dana.weber', 'red-fox']);
+      await click('dana.weber');
+      expect(labels()).toEqual(['All', 'dana.weber', 'red-fox']);
+      expect(pressed()).toEqual(['red-fox']);
+      await click('dana.weber');
+      expect(pressed()).toEqual(['dana.weber', 'red-fox']);
+      await click('dana.weber');
+      await harness.navigateByUrl(`/projects/${project.slug}/work/acceptance`);
+      await harness.navigateByUrl(`/projects/${project.slug}/work/archive`);
+      expect(labels()).toEqual(['All', 'red-fox']);
+    });
+
     it('lists at most 50 holders, and says how many more there are', async () => {
-      const { harness } = await shown('archive');
-      await answer(harness, {
+      const harness = await archive({
         entities: [
-          ...held.entities,
+          ...closed.entities,
           ...Array.from({ length: 60 }, (_, i): WorkEntry => ({
-            ...held.entities.find((e) => e.qualifiedId === ticket)!,
+            ...closed.entities.find((e) => e.assignee === 'red-fox')!,
             qualifiedId: `many-${i}`,
             assignee: `agent-${i}`,
             assigneeId: `b-${i}`,
@@ -311,7 +355,7 @@ describe('WorkLayout', () => {
       });
       const { bar } = parts(harness);
       expect(bar.querySelectorAll('[role=option]')).toHaveLength(50);
-      expect(bar.textContent).toContain('12 more. Type to find them.');
+      expect(bar.textContent).toContain('13 more. Type to find them.');
     });
 
     it('marks nobody and says so when it is not known who is gone', async () => {
@@ -321,7 +365,7 @@ describe('WorkLayout', () => {
       ]);
       await answer(harness, held);
       const { labels } = parts(harness);
-      expect(labels()).toEqual(['All', 'Unassigned', 'dana.weber', 'red-fox']);
+      expect(labels()).toEqual(['All', 'dana.weber', 'red-fox']);
       const note = [...harness.routeNativeElement!.querySelectorAll('p')].find((span) =>
         span.textContent?.includes('not known now which holders are gone'),
       )!;
@@ -349,7 +393,7 @@ describe('WorkLayout', () => {
         ),
       });
       // The chosen one stays offered, though it holds nothing now, and is not called gone.
-      expect(labels()).toEqual(['All', 'Unassigned', 'dana.weber', 'red-fox']);
+      expect(labels()).toEqual(['All', 'dana.weber', 'red-fox']);
       expect(pressed()).toEqual(['red-fox']);
     });
   });
@@ -442,14 +486,14 @@ describe('WorkLayout', () => {
       ]),
     ).toEqual([
       ['Refinement', `/projects/${project.slug}/work/refinement`, '2', null],
-      ['Schedule', `/projects/${project.slug}/work/schedule`, '4', 'page'],
-      ['In Progress', `/projects/${project.slug}/work/in-progress`, '9', null],
+      ['Schedule', `/projects/${project.slug}/work/schedule`, '7', 'page'],
+      ['In Progress', `/projects/${project.slug}/work/in-progress`, '5', null],
       ['Acceptance', `/projects/${project.slug}/work/acceptance`, '2', null],
       ['Archive', `/projects/${project.slug}/work/archive`, '', null],
       ['Orphaned', `/projects/${project.slug}/work/orphaned`, '', null],
     ]);
     expect(links().every((a) => a.hasAttribute('data-qits-outcome'))).toBe(true);
-    expect(name().textContent?.replace(/\s+/g, ' ').trim()).toBe('Schedule 4');
+    expect(name().textContent?.replace(/\s+/g, ' ').trim()).toBe('Schedule 7');
     expect(name().querySelector('span')!.classList.contains('hidden')).toBe(false);
     // The phone bar's gear shows on In Progress only.
     const barGear = name().nextElementSibling!;
@@ -497,7 +541,7 @@ describe('WorkLayout', () => {
     vi.useRealTimers();
     await settle();
     expectNoProjectWorkRead(http, project.slug);
-    expect(counts()).toEqual([2, 4, 9, 2, undefined, undefined]);
+    expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined]);
     // The open workspaces are `WorkspacesStore.follow`'s, narrowed (or not) on their own.
     for (const read of http.match(OPEN_WORKSPACES)) {
       read.flush(workspacesGoldenMaster(BOUND, 'listOpenWorkspaces'));
