@@ -8,16 +8,18 @@ import { client as projectsClient } from '../../../../../api/projects/client.gen
 import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
-import { WORKERS_POLL_MS } from '$core/work/workers';
+import { NEW_WORKER_REST_MS, WORKERS_POLL_MS } from '$core/work/workers';
 import {
   BUSY,
   ENDING,
+  REFUSED,
   WORK_QUEUES,
   WORKER_LISTS,
   WORKERS_NOW,
   type WorkerListCase,
   type WorkQueueCase,
 } from '../../../../../../testing/workers';
+import type { PlatformWorkers, WorkQueue } from '../../../../../api/projects';
 import { WorkWorkersPage } from './work-workers.page';
 
 const QUEUE = '/projects/api/work/queue';
@@ -33,10 +35,19 @@ describe('WorkWorkersPage', () => {
   let events: Subject<DomainEvent>;
   /** What `pollWhile` started, called by hand in place of waiting. */
   let polls: (() => void)[];
+  /** What ends the rest of New worker after an answer, called by hand as well. */
+  let rests: (() => void)[];
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: WORKERS_NOW });
     polls = [];
+    rests = [];
+    const later = globalThis.setTimeout;
+    vi.spyOn(globalThis, 'setTimeout').mockImplementation(((run: () => void, after?: number) => {
+      if (after !== NEW_WORKER_REST_MS) return later(run, after);
+      rests.push(run);
+      return later(() => undefined);
+    }) as typeof setTimeout);
     const started = globalThis.setInterval;
     vi.spyOn(globalThis, 'setInterval').mockImplementation(((run: () => void, every: number) => {
       if (every !== WORKERS_POLL_MS) return started(run, every);
@@ -103,6 +114,44 @@ describe('WorkWorkersPage', () => {
     found.click();
     await redraw();
   };
+  const rested = async () => {
+    rests.splice(0).forEach((run) => run());
+    await redraw();
+  };
+  const type = async (id: string, value: string) => {
+    const field = element().querySelector<HTMLInputElement>(id)!;
+    field.value = value;
+    field.dispatchEvent(new Event('input'));
+    await redraw();
+  };
+  const choose = async (mode: string) => {
+    element().querySelector<HTMLInputElement>(`input[value=${mode}]`)!.click();
+    await redraw();
+  };
+  const saved = () => [...element().querySelectorAll('form [role=status]')].map(textOf);
+  /** The next read finds the queue as `queue`, and the workers as `workers`. */
+  const refresh = async (queue: WorkQueue, workers: PlatformWorkers = WORKER_LISTS.several) => {
+    polls.forEach((run) => run());
+    await redraw();
+    http.expectOne({ url: QUEUE, method: 'GET' }).flush(queue);
+    http.expectOne({ url: WORKERS, method: 'GET' }).flush(workers);
+    await redraw();
+  };
+  /** The queue that is on, after somebody else has set something. */
+  const setBy = (
+    changedBy: string,
+    mode: WorkQueue['mode'],
+    settings: Partial<WorkQueue['settings']> = {},
+  ): WorkQueue => ({
+    ...WORK_QUEUES.on,
+    mode,
+    settings: {
+      ...WORK_QUEUES.on.settings,
+      changedBy,
+      changedAt: '2026-12-27T18:29:30Z',
+      ...settings,
+    },
+  });
   const entry = (name: string) => element().querySelector(`[data-worker="${name}"]`)!;
   const listed = (label: string, within: ParentNode = element()) =>
     [...within.querySelectorAll(`ul[aria-label="${label}"] > li`)].map((item) =>
@@ -174,6 +223,8 @@ describe('WorkWorkersPage', () => {
     expect(textOf(element())).toContain('This is the trial: nothing of it is done.');
     // A pass on trial counts what it would give out.
     expect(textOf(element())).toContain('Would be in work: 3 ');
+    expect(listed('Would be in work')).toHaveLength(3);
+    expect(listed('In work')).toEqual([]);
     expect(listed('Actions')).toHaveLength(2);
   });
 
@@ -202,9 +253,7 @@ describe('WorkWorkersPage', () => {
     expect(shown('[data-ending]', entry('worker-2'))).toBe(
       `It is ending since 2026-12-27 18:20 UTC, asked by dana.weber. What still holds it: ${ENDING.heldBecause}`,
     );
-    expect(textOf(entry('worker-3'))).toContain(
-      'It does not start: The harness is not signed in on atlas.',
-    );
+    expect(textOf(entry('worker-3'))).toContain('The harness is not signed in on atlas.');
     expect(shown('[data-waits]', entry('worker-1'))).toBe(
       'It waits for the release of shop-41 since 2026-12-27 17:55 UTC.',
     );
@@ -212,6 +261,33 @@ describe('WorkWorkersPage', () => {
     expect(shown('[data-note]', entry('worker-1'))).toBe('It gets no more tickets: it had its 10');
     expect(shown('[data-facts]', entry('worker-1'))).toBe(
       'Made by the queue, 2026-12-27 15:02 UTC · on atlas · last sign of life 2026-12-27 18:29 UTC',
+    );
+  });
+
+  it('says once that a worker does not start', async () => {
+    await start();
+    const refused = { ...WORK_QUEUES.on.workers[0], id: REFUSED.id, name: 'worker-3' };
+    const note = `it does not start: ${REFUSED.startRefusal}`;
+    http
+      .expectOne(QUEUE)
+      .flush({ ...WORK_QUEUES.on, workers: [{ ...refused, waitsFor: null, note }] });
+    answerWorkers('several');
+    await redraw();
+    expect(textOf(entry('worker-3')).match(/does not start/g)).toHaveLength(1);
+    expect(textOf(entry('worker-3')).split(REFUSED.startRefusal!)).toHaveLength(2);
+  });
+
+  it('says in the trial of a worker that the queue would end it', async () => {
+    await start();
+    const [first] = WORK_QUEUES.trial.workers;
+    http.expectOne(QUEUE).flush({
+      ...WORK_QUEUES.trial,
+      workers: [{ ...first, note: 'the queue would end it' }],
+    });
+    answerWorkers('busy');
+    await redraw();
+    expect(shown('[data-note]', entry('worker-1'))).toBe(
+      'In the trial it gets no more tickets: the queue would end it',
     );
   });
 
@@ -240,12 +316,6 @@ describe('WorkWorkersPage', () => {
 
   it('checks the numbers, says in a sentence what they do, and sends them', async () => {
     await open('on');
-    const type = async (id: string, value: string) => {
-      const field = element().querySelector<HTMLInputElement>(id)!;
-      field.value = value;
-      field.dispatchEvent(new Event('input'));
-      await redraw();
-    };
     const batches = () => textOf(element().querySelector('[data-batches]'));
     expect(batches()).toBe(
       'When 5 tickets or fewer are in work, a new worker starts with the next 10.',
@@ -259,7 +329,7 @@ describe('WorkWorkersPage', () => {
     expect(button('Save')!.disabled).toBe(true);
     await type('#queue-per-worker', '8');
     await type('#queue-new-worker-at', '50');
-    expect(alerts()).toEqual(['Next worker when this many are left: a whole number from 0 to 49.']);
+    expect(alerts()).toEqual(['Start the next worker: a whole number from 0 to 49.']);
     await type('#queue-new-worker-at', '3');
     // The sentence goes by what is typed.
     expect(batches()).toBe(
@@ -274,6 +344,53 @@ describe('WorkWorkersPage', () => {
     expect(alerts()[0]).toContain('not known whether the settings were saved');
     // What was typed stays.
     expect(element().querySelector<HTMLInputElement>('#queue-per-worker')!.value).toBe('8');
+  });
+
+  it('sends no setting that is back at what is set, so that a change of somebody else stays', async () => {
+    await open('on');
+    await choose('DRY');
+    await choose('ON');
+    await type('#queue-per-worker', '12');
+    await type('#queue-per-worker', '10');
+    expect(button('Save')!.disabled).toBe(true);
+    await refresh(setBy('kim.lee', 'OFF', { perWorker: 20 }));
+    expect(element().querySelector<HTMLInputElement>('input[value=OFF]')!.checked).toBe(true);
+    await type('#queue-per-workspace', '2');
+    await press('Save');
+    const save = write('PATCH', QUEUE);
+    expect(save.request.body).toEqual({ workersPerWorkspace: 2 });
+    await refuse(save, 503);
+  });
+
+  it('says who changed a setting meanwhile, and to what Save sets it', async () => {
+    await open('trial');
+    await choose('ON');
+    await type('#queue-per-worker', '12');
+    await refresh(setBy('kim.lee', 'OFF'));
+    const said = (setting: string) => shown(`[data-meanwhile=${setting}]`);
+    expect(said('mode')).toBe('kim.lee changed this to Off meanwhile. Save sets it to On.');
+    expect(said('perWorker')).toBeUndefined();
+    // It stays through a later change of another setting, with the name of who made this one.
+    await refresh(setBy('dana.weber', 'OFF', { perWorker: 20 }));
+    expect(said('mode')).toContain('kim.lee');
+    expect(said('perWorker')).toBe('dana.weber changed this to 20 meanwhile. Save sets it to 12.');
+    // Somebody else has set what was typed: no change is left.
+    await refresh(setBy('dana.weber', 'ON', { perWorker: 12 }));
+    expect(said('mode')).toBeUndefined();
+    expect(button('Save')!.disabled).toBe(true);
+    expect(button('Undo')).toBeUndefined();
+  });
+
+  it('takes Saved back when somebody else changes something', async () => {
+    await open('off');
+    await choose('DRY');
+    await press('Save');
+    write('PATCH', QUEUE).flush(WORK_QUEUES.trial);
+    await redraw();
+    await answer('trial', 'several');
+    expect(saved()).toEqual(['Saved. It counts within half a minute.']);
+    await refresh(setBy('kim.lee', 'DRY'));
+    expect(saved()).toEqual([]);
   });
 
   it('says beside the setting that workers of one workspace can interrupt each other', async () => {
@@ -323,7 +440,10 @@ describe('WorkWorkersPage', () => {
 
   // Criterion 8.
   it.each([
-    ['on', 'The queue gives it tickets.'],
+    [
+      'on',
+      'It gets tickets when the queue has some for it. Without one, the queue may end it after an hour.',
+    ],
     ['off', 'It waits for tickets that somebody assigns to it, because the queue is not on.'],
   ] as const)('makes a worker with the queue %s', async (queue, then) => {
     await open(queue);
@@ -335,6 +455,9 @@ describe('WorkWorkersPage', () => {
     await redraw();
     expect(shown('[data-made]')).toBe(`worker-4 is made and starts now. ${then}`);
     await answer(queue, 'several');
+    // A click right after the answer was meant for this one.
+    expect(button('New worker')!.disabled).toBe(true);
+    await rested();
     // The next press is another worker.
     await press('New worker');
     const next = write('POST', WORKERS);
@@ -390,6 +513,7 @@ describe('WorkWorkersPage', () => {
     const first = write('POST', WORKERS);
     await refuse(first, 503);
     await answer('on', 'several');
+    await rested();
     await press('New worker');
     const next = write('POST', WORKERS);
     expect(next.request.body.requestKey).not.toBe(first.request.body.requestKey);
@@ -480,6 +604,40 @@ describe('WorkWorkersPage', () => {
     expect(said).toContain('worker-2 was ended by force.');
     expect(said).toContain('Left behind: 2 commits of mail-relay');
     await answer('on', 'busy');
+  });
+
+  it('forgets a question whose action went away meanwhile', async () => {
+    await open('on');
+    await press('End worker-2 by force');
+    const back = { ...ENDING, state: 'WORKING' as const };
+    await refresh(WORK_QUEUES.on, { enabled: true, workers: [back] });
+    expect(element().querySelector('[role=alertdialog]')).toBeNull();
+    await refresh(WORK_QUEUES.on);
+    expect(button('End worker-2 by force')).toBeTruthy();
+    expect(element().querySelector('[role=alertdialog]')).toBeNull();
+  });
+
+  it('describes the question, takes the focus to it, and back with Escape', async () => {
+    await open('on');
+    document.body.append(element());
+    await press('Decommission worker-1');
+    const question = element().querySelector<HTMLElement>('[role=alertdialog]')!;
+    expect(document.activeElement).toBe(question);
+    const described = document.getElementById(question.getAttribute('aria-describedby')!);
+    expect(textOf(described)).toContain('pushes its work');
+    expect(textOf(described)).toContain('shop-41');
+    question
+      .querySelector('input')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await redraw();
+    expect(element().querySelector('[role=alertdialog]')).toBeNull();
+    expect(document.activeElement).toBe(button('Decommission worker-1'));
+    await press('Decommission worker-1');
+    await press('Decommission it');
+    write('POST', `${WORKERS}/${BUSY.id}/end`).flush({ ...BUSY, state: 'ENDING' });
+    await redraw();
+    expect(document.activeElement).toBe(element().querySelector('[data-ended]'));
+    await answer('on', 'several');
   });
 
   it.each([

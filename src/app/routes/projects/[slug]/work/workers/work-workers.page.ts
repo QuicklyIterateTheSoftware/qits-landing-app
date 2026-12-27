@@ -1,11 +1,17 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  ElementRef,
   inject,
+  Injector,
   PLATFORM_ID,
   signal,
+  viewChild,
+  type Signal,
 } from '@angular/core';
 import { QitsEntity, QitsEntityList, QitsField, qitsMutation, qitsResource } from '@qits/angular';
 import { pollWhile } from '$core/events/poll-while';
@@ -15,6 +21,7 @@ import { loadState } from '$core/resources/load-state';
 import { owedReload } from '$core/resources/owed-reload';
 import {
   changedSincePass,
+  NEW_WORKER_REST_MS,
   passIsOld,
   WORKERS_EVENTS,
   WORKERS_POLL_MS,
@@ -48,7 +55,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *   would be, too: they can hold tickets of a "new worker" that nobody made. Off, there is no pass, and the
  *   page says that instead of showing empty lists.
  *
- * Each press on New worker has a request key of its own, as an old key answers with the old worker,
+ * New worker rests for a second after an answer. Each press on it has a request key of its own, as an old key answers with the old worker,
  * also with one that has ended. **Try again**, offered while it is not known whether the worker was made,
  * sends the same key, so that it makes no second one.
  *
@@ -87,6 +94,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
           <p
             class="mt-0 mb-4 rounded-md border border-warning-line bg-warning-soft px-3 py-2 text-sm text-warning-strong"
             role="status"
+            tabindex="-1"
+            #readOnlyLine
             data-read-only
           >
             {{ readOnlyText }}
@@ -118,7 +127,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
               <span [qitsEntity]="shown" entityKey="mode"
                 ><span [fieldOf]="shown" [qitsField]="marks.mode">{{
                   shown.mode === 'ON'
-                    ? 'The queue gives it tickets.'
+                    ? 'It gets tickets when the queue has some for it. Without one, the queue may end it after an hour.'
                     : 'It waits for tickets that somebody assigns to it, because the queue is not on.'
                 }}</span></span
               >
@@ -129,6 +138,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
           <div
             class="mb-4 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
             role="status"
+            tabindex="-1"
+            #endedLine
             data-ended
           >
             <p class="m-0">
@@ -282,7 +293,10 @@ import { Spinner } from '$ui/components/spinner/spinner';
                     </p>
                   }
                   @if (shown.items.length) {
-                    <app-queue-items label="In work" [items]="shown.items" />
+                    <app-queue-items
+                      [label]="shown.mode === 'DRY' ? 'Would be in work' : 'In work'"
+                      [items]="shown.items"
+                    />
                   } @else {
                     <p uiEmptyText class="m-0 text-sm text-fg-muted">Nothing is in work.</p>
                   }
@@ -357,6 +371,9 @@ import { Spinner } from '$ui/components/spinner/spinner';
 })
 export class WorkWorkersPage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly injector = inject(Injector);
+  private readonly readOnlyLine = viewChild<ElementRef<HTMLElement>>('readOnlyLine');
+  private readonly endedLine = viewChild<ElementRef<HTMLElement>>('endedLine');
 
   /** In the browser only: the server render holds no token. */
   protected readonly queueRead = qitsResource(WORK_QUEUE, () => (this.browser ? {} : undefined));
@@ -407,6 +424,9 @@ export class WorkWorkersPage {
 
   private readonly creating = qitsMutation(WORKER_CREATE, { offline: 'online-only' });
   protected readonly busy = signal(false);
+  /** Just answered: see {@link NEW_WORKER_REST_MS}. */
+  private readonly resting = signal(false);
+  private restTimer: ReturnType<typeof setTimeout> | undefined;
   /** The key of the last press on New worker; Try again sends it again. */
   private requestKey = '';
   protected readonly made = signal<string | null>(null);
@@ -420,7 +440,7 @@ export class WorkWorkersPage {
           {
             label: this.busy() ? 'Making it…' : 'New worker',
             variant: 'success',
-            disabled: this.busy() || this.list()?.enabled === false,
+            disabled: this.busy() || this.resting() || this.list()?.enabled === false,
             callback: () => void this.create(),
           },
         ],
@@ -437,6 +457,7 @@ export class WorkWorkersPage {
   private readonly rereadWorkers = owedReload(this.workers);
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.restTimer));
     refreshOn({ names: WORKERS_EVENTS, refresh: () => this.reload() });
     pollWhile({ active: () => true, everyMs: WORKERS_POLL_MS, refresh: () => this.reload() });
   }
@@ -450,6 +471,7 @@ export class WorkWorkersPage {
   protected forbid(): void {
     this.readOnly.set(true);
     this.refusal.set(null);
+    this.focus(this.readOnlyLine);
   }
 
   protected hasChanged(queue: WorkQueueView): void {
@@ -460,11 +482,12 @@ export class WorkWorkersPage {
   protected hasEnded(ended: EndedWorker): void {
     this.said();
     this.ended.set(ended);
+    this.focus(this.endedLine);
     this.reload();
   }
 
   protected async create(again = false): Promise<void> {
-    if (this.busy()) return;
+    if (this.busy() || (!again && this.resting())) return;
     this.busy.set(true);
     this.said();
     if (!again) this.requestKey = crypto.randomUUID();
@@ -477,8 +500,20 @@ export class WorkWorkersPage {
       else this.refusal.set(refusal);
     } finally {
       this.busy.set(false);
+      this.rest();
     }
     this.reload();
+  }
+
+  private rest(): void {
+    this.resting.set(true);
+    clearTimeout(this.restTimer);
+    this.restTimer = setTimeout(() => this.resting.set(false), NEW_WORKER_REST_MS);
+  }
+
+  /** The control that was pressed is gone: the focus goes to what the page says instead. */
+  private focus(line: Signal<ElementRef<HTMLElement> | undefined>): void {
+    afterNextRender(() => line()?.nativeElement.focus(), { injector: this.injector });
   }
 
   /** Takes back what the page said about the last action. */

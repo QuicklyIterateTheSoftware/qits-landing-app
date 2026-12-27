@@ -54,6 +54,9 @@ export const WORKERS_EVENTS: readonly string[] = [
 /** How often the page reads again while it is visible: a pass comes every half minute. */
 export const WORKERS_POLL_MS = 15_000;
 
+/** How long New worker rests after an answer, so that a click too many makes no second worker. */
+export const NEW_WORKER_REST_MS = 1_000;
+
 /** After this long without a pass, the queue's lists are called old. */
 const PASS_OLD_MS = 5 * 60_000;
 

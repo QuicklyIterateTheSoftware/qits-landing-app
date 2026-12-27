@@ -1,4 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+  viewChild,
+  type Signal,
+} from '@angular/core';
 import { QitsEntity, QitsField, qitsMutation, type Consumed } from '@qits/angular';
 import type { EndWorkerResponses } from '../../../api/projects';
 import { utcMinute } from '$core/projects/release-requests';
@@ -63,6 +77,7 @@ type Asking = 'end' | 'force' | null;
             @if (worker().state !== 'ENDING') {
               <button
                 type="button"
+                #endButton
                 [class]="button"
                 data-qits-state="decommission"
                 [attr.aria-label]="'Decommission ' + worker().name"
@@ -76,6 +91,7 @@ type Asking = 'end' | 'force' | null;
             @if (forcible()) {
               <button
                 type="button"
+                #forceButton
                 [class]="button"
                 data-qits-state="force"
                 [attr.aria-label]="'End ' + worker().name + ' by force'"
@@ -96,7 +112,7 @@ type Asking = 'end' | 'force' | null;
           [fieldOf]="worker()"
           [qitsField]="{ derived: ['startRefusal'] }"
         >
-          It does not start: {{ why }}
+          {{ why }}
         </p>
       }
       @if (worker().state === 'ENDING') {
@@ -120,15 +136,15 @@ type Asking = 'end' | 'force' | null;
             {{ waits(known) }}
           </p>
         }
-        <!-- An ending worker's own line says it already. -->
-        @if (known.note && worker().state !== 'ENDING') {
+        <!-- A line above says it already of a worker that ends or does not start. -->
+        @if (known.note && worker().state !== 'ENDING' && !worker().startRefusal) {
           <p
             class="m-0 text-sm text-fg-soft wrap-anywhere"
             [fieldOf]="known"
             [qitsField]="{ derived: ['note'] }"
             data-note
           >
-            It gets no more tickets: {{ known.note }}
+            {{ more(known) }}
           </p>
         }
       }
@@ -137,7 +153,11 @@ type Asking = 'end' | 'force' | null;
         <div
           class="rounded-md border border-danger-line bg-danger-soft px-3 py-2 text-sm text-fg"
           role="alertdialog"
+          tabindex="-1"
+          #dialog
           [attr.aria-label]="question()"
+          [attr.aria-describedby]="'worker-question-' + worker().id"
+          (keydown.escape)="close()"
           [attr.data-asking]="asked"
         >
           <p
@@ -147,32 +167,34 @@ type Asking = 'end' | 'force' | null;
           >
             {{ question() }}
           </p>
-          @if (asked === 'force') {
-            <p class="mt-1 mb-0">
-              It ends at once and hands nothing over. Work that it has not pushed can be lost.
-            </p>
-          } @else {
-            <p class="mt-1 mb-0">
-              It gets nothing more, pushes its work and writes on each ticket where it stands. Then
-              it ends. That cannot be taken back.
-            </p>
-          }
-          @if (worker().openItems.length) {
-            <p class="mt-2 mb-0">These tickets become unassigned and come first in the queue:</p>
-            <app-queue-items
-              label="Tickets that become unassigned"
-              [items]="worker().openItems"
-              [holders]="false"
-              data-released
-            />
-          } @else {
-            <p uiEmptyText="loaded" class="mt-2 mb-0">It holds no open ticket.</p>
-          }
-          @if (mode() === 'ON') {
-            <p class="mt-2 mb-0" data-may-follow>
-              The queue is on, so a new worker may follow by itself.
-            </p>
-          }
+          <div [id]="'worker-question-' + worker().id">
+            @if (asked === 'force') {
+              <p class="mt-1 mb-0">
+                It ends at once and hands nothing over. Work that it has not pushed can be lost.
+              </p>
+            } @else {
+              <p class="mt-1 mb-0">
+                It gets nothing more, pushes its work and writes on each ticket where it stands.
+                Then it ends. That cannot be taken back.
+              </p>
+            }
+            @if (worker().openItems.length) {
+              <p class="mt-2 mb-0">These tickets become unassigned and come first in the queue:</p>
+              <app-queue-items
+                label="Tickets that become unassigned"
+                [items]="worker().openItems"
+                [holders]="false"
+                data-released
+              />
+            } @else {
+              <p uiEmptyText="loaded" class="mt-2 mb-0">It holds no open ticket.</p>
+            }
+            @if (mode() === 'ON') {
+              <p class="mt-2 mb-0" data-may-follow>
+                The queue is on, so a new worker may follow by itself.
+              </p>
+            }
+          </div>
           <label class="mt-2 block text-xs text-fg-soft">
             Why (optional)
             <input
@@ -244,6 +266,11 @@ export class WorkerEntry {
   protected readonly button =
     'inline-flex h-8 cursor-pointer items-center rounded-md border border-line-strong bg-surface px-3 text-sm font-semibold text-fg-soft hover:bg-surface-muted hover:text-fg disabled:cursor-default disabled:opacity-60 aria-expanded:bg-surface-active';
 
+  private readonly injector = inject(Injector);
+  private readonly dialog = viewChild<ElementRef<HTMLElement>>('dialog');
+  private readonly endButton = viewChild<ElementRef<HTMLElement>>('endButton');
+  private readonly forceButton = viewChild<ElementRef<HTMLElement>>('forceButton');
+
   protected readonly asked = signal<Asking>(null);
   protected readonly reason = signal('');
   protected readonly busy = signal(false);
@@ -300,8 +327,19 @@ export class WorkerEntry {
     label: 'Keep it',
     variant: 'muted',
     disabled: this.busy(),
-    callback: () => this.asked.set(null),
+    callback: () => this.close(),
   }));
+
+  constructor() {
+    // A question whose action went away meanwhile does not come back by itself.
+    effect(() => {
+      if (this.asked() && !this.asking()) this.asked.set(null);
+    });
+  }
+
+  protected more({ note }: QueuedWorker): string {
+    return `${this.mode() === 'DRY' ? 'In the trial it gets' : 'It gets'} no more tickets: ${note}`;
+  }
 
   protected waits({ waitsFor, waitsSince }: QueuedWorker): string {
     return `It waits for ${waitsFor}${waitsSince ? ` since ${utcMinute(waitsSince)}` : ''}.`;
@@ -314,6 +352,19 @@ export class WorkerEntry {
   protected ask(what: Asking): void {
     this.refusal.set(null);
     this.asked.set(this.asked() === what ? null : what);
+    if (this.asked()) this.focus(this.dialog);
+  }
+
+  /** Keeps the worker, and goes back to the button that asked. */
+  protected close(): void {
+    if (this.busy()) return;
+    const from = this.asked() === 'force' ? this.forceButton : this.endButton;
+    this.asked.set(null);
+    this.focus(from);
+  }
+
+  private focus(target: Signal<ElementRef<HTMLElement> | undefined>): void {
+    afterNextRender(() => target()?.nativeElement.focus(), { injector: this.injector });
   }
 
   private async send(force: boolean): Promise<void> {
@@ -332,7 +383,11 @@ export class WorkerEntry {
     } catch (failure) {
       const refusal = workersRefusal('end', failure);
       if (refusal.forbidden) this.forbidden.emit();
-      else this.refusal.set(refusal);
+      else {
+        this.refusal.set(refusal);
+        // Its button could not hold the focus while it was sending.
+        this.focus(this.dialog);
+      }
     } finally {
       this.busy.set(false);
     }

@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { QitsEntity, QitsField, qitsMutation } from '@qits/angular';
 import { utcMinute } from '$core/projects/release-requests';
 import {
@@ -16,14 +25,42 @@ import { WORK_QUEUE_SET } from '$core/work/workers.operations';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 
+type Setting = 'mode' | 'perWorker' | 'newWorkerAt' | 'workersPerWorkspace';
+
 /** What a person has changed and not saved: only this is sent. */
-interface Draft {
-  readonly mode?: QueueMode;
-  /** The numbers as they are typed. */
-  readonly perWorker?: string;
-  readonly newWorkerAt?: string;
-  readonly workersPerWorkspace?: string;
+interface Typed {
+  /** The mode, or the number as it is typed. */
+  readonly text: string;
+  /** What was set when they changed it. */
+  readonly was: string;
+  /** Who set something else since then; null when that is not known. */
+  readonly changedBy?: string | null;
 }
+
+type Draft = Readonly<Partial<Record<Setting, Typed>>>;
+
+/** What Save sends. */
+interface Change {
+  readonly mode?: QueueMode;
+  readonly perWorker?: number;
+  readonly newWorkerAt?: number;
+  readonly workersPerWorkspace?: number;
+}
+
+/** What is set, as text. */
+const SET: Readonly<Record<Setting, (queue: WorkQueueView) => string>> = {
+  mode: (queue) => queue.mode,
+  perWorker: (queue) => String(queue.settings.perWorker),
+  newWorkerAt: (queue) => String(queue.settings.newWorkerAt),
+  workersPerWorkspace: (queue) => String(queue.settings.workersPerWorkspace),
+};
+const SETTINGS = Object.keys(SET) as readonly Setting[];
+
+/** Two texts of one setting are the same value: `07` is `7`. */
+const same = (a: string, b: string) =>
+  a === b || (/^\d+$/.test(a.trim()) && Number(a) === Number(b));
+
+const wordOf = (text: string) => QUEUE_MODES.find((each) => each.mode === text)?.label ?? text;
 
 const FIELD =
   'h-9 w-20 rounded-md border border-line-strong bg-surface px-2 text-sm text-fg disabled:opacity-60 aria-invalid:border-danger';
@@ -38,7 +75,9 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
  * The settings of the queue that gives work to the workers (qits-5552), once for the platform: off,
  * trial or on, how many tickets a worker gets, at how many tickets left the next worker comes, and how
  * many workers share one workspace. A sentence says both numbers of the tickets in one, as typed. Save sends only what was changed here (`WORK_QUEUE_SET`), so a change that somebody else
- * made meanwhile to another setting stays. What is typed stays when the queue is read again.
+ * made meanwhile to another setting stays. What is typed stays when the queue is read again; once it is
+ * what is set anyway, it is no change any more. Where somebody else changed the same setting meanwhile, the
+ * page says so beside it, before Save overwrites that.
  *
  * With `readOnly` (the service refused a change for the caller's role) the values show and nothing
  * can be changed. A 403 to Save emits `forbidden`, and the page says it.
@@ -71,7 +110,7 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
                 class="m-0 translate-y-0.5"
                 [value]="choice.mode"
                 [checked]="mode() === choice.mode"
-                (change)="change({ mode: choice.mode })"
+                (change)="change('mode', choice.mode)"
               />
               <span
                 ><span class="font-medium">{{ choice.label }}</span
@@ -80,6 +119,17 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
             </label>
           }
         </div>
+        @if (meanwhile().mode; as said) {
+          <p
+            class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
+            role="status"
+            [fieldOf]="queue()"
+            [qitsField]="setNow"
+            data-meanwhile="mode"
+          >
+            {{ said }}
+          </p>
+        }
       </fieldset>
 
       <div class="flex flex-col gap-3">
@@ -103,12 +153,23 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
             aria-describedby="queue-per-worker-hint queue-batches"
             [fieldOf]="queue()"
             [qitsField]="{ derived: ['settings.perWorker'] }"
-            (input)="change({ perWorker: text($event) })"
+            (input)="change('perWorker', text($event))"
           />
+          @if (meanwhile().perWorker; as said) {
+            <p
+              class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
+              role="status"
+              [fieldOf]="queue()"
+              [qitsField]="setNow"
+              data-meanwhile="perWorker"
+            >
+              {{ said }}
+            </p>
+          }
         </div>
         <div>
           <label class="block text-sm font-semibold" for="queue-new-worker-at"
-            >Next worker when this many are left</label
+            >Start the next worker when this many tickets are in work</label
           >
           <p id="queue-new-worker-at-hint" class="mt-0 mb-1 text-xs text-fg-soft">
             {{ newWorkerAtRange.min }} to {{ newWorkerAtRange.max }}, and lower than the tickets per
@@ -127,8 +188,19 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
             aria-describedby="queue-new-worker-at-hint queue-batches"
             [fieldOf]="queue()"
             [qitsField]="{ derived: ['settings.newWorkerAt'] }"
-            (input)="change({ newWorkerAt: text($event) })"
+            (input)="change('newWorkerAt', text($event))"
           />
+          @if (meanwhile().newWorkerAt; as said) {
+            <p
+              class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
+              role="status"
+              [fieldOf]="queue()"
+              [qitsField]="setNow"
+              data-meanwhile="newWorkerAt"
+            >
+              {{ said }}
+            </p>
+          }
         </div>
         <p
           id="queue-batches"
@@ -162,8 +234,19 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
           aria-describedby="queue-per-workspace-hint"
           [fieldOf]="queue()"
           [qitsField]="{ derived: ['settings.workersPerWorkspace'] }"
-          (input)="change({ workersPerWorkspace: text($event) })"
+          (input)="change('workersPerWorkspace', text($event))"
         />
+        @if (meanwhile().workersPerWorkspace; as said) {
+          <p
+            class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
+            role="status"
+            [fieldOf]="queue()"
+            [qitsField]="setNow"
+            data-meanwhile="workersPerWorkspace"
+          >
+            {{ said }}
+          </p>
+        }
       </div>
 
       <div class="flex flex-col gap-2 md:col-span-2">
@@ -239,6 +322,17 @@ export class QueueSettings {
 
   private readonly setting = qitsMutation(WORK_QUEUE_SET, { offline: 'online-only' });
 
+  /** What the line about somebody else's change reads. */
+  protected readonly setNow = {
+    derived: [
+      'mode',
+      'settings.perWorker',
+      'settings.newWorkerAt',
+      'settings.workersPerWorkspace',
+      'settings.changedBy',
+    ],
+  } as const;
+
   protected readonly modes = QUEUE_MODES;
   protected readonly perWorkerRange = PER_WORKER_RANGE;
   protected readonly newWorkerAtRange = NEW_WORKER_AT_RANGE;
@@ -246,21 +340,29 @@ export class QueueSettings {
   protected readonly field = FIELD;
 
   private readonly draft = signal<Draft>({});
+  /** The queue that the draft was last held against. */
+  private held: WorkQueueView | undefined;
   private readonly busy = signal(false);
-  protected readonly saved = signal(false);
+  /** When the last Save here was, as the service said; undefined for none. */
+  private readonly savedAt = signal<string | null | undefined>(undefined);
+  /** Until somebody else changes something. */
+  protected readonly saved = computed(
+    () => this.savedAt() !== undefined && this.queue().settings.changedAt === this.savedAt(),
+  );
   protected readonly refusal = signal<WorkersRefusal | null>(null);
 
   protected readonly locked = computed(() => this.readOnly() || this.busy());
 
-  protected readonly mode = computed(() => this.draft().mode ?? this.queue().mode);
+  protected readonly mode = computed(() => this.draft().mode?.text ?? this.queue().mode);
   protected readonly perWorkerText = computed(
-    () => this.draft().perWorker ?? String(this.queue().settings.perWorker),
+    () => this.draft().perWorker?.text ?? String(this.queue().settings.perWorker),
   );
   protected readonly newWorkerAtText = computed(
-    () => this.draft().newWorkerAt ?? String(this.queue().settings.newWorkerAt),
+    () => this.draft().newWorkerAt?.text ?? String(this.queue().settings.newWorkerAt),
   );
   protected readonly perWorkspaceText = computed(
-    () => this.draft().workersPerWorkspace ?? String(this.queue().settings.workersPerWorkspace),
+    () =>
+      this.draft().workersPerWorkspace?.text ?? String(this.queue().settings.workersPerWorkspace),
   );
   protected readonly perWorker = computed(() => numberIn(this.perWorkerText(), PER_WORKER_RANGE));
   protected readonly newWorkerAt = computed(() =>
@@ -285,23 +387,36 @@ export class QueueSettings {
     numberIn(this.perWorkspaceText(), PER_WORKSPACE_RANGE),
   );
 
-  /** Only what differs from what is set; undefined for nothing. */
-  private readonly body = computed(() => {
-    const { mode, settings } = this.queue();
-    const draft = this.draft();
-    const perWorker = draft.perWorker === undefined ? undefined : this.perWorker();
-    const newWorkerAt = draft.newWorkerAt === undefined ? undefined : this.newWorkerAt();
-    const workersPerWorkspace =
-      draft.workersPerWorkspace === undefined ? undefined : this.perWorkspace();
-    const body = {
-      ...(draft.mode !== undefined && draft.mode !== mode ? { mode: draft.mode } : {}),
-      ...(perWorker !== undefined && perWorker !== settings.perWorker ? { perWorker } : {}),
-      ...(newWorkerAt !== undefined && newWorkerAt !== settings.newWorkerAt ? { newWorkerAt } : {}),
-      ...(workersPerWorkspace !== undefined && workersPerWorkspace !== settings.workersPerWorkspace
-        ? { workersPerWorkspace }
-        : {}),
+  /** What was changed; undefined for nothing. */
+  private readonly body = computed((): Change | undefined => {
+    const { mode, perWorker, newWorkerAt, workersPerWorkspace } = this.draft();
+    const body: Change = {
+      ...(mode ? { mode: mode.text as QueueMode } : {}),
+      ...(perWorker ? { perWorker: this.perWorker() } : {}),
+      ...(newWorkerAt ? { newWorkerAt: this.newWorkerAt() } : {}),
+      ...(workersPerWorkspace ? { workersPerWorkspace: this.perWorkspace() } : {}),
     };
     return Object.keys(body).length ? body : undefined;
+  });
+
+  /** For each changed setting that somebody else changed since: to what, and what Save does. */
+  protected readonly meanwhile = computed((): Readonly<Partial<Record<Setting, string>>> => {
+    const queue = this.queue();
+    const valid = {
+      mode: true,
+      perWorker: this.perWorker() !== undefined,
+      newWorkerAt: this.newWorkerAt() !== undefined,
+      workersPerWorkspace: this.perWorkspace() !== undefined,
+    };
+    const said: Partial<Record<Setting, string>> = {};
+    for (const setting of SETTINGS) {
+      const typed = this.draft()[setting];
+      if (typed?.changedBy === undefined) continue;
+      said[setting] =
+        `${typed.changedBy ?? 'Somebody'} changed this to ${wordOf(SET[setting](queue))} meanwhile.` +
+        (valid[setting] ? ` Save sets it to ${wordOf(typed.text.trim())}.` : '');
+    }
+    return said;
   });
 
   protected readonly invalid = computed(() => {
@@ -314,7 +429,7 @@ export class QueueSettings {
         : []),
       ...(draft.newWorkerAt !== undefined && this.newWorkerAt() === undefined
         ? [
-            `Next worker when this many are left: a whole number from ${NEW_WORKER_AT_RANGE.min} to ${NEW_WORKER_AT_RANGE.max}.`,
+            `Start the next worker: a whole number from ${NEW_WORKER_AT_RANGE.min} to ${NEW_WORKER_AT_RANGE.max}.`,
           ]
         : []),
       ...((draft.perWorker !== undefined || draft.newWorkerAt !== undefined) && this.tooMany()
@@ -352,14 +467,44 @@ export class QueueSettings {
     callback: () => this.reset(),
   };
 
+  constructor() {
+    effect(() => {
+      const queue = this.queue();
+      untracked(() => this.hold(queue));
+    });
+  }
+
+  /** Holds the draft against a queue that was read again. */
+  private hold(queue: WorkQueueView): void {
+    const before = this.held;
+    this.held = queue;
+    if (!before) return;
+    const next: Partial<Record<Setting, Typed>> = {};
+    for (const setting of SETTINGS) {
+      const typed = this.draft()[setting];
+      const set = SET[setting](queue);
+      if (!typed || same(typed.text, set)) continue;
+      const { text, was, changedBy } = typed;
+      if (set === was) next[setting] = { text, was };
+      else if (set === SET[setting](before)) next[setting] = { text, was, changedBy };
+      else next[setting] = { text, was, changedBy: queue.settings.changedBy };
+    }
+    this.draft.set(next);
+  }
+
   protected text(event: Event): string {
     return (event.target as HTMLInputElement).value;
   }
 
-  protected change(change: Draft): void {
-    this.saved.set(false);
+  protected change(setting: Setting, text: string): void {
+    this.savedAt.set(undefined);
     this.refusal.set(null);
-    this.draft.update((draft) => ({ ...draft, ...change }));
+    const set = SET[setting](this.queue());
+    const { [setting]: typed, ...others } = this.draft();
+    // Back to what is set is no change, or Save would undo what somebody else sets meanwhile.
+    this.draft.set(
+      same(text, set) ? others : { ...others, [setting]: { was: set, ...typed, text } },
+    );
   }
 
   private reset(): void {
@@ -372,12 +517,14 @@ export class QueueSettings {
     if (!body || this.invalid() || this.locked()) return;
     this.busy.set(true);
     this.refusal.set(null);
-    this.saved.set(false);
+    this.savedAt.set(undefined);
     try {
       const queue = await this.setting.run({ body });
       this.draft.set({});
-      this.saved.set(true);
-      if (queue) this.changedTo.emit(queue);
+      if (queue) {
+        this.savedAt.set(queue.settings.changedAt);
+        this.changedTo.emit(queue);
+      }
     } catch (failure) {
       const refusal = workersRefusal('settings', failure);
       if (refusal.forbidden) {

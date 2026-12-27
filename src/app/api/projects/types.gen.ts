@@ -286,7 +286,7 @@ export type DeskTriggerEvent = {
      */
     projectSlug: string;
     /**
-     * What follows the item in brackets. For wait: the wait's own label on one line, cut at 120 characters, then how it ended, e.g. qprgs-rr-277 live: matched; the turn the desk was given is in the message. Of a line stored before there was one, the first line of that turn, cut the same way
+     * What the event says of the item. For wait: the wait's own label on one line, cut at 120 characters, then how it ended, e.g. qprgs-rr-277 live: matched; the turn the desk was given is in the message. Of a line stored before there was one, the first line of that turn, cut the same way
      */
     label: string | null;
     /**
@@ -387,7 +387,7 @@ export type DeskTriggerMessage = {
  */
 export type DeskOpening = {
     /**
-     * The text the desk would get, but for the name of its trigger message. Empty for another project than the platform's own
+     * The text the desk would get, but for its first line, which names the trigger message then. Empty for another project than the platform's own
      */
     message: string;
     /**

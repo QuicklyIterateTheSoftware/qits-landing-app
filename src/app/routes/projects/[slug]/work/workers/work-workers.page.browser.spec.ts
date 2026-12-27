@@ -100,6 +100,7 @@ describe('WorkWorkersPage (screenshots)', () => {
 
   it('asks before a worker is decommissioned, and names its tickets', async () => {
     const { element, frame } = await shown(ON);
+    await expect.element(element.getByText('It waits for release request')).toBeVisible();
     await element.getByRole('button', { name: 'Decommission worker-1' }).click();
     const question = element.getByRole('alertdialog', { name: 'Decommission worker-1?' });
     await expect.element(question).toMatchTextContent('These tickets become unassigned');
