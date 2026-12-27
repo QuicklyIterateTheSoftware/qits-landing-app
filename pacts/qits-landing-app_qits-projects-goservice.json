@@ -7974,7 +7974,8 @@
         "body": {
           "content": {
             "mode": "DRY",
-            "open": 5,
+            "newWorkerAt": 6,
+            "perWorker": 12,
             "workersPerWorkspace": 2
           },
           "contentType": "application/json",
@@ -8002,7 +8003,8 @@
             "settings": {
               "changedAt": "2026-01-01T00:00:00Z",
               "changedBy": "dev",
-              "open": 5,
+              "newWorkerAt": 6,
+              "perWorker": 12,
               "workersPerWorkspace": 2
             },
             "waiting": 0,
@@ -8051,7 +8053,15 @@
                 }
               ]
             },
-            "$.settings.open": {
+            "$.settings.newWorkerAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.perWorker": {
               "combine": "AND",
               "matchers": [
                 {
@@ -11844,7 +11854,7 @@
                 "id": "00000000-0000-4000-8000-000000000002",
                 "lastDetail": null,
                 "lastStatus": 200,
-                "message": "You are the delivery desk of project contract-00000001. Run `qits help guide` and follow your brief. Its guide-hash is 0000000000000000: re-read the guide only when that differs from the hash you last read. Then act on what happened below. (desk trigger 00000000-0000-4000-8000-000000000002, since 2026-01-01T00:00:00Z)\n\nMoved to VERIFIED:\n- contract-00000001-1580 (Desk triggers read door)\n\nNeeds your approval:\n- contract-service-rr-7 (Release qits-1580; waits on manual-review: a person approves), fold 5eed5eed",
+                "message": "Desk trigger 00000000-0000-4000-8000-000000000002 · guide 0000000000000000\n- Moved to VERIFIED: contract-00000001-1580 (Desk triggers read door)\n- Needs your approval: contract-service-rr-7 (Release qits-1580; waits on manual-review: a person approves), fold 5eed5eed",
                 "openedAt": "2026-01-01T00:00:00Z",
                 "queuePosition": null,
                 "state": "DELIVERED"
@@ -12125,7 +12135,7 @@
                 "id": "00000000-0000-4000-8000-000000000002",
                 "lastDetail": null,
                 "lastStatus": 200,
-                "message": "You are the delivery desk of project contract-00000001. Run `qits help guide` and follow your brief. Its guide-hash is 0000000000000000: re-read the guide only when that differs from the hash you last read. Then act on what happened below. (desk trigger 00000000-0000-4000-8000-000000000002, since 2026-01-01T00:00:00Z)\n\nComments to @desk:\n- contract-00000001-1 (Desk mentions carry their comment; from contract-seeder)",
+                "message": "Desk trigger 00000000-0000-4000-8000-000000000002 · guide 0000000000000000\n- Comment to @desk: contract-00000001-1, from contract-seeder",
                 "openedAt": "2026-01-01T00:00:00Z",
                 "queuePosition": null,
                 "state": "DELIVERED"
@@ -32092,14 +32102,17 @@
             "settings": {
               "changedAt": "2026-01-01T00:00:00Z",
               "changedBy": "dana.weber",
-              "open": 2,
+              "newWorkerAt": 0,
+              "perWorker": 2,
               "workersPerWorkspace": 1
             },
             "waiting": 0,
             "workers": [
               {
                 "id": "",
-                "note": null
+                "note": "it has had its 2 items",
+                "waitsFor": null,
+                "waitsSince": null
               }
             ]
           },
@@ -32292,7 +32305,15 @@
                 }
               ]
             },
-            "$.settings.open": {
+            "$.settings.newWorkerAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.perWorker": {
               "combine": "AND",
               "matchers": [
                 {
@@ -32327,6 +32348,14 @@
               ]
             },
             "$.workers[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].note": {
               "combine": "AND",
               "matchers": [
                 {
@@ -32394,7 +32423,8 @@
             "settings": {
               "changedAt": null,
               "changedBy": null,
-              "open": 10,
+              "newWorkerAt": 5,
+              "perWorker": 10,
               "workersPerWorkspace": 1
             },
             "waiting": 0,
@@ -32426,7 +32456,15 @@
                 }
               ]
             },
-            "$.settings.open": {
+            "$.settings.newWorkerAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.perWorker": {
               "combine": "AND",
               "matchers": [
                 {
@@ -32535,20 +32573,23 @@
                 "title": "Round the totals"
               }
             ],
-            "note": null,
+            "note": "1 in work, the next worker comes at 0",
             "open": 1,
             "passedAt": "2026-01-01T00:00:00Z",
             "settings": {
               "changedAt": "2026-01-01T00:00:00Z",
               "changedBy": "dana.weber",
-              "open": 1,
+              "newWorkerAt": 0,
+              "perWorker": 1,
               "workersPerWorkspace": 1
             },
             "waiting": 1,
             "workers": [
               {
                 "id": "00000000-0000-4000-8000-000000000002",
-                "note": "It is at work, and hands its items over at the end of its turn."
+                "note": "It is at work, and hands its items over at the end of its turn.",
+                "waitsFor": null,
+                "waitsSince": null
               }
             ]
           },
@@ -32730,6 +32771,14 @@
                 }
               ]
             },
+            "$.note": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.open": {
               "combine": "AND",
               "matchers": [
@@ -32764,7 +32813,15 @@
                 }
               ]
             },
-            "$.settings.open": {
+            "$.settings.newWorkerAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.perWorker": {
               "combine": "AND",
               "matchers": [
                 {
@@ -32899,20 +32956,23 @@
                 "title": "Round the totals"
               }
             ],
-            "note": null,
+            "note": "1 in work, the next worker comes at 0",
             "open": 1,
             "passedAt": "2026-01-01T00:00:00Z",
             "settings": {
               "changedAt": "2026-01-01T00:00:00Z",
               "changedBy": "dana.weber",
-              "open": 1,
+              "newWorkerAt": 0,
+              "perWorker": 1,
               "workersPerWorkspace": 1
             },
             "waiting": 1,
             "workers": [
               {
                 "id": "00000000-0000-4000-8000-000000000002",
-                "note": null
+                "note": "it has had its 1 items",
+                "waitsFor": "release request contract-qits-rr-368 to end",
+                "waitsSince": "2026-01-01T00:00:00Z"
               }
             ]
           },
@@ -33094,6 +33154,14 @@
                 }
               ]
             },
+            "$.note": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.open": {
               "combine": "AND",
               "matchers": [
@@ -33128,7 +33196,15 @@
                 }
               ]
             },
-            "$.settings.open": {
+            "$.settings.newWorkerAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.perWorker": {
               "combine": "AND",
               "matchers": [
                 {
@@ -33167,6 +33243,31 @@
               "matchers": [
                 {
                   "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].note": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].waitsFor": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].waitsSince": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
                 }
               ]
             }
@@ -33329,7 +33430,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
                 }
               ]
             },
@@ -33444,14 +33546,14 @@
             "enabled": true,
             "workers": [
               {
-                "activity": null,
+                "activity": "WAITING",
                 "createdAt": "2026-01-01T00:00:00Z",
                 "createdBy": null,
                 "endingAt": null,
                 "endingBy": null,
                 "heldBecause": null,
                 "id": "00000000-0000-4000-8000-000000000002",
-                "lastActivityAt": null,
+                "lastActivityAt": "2026-01-01T00:00:00Z",
                 "name": "worker-1",
                 "node": null,
                 "openItems": [
@@ -33461,9 +33563,9 @@
                     "title": "Export the invoices as CSV"
                   }
                 ],
-                "runState": "QUEUED",
+                "runState": "RUNNING",
                 "startRefusal": null,
-                "state": "STARTED"
+                "state": "WORKING"
               }
             ]
           },
@@ -33495,6 +33597,14 @@
                 }
               ]
             },
+            "$.workers[*].activity": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.workers[*].createdAt": {
               "combine": "AND",
               "matchers": [
@@ -33510,6 +33620,15 @@
                 {
                   "match": "regex",
                   "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.workers[*].lastActivityAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
                 }
               ]
             },
