@@ -2731,9 +2731,11 @@ qits-1947): `freezeScreenshots({ routes })` in `setup.ts` and
 `screenshotReferences({ freezes: true })` in `vitest-browser.config.ts` keep every passing
 screenshot as an HTML file (the element, its CSS, the route and the recorded answers its test
 showed) under the spec's path, and `manifest.json` names the route tree, every freeze and the
-freezes of each route (page specs only, as in the ledger). They are gitignored working-tree files
-since qits-3013: `npm run test:browser` rewrites them, and the screenshot-baselines automation
-uploads them and commits their references under `.baselines/`. A changed page, component or style changes its freezes: QA
+freezes of each route (page specs only, as in the ledger). It may store repeated `records`,
+`triggers` and `dataMarks` lists once, in a top-level `shared` that a freeze indexes (qits-5383).
+They are gitignored working-tree files since qits-3013: `npm run test:browser` rewrites them, and
+the screenshot-baselines automation uploads them and commits their references under `.baselines/`.
+A changed page, component or style changes its freezes: QA
 fails a freeze that differs from what the run writes as stale `screenshot-baselines`. Never edit a
 freeze or its reference by hand; run `qits release-request regenerate --kind screenshot-baselines`.
 
@@ -2741,7 +2743,8 @@ The UI builder (qits-1951, `projects/<slug>/components/<repo>/ui-builder`, linke
 of FRONTEND and APP repositories; its Routes, Entities and Outcomes in the shell's sidebar since
 qits-2493, see the repository sidebar above) reads a frontend's published freezes back through
 `RoutesBundles` (`core/ui-builder/routes-bundles.ts`, `qitsResource`s over `docs.operations.ts`): the `@routes/` site whose newest version's
-`git.repository.name` is the repository, its `manifest.json`, and a freeze's HTML and the bundle's
+`git.repository.name` is the repository, its `manifest.json` (`asManifest` expands its `shared`
+lists, qits-5383), and a freeze's HTML and the bundle's
 `assets/*` on demand. The site and the file path go out as the generated client encodes them, each
 one segment (`%40routes%2Fqits-landing`, `work%2Fboard-desktop-light.html`), which the docs store
 reads (qits-2409; the `literalDocsPaths` rewrite is gone), and the specs expect that spelling. A freeze is drawn in `<iframe sandbox="allow-same-origin" [srcdoc]>`, never with
@@ -3036,6 +3039,7 @@ the push uploads only files whose hash changed and keeps the reference of a scre
 not render (a test that skipped itself). `npm run baselines:pull` downloads the files for your checkout, and a compare-mode `npm run
 test:browser` pulls first (`scripts/pull-baselines.mjs`; `QITS_BASELINES_PULL=0` skips it offline; it
 needs a `qits` CLI with `artifacts baselines`, so `qits update`). A tag's baselines are retrievable by
-checking it out and pulling; history before this change still holds the old files. `styles.css`
-excludes the baselines from Tailwind's class sources explicitly, so the generated CSS does not depend
+checking it out and pulling only while that release is still pinned: the GC deletes the baselines
+that no branch and no pinned release names (qits-5380); history before this change still holds the
+old files. `styles.css` excludes the baselines from Tailwind's class sources explicitly, so the generated CSS does not depend
 on what has been pulled.

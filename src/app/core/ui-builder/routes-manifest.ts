@@ -5,6 +5,10 @@ import { readDataMarks, type DataMark } from './data-marks';
  * the `manifest.json` of the bundle, read as file content, and the pure functions the UI builder
  * (qits-1951) draws from it. The manifest is a file the release publishes, not an API answer, so
  * its type lives here and {@link asManifest} checks its shape at run time.
+ *
+ * The file may store repeated lists once (qits-5383): a top-level `shared` holds `records`,
+ * `triggers` and `dataMarks`, each a list of lists, and a freeze's field of the same name may be
+ * an index into it. {@link asManifest} expands the indexes; the types here are the expanded shape.
  */
 
 /** One route of the app's route tree, as `describeRoutes` wrote it. */
@@ -325,6 +329,27 @@ const isFired = (value: unknown): value is FiredOutcome =>
   isKind(value['kind']) &&
   isStringOrNull(value['freeze']);
 
+/** The freeze fields the file may give as an index into `shared` (qits-5383). */
+const SHARED_FIELDS = ['records', 'triggers', 'dataMarks'] as const;
+
+/**
+ * A freeze as listed, with each index into `shared` replaced by the list it names, by reference. An
+ * index `shared` does not hold stays a number, which the checks then read as any malformed value.
+ */
+function withSharedLists(freeze: unknown, shared: unknown): unknown {
+  if (!isObject(freeze)) return freeze;
+  let expanded = freeze;
+  for (const field of SHARED_FIELDS) {
+    const index = freeze[field];
+    if (typeof index !== 'number') continue;
+    const lists = isObject(shared) ? shared[field] : undefined;
+    if (Array.isArray(lists) && Number.isInteger(index) && index >= 0 && index < lists.length) {
+      expanded = { ...expanded, [field]: lists[index] };
+    }
+  }
+  return expanded;
+}
+
 /** `value` when it is one of `values`, else null: an unknown kind or width never fails the bundle. */
 const known = <T>(values: readonly T[], value: unknown): T | null =>
   values.includes(value as T) ? (value as T) : null;
@@ -424,6 +449,9 @@ function readOutcomes(value: unknown): ManifestOutcomes | 'invalid' | undefined 
  * `value` as a manifest when it has the manifest's shape (the fields above; others are ignored),
  * else null. The bundle is read as JSON, not through a schema, so this is the only check it gets.
  *
+ * A freeze's indexes into `shared` (qits-5383) are expanded first, so the rules below see the lists.
+ * The result has no `shared`, and `value` is not changed.
+ *
  * The outcomes (qits-2006) never fail the manifest: a freeze without `triggers` is an older bundle's
  * and valid, and a malformed `outcomes` section or `triggers` list reads as `outcomes: 'invalid'`
  * (the malformed `triggers` dropped), so the routes still show.
@@ -442,8 +470,11 @@ function readOutcomes(value: unknown): ManifestOutcomes | 'invalid' | undefined 
  */
 export function asManifest(value: unknown): RoutesManifest | null {
   if (!isObject(value)) return null;
-  const { routes, freezes: listed, byRoute } = value;
+  const { routes, byRoute, shared } = value;
   if (!Array.isArray(routes) || !routes.every(isRoute)) return null;
+  const listed = Array.isArray(value['freezes'])
+    ? value['freezes'].map((freeze) => withSharedLists(freeze, shared))
+    : value['freezes'];
   if (!Array.isArray(listed) || !listed.every(isFreeze)) return null;
   let freezes: readonly Freeze[] = listed.every(hasKnownShape)
     ? listed
@@ -460,11 +491,14 @@ export function asManifest(value: unknown): RoutesManifest | null {
     freezes = freezes.map(({ triggers: _dropped, ...freeze }) => freeze);
   }
   if (freezes.some((freeze) => freeze.dataMarks !== undefined)) {
-    freezes = freezes.map((freeze) =>
-      freeze.dataMarks === undefined
-        ? freeze
-        : { ...freeze, dataMarks: readDataMarks(freeze.dataMarks) },
-    );
+    // Freezes may share one list (qits-5383): read each list once.
+    const read = new Map<unknown, readonly DataMark[]>();
+    freezes = freezes.map((freeze) => {
+      if (freeze.dataMarks === undefined) return freeze;
+      const dataMarks = read.get(freeze.dataMarks) ?? readDataMarks(freeze.dataMarks);
+      read.set(freeze.dataMarks, dataMarks);
+      return { ...freeze, dataMarks };
+    });
   }
   if (freezes.some((freeze) => 'connectivity' in freeze)) {
     freezes = freezes.map((freeze) => {
