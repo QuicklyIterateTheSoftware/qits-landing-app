@@ -4090,6 +4090,12 @@
     },
     {
       "provider": "qits-release-service",
+      "state": "a failed release request with its measured use",
+      "operationId": "getReleaseRequestUsage",
+      "route": "projects/:slug/releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
       "state": "a finalized release request that kept the preparation of its fold",
       "operationId": "getReleaseRequestBuilds",
       "route": "projects/:slug/releases/requests/:requestId"
