@@ -23840,7 +23840,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request-usage",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/releases/requests/:requestId"
           }
         }
       },
