@@ -130,6 +130,25 @@ describe('WorkLayout (screenshots)', () => {
       .toBeVisible();
   });
 
+  // qits-5498: the filter by holder, above every tab's page but Orphaned's.
+  it('filters the page and the counts by who holds the work', async () => {
+    const { opened, locate, frame, work } = await shown('in-progress');
+    work.flush(await goldenMaster('an epic in detail', 'listProjectWork'));
+    await opened.settled();
+    const filter = locate().getByRole('combobox', { name: 'Assigned to' });
+    const labels = [...(filter.element() as HTMLSelectElement).options].map((option) =>
+      option.textContent?.trim(),
+    );
+    expect(labels.slice(0, 2)).toEqual(['Everyone', 'Unassigned']);
+    const holder = labels.find((label) => label?.startsWith('dana.weber'))!;
+    await filter.selectOptions(holder);
+    await opened.settled();
+    expect((filter.element() as HTMLSelectElement).selectedOptions[0].textContent?.trim()).toBe(
+      holder,
+    );
+    await expect.element(frame).toMatchScreenshot('assigned-to', { kind: 'DATA' });
+  });
+
   it('hides the counts while the work is loading', async () => {
     const { opened, locate, frame, work } = await shown('archive');
     const element = locate();

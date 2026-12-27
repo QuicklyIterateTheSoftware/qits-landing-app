@@ -198,6 +198,12 @@ export interface FrameReads {
    */
   readonly work?: string;
   /**
+   * qits-projects' `listOrphanedWork` of the open project: whose holder is gone, for the work
+   * section's filter (`AssigneeFilter`, qits-5498). The Orphaned page's own spec passes
+   * `'unanswered'`. Default `'a project with orphaned work'`: none of it is in the work above.
+   */
+  readonly orphans?: string;
+  /**
    * qits-projects' `listWork` of the OPEN issues of all projects: the shell's desk badge on every
    * page (`AllOpenIssues`, qits-5417), and the Desk's own list. Default `'a project with no work'`:
    * no badge.
@@ -260,6 +266,12 @@ const FRAME_READS: readonly FrameRead[] = [
     // The work pages' reads, one recording for each (qits-5108, `isWorkListUrl`).
     matches: (url) => isWorkListUrl(url),
     answer: (state) => goldenMaster(state, 'listProjectWork'),
+  },
+  {
+    key: 'orphans',
+    fallback: 'a project with orphaned work',
+    matches: (url) => /^\/projects\/api\/projects\/[^/?]+\/work\/orphaned$/.test(url),
+    answer: (state) => goldenMaster(state, 'listOrphanedWork'),
   },
   {
     key: 'openIssues',

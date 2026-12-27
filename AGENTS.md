@@ -93,7 +93,8 @@ step event naming it, which moves where it runs and what it does there, qits-396
 `ReleaseRequestAutomationChanged` naming it, which also reads its automations again, qits-5158). The
 Components page and the project cards read a project's repositories again after a
 `SCMPublishCommit` to the wrapper's main branch (their resources' `refreshOn`, `movesWrapper`). The work pages read the
-open project's work again after `EntityTransitioned` naming it (`entities[].projectId`) or an item it needs (qits-5428): never the
+open project's work again after `EntityTransitioned` naming it (`entities[].projectId`) or an item it needs (qits-5428), and after
+`EntityAssigned` naming it (qits-5498): never the
 whole list (qits-5108), but `SelectedWork`'s narrow reads (`core/work/work-queries.ts`: `active=true`,
 the VERIFIED items, the DONE features and the DONE tasks, merged by qualified id), and the whole list only
 while the Archive, or the page of an item those reads lack, wants the closed items (`wantClosed`,
@@ -171,9 +172,16 @@ a write that takes the item from a holder sends `overwriteAssignee=true` (`editP
 the ids read are bound once a recording has them (`heldBy`). An id is never shown.
 
 Work whose holder is gone (qits-5036): the Orphaned tab (`work/orphaned`, `WorkOrphanedPage`), the
-address qits-projects' issue about it links to, lists `ORPHANED_WORK` (`listOrphanedWork`). Only that
-page reads it, so its tab has no count. A 503 means "not known now" and shows the service's message,
+address qits-projects' issue about it links to, lists `ORPHANED_WORK` (`listOrphanedWork`). Its tab
+has no count: the other tabs read it for the filter below, that page for itself. A 503 means "not known now" and shows the service's message,
 never an empty list. It reads again after `ORPHANED_WORK_EVENTS` (`core/work/orphaned-work.ts`).
+
+"Assigned to" (qits-5498, `AssigneeFilter`, `core/work/assignee-filter.ts`; drawn by `WorkLayout`)
+filters every work tab but Orphaned, and the tabs' counts, by holder: Everyone, Unassigned, then each
+holder of the work read, "(Orphan)" behind one that is gone. A tab's page draws `AssigneeFilter.graph`;
+an item's own page reads `SelectedWork.graph`, never filtered. A feature or a task has no holder: it
+goes with its epic. Who is gone is qits-projects' answer (`ORPHANED_WORK`: it asks qits-idp for users
+and qits-workspaces for agents), never worked out here; on a 503 nobody is marked, and the page says so.
 
 The refinement room (qits-3086, ported from qits-projects-frontend's room at
 `:project/work/:number/refinement`): `projects/<slug>/work/detail/<qualified id>/refinement`

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { exit, outcomes, QitsExit, sourceMark } from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
+import { AssigneeFilter } from '$core/work/assignee-filter';
 import { SelectedWork } from '$core/work/selected-work';
 import { WorkCriteriaReads, type WorkCriteria } from '$core/work/work-criteria';
 import type { WorkEntry } from '$core/work/work.consumes';
@@ -213,11 +214,12 @@ const REFINED = 'REFINED';
 })
 export class WorkSchedulePage {
   protected readonly work = inject(SelectedWork);
+  private readonly filter = inject(AssigneeFilter);
   private readonly selected = inject(SelectedProject);
   private readonly moves = inject(WorkMoves);
   private readonly criteria = inject(WorkCriteriaReads);
 
-  private readonly lists = computed(() => this.work.graph().scheduling());
+  private readonly lists = computed(() => this.filter.graph().scheduling());
 
   /** The qualified ids the person ticked in "To schedule". */
   protected readonly picked = signal<ReadonlySet<string>>(new Set());

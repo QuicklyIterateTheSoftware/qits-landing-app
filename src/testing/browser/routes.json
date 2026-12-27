@@ -4448,6 +4448,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a project with orphaned work",
+      "operationId": "listOrphanedWork",
+      "route": "projects/:slug/work/acceptance"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/acceptance"
@@ -4494,6 +4500,12 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
+      "route": "projects/:slug/work/archive"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with orphaned work",
+      "operationId": "listOrphanedWork",
       "route": "projects/:slug/work/archive"
     },
     {
@@ -5232,6 +5244,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a project with orphaned work",
+      "operationId": "listOrphanedWork",
+      "route": "projects/:slug/work/in-progress"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/in-progress"
@@ -5332,6 +5350,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a project with orphaned work",
+      "operationId": "listOrphanedWork",
+      "route": "projects/:slug/work/refinement"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/refinement"
@@ -5372,6 +5396,12 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
+      "route": "projects/:slug/work/schedule"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with orphaned work",
+      "operationId": "listOrphanedWork",
       "route": "projects/:slug/work/schedule"
     },
     {

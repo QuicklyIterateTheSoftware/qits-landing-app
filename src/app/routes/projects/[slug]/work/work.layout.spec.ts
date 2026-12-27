@@ -1,5 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+  type TestRequest,
+} from '@angular/common/http/testing';
 import { Component, DestroyRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -11,6 +15,7 @@ import { client as workspacesClient } from '../../../../api/workspaces/client.ge
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { IN_PROGRESS_VIEW_KEY, InProgressViewStore } from '$core/work/in-progress-view';
 import { SelectedWork, WORK_REFRESH_DEBOUNCE_MS } from '$core/work/selected-work';
+import type { WorkEntry } from '$core/work/work.consumes';
 import { goldenMaster, workspacesGoldenMaster } from '../../../../../testing/golden-masters';
 import { WorkLayout } from './work.layout';
 import { expectNoProjectWorkRead, flushProjectWork } from '../../../../../testing/project-work';
@@ -86,7 +91,10 @@ describe('WorkLayout', () => {
   });
 
   /** The section at `tab`, with the project list answered and the work requested. */
-  async function shown(tab: string) {
+  async function shown(
+    tab: string,
+    orphans: Parameters<TestRequest['flush']> = [{ entities: [] }],
+  ) {
     const harness = await RouterTestingHarness.create();
     const navigated = harness.navigateByUrl(`/projects/${project.slug}/work/${tab}`);
     await settle();
@@ -97,6 +105,7 @@ describe('WorkLayout', () => {
     await settle();
     TestBed.tick();
     await settle();
+    http.expectOne(`/projects/api/projects/${project.slug}/work/orphaned`).flush(...orphans);
     const element = harness.routeNativeElement as HTMLElement;
     const links = () => [...element.querySelectorAll<HTMLAnchorElement>('nav[aria-label=Work] a')];
     const counts = () =>
@@ -163,6 +172,102 @@ describe('WorkLayout', () => {
     TestBed.tick();
     await settle();
     expect(counts()).toEqual([2, 4, 9, 2, 4, undefined]);
+  });
+
+  describe('Assigned to (qits-5498)', () => {
+    const STATE = 'a project with work in every status';
+    const entities: WorkEntry[] = goldenMaster(STATE, 'listProjectWork').entities;
+    const [epic, ticket] = ['EPIC', 'TICKET'].map(
+      (archetype) =>
+        entities.find((e) => e.archetype === archetype && e.status === 'REPORTED')!.qualifiedId!,
+    );
+    /** The recorded work, its REPORTED epic held by a user and its REPORTED ticket by an agent. */
+    const held = {
+      entities: entities.map((e): WorkEntry => {
+        if (e.qualifiedId === epic)
+          return { ...e, assignee: 'dana.weber', assigneeType: 'USER', assigneeId: 'u-1' };
+        if (e.qualifiedId === ticket)
+          return { ...e, assignee: 'red-fox', assigneeType: 'AGENT', assigneeId: 'a-1' };
+        return e;
+      }),
+    };
+    const answer = async (harness: RouterTestingHarness, body: typeof held) => {
+      TestBed.tick();
+      await settle();
+      flushProjectWork(http, project.slug, body);
+      await settle();
+      await harness.fixture.whenStable();
+    };
+    const parts = (harness: RouterTestingHarness) => {
+      const select = harness.routeNativeElement!.querySelector('select')!;
+      const options = () => [...select.options].map((o) => o.textContent?.trim());
+      const choose = async (label: string) => {
+        select.value = [...select.options].find((o) => o.textContent?.trim() === label)!.value;
+        select.dispatchEvent(new Event('change'));
+        await harness.fixture.whenStable();
+      };
+      return { select, options, choose };
+    };
+
+    it('offers every holder, marks the gone one, and counts what the choice keeps', async () => {
+      const { harness, counts } = await shown('refinement', [
+        { entities: [{ qualifiedId: ticket }] },
+      ]);
+      await answer(harness, held);
+      const { options, choose, select } = parts(harness);
+      expect(options()).toEqual(['Everyone', 'Unassigned', 'dana.weber', 'red-fox (Orphan)']);
+      expect(counts()).toEqual([2, 4, 9, 2, undefined, undefined]);
+      await choose('red-fox (Orphan)');
+      expect(counts()).toEqual([1, 0, 0, 0, undefined, undefined]);
+      await choose('Unassigned');
+      expect(counts()).toEqual([0, 4, 9, 2, undefined, undefined]);
+      // It stays on another tab, and Orphaned has none.
+      await harness.navigateByUrl(`/projects/${project.slug}/work/acceptance`);
+      expect(select.selectedOptions[0].textContent?.trim()).toBe('Unassigned');
+      const hidden = () => select.closest('div')!.classList.contains('hidden');
+      expect(hidden()).toBe(false);
+      await harness.navigateByUrl(`/projects/${project.slug}/work/orphaned`);
+      expect(hidden()).toBe(true);
+    });
+
+    it('marks nobody and says so when it is not known who is gone', async () => {
+      const { harness } = await shown('refinement', [
+        { message: 'qits-idp does not answer' },
+        { status: 503, statusText: 'Service Unavailable' },
+      ]);
+      await answer(harness, held);
+      const { options } = parts(harness);
+      expect(options()).toEqual(['Everyone', 'Unassigned', 'dana.weber', 'red-fox']);
+      const note = [...harness.routeNativeElement!.querySelectorAll('span')].find((span) =>
+        span.textContent?.includes('not known now which holders are gone'),
+      )!;
+      expect(note.classList.contains('hidden')).toBe(false);
+    });
+
+    it('reads the work and who is gone again when a holder changes', async () => {
+      const { harness } = await shown('refinement');
+      await answer(harness, held);
+      const { options, choose, select } = parts(harness);
+      await choose('red-fox');
+      events.next({
+        name: 'EntityAssigned',
+        payload: JSON.stringify({ projectId: project.slug, projectSlug: project.slug }),
+      } as DomainEvent);
+      await new Promise((resolve) => setTimeout(resolve, WORK_REFRESH_DEBOUNCE_MS + 50));
+      http
+        .expectOne(`/projects/api/projects/${project.slug}/work/orphaned`)
+        .flush({ entities: [] });
+      await answer(harness, {
+        entities: held.entities.map((e): WorkEntry =>
+          e.qualifiedId === ticket
+            ? { ...e, assignee: 'dana.weber', assigneeType: 'USER', assigneeId: 'u-1' }
+            : e,
+        ),
+      });
+      // The chosen one stays offered, though it holds nothing now.
+      expect(options()).toEqual(['Everyone', 'Unassigned', 'dana.weber', 'red-fox']);
+      expect(select.selectedOptions[0].textContent?.trim()).toBe('red-fox');
+    });
   });
 
   // qits-2051: the In Progress page's view setting, beside (not inside) its tab's link.
@@ -323,6 +428,10 @@ describe('WorkLayout', () => {
     vi.advanceTimersByTime(WORK_REFRESH_DEBOUNCE_MS);
     vi.useRealTimers();
     await settle();
+    // Who is gone may have changed too (`AssigneeFilter`, qits-5498).
+    TestBed.tick();
+    await settle();
+    http.expectOne(`/projects/api/projects/${project.slug}/work/orphaned`).flush({ entities: [] });
     await answered('a project with no work');
     expect(counts()).toEqual([0, 0, 0, 0, undefined, undefined]);
     // The open workspaces follow qits-workspaces' agent events, not a work item's move (qits-1270).
