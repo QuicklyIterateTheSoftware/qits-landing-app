@@ -166,6 +166,7 @@ class PinnedPage {}
 const OPEN_ISSUES_READ = '/projects/api/work?archetype=ISSUE&status=OPEN';
 const NO_OPEN_ISSUE = 'a project with no work';
 const TWO_OPEN_ISSUES = 'two projects with open issues';
+const CUT_OPEN_ISSUES = 'more open issues than the limit of a list';
 
 describe('ShellLayout (screenshots)', () => {
   const PLATFORM_DOMAIN = 'qits.example.test';
@@ -1275,6 +1276,15 @@ describe('ShellLayout (screenshots)', () => {
       )
       .toBeVisible();
     await expect.element(layout).toMatchScreenshot('desk-open-issues', { kind: 'DATA' });
+  });
+
+  it('says on the desk icon that more issues are open than were listed (qits-5417)', async () => {
+    await page.viewport(1280, 800);
+    const { fixture, layout } = await renderProject('/work/acceptance', undefined, CUT_OPEN_ISSUES);
+    const icon = deskIcon(fixture);
+    expect(icon.getAttribute('aria-label')).toBe('Desk, 1+ open issues');
+    expect(icon.querySelector('span')?.textContent?.trim()).toBe('1+');
+    await expect.element(layout).toMatchScreenshot('desk-open-issues-cut', { kind: 'DATA' });
   });
 
   it('shows no badge on the desk icon with no open issue (qits-2976)', async () => {

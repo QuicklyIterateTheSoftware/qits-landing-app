@@ -616,7 +616,7 @@ export type EntityTransition = {
     ticketType?: TicketType;
     impetus?: string;
     /**
-     * Who holds an epic or a ticket: the name of a user or of a live agent of the project; user:<name> or agent:<name> where both have the name. The present holder restated is never refused.
+     * Who holds an epic or a ticket: the name of a user or of a live agent, of the item's project first and else of any; user:<name> or agent:<name> where both have the name. The present holder restated is never refused.
      */
     assignee?: string;
     assigneeType?: AssigneeType;
@@ -1783,7 +1783,7 @@ export type WorkChildCreate = {
      */
     repositoryId?: string;
     /**
-     * What the child waits for (qits-1903): each entry a work item of the same project and the status it must reach, a release request, a branch or a date (qits-5194).
+     * What the child waits for (qits-1903): each entry a work item of any project and the status it must reach, a release request, a branch or a date (qits-5194).
      */
     needs?: Array<WorkNeedWrite>;
 };
@@ -1873,7 +1873,7 @@ export type WorkCreate = {
      */
     impetus?: string;
     /**
-     * Who holds an epic or a ticket: the name of a user or of a live agent of the project; user:<name> or agent:<name> where both have the name. The present holder restated is never refused.
+     * Who holds an epic or a ticket: the name of a user or of a live agent, of the item's project first and else of any; user:<name> or agent:<name> where both have the name. The present holder restated is never refused.
      */
     assignee?: string;
     assigneeType?: AssigneeType;
@@ -1898,7 +1898,7 @@ export type WorkCreate = {
      */
     tags?: Array<WorkTag>;
     /**
-     * An issue's one related work item of the same project, by qualified id or UUID.
+     * An issue's one related work item, of any project, by qualified id or UUID.
      */
     relatedTo?: string;
     /**
@@ -1906,7 +1906,7 @@ export type WorkCreate = {
      */
     errorIssue?: string;
     /**
-     * What an epic, a ticket, a feature or a task waits for (qits-1903): each entry a work item of the same project and the status it must reach. Refused on an issue.
+     * What an epic, a ticket, a feature or a task waits for (qits-1903): each entry a work item of any project and the status it must reach. Refused on an issue.
      */
     needs?: Array<WorkNeedWrite>;
 };
@@ -2076,9 +2076,13 @@ export type WorkEntityWorkspaces = {
 };
 
 /**
- * A project's work entities, in tree order.
+ * Work entities: a project's in tree order, or those of all projects, newest first.
  */
 export type WorkList = {
+    /**
+     * true: the limit left out items that match the filters too. Absent when the list is whole.
+     */
+    truncated?: boolean;
     entities: Array<EntitySummary>;
 };
 
@@ -2087,7 +2091,7 @@ export type WorkList = {
  */
 export type WorkNeedWrite = {
     /**
-     * The needed work item of the same project — an epic, a ticket, a feature or a task — by qualified id or UUID; never the item itself.
+     * The needed work item, of any project — an epic, a ticket, a feature or a task — by qualified id or UUID; never the item itself.
      */
     item?: string;
     /**
@@ -2139,7 +2143,7 @@ export type WorkPatch = {
      */
     ticketType?: string;
     /**
-     * Who holds an epic or a ticket: the name of a user or of a live agent of the project; user:<name> or agent:<name> where both have the name. Null or blank clears the assignee. The present holder restated is never refused.
+     * Who holds an epic or a ticket: the name of a user or of a live agent, of the item's project first and else of any; user:<name> or agent:<name> where both have the name. Null or blank clears the assignee. The present holder restated is never refused.
      */
     assignee?: string | null;
     /**
@@ -2187,7 +2191,7 @@ export type WorkPatch = {
      */
     tags?: Array<WorkTag> | null;
     /**
-     * What an epic, a ticket, a feature or a task waits for (qits-1903), the whole list: each entry a work item of the same project and the status it must reach. Editable at every status, outside every scope freeze; an empty array or null clears them. A transition never changes them.
+     * What an epic, a ticket, a feature or a task waits for (qits-1903), the whole list: each entry a work item of any project and the status it must reach. Editable at every status, outside every scope freeze; an empty array or null clears them. A transition never changes them.
      */
     needs?: Array<WorkNeedWrite> | null;
     /**
@@ -2252,7 +2256,7 @@ export type WorkStatusMove = {
      */
     outcome?: WorkOutcome | null;
     /**
-     * The item that answers for the drop, by qualified id (<projectSlug>-<n>) or UUID: required with outcome DUPLICATE, RESOLVED_ELSEWHERE or SUPERSEDED, refused with OBSOLETE, INVALID or WONT_DO and with any move not into DROPPED. It must name an item of the same project, never the item itself. Reopening clears it.
+     * The item that answers for the drop, by qualified id (<projectSlug>-<n>) or UUID: required with outcome DUPLICATE, RESOLVED_ELSEWHERE or SUPERSEDED, refused with OBSOLETE, INVALID or WONT_DO and with any move not into DROPPED. It may name an item of any project, never the item itself. Reopening clears it.
      */
     supersededBy?: string | null;
     /**
@@ -5613,11 +5617,11 @@ export type ListWorkData = {
          */
         errorIssue?: string;
         /**
-         * At most this many items (1 to 200, by default 200), the first after filtering and ordering.
+         * At most this many items (1 to 200, by default 200, and all with assigneeId), the first after filtering and ordering.
          */
         limit?: number;
         /**
-         * priority: the backlog order instead of oldest first — bugs first, then priority (highest first), then oldest by createdAt, then id.
+         * priority: the backlog order instead of newest first — bugs first, then priority (highest first), then oldest by createdAt, then id.
          */
         order?: 'priority';
         /**
@@ -5684,7 +5688,7 @@ export type CreateWorkData = {
 
 export type CreateWorkErrors = {
     /**
-     * Every complaint about the body in one message: not an object, no or an unknown archetype, a property the create schema does not list, a missing required one, a value of the wrong shape, a parent of the wrong kind, a repository outside the project; or an assignee that names no user and no live agent of the project (the message lists the names), or one of each
+     * Every complaint about the body in one message: not an object, no or an unknown archetype, a property the create schema does not list, a missing required one, a value of the wrong shape, a parent of the wrong kind, a repository outside the project; or an assignee that names no user and no live agent, or a name that several projects' agents have (the message lists the names), or one of each
      */
     400: Refusal;
     /**
@@ -5811,7 +5815,7 @@ export type TransitionWorkData = {
 
 export type TransitionWorkErrors = {
     /**
-     * Every violation of the stated post-state, in one message; or an assignee that names no user and no live agent of the project (the message lists the names), or one of each
+     * Every violation of the stated post-state, in one message; or an assignee that names no user and no live agent, or a name that several projects' agents have (the message lists the names), or one of each
      */
     400: Refusal;
     /**
@@ -5964,7 +5968,7 @@ export type PatchWorkData = {
 
 export type PatchWorkErrors = {
     /**
-     * Every complaint about the body in one message: not an object, empty, a property that is a move or server-owned or unknown, one the archetype has no slot for, a null where the property cannot be cleared, a value of the wrong shape; or an assignee that names no user and no live agent of the project (the message lists the names), or one of each
+     * Every complaint about the body in one message: not an object, empty, a property that is a move or server-owned or unknown, one the archetype has no slot for, a null where the property cannot be cleared, a value of the wrong shape; or an assignee that names no user and no live agent, or a name that several projects' agents have (the message lists the names), or one of each
      */
     400: Refusal;
     /**
@@ -6023,7 +6027,7 @@ export type PutWorkData = {
 
 export type PutWorkErrors = {
     /**
-     * Every violation of the stated state, in one message; or an assignee that names no user and no live agent of the project (the message lists the names), or one of each
+     * Every violation of the stated state, in one message; or an assignee that names no user and no live agent, or a name that several projects' agents have (the message lists the names), or one of each
      */
     400: Refusal;
     /**
@@ -7176,7 +7180,7 @@ export type SetWorkStatusData = {
 
 export type SetWorkStatusErrors = {
     /**
-     * No target; a move into DROPPED without an outcome; an outcome or a supersededBy on a move not into DROPPED; DUPLICATE, RESOLVED_ELSEWHERE or SUPERSEDED without supersededBy; OBSOLETE, INVALID or WONT_DO with one; or a supersededBy naming no item, an item of another project, or the item itself. Each names the rule
+     * No target; a move into DROPPED without an outcome; an outcome or a supersededBy on a move not into DROPPED; DUPLICATE, RESOLVED_ELSEWHERE or SUPERSEDED without supersededBy; OBSOLETE, INVALID or WONT_DO with one; or a supersededBy naming no item, or the item itself. Each names the rule
      */
     400: Refusal;
     /**

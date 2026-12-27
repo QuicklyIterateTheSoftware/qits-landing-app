@@ -41,6 +41,11 @@ export class AllOpenIssues {
     openIssues(this.resource.hasValue() ? (this.resource.value()?.entities ?? []) : []),
   );
 
+  /** Whether more issues are open than the service listed. */
+  readonly truncated = computed(
+    () => this.resource.hasValue() && this.resource.value()?.truncated === true,
+  );
+
   /** Whether the last read failed: how many issues are open is not known then. */
   readonly failed = computed(() => readFailed(this.resource));
 

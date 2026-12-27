@@ -9375,6 +9375,155 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-open-issue-count",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-open-issue-count: listWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "more open issues than the limit of a list",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "secondProjectId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/projects/api/work",
+        "query": {
+          "archetype": [
+            "ISSUE"
+          ],
+          "limit": [
+            "1"
+          ],
+          "status": [
+            "OPEN"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "entities": [
+              {
+                "archetype": "ISSUE",
+                "createdAt": "2026-01-01T00:00:00Z",
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-1",
+                "status": "OPEN",
+                "title": "Decide the retention of the logs"
+              }
+            ],
+            "truncated": true
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.entities": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.entities[*].projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.truncated": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "listWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-open-issue-count",
             "kind": "ui",
             "route": "desk"
           }
@@ -9409,17 +9558,19 @@
             "entities": [
               {
                 "archetype": "ISSUE",
+                "createdAt": "2026-01-01T00:00:00Z",
                 "projectSlug": "contract-00000001",
                 "qualifiedId": "contract-00000001-1",
                 "status": "OPEN",
-                "title": "Lift the runner lease"
+                "title": "Decide the retention of the logs"
               },
               {
                 "archetype": "ISSUE",
+                "createdAt": "2026-01-01T00:00:00Z",
                 "projectSlug": "contract-00000001",
                 "qualifiedId": "contract-00000001-1",
                 "status": "OPEN",
-                "title": "Lift the runner lease"
+                "title": "Decide the retention of the logs"
               }
             ]
           },
@@ -9451,6 +9602,19 @@
                 },
                 {
                   "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
                 }
               ]
             },
@@ -9839,17 +10003,19 @@
             "entities": [
               {
                 "archetype": "ISSUE",
+                "createdAt": "2026-01-01T00:00:00Z",
                 "projectSlug": "contract-00000001",
                 "qualifiedId": "contract-00000001-1",
                 "status": "OPEN",
-                "title": "Lift the runner lease"
+                "title": "Decide the retention of the logs"
               },
               {
                 "archetype": "ISSUE",
+                "createdAt": "2026-01-01T00:00:00Z",
                 "projectSlug": "contract-00000001",
                 "qualifiedId": "contract-00000001-1",
                 "status": "OPEN",
-                "title": "Lift the runner lease"
+                "title": "Decide the retention of the logs"
               }
             ]
           },
@@ -9881,6 +10047,19 @@
                 },
                 {
                   "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
                 }
               ]
             },

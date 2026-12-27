@@ -62,14 +62,17 @@ export const PROJECT_CARD_WORK = [
 
 /**
  * `OPEN_ISSUES` (`work.operations.ts`, qits-5417): the open issues of all projects (`listWork`), each
- * by its qualified id and title, with the project it belongs to.
+ * by its qualified id and title, with the project it belongs to and when it was raised; `truncated`
+ * when more are open than the service lists.
  */
 export const LIST_OPEN_ISSUES = [
+  'truncated',
   'entities[].qualifiedId',
   'entities[].projectSlug',
   'entities[].title',
   'entities[].archetype',
   'entities[].status',
+  'entities[].createdAt',
 ] as const;
 
 /** The open issues of all projects, as `OPEN_ISSUES` reads them. */

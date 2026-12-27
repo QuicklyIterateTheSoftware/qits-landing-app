@@ -1,4 +1,4 @@
-import { deskLabel, mayNameIssue, openIssues } from './open-issues';
+import { deskLabel, mayNameIssue, openIssueCount, openIssues } from './open-issues';
 
 describe('openIssues', () => {
   it('counts only the OPEN issues', () => {
@@ -10,6 +10,21 @@ describe('openIssues', () => {
         { archetype: 'ISSUE', status: 'OPEN' },
       ]),
     ).toHaveLength(2);
+  });
+
+  it('puts the oldest first, whatever order the service lists them in (qits-5417)', () => {
+    const issue = (createdAt: string) =>
+      ({ archetype: 'ISSUE', status: 'OPEN', createdAt }) as const;
+    const [old, mid, late] = [
+      '2026-12-01T10:00:00Z',
+      '2026-12-01T10:00:00.5Z',
+      '2026-12-02T09:00:00Z',
+    ];
+    expect(openIssues([issue(late), issue(mid), issue(old)]).map((i) => i.createdAt)).toEqual([
+      old,
+      mid,
+      late,
+    ]);
   });
 });
 
@@ -33,6 +48,12 @@ describe('deskLabel', () => {
 
   it('names the desk alone with no open issue', () => {
     expect(deskLabel(0)).toBe('Desk');
+  });
+
+  it('says that more are open than were listed (qits-5417)', () => {
+    expect(deskLabel(200, false, true)).toBe('Desk, 200+ open issues');
+    expect(openIssueCount(200, true)).toBe('200+');
+    expect(openIssueCount(200, false)).toBe('200');
   });
 
   it('carries the count, singular for one', () => {

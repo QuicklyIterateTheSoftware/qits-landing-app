@@ -1492,7 +1492,8 @@ The top bar's menus, and the sidebar's agents menu, are built on `ui/components/
 bar holds the same five at every width (qits-2792): the nodes, version bumps, notifications, the
 open project's release requests and the desk icon (`open-project-desk`; the phone's burger entry
 for it is gone). The Desk is the platform's (qits-5417): its icon shows on every page, with or
-without a project open, and leads to `/desk`, the open issues of all projects and the messages to
+without a project open, and leads to `/desk`, the open issues of all projects (oldest first; the
+service lists at most the 200 newest, and page and icon, `200+`, say when more are open) and the messages to
 the one delivery desk, that of `qits` (`DELIVERY_DESK_PROJECT`). `/projects/<slug>/desk` redirects.
 
 The nodes menu (`app-nodes-menu`, `patterns/system/nodes-menu/`, qits-3963) reads qits-system's

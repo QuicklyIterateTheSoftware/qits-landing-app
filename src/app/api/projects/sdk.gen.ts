@@ -628,7 +628,7 @@ export const listProjectWorkWorkspaces = <ThrowOnError extends boolean = false>(
 /**
  * Where each VERIFIED ticket's wrapper closing stands
  *
- * One row per ticket at VERIFIED, ordered by number: its wrapper branch, the wrapper ledger row's step and version, the request the row names (id, qualified id, state, approval state) and the verdict of the platform's close rules — NO_REQUEST, IN_FLIGHT, CLOSING (the platform moves it to DONE) or UNPROVEN (ended without proof on the ledger; only the git host can still close it). Asks the git host for no branch (only which repository is the wrapper) and qits-release for each ticket's ledger row and request; when qits-release cannot be read the whole answer is a 502. An unknown project is a 404.
+ * One row per ticket at VERIFIED, ordered by number: its wrapper branch, the wrapper ledger row's step and version, the request the row names (id, qualified id, state, approval state) and the verdict of the platform's close rules — NO_REQUEST, IN_FLIGHT, CLOSING (the platform moves it to DONE) or UNPROVEN (ended without proof on the ledger; only the git host can still close it). While the ticket's branch is under way in another project's wrapper, the row is that one's. Branches in repositories that are no wrapper are not looked at, and hold the ticket too. Asks the git host for no branch (only which repository is the wrapper) and qits-release for each ticket's ledger row and request; when qits-release cannot be read the whole answer is a 502. An unknown project is a 404.
  */
 export const listWrapperClosings = <ThrowOnError extends boolean = false>(options: Options<ListWrapperClosingsData, ThrowOnError>): RequestResult<ListWrapperClosingsResponses, ListWrapperClosingsErrors, ThrowOnError> => (options.client ?? client).get<ListWrapperClosingsResponses, ListWrapperClosingsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -840,7 +840,7 @@ export const stopRefinementSession = <ThrowOnError extends boolean = false>(opti
 /**
  * List the work of all projects
  *
- * The rows of GET /projects/api/projects/{project}/work of every project, flat and oldest first; projectSlug names the project of each. It needs at least one of archetype, status and assigneeId: the work of all projects is never answered whole. The other filters and order are those of one project's list. It answers at most limit items, 200 without one: the first after filtering and ordering. Every role that may read one project's work may read all.
+ * The rows of GET /projects/api/projects/{project}/work of every project, flat and newest first; projectSlug names the project of each. It needs at least one of archetype, status and assigneeId: the work of all projects is never answered whole. The other filters and order are those of one project's list. It answers at most limit items, 200 without one: the first after filtering and ordering, and truncated says that it left some out. With assigneeId and without limit it answers all, also those at an end: qits-workspaces settles an agent's claims by this list, and what it leaves out loses its push right. Every role that may read one project's work may read all.
  */
 export const listWork = <ThrowOnError extends boolean = false>(options?: Options<ListWorkData, ThrowOnError>): RequestResult<ListWorkResponses, ListWorkErrors, ThrowOnError> => (options?.client ?? client).get<ListWorkResponses, ListWorkErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
