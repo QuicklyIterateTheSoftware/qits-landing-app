@@ -10,7 +10,7 @@ import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/maintenance/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { goldenMaster, maintenanceGoldenMaster } from '../../../../testing/golden-masters';
-import { BUMP_EVENTS, BumpsMenu, REFRESH_DEBOUNCE_MS } from './bumps-menu';
+import { BUMP_EVENTS, bumpState, BumpsMenu, REFRESH_DEBOUNCE_MS } from './bumps-menu';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -18,6 +18,15 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 /** Where a bump's link leads, and the open project's page: they render nothing. */
 @Component({ template: '' })
 class Stub {}
+
+describe('bumpState', () => {
+  it('says how each bump stands, and does not call pact states owed', () => {
+    const labels = ['HELD', 'BLOCKED', 'READY', 'NEXT_RELEASE'].map(
+      (reason) => bumpState({ reason }).label,
+    );
+    expect(labels).toEqual(['IN FLIGHT', 'WAITING', 'OWED', 'NEXT RELEASE']);
+  });
+});
 
 describe('BumpsMenu', () => {
   let http: HttpTestingController;

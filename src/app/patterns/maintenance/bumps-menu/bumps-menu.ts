@@ -34,10 +34,12 @@ const CHIP = {
 
 /**
  * How an owed bump stands, in a word (qits-4019): `HELD` is in flight — a release request carries
- * it; `BLOCKED` waits on other owed repositories; `READY` waits for room.
+ * it; `BLOCKED` waits on other owed repositories; `READY` waits for room. `NEXT_RELEASE` is not
+ * owed: only pact states moved, and the repository's next release request takes them along.
  */
 export function bumpState(entry: StandingEntry): { label: string; tone: keyof typeof CHIP } {
   if (entry.reason === 'HELD') return { label: 'IN FLIGHT', tone: 'running' };
+  if (entry.reason === 'NEXT_RELEASE') return { label: 'NEXT RELEASE', tone: 'neutral' };
   if (entry.reason === 'BLOCKED') return { label: 'WAITING', tone: 'waiting' };
   return { label: 'OWED', tone: 'neutral' };
 }
@@ -46,8 +48,8 @@ export function bumpState(entry: StandingEntry): { label: string; tone: keyof ty
  * The top bar's bumps menu (a lighthouse): every version bump owed across the platform, as
  * qits-maintenance's standing has it (qits-4019) — each owed repository, what its bump moves, and
  * how it stands: in flight (a release request carries it), waiting on the owed repositories it
- * names, or owed. The header counts them. Always shown, because bumps are the platform's, not a
- * project's.
+ * names, owed, or left to its next release (only pact states moved). The header counts the owed
+ * ones. Always shown, because bumps are the platform's, not a project's.
  *
  * It read `listPendingBumps` until qits-4019, which lists only the bump rows of the retired CI
  * path: with every bump written by a release request's pre-run, that list was always empty, and the
