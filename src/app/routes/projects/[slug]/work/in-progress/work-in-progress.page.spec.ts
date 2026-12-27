@@ -60,7 +60,14 @@ describe('WorkInProgressPage', () => {
   async function shown(titles: string[]) {
     const list = goldenMaster('a project exists', 'listProjects');
     const project = list.entries[0].project;
-    const work = goldenMaster(WORK, 'listProjectWork');
+    const recorded = goldenMaster(WORK, 'listProjectWork');
+    // Somebody holds each ticket: one nobody holds is on the Schedule tab (qits-5519).
+    const work = {
+      ...recorded,
+      entities: recorded.entities.map((e: { archetype: string }) =>
+        e.archetype === 'TICKET' ? { ...e, assignee: 'dana.weber' } : e,
+      ),
+    };
     const harness = await RouterTestingHarness.create();
     const navigated = harness.navigateByUrl(`/projects/${project.slug}/work/in-progress`);
     await settle();

@@ -169,16 +169,14 @@ export class AssigneeFilter {
   /** It is not known who is gone: the read failed, and no earlier answer is held. */
   readonly orphansUnknown = computed(() => this.orphans.status() === 'error');
 
-  /** The holders of the work read. */
-  readonly listed = computed(() => holdersOf(this.work.entries(), this.orphaned(), this.keyOf()));
+  /** The holders of all the work read. */
+  private readonly listed = computed(() => this.holdersAmong(this.work.entries()));
 
-  /** The chosen holders, {@link NOBODY} left out, as they are {@link listed}. One that holds nothing
+  /** The chosen holders, as they are {@link listed}. One that holds nothing
    * listed any more is not marked: whether it is gone is not known then. */
   readonly chosenHolders = computed((): readonly WorkHolder[] => {
     const listed = new Map(this.listed().map((holder) => [holder.key, holder]));
-    return this.current()
-      .filter((holder) => holder.key !== UNASSIGNED)
-      .map((holder) => listed.get(holder.key) ?? { ...holder, orphaned: false });
+    return this.current().map((holder) => listed.get(holder.key) ?? { ...holder, orphaned: false });
   });
 
   /** The open project's work that the choices keep. */
@@ -187,6 +185,11 @@ export class AssigneeFilter {
       ? new WorkGraph(assignedTo(this.work.entries(), this.choices(), this.keyOf()))
       : this.work.graph(),
   );
+
+  /** The holders of `entries`, some of the work read. */
+  holdersAmong(entries: readonly WorkEntry[]): readonly WorkHolder[] {
+    return holdersOf(entries, this.orphaned(), this.keyOf());
+  }
 
   /** Chooses `holder` (or {@link NOBODY}) too, or no longer. */
   toggle(holder: WorkHolder): void {

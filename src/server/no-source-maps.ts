@@ -7,9 +7,9 @@ const SOURCE_MAP = /\.map$/i;
  * Answers 404 for every `.map` path, present or not (qits-2767). Goes BEFORE `express.static`.
  *
  * The production build writes hidden source maps (`angular.json`, `sourceMap.hidden`): no bundle
- * names one, and the Dockerfile moves them out of `browser/` into its `sourcemaps` stage, which the
- * release publishes as the docs site `@sourcemaps/qits-landing` for qits-observability to read with
- * a bearer. The runtime image holds none. This is the second wall: should a map ever reach
+ * names one, and the release takes them out before it makes the image and publishes them as the docs
+ * site `@sourcemaps/qits-landing`, for qits-observability to read with a bearer. The runtime image
+ * holds none. This is the second wall: should a map ever reach
  * `browser/` again, the static files would hand the app's source to anyone who asks, so the answer
  * is decided by the name before the file system is looked at.
  */

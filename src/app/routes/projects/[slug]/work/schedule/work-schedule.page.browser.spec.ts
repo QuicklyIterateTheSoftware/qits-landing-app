@@ -36,8 +36,8 @@ describe('WorkSchedulePage (screenshots)', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
-    // As wide as the page was plus the sidebar, and tall enough for both lists.
-    await page.viewport(1040, 1000);
+    // As wide as the page was plus the sidebar, and tall enough for the lists.
+    await page.viewport(1040, 1400);
     TestBed.configureTestingModule({ providers: [provideAppRoute()] });
     http = TestBed.inject(HttpTestingController);
   });
@@ -91,7 +91,9 @@ describe('WorkSchedulePage (screenshots)', () => {
       await expect.element(locator).toMatchTextContent('Refined epic');
       await expect.element(locator).toMatchTextContent('Ready for dev ticket');
       await expect.element(locator).toMatchTextContent('It does what it says.');
-      await expect.element(locator).not.toMatchTextContent('Implementing ticket');
+      // A started ticket nobody holds waits here, a started epic does not (qits-5519).
+      await expect.element(locator).toMatchTextContent('Implementing ticket');
+      await expect.element(locator).not.toMatchTextContent('Implementing epic');
       if (picture === 'lists') {
         await expect.element(frame).toMatchScreenshot('lists', { kind: 'DATA' });
       }

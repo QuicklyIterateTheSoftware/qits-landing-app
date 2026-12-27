@@ -31,7 +31,7 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
  *
  * `DeploymentSpecParser.DEFAULT_UPSTREAM_PORT` is 8080 — the port every route the edge publishes
  * is forwarded to when `.config/qits/deployments.yml` says nothing — and that file deliberately
- * says nothing, because the two agreeing is cheaper than a key that can drift. The Dockerfile
+ * says nothing, because the two agreeing is cheaper than a key that can drift. The image
  * states `ENV PORT=8080` as well, so the value is visible to `docker inspect` rather than only to
  * whoever reads this line.
  *

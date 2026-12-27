@@ -47,7 +47,12 @@ class OneTicket {
   >;
   private readonly work = inject(SelectedWork);
   private readonly qualifiedId = routedQualifiedId();
-  readonly node = computed(() => nodeOf(this.work.graph().tree(this.view), this.qualifiedId));
+  /** The view's ticket; one started and held by nobody is on the Schedule tab (qits-5519). */
+  readonly node = computed(
+    () =>
+      nodeOf(this.work.graph().tree(this.view), this.qualifiedId) ??
+      nodeOf(this.work.graph().tree('schedule'), this.qualifiedId),
+  );
 }
 
 const EVERY_STATUS = 'a project with work in every status';
