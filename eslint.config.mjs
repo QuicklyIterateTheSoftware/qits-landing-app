@@ -2,6 +2,7 @@
 import tseslint from 'typescript-eslint';
 import qits from '@qits/angular/eslint';
 import emptyTextWaits from './scripts/eslint/empty-text-waits.mjs';
+import failedReadSaysSo from './scripts/eslint/failed-read-says-so.mjs';
 
 /**
  * The answers of `src/testing/browser/release-requests.ts` (qits-5158), beside the golden-master
@@ -117,10 +118,15 @@ export default tseslint.config(
   ...dataMarks(),
   {
     // qits-5076: a list's empty text never shows while it is loading or after a failed load.
+    // qits-5567: a read that fails is said.
     files: ['src/app/**/*.ts'],
     ignores: ['**/*.spec.ts'],
-    plugins: { app: { rules: { 'empty-text-waits': emptyTextWaits } } },
-    rules: { 'app/empty-text-waits': 'error' },
+    plugins: {
+      app: {
+        rules: { 'empty-text-waits': emptyTextWaits, 'failed-read-says-so': failedReadSaysSo },
+      },
+    },
+    rules: { 'app/empty-text-waits': 'error', 'app/failed-read-says-so': 'error' },
   },
 );
 

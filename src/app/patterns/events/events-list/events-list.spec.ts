@@ -69,6 +69,20 @@ describe('EventsList, live', () => {
     expect(reads()).toHaveLength(0);
   });
 
+  it('reads the list again when it cannot ask whose a frame is (qits-5567)', async () => {
+    const { turn, text } = await render();
+    events.next(untold('e-1'));
+    await turn();
+    reads()[0].flush({}, { status: 503, statusText: 'Service Unavailable' });
+    await turn();
+    await turn();
+    const [again, ...rest] = reads();
+    expect(rest).toHaveLength(0);
+    again.flush({ events: [untold('e-1')], nextCursor: null });
+    await turn();
+    expect(text()).toContain('UntoldEvent');
+  });
+
   it('asks qits-events whose a frame is that names a UUID alone, and shows it when listed', async () => {
     const { turn, text } = await render();
     events.next(untold('e-1'));

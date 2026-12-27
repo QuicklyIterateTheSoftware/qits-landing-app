@@ -294,7 +294,11 @@ export interface NavNote {
   // box (the page's actions, the board's headings) pins. Below 768px the document scrolls under the
   // pinned bar, so it is the bar's height; `<main>` sets it to 0 from 768px up, where `<main>` is
   // the scrolling box and the bar lies outside it. Outside the shell both are unset and read as 0.
-  host: { class: 'block [--app-header-h:3.5rem] [--app-pin-top:var(--app-header-h)]' },
+  // On a phone a toast lies over the page's foot (an agent's Send): the page scrolls that far on.
+  host: {
+    class:
+      'block [--app-header-h:3.5rem] [--app-pin-top:var(--app-header-h)] max-md:[&:has(ui-toast)_main]:pb-32',
+  },
   template: `
     <div
       class="grid min-h-screen grid-cols-[minmax(0,1fr)] grid-rows-[var(--app-header-h)_1fr] md:h-dvh md:min-h-0 md:grid-cols-[15rem_minmax(0,1fr)] md:grid-rows-[var(--app-header-h)_minmax(0,1fr)]"

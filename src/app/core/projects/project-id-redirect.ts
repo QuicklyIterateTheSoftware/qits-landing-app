@@ -36,6 +36,7 @@ export const projectIdToSlug: CanActivateFn = async (
   const id = route.paramMap.get('slug') ?? '';
   if (!PROJECT_ID.test(id) || !isPlatformBrowser(inject(PLATFORM_ID))) return true;
   const router = inject(Router);
+  // eslint-disable-next-line app/failed-read-says-so -- no name found: the guard goes on, and the page says what is wrong
   const { data } = await PROJECT_DETAIL.fetch({ path: { id } });
   const slug = data?.project?.slug;
   if (!slug || slug === id) return true;
