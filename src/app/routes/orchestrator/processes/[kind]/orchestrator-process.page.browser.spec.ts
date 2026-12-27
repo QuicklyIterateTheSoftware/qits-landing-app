@@ -1,7 +1,11 @@
 import { HttpTestingController, type TestRequest } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { outcomeRecords, type ScreenshotKind } from '@qits/angular/testing/browser';
+import {
+  outcomeRecords,
+  SCREENSHOT_VIEWPORTS,
+  type ScreenshotKind,
+} from '@qits/angular/testing/browser';
 import { page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../../../testing/browser/golden-master';
 import {
@@ -57,6 +61,8 @@ const PAST_A_POLL_MS = 30_000;
  * now's first press and Not now (`ask-orchestrator-run`), the confirmed Run now, started and
  * refused (`start-orchestrator-run`), and Dry run, started and refused
  * (`start-orchestrator-dry-run`). The shell's are shot once (`shootShellMenus`).
+ * The finished run's long summaries and error (qits-5461) stay inside their card, clamped there to
+ * four lines, and are whole in the open step.
  */
 describe('OrchestratorProcessPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -134,6 +140,52 @@ describe('OrchestratorProcessPage (screenshots)', () => {
   ) {
     await fitWholePage(opened);
     await shootWidth(opened.frame, name, width, kind);
+  }
+
+  /** The finished run in one width's viewport, and the summaries it records. */
+  async function renderAt(width: Width) {
+    const { opened, view } = await render(FINISHED);
+    const { width: w, height } = SCREENSHOT_VIEWPORTS[width];
+    await page.viewport(w, height);
+    await opened.settled();
+    const run = await goldenMaster(FINISHED, 'getProcessRun', ORCHESTRATOR);
+    const summary = (id: string) =>
+      (run as { steps: { id: string; summary: string }[] }).steps.find((s) => s.id === id)!.summary;
+    return { opened, view, summary };
+  }
+
+  /** Every line of `element`'s text ends at or before `box`'s right edge. */
+  function expectTextInside(element: Element, box: Element) {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const right = Math.max(...[...range.getClientRects()].map((r) => r.right));
+    expect(right, box.getAttribute('data-step') ?? 'the open step').toBeLessThanOrEqual(
+      box.getBoundingClientRect().right,
+    );
+  }
+
+  /** Opens a step no call is recorded of, and answers its read so. */
+  async function openWithoutCall(opened: OpenedRoute, id: string) {
+    await card(opened, id).click();
+    await opened.settled();
+    read(`/orchestrator/api/runs/${RUN_ID}/steps/${id}`).flush(null, {
+      status: 404,
+      statusText: 'Not Found',
+    });
+    await opened.settled();
+    const detail = opened.page.querySelector('[data-step-detail]')!;
+    await expect
+      .element(page.elementLocator(detail))
+      .toMatchTextContent('The service holds no call of this step.');
+    return detail;
+  }
+
+  /** The open step holds `summary` whole, unclamped and inside its section. */
+  function expectWhole(detail: Element, summary: string) {
+    const text = detail.querySelector(':scope > p')!;
+    expect(text.textContent?.trim()).toBe(summary);
+    expect(text.scrollHeight).toBeLessThanOrEqual(text.clientHeight + 1);
+    expectTextInside(text, detail);
   }
 
   /** The outcomes the test reached, as their marks name them. */
@@ -222,6 +274,40 @@ describe('OrchestratorProcessPage (screenshots)', () => {
     await shootWhole(opened, 'step', width);
     expect(reached()).toEqual(['open-orchestrator-step:opened']);
   });
+
+  it.each(WIDTHS)(
+    'keeps every step’s text inside its card, four lines at most (%s)',
+    async (width) => {
+      const { opened } = await renderAt(width);
+      const cards = [...opened.page.querySelectorAll('[data-step]')];
+      expect(cards.length).toBeGreaterThan(20);
+      for (const step of cards) {
+        expectTextInside(step, step);
+        const outcome = step.querySelector<HTMLElement>(':scope > span:nth-last-of-type(2)')!;
+        const line = parseFloat(getComputedStyle(outcome).lineHeight);
+        expect(outcome.getBoundingClientRect().height).toBeLessThanOrEqual(4 * line + 1);
+        if (step.getAttribute('data-step') === 'branches.stale') {
+          expect(outcome.scrollHeight).toBeGreaterThan(outcome.clientHeight);
+        }
+      }
+    },
+  );
+
+  it.each(WIDTHS)('open-orchestrator-step opened: a long summary is whole (%s)', async (width) => {
+    const { opened, summary } = await renderAt(width);
+    const detail = await openWithoutCall(opened, 'branches.stale');
+    expectWhole(detail, summary('branches.stale'));
+    await shootWhole(opened, 'long-step', width);
+  });
+
+  it.each(WIDTHS)(
+    'open-orchestrator-step opened: a long word stays inside the open step (%s)',
+    async (width) => {
+      const { opened, summary } = await renderAt(width);
+      const detail = await openWithoutCall(opened, 'usage.before');
+      expectWhole(detail, summary('usage.before'));
+    },
+  );
 
   it.each(WIDTHS)('open-orchestrator-step closed: a second press closes it (%s)', async (width) => {
     const { opened, view } = await stepOpened();

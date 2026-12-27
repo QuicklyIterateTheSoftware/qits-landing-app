@@ -313,7 +313,7 @@ interface ShownRunSource {
                           </td>
                           <td class="min-w-64 py-1.5 text-fg-soft">
                             <span
-                              class="line-clamp-2"
+                              class="line-clamp-2 wrap-anywhere"
                               [title]="row.summary ?? ''"
                               [fieldOf]="row"
                               [qitsField]="marks.summary"
@@ -445,7 +445,8 @@ interface ShownRunSource {
                                     >
                                   }
                                   <span
-                                    class="text-fg-soft"
+                                    class="line-clamp-4 wrap-anywhere text-fg-soft"
+                                    [title]="step.summary || step.error || ''"
                                     [fieldOf]="step"
                                     [qitsField]="marks.outcome"
                                     >{{ step.summary || step.error || none }}</span
@@ -518,14 +519,18 @@ interface ShownRunSource {
                               </dd>
                             </dl>
                             @if (step.summary) {
-                              <p class="mt-0 mb-3 text-sm" [fieldOf]="step" qitsField="summary">
+                              <p
+                                class="mt-0 mb-3 text-sm wrap-anywhere"
+                                [fieldOf]="step"
+                                qitsField="summary"
+                              >
                                 {{ step.summary }}
                               </p>
                             }
                             @if (step.error) {
                               <p
                                 role="alert"
-                                class="mt-0 mb-3 rounded-md border border-danger-line bg-danger-soft px-3 py-2 text-sm text-fg"
+                                class="mt-0 mb-3 rounded-md border border-danger-line bg-danger-soft px-3 py-2 text-sm wrap-anywhere text-fg"
                                 [fieldOf]="step"
                                 qitsField="error"
                               >
