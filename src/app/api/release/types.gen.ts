@@ -240,6 +240,19 @@ export type ReleaseAutomationsDto = {
 };
 
 /**
+ * Where one release request stands and runs: its queue and placement alone, as the request's own reads answer them.
+ */
+export type ReleaseRequestPlaceDto = {
+    qualifiedId: string;
+    queue: ReleaseQueueDto;
+    placement: ReleasePlacementDto;
+};
+
+export type ReleaseRequestPlacesDto = {
+    requests: Array<ReleaseRequestPlaceDto>;
+};
+
+/**
  * Where a release request or a step stands in the order the platform runs work (qits-3953). group: RUNNING (a step of it runs now), NEXT (a step waits at qits-system for a target or release memory, or for its turn on the target), WAITING (it waits for something else: its pipeline's earlier step, the object store, a request ahead of it, approval), STOPPED (it does not move by itself: a request that is REJECTED, CONFLICTED, SOURCE_MISSING or FAILED and not tried again, qits-4976; or a step, qits-3973, that has not started, whose request does not move by itself — REJECTED, CONFLICTED, SOURCE_MISSING, FAILED or ended — and before which nothing of its pipeline runs or asks for its lease; reason names the request's state and detail. A push folds the request again and makes new steps; a QA rerun or an approval moves it on), FINISHED (ended). The list reads answer in this order: RUNNING, then NEXT in the scheduler's order (qits-system grants release leases by the request's priority, then the run that started first, then the oldest ask: qits-3950, qits-3961), then WAITING, then STOPPED, then FINISHED newest first. position counts from 1 in NEXT across the whole answer, else null. predictedStartAt and predictedFinishAt come from the median duration of the last five good runs of the same step of the same repository; null when there is no such run.
  */
 export type ReleaseQueueDto = {
@@ -2299,6 +2312,60 @@ export type GetBranchFamilyResponses = {
 
 export type GetBranchFamilyResponse = GetBranchFamilyResponses[keyof GetBranchFamilyResponses];
 
+export type StreamReleaseRequestsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * The release request to follow: its qualified id, its id or the start of it.
+         */
+        request?: string;
+        /**
+         * The project whose release requests to follow: its slug, name or id.
+         */
+        project?: string;
+    };
+    url: '/release/api/live';
+};
+
+export type StreamReleaseRequestsErrors = {
+    /**
+     * Neither request nor project, or both
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * The name names several
+     */
+    409: ApiError;
+    /**
+     * The service is stopping, too many streams are open, or a service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type StreamReleaseRequestsError = StreamReleaseRequestsErrors[keyof StreamReleaseRequestsErrors];
+
+export type StreamReleaseRequestsResponses = {
+    /**
+     * OK
+     */
+    200: string;
+};
+
+export type StreamReleaseRequestsResponse = StreamReleaseRequestsResponses[keyof StreamReleaseRequestsResponses];
+
 export type GetReleasePreparersData = {
     body?: never;
     path?: never;
@@ -2832,6 +2899,61 @@ export type IgnoreParityEntryResponses = {
 };
 
 export type IgnoreParityEntryResponse = IgnoreParityEntryResponses[keyof IgnoreParityEntryResponses];
+
+export type ListReleaseRequestPlacesData = {
+    body?: never;
+    path: {
+        /**
+         * The project: its slug, name or id.
+         */
+        projectId: string;
+    };
+    query: {
+        /**
+         * The requests' qualified ids, separated by commas, at most 200.
+         */
+        requests: string;
+    };
+    url: '/release/api/projects/{projectId}/release-requests/places';
+};
+
+export type ListReleaseRequestPlacesErrors = {
+    /**
+     * No request is named, or more than 200
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type ListReleaseRequestPlacesError = ListReleaseRequestPlacesErrors[keyof ListReleaseRequestPlacesErrors];
+
+export type ListReleaseRequestPlacesResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseRequestPlacesDto;
+};
+
+export type ListReleaseRequestPlacesResponse = ListReleaseRequestPlacesResponses[keyof ListReleaseRequestPlacesResponses];
 
 export type GetProjectReleaseRequestData = {
     body?: never;
