@@ -5,22 +5,20 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page } from 'vitest/browser';
 import { EVENT_SOURCE } from '$core/events/domain-events';
 import { WEB_SOCKET } from '$core/platform/web-socket';
-import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
-import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
+import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
+import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { answerItemNeeds } from '../../../../testing/browser/item-needs';
 import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../../testing/browser/app-route';
-
-/** The project's work the agent pages read for their items' needs (qits-2494). */
-const WORK_WITH_NEEDS = 'a ticket that needs another';
+} from '../../../../testing/browser/app-route';
 
 /**
  * Screenshots of an agent's page inside the shell (`openRoute`), at the agent's bare URL: its
  * Overview tab, whose lists are `agent-overview.page.browser.spec.ts`'s. The project is qits-projects' recording ("a project exists");
  * the agent is qits-workspaces' `getAgent` of "an agent with a saved prompt draft" (the bug
- * ticket's agent, slot 1), the project's ACTIVE agents (the same read as the shell's agents menu)
+ * ticket's agent, slot 1), the ACTIVE agents (the same read as the shell's agents menu)
  * the same agent as "an agent whose workspace
  * is starting" lists it (no waits or attention: this agent is not among "a project with agents
  * needing attention"'s, which records a different fixture agent for the same ticket), and its slot
@@ -46,7 +44,7 @@ const NOW = new Date('2026-01-01T00:04:00Z');
 
 /** Items of two projects, one of them done. */
 const HELD = 'work of two projects that one agent holds';
-const TAKES_PART = 'a project with release requests an agent takes part in';
+const TAKES_PART = 'release requests of two projects an agent takes part in';
 
 /** The layout's own element: the routed page is a tab's, the Overview at the bare address. */
 function layoutOf(opened: OpenedRoute): HTMLElement {
@@ -97,15 +95,14 @@ describe('AgentLayout (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  /** Opens the agent's page and answers the agent, the project's agents as `agents` names. */
+  /** Opens the agent's page and answers the agent, the ACTIVE agents as `agents` names. */
   async function render(agents = STARTING) {
     // As wide as the page was, plus the sidebar.
     await page.viewport(1140, 900);
     const agent = await goldenMaster(AGENT, 'getAgent', 'qits-workspaces');
-    const opened = await openRoute(
-      (project) => `/projects/${project.slug}/releases/agents/${agent.agentId}`,
-      { agents, work: WORK_WITH_NEEDS },
-    );
+    const opened = await openRoute(`/agents/${agent.agentId}`, {
+      agents,
+    });
     return { opened, agent };
   }
 
@@ -113,15 +110,14 @@ describe('AgentLayout (screenshots)', () => {
   async function answerAgent(opened: OpenedRoute, agentId: string, body: object) {
     http.expectOne(`/workspaces/api/agents/${agentId}`).flush(body);
     await opened.settled();
-    const { slug } = opened.project;
+    await answerItemNeeds(http);
+    await opened.settled();
     http
       .expectOne(`/projects/api/work?assigneeId=${agentId}`)
       .flush(await goldenMaster(HELD, 'listWork'));
     http
-      .expectOne(
-        `/release/api/projects/${slug}/release-requests?state=all&agent=${agentId}&limit=21`,
-      )
-      .flush(await goldenMaster(TAKES_PART, 'listProjectReleaseRequests', 'qits-release'));
+      .expectOne(`/release/api/release-requests?state=all&agent=${agentId}&limit=21`)
+      .flush(await goldenMaster(TAKES_PART, 'listReleaseRequests', 'qits-release'));
     await opened.settled();
   }
 
@@ -152,7 +148,7 @@ describe('AgentLayout (screenshots)', () => {
     await expect.element(view).not.toMatchTextContent('waiting on you');
     await expect
       .element(view.getByRole('link', { name: `ws-${slot}` }))
-      .toHaveAttribute('href', `/projects/${project.slug}/workspaces/${slot}`);
+      .toHaveAttribute('href', `/workspaces/${slot}`);
     await expect.element(view.getByRole('region', { name: 'Starting' })).toBeVisible();
     // The start's log, beside the app's one domain-event stream (which the item's needs follow,
     // qits-2494).
@@ -202,7 +198,7 @@ describe('AgentLayout (screenshots)', () => {
       .click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-agent-workspace:open']);
-    expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/workspaces/${slot}`);
+    expect(TestBed.inject(Router).url).toBe(`/workspaces/${slot}`);
   });
 
   it.each([
@@ -220,9 +216,7 @@ describe('AgentLayout (screenshots)', () => {
     await tab.click();
     await leftFor(opened);
     expect(reached()).toEqual([`switch-agent-tab:${segment}`]);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/agents/${agent.agentId}/${segment}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/agents/${agent.agentId}/${segment}`);
     await expect.element(tab).toHaveAttribute('aria-current', 'page');
   });
 
@@ -236,9 +230,7 @@ describe('AgentLayout (screenshots)', () => {
     await tabs.getByRole('link', { name: 'Overview' }).click();
     await leftFor(opened);
     expect(reached()).toEqual(['switch-agent-tab:files', 'switch-agent-tab:overview']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/agents/${agent.agentId}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/agents/${agent.agentId}`);
   });
 
   it('shows a refused discard in the service’s words, and offers force', async () => {
@@ -268,8 +260,8 @@ describe('AgentLayout (screenshots)', () => {
     http
       .expectOne(`/workspaces/api/agents/${agent.agentId}`)
       .flush(null, { status: 500, statusText: 'Server Error' });
-    // The layout's read of the project's agents and the shell's agents menu's: both fail.
-    const active = `/workspaces/api/agents?projectId=${opened.project.slug}&state=ACTIVE`;
+    // The layout's read of the ACTIVE agents and the shell's agents menu's: both fail.
+    const active = `/workspaces/api/agents?state=ACTIVE`;
     for (const read of http.match(active)) {
       read.flush(null, { status: 500, statusText: 'Server Error' });
     }

@@ -1,28 +1,26 @@
-import { client as idpClient } from '../../../../../../api/idp/client.gen';
+import { client as idpClient } from '../../../api/idp/client.gen';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { client as releaseClient } from '../../../../../../api/release/client.gen';
-import { client as workspacesClient } from '../../../../../../api/workspaces/client.gen';
-import { provideHeyApiClient } from '../../../../../../api/workspaces/client/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
+import { client as workspacesClient } from '../../../api/workspaces/client.gen';
+import { provideHeyApiClient } from '../../../api/workspaces/client/client.gen';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
-import { SelectedProject } from '$core/projects/selected-project';
 import {
   workspacesGoldenMaster,
   workspacesGoldenMasters,
-} from '../../../../../../../testing/golden-masters';
+} from '../../../../testing/golden-masters';
 import {
   adhocAgent,
   provideSignedInAs,
   SOMEBODY,
   stopped,
   SUBJECTS_URL,
-} from '../../../../../../../testing/adhoc';
-import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
+} from '../../../../testing/adhoc';
+import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { AgentLayout } from './agent.layout';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -36,7 +34,7 @@ const AGENT_ID = agentIdOf(AGENT);
 
 /**
  * `AgentLayout` on qits-workspaces' recorded `getAgent` (the bug ticket's agent, slot 1) and the
- * slot "an agent whose workspace is starting" records; the project's ACTIVE agents, which carry the
+ * slot "an agent whose workspace is starting" records, with no project open; the ACTIVE agents, which carry the
  * waits and attention no published state records yet, inline.
  */
 describe('AgentLayout', () => {
@@ -47,7 +45,7 @@ describe('AgentLayout', () => {
       providers: [
         provideRouter([
           {
-            path: 'projects/:slug/releases/agents/:agentId',
+            path: 'agents/:agentId',
             component: AgentLayout,
             children: [
               { path: '', children: [] },
@@ -63,10 +61,6 @@ describe('AgentLayout', () => {
         provideTestPlatformOrigins(),
         provideSignedInAs(),
         {
-          provide: SelectedProject,
-          useValue: { slug: signal(SLUG), project: signal({ slug: SLUG }) },
-        },
-        {
           provide: EVENT_SOURCE,
           useValue: () => ({ onmessage: null, onerror: null, readyState: 0, close: () => {} }),
         },
@@ -79,16 +73,12 @@ describe('AgentLayout', () => {
   });
 
   afterEach(() => {
-    // The project list, which the stores behind the status lines' context read; not this page's.
-    http.match('/projects/api/projects');
-    // The open project's release requests, the status line's context (qits-2146).
-    http.match(`/release/api/projects/${SLUG}/release-requests`);
     http.verify();
   });
 
   async function open(agentId: string, tab = '') {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl(`/projects/${SLUG}/releases/agents/${agentId}${tab}`);
+    await harness.navigateByUrl(`/agents/${agentId}${tab}`);
     await settle();
     return harness;
   }
@@ -125,7 +115,7 @@ describe('AgentLayout', () => {
     http
       .expectOne(`/workspaces/api/agents/${AGENT_ID}`)
       .flush(workspacesGoldenMaster(AGENT, 'getAgent'));
-    http.expectOne(`/workspaces/api/agents?projectId=${SLUG}&state=ACTIVE`).flush(listed);
+    http.expectOne(`/workspaces/api/agents?state=ACTIVE`).flush(listed);
     await answered(harness);
     // The agent page asks nothing of the slot: only the agent's start, which no start runs.
     http
@@ -144,12 +134,10 @@ describe('AgentLayout', () => {
     expect(element.querySelector('[data-attention]')?.textContent).toContain(
       'Idle with no wait declared',
     );
-    expect(link('Prompt agent')?.getAttribute('href')).toBe(
-      `/projects/${SLUG}/releases/agents/${AGENT_ID}/chat`,
-    );
+    expect(link('Prompt agent')?.getAttribute('href')).toBe(`/agents/${AGENT_ID}/chat`);
     const workspace = element.querySelector('#agent-workspace');
     expect(workspace?.textContent?.trim()).toBe('Workspace');
-    expect(link('ws-1')?.getAttribute('href')).toBe(`/projects/${SLUG}/workspaces/1`);
+    expect(link('ws-1')?.getAttribute('href')).toBe(`/workspaces/1`);
     // The agent's own verbs, for a RUNNING agent; the container's are the workspace page's.
     expect(
       [...element.querySelectorAll('[role=group][aria-label=Agent] button')].map((b) =>
@@ -159,18 +147,14 @@ describe('AgentLayout', () => {
     expect(element.querySelector('[role=group][aria-label=Container]')).toBeNull();
     expect(
       [...element.querySelectorAll('nav[aria-label=Agent] a')].map((a) => a.getAttribute('href')),
-    ).toEqual(
-      ['', '/chat', '/files', '/terminal'].map(
-        (tab) => `/projects/${SLUG}/releases/agents/${AGENT_ID}${tab}`,
-      ),
-    );
+    ).toEqual(['', '/chat', '/files', '/terminal'].map((tab) => `/agents/${AGENT_ID}${tab}`));
     const current = () =>
       [...element.querySelectorAll('nav[aria-label=Agent] a[aria-current=page]')].map((a) =>
         a.textContent?.trim(),
       );
     expect(current()).toEqual(['Chat']);
     // The Overview lists the waits itself (qits-5254): the header leaves them out there.
-    await harness.navigateByUrl(`/projects/${SLUG}/releases/agents/${AGENT_ID}`);
+    await harness.navigateByUrl(`/agents/${AGENT_ID}`);
     await answered(harness);
     expect(current()).toEqual(['Overview']);
     expect(element.querySelector('[data-wait]')).toBeNull();
@@ -186,7 +170,7 @@ describe('AgentLayout', () => {
         status: 404,
         statusText: 'Not Found',
       });
-    http.expectOne(`/workspaces/api/agents?projectId=${SLUG}&state=ACTIVE`).flush({ agents: [] });
+    http.expectOne(`/workspaces/api/agents?state=ACTIVE`).flush({ agents: [] });
     await answered(harness);
     const element = harness.routeNativeElement as HTMLElement;
     const missing = [...element.querySelectorAll('p')].find((p) =>
@@ -201,9 +185,7 @@ describe('AgentLayout', () => {
     const agent = adhocAgent(extra);
     const harness = await open(agent.agentId);
     http.expectOne(`/workspaces/api/agents/${agent.agentId}`).flush(agent);
-    http
-      .expectOne(`/workspaces/api/agents?projectId=${SLUG}&state=ACTIVE`)
-      .flush({ agents: [agent] });
+    http.expectOne(`/workspaces/api/agents?state=ACTIVE`).flush({ agents: [agent] });
     await answered(harness);
     http
       .expectOne(`/workspaces/api/agents/${agent.agentId}/active-process`)
@@ -255,7 +237,7 @@ describe('AgentLayout', () => {
     http
       .expectOne(`/workspaces/api/agents/${AGENT_ID}`)
       .flush({ ...(workspacesGoldenMaster(AGENT, 'getAgent') as object), ...extra });
-    http.expectOne(`/workspaces/api/agents?projectId=${SLUG}&state=ACTIVE`).flush(listed);
+    http.expectOne(`/workspaces/api/agents?state=ACTIVE`).flush(listed);
     await answered(harness);
     http
       .expectOne(`/workspaces/api/agents/${AGENT_ID}/active-process`)

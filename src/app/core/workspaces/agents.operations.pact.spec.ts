@@ -13,12 +13,11 @@ import type { InteractionSlug } from '../../interactions';
 import { workspacesGoldenMasters as masters } from '../../../testing/golden-masters';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import {
+  ACTIVE_AGENTS,
+  ACTIVE_SLOTS,
   AGENT_DETAIL,
   AGENT_START,
   ITEM_AGENTS,
-  LIST_PROJECT_ACTIVE_AGENTS,
-  LIST_WRAPPER_AGENTS,
-  LIST_WRAPPER_SLOTS,
   NAMED_AGENT,
   REFERABLE_AGENTS,
   SLOT_AGENTS,
@@ -34,28 +33,22 @@ import { LEFT_OUT_FIELDS } from './agents.consumes';
  * `pacts/qits-landing-app_qits-workspaces-service.json` beside `workspaces.store.pact.spec.ts`'s
  * and the writes' parts:
  *
- * - "an agent named by its work item" (`show-project-workspaces`, qits-4912): the wrapper's slots,
- *   asked for by its name and the project's slug — one RUNNING on a target;
- * - "a project with workspace slots hosting agents" (`show-project-workspaces`): every agent, the
- *   improvement ticket's QUEUED one with no slot among them. Moved here from
- *   `agents.store.pact.spec.ts` with `AgentsStore.loadProject`;
+ * - "workspaces of two projects" (`show-project-workspaces`, qits-5418): the slots of all projects,
+ *   each with its project;
  * - "an agent working on a ticket asked for by its qualified id" (`show-work-item-agent`,
  *   qits-4912): the item's ACTIVE agent, which its old agent address leads to;
- * - "a project with agents needing attention" (`show-project-agents`): the project's ACTIVE agents
- *   with their open waits and attention, the same request and state as the agents menu's
- *   `agents-menu` interaction, under the page's own trigger;
+ * - "agents of two projects waiting" (`show-project-agents`, `agents-menu`, qits-5418): the ACTIVE
+ *   agents of all projects, asked for by the state alone, each waiting on a release request of the
+ *   other project, whose slug the wait names;
  * - "a project with agents bound to work items" (`find-text-references`, qits-5272): every ACTIVE
- *   agent, to know the workspace or the ad-hoc agent a text names; and the same request under
- *   `list-assignable-agents` (qits-5428), the agents of other projects the Assignee field offers;
- * - `agents-menu` (qits-2146: the agents menu reads `LIST_PROJECT_ACTIVE_AGENTS` through
- *   `ProjectActiveAgents`; moved here from `agents.store.pact.spec.ts` unchanged, where the agent
- *   page's `AgentsStore.loadProjectAgents` makes the same request): "a project with agents needing
- *   attention", the project's ACTIVE agents with their open waits and attention; "a project with an
- *   agent overdue on a release request" (qits-2040), one agent whose release request has not moved
- *   for hours (`WAIT_OVERDUE` on a `RELEASE_REQUEST` wait) and which also waits on its item's
- *   comments, which the agent status links (epic qits-2000); "a project with agents starting up"
- *   (qits-2007), the agents as they come up, one per start-up `phase` (QUEUED with no slot,
- *   PROVISIONING, STARTING) and two READY (IDLE, BUSY), each with its `phaseSince`, which the
+ *   agent, to know the workspace or the ad-hoc agent a text names;
+ * - `agents-menu` in the older states, whose request also names a project, which the app no longer
+ *   does: "a project with agents needing attention", the agents with their open waits and attention;
+ *   "a project with an agent overdue on a release request" (qits-2040), one agent whose release
+ *   request has not moved for hours (`WAIT_OVERDUE` on a `RELEASE_REQUEST` wait) and which also waits
+ *   on its item's comments, which the agent status links (epic qits-2000); "a project with agents
+ *   starting up" (qits-2007), the agents as they come up, one per start-up `phase` (QUEUED with no
+ *   slot, PROVISIONING, STARTING) and two READY (IDLE, BUSY), each with its `phaseSince`, which the
  *   menu's chip reads.
  *
  * Moved here from `agents.store.pact.spec.ts` with `AgentsStore` (qits-2146), unchanged:
@@ -89,15 +82,15 @@ const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-workspaces-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
-const PROJECT = 'a project with workspace slots hosting agents';
+/** Agents of two projects, asked for by the state alone (qits-5418). */
+const TWO_PROJECTS = 'agents of two projects waiting';
+const SLOTS_OF_TWO = 'workspaces of two projects';
 const NEEDING_ATTENTION = 'a project with agents needing attention';
 const STARTING_UP = 'a project with agents starting up';
 const OVERDUE = 'a project with an agent overdue on a release request';
 const SLOT = 'a workspace slot hosting agents';
 const STARTING = 'an agent whose workspace is starting';
 const NO_WORKSPACES = 'a work item with no workspaces';
-/** The wrapper `invoices` of `contract-qits`, its slots asked for by the two names (qits-4912). */
-const NAMED = 'an agent named by its work item';
 /** A ticket's ACTIVE agent, asked for by the ticket's qualified id. */
 const ON_TICKET = 'an agent working on a ticket asked for by its qualified id';
 const AGENT = 'an agent with a saved prompt draft';
@@ -120,11 +113,11 @@ const always = (paths: readonly string[]) =>
   paths.filter((path) => !LEFT_OUT_FIELDS.has(path.slice(path.lastIndexOf('.') + 1)));
 
 /**
- * `PROJECT_AGENTS` as "a project with agents starting up" can bind it: no agent there waits on
+ * `LIST_ALL_ACTIVE_AGENTS` as "a project with agents starting up" can bind it: no agent there waits on
  * anything or needs a person, so its body holds no wait's or attention's fields
  * (`NEEDING_ATTENTION` binds those).
  */
-const STARTING_UP_AGENTS = always(LIST_PROJECT_ACTIVE_AGENTS.consumes).filter(
+const STARTING_UP_AGENTS = always(ACTIVE_AGENTS.consumes).filter(
   (path) => !path.startsWith('agents[].waits[].') && !path.startsWith('agents[].attention.'),
 );
 
@@ -143,7 +136,6 @@ const OPERATIONS: readonly OwnedOperation[] = [
       'agents-menu',
       'show-work-item-agent',
       'find-text-references',
-      'list-assignable-agents',
     ],
   },
 ];
@@ -205,39 +197,35 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
     }
   });
 
-  it('show-project-workspaces: the wrapper’s slots', () =>
-    given(LIST_WRAPPER_SLOTS, NAMED, 'show-project-workspaces').executeTest(async (server) => {
-      const repositoryId = param(NAMED, 'listWorkspaces', 'repository');
-      const project = param(NAMED, 'listWorkspaces', 'project');
-      const { data } = await at(server.url, () =>
-        LIST_WRAPPER_SLOTS.fetch({ query: { repositoryId, project } }),
-      );
-      const slot = data?.entries?.[0]?.workspace;
-      expect(slot?.placement).toBe('TARGET');
+  it('show-project-workspaces: the slots of all projects', () =>
+    // Every slot has a project, so it is bound here, unlike an agent's own (`LEFT_OUT_FIELDS`).
+    given(ACTIVE_SLOTS, SLOTS_OF_TWO, 'show-project-workspaces', [
+      ...always(ACTIVE_SLOTS.consumes),
+      'entries[].workspace.projectSlug',
+    ]).executeTest(async (server) => {
+      const { data } = await at(server.url, () => ACTIVE_SLOTS.fetch({}));
+      const slots = data?.entries?.map((entry) => entry.workspace) ?? [];
+      expect(slots.length).toBeGreaterThan(0);
+      expect(slots.every((slot) => slot?.placement === 'TARGET')).toBe(true);
+      expect(slots.every((slot) => !!slot?.projectSlug)).toBe(true);
     }));
 
-  it('show-project-workspaces: every agent, the wrapper’s among them', () =>
-    given(LIST_WRAPPER_AGENTS, PROJECT, 'show-project-workspaces').executeTest(async (server) => {
-      const { data } = await at(server.url, () => LIST_WRAPPER_AGENTS.fetch({}));
-      const agents = data?.agents ?? [];
-      // One shape per null pattern: the queued agent (no slot), the waiting one, the stopped one.
-      expect(agents.some((a) => a.runState === 'QUEUED' && a.workspaceRowId === null)).toBe(true);
-      expect(agents.some((a) => !!a.waitingOn && !!a.waitingOnSince)).toBe(true);
-    }));
-
-  it('show-project-agents: the project’s ACTIVE agents, with their waits and attention', () =>
-    given(LIST_PROJECT_ACTIVE_AGENTS, NEEDING_ATTENTION, 'show-project-agents').executeTest(
-      async (server) => {
-        const projectId = param(NEEDING_ATTENTION, 'listAgents', 'projectId');
+  it.each(['show-project-agents', 'agents-menu'] as const)(
+    '%s: the ACTIVE agents of all projects, each wait with the project of its subject',
+    (interaction) =>
+      given(ACTIVE_AGENTS, TWO_PROJECTS, interaction).executeTest(async (server) => {
         const { data } = await at(server.url, () =>
-          LIST_PROJECT_ACTIVE_AGENTS.fetch({ query: { projectId, state: 'ACTIVE' } }),
+          ACTIVE_AGENTS.fetch({ query: { state: 'ACTIVE' } }),
         );
         const agents = data?.agents ?? [];
-        expect(agents).toHaveLength(5);
-        expect(agents.some((a) => a.attention?.code === 'BLOCKED_NO_DESK')).toBe(true);
-        expect(agents.every((a) => !!a.harness && !!a.wrapperBranch)).toBe(true);
-      },
-    ));
+        expect(agents.length).toBeGreaterThan(0);
+        for (const agent of agents) {
+          expect(agent.repositoryProjectSlug).toBeTruthy();
+          expect(agent.waits?.[0]?.subjectProjectSlug).toBeTruthy();
+          expect(agent.waits?.[0]?.subjectProjectSlug).not.toBe(agent.repositoryProjectSlug);
+        }
+      }),
+  );
 
   it('find-text-references: every ACTIVE agent, by what a text names of it', () =>
     given(REFERABLE_AGENTS, BOUND, 'find-text-references').executeTest(async (server) => {
@@ -248,40 +236,28 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
       expect(data?.agents?.[0].entityId).toMatch(/-\d+$/);
     }));
 
-  it('list-assignable-agents: every ACTIVE agent, with what names it and its project', () =>
-    given(REFERABLE_AGENTS, BOUND, 'list-assignable-agents').executeTest(async (server) => {
+  it('agents-menu: ACTIVE agents, with their waits and attention', () =>
+    given(ACTIVE_AGENTS, NEEDING_ATTENTION, 'agents-menu').executeTest(async (server) => {
+      const projectId = param(NEEDING_ATTENTION, 'listAgents', 'projectId');
       const { data } = await at(server.url, () =>
-        REFERABLE_AGENTS.fetch({ query: { state: 'ACTIVE' } }),
+        ACTIVE_AGENTS.fetch({ query: { projectId, state: 'ACTIVE' } }),
       );
-      expect(data?.agents?.map((agent) => agent.entityId)).toEqual([
-        expect.stringMatching(/^.+-\d+$/),
-      ]);
+      const agents = data?.agents ?? [];
+      expect(agents).toHaveLength(5);
+      const blocked = agents.find((a) => a.attention?.code === 'BLOCKED_NO_DESK');
+      expect(blocked?.blockedAt).toBeTruthy();
+      const overdue = agents.find((a) => a.attention?.code === 'WAIT_OVERDUE');
+      expect(overdue?.waits?.[0]?.subjectKind).toBe('CI_RUN');
+      expect(overdue?.waits?.[0]?.targetStates).toContain('SUCCEEDED');
+      const noAttention = agents.find((a) => !a.attention);
+      expect(noAttention?.waits?.length).toBeGreaterThan(0);
     }));
 
-  it('agents-menu: the project’s ACTIVE agents, with their waits and attention', () =>
-    given(LIST_PROJECT_ACTIVE_AGENTS, NEEDING_ATTENTION, 'agents-menu').executeTest(
-      async (server) => {
-        const projectId = param(NEEDING_ATTENTION, 'listAgents', 'projectId');
-        const { data } = await at(server.url, () =>
-          LIST_PROJECT_ACTIVE_AGENTS.fetch({ query: { projectId, state: 'ACTIVE' } }),
-        );
-        const agents = data?.agents ?? [];
-        expect(agents).toHaveLength(5);
-        const blocked = agents.find((a) => a.attention?.code === 'BLOCKED_NO_DESK');
-        expect(blocked?.blockedAt).toBeTruthy();
-        const overdue = agents.find((a) => a.attention?.code === 'WAIT_OVERDUE');
-        expect(overdue?.waits?.[0]?.subjectKind).toBe('CI_RUN');
-        expect(overdue?.waits?.[0]?.targetStates).toContain('SUCCEEDED');
-        const noAttention = agents.find((a) => !a.attention);
-        expect(noAttention?.waits?.length).toBeGreaterThan(0);
-      },
-    ));
-
   it('agents-menu: an agent overdue on a release request, which also waits on comments', () =>
-    given(LIST_PROJECT_ACTIVE_AGENTS, OVERDUE, 'agents-menu').executeTest(async (server) => {
+    given(ACTIVE_AGENTS, OVERDUE, 'agents-menu').executeTest(async (server) => {
       const projectId = param(OVERDUE, 'listAgents', 'projectId');
       const { data } = await at(server.url, () =>
-        LIST_PROJECT_ACTIVE_AGENTS.fetch({ query: { projectId, state: 'ACTIVE' } }),
+        ACTIVE_AGENTS.fetch({ query: { projectId, state: 'ACTIVE' } }),
       );
       const [agent] = data?.agents ?? [];
       expect(agent?.attention?.code).toBe('WAIT_OVERDUE');
@@ -292,12 +268,12 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
       expect(comments?.subjectQualifiedId).toBeTruthy();
     }));
 
-  it('agents-menu: the project’s ACTIVE agents starting up, each with its phase', () =>
-    given(LIST_PROJECT_ACTIVE_AGENTS, STARTING_UP, 'agents-menu', STARTING_UP_AGENTS).executeTest(
+  it('agents-menu: ACTIVE agents starting up, each with its phase', () =>
+    given(ACTIVE_AGENTS, STARTING_UP, 'agents-menu', STARTING_UP_AGENTS).executeTest(
       async (server) => {
         const projectId = param(STARTING_UP, 'listAgents', 'projectId');
         const { data } = await at(server.url, () =>
-          LIST_PROJECT_ACTIVE_AGENTS.fetch({ query: { projectId, state: 'ACTIVE' } }),
+          ACTIVE_AGENTS.fetch({ query: { projectId, state: 'ACTIVE' } }),
         );
         const agents = data?.agents ?? [];
         // The agents differ in which fields are null, so the pact holds one of each shape (the
@@ -379,6 +355,7 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
       ...always(AGENT_DETAIL.consumes),
       'name',
       'kind',
+      'projectSlug',
     ]).executeTest(async (server) => {
       const id = param(STANDING, 'getAgent', 'agentId');
       const { data } = await at(server.url, () => AGENT_DETAIL.fetch({ path: { id } }));
@@ -395,8 +372,8 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
     }));
 
   for (const [state, consumes] of [
-    [STANDING, ['name', 'projectSlug', 'repositoryProjectSlug']],
-    [AGENT, ['entityId', 'repositoryProjectSlug']],
+    [STANDING, ['name']],
+    [AGENT, ['entityId']],
     [NO_AGENT, []],
   ] as const) {
     it(`show-acting-agent: what names the agent of "${state}"`, () =>

@@ -7,6 +7,11 @@ export type RoutePath =
   | 'agent-configuration/mcp-catalog'
   | 'agent-configuration/surfaces/:surface'
   | 'agent-configuration/surfaces/:surface/skills'
+  | 'agents'
+  | 'agents/:agentId'
+  | 'agents/:agentId/chat'
+  | 'agents/:agentId/files'
+  | 'agents/:agentId/terminal'
   | 'artifacts/repositories/:store/daemons/:daemon'
   | 'artifacts/repositories/:store/docs/:site'
   | 'artifacts/repositories/:store/images/:image'
@@ -82,11 +87,6 @@ export type RoutePath =
   | 'projects/:slug/observability/traces'
   | 'projects/:slug/observability/traces/:traceId'
   | 'projects/:slug/releases'
-  | 'projects/:slug/releases/agents'
-  | 'projects/:slug/releases/agents/:agentId'
-  | 'projects/:slug/releases/agents/:agentId/chat'
-  | 'projects/:slug/releases/agents/:agentId/files'
-  | 'projects/:slug/releases/agents/:agentId/terminal'
   | 'projects/:slug/releases/builds'
   | 'projects/:slug/releases/builds/:stepRunId'
   | 'projects/:slug/releases/flaky-tests'
@@ -107,7 +107,6 @@ export type RoutePath =
   | 'projects/:slug/work/orphaned'
   | 'projects/:slug/work/refinement'
   | 'projects/:slug/work/schedule'
-  | 'projects/:slug/workspaces/:slotId'
   | 'public'
   | 'system'
   | 'system/signing-keys'
@@ -125,7 +124,8 @@ export type RoutePath =
   | 'system/targets'
   | 'system/terminals/:id'
   | 'toggles'
-  | 'toggles/:slug';
+  | 'toggles/:slug'
+  | 'workspaces/:slotId';
 
 declare module '@qits/angular' {
   interface QitsApp {

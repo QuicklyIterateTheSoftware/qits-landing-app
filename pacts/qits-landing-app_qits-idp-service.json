@@ -231,7 +231,7 @@
             "app": "qits-landing-app",
             "interaction": "show-adhoc-leader",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents, projects/:slug/releases/agents/:agentId, projects/:slug/workspaces/:slotId"
+            "route": "agents, agents/:agentId, workspaces/:slotId"
           }
         }
       },
@@ -326,7 +326,7 @@
             "app": "qits-landing-app",
             "interaction": "show-adhoc-leader",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents, projects/:slug/releases/agents/:agentId, projects/:slug/workspaces/:slotId"
+            "route": "agents, agents/:agentId, workspaces/:slotId"
           }
         }
       },

@@ -57,9 +57,9 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * `ideas/detail/<idea id>/edit` (`IdeaEditPage`).
  *
  * The Releases section (qits-2482): `projects/<slug>/releases` is a parent with no component, its
- * pages its children: Requests, Builds and Agents. `/releases` opens `requests` by a relative
- * `redirectTo`. The old addresses (`release-requests/…`, `agents/…`, `ci/…`) redirect to theirs
- * below `releases/`, one redirect per page (`movedTo`), so the child path and the query are kept.
+ * pages its children: Requests, Builds and Flaky tests. `/releases` opens `requests` by a relative
+ * `redirectTo`. The old addresses (`release-requests/…`, `ci/…`) redirect to theirs below
+ * `releases/`, one redirect per page (`movedTo`), so the child path and the query are kept.
  *
  * A project's release requests are at `projects/<slug>/releases/requests` (`ReleaseRequestsPage`),
  * one request at `releases/requests/<requestId>` (`ReleaseRequestPage`).
@@ -124,12 +124,12 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * query dropped), `maintenance/repositories/<name>` the repository's Depends on and
  * `maintenance/adoption/<repository>/<version>` its adoption page (`movedTo`).
  *
- * The agents (epic qits-1681, before it epic qits-1230's workspaces): `projects/<slug>/releases/agents`
- * lists the project's ACTIVE agents and, under a Workspaces heading, its slots
- * (`ProjectAgentsPage`); `agents/<agent id>` is one agent (`AgentLayout`): a layout, whose
+ * The agents of all projects (epic qits-1681; they are no project's since qits-5418): `agents`
+ * lists the ACTIVE agents and, under a Workspaces heading, the slots (`AgentsPage`); `agents/<agent id>` is one agent (`AgentLayout`): a layout, whose
  * children are the agent's tabs (`chat`, `AgentChatPage`; `files`, `AgentFilesPage`; `terminal`,
  * `AgentTerminalPage`), with an empty default. `workspaces/<slot id>` is one slot
- * (`WorkspaceSlotPage`); the bare `workspaces` redirects to `agents`. A work item's old agent
+ * (`WorkspaceSlotPage`). Their old addresses below a project (`releases/agents/…`, `agents/…`,
+ * `workspaces/…`) redirect. A work item's old agent
  * address, `work/detail/<qualified id>/agent[/<tab>]`, where the Workspace links on cards and on the
  * item's page still lead, is `WorkAgentLayout`: it finds the item's ACTIVE agent and goes to its
  * page on the same tab, or to the item. This app has no runners page of its own (epic qits-1481):
@@ -516,51 +516,6 @@ export const routes: Routes = [
                 (m) => m.FlakyTestsPage,
               ),
           },
-          {
-            path: 'agents',
-            loadComponent: () =>
-              import('./routes/projects/[slug]/releases/agents/project-agents.page').then(
-                (m) => m.ProjectAgentsPage,
-              ),
-          },
-          {
-            path: 'agents/:agentId',
-            loadComponent: () =>
-              import('./routes/projects/[slug]/releases/agents/[agentId]/agent.layout').then(
-                (m) => m.AgentLayout,
-              ),
-            // The agent's tabs (`AGENT_TABS`); the bare URL is its Overview.
-            children: [
-              {
-                path: '',
-                loadComponent: () =>
-                  import('./routes/projects/[slug]/releases/agents/[agentId]/agent-overview.page').then(
-                    (m) => m.AgentOverviewPage,
-                  ),
-              },
-              {
-                path: 'chat',
-                loadComponent: () =>
-                  import('./routes/projects/[slug]/releases/agents/[agentId]/chat/agent-chat.page').then(
-                    (m) => m.AgentChatPage,
-                  ),
-              },
-              {
-                path: 'files',
-                loadComponent: () =>
-                  import('./routes/projects/[slug]/releases/agents/[agentId]/files/agent-files.page').then(
-                    (m) => m.AgentFilesPage,
-                  ),
-              },
-              {
-                path: 'terminal',
-                loadComponent: () =>
-                  import('./routes/projects/[slug]/releases/agents/[agentId]/terminal/agent-terminal.page').then(
-                    (m) => m.AgentTerminalPage,
-                  ),
-              },
-            ],
-          },
         ],
       },
       // The old addresses before the Releases section (qits-2482): one redirect per depth, so
@@ -569,22 +524,63 @@ export const routes: Routes = [
         '',
         ':requestId',
       ]),
-      ...redirects('projects/:slug/agents', 'projects/:slug/releases/agents', [
-        '',
-        ':agentId',
-        ':agentId/:tab',
-      ]),
-      // The section was Workspaces before epic qits-1681; its slots are now on the Agents page.
+      // The agents and their workspaces are no project's (qits-5418): every address they had below one.
+      ...redirects('projects/:slug/releases/agents', 'agents', ['', ':agentId', ':agentId/:tab']),
+      ...redirects('projects/:slug/agents', 'agents', ['', ':agentId', ':agentId/:tab']),
       {
         path: 'projects/:slug/workspaces',
         pathMatch: 'full',
         data: { qitsEntry: true },
-        redirectTo: movedTo('projects/:slug/releases/agents'),
+        redirectTo: movedTo('agents'),
       },
       {
         path: 'projects/:slug/workspaces/:slotId',
+        pathMatch: 'full',
+        data: { qitsEntry: true },
+        redirectTo: movedTo('workspaces/:slotId'),
+      },
+      {
+        path: 'agents',
+        loadComponent: () => import('./routes/agents/agents.page').then((m) => m.AgentsPage),
+      },
+      {
+        path: 'agents/:agentId',
         loadComponent: () =>
-          import('./routes/projects/[slug]/workspaces/[slotId]/workspace-slot.page').then(
+          import('./routes/agents/[agentId]/agent.layout').then((m) => m.AgentLayout),
+        // The agent's tabs (`AGENT_TABS`); the bare URL is its Overview.
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./routes/agents/[agentId]/agent-overview.page').then(
+                (m) => m.AgentOverviewPage,
+              ),
+          },
+          {
+            path: 'chat',
+            loadComponent: () =>
+              import('./routes/agents/[agentId]/chat/agent-chat.page').then((m) => m.AgentChatPage),
+          },
+          {
+            path: 'files',
+            loadComponent: () =>
+              import('./routes/agents/[agentId]/files/agent-files.page').then(
+                (m) => m.AgentFilesPage,
+              ),
+          },
+          {
+            path: 'terminal',
+            loadComponent: () =>
+              import('./routes/agents/[agentId]/terminal/agent-terminal.page').then(
+                (m) => m.AgentTerminalPage,
+              ),
+          },
+        ],
+      },
+      {
+        path: 'workspaces/:slotId',
+        loadComponent: () =>
+          import('./routes/workspaces/[slotId]/workspace-slot.page').then(
             (m) => m.WorkspaceSlotPage,
           ),
       },

@@ -28,7 +28,7 @@ import { WORK_TABS } from '$core/work/work-tabs';
 import { deskLabel, openIssueCount } from '$core/work/open-issues';
 import { AllOpenIssues } from '$core/work/all-open-issues';
 import { OPEN_ISSUES } from '$core/work/work.operations';
-import { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
+import { ActiveAgents } from '$core/workspaces/active-agents';
 import { FinishToasts } from '$patterns/work/finish-toasts/finish-toasts';
 import { NotificationsMenu } from '$patterns/events/notifications-menu/notifications-menu';
 import { BumpsMenu } from '$patterns/maintenance/bumps-menu/bumps-menu';
@@ -69,7 +69,6 @@ type ProjectPageExit = ExitOutcome<`projects/:slug/${
   | 'releases/requests'
   | 'releases/builds'
   | 'releases/flaky-tests'
-  | 'releases/agents'
   | 'components'
   | 'deployments'
   | 'deployments/requests'
@@ -99,11 +98,6 @@ export interface NavLink extends NavPage {
 /** One of a section's own pages, below it in the sidebar. */
 export interface NavChild extends NavPage {
   readonly exit: ProjectPageExit;
-  /**
-   * Other URLs (absolute) whose pages it stays current on, though they are not below `path`:
-   * Agents on a slot's page (`workspaces/<slot id>`).
-   */
-  readonly alsoOn?: readonly string[];
   /** A gap below it, setting it apart from the pages after it (Ideas above the work pages). */
   readonly apart?: boolean;
 }
@@ -113,6 +107,7 @@ export interface NavChild extends NavPage {
  * the Orchestrator's, by its kind (qits-2480).
  */
 export type GlobalPath =
+  | 'agents'
   | 'projects'
   | 'events'
   | 'system'
@@ -213,10 +208,10 @@ export interface NavNote {
  * (qits-3963), version bumps, notifications, the open project's release requests and the Desk. The
  * bar holds those five at
  * every width; the desk icon (qits-2484) shows on phones too since the agents menu and the gear
- * left it for the sidebar, so no burger entry stands in for it any more. The open project's agents
- * (`app-agents-menu`, its live state and overdue marks as in the bar) and Settings (the gear's
- * exit) sit at the sidebar's foot while a project is open, in every layer of it; a choice in the
- * agents menu closes the burger's navigation as a sidebar link does (qits-2493). The theme
+ * left it for the sidebar, so no burger entry stands in for it any more. The active agents of all
+ * projects (`app-agents-menu`, its live state and overdue marks as in the bar) sit at the sidebar's
+ * foot on every page, in the Nodes and Public UIs too (qits-5418), and below them, while a project is
+ * open, Settings (the gear's exit); a choice in the agents menu closes the burger's navigation as a sidebar link does (qits-2493). The theme
  * (`app-theme-choices`, qits-2086) is in neither bar: with a project open it is on the project's
  * Setup page, which Settings opens; with none open it sits in the sidebar below Network access.
  * Network access is in the sidebar with no project open only (qits-2262, qits-2485): it opens this
@@ -245,7 +240,7 @@ export interface NavNote {
  * sidebar's sections (`open-sidebar-section`), the work pages below Work
  * (`open-sidebar-work-page`, Ideas and one exit per `WORK_TABS` entry), the Releases pages
  * (`open-sidebar-releases-page`), the global sections shown with no project open
- * (System, `open-sidebar-system`, Mirror,
+ * (Agents, `open-sidebar-agents`, qits-5418, System, `open-sidebar-system`, Mirror,
  * `open-sidebar-mirror`, and Orchestrator, `open-sidebar-orchestrator`, in-app sections, with
  * System's own pages below it while it is open, `open-sidebar-system-page`, and Mirror's,
  * `open-sidebar-mirror-page`; IdP admin, `open-sidebar-idp`, with its pages below it,
@@ -257,7 +252,7 @@ export interface NavNote {
  * `ui-breadcrumbs` as each crumb's exit and params. The agents and release menus declare
  * their own, being patterns (app-wide too). Settings, the sidebar's Artifacts, Orchestrator and
  * Network access, a work page and a global section's page are marked current by `[qitsExit]`; a section keeps its own rule
- * (`currentOf`: `true` while one of its pages below it is open, and Releases › Agents on a slot's page), and so
+ * (`currentOf`: `true` while one of its pages below it is open), and so
  * does a global section with pages of its own (`globalCurrentOf`, the same rule: System is `true`
  * on Services, Nodes, Configs or Secrets, qits-2346, and Mirror on Caches or OCI upstreams,
  * qits-2479), given to `[qitsExit]` through `[exitCurrent]` (qits-2064).
@@ -265,7 +260,7 @@ export interface NavNote {
  * What the shell shows of the platform comes from root services, each one `qitsResource` the shell
  * and the project pages share (qits-2146), never a store: the open project (`SelectedProject`),
  * its release requests (`ProjectReleaseRequests`: the sidebar's Releases line and the lightning
- * menu, which the shell hands that resource) and its ACTIVE agents (`ProjectActiveAgents`: the
+ * menu, which the shell hands that resource), the ACTIVE agents of all projects (`ActiveAgents`: the
  * sidebar's agents menu, which the shell hands that resource), and the OPEN issues of all projects
  * (`AllOpenIssues`: the desk icon's badge, qits-2976, qits-5417). Their staleness is each resource's `refreshOn` (see each
  * service). What it shows of them is data the template cannot trace to a resource of its own, so
@@ -540,7 +535,6 @@ export interface NavNote {
                       class="block rounded-md px-3 py-[0.3rem] text-sm text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
                       [qitsExit]="child.exit"
                       [exitParams]="{ slug: slug() }"
-                      [exitCurrent]="childCurrent(child)"
                       (click)="closeNav()"
                       >{{ child.label }}</a
                     >
@@ -550,47 +544,6 @@ export interface NavNote {
             </li>
           }
         </ul>
-        <!-- The open project's own tools, at the sidebar's foot in every layer (qits-2792): its
-             agents (the menu the top bar held, its badge and live lines as there; a choice in it
-             closes the burger's navigation, as a sidebar link does, qits-2493) and Settings (the
-             gear's exit, current on Setup, where the theme is chosen). Rendered only while a
-             project is open (qits-2225). -->
-        @if (slug()) {
-          <ul class="m-0 list-none border-t border-line px-2 py-3">
-            <li>
-              <app-agents-menu
-                [agents]="activeAgents.resource"
-                [state]="agentsState()"
-                (chosen)="closeNav()"
-              />
-            </li>
-            <li>
-              <a
-                class="flex items-center gap-2 rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
-                [qitsExit]="settings.open"
-                [exitParams]="{ slug: slug() }"
-                (click)="closeNav()"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  class="size-5 shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.75"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path
-                    d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
-                  />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-                Settings</a
-              >
-            </li>
-          </ul>
-        }
         <!-- The platform's own pages, with no project open only: Network access (qits-2262,
              qits-3060), Onboarding (qits-4234) and Agent configuration (qits-3054), which are no project's concern
              (qits-2485); then the theme (qits-2792), the browser's and no project's, whose place
@@ -633,6 +586,47 @@ export interface NavNote {
             </li>
           </ul>
         }
+        <!-- The sidebar's foot on every page (qits-2792, qits-5418): the active agents of all projects
+             (the menu the top bar held, its badge and live lines as there; a choice in it closes the
+             burger's navigation, as a sidebar link does, qits-2493) and, with a project open,
+             Settings (the gear's exit, current on Setup, where the theme is chosen; rendered only
+             then, qits-2225). -->
+        <ul class="m-0 list-none border-t border-line px-2 py-3">
+          <li>
+            <app-agents-menu
+              [agents]="activeAgents.resource"
+              [state]="agentsState()"
+              (chosen)="closeNav()"
+            />
+          </li>
+          @if (slug()) {
+            <li>
+              <a
+                class="flex items-center gap-2 rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
+                [qitsExit]="settings.open"
+                [exitParams]="{ slug: slug() }"
+                (click)="closeNav()"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  class="size-5 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+                  />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                Settings</a
+              >
+            </li>
+          }
+        </ul>
       </nav>
 
       <main
@@ -648,7 +642,7 @@ export interface NavNote {
 export class ShellLayout {
   private readonly selected = inject(SelectedProject);
   protected readonly releaseRequests = inject(ProjectReleaseRequests);
-  protected readonly activeAgents = inject(ProjectActiveAgents);
+  protected readonly activeAgents = inject(ActiveAgents);
 
   /** The agents menu's spinner: the agents' read, as the menu's own read was. */
   protected readonly agentsState = computed(() => loadState(this.activeAgents.resource));
@@ -679,14 +673,12 @@ export class ShellLayout {
   });
 
   /**
-   * The Releases pages below Releases in the sidebar, one exit per page (qits-2482): agents file
-   * release requests, CI carries them.
+   * The Releases pages below Releases in the sidebar, one exit per page (qits-2482).
    */
   private readonly releasesPages = outcomes('open-sidebar-releases-page', {
     requests: exit('projects/:slug/releases/requests'),
     builds: exit('projects/:slug/releases/builds'),
     'flaky-tests': exit('projects/:slug/releases/flaky-tests'),
-    agents: exit('projects/:slug/releases/agents'),
   });
 
   /** The Deployments pages below Deployments in the sidebar, one exit per page (qits-2315). */
@@ -850,6 +842,15 @@ export class ShellLayout {
   });
 
   /**
+   * The sidebar's Agents (qits-5418): the ACTIVE agents and workspaces of all projects, which belong
+   * to the platform, not to a project. The entry stays current on an agent's page and on a slot's
+   * (`workspaces/<slot id>`).
+   */
+  protected readonly agentsPage = outcomes('open-sidebar-agents', {
+    open: exit('agents'),
+  });
+
+  /**
    * The sidebar's System (qits-2344): the System section, qits-system's one swarm, which belongs
    * to no project. `system` opens the swarm's services (a redirect), and the entry stays current
    * on every page below it.
@@ -939,7 +940,7 @@ export class ShellLayout {
   /**
    * The sidebar's global sections: where the sections that belong to no project go, shown in the
    * project's sections' place while no project is open, and not at all while one is: Projects
-   * (qits-2532), Events (qits-2906: events across every project, which belong here only), System (qits-2344; the root Artifacts of
+   * (qits-2532), Events (qits-2906: events across every project, which belong here only), Agents (qits-5418), System (qits-2344; the root Artifacts of
    * qits-2316 is gone, qits-2477), Mirror (qits-2357), Orchestrator (qits-2359) and IdP admin
    * (qits-2481), in-app sections. An in-app section may list its own pages
    * below it (`children`, qits-2346): System's Services, Nodes, Configs (qits-2348), Secrets
@@ -979,6 +980,12 @@ export class ShellLayout {
     return [
       { kind: 'exit', label: 'Projects', exit: this.projects.open },
       { kind: 'exit', label: 'Events', exit: this.events.open },
+      {
+        kind: 'exit',
+        label: 'Agents',
+        exit: this.agentsPage.open,
+        current: within(this.path(), WORKSPACES) ? 'page' : undefined,
+      },
       {
         kind: 'exit',
         label: 'System',
@@ -1177,12 +1184,6 @@ export class ShellLayout {
             exit: this.releasesPages['flaky-tests'],
             path: this.releasesPages['flaky-tests'].url(params),
           },
-          {
-            label: 'Agents',
-            exit: this.releasesPages.agents,
-            path: this.releasesPages.agents.url(params),
-            alsoOn: [`/projects/${slug}/${WORKSPACES}`],
-          },
         ],
       },
       { ...link('components', 'Components', sections.components), search: true },
@@ -1370,16 +1371,12 @@ export class ShellLayout {
 
   /**
    * The section the URL is in (its page or one below it): a sidebar link, or Setup from the sidebar's Settings.
-   * A slot's page (`workspaces/<slot id>`) is in Releases (its Agents), an idea's (`ideas/…`) in
-   * Work (qits-2483).
+   * An idea's page (`ideas/…`) is in Work (qits-2483).
    */
   protected readonly section = computed((): NavLink | undefined => {
     const slug = this.selected.slug();
     if (slug === undefined) return undefined;
     const url = this.selected.url();
-    if (within(url, `/projects/${slug}/${WORKSPACES}`)) {
-      return this.links().find((link) => link.key === 'releases');
-    }
     if (within(url, `/projects/${slug}/${IDEAS}`)) {
       return this.links().find((link) => link.key === 'work');
     }
@@ -1397,25 +1394,13 @@ export class ShellLayout {
     return within(this.selected.url(), page.path);
   }
 
-  /** Whether the URL is a section's page `child`, one below it, or one it stays current on. */
-  private isOn(child: NavChild): boolean {
-    return (
-      this.isAt(child) || (child.alsoOn ?? []).some((path) => within(this.selected.url(), path))
-    );
-  }
-
-  /** A section's page's `aria-current`: `page` on a page it stays current on outside its path. */
-  protected childCurrent(child: NavChild): 'page' | undefined {
-    return !this.isAt(child) && this.isOn(child) ? 'page' : undefined;
-  }
-
   /**
    * A section's `aria-current`: `page` when it is the current page, `true` when the current page
    * is one of its own pages in the sidebar below it (or another page of the section).
    */
   protected currentOf(link: NavLink): 'page' | 'true' | null {
     if (link.path !== this.section()?.path) return null;
-    return link.children?.some((child) => this.isOn(child)) ? 'true' : 'page';
+    return link.children?.some((child) => this.isAt(child)) ? 'true' : 'page';
   }
 
   /** Whether the URL is within a global section: its page or one below it (qits-2346). */
@@ -1547,11 +1532,8 @@ export function globalLeaf(url: string, path: string): string | undefined {
   }
 }
 
-/**
- * The slots' segment below a project: `/projects/<slug>/workspaces/<slot id>`, a page of the
- * Releases section's Agents (the bare `workspaces` redirects to `releases/agents`).
- */
-export const WORKSPACES = 'workspaces';
+/** Where the slots' pages are, `/workspaces/<slot id>`: the root sidebar's Agents is current there. */
+const WORKSPACES = '/workspaces';
 
 /**
  * The components section's segment below a project: `/projects/<slug>/components` (qits-2491;

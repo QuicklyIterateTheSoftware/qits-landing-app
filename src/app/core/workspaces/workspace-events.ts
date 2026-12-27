@@ -1,6 +1,4 @@
-import { ofProject } from './agent-lists';
-import { mayBeProject } from '$core/events/project-ref';
-import { payloadOf, type PayloadIds, type WithPayload } from '$core/events/refresh-on';
+import { payloadOf, type WithPayload } from '$core/events/refresh-on';
 
 /**
  * qits-workspaces' lifecycle events (qits-1236, its `qits-workspaces-events` vocabulary): an agent
@@ -50,12 +48,12 @@ export const HARNESS_EVENTS = [
 ] as const satisfies readonly (typeof WORKSPACE_EVENTS)[number][];
 
 /**
- * The lifecycle events that move a runner's slot counts (its live containers, its ACTIVE
- * workspaces): a slot started, failed or removed, and an agent placed (which may open a slot).
- * None names its runner, so a runner list cannot narrow them by id.
+ * The lifecycle events that can change the list of ACTIVE slots as the Agents page shows it: a slot
+ * opened for an agent, taken back, started, failed or removed.
  */
 export const SLOT_EVENTS = [
   'AgentPlaced',
+  'AgentRequeued',
   'WorkspaceStarted',
   'WorkspaceFailed',
   'WorkspaceRemoved',
@@ -76,12 +74,10 @@ export const ACTIVE_AGENT_EVENTS = [
 ] as const satisfies readonly (typeof WORKSPACE_EVENTS)[number][];
 
 /**
- * The events that can change a project's agents as `LIST_PROJECT_ACTIVE_AGENTS` reads them (epic
+ * The events that can change the ACTIVE agents as `ACTIVE_AGENTS` reads them (epic
  * qits-1681): their waits (opened, the subject moved, closed), their activity, their attention, a
  * nudge, their start-up phase (qits-2007: the slot's container started, the agent's session
- * launched), and which agents are ACTIVE at all (`ACTIVE_AGENT_EVENTS`). The five status events
- * name the `projectSlug`; the nudge and the lifecycle events name only the agent, its item, its slot
- * and its repository.
+ * launched), and which agents are ACTIVE at all (`ACTIVE_AGENT_EVENTS`).
  */
 export const AGENT_STATUS_EVENTS = [
   'AgentWaitOpened',
@@ -144,29 +140,5 @@ function matches(ids: WorkspaceEventIds, scope: WorkspaceEventIds): boolean {
     (!!scope.workspaceId && ids.workspaceId === scope.workspaceId) ||
     (!!scope.agentId && ids.agentId === scope.agentId) ||
     (!!scope.workQualifiedId && ids.workQualifiedId === scope.workQualifiedId)
-  );
-}
-
-/**
- * Whether an `AGENT_STATUS_EVENTS` event (its payload's `ids`) is about the ACTIVE agents of the
- * project `project` while `listed` are the ones shown: the five status events by their
- * `projectSlug` (`mayBeProject`); the others, which name no project, by their item
- * (`workQualifiedId` is `<slug>-<n>`, qits-4912), or by an agent or a slot of the agents already
- * listed. A repository says nothing: two projects may each have one of that name. So an agent whose
- * event names no item, and that is not listed yet, shows on the next status event or visit. Nothing
- * is about no project. `ProjectActiveAgents` and the Agents page's `qitsResource` (qits-2143) narrow by it.
- */
-export function aboutProjectAgents(
-  ids: PayloadIds,
-  project: string | undefined,
-  listed: readonly { readonly agentId?: string; readonly workspaceRowId?: number | null }[],
-): boolean {
-  if (!project) return false;
-  if (ids.project) return mayBeProject(ids.project, project);
-  if (ofProject(ids.workQualifiedId, project)) return true;
-  return listed.some(
-    (agent) =>
-      (!!ids.agentId && agent.agentId === ids.agentId) ||
-      (!!ids.workspaceId && String(agent.workspaceRowId ?? '') === ids.workspaceId),
   );
 }

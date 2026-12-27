@@ -282,41 +282,22 @@ describe('AssigneePicker (qits-5034)', () => {
   });
 
   describe('the agents of other projects (qits-5428)', () => {
-    /** `scout` of the open project and two more of that name, one agent of an item, one of the open project. */
-    const EVERY = {
-      agents: [
-        { agentId: 'a-2', name: 'scout', projectSlug: 'qits' },
-        { agentId: 'b-1', name: 'scout', projectSlug: 'nodes' },
-        { agentId: 'c-1', name: 'scout', projectSlug: 'public' },
-        { agentId: 'b-2', name: 'miner', projectSlug: 'nodes' },
-        { agentId: 'b-3', name: null, entityId: 'nodes-32' },
-        { agentId: 'a-3', name: 'late', projectSlug: 'qits' },
-      ],
-    };
-    const EVERY_URL = '/workspaces/api/agents?state=ACTIVE';
+    /** Agents of others than {@link AGENTS}' project: two more named `scout`, an item's agent. */
+    const OTHERS = [
+      { agentId: 'b-1', name: 'scout', projectSlug: 'nodes' },
+      { agentId: 'c-1', name: 'scout', repositoryProjectSlug: 'public' },
+      { agentId: 'b-2', name: 'miner', projectSlug: 'nodes' },
+      { agentId: 'b-3', name: null, entityId: 'nodes-32' },
+    ];
     const OWN = ['Nobody', 'dana.weber', 'nora.lind', 'qits-12', 'scout'];
-    /** Answers the open project's agents with `own`, everybody's with {@link EVERY}. */
-    const both = (own: object = AGENTS) => {
-      http
-        .match((r) => r.urlWithParams === EVERY_URL)
-        .filter((read) => !read.cancelled)
-        .forEach((read) => read.flush(EVERY));
-      answerAgents(http, own);
-    };
+    /** Answers the live agents with `own` and {@link OTHERS}. */
+    const both = (own: readonly object[] = AGENTS.agents) =>
+      answerAgents(http, { agents: [...own, ...OTHERS] });
     const users = () => http.expectOne(USERS_URL).flush(USERS);
-
-    it('reads them only once the field is used', async () => {
-      const { open } = await shown();
-      http.expectNone(EVERY_URL);
-      await open(users, () => {
-        expect(http.match((r) => r.urlWithParams === EVERY_URL)).toHaveLength(1);
-        answerAgents(http);
-      });
-    });
 
     it('lists them below the open project’s, each with its project, and chooses by id', async () => {
       const { host, element, texts, open, ticked } = await shown();
-      await open(users, both);
+      await open(users, () => both());
       expect(texts()).toEqual([
         ...OWN,
         'scout nodes',
@@ -333,7 +314,7 @@ describe('AssigneePicker (qits-5034)', () => {
 
     it('narrows them by name and by project', async () => {
       const { texts, open, type } = await shown();
-      await open(users, both);
+      await open(users, () => both());
       await type('scout');
       expect(texts()).toEqual(['scout', 'scout nodes', 'scout public']);
       await type('public');
@@ -343,7 +324,7 @@ describe('AssigneePicker (qits-5034)', () => {
     it('takes the open project’s agent for a name typed whole that others have too', async () => {
       for (const enter of [true, false]) {
         const { fixture, host, open, type, key, blur } = await shown();
-        await open(users, both);
+        await open(users, () => both());
         await type('scout');
         await (enter ? key('Enter') : blur());
         expect(host.value()?.id).toBe('a-2');
@@ -353,7 +334,7 @@ describe('AssigneePicker (qits-5034)', () => {
 
     it('chooses none for a name typed whole that only several others have', async () => {
       const { host, field, open, type, key, blur } = await shown();
-      await open(users, () => both({ agents: [] }));
+      await open(users, () => both([]));
       await type('scout');
       await key('Enter');
       expect(host.value()).toBeNull();
@@ -365,7 +346,7 @@ describe('AssigneePicker (qits-5034)', () => {
 
     it('takes the only agent with a name typed whole, whatever its project', async () => {
       const { host, open, type, blur } = await shown();
-      await open(users, both);
+      await open(users, () => both());
       await type('miner');
       await blur();
       expect(host.value()?.id).toBe('b-2');
@@ -373,25 +354,9 @@ describe('AssigneePicker (qits-5034)', () => {
 
     it('lists the present holder once when it is of another project', async () => {
       const { texts, open } = await shown({ type: 'AGENT', id: 'b-2', name: 'miner' });
-      await open(users, both);
+      await open(users, () => both());
       expect(texts()).toContain('miner nodes');
       expect(texts()).not.toContain('miner (now)');
-    });
-
-    it('says that they could not be read, still offers the rest, and tries again', async () => {
-      const { element, field, texts, open, key } = await shown();
-      await open(users, () => {
-        http.expectOne(EVERY_URL).flush(null, { status: 502, statusText: 'Bad Gateway' });
-        answerAgents(http);
-      });
-      expect(texts()).toEqual(OWN);
-      const note = () => element.querySelector('#assignee-others-note');
-      expect(note()?.textContent?.trim()).toBe('The agents of other projects could not be read.');
-      expect(field.getAttribute('aria-describedby')).toBe('assignee-others-note');
-      await key('Escape');
-      await open(() => http.expectNone(USERS_URL), both);
-      expect(texts()).toContain('miner nodes');
-      expect(note()).toBeNull();
     });
   });
 
@@ -409,7 +374,7 @@ describe('AssigneePicker (qits-5034)', () => {
   it('leaves an agent without a name out', async () => {
     const { texts, open } = await shown();
     await open(undefined, () =>
-      answerAgents(http, { agents: [...AGENTS.agents, { agentId: 'a-3', state: 'ACTIVE' }] }),
+      answerAgents(http, { agents: [...AGENTS.agents, { agentId: 'a-3', projectSlug: 'qits' }] }),
     );
     expect(texts()).toHaveLength(5);
   });

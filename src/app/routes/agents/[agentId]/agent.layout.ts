@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   forwardRef,
   inject,
   PLATFORM_ID,
@@ -21,14 +20,14 @@ import {
   type ExitOutcome,
 } from '@qits/angular';
 import { filter, map } from 'rxjs';
-import { SelectedProject } from '$core/projects/selected-project';
 import { isMissing } from '$core/resources/resource-family';
 import { valueMarks } from '$core/marks/value-marks';
 import { loadState } from '$core/resources/load-state';
-import { SelectedWork } from '$core/work/selected-work';
 import { unmetNeeds } from '$core/work/work-needs';
 import { isAdhoc } from '$core/workspaces/adhoc';
 import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';
+import { agentItemNeeds } from '$core/workspaces/agent-item-needs';
+import { projectOfAgent } from '$core/workspaces/agent-lists';
 import {
   activityLabel,
   agentWaitLabel,
@@ -37,13 +36,9 @@ import {
 } from '$core/workspaces/agent-labels';
 import { AGENT_TABS } from '$core/workspaces/agent-tabs';
 import type { AgentDetail } from '$core/workspaces/agents.consumes';
-import {
-  AGENT_DETAIL,
-  AGENT_START,
-  LIST_PROJECT_ACTIVE_AGENTS,
-} from '$core/workspaces/agents.operations';
+import { AGENT_DETAIL, AGENT_START, ACTIVE_AGENTS } from '$core/workspaces/agents.operations';
 import { OPEN_AGENT, type OpenAgentRead } from '$core/workspaces/open-agent';
-import { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
+import { ActiveAgents } from '$core/workspaces/active-agents';
 import {
   concerns,
   WORKSPACE_EVENTS,
@@ -63,7 +58,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { projectOfItem } from '$core/work/work-ids';
 
 /**
- * One agent, at `/projects/<slug>/agents/<agent id>` (epic qits-1681, before it epic qits-1230's
+ * One agent, at `/agents/<agent id>` (epic qits-1681, before it epic qits-1230's
  * `work/detail/<qualified id>/agent`, which now leads here): where the Agents page, the agents menu
  * and a slot's page lead. The header: the agent's item, linked to the item's page, and its title;
  * how it runs (its lifecycle and run state, what it is doing); what it waits on (qits-1229; "waiting
@@ -93,22 +88,21 @@ import { projectOfItem } from '$core/work/work-ids';
  * by the URL's `:agentId`, in any state), and the start from one over `AGENT_START`
  * (`getAgentActiveProcess`), read again each time the agent is (its params follow the agent's
  * read), while the agent has a slot. The layout provides itself as `OPEN_AGENT`, so its tabs follow
- * the same read. Its open waits and attention come from the project's ACTIVE agents, which
- * `getAgent` does not carry: the shell's `ProjectActiveAgents`, the same request as the agents
+ * the same read. Its open waits and attention come from the ACTIVE agents, which
+ * `getAgent` does not carry: the shell's `ActiveAgents`, the same request as the agents
  * menu's. Its item's needs (qits-2494: an unmet one is what an agent with no declared wait waits
- * on, `app-agent-needs`, and not "waiting on you") come from `SelectedWork`, the project's work.
+ * on, `app-agent-needs`, and not "waiting on you") come from the item itself (`agentItemNeeds`).
  * In the browser only.
  *
  * What it shows carries the data marks (qits-2141): the header and the Workspace section are the
  * agent (`qitsEntity`, by `agentId`, from `AGENT_DETAIL`), each value its field or the fields its
  * words are derived from; the status line (`app-agent-status`, which marks the agent and its waits)
- * names `LIST_PROJECT_ACTIVE_AGENTS` as its source.
+ * names `ACTIVE_AGENTS` as its source.
  *
  * Staleness (qits-1270): `WORKSPACE_EVENTS` naming the agent (`agentId`) or its slot
  * (`workspaceId`) → the agent, and with it its start (the resource's `refreshOn`, quietly, at most
- * once a second). `AGENT_STATUS_EVENTS` about the project → its waits and attention
- * (`ProjectActiveAgents`' `refreshOn`). `EntityTransitioned` about the project → its work, and
- * with it the needs (`SelectedWork.followTransitions`). Not announced: a queued agent's creation, the slot's
+ * once a second). `AGENT_STATUS_EVENTS` → its waits and attention
+ * (`ActiveAgents`' `refreshOn`). The needs follow their item (`agentItemNeeds`). Not announced: a queued agent's creation, the slot's
  * container stopping.
  */
 @Component({
@@ -150,11 +144,11 @@ import { projectOfItem } from '$core/work/work-ids';
               <section class="flex flex-col gap-2 text-sm" aria-label="Agent">
                 @if (agent.entityId || agent.entityTitle) {
                   <p class="m-0 flex flex-wrap items-baseline gap-x-2 text-base">
-                    @if (slug() && agent.entityId; as id) {
+                    @if (agent.entityId; as id) {
                       <a
                         class="font-semibold text-accent no-underline hover:underline"
                         [qitsExit]="item.open"
-                        [exitParams]="{ slug: itemSlug(id), id }"
+                        [exitParams]="{ slug: project() ?? '', id }"
                         [fieldOf]="agent"
                         qitsField="entityId"
                         >{{ agent.entityId }}</a
@@ -165,6 +159,14 @@ import { projectOfItem } from '$core/work/work-ids';
                         title
                       }}</span>
                     }
+                  </p>
+                } @else if (project(); as project) {
+                  <p
+                    class="m-0 text-base text-fg-soft"
+                    [fieldOf]="agent"
+                    [qitsField]="{ derived: ['projectSlug', 'repositoryProjectSlug'] }"
+                  >
+                    {{ project }}
                   </p>
                 }
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-fg-soft">
@@ -226,7 +228,7 @@ import { projectOfItem } from '$core/work/work-ids';
                     {{ wait }}
                   </p>
                 }
-                <app-agent-needs [agent]="agent" />
+                <app-agent-needs [agent]="agent" [item]="needed()" />
                 @if (status(); as status) {
                   <app-agent-status
                     [agent]="status"
@@ -268,7 +270,7 @@ import { projectOfItem } from '$core/work/work-ids';
                     <a
                       class="font-mono text-accent no-underline hover:underline"
                       [qitsExit]="workspace.open"
-                      [exitParams]="{ slug: slug(), slotId: rowId }"
+                      [exitParams]="{ slotId: rowId }"
                       [fieldOf]="agent"
                       qitsField="workspaceRowId"
                       >ws-{{ rowId }}</a
@@ -310,7 +312,7 @@ import { projectOfItem } from '$core/work/work-ids';
                   <a
                     class="-mb-px flex items-center border-b-2 border-transparent px-3 py-2 text-sm text-fg-soft no-underline hover:text-fg aria-[current=page]:border-fg aria-[current=page]:font-semibold aria-[current=page]:text-fg"
                     [qitsExit]="tab.exit"
-                    [exitParams]="{ slug: slug(), agentId: agentId() }"
+                    [exitParams]="{ agentId: agentId() }"
                     [exitActiveExact]="true"
                     >{{ tab.label }}</a
                   >
@@ -327,16 +329,9 @@ import { projectOfItem } from '$core/work/work-ids';
   `,
 })
 export class AgentLayout implements OpenAgentRead {
-  private readonly selected = inject(SelectedProject);
-  private readonly activeAgents = inject(ProjectActiveAgents);
+  private readonly activeAgents = inject(ActiveAgents);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  /** The project's work: the item's needs, which the header shows as what the agent waits on. */
-  private readonly work = inject(SelectedWork);
   private readonly leaders = inject(AdhocLeaders);
-
-  constructor() {
-    this.work.followTransitions(inject(DestroyRef));
-  }
 
   /** The header's item, linked to its page (epic qits-2000). */
   protected readonly item = outcomes('open-agent-item', {
@@ -345,14 +340,14 @@ export class AgentLayout implements OpenAgentRead {
 
   /** The agent's slot, linked to its page (epic qits-2000). */
   protected readonly workspace = outcomes('open-agent-workspace', {
-    open: exit('projects/:slug/workspaces/:slotId'),
+    open: exit('workspaces/:slotId'),
   });
 
   private readonly switching = outcomes('switch-agent-tab', {
-    overview: exit('projects/:slug/releases/agents/:agentId'),
-    chat: exit('projects/:slug/releases/agents/:agentId/chat'),
-    files: exit('projects/:slug/releases/agents/:agentId/files'),
-    terminal: exit('projects/:slug/releases/agents/:agentId/terminal'),
+    overview: exit('agents/:agentId'),
+    chat: exit('agents/:agentId/chat'),
+    files: exit('agents/:agentId/files'),
+    terminal: exit('agents/:agentId/terminal'),
   });
 
   /** Each tab's exit, by its segment (`AGENT_TABS`). */
@@ -384,14 +379,6 @@ export class AgentLayout implements OpenAgentRead {
 
   private openTab(): string {
     return this.route.snapshot.firstChild?.url[0]?.path ?? '';
-  }
-
-  /** The open project's slug, the exits' param. */
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
-
-  /** The slug of the item's own project, for its link; the open one's when the id names none. */
-  protected itemSlug(qualifiedId: string): string {
-    return projectOfItem(qualifiedId) ?? this.slug();
   }
 
   /** The agent's id in the URL. */
@@ -428,6 +415,15 @@ export class AgentLayout implements OpenAgentRead {
     this.read.hasValue() ? this.read.value() : undefined,
   );
 
+  /** The slug of the project it works for: its item's, which its id names, else its own. */
+  protected readonly project = computed(() => {
+    const agent = this.agent();
+    return agent && (projectOfItem(agent.entityId) ?? projectOfAgent(agent));
+  });
+
+  /** Its item with its needs, while they may be what it waits on. */
+  protected readonly needed = agentItemNeeds(this.agent);
+
   /**
    * The start bringing the agent's slot's container up, asked of the agent while it has a slot.
    * Its params are made anew by every answer of the agent's read, so it is read again each time.
@@ -438,10 +434,10 @@ export class AgentLayout implements OpenAgentRead {
     return id && agent?.workspaceRowId ? { path: { id } } : undefined;
   });
 
-  /** The status line's source: the project's ACTIVE agents, as the shell reads them. */
-  protected readonly statusSource = sourceMark(LIST_PROJECT_ACTIVE_AGENTS);
+  /** The status line's source: the ACTIVE agents, as the shell reads them. */
+  protected readonly statusSource = sourceMark(ACTIVE_AGENTS);
 
-  /** The agent as the project's ACTIVE list holds it: its open waits and its attention. */
+  /** The agent as the ACTIVE list holds it: its open waits and its attention. */
   protected readonly status = computed(() => {
     const agentId = this.agentId();
     return agentId ? this.activeAgents.agents().find((a) => a.agentId === agentId) : undefined;
@@ -478,7 +474,7 @@ export class AgentLayout implements OpenAgentRead {
   protected readonly doing = computed(() => {
     const agent = this.agent();
     if (!agent) return null;
-    const needs = unmetNeeds(this.work.entryOf(agent.entityId)?.needs).length;
+    const needs = unmetNeeds(this.needed()?.needs).length;
     return awaitedLabel(
       activityLabel(agent.activity, agent.waitingOn, agent.entityStatus, needs),
       this.leaders.opens(agent),

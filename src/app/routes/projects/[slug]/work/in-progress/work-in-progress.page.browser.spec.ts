@@ -44,16 +44,8 @@ describe('WorkInProgressPage (screenshots)', () => {
   async function shown(answerWork = true, workState = EVERY_STATUS) {
     const opened = await openRoute((project) => `/projects/${project.slug}/work/in-progress`, {
       work: 'unanswered',
+      agents: 'a project with agents bound to work items',
     });
-    http
-      .expectOne('/workspaces/api/agents?state=ACTIVE')
-      .flush(
-        await goldenMaster(
-          'a project with agents bound to work items',
-          'listAgents',
-          'qits-workspaces',
-        ),
-      );
     const work = workListReads(http, opened.project.slug);
     if (answerWork) {
       work.flush(await goldenMaster(workState, 'listProjectWork'));

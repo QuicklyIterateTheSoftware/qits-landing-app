@@ -4,8 +4,8 @@ import { PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { client as workspaceDaemonClient } from '../../../../../../../api/workspace-daemon/client.gen';
-import { provideHeyApiClient } from '../../../../../../../api/workspace-daemon/client/client.gen';
+import { client as workspaceDaemonClient } from '../../../../api/workspace-daemon/client.gen';
+import { provideHeyApiClient } from '../../../../api/workspace-daemon/client/client.gen';
 import { EVENT_SOURCE, type EventSourceLike } from '$core/events/domain-events';
 import { OPEN_AGENT, type OpenAgentRead } from '$core/workspaces/open-agent';
 import { PickedContext } from '$core/workspaces/picked-context';
@@ -13,9 +13,9 @@ import {
   workspaceDaemonGoldenMaster,
   workspaceDaemonGoldenMasters,
   workspacesGoldenMaster,
-} from '../../../../../../../../testing/golden-masters';
-import { adhocAgent, stopped } from '../../../../../../../../testing/adhoc';
-import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
+} from '../../../../../testing/golden-masters';
+import { adhocAgent, stopped } from '../../../../../testing/adhoc';
+import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
 import { AgentFilesPage } from './agent-files.page';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));

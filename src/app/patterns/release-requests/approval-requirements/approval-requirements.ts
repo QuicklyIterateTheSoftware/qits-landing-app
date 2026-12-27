@@ -104,7 +104,7 @@ import { Chip } from '$ui/components/chip/chip';
             @if (line.satisfiedBy; as by) {
               <p class="m-0 mt-0.5 text-xs text-success">
                 Satisfied by
-                <app-agent-name [name]="by.approver" [agentId]="by.agentId" [project]="project()" />
+                <app-agent-name [name]="by.approver" [agentId]="by.agentId" />
                 @if (by.roles) {
                   <span> ({{ by.roles }})</span>
                 }

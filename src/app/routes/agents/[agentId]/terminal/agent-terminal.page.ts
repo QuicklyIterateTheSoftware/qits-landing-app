@@ -14,7 +14,6 @@ import { exit, outcomes, QitsExit } from '@qits/angular';
 import { refreshOn } from '$core/events/refresh-on';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { WEB_SOCKET } from '$core/platform/web-socket';
-import { SelectedProject } from '$core/projects/selected-project';
 import { adhocAsleep, restoreCommand } from '$core/workspaces/adhoc';
 import { OPEN_AGENT } from '$core/workspaces/open-agent';
 import { concerns, WORKSPACE_REFRESH_DEBOUNCE_MS } from '$core/workspaces/workspace-events';
@@ -36,7 +35,7 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
 };
 
 /**
- * An agent's Terminal tab, at `/projects/<slug>/agents/<agent id>/terminal` (epic qits-1230; by the
+ * An agent's Terminal tab, at `/agents/<agent id>/terminal` (epic qits-1230; by the
  * agent's id since epic qits-1681): the agent's harness, live, ported from
  * qits-workspaces-frontend's Terminal tab.
  *
@@ -127,7 +126,6 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
 })
 export class AgentTerminalPage {
   private readonly open = inject(OPEN_AGENT);
-  private readonly selected = inject(SelectedProject);
   private readonly origins = inject(PlatformOrigins);
   private readonly openSocket = inject(WEB_SOCKET);
   private readonly document = inject(DOCUMENT);
@@ -151,13 +149,12 @@ export class AgentTerminalPage {
 
   /** The workspace's page, where the harness install is (epic qits-2000). */
   protected readonly opening = outcomes('open-terminal-workspace', {
-    workspace: exit('projects/:slug/workspaces/:slotId'),
+    workspace: exit('workspaces/:slotId'),
   });
 
-  /** The workspace page's exit params; none without the slug or a slot. */
+  /** The workspace page's exit params; none without a slot. */
   protected readonly slotLink = computed(() => {
-    const slug = this.selected.slug();
-    return slug && this.rowId() ? { slug, slotId: this.rowId() } : null;
+    return this.rowId() ? { slotId: this.rowId() } : null;
   });
 
   /** Bumped by every harness start: a new harness is a new socket. */

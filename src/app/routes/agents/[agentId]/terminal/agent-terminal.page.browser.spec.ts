@@ -4,24 +4,23 @@ import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page } from 'vitest/browser';
 import { WEB_SOCKET, WEB_SOCKET_OPEN, type WebSocketLike } from '$core/platform/web-socket';
-import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
-import { goldenMaster } from '../../../../../../../../testing/browser/golden-master';
+import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
+import { goldenMaster } from '../../../../../testing/browser/golden-master';
+import { answerItemNeeds } from '../../../../../testing/browser/item-needs';
 import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
-import { terminalText } from '../../../../../../../../testing/browser/terminal-screen';
-
-/** The project's work the agent pages read for their items' needs (qits-2494). */
-const WORK_WITH_NEEDS = 'a ticket that needs another';
+} from '../../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
+import { shootWorkRefPreview } from '../../../../../testing/browser/work-ref-preview';
+import { terminalText } from '../../../../../testing/browser/terminal-screen';
 
 /**
  * Screenshots of an agent's Terminal tab, at `agents/<agent id>/terminal`, inside the shell and the
  * agent's layout (`openRoute`). The project is qits-projects' "a project exists"; the agent is
  * qits-workspaces' `getAgent` of "an agent with a saved prompt draft" (the bug ticket's agent
- * `…a1`, slot 1), the project's ACTIVE agents (the layout's read, and the shell's agents menu's)
+ * `…a1`, slot 1), the ACTIVE agents (the layout's read, and the shell's agents menu's)
  * "an agent whose workspace is starting"'s and its start "a workspace slot hosting agents"' (the
  * agent RUNNING in slot 1, no start), so the tab attaches to the agent's terminal on the agent
  * proxy and asks the slot's daemon nothing (epic qits-1667); the harness sign-in and the plugins
@@ -103,7 +102,7 @@ describe('AgentTerminalPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  /** Opens the Terminal tab and answers the agent, the project's agents and the agent's start. */
+  /** Opens the Terminal tab and answers the agent, the ACTIVE agents and the agent's start. */
   async function render() {
     // As wide as the page was, plus the sidebar. The screen sizes itself down to the fold, so the
     // frame runs past the viewport by the shell's foot, whatever the height.
@@ -111,11 +110,12 @@ describe('AgentTerminalPage (screenshots)', () => {
     const agent = await goldenMaster(DRAFTED, 'getAgent', 'qits-workspaces');
     // The project's ACTIVE agents as the agent layout's spec answers them: the bug ticket's agent,
     // with no waits ("an agent whose workspace is starting", which the pact binds).
-    const opened = await openRoute(
-      (project) => `/projects/${project.slug}/releases/agents/${agent.agentId}/terminal`,
-      { agents: STARTING, work: WORK_WITH_NEEDS },
-    );
+    const opened = await openRoute(`/agents/${agent.agentId}/terminal`, {
+      agents: STARTING,
+    });
     http.expectOne(`/workspaces/api/agents/${agent.agentId}`).flush(agent);
+    await opened.settled();
+    await answerItemNeeds(http);
     await opened.settled();
     // The agent's start, asked of the agent (`getAgentActiveProcess`): none is running.
     http
@@ -154,6 +154,12 @@ describe('AgentTerminalPage (screenshots)', () => {
       }
       if (picture === 'shell menus') {
         await shootShellMenus(opened, 'attached');
+        // The reference stands in the agent's frame, above the tab.
+        await shootWorkRefPreview(
+          opened,
+          'attached',
+          opened.frame.querySelector<HTMLElement>('app-work-ref a[aria-describedby]'),
+        );
       }
     },
   );
@@ -226,8 +232,6 @@ describe('AgentTerminalPage (screenshots)', () => {
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-terminal-workspace:workspace',
     ]);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/workspaces/${agent.workspaceRowId}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/workspaces/${agent.workspaceRowId}`);
   });
 });

@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
-import { SelectedProject } from '$core/projects/selected-project';
 import { adhocStanding, restoreCommand } from '$core/workspaces/adhoc';
 import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';
 import { attentionAction } from '$core/workspaces/agent-attention';
-import type { ProjectStatusAgent } from '$core/workspaces/agents.consumes';
+import type { ListedAgent } from '$core/workspaces/agents.consumes';
 import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
 import { AgentWaitLine } from '$patterns/agents/agent-wait/agent-wait';
 import { projectOfItem } from '$core/work/work-ids';
@@ -29,9 +28,10 @@ import { projectOfItem } from '$core/work/work-ids';
  * subject has an overdue action.
  *
  * The context is what the app already holds (`OpenProjectWaits`, qits-2146): the open project's
- * slug, its release requests (`ProjectReleaseRequests`) and its work; it reads nothing itself.
+ * slug, its release requests (`ProjectReleaseRequests`) and its work; it reads nothing itself. Each
+ * link leads into the subject's own project (qits-5418); without a known one there is no link.
  *
- * Its agent is one of the project's ACTIVE agents as `PROJECT_AGENTS` cuts it (the Agents page's
+ * Its agent is one of the ACTIVE agents as `LIST_ALL_ACTIVE_AGENTS` cuts it (the Agents page's
  * rows, the agent page's header), and it marks what it shows (qits-2141): the agent
  * (`qitsEntity`, by `agentId`) around every line, each wait's line its wait (by `id`), each
  * subject's words and state derived from the wait's own fields, the attention's reason its field
@@ -83,11 +83,11 @@ import { projectOfItem } from '$core/work/work-ids';
           }}</span>
           @switch (action.kind) {
             @case ('prompt') {
-              @if (opens() && slug() && agent().agentId; as agentId) {
+              @if (opens() && agent().agentId; as agentId) {
                 <a
                   class="font-semibold text-fg"
                   [qitsExit]="acting.prompt"
-                  [exitParams]="{ slug: slug(), agentId }"
+                  [exitParams]="{ agentId }"
                   [fieldOf]="agent()"
                   [qitsField]="{ derived: ['attention.code', 'attention.waitId', 'waits'] }"
                   data-action
@@ -96,11 +96,11 @@ import { projectOfItem } from '$core/work/work-ids';
               }
             }
             @case ('open-item') {
-              @if (slug() && action.itemId; as id) {
+              @if (itemSlug(action.itemId) && action.itemId; as id) {
                 <a
                   class="font-semibold text-fg"
                   [qitsExit]="acting.openItem"
-                  [exitParams]="{ slug: itemSlug(id), id }"
+                  [exitParams]="{ slug: itemSlug(id)!, id }"
                   [fieldOf]="agent()"
                   [qitsField]="{ derived: ['attention.code', 'entityId'] }"
                   data-action
@@ -110,23 +110,27 @@ import { projectOfItem } from '$core/work/work-ids';
             }
             @case ('subject') {
               @if (
-                slug() && action.subject.kind === 'RELEASE_REQUEST' && action.subject.id;
+                action.subject.project &&
+                  action.subject.kind === 'RELEASE_REQUEST' &&
+                  action.subject.id;
                 as requestId
               ) {
                 <a
                   class="font-semibold text-fg"
                   [qitsExit]="acting.overdueRequest"
-                  [exitParams]="{ slug: slug(), requestId }"
+                  [exitParams]="{ slug: action.subject.project!, requestId }"
                   [fieldOf]="agent()"
                   [qitsField]="{ derived: ['attention.code', 'attention.waitId', 'waits'] }"
                   data-action
                   >{{ action.label }}</a
                 >
-              } @else if (slug() && action.subject.kind === 'CI_RUN' && action.subject.id) {
+              } @else if (
+                action.subject.project && action.subject.kind === 'CI_RUN' && action.subject.id
+              ) {
                 <a
                   class="font-semibold text-fg"
                   [qitsExit]="acting.overdueStep"
-                  [exitParams]="{ slug: slug(), stepRunId: action.subject.id }"
+                  [exitParams]="{ slug: action.subject.project, stepRunId: action.subject.id }"
                   [fieldOf]="agent()"
                   [qitsField]="{ derived: ['attention.code', 'attention.waitId', 'waits'] }"
                   data-action
@@ -141,7 +145,7 @@ import { projectOfItem } from '$core/work/work-ids';
   `,
 })
 export class AgentStatus {
-  readonly agent = input.required<ProjectStatusAgent>();
+  readonly agent = input.required<ListedAgent>();
   /** Whether to list the waits; not where they are listed beside it (the Overview tab). */
   readonly showWaits = input(true);
 
@@ -149,7 +153,6 @@ export class AgentStatus {
     this.showWaits() ? (this.agent().waits ?? []) : [],
   );
 
-  private readonly selected = inject(SelectedProject);
   private readonly waits = inject(OpenProjectWaits);
   private readonly leaders = inject(AdhocLeaders);
 
@@ -161,19 +164,14 @@ export class AgentStatus {
 
   /** What to do about the agent's attention, one exit per action (epic qits-2000). */
   protected readonly acting = outcomes('act-on-agent-attention', {
-    prompt: exit('projects/:slug/releases/agents/:agentId/chat'),
+    prompt: exit('agents/:agentId/chat'),
     openItem: exit('projects/:slug/work/detail/:id'),
     overdueRequest: exit('projects/:slug/releases/requests/:requestId'),
     overdueStep: exit('projects/:slug/releases/builds/:stepRunId'),
   });
 
-  /** The open project's slug, the exits' param. */
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
-
-  /** The slug of the item's own project, for its link; the open one's when the id names none. */
-  protected itemSlug(qualifiedId: string): string {
-    return projectOfItem(qualifiedId) ?? this.slug();
-  }
+  /** The slug of the item's own project, for its link. */
+  protected readonly itemSlug = projectOfItem;
 
   protected readonly action = computed(() => attentionAction(this.agent(), this.waits.context()));
 }

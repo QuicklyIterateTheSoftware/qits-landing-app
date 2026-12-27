@@ -1,7 +1,6 @@
 import type { DomainEvent } from '$core/events/domain-events';
 import { payloadIds } from '$core/events/refresh-on';
 import {
-  aboutProjectAgents,
   ACTIVE_AGENT_EVENTS,
   AGENT_STATUS_EVENTS,
   concerns,
@@ -87,47 +86,5 @@ describe('workspace lifecycle events', () => {
     expect(payloadIds(opened).project).toBe('one');
     expect(payloadIds(opened).agentId).toBe('a1');
     expect(concerns(opened, { agentId: 'a1' })).toBe(true);
-  });
-});
-
-describe('aboutProjectAgents', () => {
-  const project = 'one';
-  const ids = (payload: object) => payloadIds(event('AgentStatusChanged', payload));
-
-  it('takes a status event naming the project by its slug, or by a UUID: it may be this one', () => {
-    expect(
-      aboutProjectAgents(ids({ projectId: '00000000-0000-4000-8000-000000000009' }), project, []),
-    ).toBe(true);
-    expect(aboutProjectAgents(ids({ projectId: 'one' }), project, [])).toBe(true);
-    expect(aboutProjectAgents(ids({ projectId: 'three', agentId: 'a1' }), project, [])).toBe(false);
-    expect(aboutProjectAgents(ids({ projectId: 'two' }), project, [])).toBe(false);
-  });
-
-  it('takes a status event by its projectSlug first (qits-4912)', () => {
-    expect(aboutProjectAgents(ids({ projectSlug: 'one' }), project, [])).toBe(true);
-    expect(aboutProjectAgents(ids({ projectSlug: 'two', agentId: 'a1' }), project, [])).toBe(false);
-  });
-
-  it('takes an event naming no project by its item, or by the slot of a listed agent', () => {
-    const listed = [{ agentId: 'a1', workspaceRowId: 12 }, { agentId: 'a3' }];
-    expect(aboutProjectAgents(ids({ agentId: 'a2', workQualifiedId: 'one-7' }), project, [])).toBe(
-      true,
-    );
-    expect(aboutProjectAgents(ids({ workQualifiedId: 'one-ci-7' }), project, listed)).toBe(false);
-    expect(aboutProjectAgents(ids({ workspaceId: 12 }), project, listed)).toBe(true);
-    expect(aboutProjectAgents(ids({ workspaceId: 13 }), project, listed)).toBe(false);
-  });
-
-  it('takes nothing by a repository alone: another project may have one of its name', () => {
-    const listed = [{ agentId: 'a1', workspaceRowId: 12 }];
-    const other = { agentId: 'b1', repositoryId: 'r2', repoName: 'service', workspaceId: '40' };
-    expect(aboutProjectAgents(ids(other), project, listed)).toBe(false);
-  });
-
-  it('takes an event naming no project by a listed agent, and nothing without a project', () => {
-    const listed = [{ agentId: 'a1' }];
-    expect(aboutProjectAgents(ids({ agentId: 'a1' }), project, listed)).toBe(true);
-    expect(aboutProjectAgents(ids({ agentId: 'a2' }), project, listed)).toBe(false);
-    expect(aboutProjectAgents(ids({ projectId: 'one' }), undefined, listed)).toBe(false);
   });
 });

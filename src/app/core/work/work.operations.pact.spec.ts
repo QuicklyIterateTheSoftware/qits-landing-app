@@ -18,6 +18,7 @@ import { keptBy, narrowedTo, wireQuery } from '../../../testing/project-work';
 import {
   ADD_WORK_COMMENT,
   ERROR_ISSUE_TICKETS,
+  ITEM_NEEDS,
   MOVE_WORK,
   OPEN_ISSUES,
   PROJECT_CARD_WORK,
@@ -39,6 +40,8 @@ import {
  *   (qits-2039);
  * - `show-open-issue-count` (`OPEN_ISSUES`), the desk icon's count of the same OPEN issues
  *   (`AllOpenIssues`, qits-5417), and that the service cut their list;
+ * - `show-agent-item-needs` (`ITEM_NEEDS`, qits-5418), what an agent's item needs, in "a ticket that
+ *   needs another";
  * - `comment-on-work-item` (`ADD_WORK_COMMENT`), a comment on a ticket's thread, which the Desk's
  *   Comment and Resolve write (and the work item page's thread, through `WorkDetailStore`);
  * - `move-work-item` (`MOVE_WORK`), one recorded move per status, which the Desk's Resolve sends
@@ -78,7 +81,7 @@ const OPERATIONS: readonly OwnedOperation[] = [
     interactions: ['show-project-work', 'show-error-issue-tickets'],
   },
   { operationId: 'listWork', interactions: ['show-open-issues', 'show-open-issue-count'] },
-  { operationId: 'getWork', interactions: ['show-open-issues'] },
+  { operationId: 'getWork', interactions: ['show-open-issues', 'show-agent-item-needs'] },
   'addWorkComment',
   { operationId: 'setWorkStatus', interactions: ['move-work-item'] },
 ];
@@ -89,6 +92,8 @@ const OPEN_ISSUES_OF_TWO = 'two projects with open issues';
 /** The same list, cut by its limit, which says so. */
 const CUT_ISSUES = 'more open issues than the limit of a list';
 const COMMENTED = 'a ticket with a comment';
+/** A ticket with a need not met (qits-1899). */
+const NEEDS_ANOTHER = 'a ticket that needs another';
 /** A ticket made from the error issue `0123456789abcdef0123456789abcdef` (qits-2538). */
 const FROM_ERROR_ISSUE = 'a ticket made from an error issue';
 
@@ -214,6 +219,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the work operations
       PROJECT_CARD_WORK,
       OPEN_ISSUES,
       ERROR_ISSUE_TICKETS,
+      ITEM_NEEDS,
       WORK_ITEM,
       ADD_WORK_COMMENT,
       MOVE_WORK,
@@ -304,6 +310,13 @@ describe('qits-landing-app → qits-projects-goservice pact: the work operations
       const qualifiedId = param(OPEN_ISSUE, 'getWork', 'qualifiedId');
       const { data } = await at(server.url, () => WORK_ITEM.fetch({ path: { qualifiedId } }));
       expect(data?.archetype).toBe('ISSUE');
+    }));
+
+  it('show-agent-item-needs: what the item of an agent needs', () =>
+    bound(ITEM_NEEDS, 'show-agent-item-needs', NEEDS_ANOTHER).executeTest(async (server) => {
+      const qualifiedId = param(NEEDS_ANOTHER, 'getWork', 'qualifiedId');
+      const { data } = await at(server.url, () => ITEM_NEEDS.fetch({ path: { qualifiedId } }));
+      expect(data?.needs?.[0]?.met).toBe(false);
     }));
 
   it('comment-on-work-item: says something on the thread', () =>

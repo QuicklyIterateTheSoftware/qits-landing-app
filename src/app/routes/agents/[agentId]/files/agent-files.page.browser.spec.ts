@@ -1,19 +1,18 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { commands, page, userEvent } from 'vitest/browser';
-import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
-import { goldenMaster } from '../../../../../../../../testing/browser/golden-master';
-import { openRoute, provideAppRoute } from '../../../../../../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
-
-/** The project's work the agent pages read for their items' needs (qits-2494). */
-const WORK_WITH_NEEDS = 'a ticket that needs another';
+import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
+import { goldenMaster } from '../../../../../testing/browser/golden-master';
+import { answerItemNeeds } from '../../../../../testing/browser/item-needs';
+import { openRoute, provideAppRoute } from '../../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
+import { shootWorkRefPreview } from '../../../../../testing/browser/work-ref-preview';
 
 /**
  * Screenshots of an agent's Files tab, at `agents/<agent id>/files`, inside the shell and the
  * agent's layout (`openRoute`). The project is qits-projects' "a project exists"; the agent is
  * qits-workspaces' `getAgent` of "an agent with a saved prompt draft" (the bug ticket's agent
- * `…a1`, slot 1), the project's ACTIVE agents (the layout's read, and the shell's agents menu's)
+ * `…a1`, slot 1), the ACTIVE agents (the layout's read, and the shell's agents menu's)
  * "an agent whose workspace is starting"'s and its start "a workspace slot hosting agents"' (the
  * agent RUNNING in slot 1, no start).
  *
@@ -56,18 +55,19 @@ describe('AgentFilesPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  /** Opens the Files tab (at `search`) and answers the agent, the project's agents and its tree. */
+  /** Opens the Files tab (at `search`) and answers the agent, the ACTIVE agents and its tree. */
   async function render(search = '') {
     // As wide as the page was, plus the sidebar.
     await page.viewport(1140, 1100);
     const agent = await goldenMaster(DRAFTED, 'getAgent', 'qits-workspaces');
     // The project's ACTIVE agents as the agent layout's spec answers them: the bug ticket's agent,
     // with no waits ("an agent whose workspace is starting", which the pact binds).
-    const opened = await openRoute(
-      (project) => `/projects/${project.slug}/releases/agents/${agent.agentId}/files${search}`,
-      { agents: STARTING, work: WORK_WITH_NEEDS },
-    );
+    const opened = await openRoute(`/agents/${agent.agentId}/files${search}`, {
+      agents: STARTING,
+    });
     http.expectOne(`/workspaces/api/agents/${agent.agentId}`).flush(agent);
+    await opened.settled();
+    await answerItemNeeds(http);
     await opened.settled();
     // The agent's start, asked of the agent (`getAgentActiveProcess`): none is running.
     http
@@ -117,6 +117,12 @@ describe('AgentFilesPage (screenshots)', () => {
       }
       if (picture === 'shell menus') {
         await shootShellMenus(opened, 'tree-and-file');
+        // The reference stands in the agent's frame, above the tab.
+        await shootWorkRefPreview(
+          opened,
+          'tree-and-file',
+          opened.frame.querySelector<HTMLElement>('app-work-ref a[aria-describedby]'),
+        );
       }
     },
   );

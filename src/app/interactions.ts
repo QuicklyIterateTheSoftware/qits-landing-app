@@ -64,9 +64,7 @@ export const INTERACTIONS = {
   /**
    * The work section's pages (`routes/projects/[slug]/work/`) via `SelectedWork` (`PROJECT_WORK`,
    * qits-2146): they lay the project's work out on the board, the backlog, Acceptance and the
-   * archive, nested, each item with the needs it has not met yet (epic qits-1899). The agent pages
-   * (the Agents page, a slot's page, an agent's page) make the same read for their items' needs:
-   * an unmet need is what an agent with no declared wait waits on (qits-2494). This is the whole
+   * archive, nested, each item with the needs it has not met yet (epic qits-1899). This is the whole
    * list, unfiltered: since qits-5108 only the Archive and a page of an item the open reads do not
    * hold (`show-open-work`) read it.
    */
@@ -1425,7 +1423,7 @@ export const INTERACTIONS = {
   /** `target-sign-in.ts` via `TARGET_SIGN_IN_CANCEL` (qits-2351): Cancel ends a sign-in. */
   'cancel-target-sign-in': 'Cancelling a target sign-in ends it',
   /**
-   * `project-agents.page.ts`: the Targets link beside the Workspaces heading opens the System
+   * `agents.page.ts`: the Targets link beside the Workspaces heading opens the System
    * section's Targets page, `system/targets` (qits-2351). Navigates only, and names no pact.
    */
   'open-system-targets': 'The Agents page’s Targets link opens the Targets page',
@@ -1510,19 +1508,17 @@ export const INTERACTIONS = {
    */
   'show-agent-work': 'The In Progress tab shows every work item an active agent is on',
   /**
-   * `project-agents.page.ts` via its `qitsResource`s (qits-2143): the project's Agents page lists,
-   * under its Workspaces heading, the wrapper's slots and how many agents each hosts (epic
-   * qits-1230), once qits-projects named the wrapper (`LIST_PROJECT_WRAPPER`, `LIST_WRAPPER_SLOTS`,
-   * `LIST_WRAPPER_AGENTS`).
+   * `agents.page.ts` via `ACTIVE_SLOTS` (qits-2143): the Agents page lists, under its Workspaces
+   * heading, the slots of all projects (epic qits-1230, qits-5418).
    */
-  'show-project-workspaces': 'The Agents page lists the project’s slots and their agents',
+  'show-project-workspaces': 'The Agents page lists the workspaces of all projects',
   /**
-   * `project-agents.page.ts` via its `qitsResource` (`LIST_PROJECT_ACTIVE_AGENTS`, qits-2143): the
-   * project's Agents page lists its ACTIVE agents with what each waits on and what needs a person
-   * (epic qits-1681). The same request as `agents-menu`'s, made by the page on its own.
+   * `agents.page.ts` via `ActiveAgents` (`ACTIVE_AGENTS`, qits-2143): the Agents page lists the
+   * ACTIVE agents of all projects with what each waits on and what needs a person (epic qits-1681,
+   * qits-5418). The same read as `agents-menu`'s.
    */
   'show-project-agents':
-    'The Agents page lists the project’s active agents with what they wait on and what needs attention',
+    'The Agents page lists the active agents of all projects with what they wait on and what needs attention',
   /**
    * `workspace-slot.page.ts` via `SLOT_DETAIL`, `SLOT_START` and `SLOT_AGENTS` (qits-2146): one slot,
    * its status strip (container, daemon), the start running against it, and the agents it hosts
@@ -1540,6 +1536,11 @@ export const INTERACTIONS = {
    * slot's container up, asked of the agent (epic qits-1667).
    */
   'show-agent': 'An agent’s page shows the agent, what it waits on and its workspace',
+  /**
+   * `agent-row.ts` and `agent.layout.ts` via `agentItemNeeds` (`ITEM_NEEDS`, qits-5418): what the
+   * item of an agent that neither works nor declared a wait still needs (qits-2494).
+   */
+  'show-agent-item-needs': 'An agent’s row and page say which needs of its item it waits on',
   /**
    * `agent-name.ts` via `AgentNames` (`NAMED_AGENT`, qits-5274): who asked for, moved, approved, held
    * or commented on a release request is read by the stored agent id, each agent once, to show its
@@ -1572,7 +1573,7 @@ export const INTERACTIONS = {
   'show-adhoc-leader':
     'An ad-hoc agent or workspace of somebody else names the person who leads it',
   /**
-   * `project-agents.page.ts`: a slot's row under the Agents page's Workspaces heading opens the
+   * `agents.page.ts`: a slot's row under the Agents page's Workspaces heading opens the
    * slot's page. Navigates only, and names no pact (epic qits-2000).
    */
   'open-agents-slot': 'A slot on the Agents page opens the slot’s page',
@@ -1730,12 +1731,12 @@ export const INTERACTIONS = {
   /** `plugins-section.ts` via `PLUGIN_INSTALL`: Install on a plugin not installed yet. */
   'install-agent-plugin': 'Install on a plugin installs it on the shared agent home',
   /**
-   * `agents-menu.ts` via `ProjectActiveAgents` (`LIST_PROJECT_ACTIVE_AGENTS`, qits-2146): the
-   * sidebar's agents menu (the top bar's until qits-2792) lists the project's agents with what they wait on and what needs attention
+   * `agents-menu.ts` via `ActiveAgents` (`ACTIVE_AGENTS`, qits-2146): the
+   * sidebar's agents menu (the top bar's until qits-2792) lists the agents of all projects with what they wait on and what needs attention
    * (epic qits-1681). The agent page reads the same through that service.
    */
   'agents-menu':
-    'The sidebar’s agents menu lists the project’s agents with what they wait on and what needs attention',
+    'The sidebar’s agents menu lists the agents of all projects with what they wait on and what needs attention',
   /**
    * The Ideas page (`routes/projects/[slug]/ideas/`) via `IDEA_LIST` (qits-2146): the open
    * project's ideas, filtered by status, with or without the archived ones (epic qits-888). The
@@ -1812,15 +1813,9 @@ export const INTERACTIONS = {
   /**
    * `assignee-picker.ts` via `USER_SUBJECTS` (qits-5034): the Assignee field of the work form and of
    * a work item's Edit lists the users once it is used. Refused (403) for all but qits:admin: the
-   * picker says so and still offers the live agents (`agents-menu`, `list-assignable-agents`).
+   * picker says so and still offers the live agents (`agents-menu`).
    */
   'list-assignable-users': 'The Assignee field lists the users an item can be given to',
-  /**
-   * `assignee-picker.ts` via `REFERABLE_AGENTS` (qits-5428): the Assignee field lists the live agents
-   * of the other projects, once it is used. The open project's are the shell's read (`agents-menu`).
-   */
-  'list-assignable-agents':
-    'The Assignee field lists the agents of other projects an item can be given to',
   /**
    * `work-create.page.ts`: Cancel on the work create form goes back to the idea it was opened from,
    * or to the project's work. Navigates only, and names no pact (epic qits-2000).
@@ -2332,7 +2327,7 @@ export const INTERACTIONS = {
     'An Observability page below Observability in the sidebar opens that page',
   /**
    * `shell.layout.ts`: a Releases page listed below Releases in the sidebar opens it, one exit per
-   * page (qits-2482: Requests, Builds, Flaky tests, Agents). Navigates only, and names no pact.
+   * page (qits-2482: Requests, Builds, Flaky tests). Navigates only, and names no pact.
    */
   'open-sidebar-releases-page': 'A Releases page below Releases in the sidebar opens that page',
   /**
@@ -2398,6 +2393,11 @@ export const INTERACTIONS = {
    * pact.
    */
   'open-sidebar-events': 'The sidebar’s Events entry opens the events across every project',
+  /**
+   * `shell.layout.ts`: the sidebar's Agents, a global entry shown with no project open, opens the
+   * agents and workspaces of all projects (`agents`, qits-5418). Navigates only, and names no pact.
+   */
+  'open-sidebar-agents': 'The sidebar’s Agents entry opens the agents of all projects',
   /**
    * `shell.layout.ts`: the sidebar's System, a global section shown with no project open, opens
    * the System section (`system`, which opens the swarm's services; qits-2344). Navigates only,
@@ -2509,10 +2509,10 @@ export const INTERACTIONS = {
   'act-on-menu-agent-attention':
     'The action beside an agent needing a person, in the agents menu, opens its chat, item or request',
   /**
-   * `agents-menu.ts`: the agents menu's "All agents" opens the project's Agents page. Navigates
+   * `agents-menu.ts`: the agents menu's "All agents" opens the Agents page. Navigates
    * only, and names no pact (epic qits-2000).
    */
-  'open-all-agents': 'All agents in the agents menu opens the project’s Agents page',
+  'open-all-agents': 'All agents in the agents menu opens the Agents page',
   /**
    * `release-menu.ts`: a request in the top bar's lightning menu opens the request's page, at the
    * check that needs a person when one does (its anchor as the fragment). Navigates only, and

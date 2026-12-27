@@ -53,18 +53,8 @@ describe('WorkLayout (screenshots)', () => {
   async function shown(tab: string) {
     const opened = await openRoute((project) => `/projects/${project.slug}/work/${tab}`, {
       work: 'unanswered',
+      ...(tab === 'in-progress' ? { agents: 'a project with agents bound to work items' } : {}),
     });
-    if (tab === 'in-progress') {
-      http
-        .expectOne('/workspaces/api/agents?state=ACTIVE')
-        .flush(
-          await goldenMaster(
-            'a project with agents bound to work items',
-            'listAgents',
-            'qits-workspaces',
-          ),
-        );
-    }
     const work = workListReads(http, opened.project.slug);
     const layout = opened.frame.querySelector<HTMLElement>('app-work-layout')!;
     // A locator finds the element by what it shows when made, so make it once the page is drawn.

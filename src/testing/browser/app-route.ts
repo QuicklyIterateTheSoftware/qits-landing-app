@@ -179,7 +179,7 @@ export interface FrameReads {
    */
   readonly releaseRequests?: ReleaseRequestList | 'unanswered';
   /**
-   * qits-workspaces' `listAgents` of the open project's ACTIVE agents (`ProjectActiveAgents`: the
+   * qits-workspaces' `listAgents` of the ACTIVE agents (`ActiveAgents`: the
    * agents menu; the agent layout reads the same), or `'refused'` (403). Default
    * `'a work item with no workspaces'`, the recorded empty list (`NO_ACTIVE_AGENTS`): the closed
    * menu shows its icon alone, the open one "No active agents" (qits-2719), never a failed read.
@@ -219,7 +219,7 @@ interface FrameRead {
 }
 
 /**
- * The recorded empty `listAgents`: qits-workspaces records no project whose ACTIVE agents are none,
+ * The recorded empty `listAgents`: qits-workspaces records no state whose ACTIVE agents are none,
  * so the agents frame read is answered with the empty list it records for a work item with no
  * workspaces (`{ "agents": [] }`), as the work item spec did first (qits-2708). A 403 default drew
  * the open agents menu's "Failed to load" into every `shootShellMenus` shot (qits-2719).
@@ -245,7 +245,7 @@ const FRAME_READS: readonly FrameRead[] = [
   {
     key: 'agents',
     fallback: NO_ACTIVE_AGENTS,
-    matches: (url) => /^\/workspaces\/api\/agents\?projectId=[^&]+&state=ACTIVE$/.test(url),
+    matches: (url) => url === '/workspaces/api/agents?state=ACTIVE',
     answer: (state) => goldenMaster(state, 'listAgents', 'qits-workspaces'),
   },
   {

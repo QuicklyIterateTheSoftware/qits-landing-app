@@ -209,11 +209,7 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
                   @if (request.approvalState === 'APPROVED') {
                     @if (request.approvedBy; as by) {
                       by
-                      <app-agent-name
-                        [name]="by"
-                        [agentId]="request.approvedByAgentId"
-                        [project]="slug()"
-                      />
+                      <app-agent-name [name]="by" [agentId]="request.approvedByAgentId" />
                     }
                     @if (request.approvedAt; as at) {
                       <span>, {{ ago(at) }}</span>

@@ -39,12 +39,9 @@ export const LIST_PROJECT_REPOSITORIES = [
 ] as const;
 
 /**
- * `LIST_PROJECT_WRAPPER` (`repository-records.operations.ts`, qits-2143), the Agents page's own
- * read of the project's repositories: which repository is the wrapper (`wrapper.repositoryName`),
- * whose slots and agents the page then reads, and that repository's row (`entries[].repository`: its
- * `name`, its `projectSlug`, its `id` for a push that names no name) with its main branch, the branch
- * a commit to which reads the list again (`SCMPublishCommit`, `movesWrapper`). A part of `LIST_PROJECT_REPOSITORIES`, so its pact
- * interaction binds only these.
+ * Which repository of a project is the wrapper (`wrapper.repositoryName`), and each repository's id,
+ * name, project and main branch: what the narrower reads below share. A part of
+ * `LIST_PROJECT_REPOSITORIES`.
  */
 export const PROJECT_WRAPPER = [
   'entries[].repository.id',

@@ -7,16 +7,18 @@ import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../../testing/browser/app-route';
-import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
-import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
+} from '../../../../testing/browser/app-route';
+import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { answerItemNeeds } from '../../../../testing/browser/item-needs';
+import { shootShellMenus } from '../../../../testing/browser/shell-menus';
+import { shootWorkRefPreview } from '../../../../testing/browser/work-ref-preview';
 
 /**
  * Screenshots of an agent's Overview tab (qits-5254) inside the shell and the agent's layout
  * (`openRoute`): the agent of "an agent with a saved prompt draft", with the wait that "an agent
  * whose workspace is starting" lists for it, its work from qits-projects' "work of two projects that
- * one agent holds" (qits-5428) and qits-release's "a project with release requests an agent takes
- * part in". The clock is pinned four minutes before the recorded wait ends.
+ * one agent holds" (qits-5428) and qits-release's "release requests of two projects an agent takes
+ * part in" (qits-5418), with no project open. The clock is pinned four minutes before the recorded wait ends.
  *
  * Its exits (epic qits-2000), each followed once: an item (`open-agent-assigned-item` `open`) and a
  * request (`open-agent-release-request` `open`).
@@ -25,7 +27,7 @@ const AGENT = 'an agent with a saved prompt draft';
 const ACTIVE = 'an agent whose workspace is starting';
 /** Items of two projects, one of them done. */
 const HELD = 'work of two projects that one agent holds';
-const TAKES_PART = 'a project with release requests an agent takes part in';
+const TAKES_PART = 'release requests of two projects an agent takes part in';
 const NOW = new Date('2025-12-31T23:56:00Z');
 
 describe('AgentOverviewPage (screenshots)', () => {
@@ -47,11 +49,10 @@ describe('AgentOverviewPage (screenshots)', () => {
   async function shown(width = 1140, height = 1100) {
     await page.viewport(width, height);
     const agent = await goldenMaster(AGENT, 'getAgent', 'qits-workspaces');
-    const opened = await openRoute(
-      (project) => `/projects/${project.slug}/releases/agents/${agent.agentId}`,
-      { agents: ACTIVE },
-    );
+    const opened = await openRoute(`/agents/${agent.agentId}`, { agents: ACTIVE });
     http.expectOne(`/workspaces/api/agents/${agent.agentId}`).flush(agent);
+    await opened.settled();
+    await answerItemNeeds(http);
     await opened.settled();
     http
       .expectOne(`/workspaces/api/agents/${agent.agentId}/active-process`)
@@ -63,12 +64,11 @@ describe('AgentOverviewPage (screenshots)', () => {
         ),
       );
     await opened.settled();
-    const { slug } = opened.project;
     return {
       opened,
       work: http.expectOne(`/projects/api/work?assigneeId=${agent.agentId}`),
       requests: http.expectOne(
-        `/release/api/projects/${slug}/release-requests?state=all&agent=${agent.agentId}&limit=21`,
+        `/release/api/release-requests?state=all&agent=${agent.agentId}&limit=21`,
       ),
     };
   }
@@ -76,7 +76,7 @@ describe('AgentOverviewPage (screenshots)', () => {
   async function answered(width?: number, height?: number) {
     const { opened, work, requests } = await shown(width, height);
     const held = await goldenMaster(HELD, 'listWork');
-    const taken = await goldenMaster(TAKES_PART, 'listProjectReleaseRequests', 'qits-release');
+    const taken = await goldenMaster(TAKES_PART, 'listReleaseRequests', 'qits-release');
     work.flush(held);
     requests.flush(taken);
     await opened.settled();
@@ -87,12 +87,18 @@ describe('AgentOverviewPage (screenshots)', () => {
     const { opened, held, taken, view } = await answered();
     await expect.element(view).toMatchTextContent(held.entities[0].title);
     await expect.element(view).toMatchTextContent(taken.requests[0].qualifiedId);
-    await expect.element(view).toMatchTextContent(taken.requests[1].version ?? '');
+    await expect.element(view).toMatchTextContent(taken.requests[1].qualifiedId);
     await expect.element(view).toMatchTextContent('ends in 4m');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('overview', { kind: 'DATA' });
     await shootShellMenus(opened, 'overview');
+    // The reference stands in the agent's frame, above the tab.
+    await shootWorkRefPreview(
+      opened,
+      'overview',
+      opened.frame.querySelector<HTMLElement>('app-work-ref a[aria-describedby]'),
+    );
   });
 
   it('fits a phone without scrolling sideways', async () => {
@@ -172,7 +178,7 @@ describe('AgentOverviewPage (screenshots)', () => {
     await leftFor(opened);
     expect(reached()).toEqual(['open-agent-release-request:open']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/requests/${request.qualifiedId}`,
+      `/projects/${request.projectSlug}/releases/requests/${request.qualifiedId}`,
     );
   });
 });

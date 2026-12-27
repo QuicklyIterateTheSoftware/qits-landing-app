@@ -17,20 +17,20 @@ import { AGENT_RELEASE_REQUESTS, AGENT_WORK } from './agent-overview.operations'
 /**
  * The Overview tab's part of qits-landing-app's pacts (qits-5254): the work assigned to an agent in
  * every project (qits-5428), with qits-projects-goservice, and the release requests it takes part
- * in, with qits-release-service. Those are recorded without the `limit` the app sends, so that is
+ * in, in every project too (qits-5418), with qits-release-service. Those are recorded without the `limit` the app sends, so that is
  * added ({@link withLimit}); it keeps both recorded ones.
  */
 const CONSUMER = 'qits-landing-app';
 const PROJECTS = 'qits-projects-goservice';
 const RELEASE = 'qits-release-service';
 const HELD = 'work of two projects that one agent holds';
-const TAKES_PART = 'a project with release requests an agent takes part in';
+const TAKES_PART = 'release requests of two projects an agent takes part in';
 
 const WORK_OPERATIONS: readonly OwnedOperation[] = [
   { operationId: 'listWork', interactions: ['show-agent-assigned-work'] },
 ];
 const RELEASE_OPERATIONS: readonly OwnedOperation[] = [
-  { operationId: 'listProjectReleaseRequests', interactions: ['show-agent-release-requests'] },
+  { operationId: 'listReleaseRequests', interactions: ['show-agent-release-requests'] },
 ];
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-agent-overview-pact-'));
@@ -117,17 +117,14 @@ describe('qits-landing-app’s pacts: an agent’s Overview', () => {
       consumes: AGENT_RELEASE_REQUESTS.consumes,
     }).executeTest(async (server) => {
       releaseClient.setConfig({ baseUrl: server.url });
-      const { projectId, agentId } = releaseGoldenMasters.operation(
-        TAKES_PART,
-        'listProjectReleaseRequests',
-      ).params;
+      const { agentId } = releaseGoldenMasters.operation(TAKES_PART, 'listReleaseRequests').params;
       const { data, error } = await injected(() =>
         AGENT_RELEASE_REQUESTS.fetch({
-          path: { projectId },
           query: { state: 'all', agent: agentId, limit: 21 },
         }),
       );
       expect(error).toBeUndefined();
-      expect(data?.requests?.map((r) => r.state)).toEqual(['PENDING', 'FINALIZED']);
+      expect(data?.requests?.map((r) => r.state)).toEqual(['PENDING', 'PENDING']);
+      expect(data?.requests?.every((r) => !!r.projectSlug)).toBe(true);
     }));
 });

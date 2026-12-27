@@ -10,10 +10,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Router } from '@angular/router';
 import { exit, outcomes, QitsEntityList, qitsResource, sourceMark } from '@qits/angular';
 import { PlatformOrigins } from '$core/platform/platform-origins';
-import { projectSlugOf } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
 import { adhocAsleep, adhocStanding, restoreCommand } from '$core/workspaces/adhoc';
 import { AGENT_TRANSCRIPT } from '$core/workspaces/agent-chat.operations';
@@ -36,7 +34,7 @@ import { deliveryNote, PromptComposer } from '$patterns/workspaces/prompt-compos
 export const TRANSCRIPT_POLL_MS = 3000;
 
 /**
- * An agent's Chat tab, at `/projects/<slug>/agents/<agent id>/chat` (epic qits-1230; by the agent's
+ * An agent's Chat tab, at `/agents/<agent id>/chat` (epic qits-1230; by the agent's
  * id since epic qits-1681): the conversation with the agent as it grows, and a prompt box, ported
  * from qits-workspaces-frontend's chat panel without its speech input.
  *
@@ -134,12 +132,11 @@ export class AgentChatPage {
   private readonly open = inject(OPEN_AGENT);
   private readonly origins = inject(PlatformOrigins);
   private readonly hints = inject(WorkspaceHints);
-  private readonly router = inject(Router);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   /** A picked reference's ↗ opens its lines in the Files tab (epic qits-2000). */
   protected readonly opening = outcomes('open-picked-reference', {
-    files: exit('projects/:slug/releases/agents/:agentId/files'),
+    files: exit('agents/:agentId/files'),
   });
 
   /** The agent's id, the agent layout's `:agentId`. */
@@ -275,7 +272,7 @@ export class AgentChatPage {
   /** A picked reference's ↗: its lines, open in the Files tab. */
   protected openReference(reference: CodeReference): void {
     void this.opening.files.go(
-      { slug: projectSlugOf(this.router.url) ?? '', agentId: this.agentId() },
+      { agentId: this.agentId() },
       { queryParams: { path: reference.path, lines: formatRange(reference) } },
     );
   }

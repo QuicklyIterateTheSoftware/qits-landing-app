@@ -216,10 +216,7 @@ function stalenessBans() {
     except(['src/app/core/workspaces/workspace-hints.ts'], 'eventSource'),
     // TEMPORARY (qits-1270): the 3 s transcript poll (TRANSCRIPT_POLL_MS); the workspace daemon
     // offers no transcript stream.
-    except(
-      ['src/app/routes/projects/[[]slug]/releases/agents/[[]agentId]/chat/agent-chat.page.ts'],
-      'interval',
-    ),
+    except(['src/app/routes/agents/[[]agentId]/chat/agent-chat.page.ts'], 'interval'),
   ];
 }
 

@@ -7,9 +7,9 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { client as workspaceDaemonClient } from '../../../../../../api/workspace-daemon/client.gen';
-import { provideHeyApiClient } from '../../../../../../api/workspaces/client/client.gen';
-import { client as workspacesClient } from '../../../../../../api/workspaces/client.gen';
+import { client as workspaceDaemonClient } from '../../../api/workspace-daemon/client.gen';
+import { provideHeyApiClient } from '../../../api/workspaces/client/client.gen';
+import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import {
   AGENT_DISCARD,
   AGENT_INTERRUPT,
@@ -33,13 +33,13 @@ import { AGENT_DETAIL, AGENT_START } from '$core/workspaces/agents.operations';
 import { agentChatSocketUrl } from '$core/workspaces/chat-socket';
 import { promptParams, saveDraftParams } from '$core/workspaces/prompt-drafts';
 import { agentTerminalSocketUrl } from '$core/workspaces/terminal-socket';
-import { workspacesGoldenMaster } from '../../../../../../../testing/golden-masters';
-import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
+import { workspacesGoldenMaster } from '../../../../testing/golden-masters';
+import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 
 const APP = resolve(process.cwd(), 'src/app');
 
 /** The agent page's route directory: the layout and its tabs. */
-const ROOT = join(APP, 'routes/projects/[slug]/releases/agents/[agentId]');
+const ROOT = join(APP, 'routes/agents/[agentId]');
 
 /**
  * What only the container proxy or a workspace-addressed container door is spelled with: the

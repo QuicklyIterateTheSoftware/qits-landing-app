@@ -154,7 +154,6 @@ type ThreadWrite = 'reply' | 'save' | 'resolve';
           <app-agent-name
             [name]="thread().resolvedBy ?? ''"
             [agentId]="thread().resolvedByAgentId"
-            [project]="ownProject()"
           />
           @if (thread().resolvedAt; as at) {
             · <span [title]="instant(at)">{{ at | date: 'd MMM y, HH:mm' : 'UTC' }}</span>
@@ -177,10 +176,7 @@ type ThreadWrite = 'reply' | 'save' | 'resolve';
                   [fieldOf]="comment"
                   [qitsField]="marks.commenter"
                   data-author
-                  ><app-agent-name
-                    [name]="comment.author"
-                    [agentId]="comment.authorAgentId"
-                    [project]="ownProject()"
+                  ><app-agent-name [name]="comment.author" [agentId]="comment.authorAgentId"
                 /></span>
                 ·
                 <span
