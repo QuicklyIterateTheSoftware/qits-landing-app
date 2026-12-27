@@ -135,7 +135,11 @@ const KINDS: Readonly<Record<string, string>> = {
           />
           <ui-spinner [state]="state()" class="min-h-16" [class.hidden]="state() === 'error'">
             @if (node(); as shown) {
-              <div [qitsEntity]="shown" entityKey="target" class="grid gap-8">
+              <div
+                [qitsEntity]="shown"
+                entityKey="target"
+                class="grid grid-cols-[minmax(0,1fr)] gap-8"
+              >
                 <div class="grid gap-3">
                   <p class="m-0 flex flex-wrap items-center gap-2 text-sm text-fg-soft">
                     @if (shown.joinedAt) {

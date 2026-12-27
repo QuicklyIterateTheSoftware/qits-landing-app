@@ -107,6 +107,16 @@ describe('DeploymentRequestsPage (screenshots)', () => {
     },
   );
 
+  // The hidden “Open” heading is positioned absolutely: its box must hold it, or it widens the page.
+  it('scrolls only the tables sideways on a phone', async () => {
+    const { opened, view } = await answered(WITH_REQUESTS);
+    await page.viewport(390, 844);
+    const table = view.getByRole('table').first().element();
+    expect(table.parentElement!.scrollWidth).toBeGreaterThan(table.parentElement!.clientWidth);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    expect(opened.page.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+  });
+
   it('says in the gate that a held request starts by itself', async () => {
     const { view } = await answered(STARTS_BY_ITSELF);
     await expect

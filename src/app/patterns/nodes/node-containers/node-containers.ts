@@ -104,7 +104,7 @@ const marks = {
             </p>
           }
           @if (rows().length) {
-            <div class="overflow-x-auto">
+            <div class="relative overflow-x-auto">
               <table class="w-full border-collapse text-left text-sm" aria-label="Containers">
                 <thead>
                   <tr class="border-b border-line text-xs text-fg-muted">

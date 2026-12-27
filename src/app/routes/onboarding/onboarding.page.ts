@@ -466,7 +466,7 @@ function forbidden(read: { status(): string; error(): unknown }): boolean {
               [class.hidden]="tokensState() === 'error'"
             >
               @if (tokenRows().length > 0) {
-                <div class="overflow-x-auto">
+                <div class="relative overflow-x-auto">
                   <table class="w-full border-collapse text-left text-sm" aria-label="Tokens">
                     <thead>
                       <tr class="border-b border-line text-xs text-fg-muted">

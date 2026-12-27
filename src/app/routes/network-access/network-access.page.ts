@@ -423,7 +423,7 @@ type PrivateEdgeRead =
               @let peers = grouped()[list.management];
               @if (peers) {
                 @if (peers.length > 0) {
-                  <div class="overflow-x-auto">
+                  <div class="relative overflow-x-auto">
                     <table
                       class="w-full border-collapse text-left text-sm"
                       [attr.aria-label]="list.heading"

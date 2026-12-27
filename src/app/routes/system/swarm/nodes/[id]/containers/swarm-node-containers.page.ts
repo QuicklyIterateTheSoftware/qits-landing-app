@@ -196,7 +196,7 @@ interface OpenLog {
               <span [fieldOf]="answer()" [qitsField]="marks.count">{{ caption() }}</span
               >, newest first.
             </p>
-            <div class="overflow-x-auto">
+            <div class="relative overflow-x-auto">
               <table class="w-full border-collapse text-left text-sm" aria-label="Containers">
                 <thead>
                   <tr class="border-b border-line text-xs text-fg-muted">

@@ -102,6 +102,13 @@ describe('NodePage (screenshots)', () => {
     },
   );
 
+  it('is no wider than a phone: a wide table scrolls in its own box (qits-5547)', async () => {
+    const opened = await render('laptop', laptop);
+    await page.viewport(390, 844);
+    expect(opened.page.querySelector('table')).not.toBeNull();
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+  });
+
   it('edits a setting in place, and says what Remove does before it does it', async () => {
     const opened = await render('laptop', laptop);
     const view = page.elementLocator(opened.page);

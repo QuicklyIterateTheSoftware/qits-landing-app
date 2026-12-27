@@ -150,7 +150,7 @@ interface RequestGroup {
                     }
                   </p>
                 } @else {
-                  <div class="overflow-x-auto rounded-md border border-line bg-surface">
+                  <div class="relative overflow-x-auto rounded-md border border-line bg-surface">
                     <table class="w-full border-collapse text-left text-sm">
                       <thead class="bg-surface-muted text-xs text-fg-muted">
                         <tr>
