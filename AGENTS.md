@@ -1831,6 +1831,10 @@ for another report, because the service works them out for seconds. `NOTHING_UNC
 path; a new generator's file name goes there. The line numbers are those of the report's commit, so only
 those of a report that is not outdated link to the lines (`?tab=changes&path=…&lines=6-8`, marked in the
 diff by `ui-diff-viewer`'s `marked`).
+Usage (`app-release-usage`, `core/release-requests/usage.ts`, qits-5539) draws the request's CPU, written
+bytes and memory over time with `ui-area-chart`, stacked under the rest of the node up to what the node
+has. A request's containers on one node share one time axis; the disk's running sum goes on over them.
+The node's disk and memory are null on a node that cannot tell them: then the request's own is alone.
 Entities (`app-release-entities`, `core/release-requests/database-changes.ts`) is compared in the app:
 it reads both sides of the changed `docs/database/*.md` from qits-githost (twelve files, four reads at a
 time) with `parseErDiagram`, which tells it of every line it skips: those are named, never dropped in

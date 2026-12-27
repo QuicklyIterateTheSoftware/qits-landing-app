@@ -96,6 +96,7 @@ import { ReleaseChangesView } from '$patterns/release-requests/release-changes/r
 import { ReleaseBuilds } from '$patterns/release-requests/release-builds/release-builds';
 import { ReleaseContracts } from '$patterns/release-requests/release-contracts/release-contracts';
 import { ReleaseEntities } from '$patterns/release-requests/release-entities/release-entities';
+import { ReleaseUsage } from '$patterns/release-requests/release-usage/release-usage';
 import { ReleaseCoverage } from '$patterns/release-requests/release-coverage/release-coverage';
 import { ReleaseParity } from '$patterns/release-requests/release-parity/release-parity';
 import { ReleaseTests } from '$patterns/release-requests/release-tests/release-tests';
@@ -193,7 +194,8 @@ const UNATTENDED_TITLE =
  * Comments (qits-3668, `app-release-threads`): its review threads, the label counting the unresolved
  * ones from the request's own `threads-resolved` requirement. Reports: what the
  * request changes of the contracts and the database tables and which of its lines no test ran
- * (qits-5227, `app-release-contracts`, `app-release-entities`, `app-release-coverage`), then the fold's feature parity report (qits-3721,
+ * (qits-5227, `app-release-contracts`, `app-release-entities`, `app-release-coverage`), what it used of
+ * its node (qits-5539, `app-release-usage`), then the fold's feature parity report (qits-3721,
  * `app-release-parity`), each read only while the tab is open. The lifecycle is on the overview only;
  * the head (title, chips, tabs) is on every tab.
  *
@@ -299,6 +301,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
     ReleaseContracts,
     ReleaseEntities,
     ReleaseCoverage,
+    ReleaseUsage,
     ReleaseParity,
     ReleaseTests,
     ReleaseDeployHold,
@@ -690,6 +693,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                   [slug]="slug()"
                   [repo]="repo()"
                 />
+                <app-release-usage class="mt-4" [request]="request" />
                 <app-release-parity class="mt-4" [request]="request" [slug]="slug()" />
               } @else {
                 <!-- A failed build: what the failing step printed is the open question (qits-4008). -->

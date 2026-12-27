@@ -573,6 +573,12 @@ export const INTERACTIONS = {
   'show-release-request-coverage':
     'The Reports tab of a release request shows the changed lines no test ran',
   /**
+   * `release-usage.ts` via `RELEASE_USAGE` (qits-5539): the Reports tab of a release request shows
+   * the CPU, disk and memory it used over time and by step, beside the rest of its node.
+   */
+  'show-release-request-usage':
+    'The Reports tab of a release request shows what it used of its node',
+  /**
    * `release-parity.ts` via `RELEASE_REQUEST_REPORTS` (qits-3721): the Reports tab of a release
    * request shows its fold's CLI/landing parity report, the delta against main (added, closed) and
    * the commit and ticket that introduced each entry.
