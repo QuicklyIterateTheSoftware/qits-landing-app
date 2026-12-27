@@ -173,6 +173,13 @@ describe('NodePage', () => {
     expect(element().textContent!.replace(/\s+/g, ' ')).toContain('Architecture amd64');
   });
 
+  it('says "no swarm" once of a node without a swarm (qits-5493)', async () => {
+    await open('laptop');
+    await answer(laptop());
+    const chip = element().querySelector('[data-capability="swarm"]');
+    expect(chip?.textContent?.trim()).toBe('no swarm');
+  });
+
   it('reads no containers before its agent reported Docker', async () => {
     await open('laptop');
     await answer(laptop());

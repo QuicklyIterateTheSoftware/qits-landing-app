@@ -8,7 +8,7 @@ import type { ContainerEntry, NodeDetails, OrphanEntry } from './nodes.consumes'
  * nodes-control's answers (contract §14). Pure: the pages and patterns only draw them.
  */
 
-/** One thing a node can or cannot do, for a chip. */
+/** One thing a node can or cannot do, for a chip, which puts "no" before it when it cannot. */
 export interface Capability {
   readonly label: string;
   readonly on: boolean;
@@ -21,7 +21,7 @@ export function capabilityList(capabilities: NodeDetails['capabilities']): reado
     { label: 'gateway', on: capabilities.gateway },
     { label: 'Docker', on: capabilities.docker },
     {
-      label: swarm === 'manager' || swarm === 'worker' ? `swarm ${swarm}` : 'no swarm',
+      label: swarm === 'manager' || swarm === 'worker' ? `swarm ${swarm}` : 'swarm',
       on: swarm === 'manager' || swarm === 'worker',
     },
     { label: 'KVM', on: capabilities.kvm },
