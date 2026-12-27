@@ -73,6 +73,156 @@
       "route": "agent-configuration/surfaces/:surface/skills"
     }
   ],
+  "src/app/routes/agents/[agentId]/chat/agent-chat.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "agents/:agentId/chat"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a ticket that needs another",
+      "operationId": "getWork",
+      "route": "agents/:agentId/chat"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "agents/:agentId/chat"
+    },
+    {
+      "provider": "qits-workspace-daemon",
+      "state": "a workspace daemon with an agent that has taken turns",
+      "operationId": "getCommandLog",
+      "route": "agents/:agentId/chat"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a workspace slot hosting agents",
+      "operationId": "getAgentActiveProcess",
+      "route": "agents/:agentId/chat"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "an agent whose workspace is starting",
+      "operationId": "listAgents",
+      "route": "agents/:agentId/chat"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "an agent with a saved prompt draft",
+      "operationId": "getAgent",
+      "route": "agents/:agentId/chat"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "an agent with a saved prompt draft",
+      "operationId": "getAgentPromptDraft",
+      "route": "agents/:agentId/chat"
+    }
+  ],
+  "src/app/routes/agents/[agentId]/files/agent-files.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "agents/:agentId/files"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a ticket that needs another",
+      "operationId": "getWork",
+      "route": "agents/:agentId/files"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "agents/:agentId/files"
+    },
+    {
+      "provider": "qits-workspace-daemon",
+      "state": "a workspace daemon with an agent whose worktree has an ignored directory",
+      "operationId": "listFiles",
+      "route": "agents/:agentId/files"
+    },
+    {
+      "provider": "qits-workspace-daemon",
+      "state": "a workspace daemon with an agent whose worktree holds files",
+      "operationId": "detect",
+      "route": "agents/:agentId/files"
+    },
+    {
+      "provider": "qits-workspace-daemon",
+      "state": "a workspace daemon with an agent whose worktree holds files",
+      "operationId": "listFiles",
+      "route": "agents/:agentId/files"
+    },
+    {
+      "provider": "qits-workspace-daemon",
+      "state": "a workspace daemon with an agent whose worktree holds files",
+      "operationId": "readFile",
+      "route": "agents/:agentId/files"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a workspace slot hosting agents",
+      "operationId": "getAgentActiveProcess",
+      "route": "agents/:agentId/files"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "an agent whose workspace is starting",
+      "operationId": "listAgents",
+      "route": "agents/:agentId/files"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "an agent with a saved prompt draft",
+      "operationId": "getAgent",
+      "route": "agents/:agentId/files"
+    }
+  ],
+  "src/app/routes/agents/[agentId]/terminal/agent-terminal.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "agents/:agentId/terminal"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a ticket that needs another",
+      "operationId": "getWork",
+      "route": "agents/:agentId/terminal"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "agents/:agentId/terminal"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a workspace slot hosting agents",
+      "operationId": "getAgentActiveProcess",
+      "route": "agents/:agentId/terminal"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "an agent whose workspace is starting",
+      "operationId": "listAgents",
+      "route": "agents/:agentId/terminal"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "an agent with a saved prompt draft",
+      "operationId": "getAgent",
+      "route": "agents/:agentId/terminal"
+    }
+  ],
   "src/app/routes/desk/desk.page.browser.spec.ts": [
     {
       "provider": "qits-projects-goservice",
@@ -3471,280 +3621,6 @@
       "route": "projects/:slug"
     }
   ],
-  "src/app/routes/projects/[slug]/releases/agents/[agentId]/agent-overview.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/releases/agents/:agentId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/releases/agents/:agentId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "projects/:slug/releases/agents/:agentId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "work of two projects that one agent holds",
-      "operationId": "listWork",
-      "route": "projects/:slug/releases/agents/:agentId"
-    },
-    {
-      "provider": "qits-release-service",
-      "state": "a project with release requests an agent takes part in",
-      "operationId": "listProjectReleaseRequests",
-      "route": "projects/:slug/releases/agents/:agentId"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/releases/agents/:agentId"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a workspace slot hosting agents",
-      "operationId": "getAgentActiveProcess",
-      "route": "projects/:slug/releases/agents/:agentId"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "an agent whose workspace is starting",
-      "operationId": "listAgents",
-      "route": "projects/:slug/releases/agents/:agentId"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "an agent with a saved prompt draft",
-      "operationId": "getAgent",
-      "route": "projects/:slug/releases/agents/:agentId"
-    }
-  ],
-  "src/app/routes/projects/[slug]/releases/agents/[agentId]/chat/agent-chat.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/releases/agents/:agentId/chat"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "projects/:slug/releases/agents/:agentId/chat"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a ticket that needs another",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/releases/agents/:agentId/chat"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/releases/agents/:agentId/chat"
-    },
-    {
-      "provider": "qits-workspace-daemon",
-      "state": "a workspace daemon with an agent that has taken turns",
-      "operationId": "getCommandLog",
-      "route": "projects/:slug/releases/agents/:agentId/chat"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a workspace slot hosting agents",
-      "operationId": "getAgentActiveProcess",
-      "route": "projects/:slug/releases/agents/:agentId/chat"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "an agent whose workspace is starting",
-      "operationId": "listAgents",
-      "route": "projects/:slug/releases/agents/:agentId/chat"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "an agent with a saved prompt draft",
-      "operationId": "getAgent",
-      "route": "projects/:slug/releases/agents/:agentId/chat"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "an agent with a saved prompt draft",
-      "operationId": "getAgentPromptDraft",
-      "route": "projects/:slug/releases/agents/:agentId/chat"
-    }
-  ],
-  "src/app/routes/projects/[slug]/releases/agents/[agentId]/files/agent-files.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/releases/agents/:agentId/files"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "projects/:slug/releases/agents/:agentId/files"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a ticket that needs another",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/releases/agents/:agentId/files"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/releases/agents/:agentId/files"
-    },
-    {
-      "provider": "qits-workspace-daemon",
-      "state": "a workspace daemon with an agent whose worktree has an ignored directory",
-      "operationId": "listFiles",
-      "route": "projects/:slug/releases/agents/:agentId/files"
-    },
-    {
-      "provider": "qits-workspace-daemon",
-      "state": "a workspace daemon with an agent whose worktree holds files",
-      "operationId": "detect",
-      "route": "projects/:slug/releases/agents/:agentId/files"
-    },
-    {
-      "provider": "qits-workspace-daemon",
-      "state": "a workspace daemon with an agent whose worktree holds files",
-      "operationId": "listFiles",
-      "route": "projects/:slug/releases/agents/:agentId/files"
-    },
-    {
-      "provider": "qits-workspace-daemon",
-      "state": "a workspace daemon with an agent whose worktree holds files",
-      "operationId": "readFile",
-      "route": "projects/:slug/releases/agents/:agentId/files"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a workspace slot hosting agents",
-      "operationId": "getAgentActiveProcess",
-      "route": "projects/:slug/releases/agents/:agentId/files"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "an agent whose workspace is starting",
-      "operationId": "listAgents",
-      "route": "projects/:slug/releases/agents/:agentId/files"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "an agent with a saved prompt draft",
-      "operationId": "getAgent",
-      "route": "projects/:slug/releases/agents/:agentId/files"
-    }
-  ],
-  "src/app/routes/projects/[slug]/releases/agents/[agentId]/terminal/agent-terminal.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/releases/agents/:agentId/terminal"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "projects/:slug/releases/agents/:agentId/terminal"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a ticket that needs another",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/releases/agents/:agentId/terminal"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/releases/agents/:agentId/terminal"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a workspace slot hosting agents",
-      "operationId": "getAgentActiveProcess",
-      "route": "projects/:slug/releases/agents/:agentId/terminal"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "an agent whose workspace is starting",
-      "operationId": "listAgents",
-      "route": "projects/:slug/releases/agents/:agentId/terminal"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "an agent with a saved prompt draft",
-      "operationId": "getAgent",
-      "route": "projects/:slug/releases/agents/:agentId/terminal"
-    }
-  ],
-  "src/app/routes/projects/[slug]/releases/agents/project-agents.page.browser.spec.ts": [
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository, asked for by its slug",
-      "operationId": "listProjectRepositoryRecords",
-      "route": "projects/:slug/releases/agents"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/releases/agents"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "projects/:slug/releases/agents"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a ticket that needs another",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/releases/agents"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/releases/agents"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a project with agents needing attention",
-      "operationId": "listAgents",
-      "route": "projects/:slug/releases/agents"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a project with workspace slots hosting agents",
-      "operationId": "listAgents",
-      "route": "projects/:slug/releases/agents"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "an agent named by its work item",
-      "operationId": "listWorkspaces",
-      "route": "projects/:slug/releases/agents"
-    }
-  ],
   "src/app/routes/projects/[slug]/releases/builds/[stepRunId]/build-step.page.browser.spec.ts": [
     {
       "provider": "qits-projects-goservice",
@@ -5409,74 +5285,6 @@
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/work/schedule"
-    }
-  ],
-  "src/app/routes/projects/[slug]/workspaces/[slotId]/workspace-slot.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/workspaces/:slotId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "projects/:slug/workspaces/:slotId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a ticket that needs another",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/workspaces/:slotId"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/workspaces/:slotId"
-    },
-    {
-      "provider": "qits-workspace-daemon",
-      "state": "a workspace daemon with a harness nobody signed in",
-      "operationId": "availableAgents",
-      "route": "projects/:slug/workspaces/:slotId"
-    },
-    {
-      "provider": "qits-workspace-daemon",
-      "state": "a workspace daemon with a signed-in harness",
-      "operationId": "availableAgents",
-      "route": "projects/:slug/workspaces/:slotId"
-    },
-    {
-      "provider": "qits-workspace-daemon",
-      "state": "a workspace daemon with plugins installed",
-      "operationId": "listPlugins",
-      "route": "projects/:slug/workspaces/:slotId"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "projects/:slug/workspaces/:slotId"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a workspace slot hosting agents",
-      "operationId": "getWorkspace",
-      "route": "projects/:slug/workspaces/:slotId"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a workspace slot hosting agents",
-      "operationId": "getWorkspaceActiveProcess",
-      "route": "projects/:slug/workspaces/:slotId"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a workspace slot hosting agents",
-      "operationId": "listWorkspaceAgents",
-      "route": "projects/:slug/workspaces/:slotId"
     }
   ],
   "src/app/routes/projects/project-picker.page.browser.spec.ts": [

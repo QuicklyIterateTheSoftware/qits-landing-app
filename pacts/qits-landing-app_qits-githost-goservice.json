@@ -482,7 +482,7 @@
             "app": "qits-landing-app",
             "interaction": "link-metric-application",
             "kind": "ui",
-            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/releases/agents, projects/:slug/setup"
+            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/setup"
           }
         }
       },
@@ -871,7 +871,7 @@
             "app": "qits-landing-app",
             "interaction": "search-components",
             "kind": "ui",
-            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/releases/agents, projects/:slug/setup"
+            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/setup"
           }
         }
       },
@@ -2321,7 +2321,7 @@
             "app": "qits-landing-app",
             "interaction": "show-docs-site",
             "kind": "ui",
-            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/releases/agents, projects/:slug/setup"
+            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/setup"
           }
         }
       },
@@ -4740,7 +4740,7 @@
             "app": "qits-landing-app",
             "interaction": "show-project-repositories-tree",
             "kind": "ui",
-            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/releases/agents, projects/:slug/setup"
+            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/setup"
           }
         }
       },
@@ -5256,7 +5256,7 @@
             "app": "qits-landing-app",
             "interaction": "show-project-repositories",
             "kind": "ui",
-            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/releases/agents, projects/:slug/setup"
+            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/setup"
           }
         }
       },
@@ -5614,193 +5614,6 @@
                       }
                     }
                   ]
-                }
-              ]
-            }
-          },
-          "header": {
-            "Content-Type": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "application/json.*"
-                }
-              ]
-            }
-          }
-        },
-        "status": 200
-      },
-      "type": "Synchronous/HTTP"
-    },
-    {
-      "comments": {
-        "references": {
-          "qits-call": {
-            "app": "qits-githost-goservice",
-            "operationId": "listProjectRepositoryRecords"
-          },
-          "qits-trigger": {
-            "app": "qits-landing-app",
-            "interaction": "show-project-workspaces",
-            "kind": "ui",
-            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/releases/agents, projects/:slug/setup"
-          }
-        }
-      },
-      "description": "show-project-workspaces: listProjectRepositoryRecords",
-      "pending": false,
-      "providerStates": [
-        {
-          "name": "a project with a wrapper repository, asked for by its slug",
-          "params": {
-            "adoptRepositoryId": "00000000-0000-4000-8000-000000000001",
-            "projectId": "00000000-0000-4000-8000-000000000002",
-            "projectSlug": "contract",
-            "repoName": "qits-ci-service",
-            "repositoryId": "00000000-0000-4000-8000-000000000003",
-            "undeclaredRepoName": "contract-old-service",
-            "undeclaredRepositoryId": "00000000-0000-4000-8000-000000000004",
-            "wrapperRepositoryId": "00000000-0000-4000-8000-000000000005"
-          }
-        }
-      ],
-      "request": {
-        "generators": {
-          "path": {
-            "expression": "/githost/api/projects/${projectSlug}/repositories",
-            "type": "ProviderState"
-          }
-        },
-        "matchingRules": {
-          "path": {
-            "combine": "AND",
-            "matchers": [
-              {
-                "match": "regex",
-                "regex": "^/githost/api/projects/contract/repositories$"
-              }
-            ]
-          }
-        },
-        "method": "GET",
-        "path": "/githost/api/projects/contract/repositories"
-      },
-      "response": {
-        "body": {
-          "content": {
-            "entries": [
-              {
-                "repository": {
-                  "id": "00000000-0000-4000-8000-000000000004",
-                  "mainBranch": "main",
-                  "name": "contract-old-service",
-                  "projectSlug": "contract"
-                }
-              },
-              {
-                "repository": {
-                  "id": "00000000-0000-4000-8000-000000000004",
-                  "mainBranch": "main",
-                  "name": "contract-old-service",
-                  "projectSlug": "contract"
-                }
-              },
-              {
-                "repository": {
-                  "id": "00000000-0000-4000-8000-000000000004",
-                  "mainBranch": "main",
-                  "name": "contract-old-service",
-                  "projectSlug": "contract"
-                }
-              }
-            ],
-            "wrapper": {
-              "repositoryName": "contract-qits"
-            }
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
-          ]
-        },
-        "matchingRules": {
-          "body": {
-            "$.entries": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type",
-                  "max": 3,
-                  "min": 3
-                }
-              ]
-            },
-            "$.entries[*].repository.id": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.entries[*].repository.mainBranch": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.entries[*].repository.name": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.entries[*].repository.projectSlug": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.wrapper.repositoryName": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
                 }
               ]
             }
@@ -6320,7 +6133,7 @@
             "app": "qits-landing-app",
             "interaction": "show-repository-docs",
             "kind": "ui",
-            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/releases/agents, projects/:slug/setup"
+            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/setup"
           }
         }
       },
@@ -6984,7 +6797,7 @@
             "app": "qits-landing-app",
             "interaction": "show-repository",
             "kind": "ui",
-            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/releases/agents, projects/:slug/setup"
+            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/setup"
           }
         }
       },
@@ -7606,7 +7419,7 @@
             "app": "qits-landing-app",
             "interaction": "show-undeclared-repositories",
             "kind": "ui",
-            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/releases/agents, projects/:slug/setup"
+            "route": "projects, projects/:slug/components, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/ui-builder, projects/:slug/setup"
           }
         }
       },

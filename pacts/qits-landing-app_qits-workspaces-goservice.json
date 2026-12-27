@@ -14,7 +14,7 @@
             "app": "qits-landing-app",
             "interaction": "agents-menu",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents, projects/:slug/work/create"
+            "route": "projects/:slug/work/create"
           }
         }
       },
@@ -93,6 +93,7 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
+                "repositoryProjectSlug": "contract-qits",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": "release request contract-qits-rr-368 to end",
@@ -107,6 +108,7 @@
                     "label": "release request contract-qits-rr-368 to end",
                     "subjectExpectedBy": null,
                     "subjectKind": "RELEASE_REQUEST",
+                    "subjectProjectSlug": "contract-qits",
                     "subjectQualifiedId": "contract-qits-rr-368",
                     "subjectRef": "00000000-0000-4000-8000-0000000000c1",
                     "subjectState": "FINALIZED",
@@ -143,6 +145,7 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
+                "repositoryProjectSlug": "contract-qits",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": null,
@@ -172,6 +175,7 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
+                "repositoryProjectSlug": "contract-qits",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": null,
@@ -201,6 +205,7 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
+                "repositoryProjectSlug": "contract-qits",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": "CI run 00000000 to end",
@@ -215,6 +220,7 @@
                     "label": "CI run 00000000 to end",
                     "subjectExpectedBy": "2026-01-01T00:00:00Z",
                     "subjectKind": "CI_RUN",
+                    "subjectProjectSlug": "contract-second",
                     "subjectQualifiedId": null,
                     "subjectRef": "00000000-0000-4000-8000-0000000000c2",
                     "subjectState": "RUNNING",
@@ -246,6 +252,7 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
+                "repositoryProjectSlug": "contract-qits",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": "work contract-00000001-4 VERIFIED; a comment on contract-00000001-4",
@@ -260,6 +267,7 @@
                     "label": "work contract-00000001-4 VERIFIED",
                     "subjectExpectedBy": null,
                     "subjectKind": "WORK_ITEM",
+                    "subjectProjectSlug": "contract-00000001",
                     "subjectQualifiedId": "contract-00000001-4",
                     "subjectRef": "00000000-0000-4000-8000-000000000010",
                     "subjectState": "IMPLEMENTING",
@@ -276,6 +284,7 @@
                     "label": "a comment on contract-00000001-4",
                     "subjectExpectedBy": null,
                     "subjectKind": "COMMENTS",
+                    "subjectProjectSlug": null,
                     "subjectQualifiedId": null,
                     "subjectRef": "00000000-0000-4000-8000-000000000010",
                     "subjectState": null,
@@ -415,6 +424,14 @@
                             }
                           ]
                         },
+                        "$.repositoryProjectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -485,6 +502,14 @@
                           ]
                         },
                         "$.waits[*].subjectKind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.waits[*].subjectProjectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -694,6 +719,14 @@
                             }
                           ]
                         },
+                        "$.repositoryProjectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -823,6 +856,14 @@
                           ]
                         },
                         "$.phase": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repositoryProjectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -984,6 +1025,14 @@
                             }
                           ]
                         },
+                        "$.repositoryProjectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -1063,6 +1112,14 @@
                           ]
                         },
                         "$.waits[*].subjectKind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.waits[*].subjectProjectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -1221,6 +1278,14 @@
                             }
                           ]
                         },
+                        "$.repositoryProjectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -1290,6 +1355,14 @@
                                       ]
                                     },
                                     "$.subjectKind": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.subjectProjectSlug": {
                                       "combine": "AND",
                                       "matchers": [
                                         {
@@ -1525,6 +1598,7 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": "2026-01-01T00:00:00Z",
+                "repositoryProjectSlug": "contract-qits",
                 "runState": "QUEUED",
                 "state": "ACTIVE",
                 "waitingOn": null,
@@ -1547,6 +1621,7 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "PROVISIONING",
                 "phaseSince": "2026-01-01T00:00:00Z",
+                "repositoryProjectSlug": "contract-qits",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": null,
@@ -1569,6 +1644,7 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "READY",
                 "phaseSince": "2026-01-01T00:00:00Z",
+                "repositoryProjectSlug": "contract-qits",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": null,
@@ -1681,6 +1757,14 @@
                             }
                           ]
                         },
+                        "$.repositoryProjectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.runState": {
                           "combine": "AND",
                           "matchers": [
@@ -1790,6 +1874,14 @@
                             {
                               "match": "regex",
                               "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.repositoryProjectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
                             }
                           ]
                         },
@@ -1918,6 +2010,14 @@
                             {
                               "match": "regex",
                               "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.repositoryProjectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
                             }
                           ]
                         },
@@ -2059,6 +2159,7 @@
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
+                "repositoryProjectSlug": "contract-qits",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
                 "waitingOn": "release request contract-qits-rr-369 to end; a comment on contract-00000001-11",
@@ -2073,6 +2174,7 @@
                     "label": "release request contract-qits-rr-369 to end",
                     "subjectExpectedBy": null,
                     "subjectKind": "RELEASE_REQUEST",
+                    "subjectProjectSlug": null,
                     "subjectQualifiedId": "contract-qits-rr-369",
                     "subjectRef": "00000000-0000-4000-8000-0000000000ba",
                     "subjectState": "RELEASED",
@@ -2093,6 +2195,7 @@
                     "label": "a comment on contract-00000001-11",
                     "subjectExpectedBy": null,
                     "subjectKind": "COMMENTS",
+                    "subjectProjectSlug": null,
                     "subjectQualifiedId": "contract-00000001-11",
                     "subjectRef": "00000000-0000-4000-8000-00000000000b",
                     "subjectState": null,
@@ -2225,6 +2328,14 @@
                           ]
                         },
                         "$.phase": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repositoryProjectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -2453,6 +2564,585 @@
                       }
                     }
                   ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-workspaces-goservice",
+            "operationId": "listAgents"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "agents-menu",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "agents-menu: listAgents",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "agents of two projects waiting"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/workspaces/api/agents",
+        "query": {
+          "state": [
+            "ACTIVE"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "agents": [
+              {
+                "activity": null,
+                "admin": false,
+                "agentId": "00000000-0000-4000-8000-0000000000c1",
+                "attention": {
+                  "code": "WAIT_OVERDUE",
+                  "reason": "ledger-rr-7 RELEASED, unchanged for 3 h 5 min",
+                  "since": "2026-01-01T00:00:00Z",
+                  "waitId": "00000000-0000-4000-8000-0000000000c2"
+                },
+                "blockedAt": null,
+                "deskAskedAt": null,
+                "entityBlocked": false,
+                "entityId": "contract-00000001-11",
+                "entityStatus": "IMPLEMENTING",
+                "entityTitle": "Release request for billing-service is stuck",
+                "harness": "CLAUDE",
+                "lastActivityAt": "2026-01-01T00:00:00Z",
+                "phase": "QUEUED",
+                "phaseSince": null,
+                "repositoryProjectSlug": "contract-qits",
+                "runState": "RUNNING",
+                "state": "ACTIVE",
+                "waitingOn": "release request ledger-rr-7 to end",
+                "waitingOnSince": "2026-01-01T00:00:00Z",
+                "waitingSince": null,
+                "waits": [
+                  {
+                    "brokenReason": null,
+                    "createdAt": "2026-01-01T00:00:00Z",
+                    "expiresAt": null,
+                    "id": "00000000-0000-4000-8000-0000000000c2",
+                    "label": "release request ledger-rr-7 to end",
+                    "subjectExpectedBy": null,
+                    "subjectKind": "RELEASE_REQUEST",
+                    "subjectProjectSlug": "ledger",
+                    "subjectQualifiedId": "ledger-rr-7",
+                    "subjectRef": "00000000-0000-4000-8000-0000000000c3",
+                    "subjectState": "RELEASED",
+                    "subjectStateAt": "2026-01-01T00:00:00Z",
+                    "targetStates": [
+                      "FINALIZED",
+                      "FINALIZED",
+                      "FINALIZED",
+                      "FINALIZED",
+                      "FINALIZED"
+                    ]
+                  }
+                ],
+                "workspaceRowId": 1,
+                "wrapperBranch": "ticket/contract-00000001-11"
+              },
+              {
+                "activity": null,
+                "admin": false,
+                "agentId": "00000000-0000-4000-8000-0000000000c1",
+                "attention": {
+                  "code": "WAIT_OVERDUE",
+                  "reason": "ledger-rr-7 RELEASED, unchanged for 3 h 5 min",
+                  "since": "2026-01-01T00:00:00Z",
+                  "waitId": "00000000-0000-4000-8000-0000000000c2"
+                },
+                "blockedAt": null,
+                "deskAskedAt": null,
+                "entityBlocked": false,
+                "entityId": "contract-00000001-11",
+                "entityStatus": "IMPLEMENTING",
+                "entityTitle": "Release request for billing-service is stuck",
+                "harness": "CLAUDE",
+                "lastActivityAt": "2026-01-01T00:00:00Z",
+                "phase": "QUEUED",
+                "phaseSince": null,
+                "repositoryProjectSlug": "contract-qits",
+                "runState": "RUNNING",
+                "state": "ACTIVE",
+                "waitingOn": "release request ledger-rr-7 to end",
+                "waitingOnSince": "2026-01-01T00:00:00Z",
+                "waitingSince": null,
+                "waits": [
+                  {
+                    "brokenReason": null,
+                    "createdAt": "2026-01-01T00:00:00Z",
+                    "expiresAt": null,
+                    "id": "00000000-0000-4000-8000-0000000000c2",
+                    "label": "release request ledger-rr-7 to end",
+                    "subjectExpectedBy": null,
+                    "subjectKind": "RELEASE_REQUEST",
+                    "subjectProjectSlug": "ledger",
+                    "subjectQualifiedId": "ledger-rr-7",
+                    "subjectRef": "00000000-0000-4000-8000-0000000000c3",
+                    "subjectState": "RELEASED",
+                    "subjectStateAt": "2026-01-01T00:00:00Z",
+                    "targetStates": [
+                      "FINALIZED",
+                      "FINALIZED",
+                      "FINALIZED",
+                      "FINALIZED",
+                      "FINALIZED"
+                    ]
+                  }
+                ],
+                "workspaceRowId": 1,
+                "wrapperBranch": "ticket/contract-00000001-11"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.agents": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.agents[*].admin": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].agentId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.agents[*].attention.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].attention.reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].attention.since": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.agents[*].attention.waitId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.agents[*].entityBlocked": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].entityId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].entityStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].entityTitle": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].lastActivityAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.agents[*].phase": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].repositoryProjectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].runState": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].waitingOn": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].waitingOnSince": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.agents[*].waits": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                },
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.agents[*].waits[*].createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].label": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].subjectKind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].subjectProjectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].subjectQualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].subjectRef": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].subjectState": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].subjectStateAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].targetStates": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 5,
+                  "min": 5
+                },
+                {
+                  "match": "type",
+                  "max": 5,
+                  "min": 5
+                }
+              ]
+            },
+            "$.agents[*].waits[*].targetStates[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].workspaceRowId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].wrapperBranch": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             }
@@ -3761,9 +4451,7 @@
       "response": {
         "body": {
           "content": {
-            "name": "developer",
-            "projectSlug": "qits",
-            "repositoryProjectSlug": "contract-qits"
+            "name": "developer"
           },
           "contentType": "application/json",
           "encoded": false
@@ -3776,22 +4464,6 @@
         "matchingRules": {
           "body": {
             "$.name": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.projectSlug": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.repositoryProjectSlug": {
               "combine": "AND",
               "matchers": [
                 {
@@ -3827,7 +4499,7 @@
             "app": "qits-landing-app",
             "interaction": "show-acting-agent",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/agents/:agentId, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId"
+            "route": "agents/:agentId/chat, agents/:agentId/files, agents/:agentId/terminal, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -3867,8 +4539,7 @@
       "response": {
         "body": {
           "content": {
-            "entityId": "contract-00000001-9",
-            "repositoryProjectSlug": "contract-qits"
+            "entityId": "contract-00000001-9"
           },
           "contentType": "application/json",
           "encoded": false
@@ -3881,14 +4552,6 @@
         "matchingRules": {
           "body": {
             "$.entityId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.repositoryProjectSlug": {
               "combine": "AND",
               "matchers": [
                 {
@@ -3974,7 +4637,7 @@
             "app": "qits-landing-app",
             "interaction": "show-agent-chat",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId/chat"
+            "route": "agents/:agentId/chat"
           }
         }
       },
@@ -4269,6 +4932,8 @@
             "kind": "STANDING",
             "name": "developer",
             "phase": "PROVISIONING",
+            "projectSlug": "qits",
+            "repositoryProjectSlug": "contract-qits",
             "runState": "RUNNING",
             "state": "ACTIVE",
             "waitingOn": null,
@@ -4327,6 +4992,22 @@
               ]
             },
             "$.phase": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositoryProjectSlug": {
               "combine": "AND",
               "matchers": [
                 {
@@ -4394,7 +5075,7 @@
             "app": "qits-landing-app",
             "interaction": "show-agent",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/agents/:agentId, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId"
+            "route": "agents/:agentId/chat, agents/:agentId/files, agents/:agentId/terminal, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId"
           }
         }
       },
@@ -4443,6 +5124,7 @@
             "entityTitle": "Invoice totals are off by one cent",
             "harness": "CLAUDE",
             "phase": "PROVISIONING",
+            "repositoryProjectSlug": "contract-qits",
             "runState": "RUNNING",
             "state": "ACTIVE",
             "waitingOn": null,
@@ -4518,6 +5200,14 @@
               ]
             },
             "$.phase": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositoryProjectSlug": {
               "combine": "AND",
               "matchers": [
                 {
@@ -4635,7 +5325,7 @@
             "app": "qits-landing-app",
             "interaction": "show-agent",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal"
+            "route": "agents/:agentId/chat, agents/:agentId/files, agents/:agentId/terminal"
           }
         }
       },
@@ -4886,8 +5576,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-agents",
-            "kind": "ui",
-            "route": "projects/:slug/releases/agents, projects/:slug/work/create"
+            "kind": "ui"
           }
         }
       },
@@ -4895,48 +5584,13 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "a project with agents needing attention",
-          "params": {
-            "bugTicketId": "00000000-0000-4000-8000-000000000001",
-            "bugTicketQualifiedId": "contract-00000001-9",
-            "epicId": "00000000-0000-4000-8000-000000000005",
-            "featureId": "00000000-0000-4000-8000-000000000006",
-            "improvementTicketId": "00000000-0000-4000-8000-00000000000a",
-            "improvementTicketQualifiedId": "contract-00000001-10",
-            "projectId": "00000000-0000-4000-8000-00000000000e",
-            "repositoryId": "00000000-0000-4000-8000-000000000013",
-            "taskId": "00000000-0000-4000-8000-000000000010"
-          }
+          "name": "agents of two projects waiting"
         }
       ],
       "request": {
-        "generators": {
-          "query": {
-            "projectId": {
-              "expression": "${projectId}",
-              "type": "ProviderState"
-            }
-          }
-        },
-        "matchingRules": {
-          "query": {
-            "projectId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^00000000-0000-4000-8000-00000000000e$"
-                }
-              ]
-            }
-          }
-        },
         "method": "GET",
         "path": "/workspaces/api/agents",
         "query": {
-          "projectId": [
-            "00000000-0000-4000-8000-00000000000e"
-          ],
           "state": [
             "ACTIVE"
           ]
@@ -4949,26 +5603,27 @@
               {
                 "activity": null,
                 "admin": false,
-                "agentId": "00000000-0000-4000-8000-0000000000a6",
+                "agentId": "00000000-0000-4000-8000-0000000000c1",
                 "attention": {
-                  "code": "WAIT_SUBJECT_PASSED",
-                  "reason": "Waits on contract-qits-rr-368 to end; it is FINALIZED since 10:42",
+                  "code": "WAIT_OVERDUE",
+                  "reason": "ledger-rr-7 RELEASED, unchanged for 3 h 5 min",
                   "since": "2026-01-01T00:00:00Z",
-                  "waitId": "00000000-0000-4000-8000-0000000000b2"
+                  "waitId": "00000000-0000-4000-8000-0000000000c2"
                 },
                 "blockedAt": null,
                 "deskAskedAt": null,
                 "entityBlocked": false,
-                "entityId": "contract-00000001-9",
+                "entityId": "contract-00000001-11",
                 "entityStatus": "IMPLEMENTING",
-                "entityTitle": "Invoice totals are off by one cent",
+                "entityTitle": "Release request for billing-service is stuck",
                 "harness": "CLAUDE",
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
+                "repositoryProjectSlug": "contract-qits",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
-                "waitingOn": "release request contract-qits-rr-368 to end",
+                "waitingOn": "release request ledger-rr-7 to end",
                 "waitingOnSince": "2026-01-01T00:00:00Z",
                 "waitingSince": null,
                 "waits": [
@@ -4976,13 +5631,14 @@
                     "brokenReason": null,
                     "createdAt": "2026-01-01T00:00:00Z",
                     "expiresAt": null,
-                    "id": "00000000-0000-4000-8000-0000000000b2",
-                    "label": "release request contract-qits-rr-368 to end",
+                    "id": "00000000-0000-4000-8000-0000000000c2",
+                    "label": "release request ledger-rr-7 to end",
                     "subjectExpectedBy": null,
                     "subjectKind": "RELEASE_REQUEST",
-                    "subjectQualifiedId": "contract-qits-rr-368",
-                    "subjectRef": "00000000-0000-4000-8000-0000000000c1",
-                    "subjectState": "FINALIZED",
+                    "subjectProjectSlug": "ledger",
+                    "subjectQualifiedId": "ledger-rr-7",
+                    "subjectRef": "00000000-0000-4000-8000-0000000000c3",
+                    "subjectState": "RELEASED",
                     "subjectStateAt": "2026-01-01T00:00:00Z",
                     "targetStates": [
                       "FINALIZED",
@@ -4994,89 +5650,32 @@
                   }
                 ],
                 "workspaceRowId": 1,
-                "wrapperBranch": "ticket/contract-00000001-9"
+                "wrapperBranch": "ticket/contract-00000001-11"
               },
               {
                 "activity": null,
                 "admin": false,
-                "agentId": "00000000-0000-4000-8000-0000000000a7",
-                "attention": {
-                  "code": "BLOCKED_NO_DESK",
-                  "reason": "Blocked 50 min by contract-person, no @desk comment since",
-                  "since": "2026-01-01T00:00:00Z",
-                  "waitId": null
-                },
-                "blockedAt": "2026-01-01T00:00:00Z",
-                "deskAskedAt": "2026-01-01T00:00:00Z",
-                "entityBlocked": true,
-                "entityId": "contract-00000001-1",
-                "entityStatus": "IMPLEMENTING",
-                "entityTitle": "Export invoices for the accountants",
-                "harness": "CLAUDE",
-                "lastActivityAt": "2026-01-01T00:00:00Z",
-                "phase": "QUEUED",
-                "phaseSince": null,
-                "runState": "RUNNING",
-                "state": "ACTIVE",
-                "waitingOn": null,
-                "waitingOnSince": null,
-                "waitingSince": null,
-                "waits": [],
-                "workspaceRowId": 1,
-                "wrapperBranch": "epic/contract-00000001-1"
-              },
-              {
-                "activity": null,
-                "admin": false,
-                "agentId": "00000000-0000-4000-8000-0000000000a8",
-                "attention": {
-                  "code": "IDLE_NO_WAIT",
-                  "reason": "Idle 42 min with no wait and no block",
-                  "since": "2026-01-01T00:00:00Z",
-                  "waitId": null
-                },
-                "blockedAt": null,
-                "deskAskedAt": null,
-                "entityBlocked": false,
-                "entityId": "contract-00000001-5",
-                "entityStatus": "IMPLEMENTING",
-                "entityTitle": "PDF export",
-                "harness": "CLAUDE",
-                "lastActivityAt": "2026-01-01T00:00:00Z",
-                "phase": "QUEUED",
-                "phaseSince": null,
-                "runState": "RUNNING",
-                "state": "ACTIVE",
-                "waitingOn": null,
-                "waitingOnSince": null,
-                "waitingSince": "2026-01-01T00:00:00Z",
-                "waits": [],
-                "workspaceRowId": 1,
-                "wrapperBranch": "ticket/contract-00000001-5"
-              },
-              {
-                "activity": null,
-                "admin": false,
-                "agentId": "00000000-0000-4000-8000-0000000000a9",
+                "agentId": "00000000-0000-4000-8000-0000000000c1",
                 "attention": {
                   "code": "WAIT_OVERDUE",
-                  "reason": "Step run 00000000-0000-4000-8000-0000000000c2 RUNNING for 1 h 40 min, expected about 35 min",
+                  "reason": "ledger-rr-7 RELEASED, unchanged for 3 h 5 min",
                   "since": "2026-01-01T00:00:00Z",
-                  "waitId": "00000000-0000-4000-8000-0000000000b3"
+                  "waitId": "00000000-0000-4000-8000-0000000000c2"
                 },
                 "blockedAt": null,
                 "deskAskedAt": null,
                 "entityBlocked": false,
-                "entityId": "contract-00000001-4",
+                "entityId": "contract-00000001-11",
                 "entityStatus": "IMPLEMENTING",
-                "entityTitle": "Download button on the invoice list",
+                "entityTitle": "Release request for billing-service is stuck",
                 "harness": "CLAUDE",
                 "lastActivityAt": "2026-01-01T00:00:00Z",
                 "phase": "QUEUED",
                 "phaseSince": null,
+                "repositoryProjectSlug": "contract-qits",
                 "runState": "RUNNING",
                 "state": "ACTIVE",
-                "waitingOn": "CI run 00000000 to end",
+                "waitingOn": "release request ledger-rr-7 to end",
                 "waitingOnSince": "2026-01-01T00:00:00Z",
                 "waitingSince": null,
                 "waits": [
@@ -5084,80 +5683,26 @@
                     "brokenReason": null,
                     "createdAt": "2026-01-01T00:00:00Z",
                     "expiresAt": null,
-                    "id": "00000000-0000-4000-8000-0000000000b3",
-                    "label": "CI run 00000000 to end",
-                    "subjectExpectedBy": "2026-01-01T00:00:00Z",
-                    "subjectKind": "CI_RUN",
-                    "subjectQualifiedId": null,
-                    "subjectRef": "00000000-0000-4000-8000-0000000000c2",
-                    "subjectState": "RUNNING",
+                    "id": "00000000-0000-4000-8000-0000000000c2",
+                    "label": "release request ledger-rr-7 to end",
+                    "subjectExpectedBy": null,
+                    "subjectKind": "RELEASE_REQUEST",
+                    "subjectProjectSlug": "ledger",
+                    "subjectQualifiedId": "ledger-rr-7",
+                    "subjectRef": "00000000-0000-4000-8000-0000000000c3",
+                    "subjectState": "RELEASED",
                     "subjectStateAt": "2026-01-01T00:00:00Z",
                     "targetStates": [
-                      "SUCCEEDED",
-                      "SUCCEEDED",
-                      "SUCCEEDED",
-                      "SUCCEEDED",
-                      "SUCCEEDED"
+                      "FINALIZED",
+                      "FINALIZED",
+                      "FINALIZED",
+                      "FINALIZED",
+                      "FINALIZED"
                     ]
                   }
                 ],
                 "workspaceRowId": 1,
-                "wrapperBranch": "ticket/contract-00000001-4"
-              },
-              {
-                "activity": null,
-                "admin": false,
-                "agentId": "00000000-0000-4000-8000-0000000000aa",
-                "attention": null,
-                "blockedAt": null,
-                "deskAskedAt": null,
-                "entityBlocked": false,
-                "entityId": "contract-00000001-10",
-                "entityStatus": "IMPLEMENTING",
-                "entityTitle": "Remember the last export format",
-                "harness": "CLAUDE",
-                "lastActivityAt": "2026-01-01T00:00:00Z",
-                "phase": "QUEUED",
-                "phaseSince": null,
-                "runState": "RUNNING",
-                "state": "ACTIVE",
-                "waitingOn": "work contract-00000001-4 VERIFIED; a comment on contract-00000001-4",
-                "waitingOnSince": "2026-01-01T00:00:00Z",
-                "waitingSince": null,
-                "waits": [
-                  {
-                    "brokenReason": null,
-                    "createdAt": "2026-01-01T00:00:00Z",
-                    "expiresAt": null,
-                    "id": "00000000-0000-4000-8000-0000000000b4",
-                    "label": "work contract-00000001-4 VERIFIED",
-                    "subjectExpectedBy": null,
-                    "subjectKind": "WORK_ITEM",
-                    "subjectQualifiedId": "contract-00000001-4",
-                    "subjectRef": "00000000-0000-4000-8000-000000000010",
-                    "subjectState": "IMPLEMENTING",
-                    "subjectStateAt": "2026-01-01T00:00:00Z",
-                    "targetStates": [
-                      "VERIFIED"
-                    ]
-                  },
-                  {
-                    "brokenReason": null,
-                    "createdAt": "2026-01-01T00:00:00Z",
-                    "expiresAt": null,
-                    "id": "00000000-0000-4000-8000-0000000000b5",
-                    "label": "a comment on contract-00000001-4",
-                    "subjectExpectedBy": null,
-                    "subjectKind": "COMMENTS",
-                    "subjectQualifiedId": null,
-                    "subjectRef": "00000000-0000-4000-8000-000000000010",
-                    "subjectState": null,
-                    "subjectStateAt": null,
-                    "targetStates": []
-                  }
-                ],
-                "workspaceRowId": 1,
-                "wrapperBranch": "ticket/contract-00000001-10"
+                "wrapperBranch": "ticket/contract-00000001-11"
               }
             ]
           },
@@ -5175,1466 +5720,411 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "arrayContains",
-                  "variants": [
-                    {
-                      "index": 0,
-                      "rules": {
-                        "$.admin": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.agentId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.attention.code": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.attention.reason": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.attention.since": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.attention.waitId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.entityBlocked": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityStatus": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityTitle": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.harness": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.lastActivityAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.phase": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.runState": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.state": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waitingOn": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waitingOnSince": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.waits": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "max": 1,
-                              "min": 1
-                            }
-                          ]
-                        },
-                        "$.waits[*].createdAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.waits[*].id": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.waits[*].label": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waits[*].subjectKind": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waits[*].subjectQualifiedId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waits[*].subjectRef": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.waits[*].subjectState": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waits[*].subjectStateAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.waits[*].targetStates": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "max": 5,
-                              "min": 5
-                            }
-                          ]
-                        },
-                        "$.waits[*].targetStates[*]": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workspaceRowId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.wrapperBranch": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 1,
-                      "rules": {
-                        "$.admin": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.agentId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.attention.code": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.attention.reason": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.attention.since": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.blockedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.deskAskedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.entityBlocked": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityStatus": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityTitle": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.harness": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.lastActivityAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.phase": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.runState": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.state": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workspaceRowId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.wrapperBranch": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 2,
-                      "rules": {
-                        "$.admin": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.agentId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.attention.code": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.attention.reason": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.attention.since": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.entityBlocked": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityStatus": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityTitle": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.harness": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.lastActivityAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.phase": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.runState": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.state": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waitingSince": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.workspaceRowId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.wrapperBranch": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 3,
-                      "rules": {
-                        "$.admin": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.agentId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.attention.code": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.attention.reason": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.attention.since": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.attention.waitId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.entityBlocked": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityStatus": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityTitle": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.harness": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.lastActivityAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.phase": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.runState": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.state": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waitingOn": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waitingOnSince": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.waits": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "max": 1,
-                              "min": 1
-                            }
-                          ]
-                        },
-                        "$.waits[*].createdAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.waits[*].id": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.waits[*].label": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waits[*].subjectExpectedBy": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.waits[*].subjectKind": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waits[*].subjectRef": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.waits[*].subjectState": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waits[*].subjectStateAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.waits[*].targetStates": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "max": 5,
-                              "min": 5
-                            }
-                          ]
-                        },
-                        "$.waits[*].targetStates[*]": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            },
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workspaceRowId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.wrapperBranch": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 4,
-                      "rules": {
-                        "$.admin": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.agentId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.entityBlocked": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityStatus": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityTitle": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.harness": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.lastActivityAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.phase": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.runState": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.state": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waitingOn": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waitingOnSince": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.waits": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "arrayContains",
-                              "variants": [
-                                {
-                                  "index": 0,
-                                  "rules": {
-                                    "$.createdAt": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "regex",
-                                          "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                                        }
-                                      ]
-                                    },
-                                    "$.id": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "regex",
-                                          "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                                        }
-                                      ]
-                                    },
-                                    "$.label": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "type"
-                                        }
-                                      ]
-                                    },
-                                    "$.subjectKind": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "type"
-                                        }
-                                      ]
-                                    },
-                                    "$.subjectQualifiedId": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "type"
-                                        }
-                                      ]
-                                    },
-                                    "$.subjectRef": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "regex",
-                                          "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                                        }
-                                      ]
-                                    },
-                                    "$.subjectState": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "type"
-                                        }
-                                      ]
-                                    },
-                                    "$.subjectStateAt": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "regex",
-                                          "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                                        }
-                                      ]
-                                    },
-                                    "$.targetStates": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "type",
-                                          "max": 1,
-                                          "min": 1
-                                        }
-                                      ]
-                                    },
-                                    "$.targetStates[*]": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "type"
-                                        }
-                                      ]
-                                    }
-                                  }
-                                },
-                                {
-                                  "index": 1,
-                                  "rules": {
-                                    "$.createdAt": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "regex",
-                                          "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                                        }
-                                      ]
-                                    },
-                                    "$.id": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "regex",
-                                          "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                                        }
-                                      ]
-                                    },
-                                    "$.label": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "type"
-                                        }
-                                      ]
-                                    },
-                                    "$.subjectKind": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "type"
-                                        }
-                                      ]
-                                    },
-                                    "$.subjectRef": {
-                                      "combine": "AND",
-                                      "matchers": [
-                                        {
-                                          "match": "regex",
-                                          "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                                        }
-                                      ]
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        "$.workspaceRowId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.wrapperBranch": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  ]
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
                 }
               ]
-            }
-          },
-          "header": {
-            "Content-Type": {
+            },
+            "$.agents[*].admin": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].agentId": {
               "combine": "AND",
               "matchers": [
                 {
                   "match": "regex",
-                  "regex": "application/json.*"
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
               ]
-            }
-          }
-        },
-        "status": 200
-      },
-      "type": "Synchronous/HTTP"
-    },
-    {
-      "comments": {
-        "references": {
-          "qits-call": {
-            "app": "qits-workspaces-goservice",
-            "operationId": "listAgents"
-          },
-          "qits-trigger": {
-            "app": "qits-landing-app",
-            "interaction": "show-project-workspaces",
-            "kind": "ui",
-            "route": "projects/:slug/releases/agents"
-          }
-        }
-      },
-      "description": "show-project-workspaces: listAgents",
-      "pending": false,
-      "providerStates": [
-        {
-          "name": "a project with workspace slots hosting agents",
-          "params": {
-            "agentId": "00000000-0000-4000-8000-0000000000a1",
-            "bugTicketId": "00000000-0000-4000-8000-000000000001",
-            "bugTicketQualifiedId": "contract-00000001-9",
-            "epicId": "00000000-0000-4000-8000-000000000005",
-            "featureId": "00000000-0000-4000-8000-000000000006",
-            "improvementTicketId": "00000000-0000-4000-8000-00000000000a",
-            "improvementTicketQualifiedId": "contract-00000001-10",
-            "projectId": "00000000-0000-4000-8000-00000000000e",
-            "repositoryId": "00000000-0000-4000-8000-000000000013",
-            "targetId": "00000000-0000-4000-8000-000000000020",
-            "taskId": "00000000-0000-4000-8000-000000000010"
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "path": "/workspaces/api/agents"
-      },
-      "response": {
-        "body": {
-          "content": {
-            "agents": [
-              {
-                "activity": null,
-                "admin": false,
-                "agentId": "00000000-0000-4000-8000-0000000000a5",
-                "entityId": "contract-00000001-10",
-                "entityStatus": "IMPLEMENTING",
-                "entityTitle": "Remember the last export format",
-                "runState": "QUEUED",
-                "state": "ACTIVE",
-                "waitingOn": null,
-                "waitingOnSince": null,
-                "workspaceRowId": null
-              },
-              {
-                "activity": null,
-                "admin": false,
-                "agentId": "00000000-0000-4000-8000-0000000000a1",
-                "entityId": "contract-00000001-9",
-                "entityStatus": "IMPLEMENTING",
-                "entityTitle": "Invoice totals are off by one cent",
-                "runState": "RUNNING",
-                "state": "ACTIVE",
-                "waitingOn": "release-request 00000000-0000-4000-8000-0000000000c1",
-                "waitingOnSince": "2026-01-01T00:00:00Z",
-                "workspaceRowId": 1
-              },
-              {
-                "activity": null,
-                "admin": false,
-                "agentId": "00000000-0000-4000-8000-0000000000a4",
-                "entityId": "contract-00000001-1",
-                "entityStatus": "IMPLEMENTING",
-                "entityTitle": "Export invoices for the accountants",
-                "runState": "STOPPED",
-                "state": "ACTIVE",
-                "waitingOn": null,
-                "waitingOnSince": null,
-                "workspaceRowId": 1
-              }
-            ]
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
-          ]
-        },
-        "matchingRules": {
-          "body": {
-            "$.agents": {
+            },
+            "$.agents[*].attention.code": {
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "arrayContains",
-                  "variants": [
-                    {
-                      "index": 0,
-                      "rules": {
-                        "$.admin": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.agentId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.entityId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityStatus": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityTitle": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.runState": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.state": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 1,
-                      "rules": {
-                        "$.admin": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.agentId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.entityId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityStatus": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityTitle": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.runState": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.state": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waitingOn": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.waitingOnSince": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.workspaceRowId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 2,
-                      "rules": {
-                        "$.admin": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.agentId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                            }
-                          ]
-                        },
-                        "$.entityId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityStatus": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.entityTitle": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.runState": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.state": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.workspaceRowId": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  ]
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].attention.reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].attention.since": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.agents[*].attention.waitId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.agents[*].entityBlocked": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].entityId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].entityStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].entityTitle": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].lastActivityAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.agents[*].phase": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].repositoryProjectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].runState": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].waitingOn": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].waitingOnSince": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.agents[*].waits": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                },
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.agents[*].waits[*].createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].label": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].subjectKind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].subjectProjectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].subjectQualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].subjectRef": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].subjectState": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].subjectStateAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.agents[*].waits[*].targetStates": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 5,
+                  "min": 5
+                },
+                {
+                  "match": "type",
+                  "max": 5,
+                  "min": 5
+                }
+              ]
+            },
+            "$.agents[*].waits[*].targetStates[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].workspaceRowId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.agents[*].wrapperBranch": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             }
@@ -6665,8 +6155,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-workspaces",
-            "kind": "ui",
-            "route": "projects/:slug/releases/agents"
+            "kind": "ui"
           }
         }
       },
@@ -6674,60 +6163,12 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "an agent named by its work item",
-          "params": {
-            "agentId": "00000000-0000-4000-8000-0000000000a1",
-            "project": "contract-qits",
-            "repository": "invoices",
-            "work": "contract-00000001-9"
-          }
+          "name": "workspaces of two projects"
         }
       ],
       "request": {
-        "generators": {
-          "query": {
-            "project": {
-              "expression": "${project}",
-              "type": "ProviderState"
-            },
-            "repositoryId": {
-              "expression": "${repository}",
-              "type": "ProviderState"
-            }
-          }
-        },
-        "matchingRules": {
-          "query": {
-            "project": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^contract-qits$"
-                }
-              ]
-            },
-            "repositoryId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^invoices$"
-                }
-              ]
-            }
-          }
-        },
         "method": "GET",
-        "path": "/workspaces/api/workspaces",
-        "query": {
-          "project": [
-            "contract-qits"
-          ],
-          "repositoryId": [
-            "invoices"
-          ]
-        }
+        "path": "/workspaces/api/workspaces"
       },
       "response": {
         "body": {
@@ -6738,8 +6179,20 @@
                   "admin": false,
                   "id": 1,
                   "placement": "TARGET",
+                  "projectSlug": "contract-qits",
                   "queuedAt": null,
-                  "runtimeStatus": "RUNNING",
+                  "runtimeStatus": "STOPPED",
+                  "workspaceId": "ws-contract"
+                }
+              },
+              {
+                "workspace": {
+                  "admin": false,
+                  "id": 1,
+                  "placement": "TARGET",
+                  "projectSlug": "contract-qits",
+                  "queuedAt": null,
+                  "runtimeStatus": "STOPPED",
                   "workspaceId": "ws-contract"
                 }
               }
@@ -6760,14 +6213,17 @@
               "matchers": [
                 {
                   "match": "type",
-                  "max": 1,
-                  "min": 1
+                  "max": 2,
+                  "min": 2
                 }
               ]
             },
             "$.entries[*].workspace.admin": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -6778,12 +6234,29 @@
               "matchers": [
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$.entries[*].workspace.placement": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entries[*].workspace.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -6794,12 +6267,18 @@
               "matchers": [
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$.entries[*].workspace.workspaceId": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -6955,7 +6434,7 @@
             "app": "qits-landing-app",
             "interaction": "show-work-item-agent",
             "kind": "ui",
-            "route": "projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/builds, projects/:slug/releases/builds/:stepRunId, projects/:slug/releases/flaky-tests, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement, projects/:slug/work/in-progress, projects/:slug/work/orphaned, projects/:slug/work/refinement, projects/:slug/work/schedule, projects/:slug/workspaces/:slotId"
+            "route": "projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/builds, projects/:slug/releases/builds/:stepRunId, projects/:slug/releases/flaky-tests, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement, projects/:slug/work/in-progress, projects/:slug/work/orphaned, projects/:slug/work/refinement, projects/:slug/work/schedule"
           }
         }
       },
@@ -7048,7 +6527,7 @@
             "app": "qits-landing-app",
             "interaction": "show-work-item-agent",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal"
+            "route": "agents/:agentId/chat, agents/:agentId/files, agents/:agentId/terminal"
           }
         }
       },
@@ -7581,8 +7060,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-workspace-slot",
-            "kind": "ui",
-            "route": "projects/:slug/workspaces/:slotId"
+            "kind": "ui"
           }
         }
       },
@@ -7854,8 +7332,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-workspace-slot",
-            "kind": "ui",
-            "route": "projects/:slug/workspaces/:slotId"
+            "kind": "ui"
           }
         }
       },
@@ -8032,8 +7509,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-workspace-slot",
-            "kind": "ui",
-            "route": "projects/:slug/workspaces/:slotId"
+            "kind": "ui"
           }
         }
       },

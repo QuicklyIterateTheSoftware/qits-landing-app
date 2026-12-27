@@ -133,7 +133,7 @@ describe('WorkspaceSlotPage (screenshots)', () => {
         (a: { entityId?: string }) => a.entityId === 'contract-00000001-1',
       ).agentId;
       await expect
-        .element(view.getByRole('link', { name: 'contract-00000001-1' }))
+        .element(view.getByRole('link', { name: 'contract-00000001-1' }).first())
         .toHaveAttribute('href', `/agents/${agentId}`);
       // STOPPED since qits-4237; recordings older than that say YIELDED, read as its bare name.
       await expect

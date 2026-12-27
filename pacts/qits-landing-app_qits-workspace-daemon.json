@@ -153,7 +153,7 @@
             "app": "qits-landing-app",
             "interaction": "open-agent-directory",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId/files"
+            "route": "agents/:agentId/files"
           }
         }
       },
@@ -356,7 +356,7 @@
             "app": "qits-landing-app",
             "interaction": "open-agent-file",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId/files"
+            "route": "agents/:agentId/files"
           }
         }
       },
@@ -667,7 +667,7 @@
             "app": "qits-landing-app",
             "interaction": "show-agent-chat",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId/chat"
+            "route": "agents/:agentId/chat"
           }
         }
       },
@@ -813,7 +813,7 @@
             "app": "qits-landing-app",
             "interaction": "show-agent-files",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId/files"
+            "route": "agents/:agentId/files"
           }
         }
       },
@@ -1017,7 +1017,7 @@
             "app": "qits-landing-app",
             "interaction": "show-agent-files",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId/files"
+            "route": "agents/:agentId/files"
           }
         }
       },
@@ -1181,8 +1181,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-agent-plugins",
-            "kind": "ui",
-            "route": "projects/:slug/workspaces/:slotId"
+            "kind": "ui"
           }
         }
       },
@@ -1301,8 +1300,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-agent-sign-in",
-            "kind": "ui",
-            "route": "projects/:slug/workspaces/:slotId"
+            "kind": "ui"
           }
         }
       },
@@ -1429,8 +1427,7 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-agent-sign-in",
-            "kind": "ui",
-            "route": "projects/:slug/workspaces/:slotId"
+            "kind": "ui"
           }
         }
       },

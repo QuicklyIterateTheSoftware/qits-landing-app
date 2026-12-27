@@ -1,9 +1,16 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page, userEvent } from 'vitest/browser';
+import { NEVER } from 'rxjs';
+import { client as projectsClient } from '../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { answerItemNeeds } from '../../../../testing/browser/item-needs';
 import { AgentRow, type AgentRowAgent } from './agent-row';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -40,7 +47,14 @@ describe('AgentRow (screenshots)', () => {
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     TestBed.configureTestingModule({
-      providers: [provideRouter([{ path: 'agents/:agentId', children: [] }])],
+      providers: [
+        provideRouter([{ path: 'agents/:agentId', children: [] }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(projectsClient),
+        // An idle agent's row follows its item's needs; nothing happens here.
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
+      ],
     });
   });
 
@@ -52,7 +66,10 @@ describe('AgentRow (screenshots)', () => {
     const fixture = TestBed.createComponent(Rows);
     fixture.componentRef.setInput('agents', listed.agents);
     fixture.detectChanges();
+    await settle();
+    await answerItemNeeds(TestBed.inject(HttpTestingController));
     await fixture.whenStable();
+    fixture.detectChanges();
     return { locator: page.elementLocator(fixture.nativeElement as HTMLElement), listed };
   }
 
