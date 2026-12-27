@@ -8414,6 +8414,7 @@
                 "docker": true,
                 "engineId": "ENGINE-1",
                 "hostname": "node-1",
+                "nodeModes": true,
                 "os": "linux",
                 "releaseIsolation": true,
                 "slots": 6
@@ -8584,6 +8585,14 @@
               ]
             },
             "$[*].capabilities.hostname": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.nodeModes": {
               "combine": "AND",
               "matchers": [
                 {
@@ -10055,6 +10064,7 @@
                 "docker": true,
                 "engineId": "ENGINE-1",
                 "hostname": "node-1",
+                "nodeModes": true,
                 "os": "linux",
                 "releaseIsolation": true,
                 "slots": 4
@@ -10233,6 +10243,14 @@
               ]
             },
             "$[*].capabilities.hostname": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].capabilities.nodeModes": {
               "combine": "AND",
               "matchers": [
                 {
