@@ -185,8 +185,9 @@ New worker keeps its request key while the outcome is not known, so that a secon
 second worker. The words for states and refusals are in `core/work/workers.ts`. The app does not know
 the caller's roles: the first 403 takes the page's controls away and says who may change it. No event
 tells of a pass or of what holds an ending worker, so the page also polls both reads
-(`WORKERS_POLL_MS`). qits-projects records one state of it only, so the specs answer from
-`src/testing/workers.ts`, typed by the contract; the pact spec binds the recorded one.
+(`WORKERS_POLL_MS`). On trial the queue's lists are what would be, so they can hold a "new worker"
+that nobody made. The plain specs answer from `src/testing/workers.ts`, typed by the contract; the
+screenshots and the pact use qits-projects' recordings.
 
 A ticket nobody holds is not in progress, whatever its status (qits-5519): `WorkGraph` puts one on the
 board's statuses in the schedule, and the Schedule tab lists the started ones apart ("Started, nobody

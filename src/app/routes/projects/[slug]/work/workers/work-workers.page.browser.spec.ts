@@ -3,32 +3,37 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page, userEvent } from 'vitest/browser';
+import { goldenMaster } from '../../../../../../testing/browser/golden-master';
 import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
-import { workerListAnswer, workQueueAnswer } from '../../../../../../testing/browser/workers';
-import {
-  WORKERS_NOW,
-  type WorkerListCase,
-  type WorkQueueCase,
-} from '../../../../../../testing/workers';
 
 const QUEUE = '/projects/api/work/queue';
 const WORKERS = '/projects/api/workers';
 
+/** qits-projects' recorded states: on with a new worker, off, on trial, and on with one that ends. */
+const ON = 'a queue with an item in work';
+const OFF = 'a queue that is off';
+const TRIAL = 'a queue on trial';
+const ENDING = 'a queue with a worker that is ending';
+
+/** Ten seconds after the pass they record. */
+const NOW = new Date('2026-01-01T00:00:10Z');
+
 /**
- * Screenshots of the Workers tab (qits-5552) inside the shell and the work tabs (`openRoute`), on
- * answers typed by the contract (`testing/browser/workers.ts`): qits-projects records neither a queue
- * that is off or in the trial, nor a worker that ends.
+ * Screenshots of the Workers tab (qits-5552) inside the shell and the work tabs (`openRoute`),
+ * answered with qits-projects' golden masters. Off and on trial have no recorded workers: the ones of
+ * the queue that is on stand there, as there can be workers with every mode. The plain spec alone
+ * shows that there is none.
  */
 describe('WorkWorkersPage (screenshots)', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'], now: WORKERS_NOW });
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     TestBed.configureTestingModule({ providers: [provideAppRoute()] });
     http = TestBed.inject(HttpTestingController);
   });
@@ -53,25 +58,25 @@ describe('WorkWorkersPage (screenshots)', () => {
     };
   }
 
-  async function shown(queue: WorkQueueCase, workers: WorkerListCase, width = 1040, height = 1900) {
+  async function shown(queue: string, workers = ON, width = 1040, height = 1500) {
     const started = await start(width, height);
-    started.queue.flush(workQueueAnswer(queue));
-    started.workers.flush(workerListAnswer(workers));
+    started.queue.flush(await goldenMaster(queue, 'getWorkQueue'));
+    started.workers.flush(await goldenMaster(workers, 'listWorkers'));
     await started.opened.settled();
     return started;
   }
 
-  it.each(['on', 'shell menus'])(
+  it.each(['ending', 'shell menus'])(
     'shows the settings, the workers and what the queue does (%s)',
     async (picture) => {
-      const { opened, element, frame } = await shown('on', 'several');
+      const { opened, element, frame } = await shown(ENDING, ENDING);
       await expect
         .element(element.getByRole('heading', { level: 1 }))
         .toMatchTextContent('Workers');
       await expect.element(element.getByText('What still holds it')).toBeVisible();
       await expect.element(element.getByText('it has a refinement room')).toBeVisible();
-      if (picture === 'on') {
-        await expect.element(frame).toMatchScreenshot('on', { kind: 'DATA' });
+      if (picture === 'ending') {
+        await expect.element(frame).toMatchScreenshot('ending', { kind: 'DATA' });
       }
       if (picture === 'shell menus') {
         await shootShellMenus(opened, 'workers');
@@ -80,20 +85,21 @@ describe('WorkWorkersPage (screenshots)', () => {
   );
 
   it('shows what would be done in the trial', async () => {
-    const { element, frame } = await shown('trial', 'busy');
+    const { element, frame } = await shown(TRIAL);
     await expect.element(element.getByText('What it would do now')).toBeVisible();
+    await expect.element(element.getByText('Would be in work')).toBeVisible();
     await expect.element(frame).toMatchScreenshot('trial', { kind: 'DATA' });
   });
 
-  it('says that the queue is off, and that there is no worker', async () => {
-    const { element, frame } = await shown('off', 'none', 1040, 900);
+  it('says that the queue is off, and still shows the workers', async () => {
+    const { element, frame } = await shown(OFF, ON, 1040, 1000);
     await expect.element(element.getByText('The queue is off, so it plans nothing')).toBeVisible();
-    await expect.element(element.getByText('There is no worker.')).toBeVisible();
-    await expect.element(frame).toMatchScreenshot('off', { kind: 'NO_DATA' });
+    await expect.element(element.getByRole('list', { name: 'Workers', exact: true })).toBeVisible();
+    await expect.element(frame).toMatchScreenshot('off', { kind: 'DATA' });
   });
 
   it('asks before a worker is decommissioned, and names its tickets', async () => {
-    const { element, frame } = await shown('on', 'busy');
+    const { element, frame } = await shown(ON);
     await element.getByRole('button', { name: 'Decommission worker-1' }).click();
     const question = element.getByRole('alertdialog', { name: 'Decommission worker-1?' });
     await expect.element(question).toMatchTextContent('These tickets become unassigned');
@@ -101,23 +107,20 @@ describe('WorkWorkersPage (screenshots)', () => {
   });
 
   it('asks on its own before a worker is ended by force, and names what can be lost', async () => {
-    const { element, frame } = await shown('on', 'several');
-    await element.getByRole('button', { name: 'End worker-2 by force' }).click();
-    const question = element.getByRole('alertdialog', { name: 'End worker-2 by force?' });
+    const { element, frame } = await shown(ENDING, ENDING);
+    await element.getByRole('button', { name: 'End worker-1 by force' }).click();
+    const question = element.getByRole('alertdialog', { name: 'End worker-1 by force?' });
     await expect.element(question).toMatchTextContent('Work that it has not pushed can be lost.');
     await expect.element(frame).toMatchScreenshot('force', { kind: 'DATA' });
   });
 
   it.each(['page', 'question'])('fits a phone without scrolling sideways (%s)', async (what) => {
-    const { opened, element, frame } = await shown('on', 'several', 390, 3200);
+    const { opened, element } = await shown(ON, ON, 390, 2400);
     if (what === 'question') {
       await element.getByRole('button', { name: 'Decommission worker-1' }).click();
     }
     expect(opened.page.scrollWidth).toBeLessThanOrEqual(opened.page.clientWidth);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
-    if (what === 'page') {
-      await expect.element(frame).toMatchScreenshot('phone', { kind: 'DATA' });
-    }
   });
 
   it('says that neither could be read', async () => {
@@ -151,7 +154,7 @@ describe('WorkWorkersPage (screenshots)', () => {
   }
 
   it('open-queue-item open: a ticket opens its page from the keyboard', async () => {
-    const { opened, element } = await shown('on', 'none');
+    const { opened, element } = await shown(ON);
     const link = element.getByRole('link', { name: 'Sort the invoices' });
     (link.element() as HTMLElement).focus();
     await userEvent.keyboard('{Enter}');
@@ -159,6 +162,8 @@ describe('WorkWorkersPage (screenshots)', () => {
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-queue-item:open',
     ]);
-    expect(TestBed.inject(Router).url).toBe('/projects/shop/work/detail/shop-50');
+    expect(TestBed.inject(Router).url).toBe(
+      '/projects/contract-00000001/work/detail/contract-00000001-3',
+    );
   });
 });

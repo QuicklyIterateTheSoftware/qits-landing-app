@@ -151,11 +151,12 @@ describe('WorkLayout', () => {
   });
 
   it('draws no holder filter on Workers, which is the same for every project (qits-5552)', async () => {
-    const { harness, answered } = await shown('workers');
+    const { harness, answered } = await shown('in-progress');
     await answered('a project with work in every status');
-    expect(
-      harness.routeNativeElement!.querySelector('[data-assigned-to]')!.classList.contains('hidden'),
-    ).toBe(true);
+    const filter = harness.routeNativeElement!.querySelector('[data-assigned-to]')!;
+    expect(filter.classList.contains('hidden')).toBe(false);
+    await harness.navigateByUrl(`/projects/${project.slug}/work/workers`);
+    expect(filter.classList.contains('hidden')).toBe(true);
   });
 
   it('counts the epics and tickets on each page once the work is loaded', async () => {

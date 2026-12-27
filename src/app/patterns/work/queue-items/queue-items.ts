@@ -53,7 +53,7 @@ export interface QueueItem {
               [qitsField]="marks.returned"
             />
           }
-          @if (item.holder) {
+          @if (holders() && item.holder) {
             <span class="text-xs text-fg-soft"
               >with <span [fieldOf]="item" qitsField="holder">{{ item.holder }}</span></span
             >
@@ -73,6 +73,9 @@ export interface QueueItem {
 })
 export class QueueItems {
   readonly items = input.required<readonly QueueItem[]>();
+
+  /** Whether each item says who has it: not in a list of one worker's items. */
+  readonly holders = input(true);
 
   /** The list's name. */
   readonly label = input.required<string>();

@@ -105,7 +105,9 @@ describe('WorkWorkersPage', () => {
   };
   const entry = (name: string) => element().querySelector(`[data-worker="${name}"]`)!;
   const listed = (label: string, within: ParentNode = element()) =>
-    [...within.querySelectorAll(`ul[aria-label="${label}"] > li`)].map(textOf);
+    [...within.querySelectorAll(`ul[aria-label="${label}"] > li`)].map((item) =>
+      [...item.children].map(textOf).join(' '),
+    );
   const alerts = () =>
     [...element().querySelectorAll('[role=alert]')]
       .filter((each) => !each.closest('.hidden'))
@@ -169,12 +171,14 @@ describe('WorkWorkersPage', () => {
     await open('trial');
     expect(shown('[data-actions-heading]')).toBe('What it would do now');
     expect(textOf(element())).toContain('This is the trial: nothing of it is done.');
+    // A pass on trial counts what it would give out.
+    expect(textOf(element())).toContain('Would be in work: 3 of 10');
     expect(listed('Actions')).toHaveLength(2);
   });
 
   it('says why the queue gives out no more, and that a list is cut', async () => {
     await open('more');
-    expect(shown('[data-note]')).toContain('No node has room');
+    expect(shown('[data-queue-note]')).toContain('No node has room');
     expect(shown('[data-more]')).toBe('Only the first 2 are shown.');
   });
 
@@ -249,6 +253,14 @@ describe('WorkWorkersPage', () => {
     expect(alerts()[0]).toContain('not known whether the settings were saved');
     // What was typed stays.
     expect(element().querySelector<HTMLInputElement>('#queue-open')!.value).toBe('4');
+  });
+
+  // Criterion 2.
+  it('says beside the setting that a lower number takes no ticket from anybody', async () => {
+    await open('on');
+    expect(textOf(element().querySelector('#queue-open-hint'))).toBe(
+      '1 to 50. A lower number takes no ticket from anybody: the queue waits until fewer are open.',
+    );
   });
 
   it('says beside the setting that workers of one workspace can interrupt each other', async () => {
@@ -375,8 +387,8 @@ describe('WorkWorkersPage', () => {
     expect(textOf(question)).toContain('pushes its work and writes on each ticket where it stands');
     expect(textOf(question)).not.toContain('can be lost');
     expect(listed('Tickets that become unassigned', question)).toEqual([
-      'shop-41 Export the invoices as CSV implementing with worker-1',
-      'shop-44 Round the totals verifying with worker-1',
+      'shop-41 Export the invoices as CSV implementing',
+      'shop-44 Round the totals verifying',
     ]);
     expect(shown('[data-may-follow]', question)).toBe(
       'The queue is on, so a new worker may follow by itself.',

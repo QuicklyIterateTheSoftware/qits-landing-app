@@ -7,9 +7,8 @@ import type {
 
 /**
  * Answers of qits-projects about the workers and their queue (qits-5552), typed by its document, for
- * the plain and the screenshot specs. Its recordings hold one state only, `a queue with an item in
- * work` (a queue that is on, and a worker that has not run yet), which the pact spec binds. A case here
- * goes once qits-projects records it.
+ * the plain specs: a queue and workers with more in them than one of its recordings has, such as a
+ * worker that does not start. The screenshots and the pact use the recordings.
  */
 
 /** The clock of the specs. */

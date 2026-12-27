@@ -138,6 +138,7 @@ type Asking = 'end' | 'force' | null;
             <app-queue-items
               label="Tickets that become unassigned"
               [items]="worker().openItems"
+              [holders]="false"
               data-released
             />
           } @else {
@@ -170,10 +171,13 @@ type Asking = 'end' | 'force' | null;
         </p>
       }
 
-      @if (worker().openItems.length) {
+      @if (asking()) {
+        <!-- The question lists them. -->
+      } @else if (worker().openItems.length) {
         <app-queue-items
           [label]="'Open tickets of ' + worker().name"
           [items]="worker().openItems"
+          [holders]="false"
         />
       } @else {
         <p uiEmptyText class="m-0 text-sm text-fg-muted">It holds no open ticket.</p>

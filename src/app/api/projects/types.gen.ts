@@ -383,6 +383,20 @@ export type DeskTriggerMessage = {
 };
 
 /**
+ * The opening message of the platform's delivery desk, as it is now.
+ */
+export type DeskOpening = {
+    /**
+     * The text the desk would get, but for the name of its trigger message. Empty for another project than the platform's own
+     */
+    message: string;
+    /**
+     * When it was read
+     */
+    composedAt: string;
+};
+
+/**
  * A project's desk trigger messages, newest first by openedAt.
  */
 export type DeskTriggerMessages = {
@@ -4520,6 +4534,44 @@ export type GetProjectDeliveryResponses = {
 
 export type GetProjectDeliveryResponse = GetProjectDeliveryResponses[keyof GetProjectDeliveryResponses];
 
+export type GetDeskOpeningData = {
+    body?: never;
+    path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/api/projects/{projectId}/desk-opening';
+};
+
+export type GetDeskOpeningErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
+     */
+    403: Refusal;
+    /**
+     * It is not there
+     */
+    404: Refusal;
+};
+
+export type GetDeskOpeningError = GetDeskOpeningErrors[keyof GetDeskOpeningErrors];
+
+export type GetDeskOpeningResponses = {
+    /**
+     * OK
+     */
+    200: DeskOpening;
+};
+
+export type GetDeskOpeningResponse = GetDeskOpeningResponses[keyof GetDeskOpeningResponses];
+
 export type ListDeskTriggerMessagesData = {
     body?: never;
     path: {
@@ -5021,7 +5073,7 @@ export type ListOrphanedWorkErrors = {
      */
     409: Refusal;
     /**
-     * qits-idp or qits-workspaces does not answer, so it is not known which work is orphaned
+     * qits-idp, qits-workspaces or qits-release does not answer, so it is not known which work is orphaned
      */
     503: Refusal;
 };

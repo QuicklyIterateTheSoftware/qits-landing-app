@@ -44,7 +44,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * - **Workers** (`WORKER_LIST`, `app-worker-entry`): each with its open tickets, also with the queue
  *   off. **New worker** (`WORKER_CREATE`) and Decommission work with the queue off, too.
  * - **The queue** (`WORK_QUEUE`): what its last pass saw: what is in work, what comes next, what it
- *   leaves alone and why, and what it did or, in the trial, would do. Off, there is no pass, and the
+ *   leaves alone and why, and what it did or, in the trial, would do. In the trial the lists are what
+ *   would be, too: they can hold tickets of a "new worker" that nobody made. Off, there is no pass, and the
  *   page says that instead of showing empty lists.
  *
  * A press on New worker has one request key, kept while it is not known whether the worker was made,
@@ -142,7 +143,11 @@ import { Spinner } from '$ui/components/spinner/spinner';
                 {{ end.force ? 'These tickets are' : 'After that, these tickets are' }} unassigned
                 and come first in the queue:
               </p>
-              <app-queue-items label="Unassigned tickets" [items]="end.worker.openItems" />
+              <app-queue-items
+                label="Unassigned tickets"
+                [items]="end.worker.openItems"
+                [holders]="false"
+              />
             }
             @if (mode() === 'ON') {
               <p class="mt-1 mb-0">The queue is on, so a new worker may follow by itself.</p>
@@ -249,20 +254,25 @@ import { Spinner } from '$ui/components/spinner/spinner';
                       more than five minutes.
                     </p>
                   }
+                  @if (shown.mode === 'DRY') {
+                    <p class="mt-0 mb-2 text-sm text-fg-soft" data-trial>
+                      This is the trial: nothing of it is done. The lists show how it would be.
+                    </p>
+                  }
                   @if (shown.note) {
                     <p
                       class="mt-0 mb-2 rounded-md border border-warning-line bg-warning-soft px-3 py-2 text-sm text-warning-strong wrap-anywhere"
                       role="status"
                       [fieldOf]="shown"
                       qitsField="note"
-                      data-note
+                      data-queue-note
                     >
                       {{ shown.note }}
                     </p>
                   }
 
                   <h3 class="mt-4 mb-1 text-sm font-semibold">
-                    In work:
+                    {{ shown.mode === 'DRY' ? 'Would be in work' : 'In work' }}:
                     <span [fieldOf]="shown" [qitsField]="marks.open">{{ shown.open }}</span> of
                     <span [fieldOf]="shown" [qitsField]="marks.most">{{
                       shown.settings.open
@@ -299,11 +309,6 @@ import { Spinner } from '$ui/components/spinner/spinner';
                   <h3 class="mt-6 mb-1 text-sm font-semibold" data-actions-heading>
                     {{ shown.mode === 'DRY' ? 'What it would do now' : 'What it did last' }}
                   </h3>
-                  @if (shown.mode === 'DRY') {
-                    <p class="mt-0 mb-1 text-xs text-fg-soft">
-                      This is the trial: nothing of it is done.
-                    </p>
-                  }
                   @if (shown.actions.length) {
                     <ul class="m-0 list-none p-0 text-sm" aria-label="Actions">
                       @for (action of shown.actions; track $index) {

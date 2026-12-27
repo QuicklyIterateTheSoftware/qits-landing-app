@@ -21,14 +21,16 @@ import {
 /**
  * The Workers page's part of qits-landing-app's pact with qits-projects-goservice (qits-5552), in the
  * same file as the other operations' (see `src/testing/pact-part.ts`). Each test runs the operation's
- * own `fetch` against a pact mock server that answers with the golden master "a queue with an item in
- * work": the queue is on, and a new worker holds the one item in work.
+ * own `fetch` against a pact mock server that answers with a golden master: `STATE`, where the queue is on
+ * and a new worker holds the one item in work, or one of a queue that is off, on trial, or whose worker
+ * ends.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS = ['getWorkQueue', 'setWorkQueue', 'listWorkers', 'createWorker', 'endWorker'];
 const STATE = 'a queue with an item in work';
+const ENDING = 'a queue with a worker that is ending';
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-workers-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -80,6 +82,24 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
       expect(data?.heldUp[0].note).toBeTruthy();
     }));
 
+  it.each([
+    ['a queue that is off', 'OFF', undefined],
+    ['a queue on trial', 'DRY', 'the new worker'],
+    [ENDING, 'ON', 'worker-1'],
+  ])('show-work-queue: %s', (state, mode, holder) =>
+    addGoldenInteraction(pact, masters, {
+      provider: PROVIDER,
+      state,
+      operationId: WORK_QUEUE.operationId,
+      trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-work-queue' },
+      consumes: WORK_QUEUE.consumes,
+    }).executeTest(async (server) => {
+      const { data } = await at(server.url, () => WORK_QUEUE.fetch({}));
+      expect(data?.mode).toBe(mode);
+      expect(data?.items[0]?.holder).toBe(holder);
+    }),
+  );
+
   it('set-work-queue: Save sets the mode and the numbers', () =>
     addGoldenInteraction(pact, masters, {
       provider: PROVIDER,
@@ -104,6 +124,18 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
     }).executeTest(async (server) => {
       const { data } = await at(server.url, () => WORKER_LIST.fetch({}));
       expect(data?.workers[0].openItems).toHaveLength(1);
+    }));
+
+  it('show-workers: a worker that ends says what still holds it', () =>
+    addGoldenInteraction(pact, masters, {
+      provider: PROVIDER,
+      state: ENDING,
+      operationId: WORKER_LIST.operationId,
+      trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-workers' },
+      consumes: WORKER_LIST.consumes,
+    }).executeTest(async (server) => {
+      const { data } = await at(server.url, () => WORKER_LIST.fetch({}));
+      expect(data?.workers[0].heldBecause).toBeTruthy();
     }));
 
   it('create-worker: New worker makes one', () =>

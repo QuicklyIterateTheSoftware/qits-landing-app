@@ -5579,6 +5579,80 @@
       "route": "projects/:slug/work/schedule"
     }
   ],
+  "src/app/routes/projects/[slug]/work/workers/work-workers.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/work/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/work/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects/:slug/work/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue on trial",
+      "operationId": "getWorkQueue",
+      "route": "projects/:slug/work/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue that is off",
+      "operationId": "getWorkQueue",
+      "route": "projects/:slug/work/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue with a worker that is ending",
+      "operationId": "getWorkQueue",
+      "route": "projects/:slug/work/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue with a worker that is ending",
+      "operationId": "listWorkers",
+      "route": "projects/:slug/work/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue with an item in work",
+      "operationId": "getWorkQueue",
+      "route": "projects/:slug/work/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue with an item in work",
+      "operationId": "listWorkers",
+      "route": "projects/:slug/work/workers"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/work/workers"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a project with workspaces bound to work items",
+      "operationId": "listOpenWorkspaces",
+      "route": "projects/:slug/work/workers"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/work/workers"
+    }
+  ],
   "src/app/routes/projects/project-picker.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
