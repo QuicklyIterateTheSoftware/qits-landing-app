@@ -4,6 +4,7 @@ import {
   mintBlocked,
   mintBody,
   mintRefusal,
+  MINTED_KINDS,
   newestFirst,
   REVOKE_FORBIDDEN,
   revokeRefusal,
@@ -13,7 +14,11 @@ import {
 import type { AuditEntry } from './onboarding.consumes';
 
 describe('onboarding', () => {
-  const form = { kind: 'DEVICE' as const, label: 'laptop', ttl: DEFAULT_TTL, targetId: '' };
+  const form = { kind: 'WORKSTATION' as const, label: 'laptop', ttl: DEFAULT_TTL, targetId: '' };
+
+  it('mints for computers and targets only: phones and people get the idp’s link (qits-5480)', () => {
+    expect(MINTED_KINDS).toEqual(['WORKSTATION', 'TARGET']);
+  });
 
   it('offers 1h to 7d, 24h by default', () => {
     expect(TTL_CHOICES[0].ttl).toBe('1h');
@@ -32,7 +37,7 @@ describe('onboarding', () => {
 
   it('sends a TARGET’s target and no other kind’s, the label trimmed', () => {
     expect(mintBody({ ...form, label: ' laptop ', targetId: 'ignored' })).toEqual({
-      kind: 'DEVICE',
+      kind: 'WORKSTATION',
       label: 'laptop',
       ttl: '24h',
     });

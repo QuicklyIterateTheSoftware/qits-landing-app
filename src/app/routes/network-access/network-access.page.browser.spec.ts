@@ -1,7 +1,5 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page, userEvent } from 'vitest/browser';
 import { ANDROID_APP_FETCH } from '$core/network-access/android-app';
 import { WIREGUARD_KEYS } from '$core/network-access/wireguard-keys';
@@ -106,27 +104,6 @@ describe('NetworkAccessPage (screenshots)', () => {
     },
   );
 
-  it('open-onboarding-from-network-access open: the onboarding link beside Add device opens the Onboarding page', async () => {
-    const opened = await render('announced');
-    const view = page.elementLocator(opened.page);
-    const link = view.getByRole('link', {
-      name: 'A device without a tunnel? Mint an onboarding token',
-    });
-    await expect.element(link).toHaveAttribute('href', '/onboarding');
-    await link.click();
-    // The Onboarding page's own reads are its spec's: answered here with a 404, a status only.
-    for (let round = 0, quiet = 0; round < 20 && quiet < 2; round++) {
-      await opened.idle();
-      const open = http.match(() => true).filter((request) => !request.cancelled);
-      for (const request of open) request.flush(null, { status: 404, statusText: 'Not Found' });
-      quiet = open.length ? 0 : quiet + 1;
-    }
-    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
-      'open-onboarding-from-network-access:open',
-    ]);
-    expect(TestBed.inject(Router).url).toBe('/onboarding');
-  });
-
   it('lists only the visitor’s own peers when Mine is chosen', async () => {
     const opened = await render('announced');
     const view = page.elementLocator(opened.page);
@@ -177,7 +154,7 @@ describe('NetworkAccessPage (screenshots)', () => {
     await expect.element(view.getByRole('heading', { name: 'Android app' })).toBeVisible();
     await expect
       .element(view)
-      .toMatchTextContent('Install, then enroll the app with a device token.');
+      .toMatchTextContent('Install, then connect it with the link that Add device shows.');
     await expect.element(view).toMatchTextContent('Version 2026.1218.1.');
     await expect
       .element(page.elementLocator(opened.frame))
@@ -265,6 +242,34 @@ describe('NetworkAccessPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('device-config', { kind: 'DATA' });
+  });
+
+  it('shows a link that connects a device, as a QR code and its text (qits-5480)', async () => {
+    const opened = await render('announced');
+    const view = page.elementLocator(opened.page);
+    await userEvent.click(view.getByRole('button', { name: 'Show a link' }));
+    await opened.settled();
+    http
+      .expectOne({ method: 'POST', url: '/idp/api/device-tokens' })
+      .flush(
+        await goldenMaster(
+          'a token for a device, read by its user signed in to the CLI',
+          'mintDeviceToken',
+          'qits-idp',
+        ),
+        { status: 201, statusText: 'Created' },
+      );
+    await opened.settled();
+    await expect
+      .element(view.getByRole('img', { name: 'Link that connects a device' }))
+      .toBeVisible();
+    await expect.element(view).toMatchTextContent('In the qits app, tap Scan QR code');
+    // Recorded without a public host: the page says so.
+    await expect.element(view).toMatchTextContent('The public page did not open');
+    await fitWholePage(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('device-link', { kind: 'DATA' });
   });
 
   it('shows the service’s words when it refuses a device', async () => {

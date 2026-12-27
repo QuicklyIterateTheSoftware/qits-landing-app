@@ -1,12 +1,6 @@
 import { InjectionToken } from '@angular/core';
 
 /**
- * The artifact store's public download of the Android app: `<public origin>` + this. It opens only
- * with a download key (`androidAppUrl(origin, key)`): the link for a phone that has not joined.
- */
-export const ANDROID_APP_LATEST_PATH = '/artifacts/public/apk/qits-landing-kotlinapp/latest';
-
-/**
  * The newest Android app on the inside (qits-5197): qits-artifacts at
  * `PlatformOrigins.page('artifacts')` (`https://registry.qits.<domain>`) + this, and its
  * `latest.json` + `.json`. Readable by a signed-in person: a browser's `qits-session` cookie
@@ -22,46 +16,6 @@ export const ANDROID_APP_SIGNED_IN_PATH = '/artifacts/apk/qits-landing-kotlinapp
  */
 export function signedInAndroidAppUrl(origin: string): string {
   return origin ? `${origin}${ANDROID_APP_SIGNED_IN_PATH}` : '';
-}
-
-/**
- * The Android app's download link on `origin` (the public host: `httpsOriginOf` the token's
- * `pageUrl`, else `PlatformOrigins.page('public')`): the fixed `latest` URL, or '' while the origin is not known (the server render). The Onboarding
- * page's install step offers it (the Network access page offers `signedInAndroidAppUrl`). With `key`,
- * a download key (qits-5197), the link carries it as `?k=<key>`: the public host lets a phone that
- * has not joined download only with the key of the token it was given.
- */
-export function androidAppUrl(origin: string, key?: string | null): string {
-  if (!origin) return '';
-  const url = `${origin}${ANDROID_APP_LATEST_PATH}`;
-  return key ? `${url}?k=${encodeURIComponent(key)}` : url;
-}
-
-/**
- * The origin of an https URL, with its port unless that is 443; null for anything else. The public
- * host is taken from a minted token's `pageUrl`: qits-onboarding knows where it is (qits-5347).
- */
-export function httpsOriginOf(url: string | null | undefined): string | null {
-  if (!url) return null;
-  try {
-    const { protocol, origin } = new URL(url);
-    return protocol === 'https:' ? origin : null;
-  } catch {
-    return null;
-  }
-}
-
-/** A download key: `qk1.<kid>.<payload>.<sig>`, 135 characters of unpadded base64url (qits-5197). */
-const DOWNLOAD_KEY = /^qk1\.[A-Za-z0-9_-]{11}\.[A-Za-z0-9_-]{32}\.[A-Za-z0-9_-]{86}$/;
-
-/**
- * The download key an onboarding token carries, the part between `qits_onb_<kind>_` and `~`
- * (`qits_onb_<kind>_<key>~<secret>`); null for a token minted before qits-5197, which has none,
- * and for anything else.
- */
-export function downloadKeyOf(token: string | null | undefined): string | null {
-  const match = /^qits_onb_[pdwt]_([^~]+)~[A-Za-z0-9_-]{43}$/.exec(token ?? '');
-  return match && DOWNLOAD_KEY.test(match[1]) ? match[1] : null;
 }
 
 /**

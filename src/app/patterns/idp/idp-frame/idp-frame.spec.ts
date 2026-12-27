@@ -18,6 +18,8 @@ describe('IdpFrame (qits-2481)', () => {
     const frame = render('users', 'https://idp.qits.example.test').querySelector('iframe');
     expect(frame?.getAttribute('src')).toBe('https://idp.qits.example.test/idp/users');
     expect(frame?.getAttribute('title')).toBe('IdP admin: Users');
+    // The Users page there copies an invitation's link (qits-5480).
+    expect(frame?.getAttribute('allow')).toBe('clipboard-write');
   });
 
   it('draws no frame while the idp’s origin is not known (the server render)', () => {

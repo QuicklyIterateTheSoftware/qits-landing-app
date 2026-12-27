@@ -5,14 +5,7 @@ import { client as onboardingClient } from '../../api/onboarding/client.gen';
 import { provideHeyApiClient } from '../../api/onboarding/client/client.gen';
 import { client as systemClient } from '../../api/system/client.gen';
 import { onboardingGoldenMaster, systemGoldenMaster } from '../../../testing/golden-masters';
-import {
-  ANDROID_APP_LATEST_PATH,
-  androidAppUrl,
-  downloadKeyOf,
-} from '$core/network-access/android-app';
 import { MINT_FORBIDDEN, READ_FORBIDDEN, REVOKE_FORBIDDEN } from '$core/onboarding/onboarding';
-import { DomainPlatformOrigins, PlatformOrigins } from '$core/platform/platform-origins';
-import { qrDrawing } from '$ui/components/qr-code/qr-code';
 import { OnboardingPage } from './onboarding.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -31,9 +24,6 @@ const TARGETS = '/system/api/targets';
 /** The recorded token's id, which every "an active device token" recording names. */
 const TOKEN_ID = '00000000-0000-4000-8000-000000000001';
 
-/** The qits app's public download, on the public host of the stated platform domain. */
-const APK = `https://public.qits.example.test${ANDROID_APP_LATEST_PATH}`;
-
 describe('OnboardingPage', () => {
   let http: HttpTestingController;
   let fixture: ComponentFixture<OnboardingPage>;
@@ -45,7 +35,6 @@ describe('OnboardingPage', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(onboardingClient),
         provideHeyApiClient(systemClient),
-        { provide: PlatformOrigins, useValue: new DomainPlatformOrigins('qits.example.test') },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -70,17 +59,6 @@ describe('OnboardingPage', () => {
   const choose = async (name: string, value: string) => {
     const field = select(name);
     field.value = value;
-    field.dispatchEvent(new Event('change'));
-    await redraw();
-  };
-  const radio = (name: string, value: string) =>
-    element().querySelector(
-      `input[type="radio"][name="${name}"][value="${value}"]`,
-    ) as HTMLInputElement | null;
-  const pick = async (name: string, value: string) => {
-    const field = radio(name, value);
-    if (!field) throw new Error(`no ${name} radio ${value}`);
-    field.checked = true;
     field.dispatchEvent(new Event('change'));
     await redraw();
   };
@@ -183,145 +161,23 @@ describe('OnboardingPage', () => {
     expect(element().querySelector('table')).toBeNull();
   });
 
-  /**
-   * Mints "laptop" as a DEVICE token (the form as it stands) and answers the mint and the reads;
-   * `changes` replaces fields of the recorded answer.
-   */
-  async function mintDevice(changes: { pageUrl?: string } = {}) {
-    await type('label', 'laptop');
-    button('Mint')?.click();
-    await redraw();
-    const mint = http.expectOne((r) => r.url === TOKENS && r.method === 'POST');
-    // The app is a presentation choice: the body never carries it.
-    expect(mint.request.body).toEqual({ kind: 'DEVICE', label: 'laptop', ttl: '24h' });
-    mint.flush({ ...recordedMint(), ...changes }, { status: 201, statusText: 'Created' });
-    await redraw();
-    http.expectOne(TOKENS).flush(onboardingGoldenMaster(ACTIVE, 'listTokens'));
-    http.expectOne(AUDIT).flush(onboardingGoldenMaster(ACTIVE, 'listAudit'));
-    await redraw();
-  }
-
-  const recordedMint = () =>
-    onboardingGoldenMaster<{ token: string; pageUrl: string; line: string }>(
-      NO_TOKENS,
-      'mintToken',
-    );
-  /** The QR code's drawn modules under `within`: equal to `qrDrawing(text)`'s for the text it holds. */
-  const qrPath = (within: Element | null | undefined) =>
-    within?.querySelector('ui-qr-code svg path')?.getAttribute('d') ?? null;
-
-  it('asks which app a DEVICE token is for, the qits app by default, and only for a DEVICE', async () => {
+  it('mints for computers and targets only, and says where a phone and a person get their link (qits-5480)', async () => {
     await render(NO_TOKENS);
-    const choice = element().querySelector('[data-device-app]');
-    expect(choice?.querySelector('legend')?.textContent).toContain('Which app will use it?');
-    expect(radio('device-app', 'QITS')?.checked).toBe(true);
-    expect(radio('device-app', 'QITS')?.required).toBe(true);
-    expect(radio('device-app', 'WIREGUARD')?.checked).toBe(false);
-    expect(choice?.textContent).toContain('qits app');
-    expect(choice?.textContent).toContain('WireGuard app');
-    await choose('kind', 'WORKSTATION');
-    expect(element().querySelector('[data-device-app]')).toBeNull();
+    expect(Array.from(select('kind').options).map((option) => option.value)).toEqual([
+      'WORKSTATION',
+      'TARGET',
+    ]);
+    const note = element().querySelector('[data-phones-and-people]')?.textContent;
+    expect(note).toContain('Add device on the Network access page');
+    expect(note).toContain('Invite a person on the Users page');
+    // The tokens of before still show, and filter, by their kind.
+    expect(Array.from(select('kind-filter').options).map((option) => option.value)).toContain(
+      'DEVICE',
+    );
   });
 
-  it('walks a qits app’s DEVICE token through installing the app, then enrolling it', async () => {
+  it('mints a WORKSTATION token for 24h and shows it once, with its page, QR code and line', async () => {
     await render(NO_TOKENS);
-    await mintDevice();
-    const recorded = recordedMint();
-    const wizard = () => element().querySelector('[data-wizard]');
-    // Step 1: install the app, from the public download with the token's download key (qits-5197;
-    // a recording from before it has no key, and the link none); the token is not shown yet.
-    const apk = androidAppUrl('https://public.qits.example.test', downloadKeyOf(recorded.token));
-    expect(wizard()?.getAttribute('data-step')).toBe('1');
-    expect(wizard()?.querySelector('[data-step-indicator]')?.textContent?.trim()).toBe(
-      'Step 1 of 2',
-    );
-    expect(wizard()?.textContent).toContain('Install the qits app');
-    expect(wizard()?.textContent).toContain(
-      'Scan with the phone’s camera to download and install the qits app. Skip this if it is already installed.',
-    );
-    expect(wizard()?.querySelector('a[data-android-link]')?.getAttribute('href')).toBe(apk);
-    expect(apk.startsWith(APK)).toBe(true);
-    expect(qrPath(wizard())).toBe(qrDrawing(apk)?.path);
-    expect(wizard()?.querySelector('ui-qr-code svg')?.getAttribute('aria-label')).toBe(
-      'Download link of the qits app',
-    );
-    expect(element().textContent).not.toContain(recorded.token);
-    expect(element().querySelector('[data-minted-line]')).toBeNull();
-    expect(button('Done')).toBeUndefined();
-    // Step 2: enroll the app by scanning the redeem page, or pasting the token.
-    button('I have the app')?.click();
-    await redraw();
-    expect(wizard()?.getAttribute('data-step')).toBe('2');
-    expect(wizard()?.querySelector('[data-step-indicator]')?.textContent?.trim()).toBe(
-      'Step 2 of 2',
-    );
-    expect(wizard()?.textContent).toContain('Enroll the app');
-    expect(wizard()?.querySelector('[data-app-hint]')?.textContent).toContain(
-      'In the qits app, tap Scan and scan this code.',
-    );
-    expect(qrDrawing(recorded.pageUrl)).toBeDefined();
-    expect(qrPath(wizard())).toBe(qrDrawing(recorded.pageUrl)?.path);
-    expect(wizard()?.querySelector('[data-minted-token]')?.textContent).toContain(recorded.token);
-    expect(wizard()?.querySelector('a[data-android-link]')).toBeNull();
-    // Back to step 1, and forward again.
-    button('Back')?.click();
-    await redraw();
-    expect(wizard()?.getAttribute('data-step')).toBe('1');
-    button('I have the app')?.click();
-    await redraw();
-    button('Done')?.click();
-    await redraw();
-    expect(element().querySelector('[data-minted]')).toBeNull();
-    expect(element().textContent).not.toContain(recorded.token);
-  });
-
-  /** The install step's link. No token shows no wizard, so that case reads the field itself. */
-  const downloadLink = () =>
-    element().querySelector('a[data-android-link]')?.getAttribute('href') ?? null;
-
-  it('offers the download on the public host while no token is minted', async () => {
-    await render(NO_TOKENS);
-    expect(fixture.componentInstance['androidUrl']()).toBe(APK);
-  });
-
-  // The recorded `pageUrl` is on the public host of today; the others are derived from it.
-  for (const [name, pageUrl, origin] of [
-    ['the old host', undefined, 'https://public.qits.example.test'],
-    [
-      'the new host with its port',
-      'https://qits.public.example.test:8443/onboarding/?k=a#t=b',
-      'https://qits.public.example.test:8443',
-    ],
-    ['no usable URL', 'not a URL', 'https://public.qits.example.test'],
-    [
-      'a URL that is not https',
-      'http://qits.public.example.test/onboarding/',
-      'https://public.qits.example.test',
-    ],
-  ] as const) {
-    it(`links the download for a token whose pageUrl has ${name}`, async () => {
-      await render(NO_TOKENS);
-      await mintDevice(pageUrl === undefined ? {} : { pageUrl });
-      const key = downloadKeyOf(recordedMint().token);
-      expect(downloadLink()).toBe(androidAppUrl(origin, key));
-    });
-  }
-
-  it('starts a new mint’s wizard at step 1', async () => {
-    await render(NO_TOKENS);
-    await mintDevice();
-    button('I have the app')?.click();
-    await redraw();
-    button('Done')?.click();
-    await redraw();
-    // The tokens and the audit stay as read; mint again.
-    await mintDevice();
-    expect(element().querySelector('[data-wizard]')?.getAttribute('data-step')).toBe('1');
-  });
-
-  it('mints a WireGuard app’s DEVICE token for 24h and shows it once, with its page, QR code, line and app hint', async () => {
-    await render(NO_TOKENS);
-    await pick('device-app', 'WIREGUARD');
     expect(button('Mint')?.disabled).toBe(true);
     expect(element().querySelector('[data-mint-blocked]')?.textContent).toContain('label');
     await type('label', 'laptop');
@@ -329,7 +185,11 @@ describe('OnboardingPage', () => {
     button('Mint')?.click();
     await redraw();
     const mint = http.expectOne((r) => r.url === TOKENS && r.method === 'POST');
-    expect(mint.request.body).toEqual({ kind: 'DEVICE', label: 'laptop', ttl: '24h' });
+    expect(mint.request.body).toEqual({
+      kind: 'WORKSTATION',
+      label: 'laptop',
+      ttl: '24h',
+    });
     mint.flush(onboardingGoldenMaster(NO_TOKENS, 'mintToken'), {
       status: 201,
       statusText: 'Created',
@@ -369,19 +229,13 @@ describe('OnboardingPage', () => {
     await redraw();
     expect(written).toEqual([oneLine]);
     expect(minted?.querySelector('ui-qr-code')).toBeTruthy();
-    expect(minted?.querySelector('[data-app-hint]')?.textContent).toContain(
-      'or scan with the qits app',
-    );
-    // The WireGuard app's answer is today's card: no wizard, no download step.
-    expect(minted?.querySelector('[data-wizard]')).toBeNull();
-    expect(minted?.querySelector('a[data-android-link]')).toBeNull();
     button('Done')?.click();
     await redraw();
     expect(element().querySelector('[data-minted]')).toBeNull();
     expect(element().textContent).not.toContain(recorded.token);
   });
 
-  it('mints a TARGET token for the target chosen from qits-system’s, without the app hint', async () => {
+  it('mints a TARGET token for the target chosen from qits-system’s', async () => {
     await render(NO_TOKENS);
     await choose('kind', 'TARGET');
     http.expectOne(TARGETS).flush(systemGoldenMaster('a declared target', 'listTargets'));
@@ -407,7 +261,6 @@ describe('OnboardingPage', () => {
     expect(element().querySelector('[data-minted-line]')?.textContent).toContain(
       'sudo env QITS_ONBOARDING_TOKEN=',
     );
-    expect(element().querySelector('[data-app-hint]')).toBeNull();
   });
 
   it('says a refused mint in the service’s own words, and a 403 by role', async () => {

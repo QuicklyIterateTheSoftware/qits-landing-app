@@ -2148,11 +2148,10 @@ export const INTERACTIONS = {
   'show-device-app-config':
     'The Network access page shows a new device’s config once, as a QR code',
   /**
-   * `network-access.page.ts`: "A device without a tunnel? Mint an onboarding token", beside Add
-   * device, opens the Onboarding page, `onboarding` (qits-4234). Navigates only, and names no pact.
+   * `network-access.page.ts` via `DEVICE_LINK` (qits-5480): Add device's Show a link asks the idp for
+   * a link that connects one device of the visitor's, shown once as a QR code and as text.
    */
-  'open-onboarding-from-network-access':
-    'The Network access page’s onboarding link opens the Onboarding page',
+  'show-device-link': 'Add device shows a link that connects a phone, as a QR code and as text',
   /**
    * `onboarding.page.ts` via `TOKEN_MINT` (qits-4234): Mint sends the kind, the label, the TTL and,
    * for a TARGET, the target; the token, its page and its line are shown once.

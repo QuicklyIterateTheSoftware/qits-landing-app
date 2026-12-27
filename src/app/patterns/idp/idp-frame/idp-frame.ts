@@ -13,6 +13,8 @@ export type IdpAdminPage = 'clients' | 'users' | 'devices';
  * are the same site, so the idp's session cookie goes with the frame's requests and the page opens
  * signed in. The idp sends no `X-Frame-Options` or `frame-ancestors`, so the frame is allowed.
  *
+ * The frame may write the clipboard: the Users page copies an invitation's link (qits-5480).
+ *
  * On the server render the idp's origin is not known (`''`), so there is no frame until the
  * browser draws one.
  */
@@ -27,6 +29,7 @@ export type IdpAdminPage = 'clients' | 'users' | 'devices';
         class="block h-[calc(100dvh-var(--app-header-h))] w-full border-0 bg-surface"
         [src]="url"
         [title]="title()"
+        allow="clipboard-write"
       ></iframe>
     }
   `,

@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, type Options as Options2, type RequestResult, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { AuthorizeData, AuthorizeResponses, CollectServiceClientsData, CollectServiceClientsErrors, CollectServiceClientsResponses, CommissionClientData, CommissionClientErrors, CommissionClientResponses, CommissionTokenData, CommissionTokenErrors, CommissionTokenResponses, CreateServiceClientData, CreateServiceClientErrors, CreateServiceClientResponses, DecommissionClientData, DecommissionClientResponses, DeletePasskeyData, DeletePasskeyResponses, DeleteServiceClientData, DeleteServiceClientResponses, DeleteTokenData, DeleteTokenResponses, DeleteUserData, DeleteUserResponses, GetJwksData, GetJwksResponses, GetLoginOptionsData, GetLoginOptionsErrors, GetLoginOptionsResponses, GetOpenIdConfigurationData, GetOpenIdConfigurationResponses, GetRegisterOptionsData, GetRegisterOptionsErrors, GetRegisterOptionsResponses, GetReturnLocationData, GetReturnLocationResponses, GetServiceClientData, GetServiceClientResponses, IntrospectSessionData, IntrospectSessionErrors, IntrospectSessionResponses, IntrospectTokenData, IntrospectTokenErrors, IntrospectTokenResponses, IssueTokenData, IssueTokenErrors, IssueTokenResponses, ListClientsData, ListClientsResponses, ListDevicesData, ListDevicesResponses, ListPasskeysData, ListPasskeysResponses, ListRememberedDevicesData, ListRememberedDevicesResponses, ListServiceClientsData, ListServiceClientsResponses, ListTokensData, ListTokensResponses, ListUsersData, ListUsersResponses, ListUserSubjectsData, ListUserSubjectsResponses, ListWorkstationsData, ListWorkstationsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, MintRegisterTokenData, MintRegisterTokenResponses, RegisterData, RegisterErrors, RegisterResponses, ReplaceClientGitRefsData, ReplaceClientGitRefsErrors, ReplaceClientGitRefsResponses, ReplaceTokenGitRefsData, ReplaceTokenGitRefsErrors, ReplaceTokenGitRefsResponses, ResumeData, ResumeResponses, RevokeDeviceData, RevokeDeviceResponses, RevokeRememberedDeviceData, RevokeRememberedDeviceResponses, RevokeWorkstationData, RevokeWorkstationResponses, RotateServiceClientSecretData, RotateServiceClientSecretResponses, SetPasswordData, SetPasswordErrors, SetPasswordResponses } from './types.gen';
+import type { AuthorizeData, CollectServiceClientsData, CollectServiceClientsErrors, CollectServiceClientsResponses, CommissionClientData, CommissionClientErrors, CommissionClientResponses, CommissionTokenData, CommissionTokenErrors, CommissionTokenResponses, ConnectDeviceData, ConnectDeviceErrors, ConnectDeviceResponses, CreateServiceClientData, CreateServiceClientErrors, CreateServiceClientResponses, DecommissionClientData, DecommissionClientErrors, DecommissionClientResponses, DeletePasskeyData, DeletePasskeyErrors, DeletePasskeyResponses, DeleteServiceClientData, DeleteServiceClientErrors, DeleteServiceClientResponses, DeleteTokenData, DeleteTokenErrors, DeleteTokenResponses, DeleteUserData, DeleteUserErrors, DeleteUserResponses, GetJwksData, GetJwksResponses, GetLoginOptionsData, GetLoginOptionsErrors, GetLoginOptionsResponses, GetOpenIdConfigurationData, GetOpenIdConfigurationResponses, GetRegisterDeviceData, GetRegisterDeviceErrors, GetRegisterDeviceResponses, GetRegisterOptionsData, GetRegisterOptionsErrors, GetRegisterOptionsResponses, GetRegisterTokenData, GetRegisterTokenErrors, GetRegisterTokenResponses, GetReturnLocationData, GetReturnLocationResponses, GetServiceClientData, GetServiceClientErrors, GetServiceClientResponses, HealthData, HealthLiveData, HealthLiveResponses, HealthReadyData, HealthReadyResponses, HealthResponses, HealthWellData, HealthWellResponses, IntrospectSessionData, IntrospectSessionErrors, IntrospectSessionResponses, IntrospectTokenData, IntrospectTokenErrors, IntrospectTokenResponses, IssueTokenData, IssueTokenErrors, IssueTokenResponses, ListClientsData, ListClientsErrors, ListClientsResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListDeviceTokensData, ListDeviceTokensErrors, ListDeviceTokensResponses, ListPasskeysData, ListPasskeysErrors, ListPasskeysResponses, ListRegisterTokensData, ListRegisterTokensErrors, ListRegisterTokensResponses, ListRememberedDevicesData, ListRememberedDevicesErrors, ListRememberedDevicesResponses, ListServiceClientsData, ListServiceClientsErrors, ListServiceClientsResponses, ListTokensData, ListTokensErrors, ListTokensResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListUserSubjectsData, ListUserSubjectsErrors, ListUserSubjectsResponses, ListWorkstationsData, ListWorkstationsErrors, ListWorkstationsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MintDeviceTokenData, MintDeviceTokenErrors, MintDeviceTokenResponses, MintRegisterTokenData, MintRegisterTokenErrors, MintRegisterTokenResponses, OpenapiData, OpenapiResponses, RegisterData, RegisterErrors, RegisterResponses, ReplaceClientGitRefsData, ReplaceClientGitRefsErrors, ReplaceClientGitRefsResponses, ReplaceServiceClientProjectData, ReplaceServiceClientProjectErrors, ReplaceServiceClientProjectResponses, ReplaceServiceClientPublicEndpointsData, ReplaceServiceClientPublicEndpointsErrors, ReplaceServiceClientPublicEndpointsResponses, ReplaceTokenGitRefsData, ReplaceTokenGitRefsErrors, ReplaceTokenGitRefsResponses, ResumeData, ResumeErrors, ResumeResponses, RevokeDeviceData, RevokeDeviceErrors, RevokeDeviceResponses, RevokeDeviceTokenData, RevokeDeviceTokenErrors, RevokeDeviceTokenResponses, RevokeRegisterTokenData, RevokeRegisterTokenErrors, RevokeRegisterTokenResponses, RevokeRememberedDeviceData, RevokeRememberedDeviceErrors, RevokeRememberedDeviceResponses, RevokeWorkstationData, RevokeWorkstationErrors, RevokeWorkstationResponses, RotateServiceClientSecretData, RotateServiceClientSecretErrors, RotateServiceClientSecretResponses, SetPasswordData, SetPasswordErrors, SetPasswordResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -50,12 +50,25 @@ export const getLoginOptions = <ThrowOnError extends boolean = false>(options: O
 /**
  * Logout
  */
-export const logout = <ThrowOnError extends boolean = false>(options?: Options<LogoutData, ThrowOnError>): RequestResult<LogoutResponses, unknown, ThrowOnError> => (options?.client ?? client).post<LogoutResponses, unknown, ThrowOnError>({ url: '/idp/api/auth/logout', ...options });
+export const logout = <ThrowOnError extends boolean = false>(options?: Options<LogoutData, ThrowOnError>): RequestResult<LogoutResponses, LogoutErrors, ThrowOnError> => (options?.client ?? client).post<LogoutResponses, LogoutErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        }],
+    url: '/idp/api/auth/logout',
+    ...options
+});
 
 /**
  * Password
  */
 export const setPassword = <ThrowOnError extends boolean = false>(options: Options<SetPasswordData, ThrowOnError>): RequestResult<SetPasswordResponses, SetPasswordErrors, ThrowOnError> => (options.client ?? client).post<SetPasswordResponses, SetPasswordErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        }],
     url: '/idp/api/auth/password',
     ...options,
     headers: {
@@ -69,6 +82,20 @@ export const setPassword = <ThrowOnError extends boolean = false>(options: Optio
  */
 export const register = <ThrowOnError extends boolean = false>(options: Options<RegisterData, ThrowOnError>): RequestResult<RegisterResponses, RegisterErrors, ThrowOnError> => (options.client ?? client).post<RegisterResponses, RegisterErrors, ThrowOnError>({
     url: '/idp/api/auth/register',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Register Device
+ *
+ * The device that joined with the token before its owner registered. A stranger may have used the link first: ask the person whether it is theirs, and send keepDevice with the registration.
+ */
+export const getRegisterDevice = <ThrowOnError extends boolean = false>(options: Options<GetRegisterDeviceData, ThrowOnError>): RequestResult<GetRegisterDeviceResponses, GetRegisterDeviceErrors, ThrowOnError> => (options.client ?? client).post<GetRegisterDeviceResponses, GetRegisterDeviceErrors, ThrowOnError>({
+    url: '/idp/api/auth/register-device',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -91,7 +118,15 @@ export const getRegisterOptions = <ThrowOnError extends boolean = false>(options
 /**
  * Resume
  */
-export const resume = <ThrowOnError extends boolean = false>(options?: Options<ResumeData, ThrowOnError>): RequestResult<ResumeResponses, unknown, ThrowOnError> => (options?.client ?? client).post<ResumeResponses, unknown, ThrowOnError>({ url: '/idp/api/auth/resume', ...options });
+export const resume = <ThrowOnError extends boolean = false>(options?: Options<ResumeData, ThrowOnError>): RequestResult<ResumeResponses, ResumeErrors, ThrowOnError> => (options?.client ?? client).post<ResumeResponses, ResumeErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: '__Host-qits-device',
+            type: 'apiKey'
+        }],
+    url: '/idp/api/auth/resume',
+    ...options
+});
 
 /**
  * Return Location
@@ -101,12 +136,17 @@ export const getReturnLocation = <ThrowOnError extends boolean = false>(options?
 /**
  * List
  */
-export const listClients = <ThrowOnError extends boolean = false>(options?: Options<ListClientsData, ThrowOnError>): RequestResult<ListClientsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListClientsResponses, unknown, ThrowOnError>({ url: '/idp/api/clients', ...options });
+export const listClients = <ThrowOnError extends boolean = false>(options?: Options<ListClientsData, ThrowOnError>): RequestResult<ListClientsResponses, ListClientsErrors, ThrowOnError> => (options?.client ?? client).get<ListClientsResponses, ListClientsErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }],
+    url: '/idp/api/clients',
+    ...options
+});
 
 /**
  * Commission
  */
 export const commissionClient = <ThrowOnError extends boolean = false>(options: Options<CommissionClientData, ThrowOnError>): RequestResult<CommissionClientResponses, CommissionClientErrors, ThrowOnError> => (options.client ?? client).post<CommissionClientResponses, CommissionClientErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }],
     url: '/idp/api/clients',
     ...options,
     headers: {
@@ -118,12 +158,17 @@ export const commissionClient = <ThrowOnError extends boolean = false>(options: 
 /**
  * Decommission
  */
-export const decommissionClient = <ThrowOnError extends boolean = false>(options: Options<DecommissionClientData, ThrowOnError>): RequestResult<DecommissionClientResponses, unknown, ThrowOnError> => (options.client ?? client).delete<DecommissionClientResponses, unknown, ThrowOnError>({ url: '/idp/api/clients/{clientId}', ...options });
+export const decommissionClient = <ThrowOnError extends boolean = false>(options: Options<DecommissionClientData, ThrowOnError>): RequestResult<DecommissionClientResponses, DecommissionClientErrors, ThrowOnError> => (options.client ?? client).delete<DecommissionClientResponses, DecommissionClientErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }],
+    url: '/idp/api/clients/{clientId}',
+    ...options
+});
 
 /**
  * Replace Git Refs
  */
 export const replaceClientGitRefs = <ThrowOnError extends boolean = false>(options: Options<ReplaceClientGitRefsData, ThrowOnError>): RequestResult<ReplaceClientGitRefsResponses, ReplaceClientGitRefsErrors, ThrowOnError> => (options.client ?? client).put<ReplaceClientGitRefsResponses, ReplaceClientGitRefsErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }],
     url: '/idp/api/clients/{clientId}/git-refs',
     ...options,
     headers: {
@@ -135,17 +180,34 @@ export const replaceClientGitRefs = <ThrowOnError extends boolean = false>(optio
 /**
  * Devices
  */
-export const listDevices = <ThrowOnError extends boolean = false>(options?: Options<ListDevicesData, ThrowOnError>): RequestResult<ListDevicesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListDevicesResponses, unknown, ThrowOnError>({ url: '/idp/api/devices', ...options });
+export const listDevices = <ThrowOnError extends boolean = false>(options?: Options<ListDevicesData, ThrowOnError>): RequestResult<ListDevicesResponses, ListDevicesErrors, ThrowOnError> => (options?.client ?? client).get<ListDevicesResponses, ListDevicesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        }],
+    url: '/idp/api/devices',
+    ...options
+});
 
 /**
  * Revoke Device
  */
-export const revokeDevice = <ThrowOnError extends boolean = false>(options: Options<RevokeDeviceData, ThrowOnError>): RequestResult<RevokeDeviceResponses, unknown, ThrowOnError> => (options.client ?? client).delete<RevokeDeviceResponses, unknown, ThrowOnError>({ url: '/idp/api/devices/{familyId}', ...options });
+export const revokeDevice = <ThrowOnError extends boolean = false>(options: Options<RevokeDeviceData, ThrowOnError>): RequestResult<RevokeDeviceResponses, RevokeDeviceErrors, ThrowOnError> => (options.client ?? client).delete<RevokeDeviceResponses, RevokeDeviceErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        }],
+    url: '/idp/api/devices/{familyId}',
+    ...options
+});
 
 /**
  * Collect Service Clients
  */
 export const collectServiceClients = <ThrowOnError extends boolean = false>(options: Options<CollectServiceClientsData, ThrowOnError>): RequestResult<CollectServiceClientsResponses, CollectServiceClientsErrors, ThrowOnError> => (options.client ?? client).post<CollectServiceClientsResponses, CollectServiceClientsErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }, { scheme: 'bearer', type: 'http' }],
     url: '/idp/api/gc/service-clients',
     ...options,
     headers: {
@@ -157,37 +219,202 @@ export const collectServiceClients = <ThrowOnError extends boolean = false>(opti
 /**
  * List
  */
-export const listPasskeys = <ThrowOnError extends boolean = false>(options?: Options<ListPasskeysData, ThrowOnError>): RequestResult<ListPasskeysResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListPasskeysResponses, unknown, ThrowOnError>({ url: '/idp/api/passkeys', ...options });
+export const listPasskeys = <ThrowOnError extends boolean = false>(options?: Options<ListPasskeysData, ThrowOnError>): RequestResult<ListPasskeysResponses, ListPasskeysErrors, ThrowOnError> => (options?.client ?? client).get<ListPasskeysResponses, ListPasskeysErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        }],
+    url: '/idp/api/passkeys',
+    ...options
+});
 
 /**
  * Delete
  */
-export const deletePasskey = <ThrowOnError extends boolean = false>(options: Options<DeletePasskeyData, ThrowOnError>): RequestResult<DeletePasskeyResponses, unknown, ThrowOnError> => (options.client ?? client).delete<DeletePasskeyResponses, unknown, ThrowOnError>({ url: '/idp/api/passkeys/{credentialId}', ...options });
+export const deletePasskey = <ThrowOnError extends boolean = false>(options: Options<DeletePasskeyData, ThrowOnError>): RequestResult<DeletePasskeyResponses, DeletePasskeyErrors, ThrowOnError> => (options.client ?? client).delete<DeletePasskeyResponses, DeletePasskeyErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        }],
+    url: '/idp/api/passkeys/{credentialId}',
+    ...options
+});
+
+/**
+ * List Devices
+ *
+ * The DEVICE tokens for the caller's own devices, newest first, whoever made them. GET /idp/api/register-tokens has all tokens, for qits:admin.
+ */
+export const listDeviceTokens = <ThrowOnError extends boolean = false>(options?: Options<ListDeviceTokensData, ThrowOnError>): RequestResult<ListDeviceTokensResponses, ListDeviceTokensErrors, ThrowOnError> => (options?.client ?? client).get<ListDeviceTokensResponses, ListDeviceTokensErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        }],
+    url: '/idp/api/device-tokens',
+    ...options
+});
 
 /**
  * Mint
+ *
+ * Mints one token that connects one device of a user who exists. It registers nobody and signs nobody in. It ends with the user, and with the person who made it. May take 15 seconds: it waits until the public link answers.
  */
-export const mintRegisterToken = <ThrowOnError extends boolean = false>(options?: Options<MintRegisterTokenData, ThrowOnError>): RequestResult<MintRegisterTokenResponses, unknown, ThrowOnError> => (options?.client ?? client).post<MintRegisterTokenResponses, unknown, ThrowOnError>({ url: '/idp/api/register-tokens', ...options });
+export const mintDeviceToken = <ThrowOnError extends boolean = false>(options?: Options<MintDeviceTokenData, ThrowOnError>): RequestResult<MintDeviceTokenResponses, MintDeviceTokenErrors, ThrowOnError> => (options?.client ?? client).post<MintDeviceTokenResponses, MintDeviceTokenErrors, ThrowOnError>({
+    security: [
+        { scheme: 'bearer', type: 'http' },
+        {
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        },
+        { scheme: 'basic', type: 'http' }
+    ],
+    url: '/idp/api/device-tokens',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Revoke
+ *
+ * Ends an open DEVICE token of the caller at once. A device that joined with it stays; qits-network-access removes it. An admin revokes any token at /idp/api/register-tokens/{id}.
+ */
+export const revokeDeviceToken = <ThrowOnError extends boolean = false>(options: Options<RevokeDeviceTokenData, ThrowOnError>): RequestResult<RevokeDeviceTokenResponses, RevokeDeviceTokenErrors, ThrowOnError> => (options.client ?? client).delete<RevokeDeviceTokenResponses, RevokeDeviceTokenErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        }],
+    url: '/idp/api/device-tokens/{id}',
+    ...options
+});
+
+/**
+ * List
+ *
+ * Every register token ever minted, newest first: who made it, when, its state, and the user it made. It is the record of who let whom in. Never a token or its hash.
+ */
+export const listRegisterTokens = <ThrowOnError extends boolean = false>(options?: Options<ListRegisterTokensData, ThrowOnError>): RequestResult<ListRegisterTokensResponses, ListRegisterTokensErrors, ThrowOnError> => (options?.client ?? client).get<ListRegisterTokensResponses, ListRegisterTokensErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        }],
+    url: '/idp/api/register-tokens',
+    ...options
+});
+
+/**
+ * Mint
+ *
+ * Mints one register token, which registers one user until it ends. Callers: qits:admin (a person, or a service client of QITS_IDP_REGISTER_TOKEN_MINTERS) and qits-onboarding's own service client (a client_credentials bearer), which becomes minted_by. id names the token for GET /idp/api/register-tokens/{id}.
+ */
+export const mintRegisterToken = <ThrowOnError extends boolean = false>(options?: Options<MintRegisterTokenData, ThrowOnError>): RequestResult<MintRegisterTokenResponses, MintRegisterTokenErrors, ThrowOnError> => (options?.client ?? client).post<MintRegisterTokenResponses, MintRegisterTokenErrors, ThrowOnError>({
+    security: [
+        { scheme: 'bearer', type: 'http' },
+        {
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        },
+        { scheme: 'basic', type: 'http' }
+    ],
+    url: '/idp/api/register-tokens',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Revoke
+ *
+ * Ends an open register token at once. The row stays in the list.
+ */
+export const revokeRegisterToken = <ThrowOnError extends boolean = false>(options: Options<RevokeRegisterTokenData, ThrowOnError>): RequestResult<RevokeRegisterTokenResponses, RevokeRegisterTokenErrors, ThrowOnError> => (options.client ?? client).delete<RevokeRegisterTokenResponses, RevokeRegisterTokenErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        }],
+    url: '/idp/api/register-tokens/{id}',
+    ...options
+});
+
+/**
+ * Get
+ *
+ * Reads one register token back by id: when it was minted, and when and by which user it was spent (both null until then). Never the token or its hash. Callers: as the mint.
+ */
+export const getRegisterToken = <ThrowOnError extends boolean = false>(options: Options<GetRegisterTokenData, ThrowOnError>): RequestResult<GetRegisterTokenResponses, GetRegisterTokenErrors, ThrowOnError> => (options.client ?? client).get<GetRegisterTokenResponses, GetRegisterTokenErrors, ThrowOnError>({
+    security: [
+        { scheme: 'bearer', type: 'http' },
+        {
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        },
+        { scheme: 'basic', type: 'http' }
+    ],
+    url: '/idp/api/register-tokens/{id}',
+    ...options
+});
 
 /**
  * List
  */
-export const listRememberedDevices = <ThrowOnError extends boolean = false>(options?: Options<ListRememberedDevicesData, ThrowOnError>): RequestResult<ListRememberedDevicesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListRememberedDevicesResponses, unknown, ThrowOnError>({ url: '/idp/api/remembered-devices', ...options });
+export const listRememberedDevices = <ThrowOnError extends boolean = false>(options?: Options<ListRememberedDevicesData, ThrowOnError>): RequestResult<ListRememberedDevicesResponses, ListRememberedDevicesErrors, ThrowOnError> => (options?.client ?? client).get<ListRememberedDevicesResponses, ListRememberedDevicesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        }, { scheme: 'bearer', type: 'http' }],
+    url: '/idp/api/remembered-devices',
+    ...options
+});
 
 /**
  * Revoke
  */
-export const revokeRememberedDevice = <ThrowOnError extends boolean = false>(options: Options<RevokeRememberedDeviceData, ThrowOnError>): RequestResult<RevokeRememberedDeviceResponses, unknown, ThrowOnError> => (options.client ?? client).delete<RevokeRememberedDeviceResponses, unknown, ThrowOnError>({ url: '/idp/api/remembered-devices/{id}', ...options });
+export const revokeRememberedDevice = <ThrowOnError extends boolean = false>(options: Options<RevokeRememberedDeviceData, ThrowOnError>): RequestResult<RevokeRememberedDeviceResponses, RevokeRememberedDeviceErrors, ThrowOnError> => (options.client ?? client).delete<RevokeRememberedDeviceResponses, RevokeRememberedDeviceErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        }, { scheme: 'bearer', type: 'http' }],
+    url: '/idp/api/remembered-devices/{id}',
+    ...options
+});
 
 /**
  * List
  */
-export const listServiceClients = <ThrowOnError extends boolean = false>(options?: Options<ListServiceClientsData, ThrowOnError>): RequestResult<ListServiceClientsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListServiceClientsResponses, unknown, ThrowOnError>({ url: '/idp/api/service-clients', ...options });
+export const listServiceClients = <ThrowOnError extends boolean = false>(options?: Options<ListServiceClientsData, ThrowOnError>): RequestResult<ListServiceClientsResponses, ListServiceClientsErrors, ThrowOnError> => (options?.client ?? client).get<ListServiceClientsResponses, ListServiceClientsErrors, ThrowOnError>({
+    security: [
+        { scheme: 'bearer', type: 'http' },
+        {
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        },
+        { scheme: 'basic', type: 'http' }
+    ],
+    url: '/idp/api/service-clients',
+    ...options
+});
 
 /**
  * Create
  */
 export const createServiceClient = <ThrowOnError extends boolean = false>(options: Options<CreateServiceClientData, ThrowOnError>): RequestResult<CreateServiceClientResponses, CreateServiceClientErrors, ThrowOnError> => (options.client ?? client).post<CreateServiceClientResponses, CreateServiceClientErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }],
     url: '/idp/api/service-clients',
     ...options,
     headers: {
@@ -199,22 +426,69 @@ export const createServiceClient = <ThrowOnError extends boolean = false>(option
 /**
  * Delete
  */
-export const deleteServiceClient = <ThrowOnError extends boolean = false>(options: Options<DeleteServiceClientData, ThrowOnError>): RequestResult<DeleteServiceClientResponses, unknown, ThrowOnError> => (options.client ?? client).delete<DeleteServiceClientResponses, unknown, ThrowOnError>({ url: '/idp/api/service-clients/{clientId}', ...options });
+export const deleteServiceClient = <ThrowOnError extends boolean = false>(options: Options<DeleteServiceClientData, ThrowOnError>): RequestResult<DeleteServiceClientResponses, DeleteServiceClientErrors, ThrowOnError> => (options.client ?? client).delete<DeleteServiceClientResponses, DeleteServiceClientErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }],
+    url: '/idp/api/service-clients/{clientId}',
+    ...options
+});
 
 /**
  * Get
  */
-export const getServiceClient = <ThrowOnError extends boolean = false>(options: Options<GetServiceClientData, ThrowOnError>): RequestResult<GetServiceClientResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetServiceClientResponses, unknown, ThrowOnError>({ url: '/idp/api/service-clients/{clientId}', ...options });
+export const getServiceClient = <ThrowOnError extends boolean = false>(options: Options<GetServiceClientData, ThrowOnError>): RequestResult<GetServiceClientResponses, GetServiceClientErrors, ThrowOnError> => (options.client ?? client).get<GetServiceClientResponses, GetServiceClientErrors, ThrowOnError>({
+    security: [
+        { scheme: 'bearer', type: 'http' },
+        {
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        },
+        { scheme: 'basic', type: 'http' }
+    ],
+    url: '/idp/api/service-clients/{clientId}',
+    ...options
+});
+
+/**
+ * Replace Public Endpoints
+ */
+export const replaceServiceClientPublicEndpoints = <ThrowOnError extends boolean = false>(options: Options<ReplaceServiceClientPublicEndpointsData, ThrowOnError>): RequestResult<ReplaceServiceClientPublicEndpointsResponses, ReplaceServiceClientPublicEndpointsErrors, ThrowOnError> => (options.client ?? client).put<ReplaceServiceClientPublicEndpointsResponses, ReplaceServiceClientPublicEndpointsErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }],
+    url: '/idp/api/service-clients/{clientId}/public-endpoints',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Replace Service Project
+ */
+export const replaceServiceClientProject = <ThrowOnError extends boolean = false>(options: Options<ReplaceServiceClientProjectData, ThrowOnError>): RequestResult<ReplaceServiceClientProjectResponses, ReplaceServiceClientProjectErrors, ThrowOnError> => (options.client ?? client).put<ReplaceServiceClientProjectResponses, ReplaceServiceClientProjectErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }],
+    url: '/idp/api/service-clients/{clientId}/service-project',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Rotate
  */
-export const rotateServiceClientSecret = <ThrowOnError extends boolean = false>(options: Options<RotateServiceClientSecretData, ThrowOnError>): RequestResult<RotateServiceClientSecretResponses, unknown, ThrowOnError> => (options.client ?? client).post<RotateServiceClientSecretResponses, unknown, ThrowOnError>({ url: '/idp/api/service-clients/{clientId}/secret', ...options });
+export const rotateServiceClientSecret = <ThrowOnError extends boolean = false>(options: Options<RotateServiceClientSecretData, ThrowOnError>): RequestResult<RotateServiceClientSecretResponses, RotateServiceClientSecretErrors, ThrowOnError> => (options.client ?? client).post<RotateServiceClientSecretResponses, RotateServiceClientSecretErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }],
+    url: '/idp/api/service-clients/{clientId}/secret',
+    ...options
+});
 
 /**
  * Introspect
  */
 export const introspectSession = <ThrowOnError extends boolean = false>(options: Options<IntrospectSessionData, ThrowOnError>): RequestResult<IntrospectSessionResponses, IntrospectSessionErrors, ThrowOnError> => (options.client ?? client).post<IntrospectSessionResponses, IntrospectSessionErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }],
     url: '/idp/api/sessions/introspect',
     ...options,
     headers: {
@@ -226,12 +500,17 @@ export const introspectSession = <ThrowOnError extends boolean = false>(options:
 /**
  * List
  */
-export const listTokens = <ThrowOnError extends boolean = false>(options?: Options<ListTokensData, ThrowOnError>): RequestResult<ListTokensResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListTokensResponses, unknown, ThrowOnError>({ url: '/idp/api/tokens', ...options });
+export const listTokens = <ThrowOnError extends boolean = false>(options?: Options<ListTokensData, ThrowOnError>): RequestResult<ListTokensResponses, ListTokensErrors, ThrowOnError> => (options?.client ?? client).get<ListTokensResponses, ListTokensErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }],
+    url: '/idp/api/tokens',
+    ...options
+});
 
 /**
  * Commission
  */
 export const commissionToken = <ThrowOnError extends boolean = false>(options: Options<CommissionTokenData, ThrowOnError>): RequestResult<CommissionTokenResponses, CommissionTokenErrors, ThrowOnError> => (options.client ?? client).post<CommissionTokenResponses, CommissionTokenErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }],
     url: '/idp/api/tokens',
     ...options,
     headers: {
@@ -244,6 +523,7 @@ export const commissionToken = <ThrowOnError extends boolean = false>(options: O
  * Introspect
  */
 export const introspectToken = <ThrowOnError extends boolean = false>(options: Options<IntrospectTokenData, ThrowOnError>): RequestResult<IntrospectTokenResponses, IntrospectTokenErrors, ThrowOnError> => (options.client ?? client).post<IntrospectTokenResponses, IntrospectTokenErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }],
     url: '/idp/api/tokens/introspect',
     ...options,
     headers: {
@@ -255,12 +535,17 @@ export const introspectToken = <ThrowOnError extends boolean = false>(options: O
 /**
  * Delete
  */
-export const deleteToken = <ThrowOnError extends boolean = false>(options: Options<DeleteTokenData, ThrowOnError>): RequestResult<DeleteTokenResponses, unknown, ThrowOnError> => (options.client ?? client).delete<DeleteTokenResponses, unknown, ThrowOnError>({ url: '/idp/api/tokens/{tokenId}', ...options });
+export const deleteToken = <ThrowOnError extends boolean = false>(options: Options<DeleteTokenData, ThrowOnError>): RequestResult<DeleteTokenResponses, DeleteTokenErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTokenResponses, DeleteTokenErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }],
+    url: '/idp/api/tokens/{tokenId}',
+    ...options
+});
 
 /**
  * Replace Git Refs
  */
 export const replaceTokenGitRefs = <ThrowOnError extends boolean = false>(options: Options<ReplaceTokenGitRefsData, ThrowOnError>): RequestResult<ReplaceTokenGitRefsResponses, ReplaceTokenGitRefsErrors, ThrowOnError> => (options.client ?? client).put<ReplaceTokenGitRefsResponses, ReplaceTokenGitRefsErrors, ThrowOnError>({
+    security: [{ scheme: 'basic', type: 'http' }],
     url: '/idp/api/tokens/{tokenId}/git-refs',
     ...options,
     headers: {
@@ -272,32 +557,98 @@ export const replaceTokenGitRefs = <ThrowOnError extends boolean = false>(option
 /**
  * List
  */
-export const listUserSubjects = <ThrowOnError extends boolean = false>(options?: Options<ListUserSubjectsData, ThrowOnError>): RequestResult<ListUserSubjectsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListUserSubjectsResponses, unknown, ThrowOnError>({ url: '/idp/api/user-subjects', ...options });
+export const listUserSubjects = <ThrowOnError extends boolean = false>(options?: Options<ListUserSubjectsData, ThrowOnError>): RequestResult<ListUserSubjectsResponses, ListUserSubjectsErrors, ThrowOnError> => (options?.client ?? client).get<ListUserSubjectsResponses, ListUserSubjectsErrors, ThrowOnError>({
+    security: [
+        { scheme: 'bearer', type: 'http' },
+        {
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        },
+        { scheme: 'basic', type: 'http' }
+    ],
+    url: '/idp/api/user-subjects',
+    ...options
+});
 
 /**
  * List
  */
-export const listUsers = <ThrowOnError extends boolean = false>(options?: Options<ListUsersData, ThrowOnError>): RequestResult<ListUsersResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListUsersResponses, unknown, ThrowOnError>({ url: '/idp/api/users', ...options });
+export const listUsers = <ThrowOnError extends boolean = false>(options?: Options<ListUsersData, ThrowOnError>): RequestResult<ListUsersResponses, ListUsersErrors, ThrowOnError> => (options?.client ?? client).get<ListUsersResponses, ListUsersErrors, ThrowOnError>({
+    security: [
+        { scheme: 'bearer', type: 'http' },
+        {
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        },
+        { scheme: 'basic', type: 'http' }
+    ],
+    url: '/idp/api/users',
+    ...options
+});
 
 /**
  * Delete
  */
-export const deleteUser = <ThrowOnError extends boolean = false>(options: Options<DeleteUserData, ThrowOnError>): RequestResult<DeleteUserResponses, unknown, ThrowOnError> => (options.client ?? client).delete<DeleteUserResponses, unknown, ThrowOnError>({ url: '/idp/api/users/{username}', ...options });
+export const deleteUser = <ThrowOnError extends boolean = false>(options: Options<DeleteUserData, ThrowOnError>): RequestResult<DeleteUserResponses, DeleteUserErrors, ThrowOnError> => (options.client ?? client).delete<DeleteUserResponses, DeleteUserErrors, ThrowOnError>({
+    security: [
+        { scheme: 'bearer', type: 'http' },
+        {
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        },
+        { scheme: 'basic', type: 'http' }
+    ],
+    url: '/idp/api/users/{username}',
+    ...options
+});
 
 /**
  * List
  */
-export const listWorkstations = <ThrowOnError extends boolean = false>(options?: Options<ListWorkstationsData, ThrowOnError>): RequestResult<ListWorkstationsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListWorkstationsResponses, unknown, ThrowOnError>({ url: '/idp/api/workstations', ...options });
+export const listWorkstations = <ThrowOnError extends boolean = false>(options?: Options<ListWorkstationsData, ThrowOnError>): RequestResult<ListWorkstationsResponses, ListWorkstationsErrors, ThrowOnError> => (options?.client ?? client).get<ListWorkstationsResponses, ListWorkstationsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        }],
+    url: '/idp/api/workstations',
+    ...options
+});
 
 /**
  * Revoke
  */
-export const revokeWorkstation = <ThrowOnError extends boolean = false>(options: Options<RevokeWorkstationData, ThrowOnError>): RequestResult<RevokeWorkstationResponses, unknown, ThrowOnError> => (options.client ?? client).delete<RevokeWorkstationResponses, unknown, ThrowOnError>({ url: '/idp/api/workstations/{familyId}', ...options });
+export const revokeWorkstation = <ThrowOnError extends boolean = false>(options: Options<RevokeWorkstationData, ThrowOnError>): RequestResult<RevokeWorkstationResponses, RevokeWorkstationErrors, ThrowOnError> => (options.client ?? client).delete<RevokeWorkstationResponses, RevokeWorkstationErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'qits-session',
+            type: 'apiKey'
+        }],
+    url: '/idp/api/workstations/{familyId}',
+    ...options
+});
 
 /**
  * Authorize
  */
-export const authorize = <ThrowOnError extends boolean = false>(options?: Options<AuthorizeData, ThrowOnError>): RequestResult<AuthorizeResponses, unknown, ThrowOnError> => (options?.client ?? client).get<AuthorizeResponses, unknown, ThrowOnError>({ url: '/idp/authorize', ...options });
+export const authorize = <ThrowOnError extends boolean = false>(options?: Options<AuthorizeData, ThrowOnError>): RequestResult<unknown, unknown, ThrowOnError> => (options?.client ?? client).get<unknown, unknown, ThrowOnError>({ url: '/idp/authorize', ...options });
+
+/**
+ * Connect
+ *
+ * Connects one device to the private network: the first device that asks owns the token.
+ */
+export const connectDevice = <ThrowOnError extends boolean = false>(options: Options<ConnectDeviceData, ThrowOnError>): RequestResult<ConnectDeviceResponses, ConnectDeviceErrors, ThrowOnError> => (options.client ?? client).post<ConnectDeviceResponses, ConnectDeviceErrors, ThrowOnError>({
+    url: '/idp/join/redeem',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Jwks
@@ -316,3 +667,13 @@ export const issueToken = <ThrowOnError extends boolean = false>(options: Option
         ...options.headers
     }
 });
+
+export const health = <ThrowOnError extends boolean = false>(options?: Options<HealthData, ThrowOnError>): RequestResult<HealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthResponses, unknown, ThrowOnError>({ url: '/idp/q/health', ...options });
+
+export const healthLive = <ThrowOnError extends boolean = false>(options?: Options<HealthLiveData, ThrowOnError>): RequestResult<HealthLiveResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthLiveResponses, unknown, ThrowOnError>({ url: '/idp/q/health/live', ...options });
+
+export const healthReady = <ThrowOnError extends boolean = false>(options?: Options<HealthReadyData, ThrowOnError>): RequestResult<HealthReadyResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthReadyResponses, unknown, ThrowOnError>({ url: '/idp/q/health/ready', ...options });
+
+export const healthWell = <ThrowOnError extends boolean = false>(options?: Options<HealthWellData, ThrowOnError>): RequestResult<HealthWellResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthWellResponses, unknown, ThrowOnError>({ url: '/idp/q/health/well', ...options });
+
+export const openapi = <ThrowOnError extends boolean = false>(options?: Options<OpenapiData, ThrowOnError>): RequestResult<OpenapiResponses, unknown, ThrowOnError> => (options?.client ?? client).get<OpenapiResponses, unknown, ThrowOnError>({ url: '/idp/q/openapi', ...options });

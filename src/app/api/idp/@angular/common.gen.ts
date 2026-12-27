@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AuthorizeData, CollectServiceClientsData, CollectServiceClientsResponse, CommissionClientData, CommissionClientResponse, CommissionTokenData, CommissionTokenResponse, CreateServiceClientData, CreateServiceClientResponse, DecommissionClientData, DeletePasskeyData, DeletePasskeyResponse, DeleteServiceClientData, DeleteTokenData, DeleteUserData, DeleteUserResponse, GetJwksData, GetJwksResponse, GetLoginOptionsData, GetLoginOptionsResponse, GetOpenIdConfigurationData, GetOpenIdConfigurationResponse, GetRegisterOptionsData, GetRegisterOptionsResponse, GetReturnLocationData, GetReturnLocationResponse, GetServiceClientData, GetServiceClientResponse, IntrospectSessionData, IntrospectSessionResponse, IntrospectTokenData, IntrospectTokenResponse, IssueTokenData, ListClientsData, ListClientsResponse, ListDevicesData, ListDevicesResponse, ListPasskeysData, ListPasskeysResponse, ListRememberedDevicesData, ListRememberedDevicesResponse, ListServiceClientsData, ListServiceClientsResponse, ListTokensData, ListTokensResponse, ListUsersData, ListUsersResponse, ListUserSubjectsData, ListUserSubjectsResponse, ListWorkstationsData, ListWorkstationsResponse, LoginData, LoginResponse, LogoutData, MintRegisterTokenData, MintRegisterTokenResponse, RegisterData, RegisterResponse, ReplaceClientGitRefsData, ReplaceClientGitRefsResponse, ReplaceTokenGitRefsData, ReplaceTokenGitRefsResponse, ResumeData, RevokeDeviceData, RevokeRememberedDeviceData, RevokeRememberedDeviceResponse, RevokeWorkstationData, RotateServiceClientSecretData, RotateServiceClientSecretResponse, SetPasswordData } from '../types.gen';
+import type { AuthorizeData, CollectServiceClientsData, CollectServiceClientsResponse, CommissionClientData, CommissionClientResponse, CommissionTokenData, CommissionTokenResponse, ConnectDeviceData, ConnectDeviceResponse, CreateServiceClientData, CreateServiceClientResponse, DecommissionClientData, DecommissionClientResponse, DeletePasskeyData, DeletePasskeyResponse, DeleteServiceClientData, DeleteServiceClientResponse, DeleteTokenData, DeleteTokenResponse, DeleteUserData, DeleteUserResponse, GetJwksData, GetJwksResponse, GetLoginOptionsData, GetLoginOptionsResponse, GetOpenIdConfigurationData, GetOpenIdConfigurationResponse, GetRegisterDeviceData, GetRegisterDeviceResponse, GetRegisterOptionsData, GetRegisterOptionsResponse, GetRegisterTokenData, GetRegisterTokenResponse, GetReturnLocationData, GetReturnLocationResponse, GetServiceClientData, GetServiceClientResponse, HealthData, HealthLiveData, HealthReadyData, HealthWellData, IntrospectSessionData, IntrospectSessionResponse, IntrospectTokenData, IntrospectTokenResponse, IssueTokenData, ListClientsData, ListClientsResponse, ListDevicesData, ListDevicesResponse, ListDeviceTokensData, ListDeviceTokensResponse, ListPasskeysData, ListPasskeysResponse, ListRegisterTokensData, ListRegisterTokensResponse, ListRememberedDevicesData, ListRememberedDevicesResponse, ListServiceClientsData, ListServiceClientsResponse, ListTokensData, ListTokensResponse, ListUsersData, ListUsersResponse, ListUserSubjectsData, ListUserSubjectsResponse, ListWorkstationsData, ListWorkstationsResponse, LoginData, LoginResponse, LogoutData, LogoutResponse, MintDeviceTokenData, MintDeviceTokenResponse, MintRegisterTokenData, MintRegisterTokenResponse, OpenapiData, RegisterData, RegisterResponse, ReplaceClientGitRefsData, ReplaceClientGitRefsResponse, ReplaceServiceClientProjectData, ReplaceServiceClientProjectResponse, ReplaceServiceClientPublicEndpointsData, ReplaceServiceClientPublicEndpointsResponse, ReplaceTokenGitRefsData, ReplaceTokenGitRefsResponse, ResumeData, ResumeResponse, RevokeDeviceData, RevokeDeviceResponse, RevokeDeviceTokenData, RevokeDeviceTokenResponse, RevokeRegisterTokenData, RevokeRegisterTokenResponse, RevokeRememberedDeviceData, RevokeRememberedDeviceResponse, RevokeWorkstationData, RevokeWorkstationResponse, RotateServiceClientSecretData, RotateServiceClientSecretResponse, SetPasswordData, SetPasswordResponse } from '../types.gen';
 
 /**
  * Discovery
@@ -39,7 +39,7 @@ export const getLoginOptionsRequest = <ThrowOnError extends boolean = false>(opt
 /**
  * Logout
  */
-export const logoutRequest = <ThrowOnError extends boolean = false>(options?: Options<LogoutData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const logoutRequest = <ThrowOnError extends boolean = false>(options?: Options<LogoutData, ThrowOnError>): HttpRequest<LogoutResponse> => (options?.client ?? client).requestOptions<LogoutResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/idp/api/auth/logout',
@@ -49,7 +49,7 @@ export const logoutRequest = <ThrowOnError extends boolean = false>(options?: Op
 /**
  * Password
  */
-export const setPasswordRequest = <ThrowOnError extends boolean = false>(options: Options<SetPasswordData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const setPasswordRequest = <ThrowOnError extends boolean = false>(options: Options<SetPasswordData, ThrowOnError>): HttpRequest<SetPasswordResponse> => (options?.client ?? client).requestOptions<SetPasswordResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/idp/api/auth/password',
@@ -67,6 +67,18 @@ export const registerRequest = <ThrowOnError extends boolean = false>(options: O
 });
 
 /**
+ * Register Device
+ *
+ * The device that joined with the token before its owner registered. A stranger may have used the link first: ask the person whether it is theirs, and send keepDevice with the registration.
+ */
+export const getRegisterDeviceRequest = <ThrowOnError extends boolean = false>(options: Options<GetRegisterDeviceData, ThrowOnError>): HttpRequest<GetRegisterDeviceResponse> => (options?.client ?? client).requestOptions<GetRegisterDeviceResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/idp/api/auth/register-device',
+    ...options
+});
+
+/**
  * Register Options
  */
 export const getRegisterOptionsRequest = <ThrowOnError extends boolean = false>(options: Options<GetRegisterOptionsData, ThrowOnError>): HttpRequest<GetRegisterOptionsResponse> => (options?.client ?? client).requestOptions<GetRegisterOptionsResponse, ThrowOnError>({
@@ -79,7 +91,7 @@ export const getRegisterOptionsRequest = <ThrowOnError extends boolean = false>(
 /**
  * Resume
  */
-export const resumeRequest = <ThrowOnError extends boolean = false>(options?: Options<ResumeData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const resumeRequest = <ThrowOnError extends boolean = false>(options?: Options<ResumeData, ThrowOnError>): HttpRequest<ResumeResponse> => (options?.client ?? client).requestOptions<ResumeResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/idp/api/auth/resume',
@@ -119,7 +131,7 @@ export const commissionClientRequest = <ThrowOnError extends boolean = false>(op
 /**
  * Decommission
  */
-export const decommissionClientRequest = <ThrowOnError extends boolean = false>(options: Options<DecommissionClientData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const decommissionClientRequest = <ThrowOnError extends boolean = false>(options: Options<DecommissionClientData, ThrowOnError>): HttpRequest<DecommissionClientResponse> => (options?.client ?? client).requestOptions<DecommissionClientResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'DELETE',
     url: '/idp/api/clients/{clientId}',
@@ -149,7 +161,7 @@ export const listDevicesRequest = <ThrowOnError extends boolean = false>(options
 /**
  * Revoke Device
  */
-export const revokeDeviceRequest = <ThrowOnError extends boolean = false>(options: Options<RevokeDeviceData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const revokeDeviceRequest = <ThrowOnError extends boolean = false>(options: Options<RevokeDeviceData, ThrowOnError>): HttpRequest<RevokeDeviceResponse> => (options?.client ?? client).requestOptions<RevokeDeviceResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'DELETE',
     url: '/idp/api/devices/{familyId}',
@@ -187,12 +199,86 @@ export const deletePasskeyRequest = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
+ * List Devices
+ *
+ * The DEVICE tokens for the caller's own devices, newest first, whoever made them. GET /idp/api/register-tokens has all tokens, for qits:admin.
+ */
+export const listDeviceTokensRequest = <ThrowOnError extends boolean = false>(options?: Options<ListDeviceTokensData, ThrowOnError>): HttpRequest<ListDeviceTokensResponse> => (options?.client ?? client).requestOptions<ListDeviceTokensResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/idp/api/device-tokens',
+    ...options
+});
+
+/**
  * Mint
+ *
+ * Mints one token that connects one device of a user who exists. It registers nobody and signs nobody in. It ends with the user, and with the person who made it. May take 15 seconds: it waits until the public link answers.
+ */
+export const mintDeviceTokenRequest = <ThrowOnError extends boolean = false>(options?: Options<MintDeviceTokenData, ThrowOnError>): HttpRequest<MintDeviceTokenResponse> => (options?.client ?? client).requestOptions<MintDeviceTokenResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/idp/api/device-tokens',
+    ...options
+});
+
+/**
+ * Revoke
+ *
+ * Ends an open DEVICE token of the caller at once. A device that joined with it stays; qits-network-access removes it. An admin revokes any token at /idp/api/register-tokens/{id}.
+ */
+export const revokeDeviceTokenRequest = <ThrowOnError extends boolean = false>(options: Options<RevokeDeviceTokenData, ThrowOnError>): HttpRequest<RevokeDeviceTokenResponse> => (options?.client ?? client).requestOptions<RevokeDeviceTokenResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/idp/api/device-tokens/{id}',
+    ...options
+});
+
+/**
+ * List
+ *
+ * Every register token ever minted, newest first: who made it, when, its state, and the user it made. It is the record of who let whom in. Never a token or its hash.
+ */
+export const listRegisterTokensRequest = <ThrowOnError extends boolean = false>(options?: Options<ListRegisterTokensData, ThrowOnError>): HttpRequest<ListRegisterTokensResponse> => (options?.client ?? client).requestOptions<ListRegisterTokensResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/idp/api/register-tokens',
+    ...options
+});
+
+/**
+ * Mint
+ *
+ * Mints one register token, which registers one user until it ends. Callers: qits:admin (a person, or a service client of QITS_IDP_REGISTER_TOKEN_MINTERS) and qits-onboarding's own service client (a client_credentials bearer), which becomes minted_by. id names the token for GET /idp/api/register-tokens/{id}.
  */
 export const mintRegisterTokenRequest = <ThrowOnError extends boolean = false>(options?: Options<MintRegisterTokenData, ThrowOnError>): HttpRequest<MintRegisterTokenResponse> => (options?.client ?? client).requestOptions<MintRegisterTokenResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/idp/api/register-tokens',
+    ...options
+});
+
+/**
+ * Revoke
+ *
+ * Ends an open register token at once. The row stays in the list.
+ */
+export const revokeRegisterTokenRequest = <ThrowOnError extends boolean = false>(options: Options<RevokeRegisterTokenData, ThrowOnError>): HttpRequest<RevokeRegisterTokenResponse> => (options?.client ?? client).requestOptions<RevokeRegisterTokenResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/idp/api/register-tokens/{id}',
+    ...options
+});
+
+/**
+ * Get
+ *
+ * Reads one register token back by id: when it was minted, and when and by which user it was spent (both null until then). Never the token or its hash. Callers: as the mint.
+ */
+export const getRegisterTokenRequest = <ThrowOnError extends boolean = false>(options: Options<GetRegisterTokenData, ThrowOnError>): HttpRequest<GetRegisterTokenResponse> => (options?.client ?? client).requestOptions<GetRegisterTokenResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/idp/api/register-tokens/{id}',
     ...options
 });
 
@@ -239,7 +325,7 @@ export const createServiceClientRequest = <ThrowOnError extends boolean = false>
 /**
  * Delete
  */
-export const deleteServiceClientRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteServiceClientData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const deleteServiceClientRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteServiceClientData, ThrowOnError>): HttpRequest<DeleteServiceClientResponse> => (options?.client ?? client).requestOptions<DeleteServiceClientResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'DELETE',
     url: '/idp/api/service-clients/{clientId}',
@@ -253,6 +339,26 @@ export const getServiceClientRequest = <ThrowOnError extends boolean = false>(op
     responseStyle: 'data',
     method: 'GET',
     url: '/idp/api/service-clients/{clientId}',
+    ...options
+});
+
+/**
+ * Replace Public Endpoints
+ */
+export const replaceServiceClientPublicEndpointsRequest = <ThrowOnError extends boolean = false>(options: Options<ReplaceServiceClientPublicEndpointsData, ThrowOnError>): HttpRequest<ReplaceServiceClientPublicEndpointsResponse> => (options?.client ?? client).requestOptions<ReplaceServiceClientPublicEndpointsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/idp/api/service-clients/{clientId}/public-endpoints',
+    ...options
+});
+
+/**
+ * Replace Service Project
+ */
+export const replaceServiceClientProjectRequest = <ThrowOnError extends boolean = false>(options: Options<ReplaceServiceClientProjectData, ThrowOnError>): HttpRequest<ReplaceServiceClientProjectResponse> => (options?.client ?? client).requestOptions<ReplaceServiceClientProjectResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/idp/api/service-clients/{clientId}/service-project',
     ...options
 });
 
@@ -309,7 +415,7 @@ export const introspectTokenRequest = <ThrowOnError extends boolean = false>(opt
 /**
  * Delete
  */
-export const deleteTokenRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteTokenData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const deleteTokenRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteTokenData, ThrowOnError>): HttpRequest<DeleteTokenResponse> => (options?.client ?? client).requestOptions<DeleteTokenResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'DELETE',
     url: '/idp/api/tokens/{tokenId}',
@@ -369,7 +475,7 @@ export const listWorkstationsRequest = <ThrowOnError extends boolean = false>(op
 /**
  * Revoke
  */
-export const revokeWorkstationRequest = <ThrowOnError extends boolean = false>(options: Options<RevokeWorkstationData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const revokeWorkstationRequest = <ThrowOnError extends boolean = false>(options: Options<RevokeWorkstationData, ThrowOnError>): HttpRequest<RevokeWorkstationResponse> => (options?.client ?? client).requestOptions<RevokeWorkstationResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'DELETE',
     url: '/idp/api/workstations/{familyId}',
@@ -383,6 +489,18 @@ export const authorizeRequest = <ThrowOnError extends boolean = false>(options?:
     responseStyle: 'data',
     method: 'GET',
     url: '/idp/authorize',
+    ...options
+});
+
+/**
+ * Connect
+ *
+ * Connects one device to the private network: the first device that asks owns the token.
+ */
+export const connectDeviceRequest = <ThrowOnError extends boolean = false>(options: Options<ConnectDeviceData, ThrowOnError>): HttpRequest<ConnectDeviceResponse> => (options?.client ?? client).requestOptions<ConnectDeviceResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/idp/join/redeem',
     ...options
 });
 
@@ -403,6 +521,41 @@ export const issueTokenRequest = <ThrowOnError extends boolean = false>(options:
     responseStyle: 'data',
     method: 'POST',
     url: '/idp/token',
+    ...options
+});
+
+export const healthRequest = <ThrowOnError extends boolean = false>(options?: Options<HealthData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/idp/q/health',
+    ...options
+});
+
+export const healthLiveRequest = <ThrowOnError extends boolean = false>(options?: Options<HealthLiveData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/idp/q/health/live',
+    ...options
+});
+
+export const healthReadyRequest = <ThrowOnError extends boolean = false>(options?: Options<HealthReadyData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/idp/q/health/ready',
+    ...options
+});
+
+export const healthWellRequest = <ThrowOnError extends boolean = false>(options?: Options<HealthWellData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/idp/q/health/well',
+    ...options
+});
+
+export const openapiRequest = <ThrowOnError extends boolean = false>(options?: Options<OpenapiData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/idp/q/openapi',
     ...options
 });
 
@@ -433,7 +586,7 @@ export const getLoginOptionsResource = <ThrowOnError extends boolean = false>(op
 /**
  * Logout
  */
-export const logoutResource = <ThrowOnError extends boolean = false>(options?: () => Options<LogoutData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const logoutResource = <ThrowOnError extends boolean = false>(options?: () => Options<LogoutData, ThrowOnError> | undefined) => httpResource<LogoutResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? logoutRequest(opts) : undefined;
 });
@@ -441,7 +594,7 @@ export const logoutResource = <ThrowOnError extends boolean = false>(options?: (
 /**
  * Password
  */
-export const setPasswordResource = <ThrowOnError extends boolean = false>(options: () => Options<SetPasswordData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const setPasswordResource = <ThrowOnError extends boolean = false>(options: () => Options<SetPasswordData, ThrowOnError> | undefined) => httpResource<SetPasswordResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? setPasswordRequest(opts) : undefined;
 });
@@ -455,6 +608,16 @@ export const registerResource = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
+ * Register Device
+ *
+ * The device that joined with the token before its owner registered. A stranger may have used the link first: ask the person whether it is theirs, and send keepDevice with the registration.
+ */
+export const getRegisterDeviceResource = <ThrowOnError extends boolean = false>(options: () => Options<GetRegisterDeviceData, ThrowOnError> | undefined) => httpResource<GetRegisterDeviceResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getRegisterDeviceRequest(opts) : undefined;
+});
+
+/**
  * Register Options
  */
 export const getRegisterOptionsResource = <ThrowOnError extends boolean = false>(options: () => Options<GetRegisterOptionsData, ThrowOnError> | undefined) => httpResource<GetRegisterOptionsResponse>(() => {
@@ -465,7 +628,7 @@ export const getRegisterOptionsResource = <ThrowOnError extends boolean = false>
 /**
  * Resume
  */
-export const resumeResource = <ThrowOnError extends boolean = false>(options?: () => Options<ResumeData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const resumeResource = <ThrowOnError extends boolean = false>(options?: () => Options<ResumeData, ThrowOnError> | undefined) => httpResource<ResumeResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? resumeRequest(opts) : undefined;
 });
@@ -497,7 +660,7 @@ export const commissionClientResource = <ThrowOnError extends boolean = false>(o
 /**
  * Decommission
  */
-export const decommissionClientResource = <ThrowOnError extends boolean = false>(options: () => Options<DecommissionClientData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const decommissionClientResource = <ThrowOnError extends boolean = false>(options: () => Options<DecommissionClientData, ThrowOnError> | undefined) => httpResource<DecommissionClientResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? decommissionClientRequest(opts) : undefined;
 });
@@ -521,7 +684,7 @@ export const listDevicesResource = <ThrowOnError extends boolean = false>(option
 /**
  * Revoke Device
  */
-export const revokeDeviceResource = <ThrowOnError extends boolean = false>(options: () => Options<RevokeDeviceData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const revokeDeviceResource = <ThrowOnError extends boolean = false>(options: () => Options<RevokeDeviceData, ThrowOnError> | undefined) => httpResource<RevokeDeviceResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? revokeDeviceRequest(opts) : undefined;
 });
@@ -551,11 +714,73 @@ export const deletePasskeyResource = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * List Devices
+ *
+ * The DEVICE tokens for the caller's own devices, newest first, whoever made them. GET /idp/api/register-tokens has all tokens, for qits:admin.
+ */
+export const listDeviceTokensResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListDeviceTokensData, ThrowOnError> | undefined) => httpResource<ListDeviceTokensResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listDeviceTokensRequest(opts) : undefined;
+});
+
+/**
  * Mint
+ *
+ * Mints one token that connects one device of a user who exists. It registers nobody and signs nobody in. It ends with the user, and with the person who made it. May take 15 seconds: it waits until the public link answers.
+ */
+export const mintDeviceTokenResource = <ThrowOnError extends boolean = false>(options?: () => Options<MintDeviceTokenData, ThrowOnError> | undefined) => httpResource<MintDeviceTokenResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? mintDeviceTokenRequest(opts) : undefined;
+});
+
+/**
+ * Revoke
+ *
+ * Ends an open DEVICE token of the caller at once. A device that joined with it stays; qits-network-access removes it. An admin revokes any token at /idp/api/register-tokens/{id}.
+ */
+export const revokeDeviceTokenResource = <ThrowOnError extends boolean = false>(options: () => Options<RevokeDeviceTokenData, ThrowOnError> | undefined) => httpResource<RevokeDeviceTokenResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? revokeDeviceTokenRequest(opts) : undefined;
+});
+
+/**
+ * List
+ *
+ * Every register token ever minted, newest first: who made it, when, its state, and the user it made. It is the record of who let whom in. Never a token or its hash.
+ */
+export const listRegisterTokensResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListRegisterTokensData, ThrowOnError> | undefined) => httpResource<ListRegisterTokensResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listRegisterTokensRequest(opts) : undefined;
+});
+
+/**
+ * Mint
+ *
+ * Mints one register token, which registers one user until it ends. Callers: qits:admin (a person, or a service client of QITS_IDP_REGISTER_TOKEN_MINTERS) and qits-onboarding's own service client (a client_credentials bearer), which becomes minted_by. id names the token for GET /idp/api/register-tokens/{id}.
  */
 export const mintRegisterTokenResource = <ThrowOnError extends boolean = false>(options?: () => Options<MintRegisterTokenData, ThrowOnError> | undefined) => httpResource<MintRegisterTokenResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? mintRegisterTokenRequest(opts) : undefined;
+});
+
+/**
+ * Revoke
+ *
+ * Ends an open register token at once. The row stays in the list.
+ */
+export const revokeRegisterTokenResource = <ThrowOnError extends boolean = false>(options: () => Options<RevokeRegisterTokenData, ThrowOnError> | undefined) => httpResource<RevokeRegisterTokenResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? revokeRegisterTokenRequest(opts) : undefined;
+});
+
+/**
+ * Get
+ *
+ * Reads one register token back by id: when it was minted, and when and by which user it was spent (both null until then). Never the token or its hash. Callers: as the mint.
+ */
+export const getRegisterTokenResource = <ThrowOnError extends boolean = false>(options: () => Options<GetRegisterTokenData, ThrowOnError> | undefined) => httpResource<GetRegisterTokenResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getRegisterTokenRequest(opts) : undefined;
 });
 
 /**
@@ -593,7 +818,7 @@ export const createServiceClientResource = <ThrowOnError extends boolean = false
 /**
  * Delete
  */
-export const deleteServiceClientResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteServiceClientData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const deleteServiceClientResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteServiceClientData, ThrowOnError> | undefined) => httpResource<DeleteServiceClientResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? deleteServiceClientRequest(opts) : undefined;
 });
@@ -604,6 +829,22 @@ export const deleteServiceClientResource = <ThrowOnError extends boolean = false
 export const getServiceClientResource = <ThrowOnError extends boolean = false>(options: () => Options<GetServiceClientData, ThrowOnError> | undefined) => httpResource<GetServiceClientResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getServiceClientRequest(opts) : undefined;
+});
+
+/**
+ * Replace Public Endpoints
+ */
+export const replaceServiceClientPublicEndpointsResource = <ThrowOnError extends boolean = false>(options: () => Options<ReplaceServiceClientPublicEndpointsData, ThrowOnError> | undefined) => httpResource<ReplaceServiceClientPublicEndpointsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? replaceServiceClientPublicEndpointsRequest(opts) : undefined;
+});
+
+/**
+ * Replace Service Project
+ */
+export const replaceServiceClientProjectResource = <ThrowOnError extends boolean = false>(options: () => Options<ReplaceServiceClientProjectData, ThrowOnError> | undefined) => httpResource<ReplaceServiceClientProjectResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? replaceServiceClientProjectRequest(opts) : undefined;
 });
 
 /**
@@ -649,7 +890,7 @@ export const introspectTokenResource = <ThrowOnError extends boolean = false>(op
 /**
  * Delete
  */
-export const deleteTokenResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteTokenData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const deleteTokenResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteTokenData, ThrowOnError> | undefined) => httpResource<DeleteTokenResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? deleteTokenRequest(opts) : undefined;
 });
@@ -697,7 +938,7 @@ export const listWorkstationsResource = <ThrowOnError extends boolean = false>(o
 /**
  * Revoke
  */
-export const revokeWorkstationResource = <ThrowOnError extends boolean = false>(options: () => Options<RevokeWorkstationData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const revokeWorkstationResource = <ThrowOnError extends boolean = false>(options: () => Options<RevokeWorkstationData, ThrowOnError> | undefined) => httpResource<RevokeWorkstationResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? revokeWorkstationRequest(opts) : undefined;
 });
@@ -708,6 +949,16 @@ export const revokeWorkstationResource = <ThrowOnError extends boolean = false>(
 export const authorizeResource = <ThrowOnError extends boolean = false>(options?: () => Options<AuthorizeData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
     const opts = options ? options() : undefined;
     return opts ? authorizeRequest(opts) : undefined;
+});
+
+/**
+ * Connect
+ *
+ * Connects one device to the private network: the first device that asks owns the token.
+ */
+export const connectDeviceResource = <ThrowOnError extends boolean = false>(options: () => Options<ConnectDeviceData, ThrowOnError> | undefined) => httpResource<ConnectDeviceResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? connectDeviceRequest(opts) : undefined;
 });
 
 /**
@@ -724,4 +975,29 @@ export const getJwksResource = <ThrowOnError extends boolean = false>(options?: 
 export const issueTokenResource = <ThrowOnError extends boolean = false>(options: () => Options<IssueTokenData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
     const opts = options ? options() : undefined;
     return opts ? issueTokenRequest(opts) : undefined;
+});
+
+export const healthResource = <ThrowOnError extends boolean = false>(options?: () => Options<HealthData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? healthRequest(opts) : undefined;
+});
+
+export const healthLiveResource = <ThrowOnError extends boolean = false>(options?: () => Options<HealthLiveData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? healthLiveRequest(opts) : undefined;
+});
+
+export const healthReadyResource = <ThrowOnError extends boolean = false>(options?: () => Options<HealthReadyData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? healthReadyRequest(opts) : undefined;
+});
+
+export const healthWellResource = <ThrowOnError extends boolean = false>(options?: () => Options<HealthWellData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? healthWellRequest(opts) : undefined;
+});
+
+export const openapiResource = <ThrowOnError extends boolean = false>(options?: () => Options<OpenapiData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? openapiRequest(opts) : undefined;
 });

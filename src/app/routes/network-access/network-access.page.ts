@@ -10,11 +10,8 @@ import {
   signal,
 } from '@angular/core';
 import {
-  exit,
-  outcomes,
   QitsApiError,
   QitsEntity,
-  QitsExit,
   QitsField,
   qitsMutation,
   qitsResource,
@@ -53,6 +50,8 @@ import {
   PEER_REVOKE,
   PRIVATE_EDGE,
 } from '$core/network-access/peers.operations';
+import { deviceLinkOf, type DeviceLink, linkRefusal, LINK_TTL } from '$core/idp/device-links';
+import { DEVICE_LINK } from '$core/idp/device-links.operations';
 import { WIREGUARD_KEYS, withPrivateKey } from '$core/network-access/wireguard-keys';
 import { utcMinute } from '$core/projects/release-requests';
 import { PlatformOrigins } from '$core/platform/platform-origins';
@@ -146,9 +145,11 @@ type PrivateEdgeRead =
  *   closed. The private key is never sent, stored or marked; Done and leaving the page drop it. A
  *   refused add shows the service's own words (`addDeviceRefusal`); a browser without X25519 sends
  *   nothing; a config that cannot be read after the add says to revoke the device and add it again.
- * - Beside Add device, "A device without a tunnel? Mint an onboarding token" opens the Onboarding
- *   page (`open-onboarding-from-network-access`, qits-4234): a token redeemed on the public page
- *   needs no tunnel and no browser here.
+ * - Add device's other way (qits-5480), for a phone with the qits app or any device without a
+ *   tunnel: Show a link asks the idp for a token of the visitor's own (`linking`, `DEVICE_LINK`,
+ *   one hour) and shows its link once (`link`): a QR code and the text with Copy. The link connects
+ *   one device as the visitor's and gives no sign-in. The token stands behind the link's `#`, and
+ *   the page never makes an `<a href>` of it, stores or marks it; Done and leaving the page drop it.
  * - The private edge card (`edgeRead`, `PRIVATE_EDGE`): its endpoint, public key and announce time,
  *   or "No private edge has announced itself yet." on the service's 404.
  * - Connect this machine: the copyable `qits network-access up` (pointing a device without the CLI
@@ -175,7 +176,6 @@ type PrivateEdgeRead =
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
-    QitsExit,
     QitsField,
     QrCode,
     Spinner,
@@ -272,11 +272,55 @@ type PrivateEdgeRead =
           data-add-device
         >
           <h2 id="add-heading" class="m-0 mb-1 text-base font-semibold text-fg">Add device</h2>
-          <p class="mt-0 mb-2 text-sm text-fg-soft" data-onboarding-link>
-            <a class="text-accent underline" [qitsExit]="onboarding.open"
-              >A device without a tunnel? Mint an onboarding token</a
-            >
-          </p>
+
+          <h3 class="mt-2 mb-1 text-sm font-semibold text-fg">With the qits app</h3>
+          <div class="mb-4" data-device-link>
+            @if (link(); as link) {
+              <p class="mt-0 mb-2 text-sm text-fg-soft">
+                In the qits app, tap Scan QR code and scan this. On a device without the app, open
+                the link in its browser: the page there has the app, and a WireGuard config too.
+              </p>
+              @if (!link.public) {
+                <p class="mt-0 mb-2 text-sm text-danger" role="alert" data-link-private>
+                  The public page did not open, so this link works only for a device that already
+                  reaches the private network.
+                </p>
+              }
+              <p
+                class="mt-0 mb-3 rounded-md border border-warning-line bg-warning-soft px-3 py-2 text-sm text-warning-strong"
+                role="note"
+              >
+                Whoever has this link can connect one device as yours, until
+                {{ when(link.expiresAt) }}. It is shown once: do not send it to anybody else.
+              </p>
+              <div class="grid gap-4 md:grid-cols-[16rem_minmax(0,1fr)]">
+                <ui-qr-code
+                  class="w-64 max-w-full"
+                  [text]="link.url"
+                  label="Link that connects a device"
+                />
+                <div class="min-w-0">
+                  <app-copy-text [text]="link.url" label="Copy" />
+                  <div class="mt-2 flex flex-wrap gap-1">
+                    <ui-action-button [action]="linkDone" />
+                  </div>
+                </div>
+              </div>
+            } @else {
+              <p class="mt-0 mb-2 text-sm text-fg-soft">
+                For a phone, also one that is not in the network yet. You get a link that connects
+                one device of yours, as a QR code and as text.
+              </p>
+              <ui-action-button [action]="linkAction()" />
+              @if (linkFailure(); as failure) {
+                <p class="mt-2 mb-0 text-sm text-danger" role="alert" data-link-refusal>
+                  {{ failure }}
+                </p>
+              }
+            }
+          </div>
+
+          <h3 class="mt-0 mb-1 text-sm font-semibold text-fg">With the WireGuard app</h3>
           <p class="mt-0 mb-2 text-xs text-fg-muted" role="note" data-keepalive-note>
             Configs no longer keep the tunnel awake with a keepalive, which drained phone batteries.
             A device added earlier may still send one every 25 s: in the WireGuard app, edit the
@@ -376,11 +420,11 @@ type PrivateEdgeRead =
                   }
                 </p>
                 <p class="m-0 text-sm text-fg-soft">
-                  Install, then enroll the app with a device token.
+                  Install, then connect it with the link that Add device shows.
                 </p>
                 <p class="mt-1 mb-0 text-sm text-fg-soft" data-android-sign-in>
-                  The link needs your sign-in. A phone that has not joined gets the app from its
-                  onboarding token's link.
+                  This download needs your sign-in. A phone that has not joined opens Add device’s
+                  link in its browser: the page there has the app.
                 </p>
               </div>
             </div>
@@ -548,10 +592,6 @@ export class NetworkAccessPage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   protected readonly connectCommand = CONNECT_COMMAND;
-  /** The link beside Add device to the Onboarding page (qits-4234). */
-  protected readonly onboarding = outcomes('open-onboarding-from-network-access', {
-    open: exit('onboarding'),
-  });
   protected readonly pacUrl = PAC_URL;
   protected readonly filters = PEER_FILTERS;
   protected readonly lists = PEER_LISTS;
@@ -576,6 +616,13 @@ export class NetworkAccessPage {
   /** The device just added, with its private key: shown once, until Done or leaving the page. */
   protected readonly added = signal<AddedDevice | null>(null);
 
+  /** Whether the idp is making a link. */
+  private readonly linkPending = signal(false);
+  /** Why the last link was refused. */
+  protected readonly linkFailure = signal<string | null>(null);
+  /** The link just made: shown once, until Done or leaving the page. */
+  protected readonly link = signal<DeviceLink | null>(null);
+
   /** Every peer. */
   protected readonly peers = qitsResource(PEER_LIST, () => (this.browser ? {} : undefined));
 
@@ -588,8 +635,8 @@ export class NetworkAccessPage {
    * The Android app's download link for the signed-in visitor (qits-5197): the newest APK on the
    * inside, `https://registry.qits.<domain>/artifacts/apk/qits-landing-kotlinapp/latest`, which the
    * browser's session opens; '' on the server render, which hides the block. It does not depend
-   * on `latest.json` being readable. A phone that has not joined gets the app from the Onboarding
-   * page's link instead, which carries its invitation's key to the public host.
+   * on `latest.json` being readable. A phone that has not joined gets the app from the page that
+   * Add device's link opens, which has the token's key for the public host.
    */
   protected readonly androidUrl = computed(() =>
     signedInAndroidAppUrl(this.browser ? this.origins.page('artifacts') : ''),
@@ -618,6 +665,9 @@ export class NetworkAccessPage {
   private readonly creating = qitsMutation(PEER_CREATE, {
     affects: () => [this.peers, this.mine],
   });
+
+  /** Makes a link that connects a device; no read shows it. */
+  private readonly linking = qitsMutation(DEVICE_LINK, { affects: () => [] });
 
   /** Revokes a peer, then reads the lists again. */
   private readonly revoking = qitsMutation(PEER_REVOKE, {
@@ -678,9 +728,26 @@ export class NetworkAccessPage {
     callback: () => this.added.set(null),
   };
 
+  protected readonly linkAction = computed((): Action => ({
+    label: this.linkPending() ? 'Making a link…' : 'Show a link',
+    variant: 'success',
+    disabled: this.linkPending(),
+    callback: () => void this.showLink(),
+  }));
+
+  /** Closes the shown link: it is dropped with it. */
+  protected readonly linkDone: Action = {
+    label: 'Done',
+    variant: 'success',
+    callback: () => this.link.set(null),
+  };
+
   constructor() {
-    // Leaving the page drops a config still shown, private key and all.
-    inject(DestroyRef).onDestroy(() => this.added.set(null));
+    // Leaving the page drops a config or a link still shown.
+    inject(DestroyRef).onDestroy(() => {
+      this.added.set(null);
+      this.link.set(null);
+    });
   }
 
   protected readonly edgeEntry = computed(() =>
@@ -796,6 +863,26 @@ export class NetworkAccessPage {
   /** The text of an input event's target. */
   protected text(event: Event): string {
     return (event.target as HTMLInputElement).value;
+  }
+
+  /** Asks the idp for a link and shows it once; it lives in `link`, nowhere else. */
+  protected async showLink(): Promise<void> {
+    if (!this.browser || this.linkPending()) return;
+    this.linkFailure.set(null);
+    this.linkPending.set(true);
+    try {
+      const link = deviceLinkOf(await this.linking.run({ body: { ttl: LINK_TTL } }));
+      if (link) this.link.set(link);
+      else this.linkFailure.set(linkRefusal(undefined, 201));
+    } catch (error) {
+      this.linkFailure.set(
+        error instanceof QitsApiError
+          ? linkRefusal(error.error, error.status)
+          : linkRefusal(undefined, undefined),
+      );
+    } finally {
+      this.linkPending.set(false);
+    }
   }
 
   /**
