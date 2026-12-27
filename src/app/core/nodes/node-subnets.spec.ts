@@ -11,6 +11,7 @@ import {
   switchLabel,
 } from './node-subnets';
 import type { NodeSubnetsEntry, SubnetsAnswer, SubnetUseEntry } from './nodes.consumes';
+import { NODE_SWARM_CREATE } from './nodes.operations';
 
 const answer = (state: string) => nodesGoldenMaster<SubnetsAnswer>(state, 'listSubnets');
 const WITHOUT = 'a node without a subnet for a swarm, asked by an admin';
@@ -178,7 +179,7 @@ describe('switchBlocker', () => {
 
 describe('refusedConflicts', () => {
   const STATE = 'a node whose subnet for a swarm conflicts, asked by an admin';
-  const refusal = (body: unknown) => new QitsApiError(409, body);
+  const refusal = (body: unknown) => new QitsApiError(409, body, NODE_SWARM_CREATE);
 
   it('reads them from a subnet-conflict', () => {
     const body = nodesGoldenMaster(STATE, 'createNodeSwarm');
