@@ -19,18 +19,23 @@ import { RELEASE_REQUEST_PLACES } from './release-places.operations';
 /**
  * The places' part of `pacts/qits-landing-app_qits-release-service.json` (qits-5566,
  * `assertPactPart`): the open lists of requests read them. It skips itself until the pinned
- * `@qits/release-golden-masters` records the door.
+ * `@qits/release-golden-masters` records the door with its `query`: the first recording
+ * (2026.1227.223441) holds it in the `path`, which no pact can be made of.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-release-service';
 const STATE = 'a project with steps running, next and waiting';
 const { operationId, consumes } = RELEASE_REQUEST_PLACES;
+/** The ids the recording asks for, or undefined where it holds none. */
+const requests = isRecorded(STATE, operationId, masters)
+  ? masters.operation(STATE, operationId).query['requests']
+  : undefined;
 
 it('binds the provider the operation declares', () => {
   expect(RELEASE_REQUEST_PLACES.provider).toBe(PROVIDER);
 });
 
-describe.skipIf(!isRecorded(STATE, operationId, masters))(
+describe.skipIf(!requests)(
   'qits-landing-app → qits-release-service pact: the places of requests',
   () => {
     let dir: string;
@@ -53,7 +58,6 @@ describe.skipIf(!isRecorded(STATE, operationId, masters))(
 
     it('show-project-release-requests: the places of three requests', () => {
       const recorded = masters.operation(STATE, operationId);
-      const query = new URL(recorded.path, 'http://recorded').searchParams;
       return addGoldenInteraction(
         new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' }),
         masters,
@@ -76,7 +80,7 @@ describe.skipIf(!isRecorded(STATE, operationId, masters))(
         const { data, error } = await TestBed.runInInjectionContext(() =>
           RELEASE_REQUEST_PLACES.fetch({
             path: { projectId: recorded.params['projectId'] },
-            query: { requests: query.get('requests') ?? '' },
+            query: { requests: requests ?? '' },
           }),
         );
         expect(error).toBeUndefined();
