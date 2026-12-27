@@ -24,6 +24,7 @@ export const releaseRequestIdToQualifiedId: CanActivateFn = async (
   const projectId = projectSlugOf(state.url);
   if (!projectId || !isUuid(id) || !isPlatformBrowser(inject(PLATFORM_ID))) return true;
   const router = inject(Router);
+  // eslint-disable-next-line app/failed-read-says-so -- no name found: the guard goes on, and the page says what is wrong
   const { data } = await RELEASE_REQUEST.fetch({ path: { projectId, ref: id } });
   const qualifiedId = data?.request?.qualifiedId;
   if (!qualifiedId) return true;

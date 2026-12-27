@@ -505,12 +505,19 @@ export class EventsList {
     else if (matchesProjectEvents(event, scope, filter)) this.put(event);
   }
 
-  /** Puts a frame that names its project by a UUID alone in the list, when qits-events lists it. */
+  /**
+   * Puts a frame that names its project by a UUID alone in the list, when qits-events lists it. When
+   * it cannot be asked, the list is read again: that shows the event, or fails and is said.
+   */
   private async askWhose(event: ProjectEventEntry): Promise<void> {
     const query = this.query();
     if (!query) return;
-    const { data } = await PROJECT_EVENTS_LIST.fetch({ query });
+    const { data, error } = await PROJECT_EVENTS_LIST.fetch({ query });
     if (this.query() !== query) return;
+    if (error !== undefined) {
+      this.events.reload();
+      return;
+    }
     if ((data?.events ?? []).some((listed) => listed.id === event.id)) this.put(event);
   }
 

@@ -77,6 +77,7 @@ export async function readRunningSteps(
   projectId: string,
   narrowed: { readonly repository?: string; readonly request?: string } = {},
 ): Promise<readonly CountedStep[] | undefined> {
+  // eslint-disable-next-line app/failed-read-says-so -- an extra beside the page's own read, asked again in 10 s
   const { data } = await PROJECT_RELEASE_STEPS.fetch({
     path: { projectId },
     query: { ...narrowed, state: 'RUNNING' },
@@ -89,6 +90,7 @@ export async function readStep(
   projectId: string,
   stepRunId: number,
 ): Promise<readonly CountedStep[] | undefined> {
+  // eslint-disable-next-line app/failed-read-says-so -- an extra beside the page's own read, asked again in 10 s
   const { data } = await PROJECT_RELEASE_STEP.fetch({ path: { projectId, stepRunId } });
   return data?.step ? [data.step] : undefined;
 }

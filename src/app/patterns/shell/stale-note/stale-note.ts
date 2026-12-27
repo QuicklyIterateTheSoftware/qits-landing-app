@@ -25,7 +25,7 @@ import { Toast } from '$ui/components/toast/toast';
         [action]="retrying() ? 'Retrying…' : 'Retry'"
         [closable]="true"
         (act)="stale.reload()"
-        (closed)="closed.set(reads().length)"
+        (closed)="close()"
         data-stale-note
       />
     }
@@ -35,25 +35,42 @@ export class StaleNote {
   protected readonly stale = inject(QitsStaleReads);
   protected readonly reads = this.stale.all;
 
-  /** How many failed reads the closed toast told of; one more shows it again. */
-  protected readonly closed = linkedSignal<number, number>({
-    source: () => this.reads().length,
-    computation: (now, previous) => Math.min(now, previous?.value ?? 0),
+  /** The failed reads the closed toast told of, while they are failed; any other shows it again. */
+  private readonly closed = linkedSignal<readonly string[], readonly string[]>({
+    source: () => this.reads().map(keyOf),
+    computation: (failed, previous) => previous?.value.filter((key) => failed.includes(key)) ?? [],
   });
 
   protected readonly retrying = computed(() => this.reads().some((read) => read.reloading));
 
   protected readonly note = computed((): string => {
-    const closed = this.closed(); // Read first, so that it falls back to 0 once no read is failed.
+    const closed = this.closed(); // Always read, so that it forgets a read once that is good.
     const [first] = this.reads();
-    if (!first || this.reads().length <= closed) return '';
+    if (!first || this.reads().every((read) => closed.includes(keyOf(read)))) return '';
     const { status, message } = refusedBy(first.error);
-    const at = clockSeconds(oldest(this.reads()));
+    const at = moment(oldest(this.reads()));
     return (
       `Could not refresh. Some of what you see is ${at ? `as of ${at}` : 'out of date'} ` +
       `(${describeRefusal(status, message)}).`
     );
   });
+
+  protected close(): void {
+    this.closed.set(this.reads().map(keyOf));
+  }
+}
+
+/** One failed read, however often it fails: what it reads and when it last could. */
+function keyOf({ operation, readAt }: QitsStaleRead): string {
+  return `${operation.provider}#${operation.operationId}@${readAt?.getTime() ?? ''}`;
+}
+
+/** `10:00:09 UTC`, with the day before it when that is not today. */
+function moment(ms: number | undefined): string {
+  const time = clockSeconds(ms);
+  if (ms === undefined || !time) return '';
+  const day = new Date(ms).toISOString().slice(0, 10);
+  return day === new Date().toISOString().slice(0, 10) ? time : `${day} ${time}`;
 }
 
 /** When the oldest answer on show was read, in ms. */

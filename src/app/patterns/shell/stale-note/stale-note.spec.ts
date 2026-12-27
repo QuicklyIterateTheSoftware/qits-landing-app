@@ -38,7 +38,10 @@ describe('StaleNote', () => {
     return { element, show, text, press };
   }
 
+  afterEach(() => vi.useRealTimers());
+
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-01-01T12:00:00Z') });
     all.set([]);
     reload.mockReset();
   });
@@ -59,6 +62,12 @@ describe('StaleNote', () => {
     expect(text()).toBe(
       'Could not refresh. Some of what you see is as of 10:00:09 UTC (503 down).',
     );
+  });
+
+  it('names the day of an answer that is not from today', () => {
+    const { show, text } = render();
+    show([read('2025-12-31T23:59:58Z', refused(500))]);
+    expect(text()).toContain('as of 2025-12-31 23:59:58 UTC (500)');
   });
 
   it('says that a service is unreachable', () => {
@@ -84,7 +93,13 @@ describe('StaleNote', () => {
     show([one]);
     press('Close');
     expect(text()).toBeUndefined();
-    show([one, one]);
+    show([read('2026-01-01T10:00:00Z', refused(500), true)]); // the same one, tried again
+    expect(text()).toBeUndefined();
+    const other = read('2026-01-01T10:00:01Z', refused(500));
+    show([other]); // the closed one is good, and another failed at once
+    expect(text()).toBeDefined();
+    press('Close');
+    show([other, one]);
     expect(text()).toBeDefined();
     press('Close');
     show([]);
