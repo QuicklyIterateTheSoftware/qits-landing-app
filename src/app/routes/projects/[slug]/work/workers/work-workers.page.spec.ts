@@ -371,6 +371,32 @@ describe('WorkWorkersPage', () => {
     await answer('on', 'several');
   });
 
+  it('makes another worker with New worker, also after a press without an answer', async () => {
+    await open('on');
+    await press('New worker');
+    const first = write('POST', WORKERS);
+    await refuse(first, 503);
+    await answer('on', 'several');
+    await press('New worker');
+    const next = write('POST', WORKERS);
+    expect(next.request.body.requestKey).not.toBe(first.request.body.requestKey);
+    next.flush({ ...BUSY, name: 'worker-4' });
+    await redraw();
+    await answer('on', 'several');
+  });
+
+  it('goes by the state: a worker whose end got no answer is not ending', async () => {
+    await start();
+    answerQueue('on');
+    const asked = { ...BUSY, endingAt: ENDING.endingAt, endingBy: 'dana.weber' };
+    http.expectOne(WORKERS).flush({ enabled: true, workers: [asked] });
+    await redraw();
+    expect(shown('ui-chip', entry('worker-1'))).toBe('working');
+    expect(shown('[data-ending]')).toBeUndefined();
+    expect(button('Decommission worker-1')).toBeTruthy();
+    expect(button('End worker-1 by force')).toBeUndefined();
+  });
+
   it('offers no new worker where workers are switched off', async () => {
     await open('off', 'switchedOff');
     expect(shown('[data-switched-off]')).toContain('Workers are switched off');

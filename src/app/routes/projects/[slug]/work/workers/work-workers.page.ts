@@ -48,8 +48,9 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *   would be, too: they can hold tickets of a "new worker" that nobody made. Off, there is no pass, and the
  *   page says that instead of showing empty lists.
  *
- * A press on New worker has one request key, kept while it is not known whether the worker was made,
- * so that pressing again makes no second one.
+ * Each press on New worker has a request key of its own, as an old key answers with the old worker,
+ * also with one that has ended. **Try again**, offered while it is not known whether the worker was made,
+ * sends the same key, so that it makes no second one.
  *
  * The app does not know the caller's roles: the first change that is refused with 403 takes every
  * control off the page, and the page says who may change it.
@@ -411,8 +412,8 @@ export class WorkWorkersPage {
 
   private readonly creating = qitsMutation(WORKER_CREATE, { offline: 'online-only' });
   protected readonly busy = signal(false);
-  /** The key of a press whose outcome is not known; the next press sends it again. */
-  private requestKey: string | undefined;
+  /** The key of the last press on New worker; Try again sends it again. */
+  private requestKey = '';
   protected readonly made = signal<string | null>(null);
   protected readonly ended = signal<EndedWorker | null>(null);
   protected readonly refusal = signal<WorkersRefusal | null>(null);
@@ -434,7 +435,7 @@ export class WorkWorkersPage {
     label: 'Try again',
     variant: 'muted',
     disabled: this.busy(),
-    callback: () => void this.create(),
+    callback: () => void this.create(true),
   }));
 
   private readonly rereadQueue = owedReload(this.queueRead);
@@ -467,18 +468,16 @@ export class WorkWorkersPage {
     this.reload();
   }
 
-  protected async create(): Promise<void> {
+  protected async create(again = false): Promise<void> {
     if (this.busy()) return;
     this.busy.set(true);
     this.said();
-    this.requestKey ??= crypto.randomUUID();
+    if (!again) this.requestKey = crypto.randomUUID();
     try {
       const worker = await this.creating.run({ body: { requestKey: this.requestKey } });
-      this.requestKey = undefined;
       this.made.set(worker?.name ?? 'The worker');
     } catch (failure) {
       const refusal = workersRefusal('create', failure);
-      if (!refusal.unknown) this.requestKey = undefined;
       if (refusal.forbidden) this.forbid();
       else this.refusal.set(refusal);
     } finally {

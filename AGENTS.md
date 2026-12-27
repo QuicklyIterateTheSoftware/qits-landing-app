@@ -181,8 +181,8 @@ The platform's workers and the queue that gives them tickets (qits-5552): the Wo
 (`work/workers`, `WorkWorkersPage`). Both serve every project, so the tab is the same below each one,
 has no count and no holder filter. `app-queue-settings` sends only the fields that were changed;
 `app-worker-entry` asks before Decommission, and in a question of its own before the end by force.
-New worker keeps its request key while the outcome is not known, so that a second press makes no
-second worker. The words for states and refusals are in `core/work/workers.ts`. The app does not know
+Each press on New worker has a request key of its own; Try again, offered while the outcome is not
+known, sends the same one, so that it makes no second worker. The words for states and refusals are in `core/work/workers.ts`. The app does not know
 the caller's roles: the first 403 takes the page's controls away and says who may change it. No event
 tells of a pass or of what holds an ending worker, so the page also polls both reads
 (`WORKERS_POLL_MS`). On trial the queue's lists are what would be, so they can hold a "new worker"
