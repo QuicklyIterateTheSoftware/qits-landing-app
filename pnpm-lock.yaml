@@ -162,8 +162,8 @@ importers:
         specifier: 2026.1227.223441
         version: 2026.1227.223441
       '@qits/system-golden-masters':
-        specifier: 2026.1227.222817
-        version: 2026.1227.222817
+        specifier: 2026.1227.232901
+        version: 2026.1227.232901
       '@qits/toggles-golden-masters':
         specifier: 2026.1227.143854
         version: 2026.1227.143854
@@ -1670,8 +1670,8 @@ packages:
   '@qits/release-golden-masters@2026.1227.223441':
     resolution: {integrity: sha512-41evRgEbnz7nqcw5l6XKHXNFpzxe4tf4b9YpapufWQ5hl3harxecb7+lJHPdTikYnFoMYRhfnlY+3/A6vgsyEQ==}
 
-  '@qits/system-golden-masters@2026.1227.222817':
-    resolution: {integrity: sha512-hSqvxZtmqzh+k8/7cptleXxPW6svadg1Ow0KjUfFWsuk7L1VTgvndDKvSGtGMo0y57l9hDacSDQUIkAsOOE8Kg==}
+  '@qits/system-golden-masters@2026.1227.232901':
+    resolution: {integrity: sha512-EebvgygVm50mRDHdwoXC5bAOtvd1Qf1XdPcPPmC2q4UG9QBAsVRTnPtqAO36fyy3B2Uxd2QIkJ7rQB21bqvfyw==}
 
   '@qits/toggles-golden-masters@2026.1227.143854':
     resolution: {integrity: sha512-FrkO+LfcVGgHUw0G8lpLpoSrsmFwGDdmBd5LcOM4dS0P92tcoD1B/Irkrwj7gPb6HHEL0rhpn3t9zF3sieIJ8g==}
@@ -5639,7 +5639,7 @@ snapshots:
 
   '@qits/release-golden-masters@2026.1227.223441': {}
 
-  '@qits/system-golden-masters@2026.1227.222817': {}
+  '@qits/system-golden-masters@2026.1227.232901': {}
 
   '@qits/toggles-golden-masters@2026.1227.143854': {}
 
