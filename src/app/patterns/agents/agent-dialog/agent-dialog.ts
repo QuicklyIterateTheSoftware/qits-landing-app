@@ -85,9 +85,9 @@ interface ShownAgent {
 
 /**
  * A named agent's dialog (qits-2157, qits-2499, qits-2495): one of the platform's named agents
- * (qits-2154, one for all projects since qits-5404, `agent`: `ui-builder` from the UI builder, `desk` from the Desk page), its state and
- * its live terminal, typed into directly. It is the UI of `qits projects agents list` and the
- * agent's terminal; there is no prompt field.
+ * (qits-2154, one for all projects since qits-5404, `agent`: `ui-builder` from the UI builder,
+ * `desk` from the Desk page), its state and its live terminal, typed into directly. It is the UI of
+ * `qits projects agents list` and the agent's terminal; there is no prompt field.
  *
  * - A native `<dialog>` opened with `showModal()` (where the DOM has it: jsdom and the server have
  *   not, so it is opened by its `open` attribute there), closed by Escape, the close button or a
@@ -114,10 +114,11 @@ interface ShownAgent {
  * - The header's chip is the agent's state (Stopped, Starting, Idle, Working, Failed), the
  *   terminal's link status beside it.
  *
- * Staleness (qits-1270): `NamedAgentStateChanged` naming the agent (`agentName`; never by its project,
- * which is `qits` on every screen) → the named agents (the resource's `refreshOn`); of them, the agent's own state and command are shown at
- * once (`refreshOn`, the dialog's own), which attaches or detaches the terminal. No event says the
- * desk's state moved, so while the desk shows no terminal its place offers **Read again**.
+ * Staleness (qits-1270): `NamedAgentStateChanged` naming the agent (`agentName`; never by its
+ * project, which is `qits` on every screen) → the named agents (the resource's `refreshOn`), and
+ * its own state and command are shown at once (`refreshOn`, the dialog's own), which attaches or
+ * detaches the terminal. No event says the desk's state moved, so while the desk shows no terminal
+ * its place offers **Read again**.
  *
  * In the browser only: the server renders nothing it reads, and never connects.
  */

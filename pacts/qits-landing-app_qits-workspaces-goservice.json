@@ -107,6 +107,7 @@
                     "label": "release request contract-qits-rr-368 to end",
                     "subjectExpectedBy": null,
                     "subjectKind": "RELEASE_REQUEST",
+                    "subjectProjectSlug": "contract-qits",
                     "subjectQualifiedId": "contract-qits-rr-368",
                     "subjectRef": "00000000-0000-4000-8000-0000000000c1",
                     "subjectState": "FINALIZED",
@@ -215,6 +216,7 @@
                     "label": "CI run 00000000 to end",
                     "subjectExpectedBy": "2026-01-01T00:00:00Z",
                     "subjectKind": "CI_RUN",
+                    "subjectProjectSlug": "contract-second",
                     "subjectQualifiedId": null,
                     "subjectRef": "00000000-0000-4000-8000-0000000000c2",
                     "subjectState": "RUNNING",
@@ -260,6 +262,7 @@
                     "label": "work contract-00000001-4 VERIFIED",
                     "subjectExpectedBy": null,
                     "subjectKind": "WORK_ITEM",
+                    "subjectProjectSlug": "contract-00000001",
                     "subjectQualifiedId": "contract-00000001-4",
                     "subjectRef": "00000000-0000-4000-8000-000000000010",
                     "subjectState": "IMPLEMENTING",
@@ -276,6 +279,7 @@
                     "label": "a comment on contract-00000001-4",
                     "subjectExpectedBy": null,
                     "subjectKind": "COMMENTS",
+                    "subjectProjectSlug": null,
                     "subjectQualifiedId": null,
                     "subjectRef": "00000000-0000-4000-8000-000000000010",
                     "subjectState": null,
@@ -485,6 +489,14 @@
                           ]
                         },
                         "$.waits[*].subjectKind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.waits[*].subjectProjectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -1070,6 +1082,14 @@
                             }
                           ]
                         },
+                        "$.waits[*].subjectProjectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.waits[*].subjectRef": {
                           "combine": "AND",
                           "matchers": [
@@ -1290,6 +1310,14 @@
                                       ]
                                     },
                                     "$.subjectKind": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.subjectProjectSlug": {
                                       "combine": "AND",
                                       "matchers": [
                                         {
@@ -2073,6 +2101,7 @@
                     "label": "release request contract-qits-rr-369 to end",
                     "subjectExpectedBy": null,
                     "subjectKind": "RELEASE_REQUEST",
+                    "subjectProjectSlug": null,
                     "subjectQualifiedId": "contract-qits-rr-369",
                     "subjectRef": "00000000-0000-4000-8000-0000000000ba",
                     "subjectState": "RELEASED",
@@ -2093,6 +2122,7 @@
                     "label": "a comment on contract-00000001-11",
                     "subjectExpectedBy": null,
                     "subjectKind": "COMMENTS",
+                    "subjectProjectSlug": null,
                     "subjectQualifiedId": "contract-00000001-11",
                     "subjectRef": "00000000-0000-4000-8000-00000000000b",
                     "subjectState": null,
@@ -4980,6 +5010,7 @@
                     "label": "release request contract-qits-rr-368 to end",
                     "subjectExpectedBy": null,
                     "subjectKind": "RELEASE_REQUEST",
+                    "subjectProjectSlug": "contract-qits",
                     "subjectQualifiedId": "contract-qits-rr-368",
                     "subjectRef": "00000000-0000-4000-8000-0000000000c1",
                     "subjectState": "FINALIZED",
@@ -5088,6 +5119,7 @@
                     "label": "CI run 00000000 to end",
                     "subjectExpectedBy": "2026-01-01T00:00:00Z",
                     "subjectKind": "CI_RUN",
+                    "subjectProjectSlug": "contract-second",
                     "subjectQualifiedId": null,
                     "subjectRef": "00000000-0000-4000-8000-0000000000c2",
                     "subjectState": "RUNNING",
@@ -5133,6 +5165,7 @@
                     "label": "work contract-00000001-4 VERIFIED",
                     "subjectExpectedBy": null,
                     "subjectKind": "WORK_ITEM",
+                    "subjectProjectSlug": "contract-00000001",
                     "subjectQualifiedId": "contract-00000001-4",
                     "subjectRef": "00000000-0000-4000-8000-000000000010",
                     "subjectState": "IMPLEMENTING",
@@ -5149,6 +5182,7 @@
                     "label": "a comment on contract-00000001-4",
                     "subjectExpectedBy": null,
                     "subjectKind": "COMMENTS",
+                    "subjectProjectSlug": null,
                     "subjectQualifiedId": null,
                     "subjectRef": "00000000-0000-4000-8000-000000000010",
                     "subjectState": null,
@@ -5358,6 +5392,14 @@
                           ]
                         },
                         "$.waits[*].subjectKind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.waits[*].subjectProjectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -5943,6 +5985,14 @@
                             }
                           ]
                         },
+                        "$.waits[*].subjectProjectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.waits[*].subjectRef": {
                           "combine": "AND",
                           "matchers": [
@@ -6163,6 +6213,14 @@
                                       ]
                                     },
                                     "$.subjectKind": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.subjectProjectSlug": {
                                       "combine": "AND",
                                       "matchers": [
                                         {

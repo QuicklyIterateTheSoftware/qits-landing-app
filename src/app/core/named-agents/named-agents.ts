@@ -1,7 +1,7 @@
 import { payloadField, payloadOf, type WithPayload } from '$core/events/refresh-on';
 import type { NamedAgentEntry } from './named-agents.consumes';
 
-/** The UI builder's named agent (qits-2154), on surface `project.ui-builder`: one for all projects. */
+/** The UI builder's named agent (qits-2154), surface `project.ui-builder`: one for all projects. */
 export const UI_BUILDER_AGENT = 'ui-builder';
 
 /** The front desk, as a named agent (qits-2154, qits-2495): one for all projects (qits-5404). */
@@ -11,8 +11,8 @@ export const DESK_AGENT = 'desk';
  * qits-projects' event saying a named agent's computed state moved (qits-2157): its
  * `agentName`, `state`, `commandId` (null while no command runs), `sessionId` and `changedAt`. Its
  * `projectId` is always `qits`, whose agents the named agents are, whichever project is open
- * (qits-5404): it says nothing of whom the event concerns. It is announced for every named agent but the desk, and only when the state or the command changed:
- * no event says the desk's state moved.
+ * (qits-5404): it says nothing of whom the event concerns. It is announced for every named agent but
+ * the desk, and only when the state or the command changed: no event says the desk's state moved.
  */
 export const NAMED_AGENT_STATE_CHANGED = 'NamedAgentStateChanged';
 

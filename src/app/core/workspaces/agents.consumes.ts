@@ -286,6 +286,7 @@ export const PROJECT_AGENTS = [
   'agents[].waits[].subjectKind',
   'agents[].waits[].subjectRef',
   'agents[].waits[].subjectQualifiedId',
+  'agents[].waits[].subjectProjectSlug',
   'agents[].waits[].targetStates',
   'agents[].waits[].subjectState',
   'agents[].waits[].subjectStateAt',

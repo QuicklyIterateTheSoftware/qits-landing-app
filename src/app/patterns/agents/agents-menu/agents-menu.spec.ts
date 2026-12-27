@@ -434,6 +434,31 @@ describe('AgentsMenu', () => {
     ).toEqual(['/projects/nodes/work/detail/nodes-32', '/projects/nodes/work/detail/nodes-32']);
   });
 
+  it('links a request and a step of another project in that project (qits-5404)', async () => {
+    const wait = (id: string, subjectProjectSlug: string | null) => [
+      { id, subjectKind: 'RELEASE_REQUEST', subjectQualifiedId: 'nctrl-rr-7', subjectProjectSlug },
+      { id: `${id}-run`, subjectKind: 'CI_RUN', subjectRef: '42', subjectProjectSlug },
+    ];
+    const overdue = {
+      attention: { code: 'WAIT_OVERDUE', reason: 'Overdue', since: null, waitId: 'named' },
+    };
+    const { panel, open } = await render([
+      agent(1, { ...overdue, waits: [...wait('named', 'nodes'), ...wait('untold', null)] }),
+    ]);
+    await open();
+    const hrefs = (links: string) =>
+      Array.from(panel.querySelectorAll(links)).map((a) => a.getAttribute('href'));
+    expect(hrefs('[data-wait] a')).toEqual([
+      '/projects/nodes/releases/requests/nctrl-rr-7',
+      '/projects/nodes/releases/builds/42',
+      `/projects/${slug}/releases/requests/nctrl-rr-7`,
+      `/projects/${slug}/releases/builds/42`,
+    ]);
+    expect(hrefs('[data-attention] [data-action]')).toEqual([
+      '/projects/nodes/releases/requests/nctrl-rr-7',
+    ]);
+  });
+
   it('opens the blocked item of another project in that project (qits-5428)', async () => {
     const { panel, open } = await render([
       agent(1, { ...attention('BLOCKED_NO_DESK'), entityId: 'nodes-32' }),

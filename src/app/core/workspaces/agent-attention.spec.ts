@@ -78,6 +78,7 @@ describe('agent attention', () => {
         state: 'RELEASED',
         gates: [{ kind: 'QA', state: 'PASSED' }],
         id: 'contract-qits-rr-368',
+        project: 'contract',
       });
     });
 
@@ -102,6 +103,7 @@ describe('agent attention', () => {
         text: `Step run ${RUN_ID}`,
         state: 'RUNNING',
         id: RUN_ID,
+        project: 'contract',
       });
       expect(waitSubject(runWait, { slug: 'contract' }).id).toBe(RUN_ID);
     });
@@ -112,6 +114,7 @@ describe('agent attention', () => {
         text: 'contract-5',
         state: 'VERIFYING',
         id: 'contract-5',
+        project: 'contract',
       });
       expect(waitSubject(itemWait, { slug: 'contract' }).state).toBe('IMPLEMENTING');
     });
@@ -122,6 +125,7 @@ describe('agent attention', () => {
         text: 'Comments on contract-5',
         state: undefined,
         id: 'contract-5',
+        project: 'contract',
       });
       // Opened on the item's UUID and not resolved yet: its label names the item.
       const unresolved = waitSubject({ ...commentsWait, subjectRef: ITEM_ID }, ctx);
@@ -135,7 +139,19 @@ describe('agent attention', () => {
         text: 'the owner to reply',
         state: undefined,
         id: null,
+        project: 'contract',
       });
+    });
+
+    it('says the project of the subject, the open one while the wait names none (qits-5404)', () => {
+      const project = (wait: WaitLike, subjectProjectSlug: string | null) =>
+        waitSubject({ ...wait, subjectProjectSlug }, { slug: 'qits' }).project;
+      expect(project(requestWait, 'nodes')).toBe('nodes');
+      expect(project(runWait, 'nodes')).toBe('nodes');
+      expect(project(requestWait, null)).toBe('qits');
+      expect(project(runWait, null)).toBe('qits');
+      // An item's id names its project, also before the subject was looked up.
+      expect(project(itemWait, null)).toBe('contract');
     });
   });
 

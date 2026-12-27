@@ -93,6 +93,29 @@ describe('AgentStatus', () => {
     expect(link?.getAttribute('href')).toBe('/projects/nodes/work/detail/nodes-32');
   });
 
+  it('opens the request and the step of another project in that project (qits-5404)', () => {
+    // The desk is an agent of `qits`, the open project, and waits on a request of `nodes`.
+    const hrefs = (wait: object) => {
+      const element = render({
+        agentId: 'desk',
+        waits: [{ id: 'w-1', ...wait }],
+        attention: { code: 'WAIT_OVERDUE', reason: 'Overdue', since: null, waitId: 'w-1' },
+      } as unknown as ProjectStatusAgent);
+      return ['[data-wait] a', 'a[data-action]'].map((link) =>
+        element.querySelector(link)?.getAttribute('href'),
+      );
+    };
+    const request = { subjectKind: 'RELEASE_REQUEST', subjectQualifiedId: 'nctrl-rr-7' };
+    const nodes = '/projects/nodes/releases/requests/nctrl-rr-7';
+    expect(hrefs({ ...request, subjectProjectSlug: 'nodes' })).toEqual([nodes, nodes]);
+    const own = '/projects/qits/releases/requests/nctrl-rr-7';
+    expect(hrefs({ ...request, subjectProjectSlug: null })).toEqual([own, own]);
+    const step = '/projects/nodes/releases/builds/42';
+    expect(hrefs({ subjectKind: 'CI_RUN', subjectRef: '42', subjectProjectSlug: 'nodes' })).toEqual(
+      [step, step],
+    );
+  });
+
   it('offers Prompt agent to an ad-hoc agent’s leader only', () => {
     const attention = { code: 'IDLE_NO_WAIT', reason: 'Idle with no wait declared' };
     const prompts = (extra: object) => {

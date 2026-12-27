@@ -45,6 +45,7 @@ import { projectReleaseRequests } from '../../../../testing/browser/release-requ
  * and `open-all-agents` (`agents`).
  */
 
+/** Its request is one of the project `contract-qits` and its step one of `contract-second`. */
 const NEEDING_ATTENTION = 'a project with agents needing attention';
 const STARTING_UP = 'a project with agents starting up';
 const OVERDUE = 'a project with an agent overdue on a release request';
@@ -243,7 +244,7 @@ describe('AgentsMenu (screenshots)', () => {
     const { url, reached } = await follow(
       panel.getByRole('link', { name: 'contract-qits-rr-368', exact: true }),
     );
-    expect(url).toBe(`/projects/${slug}/releases/requests/contract-qits-rr-368`);
+    expect(url).toBe('/projects/contract-qits/releases/requests/contract-qits-rr-368');
     expect(reached).toEqual(['open-menu-agent-wait:releaseRequest']);
   });
 
@@ -272,7 +273,9 @@ describe('AgentsMenu (screenshots)', () => {
         .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
         .first(),
     );
-    expect(url).toBe(`/projects/${slug}/releases/builds/00000000-0000-4000-8000-0000000000c2`);
+    expect(url).toBe(
+      '/projects/contract-second/releases/builds/00000000-0000-4000-8000-0000000000c2',
+    );
     expect(reached).toEqual(['open-menu-agent-wait:step']);
   });
 
@@ -314,7 +317,9 @@ describe('AgentsMenu (screenshots)', () => {
         .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
         .last(),
     );
-    expect(url).toBe(`/projects/${slug}/releases/builds/00000000-0000-4000-8000-0000000000c2`);
+    expect(url).toBe(
+      '/projects/contract-second/releases/builds/00000000-0000-4000-8000-0000000000c2',
+    );
     expect(reached).toEqual(['act-on-menu-agent-attention:overdueStep']);
   });
 

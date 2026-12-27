@@ -78,11 +78,12 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
  * `:project/work/:number/refinement`), at `/projects/<slug>/work/detail/<qualified id>/refinement`.
  * The address names the item, never the room: the room is looked up by it (`WORK_REFINEMENT`), so
  * an address outlives a room discarded and opened again. A room is a session of the
- * front desk (epic qits-770; its agent is one of the project `qits`, qits-5404), addressed by its row id.
+ * front desk (epic qits-770; its agent is one of the project `qits`, qits-5404), addressed by its
+ * row id.
  *
  * - With no room, the page offers **Start refining** (`START_WORK_REFINEMENT`, find-or-create), and
- *   says the service's reason when it refuses (an item past REPORTED, the cap on rooms, which counts those of all
- *   projects).
+ *   says the service's reason when it refuses (an item past REPORTED, the cap on rooms, which
+ *   counts those of all projects).
  * - With a room, entering asks for its session once (`ENSURE_REFINEMENT`) when it is neither running
  *   nor on its way, as the old room did; a refusal is said above the tabs.
  * - The tabs ride in `?tab=` (`ROOM_TABS`; an unknown or missing tab is the first), each an exit to

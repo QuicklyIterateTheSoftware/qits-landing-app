@@ -388,7 +388,10 @@ interface AgentMenuRow {
                             <a
                               class="min-w-0 truncate text-fg"
                               [qitsExit]="waiting.releaseRequest"
-                              [exitParams]="{ slug: slug(), requestId: wait.subject.id! }"
+                              [exitParams]="{
+                                slug: wait.subject.project,
+                                requestId: wait.subject.id!,
+                              }"
                               (click)="choose(menu)"
                               [fieldOf]="source"
                               [qitsField]="marks.subject"
@@ -400,7 +403,7 @@ interface AgentMenuRow {
                               class="min-w-0 truncate text-fg"
                               [qitsExit]="waiting.workItem"
                               [exitParams]="{
-                                slug: itemSlug(wait.subject.id),
+                                slug: wait.subject.project,
                                 id: wait.subject.id!,
                               }"
                               (click)="choose(menu)"
@@ -413,7 +416,10 @@ interface AgentMenuRow {
                             <a
                               class="min-w-0 truncate text-fg"
                               [qitsExit]="waiting.step"
-                              [exitParams]="{ slug: slug(), stepRunId: wait.subject.id! }"
+                              [exitParams]="{
+                                slug: wait.subject.project,
+                                stepRunId: wait.subject.id!,
+                              }"
                               (click)="choose(menu)"
                               [fieldOf]="source"
                               [qitsField]="marks.run"
@@ -425,7 +431,7 @@ interface AgentMenuRow {
                               class="min-w-0 truncate text-fg"
                               [qitsExit]="waiting.comments"
                               [exitParams]="{
-                                slug: itemSlug(wait.subject.id),
+                                slug: wait.subject.project,
                                 id: wait.subject.id!,
                               }"
                               (click)="choose(menu)"
@@ -532,7 +538,7 @@ interface AgentMenuRow {
                           <a
                             class="font-semibold text-fg"
                             [qitsExit]="acting.overdueRequest"
-                            [exitParams]="{ slug: slug(), requestId }"
+                            [exitParams]="{ slug: action.subject.project, requestId }"
                             (click)="choose(menu)"
                             [fieldOf]="agent"
                             [qitsField]="marks.prompt"
@@ -545,7 +551,10 @@ interface AgentMenuRow {
                           <a
                             class="font-semibold text-fg"
                             [qitsExit]="acting.overdueStep"
-                            [exitParams]="{ slug: slug(), stepRunId: action.subject.id }"
+                            [exitParams]="{
+                              slug: action.subject.project,
+                              stepRunId: action.subject.id,
+                            }"
                             (click)="choose(menu)"
                             [fieldOf]="agent"
                             [qitsField]="marks.prompt"
@@ -610,8 +619,8 @@ export class AgentsMenu {
   /** The open project's slug, the exits' param. */
   protected readonly slug = computed(() => this.selected.slug() ?? '');
 
-  /** The project of an item an agent waits on, which may be another than the open one (qits-5428). */
-  protected itemSlug(qualifiedId: string | null): string {
+  /** The project of an agent's own item, which may be another than the open one (qits-5428). */
+  protected itemSlug(qualifiedId: string): string {
     return projectOfItem(qualifiedId) ?? this.slug();
   }
 

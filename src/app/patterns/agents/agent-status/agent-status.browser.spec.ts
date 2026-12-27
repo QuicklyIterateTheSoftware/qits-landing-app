@@ -18,6 +18,7 @@ import { AgentStatus } from './agent-status';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
+/** Its request is one of the project `contract-qits` and its step one of `contract-second`. */
 const NEEDING_ATTENTION = 'a project with agents needing attention';
 const OVERDUE = 'a project with an agent overdue on a release request';
 
@@ -129,7 +130,7 @@ describe('AgentStatus (screenshots)', () => {
     const { locator, agent } = await shown(NEEDING_ATTENTION);
     await expect
       .element(agent('contract-00000001-9').getByRole('link', { name: 'contract-qits-rr-368' }))
-      .toHaveAttribute('href', `/projects/${slug}/releases/requests/contract-qits-rr-368`);
+      .toHaveAttribute('href', '/projects/contract-qits/releases/requests/contract-qits-rr-368');
     await expect
       .element(agent('contract-00000001-4'))
       .toMatchTextContent('Step run 00000000-0000-4000-8000-0000000000c2');
@@ -158,7 +159,7 @@ describe('AgentStatus (screenshots)', () => {
     const { url, reached } = await follow(
       agent('contract-00000001-9').getByRole('link', { name: 'contract-qits-rr-368' }),
     );
-    expect(url).toBe(`/projects/${slug}/releases/requests/contract-qits-rr-368`);
+    expect(url).toBe('/projects/contract-qits/releases/requests/contract-qits-rr-368');
     expect(reached).toEqual(['open-agent-wait:releaseRequest']);
   });
 
@@ -187,7 +188,9 @@ describe('AgentStatus (screenshots)', () => {
         .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
         .first(),
     );
-    expect(url).toBe(`/projects/${slug}/releases/builds/00000000-0000-4000-8000-0000000000c2`);
+    expect(url).toBe(
+      '/projects/contract-second/releases/builds/00000000-0000-4000-8000-0000000000c2',
+    );
     expect(reached).toEqual(['open-agent-wait:step']);
   });
 
@@ -226,7 +229,9 @@ describe('AgentStatus (screenshots)', () => {
         .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
         .last(),
     );
-    expect(url).toBe(`/projects/${slug}/releases/builds/00000000-0000-4000-8000-0000000000c2`);
+    expect(url).toBe(
+      '/projects/contract-second/releases/builds/00000000-0000-4000-8000-0000000000c2',
+    );
     expect(reached).toEqual(['act-on-agent-attention:overdueStep']);
   });
 });

@@ -116,7 +116,7 @@ import { projectOfItem } from '$core/work/work-ids';
                 <a
                   class="font-semibold text-fg"
                   [qitsExit]="acting.overdueRequest"
-                  [exitParams]="{ slug: slug(), requestId }"
+                  [exitParams]="{ slug: action.subject.project, requestId }"
                   [fieldOf]="agent()"
                   [qitsField]="{ derived: ['attention.code', 'attention.waitId', 'waits'] }"
                   data-action
@@ -126,7 +126,7 @@ import { projectOfItem } from '$core/work/work-ids';
                 <a
                   class="font-semibold text-fg"
                   [qitsExit]="acting.overdueStep"
-                  [exitParams]="{ slug: slug(), stepRunId: action.subject.id }"
+                  [exitParams]="{ slug: action.subject.project, stepRunId: action.subject.id }"
                   [fieldOf]="agent()"
                   [qitsField]="{ derived: ['attention.code', 'attention.waitId', 'waits'] }"
                   data-action
