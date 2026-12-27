@@ -57,6 +57,7 @@ export class AgentNames {
 
 async function read(agentId: string): Promise<KnownAgent | undefined> {
   try {
+    // eslint-disable-next-line app/failed-read-says-so -- the agent stays unknown, as one without a name does
     const { data } = await NAMED_AGENT.fetch({ path: { id: agentId } });
     return data && known(data);
   } catch {

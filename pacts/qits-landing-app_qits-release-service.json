@@ -23835,6 +23835,464 @@
         "references": {
           "qits-call": {
             "app": "qits-release-service",
+            "operationId": "getReleaseRequestUsage"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-release-request-usage",
+            "kind": "ui",
+            "route": "projects/:slug/releases/requests/:requestId"
+          }
+        }
+      },
+      "description": "show-release-request-usage: getReleaseRequestUsage",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a failed release request with its measured use",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-1",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000011"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/release/api/repositories/${repoId}/release-requests/${requestId}/usage",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/usage$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/release/api/repositories/00000000-0000-4000-8000-000000000002/release-requests/00000000-0000-4000-8000-000000000011/usage"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "containers": [
+              {
+                "cores": 12,
+                "diskEstimated": false,
+                "nodeMemoryBytes": 32000000000,
+                "others": [
+                  "csa-rr-0"
+                ],
+                "points": [
+                  {
+                    "at": "2026-01-01T00:00:00Z",
+                    "cores": 1,
+                    "memoryBytes": 1030000000,
+                    "nodeCores": 12,
+                    "nodeMemoryBytes": 20000000000,
+                    "nodeWrittenBytes": 90000000,
+                    "seconds": 30,
+                    "writtenBytes": 30000000
+                  },
+                  {
+                    "at": "2026-01-01T00:00:00Z",
+                    "cores": 1,
+                    "memoryBytes": 1030000000,
+                    "nodeCores": 12,
+                    "nodeMemoryBytes": 20000000000,
+                    "nodeWrittenBytes": 90000000,
+                    "seconds": 30,
+                    "writtenBytes": 30000000
+                  }
+                ],
+                "targetName": "lab"
+              }
+            ],
+            "steps": [
+              {
+                "attempt": 1,
+                "cores": 1,
+                "otherCores": 11,
+                "seconds": 60,
+                "shared": false,
+                "shortage": "the node was short of CPU: the step waited for it 50% of the time, and other work used 11 of 12 cores",
+                "startedAt": "2026-01-01T00:00:00Z",
+                "state": "FAILED",
+                "step": "npm test",
+                "stepRunId": 104,
+                "waitCpu": 0.5,
+                "waitDisk": 0,
+                "waitMemory": 0,
+                "worktree": "rel/csa-rr-1/fold",
+                "writtenBytes": 60000000
+              }
+            ],
+            "totals": {
+              "cpuSeconds": 60,
+              "peakMemoryBytes": 1060000000,
+              "seconds": 60,
+              "writtenBytes": 60000000
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.containers": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.containers[*].cores": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.containers[*].diskEstimated": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.containers[*].nodeMemoryBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.containers[*].others": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.containers[*].others[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.containers[*].points": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.containers[*].points[*].at": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.containers[*].points[*].cores": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.containers[*].points[*].memoryBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.containers[*].points[*].nodeCores": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.containers[*].points[*].nodeMemoryBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.containers[*].points[*].nodeWrittenBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.containers[*].points[*].seconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.containers[*].points[*].writtenBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.containers[*].targetName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.steps[*].attempt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps[*].cores": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps[*].otherCores": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps[*].seconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps[*].shared": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps[*].shortage": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps[*].startedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps[*].step": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps[*].stepRunId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps[*].waitCpu": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps[*].waitDisk": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps[*].waitMemory": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps[*].worktree": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.steps[*].writtenBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.totals.cpuSeconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.totals.peakMemoryBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.totals.seconds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.totals.writtenBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
             "operationId": "getProjectReleaseRequest"
           },
           "qits-trigger": {

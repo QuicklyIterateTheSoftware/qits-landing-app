@@ -23,6 +23,7 @@ export class PublicEdgeRead {
 
   readonly resource = qitsResource(PUBLIC_EDGE, () => (this.browser ? {} : undefined), {
     refreshOn: { names: PUBLIC_EDGE_EVENTS },
+    showsReloadError: true,
   });
 
   /**

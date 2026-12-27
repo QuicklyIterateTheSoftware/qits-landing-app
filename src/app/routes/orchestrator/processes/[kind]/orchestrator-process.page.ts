@@ -3,12 +3,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   linkedSignal,
   PLATFORM_ID,
   signal,
+  untracked,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   outcomes,
@@ -23,7 +25,14 @@ import {
 } from '@qits/angular';
 import { formatBytes, plural } from '$core/artifacts/artifact-listings';
 import { valueMarks } from '$core/marks/value-marks';
-import { ofProcess, ofRun, ofStep, PROCESS_RUN_EVENTS } from '$core/orchestrator/process-events';
+import { PageVisibility } from '$core/events/page-visibility';
+import { pollWhile } from '$core/events/poll-while';
+import {
+  ofProcess,
+  ofRun,
+  PROCESS_RUN_EVENTS,
+  PROCESS_RUN_POLL_MS,
+} from '$core/orchestrator/process-events';
 import {
   callPath,
   explainStart,
@@ -119,13 +128,15 @@ interface ShownRunSource {
  * step's call the step's read by `id`.
  *
  * Staleness (qits-1270): qits-orchestrator's `PROCESS_RUN_EVENTS` (qits-2472,
- * `core/orchestrator/process-events.ts`), each resource's `refreshOn`, debounced; nothing is
- * polled. `ProcessRunChanged` of this process (`ofProcess`: a run opened or closed, here or
- * elsewhere: gc's deploy trigger, a cron, another operator) → the runs, so a page without `?run=`
- * shows the newest and follows it. Either event naming the shown run (`ofRun`) → the shown run,
- * without bodies (its status, took and steps). `ProcessRunStepChanged` naming the open step
- * (`ofStep`) → that step's call. A failed read again keeps the run on screen and says the update
- * did not arrive. Refresh reads all four again.
+ * `core/orchestrator/process-events.ts`), each resource's `refreshOn`, debounced.
+ * `ProcessRunChanged` of this process (`ofProcess`: a run opened or closed, here or elsewhere: gc's
+ * deploy trigger, a cron, another operator) → the runs, so a page without `?run=` shows the newest
+ * and follows it; naming the shown run (`ofRun`) → the shown run, without bodies (its status, took
+ * and steps). No event tells of a step (qits-5566), so while the shown run is `RUNNING` and the page
+ * visible, the run alone is read again every 5 s (`pollWhile`, `PROCESS_RUN_POLL_MS`), one request
+ * at a time, and at once when the tab is shown again. The open step's call is read again when the
+ * run says that the step has another status. A failed read again keeps the run on screen and says
+ * the update did not arrive. Refresh reads all four again.
  */
 @Component({
   selector: 'app-orchestrator-process-page',
@@ -722,7 +733,7 @@ export class OrchestratorProcessPage {
     (): string | undefined => this.runParam() ?? this.listed()[0]?.id,
   );
 
-  /** The shown run, without any step's bodies; read again when it or one of its steps moves. */
+  /** The shown run, without any step's bodies; read again on its events and while it runs. */
   protected readonly runRead = qitsResource(
     PROCESS_RUN,
     () => {
@@ -730,6 +741,7 @@ export class OrchestratorProcessPage {
       return this.browser && id ? { path: { id }, query: { bodies: false } } : undefined;
     },
     {
+      showsReloadError: true,
       refreshOn: {
         names: PROCESS_RUN_EVENTS,
         when: (event) => ofRun(event, this.shownRunId()),
@@ -737,23 +749,12 @@ export class OrchestratorProcessPage {
     },
   );
 
-  /** The open step's call, whole: its request body and its response; read again when it moves. */
-  protected readonly stepRead = qitsResource(
-    PROCESS_RUN_STEP,
-    () => {
-      const id = this.shownRunId();
-      const stepId = this.stepParam();
-      return this.browser && id && stepId && this.stepShown()
-        ? { path: { id, stepId } }
-        : undefined;
-    },
-    {
-      refreshOn: {
-        names: ['ProcessRunStepChanged'],
-        when: (event) => ofStep(event, this.shownRunId(), this.stepParam()),
-      },
-    },
-  );
+  /** The open step's call, whole: its request body and its response; read again when it moves on. */
+  protected readonly stepRead = qitsResource(PROCESS_RUN_STEP, () => {
+    const id = this.shownRunId();
+    const stepId = this.stepParam();
+    return this.browser && id && stepId && this.stepShown() ? { path: { id, stepId } } : undefined;
+  });
 
   /**
    * The start. `online-only`: a run is sent now or not at all, never kept in an outbox to be sent
@@ -954,6 +955,35 @@ export class OrchestratorProcessPage {
   /** `Show 305 KiB`: what opening the response costs; `Hide the response` once open. */
   protected responseToggle(bytes: number | null | undefined): string {
     return this.showResponse() ? 'Hide the response' : `Show ${formatBytes(bytes)}`;
+  }
+
+  constructor() {
+    const running = () => this.shownRun()?.status === 'RUNNING';
+    // One request at a time: a slow answer is waited for, not asked for again.
+    const follow = () => {
+      if (running() && !this.runRead.isLoading()) this.runRead.reload();
+    };
+    pollWhile({ active: running, everyMs: PROCESS_RUN_POLL_MS, refresh: follow });
+    inject(PageVisibility).shown.pipe(takeUntilDestroyed()).subscribe(follow);
+    this.followOpenStep();
+  }
+
+  /**
+   * Reads the open step's call again once the run has another status for that step than when the
+   * call was asked for; while a read of it is under way, after that one.
+   */
+  private followOpenStep(): void {
+    let asked: { readonly of: string; readonly status: string | null | undefined } | undefined;
+    effect(() => {
+      const step = this.openStep();
+      const now = { of: `${this.shownRunId()} ${step?.id}`, status: step?.status };
+      const reading = this.stepRead.isLoading();
+      if (asked?.of !== now.of) asked = now;
+      else if (asked.status !== now.status && !reading) {
+        asked = now;
+        untracked(() => this.stepRead.reload());
+      }
+    });
   }
 
   /** Opens a step's call below the board, or closes it on a second press; replaces the URL. */

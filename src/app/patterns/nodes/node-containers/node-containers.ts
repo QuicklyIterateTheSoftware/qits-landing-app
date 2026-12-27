@@ -1,12 +1,15 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   PLATFORM_ID,
   signal,
+  viewChild,
 } from '@angular/core';
 import { QitsEntity, QitsEntityList, QitsField, qitsMutation, qitsResource } from '@qits/angular';
 import {
@@ -104,7 +107,8 @@ const marks = {
             </p>
           }
           @if (rows().length) {
-            <div class="relative overflow-x-auto">
+            <!-- The size container: 100cqw below is its visible width, however far the table scrolls. -->
+            <div class="@container relative overflow-x-auto">
               <table class="w-full border-collapse text-left text-sm" aria-label="Containers">
                 <thead>
                   <tr class="border-b border-line text-xs text-fg-muted">
@@ -192,65 +196,75 @@ const marks = {
                         [fieldOf]="row"
                         [qitsField]="marks.verbs"
                       >
-                        @if (confirming() === row.id) {
-                          <span class="mr-1 text-xs text-danger" role="status"
-                            >Ends it for good; its volumes stay a week as orphans.</span
-                          >
-                          <button
-                            type="button"
-                            [class]="dangerButton"
-                            [disabled]="busy() !== null"
-                            (click)="act(row, 'give-up')"
-                          >
-                            {{ busy() === row.id ? 'Giving up…' : 'Give it up' }}
-                          </button>
-                          <button type="button" [class]="button" (click)="confirming.set(null)">
-                            Keep it
-                          </button>
-                        } @else {
-                          @if (startable(row)) {
-                            <button
-                              type="button"
-                              [class]="button"
-                              [disabled]="busy() !== null"
-                              (click)="act(row, 'start')"
-                            >
-                              Start
-                            </button>
-                          }
-                          @if (stoppable(row)) {
-                            <button
-                              type="button"
-                              [class]="button"
-                              [disabled]="busy() !== null"
-                              (click)="act(row, 'stop')"
-                            >
-                              Stop
-                            </button>
-                          }
-                          @if (givable(row)) {
-                            <button
-                              type="button"
-                              [class]="button"
-                              [disabled]="busy() !== null"
-                              [attr.aria-expanded]="confirming() === row.id"
-                              (click)="askGiveUp(row)"
-                            >
-                              Give up…
-                            </button>
-                          }
+                        @if (startable(row)) {
                           <button
                             type="button"
                             [class]="button"
-                            [attr.aria-expanded]="inspected() === row.id"
-                            [attr.aria-label]="'Inspect ' + (row.reference || row.id)"
-                            (click)="toggleInspect(row)"
+                            [disabled]="busy() !== null"
+                            (click)="act(row, 'start')"
                           >
-                            Inspect
+                            Start
                           </button>
                         }
+                        @if (stoppable(row)) {
+                          <button
+                            type="button"
+                            [class]="button"
+                            [disabled]="busy() !== null"
+                            (click)="act(row, 'stop')"
+                          >
+                            Stop
+                          </button>
+                        }
+                        @if (givable(row)) {
+                          <button
+                            type="button"
+                            [class]="button"
+                            [disabled]="busy() !== null"
+                            [attr.aria-expanded]="confirming() === row.id"
+                            (click)="askGiveUp(row)"
+                          >
+                            Give up…
+                          </button>
+                        }
+                        <button
+                          type="button"
+                          [class]="button"
+                          [attr.aria-expanded]="inspected() === row.id"
+                          [attr.aria-label]="'Inspect ' + (row.reference || row.id)"
+                          (click)="toggleInspect(row)"
+                        >
+                          Inspect
+                        </button>
                       </td>
                     </tr>
+                    @if (confirming() === row.id) {
+                      <tr class="border-b border-line-subtle" data-confirm>
+                        <td colspan="7" class="p-0">
+                          <div
+                            #question
+                            class="sticky left-0 w-[100cqw] py-1.5 text-right"
+                            [fieldOf]="row"
+                            [qitsField]="marks.verbs"
+                          >
+                            <span class="mr-2 text-xs text-danger" role="status"
+                              >Ends it for good; its volumes stay a week as orphans.</span
+                            >
+                            <button
+                              type="button"
+                              [class]="dangerButton"
+                              [disabled]="busy() !== null"
+                              (click)="act(row, 'give-up')"
+                            >
+                              {{ busy() === row.id ? 'Giving up…' : 'Give it up' }}
+                            </button>
+                            <button type="button" [class]="button" (click)="confirming.set(null)">
+                              Keep it
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    }
                   }
                 </tbody>
               </table>
@@ -361,6 +375,11 @@ export class NodeContainers {
 
   /** The container whose Give up waits for its confirmation. */
   protected readonly confirming = signal<string | null>(null);
+  /** The open confirmation. It opens below its row, so the page scrolls to it when it is not seen. */
+  private readonly question = viewChild<ElementRef<HTMLElement>>('question');
+  private readonly showQuestion = afterRenderEffect(() =>
+    this.question()?.nativeElement.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }),
+  );
   /** The container a write is under way for. */
   protected readonly busy = signal<string | null>(null);
   protected readonly refusal = signal<string | null>(null);

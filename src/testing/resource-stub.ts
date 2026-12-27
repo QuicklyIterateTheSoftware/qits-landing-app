@@ -26,6 +26,7 @@ export function resourceStub<T>(
     error: signal(failed).asReadonly(),
     reloadError: signal(undefined).asReadonly(),
     cachedAt: signal(undefined).asReadonly(),
+    readAt: signal(undefined).asReadonly(),
     isLoading: computed(() => status() === 'loading'),
     hasValue: () => held() !== undefined,
     set: (next: T | undefined) => {

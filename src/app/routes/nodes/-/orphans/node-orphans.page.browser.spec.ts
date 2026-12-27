@@ -85,6 +85,56 @@ describe('NodeOrphansPage (screenshots)', () => {
       .toMatchScreenshot('confirming', { kind: 'DATA' });
   });
 
+  it('asks inside the screen on a phone, wherever the table is scrolled to (qits-5551)', async () => {
+    const opened = await render(ORPHAN);
+    await page.viewport(390, 844);
+    const view = page.elementLocator(opened.page);
+    await userEvent.click(view.getByRole('button', { name: 'Remove volume work' }));
+    const box = view.getByRole('table').element().parentElement!;
+    expect(box.scrollWidth).toBeGreaterThan(box.clientWidth);
+    for (const scrolled of [0, box.scrollWidth]) {
+      box.scrollLeft = scrolled;
+      for (const name of ['Remove it', 'Keep it']) {
+        const button = view.getByRole('button', { name }).element().getBoundingClientRect();
+        expect(button.left).toBeGreaterThanOrEqual(0);
+        expect(button.right).toBeLessThanOrEqual(window.innerWidth);
+      }
+    }
+  });
+
+  it('scrolls to the question of a row at the lower edge of the screen (qits-5551)', async () => {
+    const opened = await render(ORPHAN);
+    const view = page.elementLocator(opened.page);
+    const ask = view.getByRole('button', { name: 'Remove volume work' }).element() as HTMLElement;
+    ask.scrollIntoView({ inline: 'nearest' });
+    await page.viewport(390, Math.ceil(ask.getBoundingClientRect().bottom) + 60);
+    ask.scrollIntoView({ block: 'end', inline: 'nearest' });
+    ask.click();
+    const keep = view.getByRole('button', { name: 'Keep it' });
+    await expect.element(keep).toBeVisible();
+    await vi.waitFor(() =>
+      expect(keep.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight),
+    );
+  });
+
+  it('says that it is out of date when Refresh fails, and reads again on Retry (qits-5567)', async () => {
+    const opened = await render(ORPHAN);
+    const view = page.elementLocator(opened.page);
+    const shell = page.elementLocator(opened.frame);
+    await userEvent.click(view.getByRole('button', { name: 'Refresh' }));
+    const again = () => http.expectOne(`${API}/orphans`);
+    again().flush(null, { status: 500, statusText: 'Internal Server Error' });
+    await opened.settled();
+    await expect.element(shell.getByText('Could not refresh.')).toBeVisible();
+    await expect.element(shell.getByText('(500)')).toBeVisible();
+    await expect.element(view.getByRole('button', { name: 'Remove volume work' })).toBeVisible();
+
+    await userEvent.click(shell.getByRole('button', { name: 'Retry' }));
+    again().flush(await goldenMaster(ORPHAN, 'listOrphans', PROVIDER));
+    await opened.settled();
+    expect(shell.getByText('Could not refresh.').query()).toBeNull();
+  });
+
   it('says so when no node has an orphan', async () => {
     const opened = await render(DOCKER);
     const view = page.elementLocator(opened.page);

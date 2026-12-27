@@ -45,6 +45,7 @@ import {
   passedReportAnswer,
   passedTestsAnswer,
 } from '../../../../../../../testing/browser/test-report';
+import { usageAnswer } from '../../../../../../../testing/browser/usage';
 import { signedInAs, signOut } from '../../../../../../../testing/browser/signed-in-as';
 
 /**
@@ -1560,6 +1561,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .expectOne(at('/test-report'))
       .flush(await goldenMaster(coverage, 'getReleaseRequestTestReport', 'qits-release'));
     http.expectOne(at('/test-report/changed-coverage')).flush(changed);
+    http.expectOne(at('/usage')).flush(await usageAnswer());
     http
       .expectOne(at('/reports'))
       .flush(
@@ -1598,7 +1600,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await view.getByText('New (10)').click();
     await view.getByText('Generated files: 125 lines, not counted above').click();
     await expect.element(view.getByRole('list', { name: 'Generated files' })).toBeVisible();
-    await page.viewport(1140, 2600);
+    await page.viewport(1140, 3500);
     await commands.parkPointer();
     return page.elementLocator(opened.frame);
   };
@@ -1643,7 +1645,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .poll(() => opened.page.querySelectorAll('[data-graph] [data-sign]').length)
       .toBe(6);
-    await page.viewport(1140, 3300);
+    await page.viewport(1140, 4200);
     await commands.parkPointer();
     return page.elementLocator(opened.frame);
   };

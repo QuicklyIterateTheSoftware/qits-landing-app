@@ -32,8 +32,10 @@ export class AllOpenIssues {
   private followers = 0;
 
   /** The OPEN issues of all projects. */
-  readonly resource = qitsResource(OPEN_ISSUES, () =>
-    this.browser && this.wanted() ? { query: OPEN_ISSUES_ONLY } : undefined,
+  readonly resource = qitsResource(
+    OPEN_ISSUES,
+    () => (this.browser && this.wanted() ? { query: OPEN_ISSUES_ONLY } : undefined),
+    { showsReloadError: true },
   );
 
   /** The OPEN issues last read; none before the read answered or when it failed ({@link failed}). */

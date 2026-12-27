@@ -13,6 +13,8 @@ import {
   orchestratorGoldenMasters,
 } from '../../../../../testing/golden-masters';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
+import { PROCESS_RUN_POLL_MS } from '$core/orchestrator/process-events';
+import type { ProcessRun } from '$core/orchestrator/processes.consumes';
 import { OrchestratorProcessPage } from './orchestrator-process.page';
 
 /**
@@ -21,7 +23,7 @@ import { OrchestratorProcessPage } from './orchestrator-process.page';
  * What the browser spec cannot show is here: the request Run now sends (no recording holds a real
  * start, so the pact binds the dry run's), that the run is always read without bodies, and what
  * the page reads again after qits-orchestrator's run events (qits-2472), driven through a fake
- * `DomainEvents`; a running run is never polled; and that a process without a dry run (qits-2490,
+ * `DomainEvents`; how it follows a running run's steps by a clock (qits-5566); and that a process without a dry run (qits-2490,
  * "the scan process", "a finished scan run", "no active scan run") is never offered one, nor before
  * the process is read. The whole spec skips itself while the pinned `@qits/orchestrator-golden-masters` lacks the
  * recordings (they come with qits-orchestrator's release carrying qits-2359).
@@ -29,7 +31,6 @@ import { OrchestratorProcessPage } from './orchestrator-process.page';
 const PROCESS = 'the gc process';
 const FINISHED = 'a finished gc dry run';
 const IDLE = 'no active gc run';
-const RUNNING = 'a running gc run';
 const SCAN = 'the scan process';
 const SCAN_FINISHED = 'a finished scan run';
 const SCAN_IDLE = 'no active scan run';
@@ -42,8 +43,6 @@ const RUN = `/orchestrator/api/runs/${RUN_ID}?bodies=false`;
 /** The step "a finished gc dry run" records whole. */
 const STEP_ID = 'artifacts.plan';
 const STEP = `/orchestrator/api/runs/${RUN_ID}/steps/${STEP_ID}`;
-/** Longer than the 10 s the page once polled a running run at. */
-const PAST_A_POLL_MS = 30_000;
 
 const RECORDED =
   isRecorded(PROCESS, 'listProcesses', orchestratorGoldenMasters) &&
@@ -57,9 +56,12 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 describe.skipIf(!RECORDED)('OrchestratorProcessPage', () => {
   let http: HttpTestingController;
   let events: Subject<DomainEvent>;
+  /** The names the page's resources asked the stream for. */
+  let asked: string[];
 
   beforeEach(() => {
     events = new Subject<DomainEvent>();
+    asked = [];
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -73,8 +75,10 @@ describe.skipIf(!RECORDED)('OrchestratorProcessPage', () => {
         {
           provide: DomainEvents,
           useValue: {
-            on: (names: readonly string[]) =>
-              events.pipe(filter((event) => names.includes(event.name ?? ''))),
+            on: (names: readonly string[]) => {
+              asked.push(...names);
+              return events.pipe(filter((event) => names.includes(event.name ?? '')));
+            },
           },
         },
       ],
@@ -112,8 +116,6 @@ describe.skipIf(!RECORDED)('OrchestratorProcessPage', () => {
   });
   const runChanged = (kind: string, runId = RUN_ID) =>
     event('ProcessRunChanged', { kind, runId, status: 'SUCCEEDED', dryRun: true });
-  const stepChanged = (stepId: string, runId = RUN_ID) =>
-    event('ProcessRunStepChanged', { kind: 'gc', runId, stepId, status: 'SUCCEEDED' });
 
   /** Sends `sent` and lets the resources' debounce pass. */
   async function receive(harness: RouterTestingHarness, ...sent: DomainEvent[]) {
@@ -169,54 +171,138 @@ describe.skipIf(!RECORDED)('OrchestratorProcessPage', () => {
     expect(reads(RUN)).toHaveLength(0);
   });
 
-  it('reads the shown run again after a step event naming it, never another run’s', async () => {
+  it('reads the shown run again after an event of the run itself', async () => {
     const { harness } = await render();
-    await receive(harness, stepChanged('pins.ci', 'another-run'));
-    expect(reads(RUN)).toHaveLength(0);
-
-    await receive(harness, stepChanged('pins.ci'));
+    await receive(harness, runChanged('gc'));
+    reads(RUNS).forEach((read) =>
+      read.flush(orchestratorGoldenMaster(FINISHED, 'listProcessRuns')),
+    );
     const run = reads(RUN);
     expect(run).toHaveLength(1);
     run[0].flush(orchestratorGoldenMaster(FINISHED, 'getProcessRun'));
     await answered(harness);
-    // A step event moves no row of the list.
-    expect(reads(RUNS)).toHaveLength(0);
   });
 
-  it('reads the open step again after a step event naming it, never another step’s', async () => {
+  it('asks for no event of a step (qits-5566)', async () => {
     const { harness } = await render(FINISHED, `/orchestrator/processes/gc?step=${STEP_ID}`);
     http.expectOne(STEP).flush(orchestratorGoldenMaster(FINISHED, 'getProcessRunStep'));
     await answered(harness);
-
-    await receive(harness, stepChanged('pins.ci'));
-    expect(reads(STEP)).toHaveLength(0);
-    reads(RUN).forEach((read) => read.flush(orchestratorGoldenMaster(FINISHED, 'getProcessRun')));
-    await answered(harness);
-
-    await receive(harness, stepChanged(STEP_ID));
-    const step = reads(STEP);
-    expect(step).toHaveLength(1);
-    step[0].flush(orchestratorGoldenMaster(FINISHED, 'getProcessRunStep'));
-    reads(RUN).forEach((read) => read.flush(orchestratorGoldenMaster(FINISHED, 'getProcessRun')));
-    await answered(harness);
+    expect(asked).toContain('ProcessRunChanged');
+    expect(asked).not.toContain('ProcessRunStepChanged');
   });
 
-  it.skipIf(!isRecorded(RUNNING, 'getProcessRun', orchestratorGoldenMasters))(
-    'never reads a running run again on a clock',
-    async () => {
-      const { harness, element } = await render(RUNNING);
-      expect(text(element.querySelector('[data-run]'))).toContain('RUNNING');
-      vi.useFakeTimers();
-      try {
-        vi.advanceTimersByTime(PAST_A_POLL_MS);
-      } finally {
-        vi.useRealTimers();
-      }
+  describe('the clock (qits-5566)', () => {
+    let visibility: DocumentVisibilityState;
+
+    beforeEach(() => {
+      visibility = 'visible';
+      vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    /** Lets `ms` pass on the poll's clock. */
+    async function pass(harness: RouterTestingHarness, ms: number) {
+      vi.advanceTimersByTime(ms);
       await answered(harness);
+    }
+    async function show(harness: RouterTestingHarness, state: DocumentVisibilityState) {
+      visibility = state;
+      document.dispatchEvent(new Event('visibilitychange'));
+      await answered(harness);
+    }
+    /** The recorded finished run, made one that runs: `STEP_ID` runs, or ended as recorded. */
+    const run = (stepStatus?: string) => {
+      const recorded = orchestratorGoldenMaster<ProcessRun>(FINISHED, 'getProcessRun');
+      return {
+        ...recorded,
+        status: 'RUNNING',
+        steps: recorded.steps?.map((step) =>
+          step.id === STEP_ID && stepStatus ? { ...step, status: stepStatus } : step,
+        ),
+      };
+    };
+    /** The page on a running run. */
+    async function running(url = '/orchestrator/processes/gc', stepStatus?: string) {
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl(url);
+      await answered(harness);
+      http.expectOne(PROCESSES).flush(orchestratorGoldenMaster(PROCESS, 'listProcesses'));
+      http.expectOne(RUNS).flush(orchestratorGoldenMaster(FINISHED, 'listProcessRuns'));
+      await answered(harness);
+      http.expectOne(RUN).flush(run(stepStatus));
+      await answered(harness);
+      return harness;
+    }
+
+    it('reads a running run again every 5 s until it is over, and nothing else', async () => {
+      const harness = await running();
+      await pass(harness, PROCESS_RUN_POLL_MS - 1);
+      expect(reads(RUN)).toHaveLength(0);
+      await pass(harness, 1);
+      http.expectOne(RUN).flush(run());
+      await answered(harness);
+      await pass(harness, PROCESS_RUN_POLL_MS);
+      http.expectOne(RUN).flush(orchestratorGoldenMaster(FINISHED, 'getProcessRun'));
+      await answered(harness);
+      // Over: never again.
+      await pass(harness, 10 * PROCESS_RUN_POLL_MS);
       expect(reads(RUN)).toHaveLength(0);
       expect(reads(RUNS)).toHaveLength(0);
-    },
-  );
+    });
+
+    it('never reads a finished run again', async () => {
+      const { harness } = await render();
+      await pass(harness, 10 * PROCESS_RUN_POLL_MS);
+      expect(reads(RUN)).toHaveLength(0);
+    });
+
+    it('waits for a slow answer instead of asking again', async () => {
+      const harness = await running();
+      await pass(harness, PROCESS_RUN_POLL_MS);
+      const slow = http.expectOne(RUN);
+      await pass(harness, 3 * PROCESS_RUN_POLL_MS);
+      expect(reads(RUN)).toHaveLength(0);
+      slow.flush(run());
+      await answered(harness);
+      await pass(harness, PROCESS_RUN_POLL_MS);
+      http.expectOne(RUN).flush(run());
+      await answered(harness);
+    });
+
+    it('reads nothing while the tab is hidden, and at once when it is shown again', async () => {
+      const harness = await running();
+      await show(harness, 'hidden');
+      await pass(harness, 10 * PROCESS_RUN_POLL_MS);
+      expect(reads(RUN)).toHaveLength(0);
+      await show(harness, 'visible');
+      http.expectOne(RUN).flush(run());
+      await answered(harness);
+    });
+
+    it('reads the open step again once the run says it moved on', async () => {
+      const harness = await running(`/orchestrator/processes/gc?step=${STEP_ID}`, 'RUNNING');
+      const step = () => orchestratorGoldenMaster(FINISHED, 'getProcessRunStep');
+      const first = http.expectOne(STEP);
+      // The step ends while its first read is still open: it is read again after it.
+      await pass(harness, PROCESS_RUN_POLL_MS);
+      http.expectOne(RUN).flush(run());
+      await answered(harness);
+      expect(reads(STEP)).toHaveLength(0);
+      first.flush(step());
+      await answered(harness);
+      http.expectOne(STEP).flush(step());
+      await answered(harness);
+      // Nothing moved: the run is read, the step is not.
+      await pass(harness, PROCESS_RUN_POLL_MS);
+      http.expectOne(RUN).flush(run());
+      await answered(harness);
+      expect(reads(STEP)).toHaveLength(0);
+    });
+  });
 
   it('Run now asks first and sends a real run only on the second press', async () => {
     const { harness, element } = await render();

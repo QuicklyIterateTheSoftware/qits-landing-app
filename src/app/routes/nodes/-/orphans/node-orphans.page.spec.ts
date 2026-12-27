@@ -89,7 +89,9 @@ describe('NodeOrphansPage', () => {
   it('removes one only once asked, by its node, kind and id', async () => {
     await open(nodesGoldenMaster(GIVEN_UP, 'listOrphans'));
     await press('Remove…');
-    expect(text('[data-orphan] [role="status"]')).toBe('Everything in it is lost for ever.');
+    expect(text('[data-orphan] + [data-confirm] [role="status"]')).toBe(
+      'Everything in it is lost for ever.',
+    );
     await press('Remove it');
     const removal = http.expectOne(
       `${API}/orphans/laptop/volume/00000000-0000-4000-8000-000000000002`,

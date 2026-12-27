@@ -1,74 +1,10 @@
-import { payloadOf, type WithPayload } from '$core/events/refresh-on';
 import type { TargetUsage } from './targets.consumes';
 
 /**
- * The qits-system event that carries a node's new figures (qits-3963): at most one every 5 s per
- * target, and only when a figure moved. The nodes menu lays its payload over the node's row; it
- * reads nothing again.
+ * How often the nodes menu reads the use again while it is on show (qits-5566): each runner sends
+ * its node's figures every 5 s. They are measurements, so qits-system tells of them by no event.
  */
-export const USAGE_EVENT = 'TargetUsageChanged';
-
-/**
- * The qits-system events after which the nodes menu reads the use again: a lease granted, started,
- * ended or queued moves the lease counts and the release memory, a runner's connection coming up or
- * dropping moves `online`, and a rename (`TargetRenamed`) changes the name everything here goes by.
- */
-export const USAGE_REFRESH_EVENTS = [
-  'TargetLeaseChanged',
-  'TargetConnectionChanged',
-  'TargetRenamed',
-] as const;
-
-/** A node's figures from a `TargetUsageChanged` payload. */
-export interface UsageSample {
-  /** The node's name (`targetName`), which every such event carries. */
-  readonly name: string;
-  readonly cpuBusyPercent: number | undefined;
-  readonly cpuCount: number | undefined;
-  readonly memoryUsedBytes: number | undefined;
-  readonly memoryTotalBytes: number | undefined;
-  readonly diskUsedBytes: number | undefined;
-  readonly diskTotalBytes: number | undefined;
-  readonly sampledAt: string | undefined;
-}
-
-const num = (value: unknown): number | undefined => (typeof value === 'number' ? value : undefined);
-
-/** The figures a `TargetUsageChanged` carries; undefined when it names no target. */
-export function usageSampleOf(event: WithPayload): UsageSample | undefined {
-  const payload = payloadOf(event);
-  const name = payload?.['targetName'];
-  if (!payload || typeof name !== 'string') return undefined;
-  return {
-    name,
-    cpuBusyPercent: num(payload['cpuBusyPercent']),
-    cpuCount: num(payload['cpuCount']),
-    memoryUsedBytes: num(payload['memoryUsedBytes']),
-    memoryTotalBytes: num(payload['memoryTotalBytes']),
-    diskUsedBytes: num(payload['diskUsedBytes']),
-    diskTotalBytes: num(payload['diskTotalBytes']),
-    sampledAt: typeof payload['sampledAt'] === 'string' ? payload['sampledAt'] : undefined,
-  };
-}
-
-/**
- * The node with a newer sample laid over it: its CPU, memory and storage from the event, the rest
- * (online, release memory, leases) as read. An older or equal sample leaves the node as it is.
- */
-export function withSample(node: TargetUsage, sample: UsageSample | undefined): TargetUsage {
-  if (!sample || sample.name !== node.name) return node;
-  if (node.sampledAt && sample.sampledAt && sample.sampledAt <= node.sampledAt) return node;
-  return {
-    ...node,
-    cpu: { busyPercent: sample.cpuBusyPercent ?? null, cores: sample.cpuCount ?? null },
-    memory: {
-      usedBytes: sample.memoryUsedBytes ?? null,
-      totalBytes: sample.memoryTotalBytes ?? null,
-    },
-    storage: { usedBytes: sample.diskUsedBytes ?? null, totalBytes: sample.diskTotalBytes ?? null },
-    sampledAt: sample.sampledAt ?? node.sampledAt,
-  };
-}
+export const USAGE_POLL_MS = 5_000;
 
 /** `used` of `total` as a whole percent, 0..100; null when either is unknown or total is 0. */
 export function percentOf(

@@ -3,15 +3,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   inject,
   PLATFORM_ID,
   signal,
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
-import { DomainEvents } from '$core/events/domain-events';
+import { QitsApiError, QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
+import { PageVisibility } from '$core/events/page-visibility';
+import { pollWhile } from '$core/events/poll-while';
 import { loadState } from '$core/resources/load-state';
 import { nodeSlots, runnerSlots, type NodeSlots } from '$core/system/runner-slots';
 import { TARGET_EVENTS } from '$core/system/target-events';
@@ -23,12 +23,8 @@ import {
   fleetReleaseUse,
   percentOf,
   releaseUse,
-  USAGE_EVENT,
-  USAGE_REFRESH_EVENTS,
-  usageSampleOf,
+  USAGE_POLL_MS,
   usageTone,
-  withSample,
-  type UsageSample,
   type UsageTone,
 } from '$core/system/target-usage';
 import type { TargetEntry, TargetsUsage, TargetUsage } from '$core/system/targets.consumes';
@@ -86,11 +82,13 @@ interface Bar {
  * `TARGETS_USAGE`, since the icon shows the figures closed. The targets' slots, `TARGET_LIST`,
  * from the first opening on, joined to the use by the target's name; while they load, or when a
  * person's roles may not read them, the rows have no slots bar and the fleet line no slots. Each
- * read is read again on an opening after a failure. Staleness (qits-1270):
- * `USAGE_REFRESH_EVENTS` (`TargetLeaseChanged`, `TargetConnectionChanged`, `TargetRenamed`) → the
- * whole use, read again (the resource's `refreshOn`); `TargetUsageChanged`, which each runner's figures raise at
- * most every 5 s, → nothing is read: its payload is laid over the node it names (`withSample`),
- * through `DomainEvents`; `TARGET_EVENTS` → the whole target list, once it was read.
+ * read is read again on an opening after a failure. Staleness (qits-1270): the use is
+ * measurements, which no event tells (qits-5566), and the icon always shows them: so while the page
+ * is visible the use is read again every 5 s (`pollWhile`, `USAGE_POLL_MS`), one request at a time,
+ * and at once when the tab is shown again. That brings its leases, connections and names too, so no
+ * event reads it. A read again that fails leaves the last figures, and the panel says so; the next
+ * one may answer. A 403 ends it, until the menu is opened again. `TARGET_EVENTS` → the whole target
+ * list, once it was read.
  */
 @Component({
   selector: 'app-nodes-menu',
@@ -197,6 +195,15 @@ interface Bar {
                   >release {{ release.used }} / {{ release.total }} MB</span
                 >
               }
+            </p>
+          }
+          @if (usage.reloadError() !== undefined) {
+            <p
+              role="status"
+              class="m-0 text-[0.6875rem] leading-4 text-fg-muted"
+              data-testid="nodes-stale"
+            >
+              The last update did not arrive.
             </p>
           }
         </div>
@@ -326,9 +333,15 @@ interface Bar {
 export class NodesMenu {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** Every node's use, read from the start in the browser; read again after `USAGE_REFRESH_EVENTS`. */
+  /** Every node's use, read from the start in the browser, and again while the page is visible. */
   protected readonly usage = qitsResource(TARGETS_USAGE, () => (this.browser ? {} : undefined), {
-    refreshOn: { names: USAGE_REFRESH_EVENTS },
+    showsReloadError: true,
+  });
+
+  /** Whether the viewer's roles may not read the use: it is not asked for again by itself. */
+  private readonly refused = computed(() => {
+    const error = this.usage.status() === 'error' ? this.usage.error() : this.usage.reloadError();
+    return error instanceof QitsApiError && error.status === 403;
   });
 
   /** The menu was opened once: the targets' slots are read from then on. */
@@ -370,9 +383,6 @@ export class NodesMenu {
       : undefined,
   );
 
-  /** The newest `TargetUsageChanged` figures by node name, laid over what was read. */
-  private readonly samples = signal<ReadonlyMap<string, UsageSample>>(new Map());
-
   protected readonly ringLength = RING_LENGTH;
 
   /** The use read; an empty one until it answered, and after a failure (`value()` throws then). */
@@ -380,12 +390,8 @@ export class NodesMenu {
     (): Partial<TargetsUsage> => (this.usage.hasValue() ? this.usage.value() : undefined) ?? {},
   );
 
-  /** The nodes, by name as qits-system lists them, each with its newest figures. */
-  protected readonly nodes = computed((): readonly TargetUsage[] => {
-    const read = this.usage.hasValue() ? (this.usage.value()?.targets ?? []) : [];
-    const samples = this.samples();
-    return read.map((node) => withSample(node, node.name ? samples.get(node.name) : undefined));
-  });
+  /** The nodes, by name as qits-system lists them. */
+  protected readonly nodes = computed((): readonly TargetUsage[] => this.answer().targets ?? []);
 
   protected readonly unplaced = computed(() =>
     this.usage.hasValue() ? (this.usage.value()?.unplacedQueued ?? 0) : 0,
@@ -406,21 +412,25 @@ export class NodesMenu {
   );
 
   constructor() {
-    if (!this.browser) return;
-    inject(DomainEvents)
-      .on([USAGE_EVENT])
-      .pipe(takeUntilDestroyed(inject(DestroyRef)))
-      .subscribe((event) => {
-        const sample = usageSampleOf(event);
-        if (!sample) return;
-        this.samples.update((samples) => new Map(samples).set(sample.name, sample));
-      });
+    pollWhile({
+      active: () => !this.refused(),
+      everyMs: USAGE_POLL_MS,
+      refresh: () => this.readAgain(),
+    });
+    inject(PageVisibility)
+      .shown.pipe(takeUntilDestroyed())
+      .subscribe(() => this.readAgain());
+  }
+
+  /** The use again, one request at a time: a slow answer is waited for, not asked for again. */
+  private readAgain(): void {
+    if (!this.refused() && !this.usage.isLoading()) this.usage.reload();
   }
 
   /** On each opening: the targets the first time; a failed read is read again. */
   protected opened(): void {
     untracked(() => {
-      if (this.usage.status() === 'error') this.usage.reload();
+      if (this.usage.status() === 'error' || this.refused()) this.usage.reload();
       if (!this.listOpened()) this.listOpened.set(true);
       else if (this.targets.status() === 'error') this.targets.reload();
     });

@@ -25,6 +25,7 @@ export class NodeSubnetsRead {
 
   readonly resource = qitsResource(SUBNET_LIST, () => (this.browser ? {} : undefined), {
     refreshOn: { names: NODES_EVENTS },
+    showsReloadError: true,
   });
 
   /** The last answer: kept when a read again fails, whatever its status. */
