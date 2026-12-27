@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { qitsMutation } from '@qits/angular';
 import { ADHOC_REMOVE, ADHOC_STOP } from '$core/workspaces/adhoc-actions.operations';
 import { describeRefusal, outcomeOf, sentence, type Refusal } from '$core/workspaces/refusals';
@@ -100,10 +108,8 @@ export class AdhocActions {
   protected readonly pending = signal<Verb | null>(null);
   private readonly asking = signal<Verb | null>(null);
   private askedAt = 0;
-  /** The verb asked about; a stop only while there is something to stop. */
-  protected readonly confirming = computed(() =>
-    this.asking() === 'stop' && !this.running().length ? null : this.asking(),
-  );
+  /** The verb asked about. */
+  protected readonly confirming = this.asking.asReadonly();
   private readonly refused = signal<readonly Refused[]>([]);
   /** The agents a discard was refused for, which force may discard; not one gone since. */
   protected readonly kept = computed(() =>
@@ -156,6 +162,13 @@ export class AdhocActions {
       this.refused.set([]);
     },
   }));
+
+  constructor() {
+    // Nothing is left to stop: the question is over, also when an agent starts again later.
+    effect(() => {
+      if (this.asking() === 'stop' && !this.running().length) this.asking.set(null);
+    });
+  }
 
   protected why({ agent, refusal }: Refused): string {
     const said = refusal.message ?? describeRefusal(refusal);

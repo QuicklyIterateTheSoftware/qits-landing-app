@@ -154,6 +154,8 @@ describe('AdhocActions', () => {
     list([{ ...fox, runState: 'STOPPED' }, owl]);
     expect(labels()).toEqual(['Discard']);
     expect(text()).not.toContain('Stops');
+    list([fox, owl]);
+    expect(labels()).toEqual(['Stop', 'Discard']);
     await press('Discard');
     await press('Confirm discard?');
     await answer('DELETE', at('a1', '?force=false'), LEFTOVER(), conflict);
