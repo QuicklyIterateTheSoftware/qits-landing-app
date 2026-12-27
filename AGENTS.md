@@ -43,8 +43,8 @@ its shape is bound by the list's pact (`LIST_EVENTS`, which reads `payload` for 
 
 It is also the app's one basis for staleness (qits-1270). The rule: one stream. Every store, menu
 or page holding platform state reads it again after the domain events that can change it, through
-`DomainEvents`; no polling, no timers, no second stream for staleness. The exceptions are what no
-event can announce, each while a person watches it: a running CI run's live output, read again
+`DomainEvents`; no polling, no timers, no second stream for staleness but
+qits-release's (below). The exceptions are what no event can announce, each while a person watches it: a running CI run's live output, read again
 every 10 s while the run is RUNNING and the page visible (`pollWhile`, `core/events/poll-while.ts`,
 qits-2321); a release step's live log, followed while the step lives and the page is visible by a
 chain of awaited reads that qits-release holds until the step writes lines (`wait`,
@@ -62,7 +62,9 @@ work with what holds a worker that ends, read again every 15 s while the Workers
 (`WORKERS_POLL_MS`, `core/work/workers.ts`, qits-5552); and since qits-5566, as
 measurements and progress are no events: the use of the nodes, read again every 5 s while the top
 bar's nodes menu is on a visible page (`USAGE_POLL_MS`), and the process run on show, every 5 s while
-it is RUNNING and the page visible (`PROCESS_RUN_POLL_MS`). Both ask again only after the last
+it is RUNNING and the page visible (`PROCESS_RUN_POLL_MS`), and a target's preparer, every 5 s while its block is on a visible page
+(`PREPARERS_EVERY_MS`): the project streams tell nothing of a target; and what the leases move, on the Targets page and in
+the open nodes menu (`TARGETS_POLL_MS`). All ask again only after the last
 answer, and at once when the tab is shown again. A subscriber narrows by
 event name and by the ids the payload names (`payloadIds`: project, request, run, work
 item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project
@@ -92,7 +94,22 @@ name: `ProcessLog` (a container start's byte stream), `dev-bearer.ts` and `dev-t
 chat's 3 s transcript poll (the daemon offers no transcript stream). The terminal and chat sockets
 are `WEB_SOCKET`, outside the rule.
 
-What follows what (each store's comment has the detail). A release request's page follows only
+The second stream is qits-release's own (qits-5566), as qits-events no longer carries what happens
+between a request's states: `GET /release/api/live`, one per subject and tab, shared and counted by
+`ReleaseLive` (`core/release/release-live.ts`) over `LiveStream` (`core/events/live-stream.ts`).
+`followRequest` (one open request) holds its rows, replaced by kind and id and swapped whole at
+`ready`: the pages read those doors no more (`answeredLive`). `followProject` names the requests that
+changed: `followPlaces` reads their places alone, and the list only after `ready`, for an id it
+lacks, for one that ended, and after `ReleaseRequestStateChanged`. The stream is closed in a tab hidden
+for 30 s, opened again after 60 s of silence or a drop with a growing pause and a new token, and
+passes over kinds it does not know. While it is `away` (an older qits-release answers 404, or it does
+not come back within 10 s) every reader follows the events and reads the doors as before: a reader's
+`refreshOn` asks `isAway`, so no event reads beside a live stream. A new reader of
+`ReleaseRequestStepChanged`, `ReleaseRequestAutomationChanged` or `ReleaseRequestChanged` without
+the stream is wrong: qits-release stops sending them in between. A spec has no stream unless it
+provides one (`src/testing/live-release.ts`).
+
+What follows what (each store's comment has the detail). Without the live stream, a release request's page follows only
 events about that request (`affectsReleaseRequest`: its `releaseRequestQualifiedId`; a `SoftwareRelease` of its repository
 at its version; a deployment of its version while RELEASED; a
 step event naming it, which moves where it runs and what it does there, qits-3961; a
@@ -445,8 +462,10 @@ terminal, in a workspace on their own machine. Every agent row, the agent page, 
 the workspaces mark it with who leads it and on which machine (`patterns/workspaces/adhoc-lead/`
 over `ui/components/adhoc-mark/`): "you", the leader's username where qits-idp lists it
 (`listUserSubjects`, qits:admin only; read once, by `AdhocLeaders`), else "another person", never
-the subject. Only the `qits` CLI starts, stops or removes one, so the agent's verbs, Discard and the
-container's verbs are not offered. For anybody but the leader the tabs, Prompt agent, the start's
+the subject. qits-workspaces refuses the agent's verbs, Discard and the container's verbs for one. Its
+leader gets `patterns/workspaces/adhoc-actions/` instead (qits-5586, `core/workspaces/adhoc-actions.operations.ts`):
+Stop and Discard, on the agent's page for it and on the workspace's for all its agents, with which the
+workspace ends. Only the `qits` CLI creates or starts one, so a stopped one names the command. For anybody but the leader these, the tabs, Prompt agent, the start's
 log and the harness setup are not either, and a line says why. It uses no slot. An agent of no item
 goes by its `name`. qits-workspaces' golden masters hold no ad-hoc agent or workspace in the
 operations this app reads, so these pages have no screenshot of one and no pact binds `adhoc`,
@@ -1268,7 +1287,7 @@ work key, step `ownerRef`, the MB held, state as a chip, a QUEUED one "Queued ·
 memory", and age from the grant or, queued, the request; the lease with `role` `PREPARER` is in no
 table but a block above them, `app-target-preparer`, qits-4253: qits-release's
 `RELEASE_PREPARERS`, `getReleasePreparers`, cut to the target by its name, read when Leases open and again
-after `TargetLeaseChanged`, `ReleaseRequestStepChanged` or `TargetRenamed` naming it; state, memory, the steps that run or
+every 5 s while it is on a visible page (`PREPARERS_EVERY_MS`, qits-5566); state, memory, the steps that run or
 wait there and the last that ended, in the words of `core/release/preparers.ts`; one that holds
 memory without a step is never called idle, as an image push runs there unlisted; a 503 says so and
 leaves the leases; a preparer whose target is gone has no card and is shown nowhere; on a phone
@@ -1311,9 +1330,9 @@ said verbatim under the release memory, `TARGET_BUSY`, `TARGET_UNAVAILABLE`, `SI
 `[]` is "No targets are declared yet." with the form still shown; a 403 names the read roles; any
 other failure says the targets could not be read, with Retry. Staleness: the list's `refreshOn`,
 `TARGET_EVENTS`, `TargetDeleted`, `TargetOomKilled`, `TargetMaintenanceStarted` and
-`TargetMaintenanceEnded` → the whole list, debounced 1 s; an open
-Leases follows `TargetLeaseChanged` naming its target (`payloadField(event, 'targetId')`); the
-queued release count follows `TargetLeaseChanged` of a RELEASE lease (`slotType`). A
+`TargetMaintenanceEnded` → the whole list, debounced 1 s; what the
+leases move is told by no event (qits-5566), so the list, the queued release count and an open Leases
+are read again every 5 s while the tab is shown (`pollRead`, `TARGETS_POLL_MS`). A
 created, patched (release memory included) or greenlit target, a rotated token and a health check's result publish no event:
 the page reads the list again after each of its own writes, and Refresh covers a change made
 elsewhere (the CLI, another person). A sign-in that has not settled is read again every 2 s
@@ -1586,7 +1605,8 @@ the target's name; while they load, or when they are refused, the rows show no s
 fleet line no slots. It reads the use again every 5 s while the page is visible, one request at a
 time (`pollWhile`, `USAGE_POLL_MS`, qits-5566: the figures are measurements, so no event tells them),
 and after no event; a 403 ends that until the menu is opened again, and a failed read again keeps the
-last figures and says so in the panel. The targets, once read, it reads again after `TARGET_EVENTS`. `openRoute` answers its use
+last figures and says so in the panel. The targets, once read, it reads again with the use while
+the panel is open, on each opening, and after `TARGET_EVENTS`. `openRoute` answers its use
 read as a frame read (`nodes`, default "a target reporting its usage"); nothing opens its panel
 there, so the targets read is its own spec's. The agents menu sits at the
 sidebar's foot on every page (qits-5418), below it, while a project is open, in every layer, Settings (the gear's

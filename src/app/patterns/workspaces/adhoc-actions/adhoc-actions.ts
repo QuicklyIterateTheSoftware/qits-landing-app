@@ -1,0 +1,200 @@
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { qitsMutation } from '@qits/angular';
+import { ADHOC_REMOVE, ADHOC_STOP } from '$core/workspaces/adhoc-actions.operations';
+import { describeRefusal, outcomeOf, sentence, type Refusal } from '$core/workspaces/refusals';
+import type { Action } from '$ui/components/action-button/action';
+import { ActionButton } from '$ui/components/action-button/action-button';
+
+/** An ad-hoc agent, cut to what its verbs need. */
+export interface AdhocTarget {
+  readonly agentId?: string | null;
+  readonly name?: string | null;
+  readonly runState?: string | null;
+}
+
+type Verb = 'stop' | 'discard';
+
+/** An agent whose verb was refused, and why. */
+interface Refused {
+  readonly agent: AdhocTarget;
+  readonly refusal: Refusal;
+}
+
+const nameOf = (agent: AdhocTarget) => agent.name || `agent ${agent.agentId?.split('-')[0]}`;
+
+/**
+ * The verbs a leader has on their ad-hoc agents (qits-5586), for one agent on its page, or for all
+ * agents of an ad-hoc workspace on the workspace's (`whole`): its container stops with its last
+ * running agent, and the workspace goes with its last agent, so ending all of them ends it.
+ *
+ * - **Stop**, while one runs, confirmed.
+ * - **Discard**, confirmed, first without force. What the service refuses with a 409 (work that was
+ *   not pushed, a busy agent, a daemon that does not answer) is said in its words, and "Discard
+ *   anyway" sends the refused ones again with `force`.
+ *
+ * The agents are asked one after the other, and one that is refused does not keep the others.
+ * Starting one is not offered: that takes the leader's machine, so the page names the command. Every
+ * run emits `changed`, so the page reads again. Shown to the leader only; the service refuses
+ * everyone else. It writes through `qitsMutation`.
+ */
+@Component({
+  selector: 'app-adhoc-actions',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ActionButton],
+  host: { class: 'block text-sm' },
+  template: `
+    @if (kept().length) {
+      <div
+        class="flex flex-col gap-2 rounded-md border border-danger-line bg-danger-soft px-3 py-2"
+        role="alert"
+      >
+        <p class="m-0 font-semibold text-danger-strong">The service refused the discard.</p>
+        @for (one of kept(); track one.agent.agentId) {
+          <p class="m-0 text-danger-strong">{{ why(one) }}</p>
+        }
+        <div class="flex flex-wrap gap-2">
+          <ui-action-button [action]="force()" />
+          <ui-action-button [action]="cancel()" />
+        </div>
+      </div>
+    } @else {
+      <div class="flex flex-wrap items-center gap-2" role="group" [attr.aria-label]="group()">
+        @if (running().length) {
+          <ui-action-button [action]="stop()" />
+        }
+        <ui-action-button [action]="discard()" />
+        @if (confirming()) {
+          <ui-action-button [action]="cancel()" />
+        }
+      </div>
+    }
+    @if (confirming(); as verb) {
+      <p class="m-0 mt-1 max-w-[48rem] text-fg-soft" role="status" data-confirm>
+        {{ verb === 'stop' ? stopSays() : discardSays() }}
+      </p>
+    }
+    @if (problem(); as problem) {
+      <p class="m-0 mt-1 text-danger" role="alert">{{ problem }}</p>
+    }
+  `,
+})
+export class AdhocActions {
+  private readonly stopping = qitsMutation(ADHOC_STOP);
+  private readonly removing = qitsMutation(ADHOC_REMOVE);
+
+  /** The agents the verbs are for. */
+  readonly agents = input.required<readonly AdhocTarget[]>();
+
+  /** Whether they are all agents of a workspace, which ends with them. */
+  readonly whole = input(false);
+
+  /** The leader's machine, where the files are. */
+  readonly host = input<string | null | undefined>(null);
+
+  /** A verb was answered or refused: the page reads again. */
+  readonly changed = output<void>();
+
+  protected readonly pending = signal<Verb | null>(null);
+  protected readonly confirming = signal<Verb | null>(null);
+  /** The agents a discard was refused for, which force may discard. */
+  protected readonly kept = signal<readonly Refused[]>([]);
+  protected readonly problem = signal<string | null>(null);
+
+  protected readonly running = computed(() =>
+    this.agents().filter((agent) => agent.runState !== 'STOPPED'),
+  );
+  protected readonly group = computed(() => (this.whole() ? 'Workspace' : 'Agent'));
+
+  protected readonly stopSays = computed(() =>
+    this.whole()
+      ? `Stops ${this.names(this.running())}, and the container with them. A turn in work is cut off; files and conversations stay.`
+      : 'A turn in work is cut off; its files and its conversation stay. The container stops with its last running agent.',
+  );
+
+  protected readonly discardSays = computed(() => {
+    const machine = this.host() || 'the leader’s machine';
+    const files = `The files of a removed workspace stay on ${machine}; to delete them too, use qits agents adhoc remove there instead.`;
+    return this.whole()
+      ? `Removes ${this.names(this.agents())} for good, and the workspace with them. ${files}`
+      : `Removes the agent, its worktree and its conversation for good. Its workspace goes with its last agent. ${files}`;
+  });
+
+  protected readonly stop = computed(() => this.asked('stop', 'Stop', 'Stopping…'));
+  protected readonly discard = computed(() => this.asked('discard', 'Discard', 'Discarding…'));
+
+  protected readonly force = computed((): Action => ({
+    label: this.pending() ? 'Discarding…' : 'Discard anyway',
+    variant: 'danger',
+    disabled: this.pending() !== null,
+    callback: () =>
+      void this.run(
+        'discard',
+        this.kept().map(({ agent }) => agent),
+        true,
+      ),
+  }));
+
+  protected readonly cancel = computed((): Action => ({
+    label: 'Cancel',
+    variant: 'muted',
+    disabled: this.pending() !== null,
+    callback: () => {
+      this.confirming.set(null);
+      this.kept.set([]);
+    },
+  }));
+
+  protected why({ agent, refusal }: Refused): string {
+    const said = refusal.message ?? describeRefusal(refusal);
+    return this.whole() ? `${nameOf(agent)}: ${said}` : said;
+  }
+
+  private names(agents: readonly AdhocTarget[]): string {
+    return agents.map(nameOf).join(', ') || 'no agent';
+  }
+
+  private asked(verb: Verb, label: string, busy: string): Action {
+    const confirming = this.confirming() === verb;
+    return {
+      label: this.pending() === verb ? busy : confirming ? `Confirm ${verb}?` : label,
+      variant: confirming ? 'danger' : 'muted',
+      disabled: this.pending() !== null || !this.agents().length,
+      callback: () => {
+        this.problem.set(null);
+        if (!confirming) return this.confirming.set(verb);
+        void this.run(verb, verb === 'stop' ? this.running() : this.agents(), false);
+      },
+    };
+  }
+
+  private async run(verb: Verb, agents: readonly AdhocTarget[], force: boolean): Promise<void> {
+    this.confirming.set(null);
+    this.pending.set(verb);
+    this.problem.set(null);
+    const refused: Refused[] = [];
+    for (const agent of agents) {
+      const path = { id: agent.agentId ?? '' };
+      const outcome =
+        verb === 'stop'
+          ? await outcomeOf(this.stopping, { path })
+          : await outcomeOf(this.removing, { path, query: { force } });
+      if (!outcome.ok) refused.push({ agent, refusal: outcome });
+    }
+    this.pending.set(null);
+    const forcible = verb === 'discard' && !force;
+    this.kept.set(forcible ? refused.filter(({ refusal }) => refusal.status === 409) : []);
+    const failed = refused.filter(({ refusal }) => !forcible || refusal.status !== 409);
+    if (failed.length) {
+      this.problem.set(
+        failed
+          .map(({ agent, refusal }) =>
+            sentence(
+              `${nameOf(agent)} was not ${verb === 'stop' ? 'stopped' : 'discarded'} — ${describeRefusal(refusal)}`,
+            ),
+          )
+          .join(' '),
+      );
+    }
+    this.changed.emit();
+  }
+}

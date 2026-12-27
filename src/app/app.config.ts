@@ -35,6 +35,7 @@ import { client as workspaceDaemonClient } from './api/workspace-daemon/client.g
 import { provideHeyApiClient } from './api/projects/client/client.gen';
 import { routes } from './app.routes';
 import { gateSessionInterceptor, provideGateSession } from '$core/auth/gate-session';
+import { provideLiveSource } from '$core/events/live-source';
 import { VisibleDomainEvents } from '$core/events/visible-domain-events';
 import { PlatformOrigins, type PlatformApp } from '$core/platform/platform-origins';
 import { provideAppUpdates } from '$core/updates/app-updates';
@@ -105,6 +106,8 @@ export const appConfig: ApplicationConfig = {
       withFetch(),
       withInterceptors([qitsBearerInterceptor, gateSessionInterceptor]),
     ),
+    // qits-release's own live stream, read as the event stream is (qits-5566).
+    provideLiveSource(),
     provideGateSession(),
     // Each generated client sends its calls through this app's HttpClient.
     provideHeyApiClient(projectsClient),

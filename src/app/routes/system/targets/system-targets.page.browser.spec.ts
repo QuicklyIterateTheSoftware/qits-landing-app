@@ -4,6 +4,7 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page, userEvent } from 'vitest/browser';
 import { EVENT_SOURCE, REOPEN_DEBOUNCE_MS } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
+import { TARGETS_POLL_MS } from '$core/system/target-events';
 import { SIGN_IN_POLL_MS } from '$core/system/sign-in';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import {
@@ -115,7 +116,8 @@ interface FakeStream {
  * and no RELEASE lease, so those long values are the plain spec's.
  *
  * The shell's outcomes are shot once (`shootShellMenus`). The live stream (`EVENT_SOURCE`, the
- * transport seam) is fed a `TargetConnectionChanged` and a `TargetLeaseChanged` by hand.
+ * transport seam) is fed a `TargetConnectionChanged` by hand; what the leases move is read by the
+ * clock (qits-5566).
  *
  * The pictures with the edit form open and `leases` have a test per width: six captures of a page
  * this high in one poll ran out of time on a busy machine (qits-5411).
@@ -154,6 +156,11 @@ describe('SystemTargetsPage (screenshots)', () => {
     // The shell's machines menu reads the use again every 5 s (qits-5566), so a test that moves the
     // clock that far may leave such a read open.
     http.match((request) => request.url === '/system/api/targets/usage');
+    // So are the list and an open Leases (qits-5566).
+    http.match(
+      ({ method, url, urlWithParams }) =>
+        method === 'GET' && (url === LIST || url === PREPARERS || urlWithParams === LEASES),
+    );
     http.verify();
     await page.viewport(800, 600);
   });
@@ -168,7 +175,10 @@ describe('SystemTargetsPage (screenshots)', () => {
 
   /** The page's open list reads. */
   const reads = (): TestRequest[] =>
-    http.match((request) => request.url === LIST && request.method === 'GET');
+    http
+      .match((request) => request.url === LIST && request.method === 'GET')
+      // A read again by the clock gives way to the one a press asks for.
+      .filter((read) => !read.cancelled);
 
   /**
    * Answers the list read from `state`'s recording, and the queued count's open read (qits-3532)
@@ -1409,7 +1419,7 @@ describe('SystemTargetsPage (screenshots)', () => {
   });
 
   it.for(WIDTHS)(
-    'lists a target’s leases, and reads them again after a lease of it changed (%s)',
+    'lists a target’s leases, and reads them again by the clock (%s)',
     async (width, context) => {
       const pass = movableClock();
       if (!(await recorded(CONNECTED_WITH_LEASES, 'listLeases'))) context.skip();
@@ -1426,26 +1436,7 @@ describe('SystemTargetsPage (screenshots)', () => {
       expect(rows).toHaveLength(3);
       expect(rows[0].textContent).toMatch(/Slot\s*Owner\s*Ref\s*State\s*Detail/);
       await shootWidth(opened.frame, 'leases', width);
-      // Another target's lease reads nothing; this one's reads its leases again, not the list's
-      // own events' answer only.
-      await pass(REOPEN_DEBOUNCE_MS + 50);
-      const stream = streams.at(-1)!;
-      stream.onmessage?.({
-        data: JSON.stringify({
-          name: 'TargetLeaseChanged',
-          payload: JSON.stringify({
-            targetId: '00000000-0000-4000-8000-000000000009',
-            targetName: 'other',
-          }),
-        }),
-      });
-      stream.onmessage?.({
-        data: JSON.stringify({
-          name: 'TargetLeaseChanged',
-          payload: JSON.stringify({ targetId: ID, targetName: 'lab' }),
-        }),
-      });
-      await pass(REFRESH_DEBOUNCE_MS + 100);
+      await pass(TARGETS_POLL_MS);
       await opened.idle();
       one('GET', LEASES).flush(await goldenMaster(CONNECTED_WITH_LEASES, 'listLeases', SYSTEM));
       await answerPreparers(IDLE_PREPARER);
@@ -1652,32 +1643,16 @@ describe('SystemTargetsPage (screenshots)', () => {
         payload: JSON.stringify({ targetId: ID }),
       }),
     });
-    await opened.idle();
-    expect(reads()).toHaveLength(0);
     // One read once the burst's debounce is over.
     await pass(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     await answer(opened, CONNECTED_WITH_LEASES);
   });
 
-  it('reads the queued release count again after a RELEASE lease changed, and only then', async () => {
+  it('reads the list and the queued release count again every 5 s (qits-5566)', async () => {
     const pass = movableClock();
     const { opened } = await render();
-    await pass(REOPEN_DEBOUNCE_MS + 50);
-    const stream = streams.at(-1)!;
-    const changed = (payload: object) =>
-      stream.onmessage?.({
-        data: JSON.stringify({ name: 'TargetLeaseChanged', payload: JSON.stringify(payload) }),
-      });
-    // A WORKSPACE lease moves the list, not the queued count.
-    changed({ targetId: ID, slotType: 'WORKSPACE', state: 'RUNNING' });
-    await pass(REFRESH_DEBOUNCE_MS + 100);
-    await opened.idle();
-    expect(http.match((request) => request.urlWithParams === CAPACITY)).toHaveLength(0);
-    await answer(opened, CONNECTED_WITH_LEASES);
-    // A RELEASE lease queued with no target yet reads the count again, and the list.
-    changed({ targetId: null, slotType: 'RELEASE', state: 'QUEUED' });
-    await pass(REFRESH_DEBOUNCE_MS + 100);
+    await pass(TARGETS_POLL_MS);
     await opened.idle();
     const counts = http.match((request) => request.urlWithParams === CAPACITY);
     expect(counts).toHaveLength(1);

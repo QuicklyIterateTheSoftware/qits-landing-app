@@ -9,6 +9,7 @@ import { provideHeyApiClient as provideReleaseClient } from '../../../api/releas
 import { client as systemClient } from '../../../api/system/client.gen';
 import { provideHeyApiClient } from '../../../api/system/client/client.gen';
 import type { TargetLease } from '$core/system/leases.consumes';
+import { TARGETS_POLL_MS } from '$core/system/target-events';
 import type { TargetRow } from '$core/system/targets.consumes';
 import { releaseGoldenMasters, systemGoldenMaster } from '../../../../testing/golden-masters';
 import { IDLE_PREPARER, onTarget } from '../../../../testing/preparer-states';
@@ -195,6 +196,29 @@ describe('TargetCard: release memory (qits-3532)', () => {
     // Ages count from the grant, or the request while queued: both the recording's instant.
     expect(rows[0][4]).not.toBe('—');
     expect(rows[1][4]).toBe(rows[0][4]);
+  });
+
+  it('reads the leases again every 5 s while they are open (qits-5566)', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    onTestFinished(() => void vi.useRealTimers());
+    const { element, fixture } = render(offering(8000, 4000), 1);
+    await press(fixture, button(element, 'Leases'));
+    const answer = (rows: TargetLease[]) => {
+      http.expectOne(LEASES).flush(rows);
+      http.expectOne(PREPARERS).flush({ preparers: [] });
+    };
+    answer(leases());
+    await ticked(fixture);
+    vi.advanceTimersByTime(TARGETS_POLL_MS);
+    await ticked(fixture);
+    const [first] = leases();
+    answer([first]);
+    await ticked(fixture);
+    expect(element.querySelectorAll('table[aria-label="lab leases"] tbody tr')).toHaveLength(1);
+    await press(fixture, button(element, 'Leases'));
+    vi.advanceTimersByTime(4 * TARGETS_POLL_MS);
+    await ticked(fixture);
+    http.expectNone(() => true);
   });
 
   it('scrolls each leases table in a box of its own, its long values kept wide on a phone (qits-4374)', async () => {

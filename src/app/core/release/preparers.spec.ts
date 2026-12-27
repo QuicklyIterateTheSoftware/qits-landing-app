@@ -1,7 +1,6 @@
 import { releaseGoldenMasters } from '../../../testing/golden-masters';
 import { IDLE_PREPARER, BUSY_PREPARER } from '../../../testing/preparer-states';
 import {
-  aboutPreparerOf,
   preparerCommand,
   preparerLast,
   preparerMemory,
@@ -70,28 +69,5 @@ describe('what a preparer does', () => {
   it('says its lease’s state', () => {
     expect(preparerState('RUNNING').label).toBe('Running');
     expect(preparerState('QUEUED')).toEqual({ label: 'Queued', tone: 'waiting' });
-  });
-});
-
-describe('aboutPreparerOf', () => {
-  const event = (name: string, payload: object) => ({ name, payload: JSON.stringify(payload) });
-
-  it('follows the target’s leases and the steps on it, and no other target’s', () => {
-    for (const name of [
-      'TargetLeaseChanged',
-      'ReleaseRequestStepChanged',
-      'shadow.ReleaseRequestStepChanged',
-    ]) {
-      expect(aboutPreparerOf(event(name, { targetId: 'id-1', targetName: 'lab' }), 'lab')).toBe(
-        true,
-      );
-      expect(aboutPreparerOf(event(name, { targetId: 'id-2', targetName: 'ws' }), 'lab')).toBe(
-        false,
-      );
-      expect(aboutPreparerOf(event(name, {}), 'lab')).toBe(false);
-      // Its publisher does not know the name: it may be this target's.
-      expect(aboutPreparerOf(event(name, { targetId: 'id-1' }), 'lab')).toBe(true);
-    }
-    expect(aboutPreparerOf(event('TargetLoginChanged', { targetName: 'lab' }), 'lab')).toBe(false);
   });
 });

@@ -23,6 +23,7 @@ import {
   WORKSPACE_REFRESH_DEBOUNCE_MS,
 } from '$core/workspaces/workspace-events';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
+import { AdhocActions } from '$patterns/workspaces/adhoc-actions/adhoc-actions';
 import { AgentRow } from '$patterns/workspaces/agent-row/agent-row';
 import { ContainerActions } from '$patterns/workspaces/container-actions/container-actions';
 import { HarnessSetup } from '$patterns/workspaces/harness-setup/harness-setup';
@@ -43,8 +44,9 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * tab in epic qits-1667, since they are the container's, not one agent's).
  *
  * An ad-hoc workspace (qits-4758) is marked with its leader and machine. qits-workspaces refuses its
- * container verbs, so they are not offered; the harness install (while it runs) and the
- * start's log are its leader's alone.
+ * container verbs; its leader stops or discards all its agents instead, and the workspace with them
+ * (`app-adhoc-actions`, qits-5586). These, the harness install (while it runs) and the start's log
+ * are its leader's alone.
  *
  * Read through the page's own `qitsResource`s (qits-2146): the slot (`SLOT_DETAIL`), the start
  * running against it (`SLOT_START`) and the agents it hosts (`SLOT_AGENTS`), again after a
@@ -66,6 +68,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
   selector: 'app-workspace-slot-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AdhocActions,
     AgentRow,
     ContainerActions,
     HarnessSetup,
@@ -97,7 +100,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
               <p class="m-0 max-w-[48rem] text-sm text-fg-soft">
                 @if (adhoc()) {
                   A person runs this workspace on their own machine and leads its agents. Only they
-                  start, stop and remove them, with
+                  stop and discard them, and start them with
                   <code class="font-mono text-xs">qits agents adhoc</code>.
                 } @else {
                   A workspace is a slot that hosts agents. It runs one working agent at a time; an
@@ -111,6 +114,13 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
               />
               @if (!adhoc()) {
                 <app-container-actions [slot]="slot" [hosted]="hosted" (changed)="reload()" />
+              } @else if (opens() && agents().length) {
+                <app-adhoc-actions
+                  [agents]="agents()"
+                  [whole]="true"
+                  [host]="slot.host"
+                  (changed)="reload()"
+                />
               }
               @if (opens() && processId(); as processId) {
                 <app-starting-log [processId]="processId" />

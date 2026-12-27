@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import { formatBytes } from '$core/artifacts/artifact-listings';
 import { mayNameRequest } from '$core/projects/release-request-events';
+import { followStepEnds, readSettled } from '$core/release/live-reads';
+import { followRequest, isAway } from '$core/release/release-live';
 import { RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import { formatInstant } from '$core/release-requests/release-request-model';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
@@ -43,7 +45,8 @@ function legend(points: readonly AreaPoint[], text: (series: number) => string):
  *
  * Image builds run in the node's shared builder, so they count for the rest of the node.
  *
- * Staleness (qits-1270): read again after the request's own steps.
+ * Staleness (qits-5566): read again when a step of the request ended, as its live stream tells, or,
+ * without a stream, after the events of its steps (`RELEASE_STEP_EVENTS`).
  *
  * Marks (qits-2141): every part is derived from the answer's `totals`, `containers` or `steps`.
  */
@@ -200,12 +203,25 @@ export class ReleaseUsage {
 
   private readonly address = computed(() => readAddressOf(this.request()), { equal: sameAddress });
 
-  protected readonly usage = qitsResource(RELEASE_USAGE, this.address, {
-    refreshOn: {
-      names: RELEASE_STEP_EVENTS,
-      when: (event): boolean => mayNameRequest(event, this.request().qualifiedId),
+  /** The request's live stream (qits-5566); its steps' ends read this again. */
+  private readonly live = followRequest(() => this.address()?.path.requestId);
+
+  protected readonly usage = qitsResource(
+    readSettled(RELEASE_USAGE, () => this.live()),
+    this.address,
+    {
+      refreshOn: {
+        names: RELEASE_STEP_EVENTS,
+        when: (event): boolean =>
+          isAway(this.live()) && mayNameRequest(event, this.request().qualifiedId),
+      },
     },
-  });
+  );
+
+  constructor() {
+    followStepEnds(this.live, this.usage);
+  }
+
   protected readonly state = computed(() => loadState(this.usage));
   protected readonly answer = computed(() =>
     this.usage.hasValue() ? this.usage.value() : undefined,

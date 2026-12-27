@@ -17,6 +17,7 @@ import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { STEP_TESTS_POLL_MS } from '$core/release/live-step-tests';
 import type { ProjectReleaseSteps } from '$core/release/release-steps.consumes';
 import { goldenMaster, releaseGoldenMasters } from '../../../../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../../../../testing/live-release';
 import { ProjectBuildsPage } from './project-builds.page';
 
 /** Runs the effects a read starts on, then the generated client's few awaits. */
@@ -50,12 +51,15 @@ class FakeSource implements EventSourceLike {
 describe('ProjectBuildsPage', () => {
   let http: HttpTestingController;
   let sources: FakeSource[];
+  let streams: FakeLiveStreams;
   const projects = goldenMaster('a project exists', 'listProjects');
   const project = projects.entries[0].project;
   const STEPS_URL = `/release/api/projects/${project.slug}/steps`;
 
   beforeEach(() => {
     sources = [];
+    streams = new FakeLiveStreams();
+    streams.exist = false;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -67,6 +71,7 @@ describe('ProjectBuildsPage', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(releaseClient),
+        streams.provider,
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
         {
           provide: EVENT_SOURCE,
@@ -392,6 +397,44 @@ describe('ProjectBuildsPage', () => {
         source.push('ReleaseRequestStepChanged', { projectId: 'another-project', stepRunId: 1 }),
       );
       http.expectNone((request) => request.url.split('?')[0] === STEPS_URL);
+    });
+  });
+
+  describe('the project’s live stream (qits-5566)', () => {
+    beforeEach(() => (streams.exist = true));
+
+    /** The page at `query`, its stream ready and its steps read. */
+    async function live(query = '') {
+      const page = await render(query);
+      http.expectNone((request) => request.url.split('?')[0] === STEPS_URL);
+      const [source] = streams.open(`project=${project.slug}`);
+      source.tell({ kind: 'ready' });
+      await page.answered();
+      read().flush(recorded);
+      await page.answered();
+      return { ...page, source };
+    }
+
+    it('reads the steps after the stream is ready, and again when it names a request', async () => {
+      const { source, answered } = await live();
+      source.tell({ kind: 'requests', ids: ['any-rr-1'] });
+      await answered();
+      read().flush(recorded);
+      await answered();
+      // Soon after, it waits: at most one read every two seconds.
+      source.tell({ kind: 'requests', ids: ['any-rr-1'] });
+      await answered();
+    });
+
+    it('counts only the request it is narrowed to', async () => {
+      const { source, answered } = await live('?request=csa-rr-2');
+      source.tell({ kind: 'requests', ids: ['csa-rr-20'] });
+      await answered();
+      http.expectNone(() => true);
+      source.tell({ kind: 'requests', ids: ['csa-rr-1', 'csa-rr-2'] });
+      await answered();
+      read().flush(recorded);
+      await answered();
     });
   });
 });

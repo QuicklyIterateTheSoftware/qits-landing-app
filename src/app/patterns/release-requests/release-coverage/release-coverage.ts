@@ -11,6 +11,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import { mayNameRequest } from '$core/projects/release-request-events';
+import { followStepEnds, readSettled } from '$core/release/live-reads';
+import { followRequest, isAway } from '$core/release/release-live';
 import { RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import {
   changedLinesText,
@@ -332,12 +334,20 @@ export class ReleaseCoverage {
 
   private readonly address = computed(() => readAddressOf(this.request()), { equal: sameAddress });
 
-  protected readonly report = qitsResource(TEST_REPORT, this.address, {
-    refreshOn: {
-      names: RELEASE_STEP_EVENTS,
-      when: (event): boolean => mayNameRequest(event, this.request().qualifiedId),
+  /** The request's live stream (qits-5566); its steps' ends read this again. */
+  private readonly live = followRequest(() => this.address()?.path.requestId);
+
+  protected readonly report = qitsResource(
+    readSettled(TEST_REPORT, () => this.live()),
+    this.address,
+    {
+      refreshOn: {
+        names: RELEASE_STEP_EVENTS,
+        when: (event): boolean =>
+          isAway(this.live()) && mayNameRequest(event, this.request().qualifiedId),
+      },
     },
-  });
+  );
   protected readonly state = computed(() => loadState(this.report));
   protected readonly answer = computed(() =>
     this.report.hasValue() ? this.report.value() : undefined,
@@ -398,6 +408,7 @@ export class ReleaseCoverage {
   protected readonly filesOf = (files: ReturnType<typeof uncoveredFiles>['written']) => files;
 
   constructor() {
+    followStepEnds(this.live, this.report);
     // The two reads name different reports: the older one is read again, once.
     let tried = '';
     effect(() => {

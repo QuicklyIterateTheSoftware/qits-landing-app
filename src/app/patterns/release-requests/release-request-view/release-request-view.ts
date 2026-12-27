@@ -45,6 +45,7 @@ import {
   RELEASE_REQUEST,
 } from '$core/release-requests/release-request.operations';
 import { loadState } from '$core/resources/load-state';
+import { owedReload } from '$core/resources/owed-reload';
 import { isMissing } from '$core/resources/resource-family';
 import {
   affectsReleaseRequest,
@@ -105,6 +106,8 @@ import { ReleaseLifecycle } from '$patterns/release-requests/release-lifecycle/r
 import { releaseTabOf, releaseTabs, type ReleaseTab } from '$core/release-requests/release-tabs';
 import { ReleaseLaneHeader } from '$patterns/release-requests/release-lane-header/release-lane-header';
 import { isLiveTicking, liveReleaseSeconds, releaseTimingOf } from '$core/release/last-release';
+import { answeredLive, followRows } from '$core/release/live-reads';
+import { followRequest, isAway } from '$core/release/release-live';
 import { RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import { liveStepTests, readRunningSteps } from '$core/release/live-step-tests';
 import { placementCountsTests } from '$core/release/step-tests';
@@ -234,7 +237,14 @@ const UNATTENDED_TITLE =
  * Commits tab names the commits' read, the published artifacts theirs (each an entity by `name`),
  * each moved source is one by its branch.
  *
- * Staleness (qits-1270), each resource's `refreshOn`: `RELEASE_REQUEST_EVENTS` that name this
+ * Staleness (qits-5566): the request's live stream at qits-release (`followRequest`) brings the
+ * request and its automations as their doors answer them, so neither door is read beside it
+ * (`answeredLive`, `followRows`); what they held stays on show while the stream is opened again. Its
+ * threads have no rows there: their own events, and a new fold, read them again while their tab is
+ * open.
+ *
+ * While there is no stream (`isAway`: an older qits-release, or one that does not answer), each
+ * resource's `refreshOn` (qits-1270): `RELEASE_REQUEST_EVENTS` that name this
  * request (`releaseRequestQualifiedId`: `ReleaseRequestStateChanged`, `ReleaseRequestChanged`,
  * `SCMRelease`), a `SoftwareRelease` naming it, or, naming none, of its repository and version, and while it is RELEASED a
  * deployment of its version
@@ -1291,12 +1301,23 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     this.browser ? this.selected.project()?.slug : undefined,
   );
 
+  /** The live stream of the request the URL names. */
+  private readonly live = followRequest(() => (this.projectId() ? this.requestId() : undefined));
+
   /**
-   * The request, read through its project by the reference the URL names (`RELEASE_REQUEST`); read
-   * again after an event about it (`affectsReleaseRequest`, see the staleness note).
+   * The request, by the reference the URL names, from its live stream, or without one read through
+   * its project (`RELEASE_REQUEST`) and again after an event about it (`affectsReleaseRequest`, see
+   * the staleness note).
    */
   protected readonly read = qitsResource(
-    RELEASE_REQUEST,
+    answeredLive(
+      RELEASE_REQUEST,
+      () => this.live(),
+      (live) => {
+        const request = live.request();
+        return request && { request };
+      },
+    ),
     () => {
       const projectId = this.projectId();
       const ref = this.requestId();
@@ -1308,7 +1329,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
         names: REQUEST_PAGE_EVENTS,
         when: (event): boolean => {
           const request = this.shownRequest();
-          return !!request && affectsReleaseRequest(event, request);
+          return isAway(this.live()) && !!request && affectsReleaseRequest(event, request);
         },
       },
     },
@@ -1381,7 +1402,14 @@ export class ReleaseRequestView implements OpenReleaseRequest {
    * again after an event about them or the request, and by the panel after a re-run or a waiver.
    */
   protected readonly automations = qitsResource(
-    RELEASE_AUTOMATIONS,
+    answeredLive(
+      RELEASE_AUTOMATIONS,
+      () => this.live(),
+      (live) => ({
+        foldSha: live.request()?.mergedSha ?? null,
+        automations: live.automations(),
+      }),
+    ),
     () => {
       const address = this.address();
       return this.tab() === 'overview' && this.fold() && address ? { ...address } : undefined;
@@ -1391,7 +1419,12 @@ export class ReleaseRequestView implements OpenReleaseRequest {
         names: AUTOMATIONS_EVENTS,
         when: (event): boolean => {
           const request = this.shownRequest();
-          return this.tab() === 'overview' && !!request && affectsReleaseRequest(event, request);
+          return (
+            isAway(this.live()) &&
+            this.tab() === 'overview' &&
+            !!request &&
+            affectsReleaseRequest(event, request)
+          );
         },
       },
     },
@@ -1417,7 +1450,12 @@ export class ReleaseRequestView implements OpenReleaseRequest {
         names: THREADS_EVENTS,
         when: (event): boolean => {
           const request = this.shownRequest();
-          return this.threadsShown() && !!request && affectsReleaseRequest(event, request);
+          // Beside the stream a new fold is told by its row.
+          const follows =
+            isAway(this.live()) || RELEASE_THREAD_EVENTS.some((n) => n === event.name);
+          return (
+            follows && this.threadsShown() && !!request && affectsReleaseRequest(event, request)
+          );
         },
       },
     },
@@ -1499,6 +1537,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     const shown = this.answer()?.request;
     if (!shown || !request.qualifiedId || request.qualifiedId !== shown.qualifiedId) return;
     this.read.set({ request });
+    this.live()?.live.put(request);
     this.readAt.set(Date.now());
   }
 
@@ -1862,6 +1901,28 @@ export class ReleaseRequestView implements OpenReleaseRequest {
 
   constructor() {
     const browser = this.browser;
+    followRows(
+      this.live,
+      this.read,
+      (live) => live.request(),
+      () => this.row(),
+    );
+    followRows(
+      this.live,
+      this.automations,
+      (live) => live.automations(),
+      () => (this.automations.hasValue() ? this.automations.value()?.automations : undefined),
+    );
+    const readThreads = owedReload(this.threads);
+    let fold: string | undefined;
+    effect(() => {
+      const next = this.fold();
+      const moved = !!fold && !!next && next !== fold;
+      fold = next;
+      untracked(() => {
+        if (moved && this.live()?.mode() === 'live' && this.threads.hasValue()) readThreads();
+      });
+    });
     effect(() => {
       const answer = this.answer();
       if (answer && this.read.reloadError() === undefined) {

@@ -1,9 +1,7 @@
-import { payloadField, type WithPayload } from '$core/events/refresh-on';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import { releaseLeaseState, type ReleaseLeaseState } from '$core/system/release-memory';
 import { durationBetween, elapsedSince } from '$core/time/duration';
 import type { PreparerCommand, ReleasePreparer } from './preparers.consumes';
-import { withPrefixed } from './release-step-events';
 import { stepStateLabel } from './release-steps';
 
 /**
@@ -16,27 +14,10 @@ export const PREPARER_PURPOSE =
   'Checks out code and runs the platform’s own steps for every release request on this target.';
 
 /**
- * After these a target's preparer may read differently: its lease moved, a step there did, or the
- * target got another name.
+ * How often an open block reads the preparers. They belong to no one release request, so no live
+ * stream and no event tells what they run; qits-release reads qits-system as often.
  */
-export const PREPARER_EVENTS = [
-  'TargetLeaseChanged',
-  'TargetRenamed',
-  ...withPrefixed(['ReleaseRequestStepChanged']),
-] as const;
-
-/**
- * Whether `event` is one of {@link PREPARER_EVENTS} and about the target named `name`: its
- * `targetName`, or a rename's `previousName`. A publisher that does not know its target's name
- * leaves `targetName` out; such an event may be about this target, so it counts. One that names no
- * target at all (a queued lease, a step not placed yet) does not.
- */
-export function aboutPreparerOf(event: WithPayload, name: string): boolean {
-  if (!PREPARER_EVENTS.includes(event.name ?? '')) return false;
-  const named = payloadField(event, 'targetName');
-  if (named === undefined) return payloadField(event, 'targetId') !== undefined;
-  return named === name || payloadField(event, 'previousName') === name;
-}
+export const PREPARERS_EVERY_MS = 5_000;
 
 /** The preparer's lease as its chip says it; a queued one waits for more than memory alone. */
 export const preparerState = (state: string | null | undefined): ReleaseLeaseState =>

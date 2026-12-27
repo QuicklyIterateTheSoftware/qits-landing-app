@@ -2,10 +2,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
-import { filter, Subject } from 'rxjs';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/release/client/client.gen';
+import { PREPARERS_EVERY_MS } from '$core/release/preparers';
 import type { ReleasePreparers } from '$core/release/preparers.consumes';
 import { releaseGoldenMasters } from '../../../../testing/golden-masters';
 import { BUSY_PREPARER, IDLE_PREPARER } from '../../../../testing/preparer-states';
@@ -23,23 +22,14 @@ const text = (element: Element | null | undefined) =>
 
 describe('TargetPreparer (qits-4253)', () => {
   let http: HttpTestingController;
-  let events: Subject<QitsDomainEvent>;
 
   beforeEach(() => {
-    events = new Subject();
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: 'browser' },
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(releaseClient),
-        {
-          provide: QITS_DOMAIN_EVENTS,
-          useValue: {
-            on: (names: readonly string[]) =>
-              events.pipe(filter((event) => names.includes(event.name ?? ''))),
-          },
-        },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -160,27 +150,16 @@ describe('TargetPreparer (qits-4253)', () => {
     expect(line(element, 'now')).toBe('nothing');
   });
 
-  it.each(['TargetLeaseChanged', 'ReleaseRequestStepChanged'])(
-    'reads again a second after a burst of %s on its target, and after no other’s',
-    async (name) => {
-      const { element, settled } = await shown(recorded(IDLE_PREPARER));
-      const push = (targetName: string) =>
-        events.next({ name, payload: JSON.stringify({ targetName }) } as QitsDomainEvent);
-      vi.useFakeTimers();
-      push(`not-${NAME}`);
-      vi.advanceTimersByTime(5_000);
-      http.expectNone(PREPARERS);
-      push(NAME);
-      push(NAME);
-      vi.advanceTimersByTime(900);
-      TestBed.tick();
-      http.expectNone(PREPARERS);
-      vi.advanceTimersByTime(200);
-      vi.useRealTimers();
-      await settled();
-      http.expectOne(PREPARERS).flush(recorded(BUSY_PREPARER));
-      await settled();
-      expect(element.querySelectorAll('[data-now] li')).toHaveLength(2);
-    },
-  );
+  it('reads again every 5 s while it is shown, as no event tells what runs there', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const { element, settled } = await shown(recorded(IDLE_PREPARER));
+    vi.advanceTimersByTime(PREPARERS_EVERY_MS - 1);
+    await settled();
+    http.expectNone(PREPARERS);
+    vi.advanceTimersByTime(1);
+    await settled();
+    http.expectOne(PREPARERS).flush(recorded(BUSY_PREPARER));
+    await settled();
+    expect(element.querySelectorAll('[data-now] li')).toHaveLength(2);
+  });
 });

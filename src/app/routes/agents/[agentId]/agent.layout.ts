@@ -24,7 +24,7 @@ import { isMissing } from '$core/resources/resource-family';
 import { valueMarks } from '$core/marks/value-marks';
 import { loadState } from '$core/resources/load-state';
 import { unmetNeeds } from '$core/work/work-needs';
-import { isAdhoc } from '$core/workspaces/adhoc';
+import { adhocAsleep, isAdhoc, restoreCommand } from '$core/workspaces/adhoc';
 import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';
 import { agentItemNeeds } from '$core/workspaces/agent-item-needs';
 import { projectOfAgent } from '$core/workspaces/agent-lists';
@@ -46,6 +46,7 @@ import {
 } from '$core/workspaces/workspace-events';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { AgentStatus } from '$patterns/agents/agent-status/agent-status';
+import { AdhocActions } from '$patterns/workspaces/adhoc-actions/adhoc-actions';
 import { AdhocLead } from '$patterns/workspaces/adhoc-lead/adhoc-lead';
 import { AgentNeeds } from '$patterns/workspaces/agent-needs/agent-needs';
 import { AgentDiscard } from '$patterns/workspaces/agent-discard/agent-discard';
@@ -73,9 +74,9 @@ import { projectOfItem } from '$core/work/work-ids';
  * while one runs (`getAgentActiveProcess`, by the agent). After a verb or a discard the agent is read again.
  *
  * An ad-hoc agent (qits-4758) goes by its name and is marked with who leads it and on which machine
- * (`app-adhoc-lead`). Only the `qits` CLI starts, stops and removes one, so its verbs and Discard
- * are not offered; for anyone but its leader neither the tabs nor the start's log are, and a line
- * says why (qits-workspaces refuses them).
+ * (`app-adhoc-lead`). Its leader stops and discards it here (`app-adhoc-actions`, qits-5586); only the
+ * `qits` CLI starts one, so a stopped one names the command. Anyone but its leader gets no verbs,
+ * neither the tabs nor the start's log, and a line says why (qits-workspaces refuses them).
  *
  * A layout: its tabs are its child routes, in a row of links below the header, shown once the agent
  * is known: the Overview at the bare address (`AgentOverviewPage`, qits-5254: the agent's work, release
@@ -109,6 +110,7 @@ import { projectOfItem } from '$core/work/work-ids';
   selector: 'app-agent-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AdhocActions,
     AdhocLead,
     AdminMark,
     AgentConfigurationWarning,
@@ -246,10 +248,22 @@ import { projectOfItem } from '$core/work/work-ids';
                 }
                 @if (adhoc()) {
                   @if (opens() && agent.state !== 'REMOVED') {
-                    <p class="m-0 text-fg-soft" data-adhoc-verbs>
-                      You start, stop and remove it with
-                      <code class="font-mono text-xs">qits agents adhoc</code>.
-                    </p>
+                    @if (asleep()) {
+                      <p class="m-0 text-fg-soft" data-adhoc-restore>
+                        Start it again on your machine with
+                        <code
+                          class="font-mono text-xs"
+                          [fieldOf]="agent"
+                          [qitsField]="{ derived: ['name'] }"
+                          >{{ restore() }}</code
+                        >.
+                      </p>
+                    }
+                    <app-adhoc-actions
+                      [agents]="[agent]"
+                      [host]="agent.host"
+                      (changed)="reload()"
+                    />
                   }
                 } @else if (agent.agentId && agent.state !== 'REMOVED') {
                   <div class="flex flex-wrap items-start gap-2">
@@ -467,6 +481,9 @@ export class AgentLayout implements OpenAgentRead {
   });
 
   protected readonly adhoc = computed(() => isAdhoc(this.agent()));
+  /** An ad-hoc agent that does not run, and the command that opens it on its leader's machine. */
+  protected readonly asleep = computed(() => adhocAsleep(this.agent()));
+  protected readonly restore = computed(() => restoreCommand(this.agent()));
 
   /** Whether the signed-in person may open the agent's tabs: an ad-hoc agent's leader only. */
   protected readonly opens = computed(() => this.leaders.opens(this.agent()));

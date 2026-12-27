@@ -42,7 +42,11 @@ describe('NodesMenu (screenshots)', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // Read again every 5 s (qits-5566): a slow test may leave one of them open.
+    http.match((request) => [USAGE, LIST].includes(request.url));
+    http.verify();
+  });
 
   /** The menu at the right of a 30rem-wide bar, room below it for the panel. */
   async function render() {
