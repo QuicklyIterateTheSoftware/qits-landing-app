@@ -3,6 +3,7 @@ import {
   ANDROID_APP_SIGNED_IN_PATH,
   androidAppUrl,
   downloadKeyOf,
+  httpsOriginOf,
   readAndroidVersion,
   signedInAndroidAppUrl,
 } from './android-app';
@@ -24,6 +25,20 @@ describe('androidAppUrl', () => {
     expect(androidAppUrl(ORIGIN, KEY)).toBe(`${ORIGIN}${ANDROID_APP_LATEST_PATH}?k=${KEY}`);
     expect(androidAppUrl(ORIGIN, null)).toBe(`${ORIGIN}${ANDROID_APP_LATEST_PATH}`);
     expect(androidAppUrl('', KEY)).toBe('');
+  });
+});
+
+describe('httpsOriginOf', () => {
+  it('is an https URL’s origin, with its port unless that is 443', () => {
+    expect(httpsOriginOf(`${ORIGIN}/onboarding/?k=a#t=b`)).toBe(ORIGIN);
+    expect(httpsOriginOf(`${ORIGIN}:443/onboarding/`)).toBe(ORIGIN);
+    expect(httpsOriginOf(`${ORIGIN}:8443/onboarding/`)).toBe(`${ORIGIN}:8443`);
+  });
+
+  it('is null for what is not an https URL', () => {
+    for (const url of ['http://qits.example.test/', '/onboarding/', 'not a URL', '', null]) {
+      expect(httpsOriginOf(url)).toBeNull();
+    }
   });
 });
 

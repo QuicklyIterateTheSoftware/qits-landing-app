@@ -183,18 +183,18 @@ describe('OnboardingPage', () => {
     expect(element().querySelector('table')).toBeNull();
   });
 
-  /** Mints "laptop" as a DEVICE token (the form as it stands) and answers the mint and the reads. */
-  async function mintDevice() {
+  /**
+   * Mints "laptop" as a DEVICE token (the form as it stands) and answers the mint and the reads;
+   * `changes` replaces fields of the recorded answer.
+   */
+  async function mintDevice(changes: { pageUrl?: string } = {}) {
     await type('label', 'laptop');
     button('Mint')?.click();
     await redraw();
     const mint = http.expectOne((r) => r.url === TOKENS && r.method === 'POST');
     // The app is a presentation choice: the body never carries it.
     expect(mint.request.body).toEqual({ kind: 'DEVICE', label: 'laptop', ttl: '24h' });
-    mint.flush(onboardingGoldenMaster(NO_TOKENS, 'mintToken'), {
-      status: 201,
-      statusText: 'Created',
-    });
+    mint.flush({ ...recordedMint(), ...changes }, { status: 201, statusText: 'Created' });
     await redraw();
     http.expectOne(TOKENS).flush(onboardingGoldenMaster(ACTIVE, 'listTokens'));
     http.expectOne(AUDIT).flush(onboardingGoldenMaster(ACTIVE, 'listAudit'));
@@ -274,6 +274,38 @@ describe('OnboardingPage', () => {
     expect(element().querySelector('[data-minted]')).toBeNull();
     expect(element().textContent).not.toContain(recorded.token);
   });
+
+  /** The install step's link. No token shows no wizard, so that case reads the field itself. */
+  const downloadLink = () =>
+    element().querySelector('a[data-android-link]')?.getAttribute('href') ?? null;
+
+  it('offers the download on the public host while no token is minted', async () => {
+    await render(NO_TOKENS);
+    expect(fixture.componentInstance['androidUrl']()).toBe(APK);
+  });
+
+  // The recorded `pageUrl` is on the public host of today; the others are derived from it.
+  for (const [name, pageUrl, origin] of [
+    ['the old host', undefined, 'https://public.qits.example.test'],
+    [
+      'the new host with its port',
+      'https://qits.public.example.test:8443/onboarding/?k=a#t=b',
+      'https://qits.public.example.test:8443',
+    ],
+    ['no usable URL', 'not a URL', 'https://public.qits.example.test'],
+    [
+      'a URL that is not https',
+      'http://qits.public.example.test/onboarding/',
+      'https://public.qits.example.test',
+    ],
+  ] as const) {
+    it(`links the download for a token whose pageUrl has ${name}`, async () => {
+      await render(NO_TOKENS);
+      await mintDevice(pageUrl === undefined ? {} : { pageUrl });
+      const key = downloadKeyOf(recordedMint().token);
+      expect(downloadLink()).toBe(androidAppUrl(origin, key));
+    });
+  }
 
   it('starts a new mint’s wizard at step 1', async () => {
     await render(NO_TOKENS);
