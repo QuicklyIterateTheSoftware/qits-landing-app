@@ -11,8 +11,7 @@ import {
 } from '@angular/core';
 
 /**
- * How often a running CI run is read again for its live step's output (qits-2321). An
- * orchestrator process run is not polled: its run and step events announce it (qits-2472).
+ * How often a running CI run is read again for its live step's output (qits-2321).
  */
 export const RUNNING_RUN_POLL_MS = 10_000;
 
@@ -32,7 +31,9 @@ export interface PollWhileOptions {
  * live output until qits-ci was retired), and what the public ingress does (`public-edge-read.ts`,
  * qits-5261), and the memory, CPU and storage of the nodes, which their agents send every 15 s
  * (`node-resources-read.ts`, qits-5331), and how many tests a running release step ran so far
- * (`core/release/live-step-tests.ts`, qits-5228). So while `active()` holds AND the document is visible,
+ * (`core/release/live-step-tests.ts`, qits-5228), and what qits-5566 took off the events as
+ * measurement or progress: the use of the targets (`nodes-menu.ts`) and the steps of a running
+ * process run (`orchestrator-process.page.ts`). So while `active()` holds AND the document is visible,
  * `refresh` runs every `everyMs`; it stops as soon as either ends (a finished flow, a hidden tab)
  * and starts again when both hold. Everything an event does announce still follows the event
  * (`refreshOn`), never this.

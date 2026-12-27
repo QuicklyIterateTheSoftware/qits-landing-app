@@ -57,7 +57,11 @@ request, is no event; and the nodes' memory, CPU and storage, read again every 1
 visible (`NodeResourcesRead`, `NODE_RESOURCES_POLL_MS`, qits-5331): the agents send them as often and
 nodes-control announces none; and how many tests a running release step ran so far, read again every
 10 s while a running build or automation step is on the page and the page visible (`liveStepTests`,
-`STEP_TESTS_POLL_MS`, `core/release/live-step-tests.ts`, qits-5228). A subscriber narrows by
+`STEP_TESTS_POLL_MS`, `core/release/live-step-tests.ts`, qits-5228); and since qits-5566, as
+measurements and progress are no events: the use of the nodes, read again every 5 s while the top
+bar's nodes menu is on a visible page (`USAGE_POLL_MS`), and the process run on show, every 5 s while
+it is RUNNING and the page visible (`PROCESS_RUN_POLL_MS`). Both ask again only after the last
+answer, and at once when the tab is shown again. A subscriber narrows by
 event name and by the ids the payload names (`payloadIds`: project, request, run, work
 item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project
 only by its slug, through `core/events/project-ref.ts`, qits-4958: `projectSlug`, else a `projectId`
@@ -106,8 +110,8 @@ item page its own data when the event names the item (`entities[].qualifiedId`),
 `EntityCommented` naming it (`qualifiedId`; qits-1660). `WorkspaceActivity` (the work
 pages' open workspaces and ACTIVE agents) follows qits-workspaces' agent events (`ACTIVE_AGENT_EVENTS`), not `EntityTransitioned`. The
 Orchestrator process page follows qits-orchestrator's `PROCESS_RUN_EVENTS`
-(`core/orchestrator/process-events.ts`): its runs by `kind`, the shown run by `runId`, the open
-step by `runId` and `stepId` (`ofProcess`, `ofRun`, `ofStep`; qits-2472). The refinement room
+(`core/orchestrator/process-events.ts`): its runs by `kind`, the shown run by `runId`
+(`ofProcess`, `ofRun`; qits-2472); the steps of a running run by the clock above. The refinement room
 follows qits-projects' `RefinementRoomChanged` (qits-3088, `core/refinement/room-events.ts`) by
 `refinementId` and `kind`, a room of its item opened or discarded elsewhere by `workId` or
 `qualifiedId`. Known gaps, where
@@ -1479,12 +1483,12 @@ its second press sends `{ dryRun: false }`
 (`start-orchestrator-run`), both through `qitsMutation`, `online-only`, never disabled while a run is
 active: a 409 is said in the service's words and the newest run shown, a 403 says the role, anything
 else that whether a run started is not known (`explainStart`, `core/orchestrator/process-runs.ts`).
-Staleness (qits-2472): nothing is polled. `ProcessRunChanged` (a run opened or closed) of the
+Staleness (qits-2472): `ProcessRunChanged` (a run opened or closed) of the
 process reads the runs again, so a run started elsewhere (gc's deploy trigger, another operator)
-appears, and a page without `?run=` shows the newest and follows it; `ProcessRunChanged` or
-`ProcessRunStepChanged` naming the shown run reads it again, without bodies; a
-`ProcessRunStepChanged` naming the open step reads its call again (`core/orchestrator/process-events.ts`,
-each resource's `refreshOn`). A failed read again keeps the run on screen and says so. The pact
+appears, and a page without `?run=` shows the newest and follows it; naming the shown run, it reads
+that again, without bodies (`core/orchestrator/process-events.ts`, each resource's `refreshOn`). No
+event tells of a step (qits-5566): while the shown run is RUNNING and the page visible, the run alone
+is read again every 5 s (`pollWhile`), and the open step's call once the run has another status for it. A failed read again keeps the run on screen and says so. The pact
 (`processes.operations.pact.spec.ts`, its own part of the orchestrator pact, the only one since qits-2477,
 `assertPactPart`) reads the process in "the gc process", the runs, the run and `artifacts.plan`'s
 step in "a finished gc dry run", the runs in "the gc process before its first run" (`[]`), the runs
@@ -1565,10 +1569,10 @@ storage, release memory (while it offers any) and slots bars (in use of its tota
 used / reserved: workspaces, desk, `nodeSlots`). The slots are qits-system's targets
 (`TARGET_LIST`, interaction `show-node-slots`), read on the first opening and joined to the use by
 the target's name; while they load, or when they are refused, the rows show no slots bar and the
-fleet line no slots. It reads the use again after `TargetLeaseChanged`,
-`TargetConnectionChanged` and `TargetRenamed`, and the targets, once read, after `TARGET_EVENTS`; a
-`TargetUsageChanged` (each runner's figures, at most every 5 s) is laid over its node from the
-payload (`withSample`, `core/system/target-usage.ts`), with no read. `openRoute` answers its use
+fleet line no slots. It reads the use again every 5 s while the page is visible, one request at a
+time (`pollWhile`, `USAGE_POLL_MS`, qits-5566: the figures are measurements, so no event tells them),
+and after no event; a 403 ends that until the menu is opened again, and a failed read again keeps the
+last figures and says so in the panel. The targets, once read, it reads again after `TARGET_EVENTS`. `openRoute` answers its use
 read as a frame read (`nodes`, default "a target reporting its usage"); nothing opens its panel
 there, so the targets read is its own spec's. The agents menu sits at the
 sidebar's foot on every page (qits-5418), below it, while a project is open, in every layer, Settings (the gear's

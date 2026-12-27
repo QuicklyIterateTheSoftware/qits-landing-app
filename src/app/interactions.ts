@@ -1001,7 +1001,8 @@ export const INTERACTIONS = {
   'show-node-slots': 'Opening the nodes menu shows each node’s slots and the connected runners',
   /**
    * `nodes-menu.ts` via `TARGETS_USAGE` (qits-3963): the top bar's nodes icon shows the busiest
-   * node's CPU, and its panel each node's CPU, memory, storage, online state and leases.
+   * node's CPU, and its panel each node's CPU, memory, storage, online state and leases, read again
+   * every 5 s while the page is visible (qits-5566).
    */
   'show-nodes-usage': 'The nodes menu shows each node’s live CPU, memory, storage and leases',
   /**
@@ -1085,8 +1086,8 @@ export const INTERACTIONS = {
    * `orchestrator-process.page.ts` via `PROCESS_LIST`, `PROCESS_RUNS` and `PROCESS_RUN` (qits-2359):
    * the Orchestrator section's process page shows the process, its latest runs and the shown run's
    * steps, the run read without bodies (`bodies=false`), for any process (gc; scan and sbom-check,
-   * qits-2490). Refresh reads them again, and qits-orchestrator's run events read them again
-   * (qits-2472).
+   * qits-2490). Refresh reads them again, qits-orchestrator's run events read them again
+   * (qits-2472), and the run alone is read again every 5 s while it runs (qits-5566).
    */
   'show-orchestrator-process':
     'A process page shows the process, its latest runs and the shown run’s steps',

@@ -7,6 +7,7 @@ import {
   type ScreenshotKind,
 } from '@qits/angular/testing/browser';
 import { page, userEvent } from 'vitest/browser';
+import { PROCESS_RUN_POLL_MS } from '$core/orchestrator/process-events';
 import { goldenMaster } from '../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -33,15 +34,13 @@ const RUNS = '/orchestrator/api/processes/gc/runs';
 const RUN = (id = RUN_ID) => `/orchestrator/api/runs/${id}?bodies=false`;
 const STEP = `/orchestrator/api/runs/${RUN_ID}/steps/${STEP_ID}`;
 const PATH = '/orchestrator/processes/gc';
-/** Longer than the 10 s the page once polled a running run at (qits-2472 replaced the poll). */
-const PAST_A_POLL_MS = 30_000;
 
 /**
  * Screenshots of the Orchestrator section's process page (qits-2359) inside the shell
  * (`openRoute`), with no project open, its reads answered with qits-orchestrator's recordings: the
  * process from "the gc process"; a finished dry run's list, run (without bodies) and its
  * `artifacts.plan` step whole from "a finished gc dry run" (`finished`, `step`); a running real run
- * from "a running gc run" (`running`, a fake clock showing it is never polled; its 409 is the refused
+ * from "a running gc run" (`running`, read again by a fake clock, qits-5566; its 409 is the refused
  * start, `refused`); no run from "the gc process before its first run" (`empty`); and a start's
  * 202 from "no active gc run". A read still open (`loading`) and a 503 on the runs
  * (`unavailable`) are statuses only, as are a 404 on the runs (an unknown kind) and on a `?run=`.
@@ -357,14 +356,15 @@ describe('OrchestratorProcessPage (screenshots)', () => {
     await shootWhole(opened, 'running', width);
   });
 
-  it('reads a running run again only on Refresh, and keeps it through a failed read', async () => {
+  it('reads a running run again on a clock and on Refresh, and keeps it through a failed read', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     const { opened, view } = await render(RUNNING);
     await expect.element(card(opened, 'pins.dependencies')).toMatchTextContent('RUNNING');
-    // No poll: a running run is read again on its events (qits-2472), never on a clock.
-    vi.advanceTimersByTime(PAST_A_POLL_MS);
+    // No event tells of a step (qits-5566): the run is read again while it runs.
+    vi.advanceTimersByTime(PROCESS_RUN_POLL_MS);
     await opened.settled();
-    http.expectNone(RUN());
+    read(RUN()).flush(await goldenMaster(RUNNING, 'getProcessRun', ORCHESTRATOR));
+    await opened.settled();
     // A failed read again keeps the run on screen and says so.
     await view.getByRole('button', { name: 'Refresh' }).click();
     await opened.settled();

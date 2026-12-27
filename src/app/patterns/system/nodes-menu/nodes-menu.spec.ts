@@ -1,15 +1,15 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { QITS_DOMAIN_EVENTS } from '@qits/angular';
+import { QITS_DOMAIN_EVENTS, QitsStaleReads } from '@qits/angular';
 import { filter, Subject } from 'rxjs';
 import { client as systemClient } from '../../../api/system/client.gen';
 import { provideHeyApiClient } from '../../../api/system/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
-import { USAGE_EVENT, USAGE_REFRESH_EVENTS } from '$core/system/target-usage';
+import { USAGE_POLL_MS } from '$core/system/target-usage';
 import { systemGoldenMaster } from '../../../../testing/golden-masters';
-import type { TargetEntry } from '$core/system/targets.consumes';
+import type { TargetEntry, TargetsUsage } from '$core/system/targets.consumes';
 import { CONNECTED_WITH_LEASES, REPORTING_USAGE } from '../../../../testing/system-states';
 import { NodesMenu } from './nodes-menu';
 
@@ -195,47 +195,138 @@ describe('NodesMenu', () => {
     expect(panel.querySelector('[data-testid="node-slots"]')).not.toBeNull();
   });
 
-  it('lays a TargetUsageChanged over its node without reading again', async () => {
-    const { fixture, element, panel } = await rendered();
-    expect(asked).toContainEqual([USAGE_EVENT]);
-    events.next({
-      id: 'e1',
-      name: USAGE_EVENT,
-      payload: JSON.stringify({
-        // As qits-system sends it: the id and the name. The menu goes by the name.
-        targetId: '00000000-0000-4000-8000-0000000000ff',
-        targetName: 'lab',
-        cpuBusyPercent: 91.2,
-        cpuCount: 16,
-        memoryUsedBytes: 16 * 1024 ** 3,
-        memoryTotalBytes: 32 * 1024 ** 3,
-        diskUsedBytes: 256 * 1024 ** 3,
-        diskTotalBytes: 512 * 1024 ** 3,
-        sampledAt: '2099-01-01T00:00:00Z',
-      }),
-    } as DomainEvent);
-    fixture.detectChanges();
-    await settle();
-    http.expectNone(USAGE);
-    expect(text(panel)).toContain('91.2% of 16 cores');
-    expect(text(panel)).toContain('16.0 GiB / 32.0 GiB');
-    expect(element.querySelector('[data-testid="nodes-ring"]')?.getAttribute('data-busiest')).toBe(
-      '91',
-    );
-  });
+  describe('the clock (qits-5566)', () => {
+    let visibility: DocumentVisibilityState;
 
-  it('reads the use again after a lease or connection event', async () => {
-    const { fixture } = await rendered();
-    expect(asked).toContainEqual(USAGE_REFRESH_EVENTS);
-    vi.useFakeTimers();
-    events.next({ id: 'e2', name: 'TargetLeaseChanged' } as DomainEvent);
-    vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
-    vi.useRealTimers();
-    fixture.detectChanges();
-    await settle();
-    fixture.detectChanges();
-    await settle();
-    http.expectOne(USAGE).flush(systemGoldenMaster(REPORTING_USAGE, 'getTargetsUsage'));
+    beforeEach(() => {
+      visibility = 'visible';
+      vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    const recorded = () => systemGoldenMaster<TargetsUsage>(REPORTING_USAGE, 'getTargetsUsage');
+    /** The recorded answer, each node's CPU at `busyPercent`. */
+    const at = (busyPercent: number) => {
+      const usage = recorded();
+      return {
+        ...usage,
+        targets: usage.targets?.map((node) => ({ ...node, cpu: { ...node.cpu, busyPercent } })),
+      };
+    };
+    type Rendered = Awaited<ReturnType<typeof rendered>>;
+    async function drawn({ fixture }: Pick<Rendered, 'fixture'>) {
+      for (let turn = 0; turn < 3; turn++) {
+        await settle();
+        fixture.detectChanges();
+      }
+    }
+    /** Lets `ms` pass on the poll's clock. */
+    async function pass(menu: Pick<Rendered, 'fixture'>, ms: number) {
+      vi.advanceTimersByTime(ms);
+      await drawn(menu);
+    }
+    async function show(menu: Rendered, state: DocumentVisibilityState) {
+      visibility = state;
+      document.dispatchEvent(new Event('visibilitychange'));
+      await drawn(menu);
+    }
+    const ring = ({ element }: Rendered) =>
+      element.querySelector('[data-testid="nodes-ring"]')?.getAttribute('data-busiest');
+
+    it('reads the use again every 5 s and shows the new figures', async () => {
+      const menu = await rendered();
+      await pass(menu, USAGE_POLL_MS - 1);
+      http.expectNone(USAGE);
+      await pass(menu, 1);
+      http.expectOne(USAGE).flush(at(91.2));
+      await drawn(menu);
+      expect(text(menu.panel)).toContain('91.2% of 16 cores');
+      expect(ring(menu)).toBe('91');
+    });
+
+    it('asks the stream for no event of the use: neither figures nor leases', async () => {
+      await rendered();
+      expect(asked.flat()).not.toContain('TargetUsageChanged');
+      events.next({ id: 'e2', name: 'TargetLeaseChanged' } as DomainEvent);
+      await new Promise((resolve) => setTimeout(resolve, REFRESH_DEBOUNCE_MS + 50));
+      http.expectNone(USAGE);
+    });
+
+    it('waits for a slow answer instead of asking again', async () => {
+      const menu = await rendered();
+      await pass(menu, USAGE_POLL_MS);
+      const slow = http.expectOne(USAGE);
+      await pass(menu, 4 * USAGE_POLL_MS);
+      http.expectNone(USAGE);
+      expect(slow.cancelled).toBe(false);
+      slow.flush(at(50));
+      await drawn(menu);
+      await pass(menu, USAGE_POLL_MS);
+      http.expectOne(USAGE).flush(at(60));
+      await drawn(menu);
+      expect(ring(menu)).toBe('60');
+    });
+
+    it('reads nothing while the tab is hidden, and at once when it is shown again', async () => {
+      const menu = await rendered();
+      await show(menu, 'hidden');
+      await pass(menu, 20 * USAGE_POLL_MS);
+      http.expectNone(USAGE);
+      await show(menu, 'visible');
+      http.expectOne(USAGE).flush(at(70));
+      await drawn(menu);
+      expect(ring(menu)).toBe('70');
+    });
+
+    it('keeps the last figures through a failed read, says so, and goes on', async () => {
+      const menu = await rendered();
+      const said = () => text(menu.panel.querySelector('[data-testid="nodes-stale"]'));
+      await pass(menu, USAGE_POLL_MS);
+      http.expectOne(USAGE).flush(null, { status: 503, statusText: 'Service Unavailable' });
+      await drawn(menu);
+      expect(ring(menu)).toBe('43');
+      expect(said()).toBe('The last update did not arrive.');
+      // The menu says it, so the shell's note does not.
+      expect(TestBed.inject(QitsStaleReads).all()).toHaveLength(0);
+      await pass(menu, USAGE_POLL_MS);
+      http.expectOne(USAGE).flush(at(70));
+      await drawn(menu);
+      expect(said()).toBe('');
+      expect(ring(menu)).toBe('70');
+    });
+
+    it('stops for a person whose roles may not read it, until the next opening', async () => {
+      const fixture = TestBed.createComponent(NodesMenu);
+      fixture.detectChanges();
+      await settle();
+      http.expectOne(USAGE).flush(null, { status: 403, statusText: 'Forbidden' });
+      await drawn({ fixture });
+      await pass({ fixture }, 20 * USAGE_POLL_MS);
+      http.expectNone(USAGE);
+      document.dispatchEvent(new Event('visibilitychange'));
+      await drawn({ fixture });
+      http.expectNone(USAGE);
+      (fixture.nativeElement as HTMLElement).querySelector('button')!.click();
+      await drawn({ fixture });
+      http.expectOne(LIST).flush(null, { status: 403, statusText: 'Forbidden' });
+      http.expectOne(USAGE).flush(recorded());
+      await drawn({ fixture });
+      await pass({ fixture }, USAGE_POLL_MS);
+      http.expectOne(USAGE).flush(recorded());
+      await drawn({ fixture });
+    });
+
+    it('stops when the menu goes', async () => {
+      const menu = await rendered();
+      menu.fixture.destroy();
+      vi.advanceTimersByTime(20 * USAGE_POLL_MS);
+      await settle();
+      http.expectNone(USAGE);
+    });
   });
 
   it('shows no ring while the read fails, and reads again on opening', async () => {

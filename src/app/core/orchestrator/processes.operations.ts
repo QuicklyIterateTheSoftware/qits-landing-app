@@ -20,8 +20,8 @@ import {
  * section's process page (`OrchestratorProcessPage`), which reads through `qitsResource` and starts
  * a run through `qitsMutation`; `processes.operations.pact.spec.ts` binds each with the same
  * provider, operationId and `consumes`. Every door answers `qits:admin`, `qits:admin-agent`,
- * `qits:desk-admin`, `qits:system` and `qits:agent` only; anyone else gets a 403. qits-orchestrator
- * publishes no domain event.
+ * `qits:desk-admin`, `qits:system` and `qits:agent` only; anyone else gets a 403. qits-orchestrator's
+ * one event is about a whole run (`process-events.ts`).
  */
 
 /**
