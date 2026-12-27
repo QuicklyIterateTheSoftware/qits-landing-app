@@ -616,7 +616,7 @@ describe('ReleaseRequestPage', () => {
     const links = [...element.querySelectorAll('app-agent-name a')];
     expect(links).toHaveLength(5);
     expect(new Set(links.map((link) => link.getAttribute('href')))).toEqual(
-      new Set([`/projects/${agent.projectSlug}/releases/agents/${agentId}`]),
+      new Set([`/agents/${agentId}`]),
     );
   });
 

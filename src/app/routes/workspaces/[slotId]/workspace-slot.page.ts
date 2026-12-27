@@ -1,12 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  PLATFORM_ID,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -17,8 +10,6 @@ import {
   type QitsRefreshOn,
 } from '@qits/angular';
 import { map } from 'rxjs';
-import { SelectedProject } from '$core/projects/selected-project';
-import { SelectedWork } from '$core/work/selected-work';
 import { loadState } from '$core/resources/load-state';
 import { isMissing } from '$core/resources/resource-family';
 import { isAdhoc } from '$core/workspaces/adhoc';
@@ -40,7 +31,7 @@ import { StartingLog } from '$patterns/workspaces/starting-log/starting-log';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /**
- * One workspace slot, at `/projects/<slug>/workspaces/<slot id>` (epic qits-1230), ported from
+ * One workspace slot, at `/workspaces/<slot id>` (epic qits-1230), ported from
  * qits-workspaces-frontend's workspace page. A slot hosts agents and runs one working agent at a
  * time. Its status strip (container, runner, daemon, how many agents) with the container's verbs
  * (`app-container-actions`: start or stop, recreate; read again after each; a stop or recreate is
@@ -135,7 +126,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                   </p>
                   <ul class="m-0 flex list-none flex-col gap-2 p-0" [qitsEntityList]="hosted">
                     @for (agent of agents(); track agent.agentId) {
-                      <li><app-agent-row [agent]="agent" [slug]="slug()" /></li>
+                      <li><app-agent-row [agent]="agent" /></li>
                     }
                   </ul>
                 </ui-spinner>
@@ -159,17 +150,9 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
   `,
 })
 export class WorkspaceSlotPage {
-  private readonly selected = inject(SelectedProject);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** Keeps the project's work, and with it the needs its agent rows show (qits-2494), current. */
-  constructor() {
-    inject(SelectedWork).followTransitions(inject(DestroyRef));
-  }
-
   private readonly leaders = inject(AdhocLeaders);
-
-  protected readonly slug = computed(() => this.selected.slug());
 
   /** The slot's row id in the URL. */
   protected readonly slotId = toSignal(

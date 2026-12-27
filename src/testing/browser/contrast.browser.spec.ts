@@ -105,16 +105,8 @@ async function workBoard(http: HttpTestingController): Promise<OpenedRoute> {
   await page.viewport(1040, 3400);
   const opened = await openRoute((project) => `/projects/${project.slug}/work/in-progress`, {
     work: 'unanswered',
+    agents: 'a project with agents bound to work items',
   });
-  http
-    .expectOne('/workspaces/api/agents?state=ACTIVE')
-    .flush(
-      await goldenMaster(
-        'a project with agents bound to work items',
-        'listAgents',
-        'qits-workspaces',
-      ),
-    );
   workListReads(http, opened.project.slug).flush(
     await goldenMaster('a project with work in every status', 'listProjectWork'),
   );
@@ -300,10 +292,9 @@ const CASES: Case[] = [
       await page.viewport(1140, 1300);
       const drafted = 'an agent with a saved prompt draft';
       const agent = await goldenMaster(drafted, 'getAgent', 'qits-workspaces');
-      const opened = await openRoute(
-        (project) => `/projects/${project.slug}/releases/agents/${agent.agentId}/chat`,
-        { agents: 'an agent whose workspace is starting' },
-      );
+      const opened = await openRoute((project) => `/agents/${agent.agentId}/chat`, {
+        agents: 'an agent whose workspace is starting',
+      });
       http.expectOne(`/workspaces/api/agents/${agent.agentId}`).flush(agent);
       await opened.settled();
       http

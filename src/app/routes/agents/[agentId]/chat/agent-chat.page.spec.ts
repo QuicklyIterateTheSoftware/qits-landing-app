@@ -4,9 +4,9 @@ import { PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { client as workspacesClient } from '../../../../../../../api/workspaces/client.gen';
-import { provideHeyApiClient } from '../../../../../../../api/workspaces/client/client.gen';
-import { client as workspaceDaemonClient } from '../../../../../../../api/workspace-daemon/client.gen';
+import { client as workspacesClient } from '../../../../api/workspaces/client.gen';
+import { provideHeyApiClient } from '../../../../api/workspaces/client/client.gen';
+import { client as workspaceDaemonClient } from '../../../../api/workspace-daemon/client.gen';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { NEVER } from 'rxjs';
 import { EVENT_SOURCE, type EventSourceLike } from '$core/events/domain-events';
@@ -16,9 +16,9 @@ import { PickedContext } from '$core/workspaces/picked-context';
 import {
   workspaceDaemonGoldenMaster,
   workspacesGoldenMaster,
-} from '../../../../../../../../testing/golden-masters';
-import { adhocAgent, stopped, waiting } from '../../../../../../../../testing/adhoc';
-import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
+} from '../../../../../testing/golden-masters';
+import { adhocAgent, stopped, waiting } from '../../../../../testing/adhoc';
+import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
 import { AgentChatPage, TRANSCRIPT_POLL_MS } from './agent-chat.page';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -52,7 +52,7 @@ describe('AgentChatPage', () => {
         { provide: PLATFORM_ID, useValue: 'browser' },
         provideRouter([
           {
-            path: 'projects/:slug/releases/agents/:agentId',
+            path: 'agents/:agentId',
             children: [
               { path: 'chat', component: AgentChatPage },
               { path: 'files', children: [] },
@@ -107,7 +107,7 @@ describe('AgentChatPage', () => {
 
   /** Opens the tab; with a slot, it reads the agent's transcript through the agent proxy. */
   async function open() {
-    await harness.navigateByUrl(`/projects/contract/releases/agents/${agentId}/chat`);
+    await harness.navigateByUrl(`/agents/${agentId}/chat`);
     await settle();
     harness.detectChanges();
   }
@@ -196,7 +196,7 @@ describe('AgentChatPage', () => {
     element().querySelector<HTMLButtonElement>(`[aria-label="Open ${file.path}:3-4"]`)!.click();
     await settle();
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/contract/releases/agents/${agentId}/files?path=${encodeURIComponent(file.path)}&lines=3-4`,
+      `/agents/${agentId}/files?path=${encodeURIComponent(file.path)}&lines=3-4`,
     );
   });
 
@@ -214,7 +214,7 @@ describe('AgentChatPage', () => {
     await open();
     http.expectOne(LOG).flush(workspaceDaemonGoldenMaster(TURNS, 'getCommandLog'));
     await answerDraft();
-    await harness.navigateByUrl(`/projects/contract/releases/agents/${agentId}`);
+    await harness.navigateByUrl(`/agents/${agentId}`);
     vi.advanceTimersByTime(TRANSCRIPT_POLL_MS * 2);
     await settle();
     http.expectNone(LOG);

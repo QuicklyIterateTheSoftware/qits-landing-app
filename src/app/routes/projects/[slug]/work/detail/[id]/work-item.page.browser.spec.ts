@@ -871,7 +871,7 @@ describe('WorkItemPage (screenshots)', () => {
     });
 
     // qits-5034: who holds the ticket is chosen, not typed.
-    it('list-assignable-users: Edit’s Assignee field lists the users and the live agents', async () => {
+    it('list-assignable-users: Edit’s Assignee field lists the users, and says that no agent lives', async () => {
       const { element, frame, opened } = await render(REPORTED, TICKET, true);
       await userEvent.click(element.getByRole('button', { name: 'Edit', exact: true }));
       await userEvent.click(element.getByRole('combobox', { name: 'Assignee' }));
@@ -882,18 +882,9 @@ describe('WorkItemPage (screenshots)', () => {
         'qits-idp',
       );
       http.expectOne('/idp/api/user-subjects').flush(users);
-      // Every project's live agents (qits-5428).
-      http
-        .expectOne('/workspaces/api/agents?state=ACTIVE')
-        .flush(
-          await goldenMaster(
-            'a project with agents bound to work items',
-            'listAgents',
-            'qits-workspaces',
-          ),
-        );
       await answered();
       const { username } = users[0];
+      await expect.element(element).toMatchTextContent('This project has no live agents.');
       await expect.element(element.getByRole('option', { name: username })).toBeVisible();
       await commands.parkPointer();
       await fitWholePage(opened);

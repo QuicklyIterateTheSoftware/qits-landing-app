@@ -79,11 +79,9 @@ import { AgentName } from '$patterns/agents/agent-name/agent-name';
             ],
           }"
           >switched {{ request().deployHold ? 'on' : 'off' }} by
-          <app-agent-name
-            [name]="by"
-            [agentId]="request().deployHoldByAgentId"
-            [project]="request().projectSlug"
-          />{{ since() }}</span
+          <app-agent-name [name]="by" [agentId]="request().deployHoldByAgentId" />{{
+            since()
+          }}</span
         >
       }
       @if (failure(); as failure) {

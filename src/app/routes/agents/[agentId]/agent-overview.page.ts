@@ -20,11 +20,10 @@ import {
   sourceMark,
 } from '@qits/angular';
 import {
-  affectsReleaseRequests,
+  affectsAnyReleaseRequests,
   RELEASE_REQUEST_EVENTS,
 } from '$core/projects/release-request-events';
 import { requestStateLabel, requestTone } from '$core/projects/release-request-states';
-import { SelectedProject } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
 import { relativeSince } from '$core/workspaces/agent-labels';
 import {
@@ -36,9 +35,9 @@ import {
 } from '$core/workspaces/agent-overview';
 import type { AgentReleaseRequest } from '$core/workspaces/agent-overview.consumes';
 import { AGENT_RELEASE_REQUESTS, AGENT_WORK } from '$core/workspaces/agent-overview.operations';
-import { LIST_PROJECT_ACTIVE_AGENTS } from '$core/workspaces/agents.operations';
+import { ACTIVE_AGENTS } from '$core/workspaces/agents.operations';
 import { OPEN_AGENT } from '$core/workspaces/open-agent';
-import { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
+import { ActiveAgents } from '$core/workspaces/active-agents';
 import { AgentWaitLine } from '$patterns/agents/agent-wait/agent-wait';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
@@ -50,17 +49,17 @@ import { Tag } from '$ui/components/tag/tag';
  * An agent's Overview tab, at its bare address (qits-5254): what the `qits` CLI shows above an
  * agent's terminal. The work assigned to the agent in every project (open items first, each linked
  * in its own project, qits-5428), the release requests it takes
- * part in (as qits-release orders them: open first, then the newest; read a chunk at a time, one more
+ * part in, in every project too (qits-5418; as qits-release orders them: open first, then the newest; read a chunk at a time, one more
  * than shows, which says whether there are more) and its open waits, each with
  * since when and until when. A long list shows in chunks (`OVERVIEW_CHUNK`).
  *
- * The agent is the layout's (`OPEN_AGENT`), the waits the project's ACTIVE agents'
- * (`ProjectActiveAgents`, the shell's one read; an agent that is not ACTIVE holds none). In the
+ * The agent is the layout's (`OPEN_AGENT`), the waits the ACTIVE agents'
+ * (`ActiveAgents`, the shell's one read; an agent that is not ACTIVE holds none). In the
  * browser only.
  *
  * Staleness (qits-1270): `AGENT_WORK_EVENTS` of any project → the work;
- * `RELEASE_REQUEST_EVENTS` about the open project (`affectsReleaseRequests`) → the requests; both the resources'
- * own `refreshOn`, debounced. The waits follow `ProjectActiveAgents`. Not announced: an item renamed.
+ * `RELEASE_REQUEST_EVENTS` of any project (`affectsAnyReleaseRequests`) → the requests; both the resources'
+ * own `refreshOn`, debounced. The waits follow `ActiveAgents`. Not announced: an item renamed.
  */
 @Component({
   selector: 'app-agent-overview-page',
@@ -161,14 +160,23 @@ import { Tag } from '$ui/components/tag/tag';
               [qitsEntity]="request"
               entityKey="qualifiedId"
             >
-              <a
-                class="font-mono text-xs text-fg no-underline hover:underline"
-                [qitsExit]="openingRequest.open"
-                [exitParams]="{ slug: slug(), requestId: request.qualifiedId ?? '' }"
-                [fieldOf]="request"
-                qitsField="qualifiedId"
-                >{{ request.qualifiedId }}</a
-              >
+              @if (request.projectSlug; as slug) {
+                <a
+                  class="font-mono text-xs text-fg no-underline hover:underline"
+                  [qitsExit]="openingRequest.open"
+                  [exitParams]="{ slug, requestId: request.qualifiedId ?? '' }"
+                  [fieldOf]="request"
+                  qitsField="qualifiedId"
+                  >{{ request.qualifiedId }}</a
+                >
+              } @else {
+                <span
+                  class="font-mono text-xs text-fg"
+                  [fieldOf]="request"
+                  qitsField="qualifiedId"
+                  >{{ request.qualifiedId }}</span
+                >
+              }
               <span class="text-fg" [fieldOf]="request" qitsField="repoName">{{
                 request.repoName
               }}</span>
@@ -235,10 +243,9 @@ import { Tag } from '$ui/components/tag/tag';
   `,
 })
 export class AgentOverviewPage {
-  private readonly selected = inject(SelectedProject);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly open = inject(OPEN_AGENT);
-  protected readonly active = inject(ProjectActiveAgents);
+  protected readonly active = inject(ActiveAgents);
 
   protected readonly openingItem = outcomes('open-agent-assigned-item', {
     open: exit('projects/:slug/work/detail/:id'),
@@ -247,14 +254,6 @@ export class AgentOverviewPage {
   protected readonly openingRequest = outcomes('open-agent-release-request', {
     open: exit('projects/:slug/releases/requests/:requestId'),
   });
-
-  /** The open project's slug, the exits' param. */
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
-
-  /** The open project's slug, in the browser only: the reads wait for it. */
-  private readonly project = computed(() =>
-    this.browser ? this.selected.project()?.slug : undefined,
-  );
 
   private readonly assigneeId = computed(() => this.open.agent()?.agentId ?? undefined);
 
@@ -278,19 +277,15 @@ export class AgentOverviewPage {
   protected readonly requests = qitsResource(
     AGENT_RELEASE_REQUESTS,
     () => {
-      const projectId = this.project();
       const agent = this.participant();
-      return projectId && agent
-        ? { path: { projectId }, query: { state: 'all', agent, limit: this.requestsLimit() + 1 } }
+      return this.browser && agent
+        ? { query: { state: 'all' as const, agent, limit: this.requestsLimit() + 1 } }
         : undefined;
     },
     {
       refreshOn: {
         names: RELEASE_REQUEST_EVENTS,
-        when: (event) => {
-          const project = this.project();
-          return !!project && affectsReleaseRequests(event, project, this.taken());
-        },
+        when: (event) => affectsAnyReleaseRequests(event, this.taken()),
       },
     },
   );
@@ -317,7 +312,7 @@ export class AgentOverviewPage {
   protected readonly workState = computed(() => loadState(this.work));
   protected readonly requestsState = computed(() => loadState(this.requests));
   protected readonly waitsState = computed(() => loadState(this.active.resource));
-  protected readonly waitsSource = sourceMark(LIST_PROJECT_ACTIVE_AGENTS);
+  protected readonly waitsSource = sourceMark(ACTIVE_AGENTS);
 
   private readonly workLimit = signal(OVERVIEW_CHUNK);
   protected readonly shownWork = computed(() => this.items().slice(0, this.workLimit()));

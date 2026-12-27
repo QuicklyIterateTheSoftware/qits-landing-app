@@ -14,56 +14,43 @@ import {
   GET_AGENT_ACTIVE_PROCESS,
   GET_NAMED_AGENT,
   GET_SLOT,
+  LIST_ACTIVE_SLOTS,
+  LIST_ALL_ACTIVE_AGENTS,
   LIST_ITEM_AGENTS,
   LIST_REFERABLE_AGENTS,
-  LIST_PROJECT_AGENTS,
-  LIST_PROJECT_SLOTS,
   LIST_SLOT_AGENTS,
-  PROJECT_AGENTS,
 } from './agents.consumes';
 
 /**
  * qits-workspaces' reads behind the workspace pages, each declared once as an operation a page
  * reads through `qitsResource` (qits-2145) instead of through the former `AgentsStore`: the
- * project's Agents page (`project-agents.page.ts`, qits-2143), and since qits-2146 an agent's page
+ * Agents page (`agents.page.ts`, qits-2143), and since qits-2146 an agent's page
  * and its tabs, a slot's page and a work item's old agent address. Each carries its provider and
  * operationId, which the pages' data marks (qits-2141) name as the source of what they show, and
  * its `consumes` from `agents.consumes.ts`; `agents.operations.pact.spec.ts` binds each with the
  * same three.
  */
 
-/** The wrapper's ACTIVE slots (`listWorkspaces?repositoryId=`), the page's Workspaces heading. */
-export const LIST_WRAPPER_SLOTS = qitsOperation({
+/** The ACTIVE slots of all projects (`listWorkspaces`), the Agents page's Workspaces heading. */
+export const ACTIVE_SLOTS = qitsOperation({
   provider: 'qits-workspaces-goservice',
   operationId: 'listWorkspaces',
   method: 'GET',
   call: listWorkspaces,
-  consumes: LIST_PROJECT_SLOTS,
+  consumes: LIST_ACTIVE_SLOTS,
 });
 
 /**
- * Every agent (`listAgents`, unfiltered), of which the page keeps the wrapper's that are not
- * removed: how many agents each slot hosts, and whose lifecycle events read the slots again.
+ * The ACTIVE agents of all projects with their waits and attention (`listAgents?state=ACTIVE`), as
+ * `ActiveAgents` reads them for the whole app. Always with the state: without it the answer holds
+ * every agent there ever was.
  */
-export const LIST_WRAPPER_AGENTS = qitsOperation({
+export const ACTIVE_AGENTS = qitsOperation({
   provider: 'qits-workspaces-goservice',
   operationId: 'listAgents',
   method: 'GET',
   call: listAgents,
-  consumes: LIST_PROJECT_AGENTS,
-});
-
-/**
- * The project's ACTIVE agents with their waits and attention
- * (`listAgents?projectId=&state=ACTIVE`), the page's Active agents heading: the same request as the
- * agents menu's (`ProjectActiveAgents`), made by the page on its own.
- */
-export const LIST_PROJECT_ACTIVE_AGENTS = qitsOperation({
-  provider: 'qits-workspaces-goservice',
-  operationId: 'listAgents',
-  method: 'GET',
-  call: listAgents,
-  consumes: PROJECT_AGENTS,
+  consumes: LIST_ALL_ACTIVE_AGENTS,
 });
 
 /**

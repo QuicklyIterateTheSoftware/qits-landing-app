@@ -23,7 +23,7 @@ import { requestsInEveryState } from '../../../../testing/release-request';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { SelectedProject } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
-import { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
+import { ActiveAgents } from '$core/workspaces/active-agents';
 import { activityChip, AgentsMenu, clockTime } from './agents-menu';
 
 /**
@@ -39,7 +39,7 @@ import { activityChip, AgentsMenu, clockTime } from './agents-menu';
   />`,
 })
 class Host {
-  protected readonly active = inject(ProjectActiveAgents);
+  protected readonly active = inject(ActiveAgents);
   protected readonly state = computed(() => loadState(this.active.resource));
   readonly chosen = signal(0);
 }
@@ -51,16 +51,16 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
  * `AgentsMenu` on inline agents: the pinned `@qits/workspaces-golden-masters` holds no waits or
  * attention yet (state `a project with agents needing attention` comes with its bump), so the
  * agents here are written out. The project is qits-projects' recorded one and
- * its release requests are qits-release's. The menu is drawn as the shell draws it (`Host`), handed `ProjectActiveAgents`' resource;
+ * its release requests are qits-release's; one case has no project open (qits-5418). The menu is drawn as the shell draws it (`Host`), handed `ActiveAgents`' resource;
  * the open project's release requests are `ProjectReleaseRequests`' (qits-2146).
  */
 describe('AgentsMenu', () => {
   let http: HttpTestingController;
   let events: Subject<DomainEvent>;
-  const project = signal<{ id: string; name: string; slug: string } | undefined>(undefined);
   const recorded = goldenMaster('a project exists', 'getProject').project;
+  const project = signal<typeof recorded | undefined>(undefined);
   const slug = recorded.slug;
-  const agentsUrl = `/workspaces/api/agents?projectId=${recorded.slug}&state=ACTIVE`;
+  const agentsUrl = `/workspaces/api/agents?state=ACTIVE`;
   const requestsUrl = `/release/api/projects/${recorded.slug}/release-requests`;
   const noRequests = { requests: [] };
   const requestsAnswer = { requests: requestsInEveryState() };
@@ -87,7 +87,10 @@ describe('AgentsMenu', () => {
         },
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
         provideSignedInAs(),
-        { provide: SelectedProject, useValue: { project, slug: signal(slug), url: signal('') } },
+        {
+          provide: SelectedProject,
+          useValue: { project, slug: computed(() => project()?.slug), url: signal('') },
+        },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -115,7 +118,7 @@ describe('AgentsMenu', () => {
     fixture.detectChanges();
     await settle();
     http.expectOne(agentsUrl).flush({ agents });
-    http.expectOne(requestsUrl).flush(requests);
+    if (project()) http.expectOne(requestsUrl).flush(requests);
     await settle();
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
@@ -137,17 +140,50 @@ describe('AgentsMenu', () => {
     attention: { code, reason: `because ${code}`, since: '2026-10-28T10:00:00Z', ...extra },
   });
 
-  it('is hidden while no project is open, and reads nothing', async () => {
+  it('lists every project’s agents with no project open, each link into the right project', async () => {
     project.set(undefined);
-    const fixture = TestBed.createComponent(Host);
-    fixture.detectChanges();
-    const menu = (fixture.nativeElement as HTMLElement).querySelector('app-agents-menu')!;
-    expect(menu.classList.contains('hidden')).toBe(true);
-    // Not rendered at all: no trigger a person cannot reach (qits-2225).
-    expect(menu.querySelector('ui-dropdown, a')).toBeNull();
-    await settle();
-    http.expectNone(agentsUrl);
-    http.expectNone(requestsUrl);
+    const wait = (id: string, subjectKind: string, extra: object) => ({
+      id,
+      subjectKind,
+      ...extra,
+    });
+    const { panel, open } = await render([
+      agent(1, {
+        activity: 'WAITING',
+        waits: [
+          wait('request', 'RELEASE_REQUEST', {
+            subjectQualifiedId: 'napp-rr-1',
+            subjectProjectSlug: 'nodes',
+            subjectState: 'PENDING',
+          }),
+          wait('run', 'CI_RUN', { subjectRef: 'run-4', subjectProjectSlug: 'nodes' }),
+          wait('item', 'WORK_ITEM', { subjectQualifiedId: 'two-words-3' }),
+          // Neither its project nor the open one is known: the request is named, not linked.
+          wait('unknown', 'RELEASE_REQUEST', {
+            subjectQualifiedId: 'napp-rr-2',
+            subjectProjectSlug: null,
+          }),
+        ],
+      }),
+      agent(2, {
+        entityId: undefined,
+        entityTitle: undefined,
+        name: 'ui-builder',
+        projectSlug: 'nodes',
+      }),
+    ]);
+    await open();
+    const [request, run, item, unknown] = panel.querySelectorAll('[data-wait]');
+    const href = (line: Element) => line.querySelector('a')?.getAttribute('href');
+    expect(href(request)).toBe('/projects/nodes/releases/requests/napp-rr-1');
+    // The wait's last known state, as no open project's requests hold it.
+    expect(request.textContent).toContain('PENDING');
+    expect(href(run)).toBe('/projects/nodes/releases/builds/run-4');
+    expect(href(item)).toBe('/projects/two-words/work/detail/two-words-3');
+    expect(unknown.textContent).toContain('napp-rr-2');
+    expect(href(unknown)).toBeUndefined();
+    const named = panel.querySelector('a[href="/agents/agent-2"]');
+    expect(named?.textContent?.replace(/\s+/g, ' ').trim()).toBe('ui-builder nodes');
   });
 
   it('badges the agents needing a person in red', async () => {
@@ -175,7 +211,7 @@ describe('AgentsMenu', () => {
     expect(panel.textContent).toContain('No active agents');
     const all = panel.querySelector<HTMLAnchorElement>('a:last-of-type')!;
     expect(all.textContent?.trim()).toBe('All agents');
-    expect(all.getAttribute('href')).toBe(`/projects/${slug}/releases/agents`);
+    expect(all.getAttribute('href')).toBe(`/agents`);
   });
 
   it('lists the agents needing a person first, then the newest activity first', async () => {
@@ -188,7 +224,7 @@ describe('AgentsMenu', () => {
     await open();
     const links = Array.from(panel.querySelectorAll<HTMLAnchorElement>('li > div:first-child a'));
     expect(links.map((a) => a.getAttribute('href'))).toEqual(
-      [2, 3, 1, 4].map((n) => `/projects/${slug}/releases/agents/agent-${n}`),
+      [2, 3, 1, 4].map((n) => `/agents/agent-${n}`),
     );
     expect(links[0].textContent?.replace(/\s+/g, ' ').trim()).toBe(`${slug}-2 Item 2`);
     // The data marks (qits-2141): the list names its read, each row its agent.
@@ -380,6 +416,7 @@ describe('AgentsMenu', () => {
               id: 'run',
               subjectKind: 'CI_RUN',
               subjectRef: '108974',
+              subjectProjectSlug: slug,
               subjectState: 'RUNNING',
             },
             {
@@ -467,12 +504,17 @@ describe('AgentsMenu', () => {
       agent(3, attention('BLOCKED_NO_DESK')),
       agent(4, {
         ...attention('WAIT_OVERDUE', { waitId: 'w4' }),
-        waits: [{ id: 'w4', subjectKind: 'CI_RUN', subjectRef: 'run-4' }],
+        waits: [{ id: 'w4', subjectKind: 'CI_RUN', subjectRef: 'run-4', subjectProjectSlug: slug }],
       }),
       agent(5, {
         ...attention('WAIT_OVERDUE', { waitId: 'w5' }),
         waits: [
-          { id: 'w5', subjectKind: 'RELEASE_REQUEST', subjectQualifiedId: 'qits-landing-rr-5' },
+          {
+            id: 'w5',
+            subjectKind: 'RELEASE_REQUEST',
+            subjectQualifiedId: 'qits-landing-rr-5',
+            subjectProjectSlug: slug,
+          },
         ],
       }),
     ]);
@@ -487,13 +529,9 @@ describe('AgentsMenu', () => {
 
     const idle = byReason('IDLE_NO_WAIT')[0];
     expect(action(idle).textContent?.trim()).toBe('Prompt agent');
-    expect(action(idle).getAttribute('href')).toBe(
-      `/projects/${slug}/releases/agents/agent-1/chat`,
-    );
+    expect(action(idle).getAttribute('href')).toBe(`/agents/agent-1/chat`);
     const passed = byReason('WAIT_SUBJECT_PASSED')[0];
-    expect(action(passed).getAttribute('href')).toBe(
-      `/projects/${slug}/releases/agents/agent-2/chat`,
-    );
+    expect(action(passed).getAttribute('href')).toBe(`/agents/agent-2/chat`);
     const blocked = byReason('BLOCKED_NO_DESK')[0];
     expect(action(blocked).textContent?.trim()).toBe('Open item');
     expect(action(blocked).getAttribute('href')).toBe(`/projects/${slug}/work/detail/${slug}-3`);
@@ -509,13 +547,13 @@ describe('AgentsMenu', () => {
     expect(panel.classList.contains('hidden')).toBe(true);
   });
 
-  it('reads the agents again after a status event about the open project', async () => {
+  it('reads the agents again after a status event of any project', async () => {
     await render([agent(1)]);
     vi.useFakeTimers();
     try {
       events.next({
         name: 'AgentAttentionChanged',
-        payload: JSON.stringify({ projectId: recorded.slug }),
+        payload: JSON.stringify({ projectId: 'nodes' }),
       } as DomainEvent);
       await vi.advanceTimersByTimeAsync(1500);
     } finally {

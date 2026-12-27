@@ -106,7 +106,7 @@ const CHIP =
   'cursor-pointer rounded-full border px-2.5 py-0.5 font-sans text-xs aria-pressed:border-accent-line aria-pressed:bg-accent-soft aria-pressed:text-accent border-line bg-surface text-fg-soft';
 
 /**
- * An agent's Files tab, at `/projects/<slug>/agents/<agent id>/files` (epic qits-1230; by the
+ * An agent's Files tab, at `/agents/<agent id>/files` (epic qits-1230; by the
  * agent's id since epic qits-1681): the agent's worktree, ported from qits-workspaces-frontend's
  * files panel. A tree on the left, the open file on the right, and the filters that decide what the
  * tree shows.

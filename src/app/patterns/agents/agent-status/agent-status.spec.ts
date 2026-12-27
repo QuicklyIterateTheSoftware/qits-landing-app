@@ -13,7 +13,7 @@ import {
   waiting,
 } from '../../../../testing/adhoc';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
-import type { ProjectStatusAgent } from '$core/workspaces/agents.consumes';
+import type { ListedAgent } from '$core/workspaces/agents.consumes';
 import { SelectedProject } from '$core/projects/selected-project';
 import { AgentStatus } from './agent-status';
 
@@ -22,7 +22,7 @@ import { AgentStatus } from './agent-status';
   template: `<app-agent-status [agent]="agent()" />`,
 })
 class Host {
-  readonly agent = signal({} as ProjectStatusAgent);
+  readonly agent = signal({} as ListedAgent);
 }
 
 /** `AgentStatus`'s run state line (epic qits-1667); its waits and attention are the pages' specs'. */
@@ -46,9 +46,9 @@ describe('AgentStatus', () => {
     });
   });
 
-  function render(agent: Partial<ProjectStatusAgent>) {
+  function render(agent: Partial<ListedAgent>) {
     const fixture = TestBed.createComponent(Host);
-    fixture.componentInstance.agent.set(agent as ProjectStatusAgent);
+    fixture.componentInstance.agent.set(agent as ListedAgent);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -70,7 +70,7 @@ describe('AgentStatus', () => {
 
   it('says what opens an ad-hoc agent, to its leader and to others (qits-4758)', () => {
     const line = (extra: object) => {
-      const element = render(adhocAgent(extra) as unknown as ProjectStatusAgent);
+      const element = render(adhocAgent(extra) as unknown as ListedAgent);
       expect(element.querySelector('[data-stopped]')).toBeNull();
       return element.querySelector('[data-adhoc-asleep]')?.textContent?.replace(/\s+/g, ' ').trim();
     };
@@ -96,7 +96,7 @@ describe('AgentStatus', () => {
   it('offers Prompt agent to an ad-hoc agent’s leader only', () => {
     const attention = { code: 'IDLE_NO_WAIT', reason: 'Idle with no wait declared' };
     const prompts = (extra: object) => {
-      const element = render(adhocAgent({ attention, ...extra }) as unknown as ProjectStatusAgent);
+      const element = render(adhocAgent({ attention, ...extra }) as unknown as ListedAgent);
       expect(element.textContent).toContain('Idle with no wait declared');
       return [...element.querySelectorAll('a')].map((a) => a.textContent?.trim());
     };

@@ -107,9 +107,18 @@ export function agentNeedsWait(
   } & Waiting,
   needs: readonly NeedView[] | null | undefined,
 ): readonly NeedView[] {
-  if (agent.activity === 'BUSY' || agent.activity === 'ENDED') return [];
-  if (agent.waitingOn?.trim() || itemDoneLabel(agent.entityStatus)) return [];
-  return unmetNeeds(needs);
+  return mayWaitOnNeeds(agent) ? unmetNeeds(needs) : [];
+}
+
+/** Whether an agent may wait on its item's needs: it neither works nor declared a wait nor is done. */
+export function mayWaitOnNeeds(
+  agent: {
+    readonly activity?: string | null;
+    readonly entityStatus?: string | null;
+  } & Waiting,
+): boolean {
+  if (agent.activity === 'BUSY' || agent.activity === 'ENDED') return false;
+  return !agent.waitingOn?.trim() && !itemDoneLabel(agent.entityStatus);
 }
 
 /** The needs an agent waits on, in one line: `waits on qits-2347 (IMPLEMENTING), qits-2352 (REFINED)`. */
@@ -186,6 +195,14 @@ export function agentName(agent: {
   readonly agentId?: string;
 }): string {
   return agent.entityId?.trim() || agent.name?.trim() || agent.agentId || '';
+}
+
+/** The agent fields what it waits on is read from: its item, and what it does. */
+export interface NeedsAgent {
+  readonly entityId?: string | null;
+  readonly entityStatus?: string | null;
+  readonly activity?: string | null;
+  readonly waitingOn?: string | null;
 }
 
 /** A slot's runtime status, lower case; `runtime unknown` when none is reported. */

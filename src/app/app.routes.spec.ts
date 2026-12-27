@@ -13,16 +13,16 @@ import { WorkItemPage } from './routes/projects/[slug]/work/detail/[id]/work-ite
 import { WorkInProgressPage } from './routes/projects/[slug]/work/in-progress/work-in-progress.page';
 import { WorkRefinementPage } from './routes/projects/[slug]/work/refinement/work-refinement.page';
 import { WorkLayout } from './routes/projects/[slug]/work/work.layout';
-import { AgentChatPage } from './routes/projects/[slug]/releases/agents/[agentId]/chat/agent-chat.page';
-import { AgentFilesPage } from './routes/projects/[slug]/releases/agents/[agentId]/files/agent-files.page';
-import { AgentLayout } from './routes/projects/[slug]/releases/agents/[agentId]/agent.layout';
-import { AgentTerminalPage } from './routes/projects/[slug]/releases/agents/[agentId]/terminal/agent-terminal.page';
-import { ProjectAgentsPage } from './routes/projects/[slug]/releases/agents/project-agents.page';
+import { AgentChatPage } from './routes/agents/[agentId]/chat/agent-chat.page';
+import { AgentFilesPage } from './routes/agents/[agentId]/files/agent-files.page';
+import { AgentLayout } from './routes/agents/[agentId]/agent.layout';
+import { AgentTerminalPage } from './routes/agents/[agentId]/terminal/agent-terminal.page';
+import { AgentsPage } from './routes/agents/agents.page';
 import { ProjectBuildsPage } from './routes/projects/[slug]/releases/builds/project-builds.page';
 import { FlakyTestsPage } from './routes/projects/[slug]/releases/flaky-tests/flaky-tests.page';
 import { BuildStepPage } from './routes/projects/[slug]/releases/builds/[stepRunId]/build-step.page';
 import { WorkAgentLayout } from './routes/projects/[slug]/work/detail/[id]/agent/work-agent.layout';
-import { WorkspaceSlotPage } from './routes/projects/[slug]/workspaces/[slotId]/workspace-slot.page';
+import { WorkspaceSlotPage } from './routes/workspaces/[slotId]/workspace-slot.page';
 import { ProjectPickerPage } from './routes/projects/project-picker.page';
 import { WorkCreatePage } from './routes/projects/[slug]/work/create/work-create.page';
 import { ProjectIdeasPage } from './routes/projects/[slug]/ideas/project-ideas.page';
@@ -153,13 +153,18 @@ describe('agents and workspaces routes', () => {
   );
 
   it.each([
-    ['/projects/qits/agents', '/projects/qits/releases/agents'],
-    ['/projects/qits/agents/a-1?y=1', '/projects/qits/releases/agents/a-1?y=1'],
-    ['/projects/qits/agents/a-1/chat', '/projects/qits/releases/agents/a-1/chat'],
+    // qits-5418: the agents and their workspaces are no project's.
+    ['/projects/qits/releases/agents?y=1#c', '/agents?y=1#c'],
+    ['/projects/qits/releases/agents/a-1?y=1#c', '/agents/a-1?y=1#c'],
+    ['/projects/qits/releases/agents/a-1/files?path=a%2Fb#c', '/agents/a-1/files?path=a%2Fb#c'],
+    ['/projects/qits/agents?y=1#c', '/agents?y=1#c'],
+    ['/projects/qits/agents/a-1?y=1#c', '/agents/a-1?y=1#c'],
+    ['/projects/qits/agents/a-1/chat?y=1#c', '/agents/a-1/chat?y=1#c'],
+    ['/projects/qits/workspaces/7?y=1#c', '/workspaces/7?y=1#c'],
     ['/projects/qits/release-requests', '/projects/qits/releases/requests'],
     ['/projects/qits/release-requests/qits-rr-1#c', '/projects/qits/releases/requests/qits-rr-1#c'],
     ['/projects/qits/releases', '/projects/qits/releases/requests'],
-    ['/projects/qits/workspaces?y=1', '/projects/qits/releases/agents?y=1'],
+    ['/projects/qits/workspaces?y=1#c', '/agents?y=1#c'],
     ['/projects/qits/docs', '/projects/qits/components'],
     ['/projects/qits/docs/repositories/r#a', '/projects/qits/components/r/docs#a'],
     // qits-2491: Repositories became Components.
@@ -263,13 +268,8 @@ describe('agents and workspaces routes', () => {
     expect(await opened('/projects/x/releases/builds/322')).toEqual([BuildStepPage]);
   });
 
-  it('opens the project’s agents at agents', async () => {
-    expect(await opened('/projects/x/releases/agents')).toEqual([ProjectAgentsPage]);
-  });
-
-  it('redirects workspaces to agents', async () => {
-    expect(await opened('/projects/x/workspaces')).toEqual([ProjectAgentsPage]);
-    expect(TestBed.inject(Router).url).toBe('/projects/x/releases/agents');
+  it('opens the agents at agents', async () => {
+    expect(await opened('/agents')).toEqual([AgentsPage]);
   });
 
   it('redirects the project’s old Docs page to its Components (qits-2486, qits-2491)', async () => {
@@ -299,7 +299,7 @@ describe('agents and workspaces routes', () => {
   );
 
   it('opens an agent at agents/<agent id>', async () => {
-    expect((await opened('/projects/x/releases/agents/a-1'))[0]).toBe(AgentLayout);
+    expect((await opened('/agents/a-1'))[0]).toBe(AgentLayout);
   });
 
   it.each([
@@ -307,7 +307,7 @@ describe('agents and workspaces routes', () => {
     ['files', AgentFilesPage],
     ['terminal', AgentTerminalPage],
   ])('opens its %s tab below it', async (tab, page) => {
-    expect(await opened(`/projects/x/releases/agents/a-1/${tab}`)).toEqual([AgentLayout, page]);
+    expect(await opened(`/agents/a-1/${tab}`)).toEqual([AgentLayout, page]);
   });
 
   it.each(['', '/chat', '/files', '/terminal'])(
@@ -318,7 +318,7 @@ describe('agents and workspaces routes', () => {
   );
 
   it('opens a slot at workspaces/<slot id>', async () => {
-    expect(await opened('/projects/x/workspaces/1')).toEqual([WorkspaceSlotPage]);
+    expect(await opened('/workspaces/1')).toEqual([WorkspaceSlotPage]);
   });
 });
 
@@ -687,10 +687,14 @@ describe('entry points (qits-2049)', () => {
       'projects/:slug/work/detail/:id/agent/:tab',
       'projects/:slug/release-requests',
       'projects/:slug/release-requests/:requestId',
+      'projects/:slug/releases/agents',
+      'projects/:slug/releases/agents/:agentId',
+      'projects/:slug/releases/agents/:agentId/:tab',
       'projects/:slug/agents',
       'projects/:slug/agents/:agentId',
       'projects/:slug/agents/:agentId/:tab',
       'projects/:slug/workspaces',
+      'projects/:slug/workspaces/:slotId',
       'projects/:slug/desk',
       'projects/:slug/components/:repo/docs/**',
       'projects/:slug/repositories',

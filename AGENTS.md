@@ -157,10 +157,9 @@ so it has no pact interaction).
 Who holds an epic or a ticket (qits-5034) is picked, never typed: `app-assignee-picker`
 (`patterns/work/assignee-picker/`, on the work form and in `app-work-edit`), an ARIA combobox of
 nobody, qits-idp's users (`USER_SUBJECTS`, read once the field is used, `list-assignable-users`),
-the open project's live agents (`ProjectActiveAgents`) and, below them, those of the other projects
-with their project (qits-5428: `REFERABLE_AGENTS`, read once the field is used,
-`list-assignable-agents`), an agent called by its name, else its item's
-qualified id. A name typed whole that several have is a user's or an agent's of the open project
+the open project's live agents and, below them, those of the other projects with their project
+(qits-5428; all from the shell's `ActiveAgents`, qits-5418), an agent called by its name, else its
+item's qualified id. A name typed whole that several have is a user's or an agent's of the open project
 before one of another project's; if it still fits several, none is chosen. A list that cannot be read (403 for all but qits:admin) says so in its group. The
 present holder stays in the list when no group has it: a name from before the ids, a gone agent.
 `core/work/assignees.ts` builds what is sent: `assigneeType` with `assigneeId`. A write that can change a holder also says who held the item when the form was opened

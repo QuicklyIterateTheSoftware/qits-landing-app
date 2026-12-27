@@ -218,20 +218,14 @@ describe('RefKinds', () => {
       list: AGENTS,
       read: `${AGENTS}?state=ACTIVE`,
       text: 'ws-812 and ws-813',
-      links: [
-        'ws-812 → /projects/nodes/workspaces/812',
-        'ws-813 → /projects/public/workspaces/813',
-      ],
+      links: ['ws-812 → /workspaces/812', 'ws-813 → /workspaces/813'],
       unknown: 'ws-1',
     },
     'an ad-hoc agent': {
       list: AGENTS,
       read: `${AGENTS}?state=ACTIVE`,
       text: 'adhoc-amber-newt, @adhoc-amber-newt',
-      links: [
-        'adhoc-amber-newt → /projects/public/releases/agents/a-2',
-        '@adhoc-amber-newt → /projects/public/releases/agents/a-2',
-      ],
+      links: ['adhoc-amber-newt → /agents/a-2', '@adhoc-amber-newt → /agents/a-2'],
       unknown: 'adhoc-green-newt',
     },
     'a machine': {

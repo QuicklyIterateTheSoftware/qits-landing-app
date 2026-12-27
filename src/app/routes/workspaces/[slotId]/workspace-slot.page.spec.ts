@@ -1,4 +1,4 @@
-import { client as idpClient } from '../../../../../api/idp/client.gen';
+import { client as idpClient } from '../../../api/idp/client.gen';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -8,16 +8,16 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { NEVER } from 'rxjs';
 import { SelectedProject } from '$core/projects/selected-project';
-import { client as workspacesClient } from '../../../../../api/workspaces/client.gen';
-import { provideHeyApiClient } from '../../../../../api/workspaces/client/client.gen';
+import { client as workspacesClient } from '../../../api/workspaces/client.gen';
+import { provideHeyApiClient } from '../../../api/workspaces/client/client.gen';
 import {
   adhocAgent,
   ME,
   provideSignedInAs,
   SOMEBODY,
   SUBJECTS_URL,
-} from '../../../../../../testing/adhoc';
-import { provideTestPlatformOrigins } from '../../../../../../testing/platform-origins';
+} from '../../../../testing/adhoc';
+import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { WorkspaceSlotPage } from './workspace-slot.page';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -32,9 +32,7 @@ describe('WorkspaceSlotPage (ad-hoc)', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([
-          { path: 'projects/:slug/workspaces/:slotId', component: WorkspaceSlotPage },
-        ]),
+        provideRouter([{ path: 'workspaces/:slotId', component: WorkspaceSlotPage }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(idpClient),
@@ -53,7 +51,7 @@ describe('WorkspaceSlotPage (ad-hoc)', () => {
 
   async function open(leader: string, runtimeStatus = 'RUNNING') {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/projects/qits/workspaces/1');
+    await harness.navigateByUrl('/workspaces/1');
     await settle();
     const led = { adhoc: true, leader, host: 'contract-laptop' };
     http.expectOne('/workspaces/api/workspaces/1').flush({

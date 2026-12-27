@@ -5,21 +5,20 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
-import { SelectedProject } from '$core/projects/selected-project';
 import type { AgentDetail } from '$core/workspaces/agents.consumes';
 import { OPEN_AGENT } from '$core/workspaces/open-agent';
-import { client as projectsClient } from '../../../../../../api/projects/client.gen';
-import { client as releaseClient } from '../../../../../../api/release/client.gen';
-import { client as workspacesClient } from '../../../../../../api/workspaces/client.gen';
-import { provideHeyApiClient } from '../../../../../../api/workspaces/client/client.gen';
+import { client as projectsClient } from '../../../api/projects/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
+import { client as workspacesClient } from '../../../api/workspaces/client.gen';
+import { provideHeyApiClient } from '../../../api/workspaces/client/client.gen';
 import { AgentOverviewPage } from './agent-overview.page';
 
 const SLUG = 'contract-00000001';
 const AGENT_ID = '00000000-0000-4000-8000-0000000000a1';
 const WORK_URL = `/projects/api/work?assigneeId=${AGENT_ID}`;
 const requestsUrl = (agent: string, limit = 21) =>
-  `/release/api/projects/${SLUG}/release-requests?state=all&agent=${agent}&limit=${limit}`;
-const WAITS_URL = `/workspaces/api/agents?projectId=${SLUG}&state=ACTIVE`;
+  `/release/api/release-requests?state=all&agent=${agent}&limit=${limit}`;
+const WAITS_URL = `/workspaces/api/agents?state=ACTIVE`;
 const FAILED = { status: 500, statusText: 'Server Error' };
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -39,10 +38,6 @@ describe('AgentOverviewPage', () => {
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(releaseClient),
         provideHeyApiClient(workspacesClient),
-        {
-          provide: SelectedProject,
-          useValue: { slug: signal(SLUG), project: signal({ slug: SLUG }) },
-        },
         {
           provide: EVENT_SOURCE,
           useValue: () => Object.assign(stream, { onerror: null, readyState: 1, close: () => {} }),
@@ -67,8 +62,6 @@ describe('AgentOverviewPage', () => {
       fixture.detectChanges();
       await settle();
     }
-    // The waits' context, the project's release requests: not this page's read.
-    http.match(`/release/api/projects/${SLUG}/release-requests`);
   }
 
   const section = (fixture: ReturnType<typeof create>, id: string) =>
@@ -103,8 +96,20 @@ describe('AgentOverviewPage', () => {
     });
     http.expectOne(requestsUrl(AGENT_ID)).flush({
       requests: [
-        { qualifiedId: 'qapp-rr-4', repoName: 'qits-app', state: 'REJECTED', detail: 'tests' },
-        { qualifiedId: 'qapp-rr-1', repoName: 'qits-app', state: 'FINALIZED', version: '2026.1.1' },
+        {
+          qualifiedId: 'qapp-rr-4',
+          projectSlug: 'nodes',
+          repoName: 'qits-app',
+          state: 'REJECTED',
+          detail: 'tests',
+        },
+        {
+          qualifiedId: 'qapp-rr-1',
+          projectSlug: SLUG,
+          repoName: 'qits-app',
+          state: 'FINALIZED',
+          version: '2026.1.1',
+        },
       ],
     });
     http.expectOne(WAITS_URL).flush({
@@ -141,9 +146,10 @@ describe('AgentOverviewPage', () => {
     const requests = section(fixture, 'agent-requests');
     expect(rows(requests)[0]).toMatch(/qapp-rr-4\s*qits-app\s*tests/);
     expect(rows(requests)[1]).toContain('2026.1.1');
-    expect(requests.querySelector('a')?.getAttribute('href')).toBe(
-      `/projects/${SLUG}/releases/requests/qapp-rr-4`,
-    );
+    expect([...requests.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      '/projects/nodes/releases/requests/qapp-rr-4',
+      `/projects/${SLUG}/releases/requests/qapp-rr-1`,
+    ]);
     const waits = section(fixture, 'agent-waits');
     expect(rows(waits)).toHaveLength(1);
     expect(rows(waits)[0]).toMatch(
@@ -156,7 +162,7 @@ describe('AgentOverviewPage', () => {
     http.verify();
   });
 
-  it('links an item of another project that the agent waits on in that project (qits-5428)', async () => {
+  it('links what the agent waits on in its own project, with none open (qits-5428, qits-5418)', async () => {
     const fixture = create();
     await run(fixture);
     http.expectOne(WAITS_URL).flush({
@@ -166,6 +172,19 @@ describe('AgentOverviewPage', () => {
           waits: [
             { id: 'w-1', subjectKind: 'WORK_ITEM', subjectQualifiedId: 'nodes-32' },
             { id: 'w-2', subjectKind: 'COMMENTS', subjectQualifiedId: 'nodes-32' },
+            {
+              id: 'w-3',
+              subjectKind: 'RELEASE_REQUEST',
+              subjectQualifiedId: 'napp-rr-1',
+              subjectProjectSlug: 'nodes',
+            },
+            // Its project is not known before its first lookup, and its id does not say it.
+            {
+              id: 'w-4',
+              subjectKind: 'RELEASE_REQUEST',
+              subjectQualifiedId: 'napp-rr-2',
+              subjectProjectSlug: null,
+            },
           ],
         },
       ],
@@ -175,6 +194,7 @@ describe('AgentOverviewPage', () => {
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       '/projects/nodes/work/detail/nodes-32',
       '/projects/nodes/work/detail/nodes-32',
+      '/projects/nodes/releases/requests/napp-rr-1',
     ]);
   });
 
@@ -290,7 +310,7 @@ describe('AgentOverviewPage', () => {
       });
     // An item of another project, which the agent may hold too (qits-5428).
     say('EntityAssigned', { projectSlug: 'nodes', qualifiedId: 'nodes-5' });
-    say('ReleaseRequestStateChanged', { projectSlug: SLUG, qualifiedId: 'qapp-rr-9' });
+    say('ReleaseRequestStateChanged', { projectSlug: 'nodes', qualifiedId: 'qapp-rr-9' });
     // One wait each: `expectOne` takes the request, so a second try would miss it.
     for (const url of [WORK_URL, requestsUrl(AGENT_ID)]) {
       await vi.waitFor(

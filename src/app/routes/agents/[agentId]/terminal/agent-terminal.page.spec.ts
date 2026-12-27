@@ -11,9 +11,9 @@ import { SelectedProject } from '$core/projects/selected-project';
 import { OPEN_AGENT, type OpenAgentRead } from '$core/workspaces/open-agent';
 import { WORKSPACE_REFRESH_DEBOUNCE_MS } from '$core/workspaces/workspace-events';
 import { TERMINAL_BACKOFF_MS } from '$core/workspaces/terminal-socket';
-import { workspacesGoldenMaster } from '../../../../../../../../testing/golden-masters';
-import { adhocAgent, stopped, waiting } from '../../../../../../../../testing/adhoc';
-import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
+import { workspacesGoldenMaster } from '../../../../../testing/golden-masters';
+import { adhocAgent, stopped, waiting } from '../../../../../testing/adhoc';
+import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
 import { AgentTerminalPage } from './agent-terminal.page';
 
 /** A socket the spec drives by hand. */
@@ -205,7 +205,7 @@ describe('AgentTerminalPage', () => {
     const link = Array.from((harness.routeNativeElement as HTMLElement).querySelectorAll('a')).find(
       (a) => a.textContent?.includes('the workspace’s page'),
     );
-    expect(link?.getAttribute('href')).toBe('/projects/contract-00000001/workspaces/1');
+    expect(link?.getAttribute('href')).toBe('/workspaces/1');
     expect(text()).not.toContain('Nobody has signed');
     expect(text()).not.toContain('Plugins');
   });

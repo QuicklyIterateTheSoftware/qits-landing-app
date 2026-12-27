@@ -5,23 +5,21 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page, userEvent } from 'vitest/browser';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { PickedContext } from '$core/workspaces/picked-context';
-import { provideTestPlatformOrigins } from '../../../../../../../../testing/platform-origins';
-import { goldenMaster } from '../../../../../../../../testing/browser/golden-master';
+import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
+import { goldenMaster } from '../../../../../testing/browser/golden-master';
+import { answerItemNeeds } from '../../../../../testing/browser/item-needs';
 import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
-
-/** The project's work the agent pages read for their items' needs (qits-2494). */
-const WORK_WITH_NEEDS = 'a ticket that needs another';
+} from '../../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
 
 /**
  * Screenshots of an agent's Chat tab, at `agents/<agent id>/chat`, inside the shell and the agent's
  * layout (`openRoute`). The project is qits-projects' "a project exists"; the agent is
  * qits-workspaces' `getAgent` of "an agent with a saved prompt draft" (the bug ticket's agent
- * `…a1`, slot 1), the project's ACTIVE agents (the layout's read, and the shell's agents menu's)
+ * `…a1`, slot 1), the ACTIVE agents (the layout's read, and the shell's agents menu's)
  * "an agent whose workspace is starting"'s and its start "a workspace slot hosting agents"' (the
  * agent RUNNING in slot 1, no start). Its saved prompt draft is qits-workspaces' "an agent with a
  * saved prompt draft" (the same agent).
@@ -77,18 +75,19 @@ describe('AgentChatPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  /** Opens the Chat tab and answers the agent, the project's agents and the agent's start. */
+  /** Opens the Chat tab and answers the agent, the ACTIVE agents and the agent's start. */
   async function render() {
     // As wide as the page was, plus the sidebar.
     await page.viewport(1140, 1300);
     const agent = await goldenMaster(DRAFTED, 'getAgent', 'qits-workspaces');
     // The project's ACTIVE agents as the agent layout's spec answers them: the bug ticket's agent,
     // with no waits ("an agent whose workspace is starting", which the pact binds).
-    const opened = await openRoute(
-      (project) => `/projects/${project.slug}/releases/agents/${agent.agentId}/chat`,
-      { agents: STARTING, work: WORK_WITH_NEEDS },
-    );
+    const opened = await openRoute(`/agents/${agent.agentId}/chat`, {
+      agents: STARTING,
+    });
     http.expectOne(`/workspaces/api/agents/${agent.agentId}`).flush(agent);
+    await opened.settled();
+    await answerItemNeeds(http);
     await opened.settled();
     // The agent's start, asked of the agent (`getAgentActiveProcess`): none is running.
     http
@@ -208,7 +207,7 @@ describe('AgentChatPage (screenshots)', () => {
       'open-picked-reference:files',
     ]);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/agents/${agentId}/files?path=${encodeURIComponent(path)}&lines=3-4`,
+      `/agents/${agentId}/files?path=${encodeURIComponent(path)}&lines=3-4`,
     );
   });
 });

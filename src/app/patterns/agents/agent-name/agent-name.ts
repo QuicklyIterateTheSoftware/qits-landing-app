@@ -26,15 +26,13 @@ import { QitsTextRef } from '$ui/components/work-refs/text-ref';
 export class AgentName {
   private readonly names = inject(AgentNames);
   private readonly opening = outcomes('open-acting-agent', {
-    agent: exit('projects/:slug/releases/agents/:agentId'),
+    agent: exit('agents/:agentId'),
   });
 
   /** The name as it was stored: a person's, a service's, or that of an agent's token. */
   readonly name = input.required<string>();
   /** The agent the name belongs to; null for anybody else. */
   readonly agentId = input.required<string | null>();
-  /** The slug of the project the text is about, for an agent that names none. */
-  readonly project = input<string | null | undefined>(undefined);
   /** False inside a link or a button, where no link may be: the readable name is then text. */
   readonly linked = input(true);
 
@@ -46,9 +44,8 @@ export class AgentName {
   protected readonly link = computed((): RefLink | undefined => {
     const agent = this.agent();
     const agentId = this.agentId();
-    const slug = agent?.project ?? this.project();
-    return agent && agentId && slug && this.linked()
-      ? { exit: this.opening.agent, params: { slug, agentId } }
+    return agent && agentId && this.linked()
+      ? { exit: this.opening.agent, params: { agentId } }
       : undefined;
   });
 }

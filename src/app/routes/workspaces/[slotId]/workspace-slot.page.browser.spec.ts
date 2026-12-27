@@ -2,17 +2,15 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { page } from 'vitest/browser';
 import { WEB_SOCKET } from '$core/platform/web-socket';
-import { provideTestPlatformOrigins } from '../../../../../../testing/platform-origins';
-import { goldenMaster } from '../../../../../../testing/browser/golden-master';
+import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
+import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { answerItemNeeds } from '../../../../testing/browser/item-needs';
 import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
-
-/** The project's work the agent pages read for their items' needs (qits-2494). */
-const WORK_WITH_NEEDS = 'a ticket that needs another';
+} from '../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 /**
  * Screenshots of one workspace slot's page inside the shell (`openRoute`), answered with
@@ -72,9 +70,7 @@ describe('WorkspaceSlotPage (screenshots)', () => {
     // As wide as the page was, plus the sidebar; tall enough for the whole page, as the shell shows
     // only what is in the viewport.
     await page.viewport(1140, 1040);
-    const opened = await openRoute((project) => `/projects/${project.slug}/workspaces/${slotId}`, {
-      work: WORK_WITH_NEEDS,
-    });
+    const opened = await openRoute(`/workspaces/${slotId}`, {});
     return { opened, element: opened.page, project: opened.project };
   }
 
@@ -104,6 +100,8 @@ describe('WorkspaceSlotPage (screenshots)', () => {
     http
       .expectOne(`/workspaces/api/workspaces/${id}/agents`)
       .flush(await goldenMaster(SLOT, 'listWorkspaceAgents', 'qits-workspaces'));
+    await opened.settled();
+    await answerItemNeeds(http);
     await opened.settled();
     const base = `https://workspaces.test/workspaces/container/${id}`;
     http
@@ -136,7 +134,7 @@ describe('WorkspaceSlotPage (screenshots)', () => {
       ).agentId;
       await expect
         .element(view.getByRole('link', { name: 'contract-00000001-1' }))
-        .toHaveAttribute('href', `/projects/${project.slug}/releases/agents/${agentId}`);
+        .toHaveAttribute('href', `/agents/${agentId}`);
       // STOPPED since qits-4237; recordings older than that say YIELDED, read as its bare name.
       await expect
         .element(view)
