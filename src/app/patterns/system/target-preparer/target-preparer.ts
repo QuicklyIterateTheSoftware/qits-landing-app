@@ -9,8 +9,7 @@ import {
 } from '@angular/core';
 import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import {
-  aboutPreparerOf,
-  PREPARER_EVENTS,
+  PREPARERS_EVERY_MS,
   PREPARER_PURPOSE,
   preparerCommand,
   preparerLast,
@@ -22,6 +21,7 @@ import type { ReleasePreparer } from '$core/release/preparers.consumes';
 import { RELEASE_PREPARERS } from '$core/release/preparers.operations';
 import { formatInstant } from '$core/release-requests/release-request-model';
 import { loadState } from '$core/resources/load-state';
+import { pollWhile } from '$core/events/poll-while';
 import { ticking } from '$core/time/clock';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
@@ -45,9 +45,9 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * is a leftover lease that holds nothing, and finding it would cost the page a read before anyone
  * opens Leases. `qits targets leases` lists it, and qits-system is where it is ended.
  *
- * Staleness (qits-1270): `TargetLeaseChanged`, `TargetRenamed` and `ReleaseRequestStepChanged`
- * (either spelling) naming the target → the preparers, debounced 1 s. No polling: only the clock moves (`ticking`),
- * while a step runs there.
+ * Staleness (qits-5566): read again every 5 s while the block is open and the tab is shown
+ * (`pollWhile`): no event tells the short steps that run there. The clock moves (`ticking`) while a
+ * step runs there.
  */
 @Component({
   selector: 'section[app-target-preparer]',
@@ -160,18 +160,18 @@ export class TargetPreparer {
 
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** Every target's preparer; read again after this target's lease or a step there changed. */
-  protected readonly preparers = qitsResource(
-    RELEASE_PREPARERS,
-    () => (this.browser && this.name() ? {} : undefined),
-    {
-      refreshOn: {
-        names: PREPARER_EVENTS,
-        when: (event) => aboutPreparerOf(event, this.name()),
-        debounceMs: 1_000,
-      },
-    },
+  /** Every target's preparer; read again while the block shows them. */
+  protected readonly preparers = qitsResource(RELEASE_PREPARERS, () =>
+    this.browser && this.name() ? {} : undefined,
   );
+
+  constructor() {
+    pollWhile({
+      active: () => this.preparers.hasValue(),
+      everyMs: PREPARERS_EVERY_MS,
+      refresh: () => void this.preparers.reload(),
+    });
+  }
 
   /** This target's own. */
   protected readonly own = computed((): readonly ReleasePreparer[] =>
