@@ -56,11 +56,11 @@ const WORDS: Readonly<Record<string, string>> = {
   RENAMED: 'renamed',
 };
 
-/** The changed screenshots in words: `3 new, 312 changed, 5 removed`; empty for none. */
-export function screenshotCounts(files: readonly ChangedFile[]): string {
+/** The changed files of `kind` in words: `3 new, 312 changed, 5 removed`; empty for none. */
+export function changeCounts(files: readonly ChangedFile[], kind: FileKind): string {
   const counts = new Map(['new', 'changed', 'removed', 'renamed'].map((word) => [word, 0]));
   for (const file of files) {
-    if (fileKind(file.path) !== 'screenshots') continue;
+    if (fileKind(file.path) !== kind) continue;
     const word = WORDS[file.changeType ?? ''] ?? 'changed';
     counts.set(word, (counts.get(word) ?? 0) + 1);
   }

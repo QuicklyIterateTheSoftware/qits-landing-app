@@ -54,13 +54,13 @@ import {
   shortShaOrNone,
 } from '$core/release-requests/release-request-model';
 import {
+  changeCounts,
   countByFilter,
   FILE_FILTERS,
   fileFilterOf,
   fileKind,
   type FileFilter,
   generatedName,
-  screenshotCounts,
 } from '$core/release-requests/changed-files';
 import { parseRange } from '$core/code/line-range';
 import { releaseChangePages } from '$core/release-requests/release-change-pages';
@@ -267,14 +267,14 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
           }
         </nav>
       }
-      @if (screenshotCounts(); as counts) {
+      @if (pictureCounts(); as counts) {
         <p
           class="m-0 mb-2 text-sm text-fg-soft"
           [fieldOf]="set"
           [qitsField]="{ derived: ['files'] }"
-          data-screenshot-counts
+          data-picture-counts
         >
-          Screenshots: {{ counts }}.
+          {{ counts }}.
         </p>
       }
       <div class="grid gap-3 md:grid-cols-[minmax(14rem,22rem)_minmax(0,1fr)]">
@@ -782,7 +782,11 @@ export class ReleaseChangesView {
     }));
   });
 
-  protected readonly screenshotCounts = computed(() => screenshotCounts(this.files()));
+  protected readonly pictureCounts = computed(() => {
+    const pages = this.filter() === 'pages';
+    const counts = changeCounts(this.files(), pages ? 'pages' : 'screenshots');
+    return counts && `${pages ? 'Frozen pages' : 'Screenshots'}: ${counts}`;
+  });
 
   /** The submodule pins the fold moves, by path. */
   private readonly gitlinks = computed(

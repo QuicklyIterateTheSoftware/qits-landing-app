@@ -1,4 +1,4 @@
-import { assignedTo, EVERYONE, holderKey, holdersOf, UNASSIGNED } from './assignee-filter';
+import { assignedTo, holderKey, holdersOf, UNASSIGNED } from './assignee-filter';
 import type { WorkEntry } from './work.consumes';
 
 const entry = (qualifiedId: string, more: Partial<WorkEntry> = {}) =>
@@ -23,7 +23,8 @@ describe('the filter by holder', () => {
     entry('p-7', { archetype: 'TASK', parentQualifiedId: 'closed' }),
     entry('p-8', { assignee: 'old-helper' }),
   ];
-  const kept = (choice: string) => assignedTo(work, choice).map((e) => e.qualifiedId);
+  const kept = (...choices: string[]) =>
+    assignedTo(work, new Set(choices)).map((e) => e.qualifiedId);
 
   it('takes features and tasks along with their epic', () => {
     expect(kept(holderKey(work[0]))).toEqual(['p-1', 'p-2', 'p-3']);
@@ -31,7 +32,22 @@ describe('the filter by holder', () => {
 
   it('keeps for Unassigned what nobody holds, and no task of an epic that is not read', () => {
     expect(kept(UNASSIGNED)).toEqual(['p-5', 'p-6']);
-    expect(kept(EVERYONE)).toHaveLength(work.length);
+    expect(kept()).toHaveLength(work.length);
+  });
+
+  it('keeps the work of every holder chosen', () => {
+    expect(kept(holderKey(work[0]), UNASSIGNED)).toEqual(['p-1', 'p-2', 'p-3', 'p-5', 'p-6']);
+  });
+
+  it('takes a holder saved by name for the only one with an id of that name', () => {
+    const old = entry('p-9', { assignee: 'dana' });
+    const both = [...work, old];
+    const dana1 = holderKey(work[0]);
+    expect(assignedTo(both, new Set([dana1])).at(-1)).toBe(old);
+    expect(holdersOf(both, new Set()).filter((h) => h.name === 'dana')).toHaveLength(1);
+    // With two of that name it could be either, so it stays apart.
+    const two = [...both, entry('p-10', { ...fox, assignee: 'dana', assigneeId: 'a-2' })];
+    expect(holdersOf(two, new Set()).filter((h) => h.name === 'dana')).toHaveLength(3);
   });
 
   it('tells holders apart by type and id, and one from before the ids by its name', () => {

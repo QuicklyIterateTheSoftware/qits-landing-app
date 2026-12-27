@@ -1,10 +1,10 @@
 import { changedFile } from '../../../testing/release-changes';
 import {
+  changeCounts,
   countByFilter,
   fileFilterOf,
   fileKind,
   generatedName,
-  screenshotCounts,
 } from './changed-files';
 
 const PAGE = 'src/app/routes/projects/[slug]/work/work.page.browser.spec.ts';
@@ -35,8 +35,9 @@ describe('changed files', () => {
     );
     const files = [...shots, changedFile(FREEZE), changedFile('README.md')];
     expect(countByFilter(files)).toEqual({ source: 1, screenshots: 6, pages: 1, all: 8 });
-    expect(screenshotCounts(files)).toBe('2 new, 2 changed, 1 removed, 1 renamed');
-    expect(screenshotCounts([changedFile('README.md')])).toBe('');
+    expect(changeCounts(files, 'screenshots')).toBe('2 new, 2 changed, 1 removed, 1 renamed');
+    expect(changeCounts([changedFile('README.md')], 'screenshots')).toBe('');
+    expect(changeCounts([changedFile(FREEZE), ...files], 'pages')).toMatch(/^\d+ changed/);
   });
 
   it('knows only its own filters in the address', () => {
