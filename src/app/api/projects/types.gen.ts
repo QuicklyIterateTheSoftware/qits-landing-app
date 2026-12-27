@@ -6851,7 +6851,7 @@ export type EndWorkerData = {
     body: EndPlatformWorker;
     path: {
         /**
-         * The worker's id, as listWorkers has it.
+         * The worker's id, as `qits workers list` shows it.
          */
         workerId: string;
     };
