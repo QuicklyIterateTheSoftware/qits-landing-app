@@ -163,6 +163,7 @@ const MARKS = {
   led: { derived: ['adhoc', 'leader', 'host'] },
   prompt: { derived: ['attention.code', 'attention.waitId', 'waits'] },
   openItem: { derived: ['attention.code', 'entityId'] },
+  project: { derived: ['projectSlug', 'repositoryProjectSlug'] },
 } as const;
 
 /** The agents' answer, as `ACTIVE_AGENTS` cuts it. */
@@ -332,12 +333,9 @@ interface AgentMenuRow {
                     }
                     {{ agent.entityTitle }}
                     @if (row.project; as project) {
-                      <span
-                        class="text-fg-muted"
-                        [fieldOf]="agent"
-                        [qitsField]="{ derived: ['projectSlug', 'repositoryProjectSlug'] }"
-                        >{{ project }}</span
-                      >
+                      <span class="text-fg-muted" [fieldOf]="agent" [qitsField]="marks.project">{{
+                        project
+                      }}</span>
                     }
                   </a>
                 } @else {

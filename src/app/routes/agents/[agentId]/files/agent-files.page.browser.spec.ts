@@ -6,6 +6,7 @@ import { goldenMaster } from '../../../../../testing/browser/golden-master';
 import { answerItemNeeds } from '../../../../../testing/browser/item-needs';
 import { openRoute, provideAppRoute } from '../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
+import { shootWorkRefPreview } from '../../../../../testing/browser/work-ref-preview';
 
 /**
  * Screenshots of an agent's Files tab, at `agents/<agent id>/files`, inside the shell and the
@@ -116,6 +117,12 @@ describe('AgentFilesPage (screenshots)', () => {
       }
       if (picture === 'shell menus') {
         await shootShellMenus(opened, 'tree-and-file');
+        // The reference stands in the agent's frame, above the tab.
+        await shootWorkRefPreview(
+          opened,
+          'tree-and-file',
+          opened.frame.querySelector<HTMLElement>('app-work-ref a[aria-describedby]'),
+        );
       }
     },
   );

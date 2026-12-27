@@ -11,6 +11,7 @@ import {
   type OpenedRoute,
 } from '../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
+import { shootWorkRefPreview } from '../../../../testing/browser/work-ref-preview';
 
 /**
  * Screenshots of one workspace slot's page inside the shell (`openRoute`), answered with
@@ -153,6 +154,7 @@ describe('WorkspaceSlotPage (screenshots)', () => {
       }
       if (picture === 'shell menus') {
         await shootShellMenus(opened, 'slot');
+        await shootWorkRefPreview(opened, 'slot');
       }
     },
   );

@@ -14,6 +14,7 @@ import {
   type OpenedRoute,
 } from '../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
+import { shootWorkRefPreview } from '../../../../../testing/browser/work-ref-preview';
 
 /**
  * Screenshots of an agent's Chat tab, at `agents/<agent id>/chat`, inside the shell and the agent's
@@ -124,6 +125,12 @@ describe('AgentChatPage (screenshots)', () => {
         await expect
           .element(page.elementLocator(opened.frame))
           .toMatchScreenshot('transcript', { kind: 'DATA' });
+        // The reference stands in the agent's frame, above the tab.
+        await shootWorkRefPreview(
+          opened,
+          'transcript',
+          opened.frame.querySelector<HTMLElement>('app-work-ref a[aria-describedby]'),
+        );
       }
       // The tab reads the transcript again every 3 s while the agent runs: the same turns.
       const turns = await goldenMaster(TURNS, 'getCommandLog', 'qits-workspace-daemon');

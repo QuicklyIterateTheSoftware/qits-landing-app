@@ -27,7 +27,7 @@ import { ActiveAgents } from '$core/workspaces/active-agents';
 import { activityChip, AgentsMenu, clockTime } from './agents-menu';
 
 /**
- * The shell's part: it hands the menu the open project's agents and how their read stands, and
+ * The shell's part: it hands the menu the active agents and how their read stands, and
  * counts the choices on which it closes the burger's navigation (qits-2792).
  */
 @Component({

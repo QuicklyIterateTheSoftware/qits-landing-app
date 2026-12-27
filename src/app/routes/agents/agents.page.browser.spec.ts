@@ -12,6 +12,7 @@ import {
   type OpenedRoute,
 } from '../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../testing/browser/shell-menus';
+import { shootWorkRefPreview } from '../../../testing/browser/work-ref-preview';
 
 /**
  * Screenshots of the Agents page inside the shell (`openRoute`), with no project open. Its ACTIVE
@@ -128,21 +129,30 @@ describe('AgentsPage (screenshots)', () => {
     },
   );
 
-  it('shows which agents need a person, and why', async () => {
-    const opened = await render(NEEDING_ATTENTION, 1200);
-    await answerSlots(opened);
-    // The idle agents' items, for the needs they may wait on.
-    expect(await answerItemNeeds(http)).toBeGreaterThan(0);
-    await opened.settled();
-    const view = page.elementLocator(opened.page);
-    await expect.element(view).toMatchTextContent('Blocked 50 min by contract-person');
-    await expect.element(view.getByRole('link', { name: 'Open item' })).toBeVisible();
-    await expect.element(view.getByRole('link', { name: 'Prompt agent' }).first()).toBeVisible();
-    await expect.element(view).not.toMatchTextContent('waiting on you');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('needing-attention', { kind: 'DATA' });
-  });
+  it.each(['needing-attention', 'shell menus'])(
+    'shows which agents need a person, and why (%s)',
+    async (picture) => {
+      const opened = await render(NEEDING_ATTENTION, 1200);
+      await answerSlots(opened);
+      // The idle agents' items, for the needs they may wait on.
+      expect(await answerItemNeeds(http)).toBeGreaterThan(0);
+      await opened.settled();
+      const view = page.elementLocator(opened.page);
+      await expect.element(view).toMatchTextContent('Blocked 50 min by contract-person');
+      await expect.element(view.getByRole('link', { name: 'Open item' })).toBeVisible();
+      await expect.element(view.getByRole('link', { name: 'Prompt agent' }).first()).toBeVisible();
+      await expect.element(view).not.toMatchTextContent('waiting on you');
+      if (picture === 'needing-attention') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('needing-attention', { kind: 'DATA' });
+        await shootWorkRefPreview(opened, 'needing-attention');
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'needing-attention');
+      }
+    },
+  );
 
   /**
    * Lets the navigation an exit started finish, and answers every read the page it left for makes

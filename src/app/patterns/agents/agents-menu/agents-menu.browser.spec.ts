@@ -227,6 +227,17 @@ describe('AgentsMenu (screenshots)', () => {
     await expect.element(frame).toMatchScreenshot('overdue-on-a-request', { kind: 'DATA' });
   });
 
+  it('links no request whose project is not known, but the item’s comments (qits-5418)', async () => {
+    const { frame, row } = await opened(OVERDUE);
+    const overdue = row('contract-00000001-11');
+    await expect.element(overdue).toMatchTextContent('contract-qits-rr-369');
+    await expect
+      .element(overdue.getByRole('link', { name: 'contract-qits-rr-369' }))
+      .not.toBeInTheDocument();
+    await commands.parkPointer();
+    await expect.element(frame).toMatchScreenshot('request-project-unknown', { kind: 'DATA' });
+  });
+
   it('open-menu-agent agent: an agent’s item opens the agent’s page', async () => {
     const { panel } = await opened(NEEDING_ATTENTION);
     const { url, reached } = await follow(panel.getByRole('link', { name: /contract-00000001-9/ }));

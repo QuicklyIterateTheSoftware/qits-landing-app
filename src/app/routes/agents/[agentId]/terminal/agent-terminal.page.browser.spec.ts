@@ -13,6 +13,7 @@ import {
   type OpenedRoute,
 } from '../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
+import { shootWorkRefPreview } from '../../../../../testing/browser/work-ref-preview';
 import { terminalText } from '../../../../../testing/browser/terminal-screen';
 
 /**
@@ -153,6 +154,12 @@ describe('AgentTerminalPage (screenshots)', () => {
       }
       if (picture === 'shell menus') {
         await shootShellMenus(opened, 'attached');
+        // The reference stands in the agent's frame, above the tab.
+        await shootWorkRefPreview(
+          opened,
+          'attached',
+          opened.frame.querySelector<HTMLElement>('app-work-ref a[aria-describedby]'),
+        );
       }
     },
   );

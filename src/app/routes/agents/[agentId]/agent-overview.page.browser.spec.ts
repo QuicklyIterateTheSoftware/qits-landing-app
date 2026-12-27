@@ -11,6 +11,7 @@ import {
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import { answerItemNeeds } from '../../../../testing/browser/item-needs';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
+import { shootWorkRefPreview } from '../../../../testing/browser/work-ref-preview';
 
 /**
  * Screenshots of an agent's Overview tab (qits-5254) inside the shell and the agent's layout
@@ -92,6 +93,12 @@ describe('AgentOverviewPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('overview', { kind: 'DATA' });
     await shootShellMenus(opened, 'overview');
+    // The reference stands in the agent's frame, above the tab.
+    await shootWorkRefPreview(
+      opened,
+      'overview',
+      opened.frame.querySelector<HTMLElement>('app-work-ref a[aria-describedby]'),
+    );
   });
 
   it('fits a phone without scrolling sideways', async () => {

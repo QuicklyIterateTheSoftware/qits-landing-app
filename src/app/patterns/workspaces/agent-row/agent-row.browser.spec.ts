@@ -16,15 +16,13 @@ import { AgentRow, type AgentRowAgent } from './agent-row';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-const WORKSPACES = 'a project with workspace slots hosting agents';
+const WORKSPACES = 'a project with agents needing attention';
 const NOW = new Date('2026-01-01T00:04:00Z');
 
 /**
  * Screenshots of an agent's row (epic qits-1681), 40rem wide, one per agent of qits-workspaces'
- * "a project with workspace slots hosting agents" (`listAgents`): the bug ticket's agent holding
- * the slot and waiting on a release request, the epic's stopped in it, the improvement ticket's
- * queued. The slug is qits-projects' recorded project's ("a project exists"), which the state's
- * entity ids name. The clock is pinned four minutes after the recording's instants, so a wait
+ * "a project with agents needing attention" (`listAgents`): some with a declared wait, some idle,
+ * whose items' needs the rows read (qits-5418). The clock is pinned four minutes after the recording's instants, so a wait
  * reads "4m ago".
  *
  * The agent's name is a declared exit (`open-agent-row` `open`, epic qits-2000), shown by `rows` and

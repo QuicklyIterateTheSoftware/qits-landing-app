@@ -2,17 +2,19 @@ import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID } from '@angular/core';
 import {
   exit,
+  itemMark,
   outcomes,
   QitsEntity,
   QitsEntityList,
   QitsExit,
   QitsField,
   qitsResource,
+  sourceMark,
 } from '@qits/angular';
 import { loadState } from '$core/resources/load-state';
 import { ActiveAgents } from '$core/workspaces/active-agents';
 import { placementNote, runtimeLabel } from '$core/workspaces/agent-labels';
-import { ACTIVE_SLOTS } from '$core/workspaces/agents.operations';
+import { ACTIVE_AGENTS, ACTIVE_SLOTS } from '$core/workspaces/agents.operations';
 import { SLOT_EVENTS, WORKSPACE_REFRESH_DEBOUNCE_MS } from '$core/workspaces/workspace-events';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { AgentStatus } from '$patterns/agents/agent-status/agent-status';
@@ -39,7 +41,8 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * render has no session to send. A failed read again keeps what the page shows (`reloadError`); a
  * failed first read is the spinner's error.
  *
- * What it shows carries the data marks (qits-2141): each list its resource (`qitsEntityList`),
+ * What it shows carries the data marks (qits-2141; the agents, which a root service holds, as plain
+ * `data-qits-*` attributes): each list its resource (`qitsEntityList`),
  * each row its record (`qitsEntity`: an agent by `agentId`, a slot by `id`), each value its field
  * or the fields it is derived from (`qitsField`); `qits/data-through-fields` holds the template to
  * them. A slot's agent count joins the agents to the slot, which no mark can say: it is marked
@@ -84,9 +87,12 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
               >
                 No active agents.
               </p>
-              <ul class="m-0 flex list-none flex-col gap-2 p-0" [qitsEntityList]="activeAgents">
+              <ul
+                class="m-0 flex list-none flex-col gap-2 p-0"
+                [attr.data-qits-source]="agentsSource"
+              >
                 @for (agent of agents(); track agent.agentId) {
-                  <li [qitsEntity]="agent" entityKey="agentId">
+                  <li [attr.data-qits-item]="agentMark(agent.agentId)">
                     <app-agent-row [agent]="agent">
                       <app-agent-status [agent]="agent" />
                     </app-agent-row>
@@ -179,8 +185,9 @@ export class AgentsPage {
   protected readonly targets = outcomes('open-system-targets', { open: exit('system/targets') });
 
   /** The ACTIVE agents, with their waits and attention. */
-  protected readonly activeAgents = this.active.resource;
   protected readonly agents = this.active.agents;
+  protected readonly agentsSource = sourceMark(ACTIVE_AGENTS);
+  protected readonly agentMark = (agentId: string | undefined) => itemMark('agentId', agentId);
 
   /** The ACTIVE slots. */
   protected readonly slots = qitsResource(ACTIVE_SLOTS, () => (this.browser ? {} : undefined), {
@@ -196,7 +203,7 @@ export class AgentsPage {
       : [],
   );
 
-  protected readonly agentsState = computed((): LoadState => loadState(this.activeAgents));
+  protected readonly agentsState = computed((): LoadState => loadState(this.active.resource));
 
   /** The slots' read; how many agents each hosts shows once the agents are known. */
   protected readonly state = computed((): LoadState => loadState(this.slots));

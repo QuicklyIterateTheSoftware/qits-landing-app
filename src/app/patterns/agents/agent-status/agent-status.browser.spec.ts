@@ -159,12 +159,14 @@ describe('AgentStatus (screenshots)', () => {
   });
 
   it('links no request whose project is not known (qits-5418)', async () => {
-    const { agent } = await shown(OVERDUE);
+    const { locator, agent } = await shown(OVERDUE);
     const overdue = agent('contract-00000001-11');
     await expect.element(overdue).toMatchTextContent('contract-qits-rr-369');
     await expect
       .element(overdue.getByRole('link', { name: 'contract-qits-rr-369' }))
       .not.toBeInTheDocument();
+    await commands.parkPointer();
+    await expect.element(locator).toMatchScreenshot('request-project-unknown', { kind: 'DATA' });
   });
 
   it('open-agent-wait releaseRequest: a request wait opens the request', async () => {

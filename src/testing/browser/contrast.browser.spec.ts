@@ -327,9 +327,7 @@ const CASES: Case[] = [
         .toBeVisible();
       await page.getByRole('button', { name: 'Agents', exact: true }).click();
       await opened.settled();
-      await expect
-        .element(page.getByRole('region', { name: "The project's agents" }))
-        .toBeVisible();
+      await expect.element(page.getByRole('region', { name: 'Active agents' })).toBeVisible();
       return opened;
     },
   },
