@@ -18,7 +18,7 @@ import {
   qitsResource,
   stay,
 } from '@qits/angular';
-import { payloadField } from '$core/events/refresh-on';
+import { pollRead } from '$core/events/poll-while';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import { loadState } from '$core/resources/load-state';
 import type { TargetLease } from '$core/system/leases.consumes';
@@ -66,6 +66,7 @@ import {
   type SlotType,
   type TargetDraft,
 } from '$core/system/target-rows';
+import { TARGETS_POLL_MS } from '$core/system/target-events';
 import type { TargetAnswer, TargetRow } from '$core/system/targets.consumes';
 import { formatBytes } from '$core/artifacts/artifact-listings';
 import {
@@ -143,7 +144,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *   one to come, Start maintenance… / End maintenance, and its recurring Schedules with Add and
  *   Remove.
  * - Leases: a disclosure reading this target's leases (`TARGET_LEASES`, `listLeases?targetId=`) on
- *   opening, again after a `TargetLeaseChanged` naming it. Its RELEASE leases (qits-3532) are a
+ *   opening, and again every 5 s while they are open and the tab is shown (qits-5566). Its RELEASE leases (qits-3532) are a
  *   table of their own: work key, step (`ownerRef`), the MB each holds, state (a queued one marked
  *   as waiting for release memory) and age. The target's release preparer is in no table: it is a
  *   block of its own above them (`app-target-preparer`, qits-4253), which reads what it runs.
@@ -1050,21 +1051,14 @@ export class TargetCard {
     this.browser && this.healthOpen() && this.id() ? { path: { id: this.id() } } : undefined,
   );
 
-  /** This target's leases, read when Leases open; again after a lease of it changed. */
-  protected readonly leases = qitsResource(
-    TARGET_LEASES,
-    () =>
-      this.browser && this.leasesOpen() && this.id()
-        ? { query: { targetId: this.id() } }
-        : undefined,
-    {
-      refreshOn: {
-        names: ['TargetLeaseChanged'],
-        when: (event) => payloadField(event, 'targetId') === this.id(),
-        debounceMs: 1_000,
-      },
-    },
+  /** This target's leases, read when Leases open; again by the clock while they are. */
+  protected readonly leases = qitsResource(TARGET_LEASES, () =>
+    this.browser && this.leasesOpen() && this.id() ? { query: { targetId: this.id() } } : undefined,
   );
+
+  constructor() {
+    pollRead([this.leases], TARGETS_POLL_MS, () => this.leasesOpen());
+  }
 
   private readonly allLeases = computed(
     (): readonly TargetLease[] => (this.leases.hasValue() ? this.leases.value() : []) ?? [],

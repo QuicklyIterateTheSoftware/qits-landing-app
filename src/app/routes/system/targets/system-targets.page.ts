@@ -9,9 +9,9 @@ import {
 } from '@angular/core';
 import { QitsApiError, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import { plural } from '$core/artifacts/artifact-listings';
-import { payloadField } from '$core/events/refresh-on';
+import { pollRead } from '$core/events/poll-while';
 import { loadState } from '$core/resources/load-state';
-import { TARGET_EVENTS } from '$core/system/target-events';
+import { TARGET_EVENTS, TARGETS_POLL_MS } from '$core/system/target-events';
 import type { TargetAnswer, TargetRow } from '$core/system/targets.consumes';
 import {
   RELEASE_CAPACITY,
@@ -30,8 +30,8 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 const READ_ROLES = 'qits:admin, qits:admin-agent, qits:desk-admin, qits:system or qits:agent';
 
 /**
- * What re-reads the targets: the lightning menu's `TARGET_EVENTS` (a lease, a login check, a
- * connection), a target deleted or one of its processes OOM-killed, and a maintenance window
+ * What re-reads the targets: the lightning menu's `TARGET_EVENTS` (a login check, a
+ * connection, a rename), a target deleted or one of its processes OOM-killed, and a maintenance window
  * starting or ending (qits-3705), by hand or on its own time.
  */
 const TARGET_PAGE_EVENTS = [
@@ -71,12 +71,12 @@ const TARGET_PAGE_EVENTS = [
  * Marks (qits-2141): the list is the targets' read, each card a target by its `id` (its fields
  * marked in the card); the count is derived from the whole answer.
  *
- * Staleness (qits-1270): the resource's `refreshOn`, `TARGET_EVENTS` (`TargetLeaseChanged`,
+ * Staleness (qits-1270): the resource's `refreshOn`, `TARGET_EVENTS` (
  * `TargetLoginChanged`, `TargetConnectionChanged`, `TargetRenamed`), `TargetDeleted`, `TargetOomKilled`,
  * `TargetMaintenanceStarted` and `TargetMaintenanceEnded` (qits-3705) → the whole list, debounced
- * 1 s (a RELEASE lease granted or ended moves a target's `releaseMemory`
- * too); the queued count follows `TargetLeaseChanged` of a RELEASE lease (`slotType`), debounced
- * 1 s; a card's open Leases follow `TargetLeaseChanged` naming it. Creating,
+ * 1 s. What the leases move (a target's slots in use and its `releaseMemory`, the queued count, a
+ * card's open Leases) no event tells (qits-5566): the list, the count and the open Leases are read
+ * again every 5 s while the tab is shown (`pollRead`, `TARGETS_POLL_MS`). Creating,
  * patching (release memory included, qits-3532), greenlighting a target, rotating its token and a health check's result publish no
  * event, so the page reads the list again after each of its own writes (a slots recalculation,
  * qits-2940, answers the target, which replaces its row instead), and Refresh covers a
@@ -189,25 +189,19 @@ const TARGET_PAGE_EVENTS = [
 export class SystemTargetsPage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** The targets; read again after a target event, and after each write of the page's own. */
+  /**
+   * The targets; read again by the clock, after a target event, and after each write of the page's
+   * own.
+   */
   protected readonly targets = qitsResource(TARGET_ROWS, () => (this.browser ? {} : undefined), {
     refreshOn: { names: TARGET_PAGE_EVENTS, debounceMs: 1_000 },
   });
 
   /**
-   * The RELEASE leases queued for release memory (qits-3532), read again after a RELEASE lease
-   * changed: one count for the platform, since a queued lease has no target yet.
+   * The RELEASE leases queued for release memory (qits-3532), read again by the clock: one count for the platform, since a queued lease has no target yet.
    */
-  protected readonly releaseCapacity = qitsResource(
-    RELEASE_CAPACITY,
-    () => (this.browser ? { query: { slotType: 'RELEASE' } } : undefined),
-    {
-      refreshOn: {
-        names: ['TargetLeaseChanged'],
-        when: (event) => payloadField(event, 'slotType') === 'RELEASE',
-        debounceMs: 1_000,
-      },
-    },
+  protected readonly releaseCapacity = qitsResource(RELEASE_CAPACITY, () =>
+    this.browser ? { query: { slotType: 'RELEASE' } } : undefined,
   );
 
   /** The queued count, or undefined while it is not read (or could not be). */
@@ -261,6 +255,10 @@ export class SystemTargetsPage {
 
   protected readonly marks = MARKS;
   protected readonly roles = READ_ROLES;
+
+  constructor() {
+    pollRead([this.targets, this.releaseCapacity], TARGETS_POLL_MS);
+  }
 
   /** A card's recalculation answered its target (qits-2940): it replaces that row in the read. */
   protected put(target: TargetAnswer): void {

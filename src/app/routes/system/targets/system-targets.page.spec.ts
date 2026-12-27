@@ -7,6 +7,7 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { NEVER } from 'rxjs';
 import { client as systemClient } from '../../../api/system/client.gen';
 import { provideHeyApiClient } from '../../../api/system/client/client.gen';
+import { TARGETS_POLL_MS } from '$core/system/target-events';
 import type { TargetRow } from '$core/system/targets.consumes';
 import { systemGoldenMaster } from '../../../../testing/golden-masters';
 import { CONNECTED_WITH_LEASES, RUNNING_RELEASE_LEASE } from '../../../../testing/system-states';
@@ -85,6 +86,67 @@ describe('SystemTargetsPage: the queued release count (qits-3532)', () => {
       request.flush(null, { status: 403, statusText: 'Forbidden' }),
     );
     expect(row).toBe('release 8000 / 8000 MB leased · 0 MB free');
+  });
+
+  describe('the clock (qits-5566)', () => {
+    let visibility: DocumentVisibilityState;
+    beforeEach(() => {
+      visibility = 'visible';
+      vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+    const recorded = () => systemGoldenMaster<object>(RUNNING_RELEASE_LEASE, 'getTargetCapacity');
+    const pass = async (ms: number) => {
+      vi.advanceTimersByTime(ms);
+      await ticked();
+    };
+    const show = async (state: DocumentVisibilityState) => {
+      visibility = state;
+      document.dispatchEvent(new Event('visibilitychange'));
+      await ticked();
+    };
+    const answerBoth = async () => {
+      http.expectOne(LIST).flush(full());
+      http.expectOne(CAPACITY).flush(recorded());
+      await ticked();
+    };
+
+    it('reads the targets and the count again every 5 s, one request at a time', async () => {
+      await shown((request) => request.flush(recorded()));
+      await pass(TARGETS_POLL_MS - 1);
+      http.expectNone(() => true);
+      await pass(1);
+      const slow = http.expectOne(LIST);
+      http.expectOne(CAPACITY).flush(recorded());
+      await ticked();
+      await pass(TARGETS_POLL_MS);
+      http.expectNone(LIST);
+      expect(slow.cancelled).toBe(false);
+      slow.flush(full());
+      http.expectOne(CAPACITY).flush(recorded());
+      await ticked();
+    });
+
+    it('reads nothing in a hidden tab, and at once when it is shown again', async () => {
+      await shown((request) => request.flush(recorded()));
+      await show('hidden');
+      await pass(20 * TARGETS_POLL_MS);
+      http.expectNone(() => true);
+      await show('visible');
+      await answerBoth();
+    });
+
+    it('does not ask again for a count it may not read', async () => {
+      await shown((request) => request.flush(null, { status: 403, statusText: 'Forbidden' }));
+      await pass(TARGETS_POLL_MS);
+      http.expectOne(LIST).flush(full());
+      http.expectNone(CAPACITY);
+      await ticked();
+    });
   });
 });
 

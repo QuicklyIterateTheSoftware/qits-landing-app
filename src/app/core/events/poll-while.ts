@@ -1,4 +1,5 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   assertInInjectionContext,
   DestroyRef,
@@ -9,6 +10,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { PageVisibility } from './page-visibility';
 
 /**
  * How often a running CI run is read again for its live step's output (qits-2321).
@@ -34,7 +36,7 @@ export interface PollWhileOptions {
  * (`core/release/live-step-tests.ts`, qits-5228), and what qits-5566 took off the events as
  * measurement or progress: the use of the targets (`nodes-menu.ts`) and the steps of a running
  * process run (`orchestrator-process.page.ts`) and what a target's release preparer runs
- * (`target-preparer.ts`). So while `active()` holds AND the document is visible,
+ * (`target-preparer.ts`), and the leases as they are granted and run (`TARGETS_POLL_MS`). So while `active()` holds AND the document is visible,
  * `refresh` runs every `everyMs`; it stops as soon as either ends (a finished flow, a hidden tab)
  * and starts again when both hold. Everything an event does announce still follows the event
  * (`refreshOn`), never this.
@@ -71,4 +73,30 @@ export function pollWhile(options: PollWhileOptions, destroyRef?: DestroyRef): v
     stop();
     document.removeEventListener('visibilitychange', seen);
   });
+}
+
+/** A read {@link pollRead} makes again. */
+export interface PolledRead {
+  hasValue(): boolean;
+  isLoading(): boolean;
+  reload(): boolean;
+}
+
+/**
+ * Makes `reads` again every `everyMs` while `active()` holds and the tab is shown ({@link pollWhile}),
+ * and at once when the tab is shown again. Each only once it answered (a refused or failed first
+ * read stays as the page says it) and never while it is on its way: a slow answer is waited for.
+ */
+export function pollRead(
+  reads: readonly PolledRead[],
+  everyMs: number,
+  active: () => boolean = () => true,
+): void {
+  const refresh = () => {
+    for (const read of reads) if (read.hasValue() && !read.isLoading()) read.reload();
+  };
+  pollWhile({ active, everyMs, refresh });
+  inject(PageVisibility)
+    .shown.pipe(takeUntilDestroyed())
+    .subscribe(() => untracked(() => active() && refresh()));
 }

@@ -291,6 +291,8 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   afterEach(async () => {
+    // The machines menu reads them again every 5 s (qits-5566): a slow test may leave one open.
+    http.match(({ url }) => ['/system/api/targets/usage', '/system/api/targets'].includes(url));
     http.verify();
     await page.viewport(800, 600);
   });

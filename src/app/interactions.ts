@@ -1268,8 +1268,8 @@ export const INTERACTIONS = {
   /**
    * `system-targets.page.ts` via `TARGET_ROWS` (qits-2351): the System section's Targets page lists
    * qits-system's execution targets, each with its connection, quarantine, slots, sign-ins, last
-   * health check and memory. Refresh, and a target event (`TARGET_EVENTS`, `TargetDeleted`,
-   * `TargetOomKilled`), read them again.
+   * health check and memory. Refresh, a target event (`TARGET_EVENTS`, `TargetDeleted`,
+   * `TargetOomKilled`) and the clock, every 5 s, read them again.
    */
   'show-targets': 'The Targets page lists the execution targets with their slots and sign-ins',
   /**
@@ -1279,20 +1279,19 @@ export const INTERACTIONS = {
   'show-target-health': 'A target’s health details show its last settled health check',
   /**
    * `target-card.ts` via `TARGET_LEASES` (qits-2351): a target's Leases read the leases it holds,
-   * on opening and again after a `TargetLeaseChanged` naming it.
+   * on opening and again every 5 s while they are open.
    */
   'show-target-leases': 'A target’s leases list the leases it holds',
   /**
    * `target-preparer.ts` via `RELEASE_PREPARERS` (qits-4253, qits-release's `getReleasePreparers`):
    * a target's Leases show its release preparer: state, memory, the steps that run or wait there
-   * and the last that ended. Read on opening and again after a `TargetLeaseChanged` or
-   * `ReleaseRequestStepChanged` naming the target.
+   * and the last that ended. Read on opening and again every 5 s while they are open.
    */
   'show-target-preparer': 'A target’s leases show its release preparer and what it runs',
   /**
    * `system-targets.page.ts` via `RELEASE_CAPACITY` (qits-3532): the Targets page counts the
    * RELEASE leases queued for release memory (`getTargetCapacity?slotType=RELEASE`), shown on every
-   * card's release row; again after a `TargetLeaseChanged` of a RELEASE lease.
+   * card's release row; again every 5 s.
    */
   'show-release-queue': 'The Targets page counts the release leases waiting for release memory',
   /**

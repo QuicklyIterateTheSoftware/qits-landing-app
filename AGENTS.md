@@ -61,7 +61,8 @@ nodes-control announces none; and how many tests a running release step ran so f
 measurements and progress are no events: the use of the nodes, read again every 5 s while the top
 bar's nodes menu is on a visible page (`USAGE_POLL_MS`), and the process run on show, every 5 s while
 it is RUNNING and the page visible (`PROCESS_RUN_POLL_MS`), and a target's preparer, every 5 s while its block is on a visible page
-(`PREPARERS_EVERY_MS`): the project streams tell nothing of a target. All ask again only after the last
+(`PREPARERS_EVERY_MS`): the project streams tell nothing of a target; and what the leases move, on the Targets page and in
+the open nodes menu (`TARGETS_POLL_MS`). All ask again only after the last
 answer, and at once when the tab is shown again. A subscriber narrows by
 event name and by the ids the payload names (`payloadIds`: project, request, run, work
 item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project
@@ -1313,9 +1314,9 @@ said verbatim under the release memory, `TARGET_BUSY`, `TARGET_UNAVAILABLE`, `SI
 `[]` is "No targets are declared yet." with the form still shown; a 403 names the read roles; any
 other failure says the targets could not be read, with Retry. Staleness: the list's `refreshOn`,
 `TARGET_EVENTS`, `TargetDeleted`, `TargetOomKilled`, `TargetMaintenanceStarted` and
-`TargetMaintenanceEnded` → the whole list, debounced 1 s; an open
-Leases follows `TargetLeaseChanged` naming its target (`payloadField(event, 'targetId')`); the
-queued release count follows `TargetLeaseChanged` of a RELEASE lease (`slotType`). A
+`TargetMaintenanceEnded` → the whole list, debounced 1 s; what the
+leases move is told by no event (qits-5566), so the list, the queued release count and an open Leases
+are read again every 5 s while the tab is shown (`pollRead`, `TARGETS_POLL_MS`). A
 created, patched (release memory included) or greenlit target, a rotated token and a health check's result publish no event:
 the page reads the list again after each of its own writes, and Refresh covers a change made
 elsewhere (the CLI, another person). A sign-in that has not settled is read again every 2 s
@@ -1588,7 +1589,8 @@ the target's name; while they load, or when they are refused, the rows show no s
 fleet line no slots. It reads the use again every 5 s while the page is visible, one request at a
 time (`pollWhile`, `USAGE_POLL_MS`, qits-5566: the figures are measurements, so no event tells them),
 and after no event; a 403 ends that until the menu is opened again, and a failed read again keeps the
-last figures and says so in the panel. The targets, once read, it reads again after `TARGET_EVENTS`. `openRoute` answers its use
+last figures and says so in the panel. The targets, once read, it reads again with the use while
+the panel is open, on each opening, and after `TARGET_EVENTS`. `openRoute` answers its use
 read as a frame read (`nodes`, default "a target reporting its usage"); nothing opens its panel
 there, so the targets read is its own spec's. The agents menu sits at the
 sidebar's foot on every page (qits-5418), below it, while a project is open, in every layer, Settings (the gear's

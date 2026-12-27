@@ -131,13 +131,14 @@ describe('NodesMenu', () => {
     expect(text(panel.querySelector('[data-testid="nodes-fleet"]'))).toBe(
       '1 runner·slots 2 / 6·release 4000 / 8000 MB',
     );
-    // A second opening reads nothing more.
+    // A second opening reads them again: no event told their slots in use meanwhile.
     element.querySelector('button')!.click();
     fixture.detectChanges();
     element.querySelector('button')!.click();
     fixture.detectChanges();
     await settle();
-    http.expectNone(LIST);
+    http.expectOne(LIST).flush(systemGoldenMaster(CONNECTED_WITH_LEASES, 'listTargets'));
+    await settle();
   });
 
   it('shows no slots bar for a node with no slots and none in use', async () => {
@@ -318,6 +319,24 @@ describe('NodesMenu', () => {
       await pass({ fixture }, USAGE_POLL_MS);
       http.expectOne(USAGE).flush(recorded());
       await drawn({ fixture });
+    });
+
+    it('reads the targets’ slots with the use while the panel is open, and not while it is closed', async () => {
+      const menu = await openedWithSlots();
+      await pass(menu, USAGE_POLL_MS);
+      http.expectOne(USAGE).flush(at(70));
+      const [lab] = systemGoldenMaster<TargetEntry[]>(CONNECTED_WITH_LEASES, 'listTargets');
+      http.expectOne(LIST).flush([{ ...lab, used: { ...lab.used, workspace: 2 } }]);
+      await drawn(menu);
+      expect(text(menu.panel.querySelector('[data-testid="node-slots"]'))).toContain(
+        '3 / 6 in use',
+      );
+      menu.element.querySelector('button')!.click();
+      await drawn(menu);
+      await pass(menu, USAGE_POLL_MS);
+      http.expectOne(USAGE).flush(at(70));
+      http.expectNone(LIST);
+      await drawn(menu);
     });
 
     it('stops when the menu goes', async () => {

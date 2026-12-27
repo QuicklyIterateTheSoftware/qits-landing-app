@@ -21,7 +21,7 @@ import type { ReleasePreparer } from '$core/release/preparers.consumes';
 import { RELEASE_PREPARERS } from '$core/release/preparers.operations';
 import { formatInstant } from '$core/release-requests/release-request-model';
 import { loadState } from '$core/resources/load-state';
-import { pollWhile } from '$core/events/poll-while';
+import { pollRead } from '$core/events/poll-while';
 import { ticking } from '$core/time/clock';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
@@ -46,7 +46,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * opens Leases. `qits targets leases` lists it, and qits-system is where it is ended.
  *
  * Staleness (qits-5566): read again every 5 s while the block is open and the tab is shown
- * (`pollWhile`): no event tells the short steps that run there. The clock moves (`ticking`) while a
+ * (`pollRead`): no event tells the short steps that run there. The clock moves (`ticking`) while a
  * step runs there.
  */
 @Component({
@@ -166,11 +166,7 @@ export class TargetPreparer {
   );
 
   constructor() {
-    pollWhile({
-      active: () => this.preparers.hasValue(),
-      everyMs: PREPARERS_EVERY_MS,
-      refresh: () => void this.preparers.reload(),
-    });
+    pollRead([this.preparers], PREPARERS_EVERY_MS);
   }
 
   /** This target's own. */

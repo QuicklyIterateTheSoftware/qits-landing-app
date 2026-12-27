@@ -7,6 +7,7 @@ import {
   PLATFORM_ID,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { QitsApiError, QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
@@ -87,8 +88,9 @@ interface Bar {
  * is visible the use is read again every 5 s (`pollWhile`, `USAGE_POLL_MS`), one request at a time,
  * and at once when the tab is shown again. That brings its leases, connections and names too, so no
  * event reads it. A read again that fails leaves the last figures, and the panel says so; the next
- * one may answer. A 403 ends it, until the menu is opened again. `TARGET_EVENTS` → the whole target
- * list, once it was read.
+ * one may answer. A 403 ends it, until the menu is opened again. The targets are read again with
+ * the use while the panel is open, and on each opening, as no event tells the slots in use, and
+ * after `TARGET_EVENTS` once they were read.
  */
 @Component({
   selector: 'app-nodes-menu',
@@ -97,6 +99,7 @@ interface Bar {
   host: { class: 'inline-flex' },
   template: `
     <ui-dropdown
+      #menu
       label="Machines"
       panelLabel="Machines and their use"
       panelId="nodes-menu"
@@ -344,6 +347,8 @@ export class NodesMenu {
     return error instanceof QitsApiError && error.status === 403;
   });
 
+  private readonly menu = viewChild.required<Dropdown>('menu');
+
   /** The menu was opened once: the targets' slots are read from then on. */
   private readonly listOpened = signal(false);
 
@@ -422,17 +427,27 @@ export class NodesMenu {
       .subscribe(() => this.readAgain());
   }
 
-  /** The use again, one request at a time: a slow answer is waited for, not asked for again. */
+  /**
+   * The use again, and the targets while the panel shows their slots, each one request at a time: a
+   * slow answer is waited for, not asked for again.
+   */
   private readAgain(): void {
     if (!this.refused() && !this.usage.isLoading()) this.usage.reload();
+    if (this.menu().isOpen()) this.readSlots();
   }
 
-  /** On each opening: the targets the first time; a failed read is read again. */
+  /** The targets again, once they were read. */
+  private readSlots(): void {
+    if (this.targets.hasValue() && !this.targets.isLoading()) this.targets.reload();
+  }
+
+  /** On each opening: the targets, whose slots no event told meanwhile; a failed read again. */
   protected opened(): void {
     untracked(() => {
       if (this.usage.status() === 'error' || this.refused()) this.usage.reload();
       if (!this.listOpened()) this.listOpened.set(true);
       else if (this.targets.status() === 'error') this.targets.reload();
+      else this.readSlots();
     });
   }
 
