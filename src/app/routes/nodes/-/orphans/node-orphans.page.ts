@@ -93,7 +93,8 @@ const marks = {
               </p>
             }
             @if (rows().length) {
-              <div class="relative overflow-x-auto">
+              <!-- The size container: 100cqw below is its visible width, however far the table scrolls. -->
+              <div class="@container relative overflow-x-auto">
                 <table class="w-full border-collapse text-left text-sm" aria-label="Orphans">
                   <thead>
                     <tr class="border-b border-line text-xs text-fg-muted">
@@ -181,24 +182,30 @@ const marks = {
                               Remove…
                             </button>
                           }
-                          @if (confirming() === key(row)) {
-                            <span class="mr-1 text-xs text-danger" role="status"
-                              >Everything in it is lost for ever.</span
-                            >
-                            <button
-                              type="button"
-                              [class]="dangerButton"
-                              [disabled]="busy()"
-                              (click)="remove(row)"
-                            >
-                              {{ busy() ? 'Removing…' : 'Remove it' }}
-                            </button>
-                            <button type="button" [class]="button" (click)="confirming.set(null)">
-                              Keep it
-                            </button>
-                          }
                         </td>
                       </tr>
+                      @if (confirming() === key(row)) {
+                        <tr class="border-b border-line-subtle" data-confirm>
+                          <td colspan="9" class="p-0">
+                            <div class="sticky left-0 w-[100cqw] py-1.5 text-right">
+                              <span class="mr-2 text-xs text-danger" role="status"
+                                >Everything in it is lost for ever.</span
+                              >
+                              <button
+                                type="button"
+                                [class]="dangerButton"
+                                [disabled]="busy()"
+                                (click)="remove(row)"
+                              >
+                                {{ busy() ? 'Removing…' : 'Remove it' }}
+                              </button>
+                              <button type="button" [class]="button" (click)="confirming.set(null)">
+                                Keep it
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      }
                     }
                   </tbody>
                 </table>

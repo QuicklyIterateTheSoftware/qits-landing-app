@@ -182,7 +182,7 @@ export type ReleaseVolumeDto = {
 };
 
 /**
- * What a worktree of the request is for.
+ * What a worktree of the request is for. SOURCE, a source branch's, is only on requests from before qits-5504: a request has no worktree for a branch any more.
  */
 export type ReleaseWorktreeKind = 'FOLD' | 'SOURCE' | 'AUTOMATION' | 'RELEASE' | 'RELEASE_COMMIT';
 
@@ -321,7 +321,7 @@ export type ReleaseProjectStepRunAnswerDto = {
 export type ReleaseStepRerunDto = {
     step: ReleaseProjectStepRunDto;
     /**
-     * What runs again: a step never runs alone, since the steps before it make what it reads. QA: the fold's pipeline; AUTOMATION: the automation's run; PUBLISH: the release's publish phase; SOURCE: the source branch's pipeline. Unchanged dependency steps are skipped.
+     * What runs again: a step never runs alone, since the steps before it make what it reads. QA: the fold's pipeline; AUTOMATION: the automation's run; PUBLISH: the release's publish phase; SOURCE: not answered any more (qits-5504). Unchanged dependency steps are skipped.
      */
     scope: 'QA' | 'AUTOMATION' | 'PUBLISH' | 'SOURCE';
     detail: string;
@@ -548,6 +548,79 @@ export type ReleaseStepLogPageDto = {
     cut: boolean;
 };
 
+export type ReleaseRequestUsageDto = {
+    totals: ReleaseUsageTotalsDto;
+    containers: Array<ReleaseUsageContainerDto>;
+    steps: Array<ReleaseUsageStepDto>;
+};
+
+/**
+ * Over all containers of the request, from their first point to their last.
+ */
+export type ReleaseUsageTotalsDto = {
+    seconds: number;
+    cpuSeconds: number;
+    readBytes: number | null;
+    writtenBytes: number | null;
+    peakMemoryBytes: number;
+};
+
+/**
+ * One container of the request. others are the qualified ids of the other release requests that ran on its node meanwhile.
+ */
+export type ReleaseUsageContainerDto = {
+    leaseId: string;
+    targetName: string | null;
+    cores: number;
+    nodeMemoryBytes: number | null;
+    diskEstimated: boolean;
+    others: Array<string>;
+    points: Array<ReleaseUsagePointDto>;
+};
+
+/**
+ * cores, nodeCores and the wait shares (0 to 1) are averages over the seconds before at. readBytes and writtenBytes are totals since the first point, and so are the node's. The memory is what was in use.
+ */
+export type ReleaseUsagePointDto = {
+    at: string;
+    seconds: number;
+    cores: number;
+    nodeCores: number;
+    readBytes: number | null;
+    writtenBytes: number | null;
+    nodeReadBytes: number | null;
+    nodeWrittenBytes: number | null;
+    memoryBytes: number;
+    nodeMemoryBytes: number | null;
+    waitCpu: number;
+    waitDisk: number;
+    waitMemory: number;
+};
+
+/**
+ * What one step used. otherCores is what other work on the node used meanwhile. shared: another step ran beside it in the container, so the numbers are of both. shortage says what the node was short of, null for nothing.
+ */
+export type ReleaseUsageStepDto = {
+    stepRunId: number;
+    phase: string;
+    step: string;
+    worktree: string;
+    state: ReleaseStepState;
+    attempt: number;
+    startedAt: string;
+    finishedAt: string;
+    seconds: number;
+    cores: number;
+    otherCores: number;
+    readBytes: number | null;
+    writtenBytes: number | null;
+    waitCpu: number;
+    waitDisk: number;
+    waitMemory: number;
+    shared: boolean;
+    shortage: string | null;
+};
+
 export type ReleaseStepRunsDto = {
     steps: Array<ReleaseStepRunDto>;
 };
@@ -618,7 +691,7 @@ export type ReleaseCheckoutPipelinesDto = {
 };
 
 /**
- * The pipeline of one fold of the request (qits-4251): every move of every worktree of that fold (the fold, its sources, its automations, its release commit and release, a replan, a volume held anew) appended its jobs to it, in order. A new fold has a pipeline of its own.
+ * The pipeline of one fold of the request (qits-4251): every move of every worktree of that fold (the fold, its automations, its release commit and release, a replan, a volume held anew) appended its jobs to it, in order. A new fold has a pipeline of its own.
  */
 export type ReleaseFoldPipelineDto = {
     id: number;
@@ -883,6 +956,10 @@ export type BranchDelivery = {
      * When the step was written
      */
     changedAt: Instant;
+    /**
+     * The branch was given up after this step: qits-githost deleted it and keeps this commit, its last. The step stays what it was. Null for every other branch, also for one that was pushed again
+     */
+    givenUpCommit: string | null;
 };
 
 /**
@@ -2015,7 +2092,7 @@ export type SetReleaseRequestDeployHold = {
      */
     hold?: boolean;
     /**
-     * Why, in one line of at most 120 characters; absent or blank for none. It is stored with who switched the hold and quoted in the issue qits-deployments files for the held deploy.
+     * Why, in one line of at most 120 characters; absent or blank for none. It is stored with who switched the hold and quoted in the issue qits-deployments files for the held deploy. The delivery desk must give one with a hold (hold true): it can be a ticket's id, with the explanation in a comment on that ticket.
      */
     reason?: string;
 };
@@ -4253,6 +4330,65 @@ export type GetReleaseRequestStepsResponses = {
 };
 
 export type GetReleaseRequestStepsResponse = GetReleaseRequestStepsResponses[keyof GetReleaseRequestStepsResponses];
+
+export type GetReleaseRequestUsageData = {
+    body?: never;
+    path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
+        repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
+        requestId: string;
+    };
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/usage';
+};
+
+export type GetReleaseRequestUsageErrors = {
+    /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type GetReleaseRequestUsageError = GetReleaseRequestUsageErrors[keyof GetReleaseRequestUsageErrors];
+
+export type GetReleaseRequestUsageResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseRequestUsageDto;
+};
+
+export type GetReleaseRequestUsageResponse = GetReleaseRequestUsageResponses[keyof GetReleaseRequestUsageResponses];
 
 export type CancelReleaseRequestStepData = {
     body?: CancelReleaseStep;

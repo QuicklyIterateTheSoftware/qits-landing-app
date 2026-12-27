@@ -64,6 +64,12 @@ const TEST_REPORT_ANSWERS = [
   'passedTestsAnswer',
 ];
 
+/**
+ * The answer of `src/testing/browser/usage.ts` (qits-5539): qits-release's recorded use of a request
+ * with ten points that differ, because a recording's instants are all the same.
+ */
+const USAGE_ANSWERS = ['usageAnswer'];
+
 export default tseslint.config(
   { ignores: ['dist/', '.angular/', 'src/app/api/', '.baselines/'] },
   { files: ['**/*.ts'], languageOptions: { parser: tseslint.parser } },
@@ -93,7 +99,7 @@ export default tseslint.config(
         'error',
         {
           allowTokens: ['ANDROID_APP_FETCH', 'EVENT_SOURCE', 'WEB_SOCKET', 'WIREGUARD_KEYS'],
-          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...CHANGED_SCREENSHOT_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS, ...RELEASE_REPORT_ANSWERS, ...TEST_REPORT_ANSWERS].join('|')})$`,
+          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...CHANGED_SCREENSHOT_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS, ...RELEASE_REPORT_ANSWERS, ...TEST_REPORT_ANSWERS, ...USAGE_ANSWERS].join('|')})$`,
         },
       ],
       // The screenshot specs' app route helper sets every client up, as `app.config.ts` does
