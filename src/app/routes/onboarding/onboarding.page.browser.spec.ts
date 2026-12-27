@@ -15,8 +15,8 @@ const AUDIT = '/onboarding/api/audit';
 /**
  * Screenshots of the Onboarding page inside the shell (`openRoute`), with no project open. Every
  * answer is qits-onboarding's golden master: "an active device token" (one ACTIVE device token and
- * its MINT), "no onboarding tokens" (both lists empty, and the token Mint answers: recorded for a
- * DEVICE, its answer has the shape every kind's has); a 403 is a status only.
+ * its MINT), "no onboarding tokens" (both lists empty), "a target registered in qits-system" (the
+ * TARGET token Mint answers); a 403 is a status only.
  */
 describe('OnboardingPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -83,12 +83,22 @@ describe('OnboardingPage (screenshots)', () => {
   it('shows a minted token once: its QR code, line, page and token', async () => {
     const opened = await render(NO_TOKENS);
     const view = page.elementLocator(opened.page);
-    await userEvent.fill(view.getByRole('textbox', { name: 'Label' }), 'laptop');
+    // By its form name: a select's accessible name holds its options, and the filters have such too.
+    const select = (name: string) =>
+      opened.page.querySelector<HTMLSelectElement>(`select[name="${name}"]`)!;
+    await userEvent.selectOptions(select('kind'), 'TARGET');
+    await opened.settled();
+    http
+      .expectOne('/system/api/targets')
+      .flush(await goldenMaster('a declared target', 'listTargets', 'qits-system'));
+    await opened.settled();
+    await userEvent.fill(view.getByRole('textbox', { name: 'Label' }), 'lab');
+    await userEvent.selectOptions(select('target'), 'lab');
     await userEvent.click(view.getByRole('button', { name: 'Mint', exact: true }));
     await opened.settled();
     http
       .expectOne({ method: 'POST', url: TOKENS })
-      .flush(await goldenMaster(NO_TOKENS, 'mintToken', ONBOARDING), {
+      .flush(await goldenMaster('a target registered in qits-system', 'mintToken', ONBOARDING), {
         status: 201,
         statusText: 'Created',
       });
@@ -97,7 +107,7 @@ describe('OnboardingPage (screenshots)', () => {
     http.expectOne(TOKENS).flush(await goldenMaster(ACTIVE, 'listTokens', ONBOARDING));
     http.expectOne(AUDIT).flush(await goldenMaster(ACTIVE, 'listAudit', ONBOARDING));
     await opened.settled();
-    await expect.element(view.getByRole('img', { name: 'Redeem page of laptop' })).toBeVisible();
+    await expect.element(view.getByRole('img', { name: 'Redeem page of lab' })).toBeVisible();
     await expect.element(view).toMatchTextContent('This token is shown once and stored nowhere');
     await expect.element(view.getByRole('button', { name: 'Done' })).toBeVisible();
     await fitWholePage(opened);
