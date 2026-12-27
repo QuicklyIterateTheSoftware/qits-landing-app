@@ -7,6 +7,8 @@ import {
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { client as networkAccessClient } from '../../api/network-access/client.gen';
 import { provideHeyApiClient } from '../../api/network-access/client/client.gen';
+import { client as idpClient } from '../../api/idp/client.gen';
+import { qrDrawing } from '$ui/components/qr-code/qr-code';
 import { ANDROID_APP_FETCH } from '$core/network-access/android-app';
 import { DomainPlatformOrigins, PlatformOrigins } from '$core/platform/platform-origins';
 import { WIREGUARD_KEYS, type WireGuardKeyMaker } from '$core/network-access/wireguard-keys';
@@ -75,6 +77,7 @@ describe('NetworkAccessPage', () => {
         ),
         provideHttpClientTesting(),
         provideHeyApiClient(networkAccessClient),
+        provideHeyApiClient(idpClient),
         { provide: WIREGUARD_KEYS, useValue: () => makeKeys() },
         { provide: PlatformOrigins, useValue: new DomainPlatformOrigins('qits.example.test') },
         {
@@ -121,13 +124,10 @@ describe('NetworkAccessPage', () => {
     await redraw();
   }
 
-  it('links the Onboarding page beside Add device, for a device without a tunnel', async () => {
+  it('offers no token of qits-onboarding (qits-5480)', async () => {
     await render();
-    const link = element().querySelector('[data-onboarding-link] a');
-    expect(link?.textContent?.trim()).toBe('A device without a tunnel? Mint an onboarding token');
-    expect(link?.getAttribute('data-qits-outcome')).toBe(
-      'open-onboarding-from-network-access:open',
-    );
+    expect(element().textContent).not.toMatch(/onboarding|device token/i);
+    expect(element().querySelector('a[href*="onboarding"]')).toBeNull();
   });
 
   it('lists the peers in three lists, with tunnel IP, owner, status, config and created', async () => {
@@ -511,6 +511,92 @@ describe('NetworkAccessPage', () => {
     });
   });
 
+  describe('the link that connects a device (qits-5480)', () => {
+    const DEVICE_TOKENS = '/idp/api/device-tokens';
+    const PUBLIC = 'https://public.qits.example.test:8443/connect/?k=key#t=qits_idp_key~secret';
+    const PRIVATE = 'https://idp.qits.example.test/idp/join/#t=qits_idp_key~secret';
+    const section = () => element().querySelector('[data-device-link]')!;
+
+    async function ask(edge: 'recorded' | 404 = 'recorded') {
+      await render(edge);
+      button('Show a link')?.click();
+      await redraw();
+      return http.expectOne((r) => r.url === DEVICE_TOKENS && r.method === 'POST');
+    }
+    const answer = (open: boolean) => ({
+      id: '00000000-0000-4000-8000-000000000001',
+      token: 'qits_idp_key~secret',
+      userId: '00000000-0000-4000-8000-000000000002',
+      createdAt: '2026-01-01T00:00:00Z',
+      expiresAt: '2026-01-01T01:00:00Z',
+      privateUrl: PRIVATE,
+      publicUrl: PUBLIC,
+      publicOpen: open,
+    });
+    const CREATED = { status: 201, statusText: 'Created' };
+
+    it('asks for a link of one hour, and shows it once as a QR code and as text', async () => {
+      const mint = await ask();
+      expect(mint.request.body).toEqual({ ttl: '1h' });
+      mint.flush(answer(true), CREATED);
+      await redraw();
+      expect(section().querySelector('ui-qr-code svg path')?.getAttribute('d')).toBe(
+        qrDrawing(PUBLIC)?.path,
+      );
+      expect(section().textContent).toContain(PUBLIC);
+      expect(section().textContent).toContain('2026-01-01 01:00');
+      expect(section().textContent).toContain('do not send it to anybody else');
+      expect(section().querySelector('[data-link-private]')).toBeNull();
+      // The secret is in no link a click would record, and in no data mark.
+      expect(element().querySelector('a[href*="secret"]')).toBeNull();
+      expect(
+        Array.from(element().querySelectorAll('*')).filter((e) =>
+          Array.from(e.attributes).some((a) => a.value.includes('secret')),
+        ),
+      ).toHaveLength(0);
+      button('Done', section())?.click();
+      await redraw();
+      expect(element().textContent).not.toContain('secret');
+    });
+
+    it('says when only the private link works', async () => {
+      (await ask()).flush(answer(false), CREATED);
+      await redraw();
+      expect(section().textContent).toContain(PRIVATE);
+      expect(section().querySelector('[data-link-private]')?.textContent).toContain(
+        'already reaches the private network',
+      );
+    });
+
+    it('says a refusal in the idp’s own words, and can be asked again', async () => {
+      (await ask()).flush(
+        { error: 'conflict', error_description: 'this user has 5 open device tokens already' },
+        { status: 409, statusText: 'Conflict' },
+      );
+      await redraw();
+      expect(section().querySelector('[data-link-refusal]')?.textContent).toContain(
+        '5 open device tokens',
+      );
+      expect(button('Show a link')?.disabled).toBe(false);
+    });
+
+    it('drops the link when the page goes', async () => {
+      (await ask()).flush(answer(true), CREATED);
+      await redraw();
+      const page = fixture.componentInstance;
+      fixture.destroy();
+      expect(page['link']()).toBeNull();
+    });
+
+    it('still offers the WireGuard app', async () => {
+      await render();
+      expect(element().querySelector('[data-add-device]')?.textContent).toContain(
+        'With the WireGuard app',
+      );
+      expect(element().querySelector('input[name="device-name"]')).not.toBeNull();
+    });
+  });
+
   describe('the Android app block', () => {
     const block = () => element().querySelector('[data-android-app]');
     /** qits-artifacts' newest APK on the inside (qits-5197): the session opens it, no key, no token. */
@@ -530,11 +616,11 @@ describe('NetworkAccessPage', () => {
         'k=',
       );
       expect(block()?.querySelector('[data-android-sign-in]')?.textContent).toContain(
-        'The link needs your sign-in.',
+        'This download needs your sign-in.',
       );
       expect(block()?.querySelector('ui-qr-code')).not.toBeNull();
       expect(block()?.textContent).not.toContain('The newest version downloads');
-      expect(block()?.textContent).toContain('Install, then enroll the app with a device token.');
+      expect(block()?.textContent).toContain('connect it with the link that Add device shows');
     });
 
     it('still offers the link and QR code, without a version, while latest.json answers 404', async () => {
@@ -544,7 +630,7 @@ describe('NetworkAccessPage', () => {
       expect(block()?.querySelector('ui-qr-code')).not.toBeNull();
       expect(block()?.querySelector('[data-android-version]')).toBeNull();
       expect(block()?.textContent).toContain('The newest version downloads from this link.');
-      expect(block()?.textContent).toContain('Install, then enroll the app with a device token.');
+      expect(block()?.textContent).toContain('connect it with the link that Add device shows');
     });
 
     it('still offers the link, without a version, when the session is gone (a 401)', async () => {

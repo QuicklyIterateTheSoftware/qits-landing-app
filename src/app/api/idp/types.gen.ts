@@ -12,10 +12,10 @@ export type Claim = {
 };
 
 export type CollectReport = {
-    dryRun?: boolean;
-    removed?: Array<Judged>;
-    kept?: Array<Judged>;
-    keptCounts?: KeptCounts;
+    dryRun: boolean;
+    removed: Array<Judged>;
+    kept: Array<Judged>;
+    keptCounts: KeptCounts;
 };
 
 export type CollectRequest = {
@@ -33,51 +33,59 @@ export type CommissionRequest = {
 };
 
 export type CommissionRequest1 = {
+    /**
+     * The token's kind, which fixes its roles. repo-read (qits-3509) may only fetch one repository: its one role is qits:git:read, it states exactly the project and repository claims (the repository a githost repositoryId), its gitRefs are empty and its expiresIn is required, at most 7200.
+     */
     contextKind?: string;
     contextId?: string;
     claims?: {
         [key: string]: string;
     };
     gitRefs?: Array<string>;
+    /**
+     * Seconds the token lives; omitted, it lives until deleted. At most qits.idp.token-max-expires-in-seconds, and 7200 for repo-read, which requires it.
+     */
+    expiresIn?: number;
 };
 
 export type CommissionResponse = {
-    clientId?: string;
-    secret?: string;
-    owner?: string;
-    contextKind?: string;
-    contextId?: string;
-    claims?: {
+    clientId: string;
+    secret: string;
+    owner: string;
+    contextKind: string;
+    contextId: string;
+    claims: {
         [key: string]: string;
     };
-    gitRefs?: Array<string>;
-    createdAt?: string;
+    gitRefs: Array<string>;
+    createdAt: string;
 };
 
 export type CommissionResponse1 = {
-    tokenId?: string;
-    token?: string;
-    subject?: string;
-    owner?: string;
-    contextKind?: string;
-    contextId?: string;
-    claims?: {
+    tokenId: string;
+    token: string;
+    subject: string;
+    owner: string;
+    contextKind: string;
+    contextId: string;
+    claims: {
         [key: string]: string;
     };
-    gitRefs?: Array<string>;
-    createdAt?: string;
+    gitRefs: Array<string>;
+    createdAt: string;
+    expiresAt: string | null;
 };
 
 export type CommissionView = {
-    clientId?: string;
-    owner?: string;
-    contextKind?: string;
-    contextId?: string;
-    claims?: {
+    clientId: string;
+    owner: string;
+    contextKind: string;
+    contextId: string;
+    claims: {
         [key: string]: string;
     };
-    gitRefs?: Array<string>;
-    createdAt?: string;
+    gitRefs: Array<string>;
+    createdAt: string;
 };
 
 export type CreateRequest = {
@@ -85,19 +93,23 @@ export type CreateRequest = {
 };
 
 export type CreatedResponse = {
-    clientId?: string;
-    secret?: string;
-    createdBy?: string;
-    createdAt?: string;
+    clientId: string;
+    secret: string;
+    createdBy: string;
+    createdAt: string;
 };
 
 export type Device = {
-    id?: Uuid;
-    clientId?: string;
-    kind?: string;
-    createdAt?: Instant;
-    expiresAt?: Instant;
-    revokedAt?: Instant;
+    id: Uuid;
+    clientId: string;
+    kind: string;
+    createdAt: Instant;
+    expiresAt: Instant;
+    revokedAt: string | null;
+    /**
+     * The qits-network-access peer a qits-android session is bound to; null for every other client.
+     */
+    peerId: Uuid | null;
 };
 
 export type GitRefsRequest = {
@@ -110,6 +122,62 @@ export type GitRefsRequest1 = {
 
 export type Instant = string;
 
+/**
+ * A register token as the list shows it: never the token or its hash.
+ */
+export type Invitation = {
+    id: string;
+    state: RegisterTokenState;
+    purpose: RegisterTokenPurpose;
+    /**
+     * Whose device the token connects. For an INVITATION: the id reserved for the person, who may not exist yet.
+     */
+    userId: string;
+    /**
+     * The name of that user; null while, or once, there is none.
+     */
+    username: string | null;
+    /**
+     * The device that used the token; null while none has. The token is that device's alone.
+     */
+    deviceName: string | null;
+    /**
+     * When that device was connected first.
+     */
+    joinedAt: string | null;
+    /**
+     * Who made it: user:<the user's id>, or the id of a service client.
+     */
+    mintedBy: string;
+    /**
+     * The same for people: the username, or the id of a service client. A deleted user is user:<id>.
+     */
+    mintedByName: string;
+    createdAt: string;
+    expiresAt: string;
+    /**
+     * When somebody registered with it.
+     */
+    consumedAt: string | null;
+    /**
+     * The user who registered with it; null once that user is deleted.
+     */
+    createdUserId: string | null;
+    /**
+     * The name of that user, kept when the user is deleted.
+     */
+    createdUsername: string | null;
+    revokedAt: string | null;
+    /**
+     * Who revoked it, as mintedBy.
+     */
+    revokedBy: string | null;
+    /**
+     * Who revoked it, as mintedByName.
+     */
+    revokedByName: string | null;
+};
+
 export type IntrospectRequest = {
     token?: string;
 };
@@ -119,30 +187,31 @@ export type IntrospectRequest1 = {
 };
 
 export type IntrospectionResponse = {
-    tokenId?: string;
-    subject?: string;
-    roles?: Array<string>;
-    claims?: {
+    tokenId: string;
+    subject: string;
+    roles: Array<string>;
+    claims: {
         [key: string]: string;
     };
-    gitRefs?: Array<string>;
-    contextKind?: string;
-    contextId?: string;
-    accessToken?: string;
-    expiresIn?: number;
+    gitRefs: Array<string>;
+    contextKind: string;
+    contextId: string;
+    accessToken: string;
+    expiresIn: number;
+    expiresAt: string | null;
 };
 
 export type Judged = {
-    clientId?: string;
-    createdAt?: string;
-    createdBy?: string;
-    reason?: string;
+    clientId: string;
+    createdAt: string;
+    createdBy: string;
+    reason: string;
 };
 
 export type KeptCounts = {
-    claimed?: number;
-    grace?: number;
-    caller?: number;
+    caller: number;
+    claimed: number;
+    grace: number;
 };
 
 export type LoginRequest = {
@@ -154,16 +223,148 @@ export type LoginRequest = {
     remember?: boolean;
 };
 
+export type MintRequest = {
+    /**
+     * How long the token lasts, as a duration such as 90m or 24h, from 1m to 168h. Without it: 24h.
+     */
+    ttl?: string;
+    /**
+     * true: the token also connects one device of the new person to the private network. The answer then has the links, and may take 15 seconds. qits-onboarding may not ask for it.
+     */
+    connect?: boolean;
+};
+
+export type MintDeviceRequest = {
+    /**
+     * Whose device it is. Without it: the caller's. Only qits:admin may name somebody else, and a service client has to name a user.
+     */
+    userId?: string;
+    /**
+     * How long the token lasts, as a duration such as 90m or 24h, from 1m to 168h. Without it: 24h. It ends at the latest 15 minutes after the device joined.
+     */
+    ttl?: string;
+};
+
+export type DeviceToken = {
+    id: string;
+    token: string;
+    userId: string;
+    createdAt: string;
+    expiresAt: string;
+    /**
+     * The page that connects a device, on the private network.
+     */
+    privateUrl: string;
+    /**
+     * The same page on the public host; null where the platform has no public ingress.
+     */
+    publicUrl: string | null;
+    /**
+     * Whether publicUrl answered already. If not, show the private link.
+     */
+    publicOpen: boolean;
+};
+
+export type JoinRequest = {
+    token: string;
+    /**
+     * The WireGuard public key of the device, 32 bytes as base64. The device keeps the pair until it has an answer: the token is bound to it.
+     */
+    publicKey: string;
+    /**
+     * The device's name: a DNS label of up to 63 characters.
+     */
+    name: string;
+    /**
+     * qits-app when the qits app keeps the tunnel's config current. Without it the config stays as it is.
+     */
+    client?: string;
+};
+
+export type JoinAnswer = {
+    connection: Connection;
+    next: NextStep;
+};
+
+/**
+ * A WireGuard tunnel.
+ */
+export type Connection = {
+    /**
+     * Which network keeps the device. A client that does not know the value stores nothing and says that it needs an update.
+     */
+    network: string;
+    /**
+     * The device in that network. qits-app sends it as peer_id when it signs in.
+     */
+    id: string;
+    address: string;
+    addressRange: string;
+    dns: string;
+    /**
+     * What dns answers for.
+     */
+    domain: string;
+    mtu: number;
+    server: ConnectionServer;
+};
+
+export type ConnectionServer = {
+    publicKey: string;
+    endpoint: string;
+    allowedIps: Array<string>;
+};
+
+export type NextStep = {
+    step: 'register' | 'sign-in';
+    /**
+     * The page to open over the tunnel. For register the client adds ?token= with the token it holds.
+     */
+    url: string;
+};
+
+export type JoinRefusal = {
+    /**
+     * bad-request, token-refused, used-by-another-device, name-taken, revoked, too-large or try-again
+     */
+    code: string;
+    message: string;
+};
+
 export type MintResponse = {
-    id?: string;
-    token?: string;
-    createdAt?: string;
+    id: string;
+    token: string;
+    createdAt: string;
+    /**
+     * Nobody registers with the token from then on.
+     */
+    expiresAt: string;
+    /**
+     * The page that connects a device, on the private network. Only with connect.
+     */
+    privateUrl?: string;
+    /**
+     * The same page on the public host. Only with connect, and only where the platform has a public ingress.
+     */
+    publicUrl?: string;
+    /**
+     * Whether publicUrl answered already. If not, show the private link. Only with connect.
+     */
+    publicOpen?: boolean;
 };
 
 export type Passkey = {
-    credentialId?: string;
-    aaguid?: Uuid;
-    createdAt?: Instant;
+    credentialId: string;
+    aaguid: Uuid;
+    createdAt: Instant;
+};
+
+export type OAuthError = {
+    /**
+     * invalid_request, not_found, conflict, server_error and the like
+     */
+    error: string;
+    error_description: string;
 };
 
 export type PasswordRequest = {
@@ -177,74 +378,151 @@ export type RegisterRequest = {
     attestation?: {
         [key: string]: unknown;
     };
+    /**
+     * The device that joined with the token (getRegisterDevice) is the person's. Without true it is disconnected after the registration.
+     */
+    keepDevice?: boolean;
+};
+
+export type RegisterDeviceRequest = {
+    token: string;
+};
+
+export type RegisterDevice = {
+    name?: string;
+    joinedAt?: Instant;
 };
 
 export type RegisteredView = {
-    userId?: string;
-    username?: string;
-    roles?: Array<string>;
-    expiresAt?: string;
+    userId: string;
+    username: string;
+    roles: Array<string>;
+    expiresAt: string;
     password?: string;
 };
 
 export type RememberedDevice = {
-    id?: Uuid;
-    label?: string;
-    createdAt?: Instant;
-    lastUsedAt?: Instant;
-    expiresAt?: Instant;
-    absoluteExpiresAt?: Instant;
-    current?: boolean;
+    id: Uuid;
+    label: string;
+    createdAt: Instant;
+    lastUsedAt: Instant;
+    expiresAt: Instant;
+    absoluteExpiresAt: Instant;
+    current: boolean;
 };
 
 export type ReturnLocation = {
-    location?: string;
+    location: string;
 };
 
 export type RotatedResponse = {
-    clientId?: string;
-    secret?: string;
-    rotatedAt?: string;
+    clientId: string;
+    secret: string;
+    rotatedAt: string;
+};
+
+/**
+ * What a service may publish at the public ingress. The package publicgrant of qits-integrations-golib has its rules. At most 4096 bytes.
+ */
+export type PublicEndpoints = {
+    /**
+     * The project's public host, <project>.public.<QITS_DOMAIN>. It may be left out when there are no paths.
+     */
+    host?: string;
+    /**
+     * The service may send the public keys of download keys for the host.
+     */
+    issuer?: boolean;
+    /**
+     * The path prefixes, at most 32. None: nothing is stated.
+     */
+    paths?: Array<{
+        path: string;
+        /**
+         * open: anyone may ask. key: only a request with a valid download key.
+         */
+        access: 'open' | 'key';
+        /**
+         * The cookies the service may set under the path, at most 4 names over all paths.
+         */
+        cookies?: Array<string>;
+    }>;
+};
+
+export type ServiceProject = {
+    /**
+     * The project's slug, not its id.
+     */
+    project: string;
 };
 
 export type ServiceClientView = {
-    clientId?: string;
-    source?: string;
-    createdAt?: string;
-    rotatedAt?: string;
+    clientId: string;
+    source: string;
+    createdAt: string;
+    /**
+     * When the secret was last rotated; null for never.
+     */
+    rotatedAt: string | null;
+    /**
+     * What the client's service may publish at the public ingress, as its token states it. Left out when it states nothing.
+     */
+    publicEndpoints?: PublicEndpoints;
+    /**
+     * The slug of the project that the client's service belongs to, as its token states it. Left out when it is not known.
+     */
+    serviceProject?: string;
 };
 
 export type SessionView = {
-    userId?: string;
-    username?: string;
-    roles?: Array<string>;
-    expiresAt?: string;
+    userId: string;
+    username: string;
+    roles: Array<string>;
+    expiresAt: string;
 };
 
 export type SubjectView = {
-    subject?: string;
-    username?: string;
+    subject: string;
+    username: string;
 };
 
 export type TokenView = {
-    tokenId?: string;
-    subject?: string;
-    owner?: string;
-    contextKind?: string;
-    contextId?: string;
-    claims?: {
+    tokenId: string;
+    subject: string;
+    owner: string;
+    contextKind: string;
+    contextId: string;
+    claims: {
         [key: string]: string;
     };
-    gitRefs?: Array<string>;
-    createdAt?: string;
+    gitRefs: Array<string>;
+    createdAt: string;
+    expiresAt: string | null;
+};
+
+/**
+ * INVITATION: it registers one new user. DEVICE: it connects one device of a user who exists, and registers nobody.
+ */
+export type RegisterTokenPurpose = 'INVITATION' | 'DEVICE';
+
+/**
+ * OPEN: one person can register with it, or a DEVICE token can be used. The other states are final. A DEVICE token is never USED: it is EXPIRED 15 minutes after its device joined.
+ */
+export type RegisterTokenState = 'OPEN' | 'USED' | 'EXPIRED' | 'REVOKED';
+
+export type RegisterTokenView = {
+    id: string;
+    createdAt: string;
+    consumedAt: string | null;
+    createdUserId: string | null;
 };
 
 export type Uuid = string;
 
 export type UserView = {
-    username?: string;
-    createdAt?: string;
-    roles?: Array<string>;
+    username: string;
+    createdAt: string;
+    roles: Array<string>;
 };
 
 export type GetOpenIdConfigurationData = {
@@ -281,6 +559,14 @@ export type LoginErrors = {
      * Bad Request
      */
     400: unknown;
+    /**
+     * Wrong user name, password or passkey.
+     */
+    401: unknown;
+    /**
+     * The person is not signed in, for example because the database could not be read or written. The credential may be right.
+     */
+    500: unknown;
 };
 
 export type LoginResponses = {
@@ -322,12 +608,29 @@ export type LogoutData = {
     url: '/idp/api/auth/logout';
 };
 
+export type LogoutErrors = {
+    /**
+     * No live session cookie. A bearer is not read here.
+     */
+    401: unknown;
+    /**
+     * A request that changes something and does not come from a page of the platform.
+     */
+    403: unknown;
+    /**
+     * The session, or the remembered browser, may still be alive. When only ending it failed, the cookies are cleared all the same.
+     */
+    500: unknown;
+};
+
 export type LogoutResponses = {
     /**
-     * OK
+     * No Content
      */
-    200: unknown;
+    204: void;
 };
+
+export type LogoutResponse = LogoutResponses[keyof LogoutResponses];
 
 export type SetPasswordData = {
     body: PasswordRequest;
@@ -340,15 +643,31 @@ export type SetPasswordErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: OAuthError;
+    /**
+     * No live session cookie. A bearer is not read here.
+     */
+    401: OAuthError;
+    /**
+     * A request that changes something and does not come from a page of the platform.
+     */
+    403: unknown;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
 };
+
+export type SetPasswordError = SetPasswordErrors[keyof SetPasswordErrors];
 
 export type SetPasswordResponses = {
     /**
-     * OK
+     * No Content
      */
-    200: unknown;
+    204: void;
 };
+
+export type SetPasswordResponse = SetPasswordResponses[keyof SetPasswordResponses];
 
 export type RegisterData = {
     body: RegisterRequest;
@@ -362,6 +681,10 @@ export type RegisterErrors = {
      * Bad Request
      */
     400: unknown;
+    /**
+     * Unknown or used register token; without a token, no live session. Also a passkey that does not verify.
+     */
+    401: unknown;
 };
 
 export type RegisterResponses = {
@@ -372,6 +695,39 @@ export type RegisterResponses = {
 };
 
 export type RegisterResponse = RegisterResponses[keyof RegisterResponses];
+
+export type GetRegisterDeviceData = {
+    body: RegisterDeviceRequest;
+    path?: never;
+    query?: never;
+    url: '/idp/api/auth/register-device';
+};
+
+export type GetRegisterDeviceErrors = {
+    /**
+     * The body is no JSON
+     */
+    400: OAuthError;
+    /**
+     * Unknown, used, expired or revoked register token
+     */
+    401: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type GetRegisterDeviceError = GetRegisterDeviceErrors[keyof GetRegisterDeviceErrors];
+
+export type GetRegisterDeviceResponses = {
+    /**
+     * The device, or an empty object when none joined
+     */
+    200: RegisterDevice;
+};
+
+export type GetRegisterDeviceResponse = GetRegisterDeviceResponses[keyof GetRegisterDeviceResponses];
 
 export type GetRegisterOptionsData = {
     body: RegisterRequest;
@@ -385,6 +741,10 @@ export type GetRegisterOptionsErrors = {
      * Bad Request
      */
     400: unknown;
+    /**
+     * Unknown or used register token; without a token, no live session.
+     */
+    401: unknown;
 };
 
 export type GetRegisterOptionsResponses = {
@@ -403,12 +763,25 @@ export type ResumeData = {
     url: '/idp/api/auth/resume';
 };
 
+export type ResumeErrors = {
+    /**
+     * No valid device cookie. A bearer or a session is not read here.
+     */
+    401: unknown;
+    /**
+     * A request that changes something and does not come from a page of the platform.
+     */
+    403: unknown;
+};
+
 export type ResumeResponses = {
     /**
-     * OK
+     * No Content
      */
-    200: unknown;
+    204: void;
 };
+
+export type ResumeResponse = ResumeResponses[keyof ResumeResponses];
 
 export type GetReturnLocationData = {
     body?: never;
@@ -436,6 +809,23 @@ export type ListClientsData = {
     url: '/idp/api/clients';
 };
 
+export type ListClientsErrors = {
+    /**
+     * No Basic client credentials, or wrong ones. A bearer or a session is not taken here.
+     */
+    401: unknown;
+    /**
+     * A client with neither qits:system nor qits:agent.
+     */
+    403: unknown;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type ListClientsError = ListClientsErrors[keyof ListClientsErrors];
+
 export type ListClientsResponses = {
     /**
      * OK
@@ -456,14 +846,28 @@ export type CommissionClientErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: OAuthError;
+    /**
+     * No Basic client credentials, or wrong ones. A bearer or a session is not taken here.
+     */
+    401: unknown;
+    /**
+     * Not a service client with qits:system. A commissioned client is refused.
+     */
+    403: unknown;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
 };
+
+export type CommissionClientError = CommissionClientErrors[keyof CommissionClientErrors];
 
 export type CommissionClientResponses = {
     /**
-     * OK
+     * Created
      */
-    200: CommissionResponse;
+    201: CommissionResponse;
 };
 
 export type CommissionClientResponse = CommissionClientResponses[keyof CommissionClientResponses];
@@ -477,12 +881,35 @@ export type DecommissionClientData = {
     url: '/idp/api/clients/{clientId}';
 };
 
+export type DecommissionClientErrors = {
+    /**
+     * No Basic client credentials, or wrong ones. A bearer or a session is not taken here.
+     */
+    401: unknown;
+    /**
+     * Neither a service client with qits:system nor the client itself. Every client may hand itself back, also a commissioned one, with its own Basic credentials and no role.
+     */
+    403: unknown;
+    /**
+     * Nothing of the caller has this id or value
+     */
+    404: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type DecommissionClientError = DecommissionClientErrors[keyof DecommissionClientErrors];
+
 export type DecommissionClientResponses = {
     /**
-     * OK
+     * No Content
      */
-    200: unknown;
+    204: void;
 };
+
+export type DecommissionClientResponse = DecommissionClientResponses[keyof DecommissionClientResponses];
 
 export type ReplaceClientGitRefsData = {
     body: GitRefsRequest;
@@ -497,8 +924,26 @@ export type ReplaceClientGitRefsErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: OAuthError;
+    /**
+     * No Basic client credentials, or wrong ones. A bearer or a session is not taken here.
+     */
+    401: unknown;
+    /**
+     * Not a service client with qits:system. A commissioned client is refused.
+     */
+    403: unknown;
+    /**
+     * Nothing of the caller has this id or value
+     */
+    404: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
 };
+
+export type ReplaceClientGitRefsError = ReplaceClientGitRefsErrors[keyof ReplaceClientGitRefsErrors];
 
 export type ReplaceClientGitRefsResponses = {
     /**
@@ -515,6 +960,19 @@ export type ListDevicesData = {
     query?: never;
     url: '/idp/api/devices';
 };
+
+export type ListDevicesErrors = {
+    /**
+     * No live session cookie. A bearer is not read here.
+     */
+    401: unknown;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type ListDevicesError = ListDevicesErrors[keyof ListDevicesErrors];
 
 export type ListDevicesResponses = {
     /**
@@ -534,12 +992,35 @@ export type RevokeDeviceData = {
     url: '/idp/api/devices/{familyId}';
 };
 
+export type RevokeDeviceErrors = {
+    /**
+     * No live session cookie. A bearer is not read here.
+     */
+    401: unknown;
+    /**
+     * A request that changes something and does not come from a page of the platform.
+     */
+    403: unknown;
+    /**
+     * Nothing of the caller has this id or value
+     */
+    404: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type RevokeDeviceError = RevokeDeviceErrors[keyof RevokeDeviceErrors];
+
 export type RevokeDeviceResponses = {
     /**
-     * OK
+     * No Content
      */
-    200: unknown;
+    204: void;
 };
+
+export type RevokeDeviceResponse = RevokeDeviceResponses[keyof RevokeDeviceResponses];
 
 export type CollectServiceClientsData = {
     body: CollectRequest;
@@ -552,8 +1033,26 @@ export type CollectServiceClientsErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: OAuthError;
+    /**
+     * No credentials, or invalid ones.
+     */
+    401: unknown;
+    /**
+     * Not a live service client with qits:system, or not one of QITS_IDP_SERVICE_CLIENT_COLLECTORS. A commissioned client or token is refused.
+     */
+    403: unknown;
+    /**
+     * What is there does not allow it; error_description says why
+     */
+    409: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
 };
+
+export type CollectServiceClientsError = CollectServiceClientsErrors[keyof CollectServiceClientsErrors];
 
 export type CollectServiceClientsResponses = {
     /**
@@ -570,6 +1069,23 @@ export type ListPasskeysData = {
     query?: never;
     url: '/idp/api/passkeys';
 };
+
+export type ListPasskeysErrors = {
+    /**
+     * No live session cookie.
+     */
+    401: unknown;
+    /**
+     * The request carries an Authorization header. Only the browser session is taken here.
+     */
+    403: unknown;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type ListPasskeysError = ListPasskeysErrors[keyof ListPasskeysErrors];
 
 export type ListPasskeysResponses = {
     /**
@@ -589,6 +1105,31 @@ export type DeletePasskeyData = {
     url: '/idp/api/passkeys/{credentialId}';
 };
 
+export type DeletePasskeyErrors = {
+    /**
+     * No live session cookie.
+     */
+    401: unknown;
+    /**
+     * The request carries an Authorization header. Only the browser session is taken here.
+     */
+    403: unknown;
+    /**
+     * Nothing of the caller has this id or value
+     */
+    404: OAuthError;
+    /**
+     * What is there does not allow it; error_description says why
+     */
+    409: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type DeletePasskeyError = DeletePasskeyErrors[keyof DeletePasskeyErrors];
+
 export type DeletePasskeyResponses = {
     /**
      * No Content
@@ -598,21 +1139,289 @@ export type DeletePasskeyResponses = {
 
 export type DeletePasskeyResponse = DeletePasskeyResponses[keyof DeletePasskeyResponses];
 
-export type MintRegisterTokenData = {
+export type ListDeviceTokensData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/idp/api/device-tokens';
+};
+
+export type ListDeviceTokensErrors = {
+    /**
+     * No credentials, or invalid ones.
+     */
+    401: unknown;
+    /**
+     * Not a person. Every service client and commissioned token is refused.
+     */
+    403: unknown;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type ListDeviceTokensError = ListDeviceTokensErrors[keyof ListDeviceTokensErrors];
+
+export type ListDeviceTokensResponses = {
+    /**
+     * OK
+     */
+    200: Array<Invitation>;
+};
+
+export type ListDeviceTokensResponse = ListDeviceTokensResponses[keyof ListDeviceTokensResponses];
+
+export type MintDeviceTokenData = {
+    body?: MintDeviceRequest;
+    path?: never;
+    query?: never;
+    url: '/idp/api/device-tokens';
+};
+
+export type MintDeviceTokenErrors = {
+    /**
+     * The ttl is no duration from 1m to 168h, userId is no id, a service client names no user, or the body is no JSON
+     */
+    400: OAuthError;
+    /**
+     * No credentials, or invalid ones.
+     */
+    401: unknown;
+    /**
+     * A person without qits:admin who names somebody else, a service client that is not one of QITS_IDP_REGISTER_TOKEN_MINTERS, qits-onboarding, or a commissioned token
+     */
+    403: OAuthError;
+    /**
+     * No user with this id
+     */
+    404: OAuthError;
+    /**
+     * The user has 5 open device tokens
+     */
+    409: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+    /**
+     * No token that connects a device can be made now
+     */
+    503: OAuthError;
+};
+
+export type MintDeviceTokenError = MintDeviceTokenErrors[keyof MintDeviceTokenErrors];
+
+export type MintDeviceTokenResponses = {
+    /**
+     * Created
+     */
+    201: DeviceToken;
+};
+
+export type MintDeviceTokenResponse = MintDeviceTokenResponses[keyof MintDeviceTokenResponses];
+
+export type RevokeDeviceTokenData = {
+    body?: never;
+    path: {
+        id: Uuid;
+    };
+    query?: never;
+    url: '/idp/api/device-tokens/{id}';
+};
+
+export type RevokeDeviceTokenErrors = {
+    /**
+     * No credentials, or invalid ones.
+     */
+    401: unknown;
+    /**
+     * Not a person. Every service client and commissioned token is refused.
+     */
+    403: unknown;
+    /**
+     * The caller has no DEVICE token with this id
+     */
+    404: OAuthError;
+    /**
+     * The token is expired or revoked already
+     */
+    409: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type RevokeDeviceTokenError = RevokeDeviceTokenErrors[keyof RevokeDeviceTokenErrors];
+
+export type RevokeDeviceTokenResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type RevokeDeviceTokenResponse = RevokeDeviceTokenResponses[keyof RevokeDeviceTokenResponses];
+
+export type ListRegisterTokensData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/idp/api/register-tokens';
 };
 
-export type MintRegisterTokenResponses = {
+export type ListRegisterTokensErrors = {
+    /**
+     * No credentials, or invalid ones.
+     */
+    401: unknown;
+    /**
+     * Not a person who holds qits:admin now (by session or bearer). Every service client is refused, and so is a commissioned token.
+     */
+    403: unknown;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type ListRegisterTokensError = ListRegisterTokensErrors[keyof ListRegisterTokensErrors];
+
+export type ListRegisterTokensResponses = {
     /**
      * OK
      */
-    200: MintResponse;
+    200: Array<Invitation>;
+};
+
+export type ListRegisterTokensResponse = ListRegisterTokensResponses[keyof ListRegisterTokensResponses];
+
+export type MintRegisterTokenData = {
+    body?: MintRequest;
+    path?: never;
+    query?: never;
+    url: '/idp/api/register-tokens';
+};
+
+export type MintRegisterTokenErrors = {
+    /**
+     * The ttl is no duration from 1m to 168h, qits-onboarding asks for connect, or the body is no JSON
+     */
+    400: OAuthError;
+    /**
+     * No credentials, or invalid ones.
+     */
+    401: unknown;
+    /**
+     * Not a person who holds qits:admin now (by session or bearer), not one of QITS_IDP_REGISTER_TOKEN_MINTERS (service clients with qits:system, by Basic; the bootstrap's by default), and not qits-onboarding's own service client by bearer. Every other service client is refused, and so is a commissioned token.
+     */
+    403: unknown;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+    /**
+     * No token that connects a device can be made now
+     */
+    503: OAuthError;
+};
+
+export type MintRegisterTokenError = MintRegisterTokenErrors[keyof MintRegisterTokenErrors];
+
+export type MintRegisterTokenResponses = {
+    /**
+     * Created
+     */
+    201: MintResponse;
 };
 
 export type MintRegisterTokenResponse = MintRegisterTokenResponses[keyof MintRegisterTokenResponses];
+
+export type RevokeRegisterTokenData = {
+    body?: never;
+    path: {
+        /**
+         * The invitation to take back: its id, from `qits users invitations list`.
+         */
+        id: Uuid;
+    };
+    query?: never;
+    url: '/idp/api/register-tokens/{id}';
+};
+
+export type RevokeRegisterTokenErrors = {
+    /**
+     * No credentials, or invalid ones.
+     */
+    401: unknown;
+    /**
+     * Not a person who holds qits:admin now (by session or bearer). Every service client is refused, and so is a commissioned token.
+     */
+    403: unknown;
+    /**
+     * No register token with this id
+     */
+    404: OAuthError;
+    /**
+     * The register token is used, expired or revoked already
+     */
+    409: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type RevokeRegisterTokenError = RevokeRegisterTokenErrors[keyof RevokeRegisterTokenErrors];
+
+export type RevokeRegisterTokenResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type RevokeRegisterTokenResponse = RevokeRegisterTokenResponses[keyof RevokeRegisterTokenResponses];
+
+export type GetRegisterTokenData = {
+    body?: never;
+    path: {
+        id: Uuid;
+    };
+    query?: never;
+    url: '/idp/api/register-tokens/{id}';
+};
+
+export type GetRegisterTokenErrors = {
+    /**
+     * No credentials, or invalid ones.
+     */
+    401: unknown;
+    /**
+     * Not a person who holds qits:admin now (by session or bearer), not one of QITS_IDP_REGISTER_TOKEN_MINTERS (service clients with qits:system, by Basic; the bootstrap's by default), and not qits-onboarding's own service client by bearer. Every other service client is refused, and so is a commissioned token.
+     */
+    403: unknown;
+    /**
+     * No register token with this id
+     */
+    404: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type GetRegisterTokenError = GetRegisterTokenErrors[keyof GetRegisterTokenErrors];
+
+export type GetRegisterTokenResponses = {
+    /**
+     * OK
+     */
+    200: RegisterTokenView;
+};
+
+export type GetRegisterTokenResponse = GetRegisterTokenResponses[keyof GetRegisterTokenResponses];
 
 export type ListRememberedDevicesData = {
     body?: never;
@@ -620,6 +1429,23 @@ export type ListRememberedDevicesData = {
     query?: never;
     url: '/idp/api/remembered-devices';
 };
+
+export type ListRememberedDevicesErrors = {
+    /**
+     * No live session cookie and no bearer, or an invalid bearer.
+     */
+    401: unknown;
+    /**
+     * The credential is not a person's: only the browser session or the bearer of `qits login` is taken.
+     */
+    403: unknown;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type ListRememberedDevicesError = ListRememberedDevicesErrors[keyof ListRememberedDevicesErrors];
 
 export type ListRememberedDevicesResponses = {
     /**
@@ -633,11 +1459,35 @@ export type ListRememberedDevicesResponse = ListRememberedDevicesResponses[keyof
 export type RevokeRememberedDeviceData = {
     body?: never;
     path: {
+        /**
+         * The device to forget: its id, from `qits remembered-devices list`.
+         */
         id: Uuid;
     };
     query?: never;
     url: '/idp/api/remembered-devices/{id}';
 };
+
+export type RevokeRememberedDeviceErrors = {
+    /**
+     * No live session cookie and no bearer, or an invalid bearer.
+     */
+    401: unknown;
+    /**
+     * The credential is not a person's: only the browser session or the bearer of `qits login` is taken.
+     */
+    403: unknown;
+    /**
+     * The caller has no remembered device with this id
+     */
+    404: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type RevokeRememberedDeviceError = RevokeRememberedDeviceErrors[keyof RevokeRememberedDeviceErrors];
 
 export type RevokeRememberedDeviceResponses = {
     /**
@@ -654,6 +1504,23 @@ export type ListServiceClientsData = {
     query?: never;
     url: '/idp/api/service-clients';
 };
+
+export type ListServiceClientsErrors = {
+    /**
+     * No credentials, or invalid ones.
+     */
+    401: unknown;
+    /**
+     * None of the named roles. A session needs qits:admin. By Basic only a service client with qits:system is taken.
+     */
+    403: unknown;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type ListServiceClientsError = ListServiceClientsErrors[keyof ListServiceClientsErrors];
 
 export type ListServiceClientsResponses = {
     /**
@@ -675,14 +1542,32 @@ export type CreateServiceClientErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: OAuthError;
+    /**
+     * No Basic client credentials, or wrong ones. A bearer or a session is not taken here.
+     */
+    401: unknown;
+    /**
+     * Not a service client with qits:system, or not one of QITS_IDP_SERVICE_CLIENT_MANAGERS. A commissioned client is refused.
+     */
+    403: unknown;
+    /**
+     * What is there does not allow it; error_description says why
+     */
+    409: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
 };
+
+export type CreateServiceClientError = CreateServiceClientErrors[keyof CreateServiceClientErrors];
 
 export type CreateServiceClientResponses = {
     /**
-     * OK
+     * Created
      */
-    200: CreatedResponse;
+    201: CreatedResponse;
 };
 
 export type CreateServiceClientResponse = CreateServiceClientResponses[keyof CreateServiceClientResponses];
@@ -696,12 +1581,39 @@ export type DeleteServiceClientData = {
     url: '/idp/api/service-clients/{clientId}';
 };
 
+export type DeleteServiceClientErrors = {
+    /**
+     * No Basic client credentials, or wrong ones. A bearer or a session is not taken here.
+     */
+    401: unknown;
+    /**
+     * Not a service client with qits:system, or not one of QITS_IDP_SERVICE_CLIENT_MANAGERS. A commissioned client is refused.
+     */
+    403: unknown;
+    /**
+     * Nothing of the caller has this id or value
+     */
+    404: OAuthError;
+    /**
+     * What is there does not allow it; error_description says why
+     */
+    409: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type DeleteServiceClientError = DeleteServiceClientErrors[keyof DeleteServiceClientErrors];
+
 export type DeleteServiceClientResponses = {
     /**
-     * OK
+     * No Content
      */
-    200: unknown;
+    204: void;
 };
+
+export type DeleteServiceClientResponse = DeleteServiceClientResponses[keyof DeleteServiceClientResponses];
 
 export type GetServiceClientData = {
     body?: never;
@@ -712,6 +1624,27 @@ export type GetServiceClientData = {
     url: '/idp/api/service-clients/{clientId}';
 };
 
+export type GetServiceClientErrors = {
+    /**
+     * No credentials, or invalid ones.
+     */
+    401: unknown;
+    /**
+     * None of the named roles. A session needs qits:admin. By Basic only a service client with qits:system is taken.
+     */
+    403: unknown;
+    /**
+     * Nothing of the caller has this id or value
+     */
+    404: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type GetServiceClientError = GetServiceClientErrors[keyof GetServiceClientErrors];
+
 export type GetServiceClientResponses = {
     /**
      * OK
@@ -721,6 +1654,92 @@ export type GetServiceClientResponses = {
 
 export type GetServiceClientResponse = GetServiceClientResponses[keyof GetServiceClientResponses];
 
+export type ReplaceServiceClientPublicEndpointsData = {
+    body: PublicEndpoints;
+    path: {
+        clientId: string;
+    };
+    query?: never;
+    url: '/idp/api/service-clients/{clientId}/public-endpoints';
+};
+
+export type ReplaceServiceClientPublicEndpointsErrors = {
+    /**
+     * A rule of publicgrant is broken, or the host is not below public.<QITS_DOMAIN>; error_description says which
+     */
+    400: OAuthError;
+    /**
+     * No Basic client credentials, or wrong ones. A bearer or a session is not taken here.
+     */
+    401: unknown;
+    /**
+     * Not a service client with qits:system, or not one of QITS_IDP_PUBLIC_ENDPOINT_REGISTRARS. A commissioned client is refused.
+     */
+    403: unknown;
+    /**
+     * No service client has this id
+     */
+    404: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type ReplaceServiceClientPublicEndpointsError = ReplaceServiceClientPublicEndpointsErrors[keyof ReplaceServiceClientPublicEndpointsErrors];
+
+export type ReplaceServiceClientPublicEndpointsResponses = {
+    /**
+     * What the client states from now on. Without paths in the request it states nothing.
+     */
+    200: ServiceClientView;
+};
+
+export type ReplaceServiceClientPublicEndpointsResponse = ReplaceServiceClientPublicEndpointsResponses[keyof ReplaceServiceClientPublicEndpointsResponses];
+
+export type ReplaceServiceClientProjectData = {
+    body: ServiceProject;
+    path: {
+        clientId: string;
+    };
+    query?: never;
+    url: '/idp/api/service-clients/{clientId}/service-project';
+};
+
+export type ReplaceServiceClientProjectErrors = {
+    /**
+     * The project is no slug
+     */
+    400: OAuthError;
+    /**
+     * No Basic client credentials, or wrong ones. A bearer or a session is not taken here.
+     */
+    401: unknown;
+    /**
+     * Not a service client with qits:system, or not one of QITS_IDP_SERVICE_PROJECT_REGISTRARS. A commissioned client is refused.
+     */
+    403: unknown;
+    /**
+     * No service client has this id
+     */
+    404: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type ReplaceServiceClientProjectError = ReplaceServiceClientProjectErrors[keyof ReplaceServiceClientProjectErrors];
+
+export type ReplaceServiceClientProjectResponses = {
+    /**
+     * The project that the client's own token names from now on, as service_project.
+     */
+    200: ServiceClientView;
+};
+
+export type ReplaceServiceClientProjectResponse = ReplaceServiceClientProjectResponses[keyof ReplaceServiceClientProjectResponses];
+
 export type RotateServiceClientSecretData = {
     body?: never;
     path: {
@@ -729,6 +1748,27 @@ export type RotateServiceClientSecretData = {
     query?: never;
     url: '/idp/api/service-clients/{clientId}/secret';
 };
+
+export type RotateServiceClientSecretErrors = {
+    /**
+     * No Basic client credentials, or wrong ones. A bearer or a session is not taken here.
+     */
+    401: unknown;
+    /**
+     * Not a service client with qits:system, or not one of QITS_IDP_SERVICE_CLIENT_MANAGERS. A commissioned client is refused.
+     */
+    403: unknown;
+    /**
+     * Nothing of the caller has this id or value
+     */
+    404: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type RotateServiceClientSecretError = RotateServiceClientSecretErrors[keyof RotateServiceClientSecretErrors];
 
 export type RotateServiceClientSecretResponses = {
     /**
@@ -750,8 +1790,26 @@ export type IntrospectSessionErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: OAuthError;
+    /**
+     * No Basic client credentials, or wrong ones. A bearer or a session is not taken here.
+     */
+    401: unknown;
+    /**
+     * Not a service client with qits:system. A commissioned client is refused.
+     */
+    403: unknown;
+    /**
+     * Nothing of the caller has this id or value
+     */
+    404: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
 };
+
+export type IntrospectSessionError = IntrospectSessionErrors[keyof IntrospectSessionErrors];
 
 export type IntrospectSessionResponses = {
     /**
@@ -768,6 +1826,23 @@ export type ListTokensData = {
     query?: never;
     url: '/idp/api/tokens';
 };
+
+export type ListTokensErrors = {
+    /**
+     * No Basic client credentials, or wrong ones. A bearer or a session is not taken here.
+     */
+    401: unknown;
+    /**
+     * A client with neither qits:system nor qits:agent.
+     */
+    403: unknown;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type ListTokensError = ListTokensErrors[keyof ListTokensErrors];
 
 export type ListTokensResponses = {
     /**
@@ -789,14 +1864,32 @@ export type CommissionTokenErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: OAuthError;
+    /**
+     * No Basic client credentials, or wrong ones. A bearer or a session is not taken here.
+     */
+    401: unknown;
+    /**
+     * Not a service client with qits:system. A commissioned client is refused.
+     */
+    403: unknown;
+    /**
+     * What is there does not allow it; error_description says why
+     */
+    409: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
 };
+
+export type CommissionTokenError = CommissionTokenErrors[keyof CommissionTokenErrors];
 
 export type CommissionTokenResponses = {
     /**
-     * OK
+     * Created
      */
-    200: CommissionResponse1;
+    201: CommissionResponse1;
 };
 
 export type CommissionTokenResponse = CommissionTokenResponses[keyof CommissionTokenResponses];
@@ -812,8 +1905,26 @@ export type IntrospectTokenErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: OAuthError;
+    /**
+     * No Basic client credentials, or wrong ones. A bearer or a session is not taken here.
+     */
+    401: unknown;
+    /**
+     * Not a service client with qits:system. A commissioned client is refused.
+     */
+    403: unknown;
+    /**
+     * Nothing of the caller has this id or value
+     */
+    404: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
 };
+
+export type IntrospectTokenError = IntrospectTokenErrors[keyof IntrospectTokenErrors];
 
 export type IntrospectTokenResponses = {
     /**
@@ -833,12 +1944,35 @@ export type DeleteTokenData = {
     url: '/idp/api/tokens/{tokenId}';
 };
 
+export type DeleteTokenErrors = {
+    /**
+     * No Basic client credentials, or wrong ones; or a bearer that is no live commissioned token. A commissioned token may delete itself: it is its own bearer and needs no role.
+     */
+    401: unknown;
+    /**
+     * Not a service client with qits:system. A commissioned client is refused.
+     */
+    403: unknown;
+    /**
+     * Nothing of the caller has this id or value
+     */
+    404: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type DeleteTokenError = DeleteTokenErrors[keyof DeleteTokenErrors];
+
 export type DeleteTokenResponses = {
     /**
-     * OK
+     * No Content
      */
-    200: unknown;
+    204: void;
 };
+
+export type DeleteTokenResponse = DeleteTokenResponses[keyof DeleteTokenResponses];
 
 export type ReplaceTokenGitRefsData = {
     body: GitRefsRequest1;
@@ -853,8 +1987,26 @@ export type ReplaceTokenGitRefsErrors = {
     /**
      * Bad Request
      */
-    400: unknown;
+    400: OAuthError;
+    /**
+     * No Basic client credentials, or wrong ones. A bearer or a session is not taken here.
+     */
+    401: unknown;
+    /**
+     * Not a service client with qits:system. A commissioned client is refused.
+     */
+    403: unknown;
+    /**
+     * Nothing of the caller has this id or value
+     */
+    404: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
 };
+
+export type ReplaceTokenGitRefsError = ReplaceTokenGitRefsErrors[keyof ReplaceTokenGitRefsErrors];
 
 export type ReplaceTokenGitRefsResponses = {
     /**
@@ -872,6 +2024,23 @@ export type ListUserSubjectsData = {
     url: '/idp/api/user-subjects';
 };
 
+export type ListUserSubjectsErrors = {
+    /**
+     * No credentials, or invalid ones.
+     */
+    401: unknown;
+    /**
+     * None of the named roles. A session needs qits:admin, and qits:admin counts only for a person who holds it now. By Basic only a service client is taken.
+     */
+    403: unknown;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type ListUserSubjectsError = ListUserSubjectsErrors[keyof ListUserSubjectsErrors];
+
 export type ListUserSubjectsResponses = {
     /**
      * OK
@@ -888,6 +2057,23 @@ export type ListUsersData = {
     url: '/idp/api/users';
 };
 
+export type ListUsersErrors = {
+    /**
+     * No credentials, or invalid ones.
+     */
+    401: unknown;
+    /**
+     * Not a person who holds qits:admin now (by session or bearer), and not a service client with qits:system by Basic. A bearer with qits:system is refused, and so is a commissioned token.
+     */
+    403: unknown;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type ListUsersError = ListUsersErrors[keyof ListUsersErrors];
+
 export type ListUsersResponses = {
     /**
      * OK
@@ -900,11 +2086,39 @@ export type ListUsersResponse = ListUsersResponses[keyof ListUsersResponses];
 export type DeleteUserData = {
     body?: never;
     path: {
+        /**
+         * The user to delete.
+         */
         username: string;
     };
     query?: never;
     url: '/idp/api/users/{username}';
 };
+
+export type DeleteUserErrors = {
+    /**
+     * No credentials, or invalid ones.
+     */
+    401: unknown;
+    /**
+     * Not a person who holds qits:admin now (by session or bearer), and not a service client with qits:system by Basic. A bearer with qits:system is refused, and so is a commissioned token.
+     */
+    403: unknown;
+    /**
+     * No such user
+     */
+    404: OAuthError;
+    /**
+     * The caller is this user
+     */
+    409: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type DeleteUserError = DeleteUserErrors[keyof DeleteUserErrors];
 
 export type DeleteUserResponses = {
     /**
@@ -921,6 +2135,19 @@ export type ListWorkstationsData = {
     query?: never;
     url: '/idp/api/workstations';
 };
+
+export type ListWorkstationsErrors = {
+    /**
+     * No live session cookie. A bearer is not read here.
+     */
+    401: unknown;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type ListWorkstationsError = ListWorkstationsErrors[keyof ListWorkstationsErrors];
 
 export type ListWorkstationsResponses = {
     /**
@@ -940,12 +2167,35 @@ export type RevokeWorkstationData = {
     url: '/idp/api/workstations/{familyId}';
 };
 
+export type RevokeWorkstationErrors = {
+    /**
+     * No live session cookie. A bearer is not read here.
+     */
+    401: unknown;
+    /**
+     * A request that changes something and does not come from a page of the platform.
+     */
+    403: unknown;
+    /**
+     * Nothing of the caller has this id or value
+     */
+    404: OAuthError;
+    /**
+     * The idp could not answer
+     */
+    500: OAuthError;
+};
+
+export type RevokeWorkstationError = RevokeWorkstationErrors[keyof RevokeWorkstationErrors];
+
 export type RevokeWorkstationResponses = {
     /**
-     * OK
+     * No Content
      */
-    200: unknown;
+    204: void;
 };
+
+export type RevokeWorkstationResponse = RevokeWorkstationResponses[keyof RevokeWorkstationResponses];
 
 export type AuthorizeData = {
     body?: never;
@@ -954,6 +2204,10 @@ export type AuthorizeData = {
         client_id?: string;
         code_challenge?: string;
         code_challenge_method?: string;
+        /**
+         * The qits-network-access peer the phone enrolled as. Required for qits-android (whose only redirect_uri is http://127.0.0.1/qits-android/callback), refused with 400 for every other client.
+         */
+        peer_id?: Uuid;
         redirect_uri?: string;
         response_type?: string;
         state?: string;
@@ -961,12 +2215,50 @@ export type AuthorizeData = {
     url: '/idp/authorize';
 };
 
-export type AuthorizeResponses = {
-    /**
-     * OK
-     */
-    200: unknown;
+export type ConnectDeviceData = {
+    body: JoinRequest;
+    path?: never;
+    query?: never;
+    url: '/idp/join/redeem';
 };
+
+export type ConnectDeviceErrors = {
+    /**
+     * bad-request: the body is not what it has to be
+     */
+    400: JoinRefusal;
+    /**
+     * token-refused: the token is unknown, used, expired or revoked, or connects no device. Which, it does not say.
+     */
+    403: JoinRefusal;
+    /**
+     * used-by-another-device; name-taken: the person has a device of that name, the same device may ask again with another one; revoked: the device was removed
+     */
+    409: JoinRefusal;
+    /**
+     * too-large: the body is larger than 4 KiB
+     */
+    413: JoinRefusal;
+    /**
+     * try-again: too many refused tokens. Never the answer to a right one.
+     */
+    429: JoinRefusal;
+    /**
+     * try-again: nothing is decided. The token stays this device's.
+     */
+    503: JoinRefusal;
+};
+
+export type ConnectDeviceError = ConnectDeviceErrors[keyof ConnectDeviceErrors];
+
+export type ConnectDeviceResponses = {
+    /**
+     * The device is connected. The same device gets it again until the token ends.
+     */
+    201: JoinAnswer;
+};
+
+export type ConnectDeviceResponse = ConnectDeviceResponses[keyof ConnectDeviceResponses];
 
 export type GetJwksData = {
     body?: never;
@@ -1008,9 +2300,87 @@ export type IssueTokenErrors = {
      * Bad Request
      */
     400: unknown;
+    /**
+     * Unknown client, or a wrong secret.
+     */
+    401: unknown;
+    /**
+     * The request was not judged, for example because the database could not be read. The credential may be right.
+     */
+    500: unknown;
 };
 
 export type IssueTokenResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type HealthData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/idp/q/health';
+};
+
+export type HealthResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type HealthLiveData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/idp/q/health/live';
+};
+
+export type HealthLiveResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type HealthReadyData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/idp/q/health/ready';
+};
+
+export type HealthReadyResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type HealthWellData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/idp/q/health/well';
+};
+
+export type HealthWellResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type OpenapiData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/idp/q/openapi';
+};
+
+export type OpenapiResponses = {
     /**
      * OK
      */

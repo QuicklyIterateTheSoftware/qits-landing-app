@@ -12,7 +12,6 @@ import { provideHeyApiClient } from '../../api/onboarding/client/client.gen';
 import type { MintTokenRequest } from '../../api/onboarding';
 import type { InteractionSlug } from '../../interactions';
 import { onboardingGoldenMasters as masters } from '../../../testing/golden-masters';
-import { downloadKeyOf } from '$core/network-access/android-app';
 import { mintRefusal, revokeRefusal } from './onboarding';
 import { AUDIT_LIST, TOKEN_LIST, TOKEN_MINT, TOKEN_REVOKE } from './onboarding.operations';
 
@@ -22,9 +21,9 @@ import { AUDIT_LIST, TOKEN_LIST, TOKEN_MINT, TOKEN_REVOKE } from './onboarding.o
  * (`onboarding.operations.ts`). They are the only users of the qits-onboarding client, so this
  * file is the whole pact.
  *
- * - Mint (`mint-onboarding-token`): a DEVICE token for 24h in "no onboarding tokens", a TARGET
- *   token in "a target registered in qits-system" (recorded without a TTL), each answered once with
- *   its token, page and line; refused (400 `bad-request`, its `error` and `detail`) in "a target
+ * - Mint (`mint-onboarding-token`): a TARGET token in "a target registered in qits-system" (recorded
+ *   without a TTL), answered once with its token, page and line (no recording mints a WORKSTATION
+ *   token, whose answer is the same); refused (400 `bad-request`, its `error` and `detail`) in "a target
  *   qits-system does not know".
  * - The tokens (`show-onboarding-tokens`): every token, in "no onboarding tokens" (the recorded
  *   empty list); narrowed by state and kind (`filter-onboarding-tokens`) in "an active device
@@ -107,24 +106,6 @@ describe('qits-landing-app → qits-onboarding-goservice pact: the Onboarding pa
     for (const op of [TOKEN_MINT, TOKEN_LIST, TOKEN_REVOKE, AUDIT_LIST])
       expect(op.provider).toBe(PROVIDER);
   });
-
-  it('mint-onboarding-token: a DEVICE token for 24h, its token, page and line shown once', () =>
-    given(TOKEN_MINT, NO_TOKENS, 'mint-onboarding-token').executeTest(async (server) => {
-      const body = recordedMint(NO_TOKENS);
-      expect(body).toEqual({ kind: 'DEVICE', label: 'laptop', ttl: '24h' });
-      const { data, error } = await at(server.url, () => TOKEN_MINT.fetch({ body }));
-      expect(error).toBeUndefined();
-      expect(data?.kind).toBe('DEVICE');
-      expect(data?.token).toMatch(/^qits_onb_d_/);
-      expect(data?.pageUrl).toContain(`#t=${data?.token}`);
-      expect(data?.line).toContain('curl -fsSL');
-      // Since qits-5197 the token carries a download key, which the page's address and the line send.
-      const key = downloadKeyOf(data?.token);
-      if (key) {
-        expect(data?.pageUrl).toContain(`?k=${key}#t=${data?.token}`);
-        expect(data?.line).toContain(`-H 'Qits-Key: ${key}'`);
-      }
-    }));
 
   it('mint-onboarding-token: a TARGET token for a target qits-system knows', () =>
     given(TOKEN_MINT, TARGET, 'mint-onboarding-token').executeTest(async (server) => {

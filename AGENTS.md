@@ -1526,7 +1526,15 @@ the WireGuard apps, whose `<PRIVATE_KEY>` the page fills in memory. It is shown 
 drawn in the page (`ui-qr-code`, over `qrcode-generator`, nothing external), Download .conf, Copy
 and the text; Done or leaving the page drops it. The private key is in no request, no storage, no
 log and no data mark. A refused add shows the service's `message` (`addDeviceRefusal`; a 409 there
-is not the private edge's). `createPeer`'s 201 has no schema in the service's OpenAPI document, so
+is not the private edge's). Before it, for the qits app and any device without a tunnel (qits-5480),
+Show a link asks the idp for a token of the visitor's own (`mintDeviceToken`, `DEVICE_LINK` in
+`core/idp/device-links.operations.ts`, one hour) and shows its link once, as a QR code and as text
+(`show-device-link`): the public one while the public page is open, else the private one with a
+warning. Whoever has the link connects one device, so it is in no `href`, no storage and no data
+mark, and Done or leaving the page drops it. The Onboarding page (`onboarding`, qits-4234) mints
+tokens for computers and targets only, until qits-5485: a phone gets this link, and a new person
+gets one from Invite a person on the idp's Users page. Tokens of the other kinds from before are
+still listed there and can be revoked. `createPeer`'s 201 has no schema in the service's OpenAPI document, so
 the client types it `unknown` and `asCreatedPeer` checks it. Specs fix the keypair
 (`src/testing/wireguard-keys.ts`), so the QR code is the same each run; `WIREGUARD_KEYS` is allowed
 in a browser spec's providers for that. The recorded configs are JSON strings read as text: a
@@ -2544,7 +2552,7 @@ file in a folder of that provider's, and published as a jar the provider verifie
 | qits-orchestrator-goservice  | `core/orchestrator/processes.operations*.ts`                                                                                                          | `pacts/qits-landing-app_qits-orchestrator-goservice.json`  | `@qits/orchestrator-golden-masters`       |
 | qits-mirror-service          | `core/mirror/{upstreams,repositories,repository-packages}.operations*.ts`                                                                             | `pacts/qits-landing-app_qits-mirror-service.json`          | `@qits/mirror-golden-masters`             |
 | qits-toggles-service         | `core/toggles/toggles.operations*.ts`                                                                                                                 | `pacts/qits-landing-app_qits-toggles-service.json`         | `@qits/toggles-golden-masters`            |
-| qits-idp-service             | `core/idp/user-subjects.operations*.ts`                                                                                                               | `pacts/qits-landing-app_qits-idp-service.json`             | `@qits/idp-golden-masters`                |
+| qits-idp-service             | `core/idp/{user-subjects,device-links}.operations*.ts`                                                                                                | `pacts/qits-landing-app_qits-idp-service.json`             | `@qits/idp-golden-masters`                |
 | qits-release-service         | `core/release/*.operations*.ts`, `core/release-requests/*.operations*.ts`                                                                             | `pacts/qits-landing-app_qits-release-service.json`         | `@qits/release-golden-masters`            |
 | qits-onboarding-goservice    | `core/onboarding/onboarding.operations*.ts`                                                                                                           | `pacts/qits-landing-app_qits-onboarding-goservice.json`    | `@qits/onboarding-golden-masters`         |
 | nodes-control-goservice      | `core/nodes/nodes.operations*.ts`                                                                                                                     | `pacts/qits-landing-app_nodes-control-goservice.json`      | `src/testing/foreign/` (a copy)           |

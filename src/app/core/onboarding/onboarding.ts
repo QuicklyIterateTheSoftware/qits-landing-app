@@ -6,8 +6,14 @@ import type { AuditEntry } from './onboarding.consumes';
  * the mint's body, the refusals in the page's words, and the audit's order.
  */
 
-/** The kinds a token is minted for, in the order the form offers them. */
+/** Every kind a token can be of, in the order the Tokens filter offers them. */
 export const TOKEN_KINDS: readonly Kind[] = ['DEVICE', 'WORKSTATION', 'PERSON', 'TARGET'];
+
+/**
+ * The kinds the page mints. A phone and a person connect by the idp's link instead (qits-5480); these
+ * two stay until qits-5485 takes qits-onboarding out.
+ */
+export const MINTED_KINDS: readonly Kind[] = ['WORKSTATION', 'TARGET'];
 
 /** The states a token can be in, in the order the Tokens filter offers them. */
 export const TOKEN_STATES: readonly State[] = ['ACTIVE', 'REDEEMED', 'EXPIRED', 'REVOKED'];
@@ -19,29 +25,6 @@ export const KIND_LABELS: Readonly<Record<Kind, string>> = {
   PERSON: 'Person (a new user)',
   TARGET: 'Target (a node joining qits-system)',
 };
-
-/**
- * The app a DEVICE token is for, a presentation choice only (the mint's body does not carry it):
- * the qits app enrolls by scanning the redeem page's QR code from inside the app, so its answer is
- * a two-step wizard (install the app, then enroll it); the stock WireGuard app's device opens the
- * redeem page with the phone's camera instead.
- */
-export type DeviceApp = 'QITS' | 'WIREGUARD';
-
-/** One app a DEVICE token can be for, and its label. */
-export interface DeviceAppChoice {
-  readonly app: DeviceApp;
-  readonly label: string;
-}
-
-/** The apps a DEVICE token can be for, the qits app first (and by default). */
-export const DEVICE_APPS: readonly DeviceAppChoice[] = [
-  { app: 'QITS', label: 'qits app' },
-  { app: 'WIREGUARD', label: 'WireGuard app' },
-];
-
-/** The app a DEVICE token is for until another is chosen. */
-export const DEFAULT_DEVICE_APP: DeviceApp = 'QITS';
 
 /** One TTL the form offers: the Go duration sent, and its label. */
 export interface TtlChoice {
