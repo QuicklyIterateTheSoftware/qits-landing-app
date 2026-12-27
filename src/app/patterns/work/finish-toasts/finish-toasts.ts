@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import type { PendingFinish } from '$core/work/moves';
 import { PendingFinishes } from '$core/work/pending-finishes';
 import { WorkMoves } from '$core/work/work-moves';
-import { Toast, ToastStack } from '$ui/components/toast/toast';
+import { Toast } from '$ui/components/toast/toast';
 
 /** One toast as drawn. */
 interface FinishToast {
@@ -39,24 +39,22 @@ function toast(id: string, pending: ShowableFinish): FinishToast {
  * "<id> finished" with Undo while it waits, and the failure with Dismiss if the move to DONE failed.
  * A toast lasts exactly the Undo window: once sending starts Undo no longer works, so the toast has
  * nothing left to offer, and its life must not depend on how long the network call takes (qits-1684).
- * In the layout, so a toast stays while the user moves to another page.
+ * In the layout's `ui-toast-stack`, so a toast stays while the user moves to another page.
  */
 @Component({
   selector: 'app-finish-toasts',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Toast, ToastStack],
+  imports: [Toast],
   host: { class: 'contents' },
   template: `
-    <ui-toast-stack>
-      @for (t of toasts(); track t.id) {
-        <ui-toast
-          [message]="t.message"
-          [action]="t.action"
-          [tone]="t.failed ? 'error' : 'note'"
-          (act)="act(t)"
-        />
-      }
-    </ui-toast-stack>
+    @for (t of toasts(); track t.id) {
+      <ui-toast
+        [message]="t.message"
+        [action]="t.action"
+        [tone]="t.failed ? 'error' : 'note'"
+        (act)="act(t)"
+      />
+    }
   `,
 })
 export class FinishToasts {

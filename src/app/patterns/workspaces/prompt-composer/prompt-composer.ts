@@ -248,10 +248,14 @@ export class PromptComposer {
   protected readonly sendProblem = signal<string | null>(null);
 
   /** The saved draft, in the browser only; read again on another device's `prompt-draft` hint. */
-  private readonly draft = qitsResource(PROMPT_DRAFT, () => {
-    const id = this.agentId();
-    return this.browser && id ? { path: { id } } : undefined;
-  });
+  private readonly draft = qitsResource(
+    PROMPT_DRAFT,
+    () => {
+      const id = this.agentId();
+      return this.browser && id ? { path: { id } } : undefined;
+    },
+    { showsReloadError: true },
+  );
   /** The restored line and the prompt box show the draft's read. */
   protected readonly draftSource = sourceMark(PROMPT_DRAFT);
 

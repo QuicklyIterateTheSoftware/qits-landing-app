@@ -159,10 +159,14 @@ export class WorkOrphanedPage {
   protected readonly slug = computed(() => this.selected.slug() ?? '');
 
   /** The open project's orphaned work; in the browser only: the server render holds no token. */
-  protected readonly orphans = qitsResource(ORPHANED_WORK, () => {
-    const project = this.browser ? this.selected.project()?.slug : undefined;
-    return project ? { path: { project } } : undefined;
-  });
+  protected readonly orphans = qitsResource(
+    ORPHANED_WORK,
+    () => {
+      const project = this.browser ? this.selected.project()?.slug : undefined;
+      return project ? { path: { project } } : undefined;
+    },
+    { showsReloadError: true },
+  );
 
   /** Reads it again; a read on its way gets one more after it. */
   private readonly reload = owedReload(this.orphans);

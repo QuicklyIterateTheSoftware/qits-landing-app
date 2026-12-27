@@ -1303,6 +1303,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
       return projectId && ref ? { path: { projectId, ref } } : undefined;
     },
     {
+      showsReloadError: true,
       refreshOn: {
         names: REQUEST_PAGE_EVENTS,
         when: (event): boolean => {

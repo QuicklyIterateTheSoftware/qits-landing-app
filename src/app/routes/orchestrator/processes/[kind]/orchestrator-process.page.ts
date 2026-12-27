@@ -730,6 +730,7 @@ export class OrchestratorProcessPage {
       return this.browser && id ? { path: { id }, query: { bodies: false } } : undefined;
     },
     {
+      showsReloadError: true,
       refreshOn: {
         names: PROCESS_RUN_EVENTS,
         when: (event) => ofRun(event, this.shownRunId()),

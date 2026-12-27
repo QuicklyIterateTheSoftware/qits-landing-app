@@ -30,6 +30,8 @@ import { AllOpenIssues } from '$core/work/all-open-issues';
 import { OPEN_ISSUES } from '$core/work/work.operations';
 import { ActiveAgents } from '$core/workspaces/active-agents';
 import { FinishToasts } from '$patterns/work/finish-toasts/finish-toasts';
+import { StaleNote } from '$patterns/shell/stale-note/stale-note';
+import { ToastStack } from '$ui/components/toast/toast';
 import { NotificationsMenu } from '$patterns/events/notifications-menu/notifications-menu';
 import { BumpsMenu } from '$patterns/maintenance/bumps-menu/bumps-menu';
 import { NodesMenu } from '$patterns/system/nodes-menu/nodes-menu';
@@ -280,6 +282,8 @@ export interface NavNote {
     NodesMenu,
     ComponentSearch,
     FinishToasts,
+    StaleNote,
+    ToastStack,
     NgTemplateOutlet,
     NotificationsMenu,
     ReleaseMenu,
@@ -635,8 +639,12 @@ export interface NavNote {
         <router-outlet />
       </main>
     </div>
-    <!-- The board's finishes and their Undo, kept while the user moves between pages. -->
-    <app-finish-toasts />
+    <!-- That something on show is out of date (qits-5567), and the board's finishes and their Undo,
+         kept while the user moves between pages. -->
+    <ui-toast-stack>
+      <app-stale-note />
+      <app-finish-toasts />
+    </ui-toast-stack>
   `,
 })
 export class ShellLayout {

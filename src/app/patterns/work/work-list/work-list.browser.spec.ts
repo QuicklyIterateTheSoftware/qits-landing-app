@@ -11,6 +11,7 @@ import { SelectedWork } from '$core/work/selected-work';
 import { FINISH_DELAY_MS } from '$core/work/finish-delay';
 import { LEAVE_MS } from '$ui/components/leave/leave';
 import { FinishToasts } from '$patterns/work/finish-toasts/finish-toasts';
+import { ToastStack } from '$ui/components/toast/toast';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import { openRecordedWork } from '../../../../testing/browser/recorded-work';
 import { WorkList } from './work-list';
@@ -25,7 +26,7 @@ import type { WorkListView } from './work-list-view';
  * (`transform`), so the toasts land at the host's bottom right, inside the shot.
  */
 @Component({
-  imports: [WorkList, FinishToasts],
+  imports: [WorkList, FinishToasts, ToastStack],
   host: {
     '[class]':
       "view === 'acceptance' ? 'relative block w-[40rem] p-4 pb-20 [transform:translateZ(0)]' : 'block w-[40rem] p-4 pb-8'",
@@ -33,7 +34,7 @@ import type { WorkListView } from './work-list-view';
   template: `
     <app-work-list [tree]="tree()" [view]="view" />
     @if (view === 'acceptance') {
-      <app-finish-toasts />
+      <ui-toast-stack><app-finish-toasts /></ui-toast-stack>
     }
   `,
 })

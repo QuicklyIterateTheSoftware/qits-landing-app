@@ -2665,6 +2665,10 @@ the diff as it was. The pact binds state `a release request carrying a dependenc
   `VisibleDomainEvents` (`DomainEvents` held while the tab is hidden, qits-5108) and the browser
   specs' `provideAppRoute()` as `DomainEvents`. A loading resource is a pending task, so
   `openRoute`'s `settled()` stops waiting for stability while a request is open.
+  **A read again that fails** keeps the older answer, and the shell's one toast says so
+  (`app-stale-note` over the library's `QitsStaleReads`, qits-5567), with its time, why, and Retry. A
+  page does nothing for it. One that says it itself (reads `reloadError()` and shows it) makes the read
+  with `showsReloadError: true`, or both would say it.
   Group 2 (the repositories routes) adds what a store kept by key: `ResourceFamily`
   (`core/resources/resource-family.ts`) makes one `qitsResource` per key on demand (a docs site's
   versions, one file of a bundle), outside a reactive context, in a root service (`ContractsCatalog`,
