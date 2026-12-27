@@ -85,7 +85,7 @@ exposure: private
 health_path: /landing/health
 
 # NO `upstream_port:`, AND THAT IS DELIBERATE RATHER THAN FORGOTTEN. DeploymentSpecParser's
-# DEFAULT_UPSTREAM_PORT is 8080; `src/server.ts` defaults to 8080 and `docker/Dockerfile` states
+# DEFAULT_UPSTREAM_PORT is 8080; `src/server.ts` defaults to 8080 and the platform's image states
 # `ENV PORT=8080`. Three spellings of one number is already one too many, and a fourth that could
 # drift from the other three buys nothing. The scaffold's own default is 4000 — that is what was
 # changed, and this comment is why.

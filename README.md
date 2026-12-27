@@ -102,7 +102,7 @@ entry with `tarball:` is a mistake, and the release would fail on it with 401.
 
 **8080, three times, on purpose.** `DeploymentSpecParser.DEFAULT_UPSTREAM_PORT` is 8080, so
 `.config/qits/deployments.yml` states no `upstream_port:`; `src/server.ts` defaults to 8080 (the
-Angular scaffold's default is 4000, and that is what was changed); `docker/Dockerfile` states
+Angular scaffold's default is 4000, and that is what was changed); the platform's image states
 `ENV PORT=8080`. `process.env['PORT']` still wins where anything sets it.
 
 **`health_path: /landing/health`, served by express rather than by Angular.** The deployer curls it
@@ -154,32 +154,13 @@ revisiting once that is measured, and not worth guessing at now.
 
 ## The image
 
-`docker/Dockerfile`, two stages, no JVM.
+This repository has no Dockerfile. The `app` archetype of qits-release-service brings it: Node, `curl`
+for the health probe, a process that is not root, and the app `build and test` made. The image build
+installs and builds nothing, and the app that ships is the one that was tested. Its source maps are
+published as `@sourcemaps/qits-landing`; none is in the image.
 
-**The build is self-contained.** `.config/qits/release.yml`'s release slot runs `buildctl` and
-nothing else, so the `pnpm install` and the `npm run build` happen inside the image build — which is what
-makes the image a person builds on a workstation and the image CI builds the same image. The two
-registry origins are code derived from one build arg (`QITS_DOMAIN`, qits-731) and the credential
-arrives as a buildkit SECRET (`id=qits-npm-token`, mounted at `/run/secrets/qits-npm-token`); both
-registries answer 401 anonymously, so an absent or empty secret fails the install rather than falling
-back to one.
-
-```
-docker build -f docker/Dockerfile -t qits/qits-landing:dev .
-docker run --rm -p 8080:8080 qits/qits-landing:dev
-```
-
-Two things about it that are decisions:
-
-- **`.npmrc` is `.dockerignore`d.** npm ranks a project `.npmrc` above `~/.npmrc`, and the build
-  writes `~/.npmrc` from the two registries it derives off `QITS_DOMAIN`. Copied into the context,
-  the committed file — which carries no credential — would win and leave the install with none.
-- **The runtime stage installs nothing.** `outputMode: server` bundles every third-party dependency,
-  express and `@angular/ssr` included, into `server/server.mjs`; the only bare specifiers left are
-  node builtins. Measured by running the built server from a directory with no `node_modules`
-  anywhere above it. A `pnpm install --prod` here would install a tree nothing imports.
-- **Base image `node:24-alpine`.** Angular 22 needs `^22.22.3 || ^24.15.0 || >=26.0.0`; the
-  workstation's node 22 is irrelevant to the image and nothing in the build may depend on it.
+**The image has no `node_modules`.** `outputMode: server` bundles every third-party dependency, express
+and `@angular/ssr` included, into `server/server.mjs`; the only bare specifiers left are node builtins.
 
 ## `.config/qits/release.yml` names no archetype **yet**
 
@@ -197,7 +178,6 @@ tag, so an archetype default is invisible to it. The file's own header carries t
 ```
 .config/qits/release.yml        the release cycle: QA slot, publish slot, one docker artifact
 .config/qits/deployments.yml    application: qits-landing, host: landing, routes: /landing
-docker/Dockerfile               build stage (pnpm install + ng build) -> slim non-root runtime
 src/server.ts                   express + AngularNodeAppEngine, :8080, /landing/health
 src/app/routes/                the pages, on a tree that mirrors the URL (see AGENTS.md)
 src/app/app.routes.ts          lazy routes, and a '**' catch-all, so /landing renders too
