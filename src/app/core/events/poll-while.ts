@@ -33,7 +33,8 @@ export interface PollWhileOptions {
  * (`node-resources-read.ts`, qits-5331), and how many tests a running release step ran so far
  * (`core/release/live-step-tests.ts`, qits-5228), and what qits-5566 took off the events as
  * measurement or progress: the use of the targets (`nodes-menu.ts`) and the steps of a running
- * process run (`orchestrator-process.page.ts`). So while `active()` holds AND the document is visible,
+ * process run (`orchestrator-process.page.ts`) and what a target's release preparer runs
+ * (`target-preparer.ts`). So while `active()` holds AND the document is visible,
  * `refresh` runs every `everyMs`; it stops as soon as either ends (a finished flow, a hidden tab)
  * and starts again when both hold. Everything an event does announce still follows the event
  * (`refreshOn`), never this.

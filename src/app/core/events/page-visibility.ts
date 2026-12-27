@@ -34,6 +34,15 @@ export class PageVisibility {
         share(),
       )
     : EMPTY;
+
+  /** Emits each time the tab is hidden (a `visibilitychange`). */
+  readonly hid: Observable<void> = this.browser
+    ? fromEvent(this.document, 'visibilitychange').pipe(
+        filter(() => this.document.visibilityState === 'hidden'),
+        map(() => undefined),
+        share(),
+      )
+    : EMPTY;
 }
 
 /**
