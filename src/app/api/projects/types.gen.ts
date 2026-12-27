@@ -278,19 +278,19 @@ export type DeskTriggerEvent = {
      */
     source: string;
     /**
-     * The item as the desk is shown it, e.g. qits-1580
+     * The item as the desk is shown it, e.g. qits-1580. For wait: what the wait was about, e.g. qits-1580 or qprgs-rr-277, never the wait's id. A word before it, as in work item <id>, release request <id>, branch <name> or step run <n>, says that there is nothing to link to; empty when the wait names nothing, such as a timer
      */
     itemRef: string;
     /**
-     * The slug of the project the item belongs to, which need not be the desk's own
+     * The slug of the project the item belongs to, which need not be the desk's own; the desk's own for a wait whose subject is of no known project
      */
     projectSlug: string;
     /**
-     * What follows the item in brackets
+     * What follows the item in brackets. For wait: the wait's own label on one line, cut at 120 characters, then how it ended, e.g. qprgs-rr-277 live: matched; the turn the desk was given is in the message. Of a line stored before there was one, the first line of that turn, cut the same way
      */
     label: string | null;
     /**
-     * Who or what caused it
+     * Who or what caused it; null for wait, whose label says it
      */
     cause: string | null;
     /**
@@ -1423,7 +1423,7 @@ export type ProjectWorkWorkspaces = {
  */
 export type GivenUpBranch = {
     /**
-     * The repository's name.
+     * The repository's name; <project>/<name> for one of another project than the item's.
      */
     repository: string;
     /**
@@ -1472,6 +1472,105 @@ export type GiveUpBranchRequest = {
  */
 export type GiveUpBranchAnswer = {
     givenUp: GivenUpBranch;
+};
+
+/**
+ * How the platform's clean-up removes the stale branches of finished work items.
+ */
+export type StaleBranchSweepRequest = {
+    /**
+     * true: only say what would go; nothing is changed. A request without it is a 400, so that nobody removes branches by leaving it out.
+     */
+    dryRun?: boolean;
+    /**
+     * The most branches one call removes; 50 when left out. A dry run names them all.
+     */
+    limit?: number;
+};
+
+/**
+ * What one clean-up of stale branches did, or would do. Every examined branch is in removed or counted in kept, but the ones a call before had begun to remove: those are in removed alone.
+ */
+export type StaleBranchSweepReport = {
+    dryRun: boolean;
+    /**
+     * The repositories whose branches were read, of all projects.
+     */
+    repositoriesExamined: number;
+    /**
+     * Their branches, the main branches left out.
+     */
+    branchesExamined: number;
+    /**
+     * The branches that were removed, or would be.
+     */
+    removed: Array<StaleBranch>;
+    /**
+     * How many branches stay, for each reason that applies to any.
+     */
+    kept: Array<KeptBranchCount>;
+    /**
+     * What could not be read or was refused, the first 20. Those branches stay, and the next call looks again.
+     */
+    errors: Array<StaleBranchError>;
+    /**
+     * The call ended before it had looked at every branch: at its limit, at its time (90 seconds), or because the git host did not say what became of a removal. Another call goes on.
+     */
+    more: boolean;
+};
+
+export type StaleBranch = {
+    /**
+     * The slug of the project the repository is in; the item may be of another one.
+     */
+    project: string;
+    /**
+     * The repository's name.
+     */
+    repository: string;
+    branch: string;
+    /**
+     * The qualified id of the work item the branch belongs to by its name.
+     */
+    item: string;
+    /**
+     * The branch's last commit.
+     */
+    commit: string;
+    /**
+     * When the newest commit that main lacks was committed; null for a branch that a call before had begun to remove.
+     */
+    lastCommitAt: Instant | null;
+    /**
+     * The ref of the git host that keeps the commit: git fetch origin <keptRef> takes it back.
+     */
+    keptRef: string;
+};
+
+export type KeptBranchCount = {
+    reason: KeptBranchReason;
+    count: number;
+};
+
+/**
+ * Why a branch stays. NO_ITEM: its name is that of no ticket or epic. AMBIGUOUS_NAME: its name fits items of two projects. MERGED: main has all its commits; the sweep of merged branches takes it. ITEM_OPEN: the item, or one below it, is not DONE or DROPPED. YOUNG: a commit of it is at most 14 days old. OLDER_THAN_ITEM: all its commits are from before the item, so it may be another one's. TAKEN_BACK: it was given up and pushed again, with nothing newer on it, which stays known though the item does not list it any more. AGENT: an agent works on it. IN_RELEASE: a release request that has not ended carries it. MOVED: it was pushed or removed while the call looked at it. CANNOT_KEEP: the git host cannot be asked whether it keeps the commit of a branch of this name. REFUSED: the git host refuses to delete it. UNREADABLE: something needed to decide could not be read.
+ */
+export type KeptBranchReason = 'NO_ITEM' | 'AMBIGUOUS_NAME' | 'MERGED' | 'ITEM_OPEN' | 'YOUNG' | 'OLDER_THAN_ITEM' | 'TAKEN_BACK' | 'AGENT' | 'IN_RELEASE' | 'MOVED' | 'CANNOT_KEEP' | 'REFUSED' | 'UNREADABLE';
+
+export type StaleBranchError = {
+    /**
+     * The project's slug.
+     */
+    project: string;
+    /**
+     * The repository's name; null when the project's repositories could not be read.
+     */
+    repository: string | null;
+    /**
+     * The branch; null when the repository's branches could not be read.
+     */
+    branch: string | null;
+    error: string;
 };
 
 /**
@@ -1676,7 +1775,7 @@ export type TransitionedEntity = {
      */
     createdByName?: string;
     /**
-     * The branches of the item that somebody gave up, oldest first: their work is never released. One counts only while its branch is gone; pushed again, the branch is open work, and a VERIFIED item loses the row. Only GET of one item answers it; absent when there is none.
+     * The branches of the item that somebody gave up, oldest first: their work is never released. One counts only while its branch is gone: pushed again, the branch is open work and is not listed any more, whatever the item's status. That is noticed within seconds, or by a later pass. Only GET of one item answers it; absent when there is none.
      */
     givenUpBranches?: Array<GivenUpBranch>;
     /**
@@ -2136,9 +2235,13 @@ export type WorkEntityWorkspaces = {
 };
 
 /**
- * A project's work entities, in tree order.
+ * Work entities: a project's in tree order, or those of all projects, newest first.
  */
 export type WorkList = {
+    /**
+     * true: the limit left out items that match the filters too. Absent when the list is whole.
+     */
+    truncated?: boolean;
     entities: Array<EntitySummary>;
 };
 
@@ -4807,6 +4910,48 @@ export type ListWrapperClosingsResponses = {
 
 export type ListWrapperClosingsResponse = ListWrapperClosingsResponses[keyof ListWrapperClosingsResponses];
 
+export type ListRefinementsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only the rooms of this project: its slug, its name or its id.
+         */
+        project?: string;
+    };
+    url: '/projects/api/refinements';
+};
+
+export type ListRefinementsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: Refusal;
+    /**
+     * It is not there
+     */
+    404: Refusal;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: Refusal;
+};
+
+export type ListRefinementsError = ListRefinementsErrors[keyof ListRefinementsErrors];
+
+export type ListRefinementsResponses = {
+    /**
+     * OK
+     */
+    200: ListResponse;
+};
+
+export type ListRefinementsResponse = ListRefinementsResponses[keyof ListRefinementsResponses];
+
 export type GetRefinementData = {
     body?: never;
     path: {
@@ -5677,7 +5822,7 @@ export type ListWorkData = {
          */
         limit?: number;
         /**
-         * priority: the backlog order instead of oldest first — bugs first, then priority (highest first), then oldest by createdAt, then id.
+         * priority: the backlog order instead of newest first — bugs first, then priority (highest first), then oldest by createdAt, then id.
          */
         order?: 'priority';
         /**
@@ -6269,6 +6414,55 @@ export type SetWorkBlockedResponses = {
 
 export type SetWorkBlockedResponse = SetWorkBlockedResponses[keyof SetWorkBlockedResponses];
 
+export type SweepStaleBranchesData = {
+    body: StaleBranchSweepRequest;
+    path?: never;
+    query?: never;
+    url: '/projects/api/work/stale-branches/sweep';
+};
+
+export type SweepStaleBranchesErrors = {
+    /**
+     * No dryRun, or a limit that is not from 1 to 200; nothing is changed
+     */
+    400: Refusal;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * SWEEP_RUNNING: another call removes stale branches now; nothing is changed
+     */
+    409: Refusal;
+    /**
+     * The body is larger than 64 MiB
+     */
+    413: Refusal;
+    /**
+     * COMMIT_NOT_KEPT: the git host deleted a branch and does not keep its last commit. The call ended at once. The message names the commit, so that it can be pushed back within two weeks, and what was removed before. Do not call again before the git host is repaired
+     */
+    502: Refusal;
+    /**
+     * qits-workspaces does not say on which branches agents work; nothing is changed
+     */
+    503: Refusal;
+};
+
+export type SweepStaleBranchesError = SweepStaleBranchesErrors[keyof SweepStaleBranchesErrors];
+
+export type SweepStaleBranchesResponses = {
+    /**
+     * What was removed, or would be, and why the others stay
+     */
+    200: StaleBranchSweepReport;
+};
+
+export type SweepStaleBranchesResponse = SweepStaleBranchesResponses[keyof SweepStaleBranchesResponses];
+
 export type GiveUpWorkBranchData = {
     body: GiveUpBranchRequest;
     path: {
@@ -6320,7 +6514,7 @@ export type GiveUpWorkBranchError = GiveUpWorkBranchErrors[keyof GiveUpWorkBranc
 
 export type GiveUpWorkBranchResponses = {
     /**
-     * The branch is given up: by this request, or by one before while the branch is still gone
+     * The branch is given up: by this request, or by one before when the branch did not come back since
      */
     200: GiveUpBranchAnswer;
 };

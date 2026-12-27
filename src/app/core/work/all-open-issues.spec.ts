@@ -119,6 +119,20 @@ describe('AllOpenIssues', () => {
     expect(issues.issues().length).toBe(1);
   });
 
+  it('says when the service cut the list (qits-5417)', async () => {
+    follower();
+    await read();
+    expect(issues.truncated()).toBe(false);
+    http.expectOne(OPEN_ISSUES_READ).flush({ truncated: true, entities: [issue('1')] });
+    await settle();
+    expect(issues.truncated()).toBe(true);
+    issues.reload();
+    await read();
+    http.expectOne(OPEN_ISSUES_READ).flush({ entities: [issue('1')] });
+    await settle();
+    expect(issues.truncated()).toBe(false);
+  });
+
   it('says a failed read, the first or a later one, until one goes through', async () => {
     follower();
     await read();

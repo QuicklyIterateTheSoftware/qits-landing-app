@@ -106,6 +106,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "more open issues than the limit of a list",
+      "operationId": "listWork",
+      "route": "desk"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "two projects with open issues",
       "operationId": "listWork",
       "route": "desk"

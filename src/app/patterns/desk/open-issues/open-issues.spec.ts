@@ -206,6 +206,35 @@ describe('OpenIssues', () => {
     expect(element.querySelector('li [role=alert]')?.textContent).toContain('403');
   });
 
+  it('lists the oldest first and says when more are open (qits-5417)', async () => {
+    const { fixture, http, element } = await render();
+    const hint = element.querySelector('[data-truncated]')!;
+    expect(hint.classList).toContain('hidden');
+    button(element, 'Resolve').click();
+    await settle();
+    http.expectOne('/projects/api/work/qits-7/status').flush({ status: 'RESOLVED' });
+    await settle();
+    TestBed.tick();
+    await settle();
+    const late = { ...issue, createdAt: '2026-12-02T09:00:00Z' };
+    const old = { ...issue, qualifiedId: 'qits-3', createdAt: '2026-12-01T09:00:00Z' };
+    http.expectOne(OPEN).flush({ truncated: true, entities: [late, old] });
+    await settle();
+    fixture.detectChanges();
+    await settle();
+    http.expectOne('/projects/api/work/qits-3').flush(old);
+    await settle();
+    fixture.detectChanges();
+    expect([...element.querySelectorAll('li a')].map((link) => link.textContent)).toEqual([
+      'qits-3',
+      'qits-7',
+    ]);
+    expect(hint.classList).not.toContain('hidden');
+    expect(hint.textContent?.trim()).toBe(
+      'Only the newest 2 open issues are shown; more are open.',
+    );
+  });
+
   it('says a failed read, with Retry, not that nothing waits (qits-5417)', async () => {
     const { fixture, http, element } = await render();
     const failure = element.querySelector('ui-load-failure')!;

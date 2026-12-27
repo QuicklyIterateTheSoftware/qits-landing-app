@@ -73,8 +73,8 @@ describe('DeskPage (screenshots)', () => {
   }
 
   /** Opens the Desk with the open issues of two projects, each issue's own read answered. */
-  async function withIssues() {
-    const { opened, request } = await render('two projects with open issues');
+  async function withIssues(state = 'two projects with open issues') {
+    const { opened, request } = await render(state);
     request.flush(await goldenMaster(RECEIVED, 'listDeskTriggerMessages'));
     // The state records the list alone: one issue's own read is another state's, the other's fails,
     // which draws no description.
@@ -93,6 +93,7 @@ describe('DeskPage (screenshots)', () => {
     expect(new Set(entities.map((issue: { projectSlug?: string }) => issue.projectSlug)).size).toBe(
       2,
     );
+    // The recorded issues are as old as each other, so the page keeps the service's order.
     const rows = [...opened.page.querySelectorAll('app-open-issues li')];
     expect(rows).toHaveLength(entities.length);
     for (const [i, issue] of entities.entries()) {
@@ -111,6 +112,16 @@ describe('DeskPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('open-issues', { kind: 'DATA' });
+  });
+
+  it('says that more issues are open than it shows (qits-5417)', async () => {
+    const { opened, view } = await withIssues('more open issues than the limit of a list');
+    await expect
+      .element(view.getByText('Only the newest 1 open issues are shown; more are open.'))
+      .toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('open-issues-cut', { kind: 'DATA' });
   });
 
   it('leads a project’s old Desk address to the Desk (qits-5417)', async () => {

@@ -35,7 +35,7 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
  * (qits-2141): the list is that read, each row an issue by its qualified id, that id, its project and its title.
  *
  * Staleness (qits-1270): `AllOpenIssues.follow`, which the page holds while it lives; a Resolve that went through
- * reads them again at once. A read that fails says so, with Retry, above the issues last read.
+ * reads them again at once. A read that fails says so, with Retry, above the issues last read; a list the service cut says so too.
  */
 @Component({
   selector: 'app-open-issues',
@@ -65,6 +65,16 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
         [class.hidden]="!failed()"
         (retry)="read().reload()"
       />
+      <p
+        class="m-0 mb-2 text-xs text-fg-muted"
+        [class.hidden]="!truncated()"
+        [qitsEntityList]="read()"
+        [fieldOf]="list()"
+        [qitsField]="{ derived: ['truncated'] }"
+        data-truncated
+      >
+        Only the newest {{ issues().length }} open issues are shown; more are open.
+      </p>
       <ul class="m-0 flex list-none flex-col gap-2 p-0" [qitsEntityList]="read()">
         @for (issue of issues(); track issue.qualifiedId) {
           <li
@@ -141,9 +151,13 @@ export class OpenIssues {
 
   /** The OPEN issues' read: `AllOpenIssues`', which the desk icon counts too (qits-5417). */
   readonly read = input.required<QitsResourceRef<OpenIssueList>>();
-  protected readonly issues = computed(() =>
-    openIssues(this.read().hasValue() ? (this.read().value()?.entities ?? []) : []),
+  protected readonly list = computed(
+    (): OpenIssueList =>
+      (this.read().hasValue() ? this.read().value() : undefined) ?? { entities: [] },
   );
+  protected readonly issues = computed(() => openIssues(this.list().entities));
+  /** Whether the service left older open issues out of its list. */
+  protected readonly truncated = computed(() => this.list().truncated === true);
   protected readonly failed = computed(() => readFailed(this.read()));
 
   private readonly commenting = qitsMutation(ADD_WORK_COMMENT);

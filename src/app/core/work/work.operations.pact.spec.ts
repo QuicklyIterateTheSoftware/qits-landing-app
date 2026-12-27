@@ -38,7 +38,7 @@ import {
  *   with `archetype=ISSUE&status=OPEN`, qits-5417), one issue in "a project with an open issue"
  *   (qits-2039);
  * - `show-open-issue-count` (`OPEN_ISSUES`), the desk icon's count of the same OPEN issues
- *   (`AllOpenIssues`, qits-5417);
+ *   (`AllOpenIssues`, qits-5417), and that the service cut their list;
  * - `comment-on-work-item` (`ADD_WORK_COMMENT`), a comment on a ticket's thread, which the Desk's
  *   Comment and Resolve write (and the work item page's thread, through `WorkDetailStore`);
  * - `move-work-item` (`MOVE_WORK`), one recorded move per status, which the Desk's Resolve sends
@@ -86,6 +86,8 @@ const OPERATIONS: readonly OwnedOperation[] = [
 const OPEN_ISSUE = 'a project with an open issue';
 /** The open issues of all projects, as the door lists them (qits-5417). */
 const OPEN_ISSUES_OF_TWO = 'two projects with open issues';
+/** The same list, cut by its limit, which says so. */
+const CUT_ISSUES = 'more open issues than the limit of a list';
 const COMMENTED = 'a ticket with a comment';
 /** A ticket made from the error issue `0123456789abcdef0123456789abcdef` (qits-2538). */
 const FROM_ERROR_ISSUE = 'a ticket made from an error issue';
@@ -255,6 +257,14 @@ describe('qits-landing-app → qits-projects-goservice pact: the work operations
     bound(OPEN_ISSUES, 'show-open-issue-count', OPEN_ISSUES_OF_TWO).executeTest(async (server) => {
       const { data } = await at(server.url, () => OPEN_ISSUES.fetch({ query: OPEN_ISSUES_ONLY }));
       expect(data?.entities?.filter(keptBy(wireQuery(OPEN_ISSUES_ONLY)))).not.toHaveLength(0);
+    }));
+
+  it('show-open-issue-count: more open issues than the limit of a list', () =>
+    bound(OPEN_ISSUES, 'show-open-issue-count', CUT_ISSUES).executeTest(async (server) => {
+      const { data } = await at(server.url, () =>
+        OPEN_ISSUES.fetch({ query: { ...OPEN_ISSUES_ONLY, limit: 1 } }),
+      );
+      expect(data?.truncated).toBe(true);
     }));
 
   it('show-open-issue-count: no project with an open issue counts none', () =>
