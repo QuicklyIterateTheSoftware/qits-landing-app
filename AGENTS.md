@@ -180,8 +180,10 @@ The refinement room (qits-3086, ported from qits-projects-frontend's room at
 (`RefinementRoomPage`), opened by the work item page's Refinement room action
 (`open-refinement-room`). The address names the item, never the room: the room is looked up by it
 (`WORK_REFINEMENT`, `getWorkRefinement`, `refinement: null` for none), so it outlives a room
-discarded and opened again. A room is a session of the project's front desk (epic qits-770),
-addressed by its row id (`core/refinement/refinement.operations.ts`, one pact spec beside it). With
+discarded and opened again. A room is a session of the front desk (epic qits-770),
+addressed by its row id (`core/refinement/refinement.operations.ts`, one pact spec beside it). Its
+agent is one of the project `qits`, whatever the item's project (qits-5404), so reach it by the room's
+`agentId`, never through a project; the cap on running rooms counts those of all projects. With
 no room the page offers Start refining (`START_WORK_REFINEMENT`, find-or-create; a 409's `message`
 said as it is). Entering a room that neither runs nor is on its way asks for its session once
 (`ENSURE_REFINEMENT`). Its tabs ride in `?tab=` (`ROOM_TABS`, `switch-refinement-tab`): Item (the
@@ -2807,10 +2809,12 @@ pick (`data-qits-builder-hover`, found as the click finds it, not by `:hover`). 
 the legend is hidden. An attribute the builder writes into the frame must start with
 `data-qits-builder`: the diff leaves those out.
 
-The builder's Agent action (qits-2157) opens `app-agent-dialog` (`patterns/ui-builder/agent-dialog/`),
-a native `<dialog>` for the project's `ui-builder` named agent (qits-2154): its state from
+The builder's Agent action (qits-2157) opens `app-agent-dialog` (`patterns/agents/agent-dialog/`),
+a native `<dialog>` for the `ui-builder` named agent (qits-2154; one for all projects, as the desk is,
+qits-5404: every project's doors answer it): its state from
 `NAMED_AGENTS` (`core/named-agents/`, qits-projects' `listAgents`, read again after a
-`NamedAgentStateChanged` of the project, whose own state and command show at once), its terminal at
+`NamedAgentStateChanged` of that `agentName`, whose own state and command show at once; the event's
+project is always `qits`, so never narrow by it), its terminal at
 the agent's own door of qits-workspaces, by its `agentId` (`agentTerminalSocketUrl`,
 `TerminalSocket`; closing only detaches; an agent without one has no terminal), and a prompt field posting `PROMPT_NAMED_AGENT` with the `<opened-context>` block of
 qits-2156 before the text (`openedContext`, `core/ui-builder/opened-context.ts`, pinned byte for byte

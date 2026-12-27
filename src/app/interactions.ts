@@ -2036,8 +2036,8 @@ export const INTERACTIONS = {
   /**
    * `agent-dialog.ts` via `START_NAMED_AGENT` and `NAMED_AGENTS` (qits-2157, qits-2499): the UI
    * builder's Agent action opens the dialog, which starts the ui-builder agent if it is not
-   * running, then reads the project's named agents for its state and the command whose terminal it
-   * attaches, again after each `NamedAgentStateChanged` of the project.
+   * running, then reads the named agents for its state and the command whose terminal it attaches, again
+   * after each `NamedAgentStateChanged` of the agent. All projects share it (qits-5404).
    */
   'open-ui-builder-agent':
     'The UI builder’s Agent action starts and shows the ui-builder agent and its terminal',
@@ -2673,7 +2673,7 @@ export const INTERACTIONS = {
   'start-refinement-room': 'Start refining opens the item’s refinement room, or says why not',
   /**
    * `refinement-room.page.ts` (on entry) and `room-session.ts` (Start) via `ENSURE_REFINEMENT`:
-   * the room's session is asked for from the project's desk.
+   * the room's session is asked for from the desk.
    */
   'ensure-refinement-session': 'Entering a room, or Start, asks the desk for the room’s session',
   /** `room-session.ts` via `STOP_REFINEMENT`: Stop ends the session; the room stays. */

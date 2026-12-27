@@ -1,73 +1,55 @@
-import {
-  aboutProjectAgents,
-  heardAgentState,
-  bracketedPaste,
-  startRefusalLine,
-} from './named-agents';
-
-const P1 = 'one';
+import { aboutNamedAgent, heardAgentState, bracketedPaste, startRefusalLine } from './named-agents';
 
 const event = (payload: object) => ({
   name: 'NamedAgentStateChanged',
   payload: JSON.stringify(payload),
 });
 
-describe('aboutProjectAgents', () => {
-  it('takes an event naming the project, and nothing without a project', () => {
-    expect(aboutProjectAgents(event({ projectId: 'one' }), P1)).toBe(true);
-    expect(aboutProjectAgents(event({ projectId: 'three' }), P1)).toBe(false);
-    expect(aboutProjectAgents(event({ projectId: 'two' }), P1)).toBe(false);
-    expect(aboutProjectAgents(event({ projectId: 'one' }), undefined)).toBe(false);
-    expect(aboutProjectAgents({ name: 'x', payload: 'not json' }, P1)).toBe(false);
+describe('aboutNamedAgent', () => {
+  it('goes by the agent’s name alone, whatever project the event names', () => {
+    expect(aboutNamedAgent(event({ projectId: 'qits', agentName: 'desk' }), 'desk')).toBe(true);
+    expect(aboutNamedAgent(event({ agentName: 'desk' }), 'desk')).toBe(true);
+    expect(aboutNamedAgent(event({ projectId: 'qits', agentName: 'desk' }), 'ui-builder')).toBe(
+      false,
+    );
   });
 
-  it('takes an event naming its project by a UUID alone: it may be this one', () => {
-    expect(
-      aboutProjectAgents(event({ projectId: '00000000-0000-4000-8000-000000000009' }), P1),
-    ).toBe(true);
+  it('takes nothing without a name, and no event that is not JSON', () => {
+    expect(aboutNamedAgent(event({ projectId: 'qits', agentName: '' }), '')).toBe(false);
+    expect(aboutNamedAgent({ name: 'x', payload: 'not json' }, 'desk')).toBe(false);
   });
 });
 
 describe('heardAgentState', () => {
-  it('reads the state and the command of the named agent of the project', () => {
+  it('reads the state and the command of the named agent', () => {
     const heard = event({
-      projectId: 'one',
+      projectId: 'qits',
       agentName: 'ui-builder',
       state: 'BUSY',
       commandId: 'c1',
     });
-    expect(heardAgentState(heard, P1, 'ui-builder')).toEqual({ state: 'BUSY', commandId: 'c1' });
-  });
-
-  it('reads no state from an event that does not say whose agent it is', () => {
-    const heard = event({
-      projectId: '00000000-0000-4000-8000-000000000009',
-      agentName: 'ui-builder',
-      state: 'IDLE',
-    });
-    expect(heardAgentState(heard, P1, 'ui-builder')).toBeNull();
+    expect(heardAgentState(heard, 'ui-builder')).toEqual({ state: 'BUSY', commandId: 'c1' });
   });
 
   it('reads a missing or empty command as none', () => {
-    const starting = event({ projectId: 'one', agentName: 'ui-builder', state: 'STARTING' });
-    expect(heardAgentState(starting, P1, 'ui-builder')).toEqual({
+    const starting = event({ projectId: 'qits', agentName: 'ui-builder', state: 'STARTING' });
+    expect(heardAgentState(starting, 'ui-builder')).toEqual({
       state: 'STARTING',
       commandId: null,
     });
     const blank = event({
-      projectId: 'one',
+      projectId: 'qits',
       agentName: 'ui-builder',
       state: 'IDLE',
       commandId: '',
     });
-    expect(heardAgentState(blank, P1, 'ui-builder')?.commandId).toBeNull();
+    expect(heardAgentState(blank, 'ui-builder')?.commandId).toBeNull();
   });
 
-  it('ignores another agent, another project, and a state it does not know', () => {
-    const of = (payload: object) => heardAgentState(event(payload), P1, 'ui-builder');
-    expect(of({ projectId: 'one', agentName: 'desk', state: 'IDLE' })).toBeNull();
-    expect(of({ projectId: 'three', agentName: 'ui-builder', state: 'IDLE' })).toBeNull();
-    expect(of({ projectId: 'one', agentName: 'ui-builder', state: 'RUNNING' })).toBeNull();
+  it('ignores another agent and a state it does not know', () => {
+    const of = (payload: object) => heardAgentState(event(payload), 'ui-builder');
+    expect(of({ projectId: 'qits', agentName: 'desk', state: 'IDLE' })).toBeNull();
+    expect(of({ projectId: 'qits', agentName: 'ui-builder', state: 'RUNNING' })).toBeNull();
   });
 });
 

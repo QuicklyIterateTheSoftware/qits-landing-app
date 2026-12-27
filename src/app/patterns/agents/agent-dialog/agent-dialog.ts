@@ -25,7 +25,7 @@ import {
 } from '@qits/angular';
 import { refreshOn } from '$core/events/refresh-on';
 import {
-  aboutProjectAgents,
+  aboutNamedAgent,
   bracketedPaste,
   DESK_AGENT,
   heardAgentState,
@@ -84,8 +84,8 @@ interface ShownAgent {
 }
 
 /**
- * A named agent's dialog (qits-2157, qits-2499, qits-2495): one of the project's named agents
- * (qits-2154, `agent`: `ui-builder` from the UI builder, `desk` from the Desk page), its state and
+ * A named agent's dialog (qits-2157, qits-2499, qits-2495): one of the platform's named agents
+ * (qits-2154, one for all projects since qits-5404, `agent`: `ui-builder` from the UI builder, `desk` from the Desk page), its state and
  * its live terminal, typed into directly. It is the UI of `qits projects agents list` and the
  * agent's terminal; there is no prompt field.
  *
@@ -114,8 +114,8 @@ interface ShownAgent {
  * - The header's chip is the agent's state (Stopped, Starting, Idle, Working, Failed), the
  *   terminal's link status beside it.
  *
- * Staleness (qits-1270): `NamedAgentStateChanged` naming the open project (`projectId`) → the named
- * agents (the resource's `refreshOn`); of them, the agent's own state and command are shown at
+ * Staleness (qits-1270): `NamedAgentStateChanged` naming the agent (`agentName`; never by its project,
+ * which is `qits` on every screen) → the named agents (the resource's `refreshOn`); of them, the agent's own state and command are shown at
  * once (`refreshOn`, the dialog's own), which attaches or detaches the terminal. No event says the
  * desk's state moved, so while the desk shows no terminal its place offers **Read again**.
  *
@@ -254,7 +254,8 @@ export class AgentDialog {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   /**
-   * The open project's slug, once known. Not `required`: the list's resource reads it while the dialog's own
+   * The slug of the project whose doors are asked, once known: any project's answer the same agent
+   * (qits-5404). Not `required`: the list's resource reads it while the dialog's own
    * view is created, which can come before its inputs are set; empty reads nothing.
    */
   readonly projectId = input('');
@@ -287,8 +288,8 @@ export class AgentDialog {
   private readonly start = qitsMutation(START_NAMED_AGENT);
 
   /**
-   * The project's named agents, in the browser only, read once the start is over and again after
-   * each state change.
+   * The named agents, in the browser only, read once the start is over and again after each state
+   * change of the agent.
    */
   protected readonly agents = qitsResource(
     NAMED_AGENTS,
@@ -299,7 +300,7 @@ export class AgentDialog {
     {
       refreshOn: {
         names: [NAMED_AGENT_STATE_CHANGED],
-        when: (event) => aboutProjectAgents(event, this.projectId()),
+        when: (event) => aboutNamedAgent(event, this.agent()),
       },
     },
   );
@@ -309,7 +310,7 @@ export class AgentDialog {
     this.agents.hasValue() ? this.agents.value() : undefined,
   );
 
-  /** The agent's entry of the list; null until read, or when the project has none. */
+  /** The agent's entry of the list; null until read, or when it holds none. */
   protected readonly listed = computed(
     () => this.answered()?.agents.find((agent) => agent.name === this.agent()) ?? null,
   );
@@ -365,7 +366,7 @@ export class AgentDialog {
   /** What the terminal's place says while the list names no such agent: why not. */
   protected readonly readLine = computed(() => {
     if (this.agents.status() === 'error') return 'The agent could not be read.';
-    if (this.agents.hasValue()) return `This project has no ${this.agent()} agent.`;
+    if (this.agents.hasValue()) return `There is no ${this.agent()} agent.`;
     return this.startOver() ? 'Reading the agent…' : 'Starting the agent…';
   });
 
@@ -384,11 +385,11 @@ export class AgentDialog {
     // The event's own fields, at once: the list is read again after it (its `refreshOn`).
     refreshOn({
       names: [NAMED_AGENT_STATE_CHANGED],
-      when: (event) => aboutProjectAgents(event, this.projectId()),
+      when: (event) => aboutNamedAgent(event, this.agent()),
       debounceMs: 0,
       refresh: (events) => {
         const said = events
-          .map((event) => heardAgentState(event, this.projectId(), this.agent()))
+          .map((event) => heardAgentState(event, this.agent()))
           .filter((heard) => heard !== null)
           .at(-1);
         if (said) this.heard.set({ over: this.answered(), said });

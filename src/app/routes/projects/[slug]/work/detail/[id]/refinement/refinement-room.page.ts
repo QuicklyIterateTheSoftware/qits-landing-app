@@ -77,11 +77,12 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
  * A work item's refinement room (qits-3086, ported from qits-projects-frontend's room at
  * `:project/work/:number/refinement`), at `/projects/<slug>/work/detail/<qualified id>/refinement`.
  * The address names the item, never the room: the room is looked up by it (`WORK_REFINEMENT`), so
- * an address outlives a room discarded and opened again. A room is a session of the project's
- * front desk (epic qits-770), addressed by its row id.
+ * an address outlives a room discarded and opened again. A room is a session of the
+ * front desk (epic qits-770; its agent is one of the project `qits`, qits-5404), addressed by its row id.
  *
  * - With no room, the page offers **Start refining** (`START_WORK_REFINEMENT`, find-or-create), and
- *   says the service's reason when it refuses (an item past REPORTED, the project's room cap).
+ *   says the service's reason when it refuses (an item past REPORTED, the cap on rooms, which counts those of all
+ *   projects).
  * - With a room, entering asks for its session once (`ENSURE_REFINEMENT`) when it is neither running
  *   nor on its way, as the old room did; a refusal is said above the tabs.
  * - The tabs ride in `?tab=` (`ROOM_TABS`; an unknown or missing tab is the first), each an exit to
@@ -280,9 +281,9 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
             >
               <h2 class="m-0 text-base font-semibold text-fg">No refinement room is open</h2>
               <p class="m-0 max-w-[48rem] text-sm text-fg-soft">
-                Refining happens in a room, a session of the project’s front desk. There is none
-                right now: nobody opened one, or the last one was discarded. The service opens a
-                room only while the item is in the first status of its walk.
+                Refining happens in a room, a session of the front desk. There is none right now:
+                nobody opened one, or the last one was discarded. The service opens a room only
+                while the item is in the first status of its walk.
               </p>
               <ui-action-button [action]="startAction()" />
               @if (startRefusal(); as refusal) {
@@ -472,7 +473,7 @@ export class RefinementRoomPage {
     label: this.opening() ? 'Starting…' : 'Start refining',
     variant: 'success',
     disabled: this.opening() || !this.browser,
-    details: { items: ['Opens a room for this item: a session of the project’s front desk.'] },
+    details: { items: ['Opens a room for this item: a session of the front desk.'] },
     callback: () => void this.start(),
   }));
 

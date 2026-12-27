@@ -57,7 +57,7 @@ type SessionWrite = 'start' | 'stop' | 'discard';
  * Agents tab): the session's state (`runtimeStatus`), what its agent does (`agentActivity`) and
  * why it failed (`runtimeError`); then the session's live terminal and the room's verbs.
  *
- * - **Start** (`ENSURE_REFINEMENT`) asks the project's desk for the session, while it is not running
+ * - **Start** (`ENSURE_REFINEMENT`) asks the desk for the session, while it is not running
  *   and not on its way; **Stop** (`STOP_REFINEMENT`) ends it, keeping the room, its draft, images
  *   and designs. Each answers the room, which `changed` hands the page.
  * - **Discard** (`DISCARD_ROOM`) asks twice, then tears the room down: session, draft, images and
@@ -208,7 +208,7 @@ export class RoomSession {
     label: this.busy() === 'start' ? 'Starting…' : 'Start',
     variant: 'success',
     disabled: this.busy() !== null,
-    details: { items: ['Asks the project’s desk for this room’s session.'] },
+    details: { items: ['Asks the desk for this room’s session.'] },
     callback: () => void this.write('start', 'start the session'),
   }));
 
