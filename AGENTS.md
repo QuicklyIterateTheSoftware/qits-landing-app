@@ -175,9 +175,11 @@ address qits-projects' issue about it links to, lists `ORPHANED_WORK` (`listOrph
 has no count: the other tabs read it for the filter below, that page for itself. A 503 means "not known now" and shows the service's message,
 never an empty list. It reads again after `ORPHANED_WORK_EVENTS` (`core/work/orphaned-work.ts`).
 
-"Assigned to" (qits-5498, `AssigneeFilter`, `core/work/assignee-filter.ts`; drawn by `WorkLayout`)
-filters every work tab but Orphaned, and the tabs' counts, by holder: Everyone, Unassigned, then each
-holder of the work read, "(Orphan)" behind one that is gone. A tab's page draws `AssigneeFilter.graph`;
+"Assigned to" (qits-5498, `AssigneeFilter`, `core/work/assignee-filter.ts`; drawn by `WorkLayout` with
+`app-assignee-toggles`, qits-5519) filters every work tab but Orphaned, and the tabs' counts, by holder:
+a toggle button for Unassigned and for each holder of the work read, "(Orphan)" behind one that is gone.
+Several can be on, none means everything; All clears them and keeps its place while hidden. The Archive
+has too many holders for buttons, so there a searchable list finds them. A tab's page draws `AssigneeFilter.graph`;
 an item's own page reads `SelectedWork.graph`, never filtered. A feature or a task has no holder: it
 goes with its epic. Who is gone is qits-projects' answer (`ORPHANED_WORK`: it asks qits-idp for users
 and qits-workspaces for agents), never worked out here; on a 503 nobody is marked, and the page says so.

@@ -125,18 +125,41 @@ describe('WorkLayout (screenshots)', () => {
     const { opened, locate, frame, work } = await shown('in-progress');
     work.flush(await goldenMaster('an epic in detail', 'listProjectWork'));
     await opened.settled();
-    const filter = locate().getByRole('combobox', { name: 'Assigned to' });
-    const labels = [...(filter.element() as HTMLSelectElement).options].map((option) =>
-      option.textContent?.trim(),
-    );
-    expect(labels.slice(0, 2)).toEqual(['Everyone', 'Unassigned']);
-    const holder = labels.find((label) => label?.startsWith('dana.weber'))!;
-    await filter.selectOptions(holder);
+    const group = locate().getByRole('group', { name: 'Assigned to' });
+    const buttons = [...group.element().querySelectorAll('button')];
+    const places = () =>
+      buttons.map((button) => {
+        const { x, y, width } = button.getBoundingClientRect();
+        return [x, y, width];
+      });
+    const before = places();
+    const all = page.elementLocator(buttons[0]);
+    await expect.element(all).not.toBeVisible();
+    await group.getByRole('button', { name: 'Unassigned' }).click();
+    await group.getByRole('button', { name: 'dana.weber' }).click();
     await opened.settled();
-    expect((filter.element() as HTMLSelectElement).selectedOptions[0].textContent?.trim()).toBe(
-      holder,
-    );
+    await expect.element(all).toBeVisible();
+    // All came without moving anything.
+    expect(places()).toEqual(before);
     await expect.element(frame).toMatchScreenshot('assigned-to', { kind: 'DATA' });
+    await all.click();
+    await expect.element(all).not.toBeVisible();
+    expect(places()).toEqual(before);
+  });
+
+  // qits-5519: too many holders for buttons there.
+  it('finds the holders of the Archive in a list', async () => {
+    const { opened, locate, frame, work } = await shown('archive');
+    work.flush(await goldenMaster('an epic in detail', 'listProjectWork'));
+    await opened.settled();
+    const field = locate().getByRole('combobox', { name: 'Search assignees' });
+    await field.click();
+    await locate().getByRole('option', { name: 'dana.weber' }).click();
+    await opened.settled();
+    await expect
+      .element(locate().getByRole('button', { name: 'dana.weber' }))
+      .toHaveAttribute('aria-pressed', 'true');
+    await expect.element(frame).toMatchScreenshot('assigned-to-search', { kind: 'DATA' });
   });
 
   it('hides the counts while the work is loading', async () => {

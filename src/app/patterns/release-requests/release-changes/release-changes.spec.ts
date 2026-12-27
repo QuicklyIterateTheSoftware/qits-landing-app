@@ -731,7 +731,7 @@ describe('ReleaseChangesView', () => {
       http.expectOne(CHANGES).flush(releaseChanges(MIXED));
       await steps(2);
       expect(rows(element)).toEqual(['M src/a.ts']);
-      expect(text(element, '[data-screenshot-counts]')).toBe('Screenshots: 1 new, 1 changed.');
+      expect(text(element, '[data-picture-counts]')).toBe('Screenshots: 1 new, 1 changed.');
       expect(filters(element)).toEqual([
         { label: 'Source files 1', href: '/?files=source', current: true },
         { label: 'Screenshots 2', href: '/?files=screenshots', current: false },
