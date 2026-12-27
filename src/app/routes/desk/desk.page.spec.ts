@@ -235,6 +235,60 @@ describe('DeskPage', () => {
     expect(empty(element)?.classList.contains('hidden')).toBe(true);
   });
 
+  /** The page with one delivered message of `lines`; its rendered lines. */
+  async function renderLines(...lines: { itemRef: string; projectSlug: string }[]) {
+    const { element, request, answered } = await render();
+    const events = lines.map((line, i) => ({
+      source: 'wait',
+      label: 'What was waited for: matched',
+      cause: null,
+      eventId: `line-${i}`,
+      ...line,
+    }));
+    request.flush({ messages: [{ ...DELIVERED_MESSAGE, events }] });
+    await answered();
+    return [...element.querySelectorAll('ui-spinner > ul > li ul li')];
+  }
+
+  it.each([
+    '01a2b4d1-d290-7a75-8161-67be6b3d2f01',
+    'target qits-laptop',
+    'agent 01a2b554',
+    'error 01a2b554',
+    'suggestion 01a2b554',
+    'work item 01a2b4d1-d290-7a75-8161-67be6b3d2f01',
+    'release request qfoo-rr-3',
+    'branch main',
+    'worker-2',
+  ])('shows “%s” as text, not as a link', async (itemRef) => {
+    const [line] = await renderLines({ itemRef, projectSlug: 'qits' });
+    expect(line.textContent).toContain(itemRef);
+    expect(line.querySelector('a')).toBeNull();
+  });
+
+  it('shows the source and the label only for a line without an item', async () => {
+    const [line] = await renderLines({ itemRef: '', projectSlug: 'qits' });
+    expect(line.querySelector('a')).toBeNull();
+    const shown = [...line.children].filter((child) => !child.classList.contains('hidden'));
+    expect(shown.map((child) => child.textContent?.trim())).toEqual([
+      'wait',
+      '(What was waited for: matched)',
+    ]);
+  });
+
+  it('links a work item and a release request of another project into that project', async () => {
+    const [item, releaseRequest] = await renderLines(
+      { itemRef: 'qprgs-12', projectSlug: 'qprgs' },
+      { itemRef: 'qprgs-rr-277', projectSlug: 'qprgs' },
+    );
+    expect(item.querySelector('a')?.getAttribute('href')).toBe(
+      '/projects/qprgs/work/detail/qprgs-12',
+    );
+    expect(releaseRequest.querySelector('a')?.getAttribute('href')).toBe(
+      '/projects/qprgs/releases/requests/qprgs-rr-277',
+    );
+  });
+
   it('shows attempts and the last refusal while a message is not yet accepted', async () => {
     const { element, request, answered } = await render();
     request.flush({ messages: [OWED_MESSAGE] });
