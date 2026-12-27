@@ -123,7 +123,7 @@ describe('NodeContainers', () => {
   it('gives one up only once asked, and names the roles when refused', async () => {
     await open();
     await press('Give up…');
-    expect(text(`[data-container="${ID}"] [role="status"]`)).toBe(
+    expect(text(`[data-container="${ID}"] + [data-confirm] [role="status"]`)).toBe(
       'Ends it for good; its volumes stay a week as orphans.',
     );
     await press('Keep it');

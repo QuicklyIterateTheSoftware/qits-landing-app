@@ -85,6 +85,23 @@ describe('NodeOrphansPage (screenshots)', () => {
       .toMatchScreenshot('confirming', { kind: 'DATA' });
   });
 
+  it('asks inside the screen on a phone, wherever the table is scrolled to (qits-5551)', async () => {
+    const opened = await render(ORPHAN);
+    await page.viewport(390, 844);
+    const view = page.elementLocator(opened.page);
+    await userEvent.click(view.getByRole('button', { name: 'Remove volume work' }));
+    const box = view.getByRole('table').element().parentElement!;
+    expect(box.scrollWidth).toBeGreaterThan(box.clientWidth);
+    for (const scrolled of [0, box.scrollWidth]) {
+      box.scrollLeft = scrolled;
+      for (const name of ['Remove it', 'Keep it']) {
+        const button = view.getByRole('button', { name }).element().getBoundingClientRect();
+        expect(button.left).toBeGreaterThanOrEqual(0);
+        expect(button.right).toBeLessThanOrEqual(window.innerWidth);
+      }
+    }
+  });
+
   it('says so when no node has an orphan', async () => {
     const opened = await render(DOCKER);
     const view = page.elementLocator(opened.page);
