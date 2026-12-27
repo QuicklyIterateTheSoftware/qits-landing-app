@@ -151,6 +151,9 @@ describe('SystemTargetsPage (screenshots)', () => {
     // A test that never answers the list (a read still open, a 403) leaves the queued count's
     // read open too: it is not what the test is about.
     http.match((request) => request.urlWithParams === CAPACITY);
+    // The shell's machines menu reads the use again every 5 s (qits-5566), so a test that moves the
+    // clock that far may leave such a read open.
+    http.match((request) => request.url === '/system/api/targets/usage');
     http.verify();
     await page.viewport(800, 600);
   });
