@@ -2275,6 +2275,15 @@ export const INTERACTIONS = {
   /** `node-orphans.page.ts` via `ORPHAN_REMOVE` (qits-5341): Remove on an orphan, asked first. */
   'remove-node-orphan': 'Removing an orphaned container or volume of a node for good',
   /**
+   * `node-subnets-read.ts` via `SUBNET_LIST` (qits-5336): the Docker subnets of the nodes, their
+   * conflicts and the state of a switch to a swarm.
+   */
+  'show-node-subnets': 'The Nodes pages show the Docker subnets of the nodes',
+  /** The Nodes pages via `SWARM_SUBNET_PUT` (qits-5336): the subnet of a node’s own swarm to come. */
+  'edit-node-swarm-subnet': 'Setting the subnet for a swarm of a node',
+  /** The Nodes pages via `NODE_SWARM_CREATE` (qits-5336): Switch to swarm. */
+  'switch-node-to-swarm': 'Switching a node to a swarm of its own',
+  /**
    * `public.page.ts` via `PUBLIC_EDGE` (qits-5261): what the public ingress serves, and where that
    * differs from what is declared.
    */

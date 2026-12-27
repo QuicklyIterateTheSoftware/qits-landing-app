@@ -269,6 +269,42 @@
             "strings": [],
             "listFilteredTo": null
           }
+        },
+        {
+          "operationId": "putSwarmSubnet",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/swarm-subnet",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "subnet": "172.16.0.0/20",
+            "networkSize": 24
+          },
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/putSwarmSubnet.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "createNodeSwarm",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/swarm",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/createNodeSwarm.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
         }
       ]
     },
@@ -1059,6 +1095,58 @@
             "strings": [],
             "listFilteredTo": null
           }
+        },
+        {
+          "operationId": "listSubnets",
+          "method": "GET",
+          "path": "/nodes/api/subnets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putSwarmSubnet",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/swarm-subnet",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "subnet": "172.16.0.0/20",
+            "networkSize": 24
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "createNodeSwarm",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/swarm",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
         }
       ]
     },
@@ -1209,6 +1297,42 @@
             "strings": [],
             "listFilteredTo": null
           }
+        },
+        {
+          "operationId": "putSwarmSubnet",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/swarm-subnet",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "subnet": "172.16.0.0/20",
+            "networkSize": 24
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "createNodeSwarm",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/swarm",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
         }
       ]
     },
@@ -1291,6 +1415,22 @@
           },
           "status": 200,
           "file": "no-nodes-asked-by-an-admin/listSuggestions.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listSubnets",
+          "method": "GET",
+          "path": "/nodes/api/subnets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "no-nodes-asked-by-an-admin/listSubnets.json",
           "frozen": {
             "ids": [],
             "instants": [],
@@ -1409,6 +1549,25 @@
           },
           "status": 400,
           "file": "nodes-asked-by-an-admin-with-wrong-values/putDirectConnection.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putSwarmSubnet",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/swarm-subnet",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "subnet": "172.16.0.1/20"
+          },
+          "status": 400,
+          "file": "nodes-asked-by-an-admin-with-wrong-values/putSwarmSubnet.json",
           "frozen": {
             "ids": [],
             "instants": [],
@@ -2709,6 +2868,724 @@
           },
           "status": 403,
           "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node with a subnet for a swarm, asked by an admin",
+      "slug": "a-node-with-a-subnet-for-a-swarm-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "subnet": "172.16.0.0/20"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listSubnets",
+          "method": "GET",
+          "path": "/nodes/api/subnets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-with-a-subnet-for-a-swarm-asked-by-an-admin/listSubnets.json",
+          "frozen": {
+            "ids": [
+              "$.nodes[*].node.id"
+            ],
+            "instants": [
+              "$.nodes[*].reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putSwarmSubnet",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/swarm-subnet",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "subnet": "172.16.16.0/20",
+            "networkSize": 26
+          },
+          "status": 200,
+          "file": "a-node-with-a-subnet-for-a-swarm-asked-by-an-admin/putSwarmSubnet.json",
+          "frozen": {
+            "ids": [
+              "$.node.id"
+            ],
+            "instants": [
+              "$.reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "a-node-with-a-subnet-for-a-swarm-asked-by-an-admin/putSwarmSubnet.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
+        },
+        {
+          "operationId": "createNodeSwarm",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/swarm",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 202,
+          "file": "a-node-with-a-subnet-for-a-swarm-asked-by-an-admin/createNodeSwarm.json",
+          "frozen": {
+            "ids": [
+              "$.node.id",
+              "$.switch.id",
+              "$.switch.requestedBy"
+            ],
+            "instants": [
+              "$.reportedAt",
+              "$.switch.requestedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "a-node-with-a-subnet-for-a-swarm-asked-by-an-admin/createNodeSwarm.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "two swarms whose subnets conflict, asked by an admin",
+      "slug": "two-swarms-whose-subnets-conflict-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "subnet": "172.16.0.0/20"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listSubnets",
+          "method": "GET",
+          "path": "/nodes/api/subnets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "two-swarms-whose-subnets-conflict-asked-by-an-admin/listSubnets.json",
+          "frozen": {
+            "ids": [
+              "$.conflicts[*].first.nodes[*].id",
+              "$.conflicts[*].second.nodes[*].id",
+              "$.nodes[*].node.id"
+            ],
+            "instants": [
+              "$.nodes[*].reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putSwarmSubnet",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/swarm-subnet",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "subnet": "{subnet}",
+            "networkSize": 24
+          },
+          "status": 409,
+          "file": "two-swarms-whose-subnets-conflict-asked-by-an-admin/putSwarmSubnet.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "createNodeSwarm",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/swarm",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 409,
+          "file": "two-swarms-whose-subnets-conflict-asked-by-an-admin/createNodeSwarm.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node whose subnet for a swarm conflicts, asked by an admin",
+      "slug": "a-node-whose-subnet-for-a-swarm-conflicts-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "subnet": "172.17.0.0/20"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listSubnets",
+          "method": "GET",
+          "path": "/nodes/api/subnets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-whose-subnet-for-a-swarm-conflicts-asked-by-an-admin/listSubnets.json",
+          "frozen": {
+            "ids": [
+              "$.nodes[*].node.id",
+              "$.nodes[*].settingConflicts[*].first.nodes[*].id",
+              "$.nodes[*].settingConflicts[*].second.nodes[*].id"
+            ],
+            "instants": [
+              "$.nodes[*].reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putSwarmSubnet",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/swarm-subnet",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "subnet": "{subnet}",
+            "networkSize": 24
+          },
+          "status": 200,
+          "file": "a-node-whose-subnet-for-a-swarm-conflicts-asked-by-an-admin/putSwarmSubnet.json",
+          "frozen": {
+            "ids": [
+              "$.node.id",
+              "$.settingConflicts[*].first.nodes[*].id",
+              "$.settingConflicts[*].second.nodes[*].id"
+            ],
+            "instants": [
+              "$.reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "a-node-whose-subnet-for-a-swarm-conflicts-asked-by-an-admin/putSwarmSubnet.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
+        },
+        {
+          "operationId": "createNodeSwarm",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/swarm",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 409,
+          "file": "a-node-whose-subnet-for-a-swarm-conflicts-asked-by-an-admin/createNodeSwarm.json",
+          "frozen": {
+            "ids": [
+              "$.conflicts[*].first.nodes[*].id",
+              "$.conflicts[*].second.nodes[*].id"
+            ],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node that is being switched to a swarm, asked by an admin",
+      "slug": "a-node-that-is-being-switched-to-a-swarm-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "subnet": "172.16.0.0/20"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listSubnets",
+          "method": "GET",
+          "path": "/nodes/api/subnets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-that-is-being-switched-to-a-swarm-asked-by-an-admin/listSubnets.json",
+          "frozen": {
+            "ids": [
+              "$.nodes[*].node.id",
+              "$.nodes[*].switch.id",
+              "$.nodes[*].switch.requestedBy"
+            ],
+            "instants": [
+              "$.nodes[*].reportedAt",
+              "$.nodes[*].switch.requestedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putSwarmSubnet",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/swarm-subnet",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "subnet": "{subnet}",
+            "networkSize": 24
+          },
+          "status": 409,
+          "file": "a-node-that-is-being-switched-to-a-swarm-asked-by-an-admin/putSwarmSubnet.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "createNodeSwarm",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/swarm",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 409,
+          "file": "a-node-that-is-being-switched-to-a-swarm-asked-by-an-admin/createNodeSwarm.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node whose switch to a swarm failed, asked by an admin",
+      "slug": "a-node-whose-switch-to-a-swarm-failed-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "subnet": "172.16.0.0/20"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listSubnets",
+          "method": "GET",
+          "path": "/nodes/api/subnets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-whose-switch-to-a-swarm-failed-asked-by-an-admin/listSubnets.json",
+          "frozen": {
+            "ids": [
+              "$.nodes[*].node.id",
+              "$.nodes[*].switch.id",
+              "$.nodes[*].switch.requestedBy"
+            ],
+            "instants": [
+              "$.nodes[*].reportedAt",
+              "$.nodes[*].switch.endedAt",
+              "$.nodes[*].switch.requestedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "createNodeSwarm",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/swarm",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 202,
+          "file": "a-node-whose-switch-to-a-swarm-failed-asked-by-an-admin/createNodeSwarm.json",
+          "frozen": {
+            "ids": [
+              "$.node.id",
+              "$.switch.id",
+              "$.switch.requestedBy"
+            ],
+            "instants": [
+              "$.reportedAt",
+              "$.switch.requestedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "a-node-whose-switch-to-a-swarm-failed-asked-by-an-admin/createNodeSwarm.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a node that was switched to a swarm, asked by an admin",
+      "slug": "a-node-that-was-switched-to-a-swarm-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "subnet": "172.16.0.0/20"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listSubnets",
+          "method": "GET",
+          "path": "/nodes/api/subnets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-that-was-switched-to-a-swarm-asked-by-an-admin/listSubnets.json",
+          "frozen": {
+            "ids": [
+              "$.nodes[*].node.id",
+              "$.nodes[*].switch.id",
+              "$.nodes[*].switch.requestedBy"
+            ],
+            "instants": [
+              "$.nodes[*].reportedAt",
+              "$.nodes[*].switch.endedAt",
+              "$.nodes[*].switch.requestedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node without a subnet for a swarm, asked by an admin",
+      "slug": "a-node-without-a-subnet-for-a-swarm-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "subnet": "172.16.0.0/20"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listSubnets",
+          "method": "GET",
+          "path": "/nodes/api/subnets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-without-a-subnet-for-a-swarm-asked-by-an-admin/listSubnets.json",
+          "frozen": {
+            "ids": [
+              "$.nodes[*].node.id"
+            ],
+            "instants": [
+              "$.nodes[*].reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putSwarmSubnet",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/swarm-subnet",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "subnet": "{subnet}",
+            "networkSize": 24
+          },
+          "status": 200,
+          "file": "a-node-without-a-subnet-for-a-swarm-asked-by-an-admin/putSwarmSubnet.json",
+          "frozen": {
+            "ids": [
+              "$.node.id"
+            ],
+            "instants": [
+              "$.reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "a-node-without-a-subnet-for-a-swarm-asked-by-an-admin/putSwarmSubnet.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
+        },
+        {
+          "operationId": "createNodeSwarm",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/swarm",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 409,
+          "file": "a-node-without-a-subnet-for-a-swarm-asked-by-an-admin/createNodeSwarm.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "the machine of the platform, with a subnet for a swarm, asked by an admin",
+      "slug": "the-machine-of-the-platform-with-a-subnet-for-a-swarm-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "subnet": "172.16.0.0/20"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "createNodeSwarm",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/swarm",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 409,
+          "file": "the-machine-of-the-platform-with-a-subnet-for-a-swarm-asked-by-an-admin/createNodeSwarm.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node without Docker, with a subnet for a swarm, asked by an admin",
+      "slug": "a-node-without-docker-with-a-subnet-for-a-swarm-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "subnet": "172.16.0.0/20"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listSubnets",
+          "method": "GET",
+          "path": "/nodes/api/subnets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-without-docker-with-a-subnet-for-a-swarm-asked-by-an-admin/listSubnets.json",
+          "frozen": {
+            "ids": [
+              "$.nodes[*].node.id"
+            ],
+            "instants": [
+              "$.nodes[*].reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "createNodeSwarm",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/swarm",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 409,
+          "file": "a-node-without-docker-with-a-subnet-for-a-swarm-asked-by-an-admin/createNodeSwarm.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node beside one whose agent does not report its subnets, asked by an admin",
+      "slug": "a-node-beside-one-whose-agent-does-not-report-its-subnets-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "subnet": "172.16.0.0/20"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listSubnets",
+          "method": "GET",
+          "path": "/nodes/api/subnets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-beside-one-whose-agent-does-not-report-its-subnets-asked-by-an-admin/listSubnets.json",
+          "frozen": {
+            "ids": [
+              "$.nodes[*].node.id"
+            ],
+            "instants": [
+              "$.nodes[*].reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "createNodeSwarm",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/swarm",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 409,
+          "file": "a-node-beside-one-whose-agent-does-not-report-its-subnets-asked-by-an-admin/createNodeSwarm.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node that is away, with a subnet for a swarm, asked by an admin",
+      "slug": "a-node-that-is-away-with-a-subnet-for-a-swarm-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "subnet": "172.16.0.0/20"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listSubnets",
+          "method": "GET",
+          "path": "/nodes/api/subnets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-that-is-away-with-a-subnet-for-a-swarm-asked-by-an-admin/listSubnets.json",
+          "frozen": {
+            "ids": [
+              "$.nodes[*].node.id"
+            ],
+            "instants": [
+              "$.nodes[*].reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "createNodeSwarm",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/swarm",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 503,
+          "file": "a-node-that-is-away-with-a-subnet-for-a-swarm-asked-by-an-admin/createNodeSwarm.json",
           "frozen": {
             "ids": [],
             "instants": [],
