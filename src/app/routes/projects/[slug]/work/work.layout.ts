@@ -16,6 +16,7 @@ import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/ro
 import { filter, map } from 'rxjs';
 import { exit, outcomes, QitsExit, type ExitOutcome } from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
+import { AssigneeFilter, EVERYONE, UNASSIGNED } from '$core/work/assignee-filter';
 import { InProgressViewStore, type InProgressView } from '$core/work/in-progress-view';
 import { SelectedWork } from '$core/work/selected-work';
 import { WrapperClosings } from '$core/work/wrapper-closings';
@@ -70,6 +71,10 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
  * row it sits after the tab's count, inside its list item, never inside the link (no control inside
  * a link); in the phone bar, after the page's name. Both are drawn from one template, each with a
  * radio group of its own; below `md` the panel is a sheet of its own.
+ *
+ * Above the page, "Assigned to" filters the work by who holds it (qits-5498, `AssigneeFilter`):
+ * Everyone, Unassigned, then each holder, "(Orphan)" behind one that is gone. It counts for every
+ * tab but Orphaned, the tabs' counts included.
  */
 @Component({
   selector: 'app-work-layout',
@@ -167,6 +172,34 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
     <!-- The page renders beside the outlet, so this box holds both: what pins in it pins below the
          tabs. -->
     <div [style.--app-pin-top]="'calc(var(--work-pin-base) + ' + pinnedHeight() + 'px)'">
+      <!-- Hidden by class: one markup on the server and in the browser. -->
+      <div
+        class="mx-auto max-w-[72rem] flex-wrap items-center justify-end gap-x-3 gap-y-1 px-6 pt-4 text-sm"
+        [class]="filterable() ? 'flex' : 'hidden'"
+      >
+        <span class="text-xs text-fg-soft" [class.hidden]="!assignees.orphansUnknown()"
+          >It is not known now which holders are gone.</span
+        >
+        <label class="flex min-w-0 items-center gap-2 text-fg-soft">
+          <span class="shrink-0">Assigned to</span>
+          <select
+            class="max-w-64 min-w-0 rounded-md border border-line-strong bg-surface px-2 py-1 text-sm text-fg"
+            (change)="choose($event)"
+          >
+            <option [value]="everyone" [selected]="assignees.choice() === everyone">
+              Everyone
+            </option>
+            <option [value]="unassigned" [selected]="assignees.choice() === unassigned">
+              Unassigned
+            </option>
+            @for (holder of assignees.holders(); track holder.key) {
+              <option [value]="holder.key" [selected]="assignees.choice() === holder.key">
+                {{ holder.name }}{{ holder.orphaned ? ' (Orphan)' : '' }}
+              </option>
+            }
+          </select>
+        </label>
+      </div>
       <router-outlet />
     </div>
 
@@ -212,6 +245,10 @@ export class WorkLayout {
   protected readonly work = inject(SelectedWork);
   protected readonly views = inject(InProgressViewStore);
 
+  protected readonly assignees = inject(AssigneeFilter);
+  protected readonly everyone = EVERYONE;
+  protected readonly unassigned = UNASSIGNED;
+
   private readonly selected = inject(SelectedProject);
   private readonly route = inject(ActivatedRoute);
 
@@ -248,7 +285,7 @@ export class WorkLayout {
    * Progress with its view settings (`viewSettings`).
    */
   protected readonly tabs = computed(() => {
-    const graph = this.work.graph();
+    const graph = this.assignees.graph();
     const holdsClosed = this.work.holdsClosed();
     return WORK_TABS.flatMap((tab) => {
       const exit = this.exits[tab.segment];
@@ -284,6 +321,12 @@ export class WorkLayout {
     this.tabs().find((tab) => tab.segment === this.current()),
   );
 
+  /** Whether the open page follows the filter by holder: every tab but Orphaned, a list of its own. */
+  protected readonly filterable = computed(() => {
+    const tab = this.currentTab();
+    return tab !== undefined && tab.segment !== 'orphaned';
+  });
+
   private readonly pinned = viewChild.required<ElementRef<HTMLElement>>('pinned');
 
   /** The pinned tabs' height in px, kept current while it changes (0 on the server). */
@@ -300,6 +343,7 @@ export class WorkLayout {
       destroy.onDestroy(() => observer.disconnect());
     });
     this.work.followTransitions(destroy);
+    this.assignees.follow(destroy, this.filterable);
     inject(WrapperClosings).follow(destroy);
     // In the browser only, as the work: the server render holds no token to send.
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
@@ -307,6 +351,10 @@ export class WorkLayout {
       workspaces.wantOpen();
       workspaces.follow(destroy);
     }
+  }
+
+  protected choose(event: Event): void {
+    this.assignees.choose((event.target as HTMLSelectElement).value);
   }
 
   private openSegment(): string | undefined {

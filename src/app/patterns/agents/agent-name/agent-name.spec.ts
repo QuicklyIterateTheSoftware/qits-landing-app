@@ -62,7 +62,6 @@ describe('AgentName', () => {
     const fixture = TestBed.createComponent(AgentName);
     fixture.componentRef.setInput('name', name);
     fixture.componentRef.setInput('agentId', agentId);
-    fixture.componentRef.setInput('project', 'asking');
     fixture.detectChanges();
     await settle();
     const element = fixture.nativeElement as HTMLElement;
@@ -82,9 +81,7 @@ describe('AgentName', () => {
     const agent = recorded(STANDING);
     await answer((read) => read.flush(agent));
     expect(element.textContent?.trim()).toBe('developer');
-    expect(link()?.getAttribute('href')).toBe(
-      `/projects/${agent.projectSlug}/releases/agents/${agent.agentId}`,
-    );
+    expect(link()?.getAttribute('href')).toBe(`/agents/${agent.agentId}`);
     expect(link()?.closest('[title]')?.getAttribute('title')).toBe(STORED);
   });
 
@@ -93,9 +90,7 @@ describe('AgentName', () => {
     const agent = recorded(ON_ITEM);
     await answer((read) => read.flush(agent));
     expect(element.textContent?.trim()).toBe(`${agent.entityId}'s agent`);
-    expect(link()?.getAttribute('href')).toBe(
-      `/projects/${agent.repositoryProjectSlug}/releases/agents/${agent.agentId}`,
-    );
+    expect(link()?.getAttribute('href')).toBe(`/agents/${agent.agentId}`);
   });
 
   it('links a removed agent too', async () => {
@@ -105,14 +100,6 @@ describe('AgentName', () => {
       read.flush({ ...recorded(STANDING), state: 'REMOVED', removedAt: '2026-01-02T00:00:00Z' }),
     );
     expect(link()?.textContent).toBe('developer');
-  });
-
-  it('links an agent that names no project in the project of the text', async () => {
-    const { link, answer } = await render(idIn(STANDING));
-    const { projectSlug, repositoryProjectSlug, ...agent } = recorded(STANDING);
-    expect(projectSlug && repositoryProjectSlug).toBeTruthy();
-    await answer((read) => read.flush(agent));
-    expect(link()?.getAttribute('href')).toBe(`/projects/asking/releases/agents/${agent.agentId}`);
   });
 
   it('keeps the stored name for an unknown agent and after a failed read', async () => {
@@ -141,9 +128,8 @@ describe('AgentName', () => {
     await answer((read) => read.flush({ ...recorded(STANDING), name: '<img src=x>' }));
     expect(link()?.textContent).toBe('<img src=x>');
     expect(element.querySelector('img, b')).toBeNull();
-    const [, slug, , , last, ...more] = link()!.getAttribute('href')!.split('/').slice(1);
+    const [, last, ...more] = link()!.getAttribute('href')!.split('/').slice(1);
     expect(more).toEqual([]);
-    expect(slug).toBe(recorded(STANDING).projectSlug);
     expect(decodeURIComponent(last)).toBe(id);
   });
 

@@ -12,7 +12,7 @@ import { client as releaseClient } from '../../../api/release/client.gen';
 import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { loadState } from '$core/resources/load-state';
-import { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
+import { ActiveAgents } from '$core/workspaces/active-agents';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { AgentsMenu } from './agents-menu';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
@@ -28,7 +28,7 @@ import { projectReleaseRequests } from '../../../../testing/browser/release-requ
  * state's entity ids name (the two providers' frozen ids are unrelated). The run wait links the
  * step's page (a CI run is a qits-release step run, qits-4063); the project has no release requests ("a project with no release
  * requests", `ProjectReleaseRequests`), so the request wait falls back to its own state and no
- * lifecycle line. The menu is drawn as the shell draws it (`Shell`), handed `ProjectActiveAgents`'
+ * lifecycle line. The menu is drawn as the shell draws it (`Shell`), handed `ActiveAgents`'
  * resource (qits-2146).
  *
  * And the golden master "a project with agents starting up" (qits-2007): one agent per start-up
@@ -36,8 +36,9 @@ import { projectReleaseRequests } from '../../../../testing/browser/release-requ
  * one idle and one working. The clock is pinned four minutes after the state's `phaseSince`, so
  * each start-up chip reads "4 min".
  *
- * And "a project with an agent overdue on a release request" (qits-2040): the request unchanged
- * for hours, so its action opens the request, and a wait on the item's comments.
+ * And "agents of two projects waiting" (qits-5418): each overdue on a release request of the other's
+ * project, which its links open there; and "a project with an agent overdue on a release request"
+ * (qits-2040) for its wait on the item's comments. Its request names no project, so it has no link.
  *
  * Its links are declared exits (epic qits-2000), each followed once to a stub of its page:
  * `open-menu-agent` (`agent`), `open-menu-agent-wait` (`releaseRequest`, `workItem`, `comments`,
@@ -48,16 +49,17 @@ import { projectReleaseRequests } from '../../../../testing/browser/release-requ
 const NEEDING_ATTENTION = 'a project with agents needing attention';
 const STARTING_UP = 'a project with agents starting up';
 const OVERDUE = 'a project with an agent overdue on a release request';
+const TWO_PROJECTS = 'agents of two projects waiting';
 const NOW = new Date('2026-01-01T00:04:00Z');
 
-/** The shell's part, laid out as nothing of its own: it hands the menu the open project's agents. */
+/** The shell's part, laid out as nothing of its own: it hands the menu the active agents. */
 @Component({
   imports: [AgentsMenu],
   host: { class: 'contents' },
   template: `<app-agents-menu [agents]="active.resource" [state]="state()" />`,
 })
 class Shell {
-  protected readonly active = inject(ProjectActiveAgents);
+  protected readonly active = inject(ActiveAgents);
   protected readonly state = computed(() => loadState(this.active.resource));
 }
 
@@ -81,9 +83,9 @@ describe('AgentsMenu (screenshots)', () => {
       providers: [
         provideRouter([
           { path: 'projects/:slug', component: TestPage },
-          { path: 'projects/:slug/releases/agents', component: TestPage },
-          { path: 'projects/:slug/releases/agents/:agentId', component: TestPage },
-          { path: 'projects/:slug/releases/agents/:agentId/chat', component: TestPage },
+          { path: 'agents', component: TestPage },
+          { path: 'agents/:agentId', component: TestPage },
+          { path: 'agents/:agentId/chat', component: TestPage },
           { path: 'projects/:slug/releases/requests/:requestId', component: TestPage },
           { path: 'projects/:slug/work/detail/:id', component: TestPage },
           { path: 'projects/:slug/releases/builds/:stepRunId', component: TestPage },
@@ -127,7 +129,7 @@ describe('AgentsMenu (screenshots)', () => {
     await settle();
     fixture.detectChanges();
     await settle();
-    const agents = http.expectOne(`/workspaces/api/agents?projectId=${projectId}&state=ACTIVE`);
+    const agents = http.expectOne(`/workspaces/api/agents?state=ACTIVE`);
     http
       .expectOne(`/release/api/projects/${projectId}/release-requests`)
       .flush(await projectReleaseRequests('none'));
@@ -164,17 +166,14 @@ describe('AgentsMenu (screenshots)', () => {
     await settle();
     // Each opening reads the agents again, as the lightning menu reads its requests.
     http
-      .expectOne(`/workspaces/api/agents?projectId=${projectId}&state=ACTIVE`)
+      .expectOne(`/workspaces/api/agents?state=ACTIVE`)
       .flush(await goldenMaster(NEEDING_ATTENTION, 'listAgents', 'qits-workspaces'));
     await answered(fixture);
-    const panel = page.getByRole('region', { name: "The project's agents" });
+    const panel = page.getByRole('region', { name: 'Active agents' });
     expect(panel.getByRole('listitem').elements()).toHaveLength(5);
     await expect
       .element(panel.getByRole('link', { name: /contract-00000001-9/ }))
-      .toHaveAttribute(
-        'href',
-        `/projects/${slug}/releases/agents/00000000-0000-4000-8000-0000000000a6`,
-      );
+      .toHaveAttribute('href', `/agents/00000000-0000-4000-8000-0000000000a6`);
     await expect.element(panel).toMatchTextContent('Blocked 50 min by contract-person');
     await expect.element(panel).toMatchTextContent('Step run 00000000-0000-4000-8000-0000000000c2');
     await expect.element(panel.getByRole('link', { name: 'Open item' })).toBeVisible();
@@ -192,10 +191,10 @@ describe('AgentsMenu (screenshots)', () => {
     fixture.detectChanges();
     await settle();
     http
-      .expectOne(`/workspaces/api/agents?projectId=${projectId}&state=ACTIVE`)
+      .expectOne(`/workspaces/api/agents?state=ACTIVE`)
       .flush(await goldenMaster(state, 'listAgents', 'qits-workspaces'));
     await answered(fixture);
-    const panel = page.getByRole('region', { name: "The project's agents" });
+    const panel = page.getByRole('region', { name: 'Active agents' });
     const element = fixture.nativeElement as HTMLElement;
     /** The row of the agent on `entityId`. */
     const row = (entityId: string) =>
@@ -219,22 +218,30 @@ describe('AgentsMenu (screenshots)', () => {
   }
 
   it('shows an agent overdue on a release request, with the request as its action', async () => {
-    const { frame, row } = await opened(OVERDUE);
+    const { frame, row } = await opened(TWO_PROJECTS);
     const overdue = row('contract-00000001-11');
     await expect
-      .element(overdue.getByRole('link', { name: 'Comments on contract-00000001-11' }))
-      .toBeVisible();
-    await expect
-      .element(overdue.getByRole('link', { name: 'contract-qits-rr-369' }).last())
+      .element(overdue.getByRole('link', { name: 'ledger-rr-7' }).last())
       .toHaveAttribute('data-action');
     await commands.parkPointer();
     await expect.element(frame).toMatchScreenshot('overdue-on-a-request', { kind: 'DATA' });
   });
 
+  it('links no request whose project is not known, but the item’s comments (qits-5418)', async () => {
+    const { frame, row } = await opened(OVERDUE);
+    const overdue = row('contract-00000001-11');
+    await expect.element(overdue).toMatchTextContent('contract-qits-rr-369');
+    await expect
+      .element(overdue.getByRole('link', { name: 'contract-qits-rr-369' }))
+      .not.toBeInTheDocument();
+    await commands.parkPointer();
+    await expect.element(frame).toMatchScreenshot('request-project-unknown', { kind: 'DATA' });
+  });
+
   it('open-menu-agent agent: an agent’s item opens the agent’s page', async () => {
     const { panel } = await opened(NEEDING_ATTENTION);
     const { url, reached } = await follow(panel.getByRole('link', { name: /contract-00000001-9/ }));
-    expect(url).toBe(`/projects/${slug}/releases/agents/00000000-0000-4000-8000-0000000000a6`);
+    expect(url).toBe(`/agents/00000000-0000-4000-8000-0000000000a6`);
     expect(reached).toEqual(['open-menu-agent:agent']);
   });
 
@@ -243,7 +250,7 @@ describe('AgentsMenu (screenshots)', () => {
     const { url, reached } = await follow(
       panel.getByRole('link', { name: 'contract-qits-rr-368', exact: true }),
     );
-    expect(url).toBe(`/projects/${slug}/releases/requests/contract-qits-rr-368`);
+    expect(url).toBe('/projects/contract-qits/releases/requests/contract-qits-rr-368');
     expect(reached).toEqual(['open-menu-agent-wait:releaseRequest']);
   });
 
@@ -272,7 +279,9 @@ describe('AgentsMenu (screenshots)', () => {
         .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
         .first(),
     );
-    expect(url).toBe(`/projects/${slug}/releases/builds/00000000-0000-4000-8000-0000000000c2`);
+    expect(url).toBe(
+      '/projects/contract-second/releases/builds/00000000-0000-4000-8000-0000000000c2',
+    );
     expect(reached).toEqual(['open-menu-agent-wait:step']);
   });
 
@@ -285,7 +294,7 @@ describe('AgentsMenu (screenshots)', () => {
     const { url, reached } = await follow(
       row(idle.entityId).getByRole('link', { name: 'Prompt agent' }),
     );
-    expect(url).toBe(`/projects/${slug}/releases/agents/${idle.agentId}/chat`);
+    expect(url).toBe(`/agents/${idle.agentId}/chat`);
     expect(reached).toEqual(['act-on-menu-agent-attention:prompt']);
   });
 
@@ -299,11 +308,11 @@ describe('AgentsMenu (screenshots)', () => {
   });
 
   it('act-on-menu-agent-attention overdueRequest: an overdue request’s action opens it', async () => {
-    const { row } = await opened(OVERDUE);
+    const { row } = await opened(TWO_PROJECTS);
     const { url, reached } = await follow(
-      row('contract-00000001-11').getByRole('link', { name: 'contract-qits-rr-369' }).last(),
+      row('contract-00000001-11').getByRole('link', { name: 'ledger-rr-7' }).last(),
     );
-    expect(url).toBe(`/projects/${slug}/releases/requests/contract-qits-rr-369`);
+    expect(url).toBe('/projects/ledger/releases/requests/ledger-rr-7');
     expect(reached).toEqual(['act-on-menu-agent-attention:overdueRequest']);
   });
 
@@ -314,14 +323,16 @@ describe('AgentsMenu (screenshots)', () => {
         .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
         .last(),
     );
-    expect(url).toBe(`/projects/${slug}/releases/builds/00000000-0000-4000-8000-0000000000c2`);
+    expect(url).toBe(
+      '/projects/contract-second/releases/builds/00000000-0000-4000-8000-0000000000c2',
+    );
     expect(reached).toEqual(['act-on-menu-agent-attention:overdueStep']);
   });
 
-  it('open-all-agents agents: All agents opens the project’s Agents page', async () => {
+  it('open-all-agents agents: All agents opens the Agents page', async () => {
     const { panel } = await opened(NEEDING_ATTENTION);
     const { url, reached } = await follow(panel.getByRole('link', { name: 'All agents' }));
-    expect(url).toBe(`/projects/${slug}/releases/agents`);
+    expect(url).toBe(`/agents`);
     expect(reached).toEqual(['open-all-agents:agents']);
   });
 
@@ -337,10 +348,10 @@ describe('AgentsMenu (screenshots)', () => {
       fixture.detectChanges();
       await settle();
       http
-        .expectOne(`/workspaces/api/agents?projectId=${projectId}&state=ACTIVE`)
+        .expectOne(`/workspaces/api/agents?state=ACTIVE`)
         .flush(await goldenMaster(STARTING_UP, 'listAgents', 'qits-workspaces'));
       await answered(fixture);
-      const panel = page.getByRole('region', { name: "The project's agents" });
+      const panel = page.getByRole('region', { name: 'Active agents' });
       expect(panel.getByRole('listitem').elements()).toHaveLength(5);
       const chips = Array.from(
         (fixture.nativeElement as HTMLElement).querySelectorAll('[data-activity]'),

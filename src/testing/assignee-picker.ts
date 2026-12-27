@@ -8,7 +8,7 @@ export const SILENT_EVENTS = { provide: QITS_DOMAIN_EVENTS, useValue: { on: () =
 /** qits-idp's list of users, read once the Assignee field is used. */
 export const USERS_URL = '/idp/api/user-subjects';
 
-/** Two users and two agents of a project, for the picker's plain specs. */
+/** Two users and two agents of the project `qits`, for the picker's plain specs. */
 export const USERS = [
   { subject: 'u-1', username: 'dana.weber' },
   { subject: 'u-2', username: 'nora.lind' },
@@ -16,11 +16,11 @@ export const USERS = [
 export const AGENTS = {
   agents: [
     { agentId: 'a-1', name: null, entityId: 'qits-12', state: 'ACTIVE' },
-    { agentId: 'a-2', name: 'scout', entityId: null, state: 'ACTIVE' },
+    { agentId: 'a-2', name: 'scout', entityId: null, projectSlug: 'qits', state: 'ACTIVE' },
   ],
 };
 
-/** Answers every open read of the project's live agents. */
+/** Answers every open read of the live agents. */
 export function answerAgents(http: HttpTestingController, agents: object = AGENTS): void {
   for (const read of http.match((r) => r.url.startsWith('/workspaces/api/agents?'))) {
     if (!read.cancelled) read.flush(agents);

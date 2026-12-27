@@ -13,7 +13,7 @@ import {
   waiting,
 } from '../../../../testing/adhoc';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
-import type { ProjectStatusAgent } from '$core/workspaces/agents.consumes';
+import type { ListedAgent } from '$core/workspaces/agents.consumes';
 import { SelectedProject } from '$core/projects/selected-project';
 import { AgentStatus } from './agent-status';
 
@@ -22,7 +22,7 @@ import { AgentStatus } from './agent-status';
   template: `<app-agent-status [agent]="agent()" />`,
 })
 class Host {
-  readonly agent = signal({} as ProjectStatusAgent);
+  readonly agent = signal({} as ListedAgent);
 }
 
 /** `AgentStatus`'s run state line (epic qits-1667); its waits and attention are the pages' specs'. */
@@ -46,9 +46,9 @@ describe('AgentStatus', () => {
     });
   });
 
-  function render(agent: Partial<ProjectStatusAgent>) {
+  function render(agent: Partial<ListedAgent>) {
     const fixture = TestBed.createComponent(Host);
-    fixture.componentInstance.agent.set(agent as ProjectStatusAgent);
+    fixture.componentInstance.agent.set(agent as ListedAgent);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -70,7 +70,7 @@ describe('AgentStatus', () => {
 
   it('says what opens an ad-hoc agent, to its leader and to others (qits-4758)', () => {
     const line = (extra: object) => {
-      const element = render(adhocAgent(extra) as unknown as ProjectStatusAgent);
+      const element = render(adhocAgent(extra) as unknown as ListedAgent);
       expect(element.querySelector('[data-stopped]')).toBeNull();
       return element.querySelector('[data-adhoc-asleep]')?.textContent?.replace(/\s+/g, ' ').trim();
     };
@@ -93,10 +93,33 @@ describe('AgentStatus', () => {
     expect(link?.getAttribute('href')).toBe('/projects/nodes/work/detail/nodes-32');
   });
 
+  it('opens the request and the step of another project in that project (qits-5404)', () => {
+    // The desk is an agent of `qits`, the open project, and waits on a request of `nodes`.
+    const hrefs = (wait: object) => {
+      const element = render({
+        agentId: 'desk',
+        waits: [{ id: 'w-1', ...wait }],
+        attention: { code: 'WAIT_OVERDUE', reason: 'Overdue', since: null, waitId: 'w-1' },
+      } as unknown as ListedAgent);
+      return ['[data-wait] a', 'a[data-action]'].map((link) =>
+        element.querySelector(link)?.getAttribute('href'),
+      );
+    };
+    const request = { subjectKind: 'RELEASE_REQUEST', subjectQualifiedId: 'nctrl-rr-7' };
+    const nodes = '/projects/nodes/releases/requests/nctrl-rr-7';
+    expect(hrefs({ ...request, subjectProjectSlug: 'nodes' })).toEqual([nodes, nodes]);
+    // Its id does not name its project, so nothing links while the wait does not say it.
+    expect(hrefs({ ...request, subjectProjectSlug: null })).toEqual([undefined, undefined]);
+    const step = '/projects/nodes/releases/builds/42';
+    expect(hrefs({ subjectKind: 'CI_RUN', subjectRef: '42', subjectProjectSlug: 'nodes' })).toEqual(
+      [step, step],
+    );
+  });
+
   it('offers Prompt agent to an ad-hoc agent’s leader only', () => {
     const attention = { code: 'IDLE_NO_WAIT', reason: 'Idle with no wait declared' };
     const prompts = (extra: object) => {
-      const element = render(adhocAgent({ attention, ...extra }) as unknown as ProjectStatusAgent);
+      const element = render(adhocAgent({ attention, ...extra }) as unknown as ListedAgent);
       expect(element.textContent).toContain('Idle with no wait declared');
       return [...element.querySelectorAll('a')].map((a) => a.textContent?.trim());
     };

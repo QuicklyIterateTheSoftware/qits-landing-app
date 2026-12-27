@@ -1,18 +1,18 @@
-import { isProject, mayNameProject } from '$core/events/project-ref';
-import { payloadIds, payloadOf, type WithPayload } from '$core/events/refresh-on';
+import { payloadField, payloadOf, type WithPayload } from '$core/events/refresh-on';
 import type { NamedAgentEntry } from './named-agents.consumes';
 
-/** The UI builder's named agent (qits-2154): one per project, on surface `project.ui-builder`. */
+/** The UI builder's named agent (qits-2154), surface `project.ui-builder`: one for all projects. */
 export const UI_BUILDER_AGENT = 'ui-builder';
 
-/** The front desk, as a named agent (qits-2154, qits-2495): its own row and keeper. */
+/** The front desk, as a named agent (qits-2154, qits-2495): one for all projects (qits-5404). */
 export const DESK_AGENT = 'desk';
 
 /**
- * qits-projects' event saying a named agent's computed state moved (qits-2157): its `projectId`,
- * `agentName`, `state`, `commandId` (null while no command runs), `sessionId` and `changedAt`. It is
- * announced for every named agent but the desk, and only when the state or the command changed:
- * no event says the desk's state moved.
+ * qits-projects' event saying a named agent's computed state moved (qits-2157): its
+ * `agentName`, `state`, `commandId` (null while no command runs), `sessionId` and `changedAt`. Its
+ * `projectId` is always `qits`, whose agents the named agents are, whichever project is open
+ * (qits-5404): it says nothing of whom the event concerns. It is announced for every named agent but
+ * the desk, and only when the state or the command changed: no event says the desk's state moved.
  */
 export const NAMED_AGENT_STATE_CHANGED = 'NamedAgentStateChanged';
 
@@ -30,11 +30,9 @@ export const NAMED_AGENT_STATE_LABELS: Readonly<Record<NamedAgentState, string>>
   FAILED: 'Failed',
 };
 
-/**
- * Whether `event` is, or may be, about the named agents of `project` (its slug; `mayNameProject`).
- */
-export function aboutProjectAgents(event: WithPayload, project: string | undefined): boolean {
-  return mayNameProject(event, project);
+/** Whether `event` (a `NamedAgentStateChanged`) is about the agent `name`. */
+export function aboutNamedAgent(event: WithPayload, name: string): boolean {
+  return !!name && payloadField(event, 'agentName') === name;
 }
 
 /** What a `NamedAgentStateChanged` says of one agent: its state and its command. */
@@ -44,17 +42,12 @@ export interface HeardAgentState {
 }
 
 /**
- * What `event` (a `NamedAgentStateChanged`) says of the agent `name` of `project` (its
- * slug); null when it is about another agent or project, or does not say which project, or names no state this app knows.
+ * What `event` (a `NamedAgentStateChanged`) says of the agent `name`; null when it is about
+ * another agent, or names no state this app knows.
  */
-export function heardAgentState(
-  event: WithPayload,
-  project: string | undefined,
-  name: string,
-): HeardAgentState | null {
+export function heardAgentState(event: WithPayload, name: string): HeardAgentState | null {
   const payload = payloadOf(event);
-  if (!payload || !isProject(payloadIds(event).project, project)) return null;
-  if (payload['agentName'] !== name) return null;
+  if (!payload || !aboutNamedAgent(event, name)) return null;
   const state = payload['state'];
   if (typeof state !== 'string' || !STATES.has(state)) return null;
   const commandId = payload['commandId'];

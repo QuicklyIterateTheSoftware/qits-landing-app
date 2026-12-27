@@ -46,7 +46,17 @@ export function rawImageMessage(failure: RawImageFailure): string {
 /** One side of an image change, as `ui-image-diff` draws it. */
 export type ImageSide =
   | { readonly status: 'loading' }
-  | { readonly status: 'loaded'; readonly blob: Blob }
+  | {
+      readonly status: 'loaded';
+      readonly blob: Blob;
+      /** The document to draw when the bytes are a frozen page, no image (`ChangedPictures`). */
+      readonly page?: {
+        readonly html: string;
+        readonly source: string;
+        readonly width: number;
+        readonly height: number;
+      };
+    }
   | { readonly status: 'error'; readonly message: string };
 
 /** A read as the side it draws; a read not started yet is loading. */

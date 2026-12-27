@@ -43,6 +43,9 @@ export const COMMENT_EVENTS = ['EntityCommented'];
  */
 export const NEED_EVENTS = ['WorkNeedMet'];
 
+/** qits-projects' event for a changed holder (qits-5498): it names the item's project. */
+export const ASSIGNED_EVENTS = ['EntityAssigned'];
+
 /** How long a burst of transitions waits before the work is fetched again. */
 export const WORK_REFRESH_DEBOUNCE_MS = REFRESH_DEBOUNCE_MS;
 
@@ -83,7 +86,7 @@ export const WORK_REFRESH_DEBOUNCE_MS = REFRESH_DEBOUNCE_MS;
  * the same event, so the "needs" badges follow it, also when it names a needed item of another
  * project (qits-5428); a needed release request, branch or date by
  * `WorkNeedMet` (qits-5194). A work item created is `EntityCreated`
- * (qits-2976), followed the same way. qits-projects sends no event for a work item edited (its
+ * (qits-2976), and a changed holder `EntityAssigned` (qits-5498), followed the same way. qits-projects sends no event for a work item edited (its
  * needs included), deleted, reshaped or blocked: those reach the lists on the next read (`reload()`
  * after the page's own write). The shell no longer follows it: the desk icon's badge reads the
  * open issues alone (`shell.layout.ts`, qits-5108), so a page that shows no work reads none.
@@ -256,7 +259,7 @@ export class SelectedWork {
     this.followers++;
     this.following ??= this.refreshOn(
       {
-        names: [...WORK_EVENTS, ...WORK_CREATED_EVENTS, ...NEED_EVENTS],
+        names: [...WORK_EVENTS, ...WORK_CREATED_EVENTS, ...NEED_EVENTS, ...ASSIGNED_EVENTS],
         debounceMs: WORK_REFRESH_DEBOUNCE_MS,
         when: (_, ids) => {
           return (

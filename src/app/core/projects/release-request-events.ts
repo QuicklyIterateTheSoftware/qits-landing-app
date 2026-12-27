@@ -70,6 +70,20 @@ export function affectsReleaseRequests(
 }
 
 /**
+ * {@link affectsReleaseRequests} for a list of the requests of all projects: every event counts, a
+ * deployment event while one of them waits for its deployment.
+ */
+export function affectsAnyReleaseRequests(
+  event: WithPayload,
+  pending: readonly Pick<ReleaseRequestEntry, 'state'>[],
+): boolean {
+  return (
+    !DEPLOYMENT_EVENTS.has(event.name ?? '') ||
+    pending.some((request) => request.state === 'RELEASED')
+  );
+}
+
+/**
  * Whether `event` is, or may be, about the repository `name` of `project` (its slug): it names that
  * repository (`repositoryEntry`), and that project, one it does not say, or none (`mayBeProject`).
  * An event that names its repository by a UUID alone may be about any repository of the project, so

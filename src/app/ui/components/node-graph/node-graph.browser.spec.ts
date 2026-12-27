@@ -17,6 +17,11 @@ const CPUS: readonly GraphCpu[] = [
   { text: '0%', age: null, title: 'CPU utilization: 0%' },
 ];
 
+/** A gateway and a node with a long name and an old value; the others have none. */
+const CONFLICTS: ReadonlyMap<string, string> = new Map(
+  ['platform', 'workstation-in-the-attic'].map((name) => [name, `Subnet conflict: of ${name}`]),
+);
+
 const line = (from: string, to: string, state: GraphLine['state'], label: string): GraphLine => ({
   key: `${from} ${to}`,
   from,
@@ -51,6 +56,7 @@ class Host {
       contactTitle: '1 Jan 2026 00:00:00Z',
       gateway: name === 'platform',
       cpu: CPUS[index],
+      conflict: CONFLICTS.get(name) ?? null,
     })),
   );
   /** One line of each state, and one to a node that is not shown. */
@@ -113,6 +119,28 @@ describe('NodeGraph (screenshots)', () => {
     await expect
       .element(page.elementLocator(element))
       .toMatchScreenshot('picked', { kind: 'DATA' });
+  });
+
+  it('names the conflict of a card in full, moves no card for it, and shows it whole', async () => {
+    const { fixture, element, host } = await render();
+    const graph = page.elementLocator(element);
+    for (const name of CONFLICTS.values()) {
+      await expect.element(graph.getByRole('img', { name, exact: true })).toBeVisible();
+    }
+    for (const card of element.querySelectorAll<HTMLElement>('[data-node]')) {
+      expect(card.scrollHeight, card.dataset['node']).toBeLessThanOrEqual(card.clientHeight);
+    }
+    const places = () =>
+      [...element.querySelectorAll('[data-node]')].map((card) => {
+        const { x, y } = card.getBoundingClientRect();
+        return `${x} ${y}`;
+      });
+    const before = places();
+    host.nodes.update((nodes) => nodes.map((node) => ({ ...node, conflict: null })));
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(element.querySelector('[data-conflict]')).toBeNull());
+    await framed(element);
+    expect(places()).toEqual(before);
   });
 
   it('names the CPU of each node in words', async () => {

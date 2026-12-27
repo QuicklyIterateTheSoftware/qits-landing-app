@@ -204,7 +204,7 @@ import { projectOfItem } from '$core/work/work-ids';
           [qitsField]="{ derived: ['participantDetails', 'sources'] }"
         >
           @for (who of participants(row); track $index) {
-            <app-agent-name [name]="who.name" [agentId]="who.agentId" [project]="slug()" />
+            <app-agent-name [name]="who.name" [agentId]="who.agentId" />
             @if (!$last) {
               <span>, </span>
             }

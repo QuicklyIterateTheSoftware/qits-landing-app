@@ -78,6 +78,24 @@ export const GET_WORK = [
  */
 export const GET_WORK_UNBLOCKABLE = GET_WORK.filter((path) => path !== 'blocked');
 
+/** `getWork`, by qualified id, for an agent's row and page: what the agent's item still needs. */
+export const GET_ITEM_NEEDS = [
+  'qualifiedId',
+  'needs[].qualifiedId',
+  'needs[].status',
+  'needs[].currentStatus',
+  'needs[].met',
+  'needs[].kind',
+  'needs[].state',
+  'needs[].project',
+  'needs[].repository',
+  'needs[].branch',
+  'needs[].at',
+] as const;
+
+/** The item, cut to its needs. */
+export type ItemNeeds = Consumed<GetWorkResponses[200], typeof GET_ITEM_NEEDS>;
+
 /** The item, cut to what the store reads. */
 export type EntityDetail = Consumed<GetWorkResponses[200], typeof GET_WORK>;
 

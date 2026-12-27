@@ -20,6 +20,8 @@ const path = (host: string, at: string, application: string, over: Partial<Path>
   url: `https://${host}.public.example.test:8443${at}`,
   project: host,
   application,
+  expected: true,
+  onDemand: false,
   live: true,
   difference: 'none',
   liveSince: '2026-12-24T08:01:10Z',
@@ -46,6 +48,7 @@ const HOOKS = path('mail', '/hooks', 'mail-relay', {
   lastRequestAt: '2026-12-25T09:45:12Z',
 });
 const OLD = path('mail', '/old', 'mail-relay', {
+  expected: false,
   difference: 'undeclared',
   differenceSince: '2026-12-25T09:30:00Z',
   requests: 3,
@@ -55,11 +58,19 @@ const OLD = path('mail', '/old', 'mail-relay', {
 
 /** Its application does not have it: another one has the path. */
 const TAKEN = path('nodes', '/taken', 'nodes-web', {
+  expected: false,
   live: false,
   liveSince: null,
   requests: null,
   requestsPerSecond: null,
   refused: true,
+});
+
+/** Its service opens it only while somebody needs it (qits-5479), and nobody does. */
+const DOOR = path('qits', '/connect', 'qits-idp-goservice', {
+  onDemand: true,
+  live: false,
+  liveSince: null,
 });
 
 const answered = (paths: Path[]): Edge => ({
@@ -92,9 +103,11 @@ export const PUBLIC_EDGES = {
   differing: answered(ALL),
   /** Everything as declared. */
   agreeing: answered([JOIN, DOWNLOAD]),
+  /** One path is closed until somebody needs it: as declared, too. */
+  closed: answered([JOIN, DOOR]),
   /** One path for two applications, while one hands it over to the other. */
   handover: answered([
-    { ...JOIN, difference: 'undeclared', refused: true },
+    { ...JOIN, expected: false, difference: 'undeclared', refused: true },
     { ...JOIN, application: 'nodes-next', live: false, difference: 'down', requests: null },
   ]),
   /** It answered two hours ago for the last time. */

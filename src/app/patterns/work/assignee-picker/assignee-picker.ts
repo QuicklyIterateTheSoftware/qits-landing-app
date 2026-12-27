@@ -23,18 +23,18 @@ import {
 import { USER_SUBJECTS } from '$core/idp/user-subjects.operations';
 import { SelectedProject } from '$core/projects/selected-project';
 import { agentHolderName, asAssignee, sameAssignee, type Assignee } from '$core/work/assignees';
-import { projectOfItem } from '$core/work/work-ids';
-import { LIST_PROJECT_ACTIVE_AGENTS, REFERABLE_AGENTS } from '$core/workspaces/agents.operations';
-import { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
+import { projectOfAgent } from '$core/workspaces/agent-lists';
+import { ACTIVE_AGENTS } from '$core/workspaces/agents.operations';
+import { ActiveAgents } from '$core/workspaces/active-agents';
 
 /** What the list calls no holder. */
 const NOBODY = 'Nobody';
 
 /**
  * Who holds an epic or a ticket, chosen and not typed (qits-5034): nobody, a user (qits-idp's
- * accounts, `USER_SUBJECTS`, `list-assignable-users`), a live agent of the open project
- * (`ProjectActiveAgents`) or one of another project (`REFERABLE_AGENTS`, `list-assignable-agents`,
- * qits-5428), in three groups. An agent is called by its name, a dispatched one by its item's
+ * accounts, `USER_SUBJECTS`, `list-assignable-users`), a live agent of the open project or one of
+ * another project (qits-5428; both `ActiveAgents`, the shell's read of all projects', qits-5418), in
+ * three groups. An agent is called by its name, a dispatched one by its item's
  * qualified id; one of another project shows its project too. No id is ever shown.
  *
  * It is an ARIA combobox as `app-component-search` is: the field keeps the focus and shows the
@@ -48,13 +48,11 @@ const NOBODY = 'Nobody';
  * The item's present holder (`present`) stays in the list when no group has it: a name from before
  * the ids, or an agent that is gone.
  *
- * The users and the other projects' agents are read when the field is first focused, in the browser
- * only; the users again on opening after a failed read, the agents on each opening. Only qits:admin
- * may list the users. The open project's agents are the shell's read. A list that cannot be read
- * says so in its group; the others are still offered.
+ * The users are read when the field is first focused, in the browser only, and again on opening after
+ * a failed read; only qits:admin may list them. The agents are read again on each opening. A list
+ * that cannot be read says so in its group; the others are still offered.
  *
- * Staleness (qits-1270): the open project's agents as `ProjectActiveAgents` follows them; the other
- * projects' on the next opening; no event tells of an account.
+ * Staleness (qits-1270): the agents as `ActiveAgents` follows them; no event tells of an account.
  */
 @Component({
   selector: 'app-assignee-picker',
@@ -191,8 +189,12 @@ const NOBODY = 'Nobody';
             </p>
           }
         </div>
-        @if (others().length || othersNote()) {
-          <div role="group" aria-label="Agents of other projects" [qitsEntityList]="everyAgent">
+        @if (others().length) {
+          <div
+            role="group"
+            aria-label="Agents of other projects"
+            [attr.data-qits-source]="agentsSource"
+          >
             <p role="presentation" [class]="heading">Agents of other projects</p>
             @for (agent of others(); track agent.agentId; let i = $index) {
               <div
@@ -204,27 +206,13 @@ const NOBODY = 'Nobody';
                   above() + users().length + agents().length + i === active()
                 "
                 [attr.aria-selected]="chosen(asAgent(agent))"
-                [qitsEntity]="agent"
-                entityKey="agentId"
-                [fieldOf]="agent"
-                [qitsField]="{ derived: ['name', 'entityId', 'projectSlug'] }"
+                [attr.data-qits-item]="agentMark(agent)"
+                data-qits-derived="name entityId projectSlug repositoryProjectSlug"
                 (click)="choose(asAgent(agent))"
               >
                 {{ nameOf(agent) }}
                 <span class="text-xs text-fg-muted">{{ projectOf(agent) }}</span>
               </div>
-            }
-            @if (othersNote(); as note) {
-              <p id="assignee-others-note" role="presentation" [class]="noteClass">
-                @switch (note) {
-                  @case ('failed') {
-                    The agents of other projects could not be read.
-                  }
-                  @case ('reading') {
-                    Reading the agents of other projects…
-                  }
-                }
-              </p>
             }
           </div>
         }
@@ -254,7 +242,7 @@ export class AssigneePicker {
   protected readonly heading = 'm-0 px-2 pt-2 pb-1 text-xs font-semibold text-fg-muted';
   protected readonly noteClass = 'm-0 px-2 py-1 text-xs text-fg-muted';
 
-  /** Whether the field was used: the users and the other projects' agents are not read before. */
+  /** Whether the field was used: the users are not read before. */
   protected readonly asked = signal(false);
   protected readonly open = signal(false);
   /** The highlighted entry's index; -1 for none. */
@@ -267,29 +255,24 @@ export class AssigneePicker {
     this.browser && this.asked() ? {} : undefined,
   );
   // The shell's read, which the data-mark rule cannot trace: its marks are plain attributes.
-  private readonly agentsRead = inject(ProjectActiveAgents).resource;
-  protected readonly agentsSource = sourceMark(LIST_PROJECT_ACTIVE_AGENTS);
-  protected readonly everyAgent = qitsResource(REFERABLE_AGENTS, () =>
-    this.browser && this.asked() ? { query: { state: 'ACTIVE' as const } } : undefined,
-  );
+  private readonly agentsRead = inject(ActiveAgents).resource;
+  protected readonly agentsSource = sourceMark(ACTIVE_AGENTS);
 
   private readonly allUsers = computed(() =>
     (this.subjects.hasValue() ? (this.subjects.value() ?? []) : []).filter((user) => asUser(user)),
   );
-  private readonly allAgents = computed(() =>
+  /** The live agents of every project, from the shell's read. */
+  private readonly liveAgents = computed(() =>
     (this.agentsRead.hasValue() ? (this.agentsRead.value()?.agents ?? []) : []).filter((agent) =>
       asAgent(agent),
     ),
   );
-
-  /** The live agents of the other projects. */
-  private readonly allOthers = computed(() => {
-    const own = new Set(this.allAgents().map((agent) => agent.agentId));
-    return (this.everyAgent.hasValue() ? (this.everyAgent.value()?.agents ?? []) : []).filter(
-      (agent) =>
-        asAgent(agent) && !own.has(agent.agentId) && projectOf(agent) !== this.selected.slug(),
-    );
-  });
+  private readonly allAgents = computed(() =>
+    this.liveAgents().filter((agent) => projectOfAgent(agent) === this.selected.slug()),
+  );
+  private readonly allOthers = computed(() =>
+    this.liveAgents().filter((agent) => projectOfAgent(agent) !== this.selected.slug()),
+  );
 
   protected readonly users = computed(() =>
     this.allUsers().filter((user) => this.matches(user.username ?? '')),
@@ -299,7 +282,7 @@ export class AssigneePicker {
   );
   protected readonly others = computed(() =>
     this.allOthers().filter((agent) =>
-      this.matches(`${agentHolderName(agent)} ${projectOf(agent) ?? ''}`),
+      this.matches(`${agentHolderName(agent)} ${projectOfAgent(agent) ?? ''}`),
     ),
   );
 
@@ -312,10 +295,7 @@ export class AssigneePicker {
   protected readonly offersPresent = computed(() => {
     const present = this.present();
     if (!present || !this.matches(present.name)) return false;
-    const listed = [
-      ...this.allUsers().map(asUser),
-      ...[...this.allAgents(), ...this.allOthers()].map(asAgent),
-    ];
+    const listed = [...this.allUsers().map(asUser), ...this.liveAgents().map(asAgent)];
     return !listed.some((holder) => sameAssignee(holder, present));
   });
 
@@ -358,12 +338,6 @@ export class AssigneePicker {
     return this.agents().length ? null : 'none';
   });
 
-  /** What the group of the other projects' agents says below its entries; null for nothing. */
-  protected readonly othersNote = computed(() => {
-    if (this.everyAgent.error()) return 'failed';
-    return this.everyAgent.hasValue() ? null : 'reading';
-  });
-
   /** The field's text: what is typed, else the chosen name. */
   protected readonly text = computed(() => this.query() ?? this.value()?.name ?? '');
 
@@ -378,7 +352,6 @@ export class AssigneePicker {
         this.refusal() ? 'assignee-refusal' : '',
         this.open() && this.usersNote() ? 'assignee-users-note' : '',
         this.open() && this.agentsNote() ? 'assignee-agents-note' : '',
-        this.open() && this.othersNote() ? 'assignee-others-note' : '',
       ]
         .filter(Boolean)
         .join(' ') || null,
@@ -387,7 +360,7 @@ export class AssigneePicker {
   protected readonly asUser = asUser;
   protected readonly asAgent = asAgent;
   protected readonly nameOf = agentHolderName;
-  protected readonly projectOf = projectOf;
+  protected readonly projectOf = projectOfAgent;
 
   protected agentMark(agent: { readonly agentId?: string }) {
     return itemMark('agentId', agent.agentId);
@@ -409,7 +382,6 @@ export class AssigneePicker {
     this.asked.set(true);
     if (this.subjects.error()) this.subjects.reload();
     this.agentsRead.reload();
-    if (this.everyAgent.error() || this.everyAgent.hasValue()) this.everyAgent.reload();
     this.open.set(true);
     this.reveal('assignee-list');
   }
@@ -518,12 +490,4 @@ function asAgent(agent: {
   readonly entityId?: string | null;
 }) {
   return asAssignee('AGENT', { id: agent.agentId, name: agentHolderName(agent) });
-}
-
-/** An agent's project: a dispatched one is of its item's. */
-function projectOf(agent: {
-  readonly projectSlug?: string;
-  readonly entityId?: string | null;
-}): string | undefined {
-  return agent.projectSlug || projectOfItem(agent.entityId);
 }

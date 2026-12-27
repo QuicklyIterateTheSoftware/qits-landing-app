@@ -32,7 +32,7 @@ describe('node containers in words', () => {
       { label: 'KVM', on: false },
     ]);
     expect(capabilityList({ ...capabilities, dockerSwarm: 'none' })[2]).toEqual({
-      label: 'no swarm',
+      label: 'swarm',
       on: false,
     });
     expect(architectureLabel(capabilities)).toBe('not reported yet');

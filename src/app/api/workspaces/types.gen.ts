@@ -125,7 +125,7 @@ export type AdhocWorkspace = {
      */
     workspaceId: string;
     /**
-     * The lease to claim at qits-system. Null while the workspace is stopped.
+     * The lease to claim (POST /workspaces/api/adhoc/leases/{leaseId}/claim). Null while the workspace is stopped.
      */
     leaseId: string | null;
     /**
@@ -253,7 +253,7 @@ export type AdhocRemoval = {
 
 export type CreateAdhocAgentRequest = {
     /**
-     * Make an admin agent: its token also holds qits:admin-agent, for as long as the agent exists. Only a person with qits:admin may ask. Admin agents and others never share a workspace.
+     * Make an admin agent: its token also holds qits:admin-agent, for as long as the agent exists. Only a person with qits:admin may ask. It may share a workspace with other agents, and agents of one workspace can read each other's token.
      */
     admin?: boolean;
     /**
@@ -326,7 +326,7 @@ export type DeclareWaitRequest = {
      */
     desk?: string;
     /**
-     * The work item the wait is for (qits-123, or its id), one of the holder's project. A project's long-running agent holds every wait for one, an EPIC or a TICKET. Its default is `workItem`, or the <id> of a `branch` ticket/<id> or epic/<id>. Another agent may name one; its default is the work item the wait is on, or the <id> of its branch, when that item can be read and is of the project. A desk's wait takes none.
+     * The work item the wait is for (qits-123, or its id), of any project. A project's long-running agent holds every wait for one, an EPIC or a TICKET. Its default is `workItem`, or the <id> of a `branch` ticket/<id> or epic/<id>. Another agent may name one; its default is the work item the wait is on, or the <id> of its branch, when that item can be read. A desk's wait takes none.
      */
     work?: string;
     /**
@@ -609,7 +609,7 @@ export type CreateProjectAgentWaitRequest = {
      */
     timeout?: string;
     /**
-     * The work item the wait is held for, by qualified id or uuid: an EPIC or a TICKET of the caller's project. The item reads `waiting on <label>` while the wait is open. Required, but for a `branch` wait on ticket/<id> or epic/<id>, which is held for that item when it names none.
+     * The work item the wait is held for, by qualified id or uuid: an EPIC or a TICKET of any project. The item reads `waiting on <label>` while the wait is open. Required, but for a `branch` wait on ticket/<id> or epic/<id>, which is held for that item when it names none.
      */
     work?: string;
     /**
@@ -657,7 +657,7 @@ export type CreateWaitRequest = {
      */
     releaseRequest?: string;
     /**
-     * The work item the wait is for, by qualified id or uuid: one of the agent's project. Lists, answers and the turn of its close name it; the item's own state does not change. Default: the work item the wait is on, or the <id> of a branch ticket/<id> or epic/<id>, when that item can be read and is of the project. A desk's wait takes none: HTTP 400.
+     * The work item the wait is for, by qualified id or uuid, of any project. Lists, answers and the turn of its close name it; the item's own state does not change. Default: the work item the wait is on, or the <id> of a branch ticket/<id> or epic/<id>, when that item can be read. A desk's wait takes none: HTTP 400.
      */
     work?: string;
 };
@@ -811,6 +811,68 @@ export type PlacementNodes = {
     nodes: Array<PlacementNode>;
 };
 
+/**
+ * How many more workspaces can start now (qits-5341), in the shape of qits-system's WORKSPACE capacity. Without placement nodes it is qits-system's. With them a new workspace goes only to a node: each placement node holds as many containers of memoryMb as its free memory, and the lease targets no placement node names stay rows for information, whose grantable is no part of the sum.
+ */
+export type WorkspaceCapacity = {
+    /**
+     * WORKSPACE.
+     */
+    slotType: string;
+    /**
+     * What one workspace container takes on a node, swap included (QITS_WORKSPACES_CONTAINER_MEMORY_MB).
+     */
+    memoryMb: number;
+    /**
+     * Without placement nodes qits-system's grantable; with them the placement nodes' sum alone.
+     */
+    grantable: number;
+    /**
+     * The WORKSPACE leases the lease targets hold (GRANTED, RUNNING, ENDING), and this service's workspace containers that take memory on a node, on a listed node or not.
+     */
+    held: number;
+    /**
+     * qits-system's QUEUED WORKSPACE leases. Nothing queues on nodes.
+     */
+    queued: number;
+    /**
+     * The lease targets no placement node names, then each placement node.
+     */
+    targets: Array<WorkspaceCapacityTarget>;
+};
+
+export type WorkspaceCapacityTarget = {
+    /**
+     * The target's name, which is the node's.
+     */
+    name: string;
+    /**
+     * lease: qits-system grants its leases. node: a placement node, where nodes-control places containers.
+     */
+    home: 'lease' | 'node';
+    held: number;
+    /**
+     * A node: its room divided by memoryMb, rounded down: freeMb, or on a qits-system target the smaller of freeMb and partitionMb; 0 when it cannot take a container now.
+     */
+    grantable: number;
+    /**
+     * A node: its available memory less what the containers there may still take up to their limits, as nodes-control counts it. Null for a lease target, and for a node whose memory is not known now.
+     */
+    freeMb: number | null;
+    /**
+     * A node that is also a qits-system target: what it keeps for qits-system, which does not see the containers of nodes-control: its release budget (releaseMemory.total, read as MiB) and its node reserve (memory.nodeMemoryReserveBytes). Null for a lease target, a node that is no target, and a node whose memory or reserve is not known now.
+     */
+    releaseReserveMb: number | null;
+    /**
+     * A node that is also a qits-system target: what of its memory.memoryMaxBytes is left for workspace containers, a static partition as the runner sizes its slots: less releaseReserveMb, each live workspace lease of this service there at its memory limit, and each container of nodes-control there that takes memory at its memoryMb. The node grants min(freeMb, partitionMb) divided by memoryMb. Null where releaseReserveMb is, and when qits-system tells no memoryMaxBytes: then freeMb less releaseReserveMb and the leases' limits counts.
+     */
+    partitionMb: number | null;
+    /**
+     * Why it grants no more; empty when it does.
+     */
+    detail: string;
+};
+
 export type PlacementNodesRequest = {
     /**
      * The nodes new workspace placements go to, by their targets' names, in the order they are tried; or * alone for every node. Empty or left out sends every new placement back to leases.
@@ -884,6 +946,10 @@ export type ProjectAgentWaitView = {
      * The subject's qualified id, once resolved; null for a run, whose number subjectRef is
      */
     subjectQualifiedId: string | null;
+    /**
+     * The slug of the subject's project, which may be another than the holder's; null until the subject was looked up, for a branch of several projects, and for OTHER and TIMER
+     */
+    subjectProjectSlug: string | null;
     /**
      * The states the selection waits for; empty when it names none
      */
@@ -1158,6 +1224,10 @@ export type HeldWait = {
      */
     subjectQualifiedId: string | null;
     /**
+     * The slug of the subject's project, which may be another than the holder's; null until the subject was looked up, for a branch of several projects, and for OTHER and TIMER
+     */
+    subjectProjectSlug: string | null;
+    /**
      * The states the selection waits for; empty when it names none
      */
     targetStates: Array<string> | null;
@@ -1300,6 +1370,10 @@ export type WaitView = {
      */
     subjectQualifiedId: string | null;
     /**
+     * The slug of the subject's project, which may be another than the holder's; null until the subject was looked up, for a branch of several projects, and for OTHER and TIMER
+     */
+    subjectProjectSlug: string | null;
+    /**
      * The states the selection waits for; empty when it names none
      */
     targetStates: Array<string> | null;
@@ -1360,6 +1434,17 @@ export type WorkspaceDto = {
     workspaceId: string;
     parent: string | null;
     branch: string | null;
+    /**
+     * The name of its repository; null while it is not known.
+     */
+    repository: string | null;
+    /**
+     * The slug of the repository's project; null while it is not known.
+     */
+    projectSlug: string | null;
+    /**
+     * Null in a list of more than one repository, which does not ask the git host for each.
+     */
     repositoryMainBranch: string | null;
     ahead: number;
     behind: number;
@@ -1382,7 +1467,7 @@ export type WorkspaceDto = {
     daemonBuildTime: string | null;
     daemonOutdated: boolean | null;
     /**
-     * True for an ad-hoc workspace made for admin agents; no other agent joins it.
+     * True for an ad-hoc workspace made with an admin agent. Agents of either kind may join it.
      */
     admin: boolean;
     placement: WorkspacePlacement;
@@ -1536,13 +1621,17 @@ export type CreateAdhocAgentErrors = {
      */
     404: ApiError;
     /**
-     * ADHOC_NAME_TAKEN: the name is used, or too close to another agent's. ADHOC_WORKSPACE_OF_OTHER_PROJECT. ADHOC_ADMIN_APART: an admin agent for a workspace not made for admin agents, or another agent for one that is. ADHOC_STILL_STOPPING.
+     * ADHOC_NAME_TAKEN: the name is used, or too close to another agent's. ADHOC_WORKSPACE_OF_OTHER_PROJECT. ADHOC_STILL_STOPPING.
      */
     409: ApiError;
     /**
      * The body is too large
      */
     413: ApiError;
+    /**
+     * CLI_TOO_OLD: the qits CLI is older than 2026.1226.21308 and cannot claim the lease. Nothing is changed; run qits update, then ask again.
+     */
+    426: ApiError;
     /**
      * The lease could not be asked for, or another service did not answer; try again.
      */
@@ -1683,6 +1772,10 @@ export type StartAdhocAgentErrors = {
      */
     409: ApiError;
     /**
+     * CLI_TOO_OLD: the qits CLI is older than 2026.1226.21308 and cannot claim the lease. Nothing is changed; run qits update, then ask again.
+     */
+    426: ApiError;
+    /**
      * The lease could not be asked for, or another service did not answer; try again.
      */
     503: ApiError;
@@ -1779,6 +1872,10 @@ export type ReplaceAdhocAgentErrors = {
      * ADHOC_DAEMON_CURRENT: the daemon is not outdated, or none is connected; there is nothing to replace. ADHOC_AGENT_BUSY: an agent of the workspace is mid-turn, or has not said that it is idle; ask again once it is, or send force=true to cut its turn off. ADHOC_STILL_STOPPING: the old container is still stopping; ask again in a moment, and the replace goes on.
      */
     409: ApiError;
+    /**
+     * CLI_TOO_OLD: the qits CLI is older than 2026.1226.21308 and cannot claim the lease. Nothing is changed; run qits update, then ask again.
+     */
+    426: ApiError;
     /**
      * The lease could not be ended or asked for, or another service did not answer; try again.
      */
@@ -2342,7 +2439,7 @@ export type CreateAgentWaitData = {
 
 export type CreateAgentWaitErrors = {
     /**
-     * Neither a selection nor a timeout, an invalid selection (the matcher's reason), or a bad timeout: not positive, or longer than the 24-hour cap; or a `work` of another project.
+     * Neither a selection nor a timeout, an invalid selection (the matcher's reason), or a bad timeout: not positive, or longer than the 24-hour cap.
      */
     400: ApiError;
     /**
@@ -3142,7 +3239,7 @@ export type ListAgentSessionsErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed. A `qits:agent`, `qits:desk` or `qits:desk-admin` caller reads only the sessions of its token's project, unless it is the platform's delivery desk.
+     * Not Allowed. A `qits:agent`, `qits:desk` or `qits:desk-admin` caller reads only the sessions of its token's project, unless it is the platform's delivery desk or an agent whose token names no project.
      */
     403: ApiError;
     /**
@@ -3185,7 +3282,7 @@ export type GetAgentTranscriptErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed. A `qits:agent`, `qits:desk` or `qits:desk-admin` caller reads only the sessions of its token's project, unless it is the platform's delivery desk.
+     * Not Allowed. A `qits:agent`, `qits:desk` or `qits:desk-admin` caller reads only the sessions of its token's project, unless it is the platform's delivery desk or an agent whose token names no project.
      */
     403: ApiError;
     /**
@@ -3511,7 +3608,7 @@ export type ListDeskWaitsErrors = {
      */
     401: unknown;
     /**
-     * A `qits:desk-admin` caller whose token's `project` claim is not this project.
+     * A `qits:desk-admin` caller whose token's `project` claim is not this project. A desk without the claim has the platform's own project, `qits`.
      */
     403: ApiError;
     /**
@@ -3561,7 +3658,7 @@ export type CreateDeskWaitErrors = {
      */
     401: unknown;
     /**
-     * A `qits:desk-admin` caller whose token's `project` claim is not this project.
+     * A `qits:desk-admin` caller whose token's `project` claim is not this project. A desk without the claim has the platform's own project, `qits`.
      */
     403: ApiError;
     /**
@@ -3616,7 +3713,7 @@ export type CancelDeskWaitErrors = {
      */
     401: unknown;
     /**
-     * A `qits:desk-admin` caller whose token's `project` claim is not this project.
+     * A `qits:desk-admin` caller whose token's `project` claim is not this project. A desk without the claim has the platform's own project, `qits`.
      */
     403: ApiError;
     /**
@@ -3857,7 +3954,7 @@ export type ListWorkspaceAgentSessionsErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed. A `qits:agent` or `qits:desk-admin` caller reads only the sessions of its token's project, unless it is the platform's delivery desk.
+     * Not Allowed. A `qits:agent` or `qits:desk-admin` caller reads only the sessions of its token's project, unless it is the platform's delivery desk or an agent whose token names no project.
      */
     403: ApiError;
     /**
@@ -3893,7 +3990,7 @@ export type GetWorkspaceAgentTranscriptErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed. A `qits:agent` or `qits:desk-admin` caller reads only the sessions of its token's project, unless it is the platform's delivery desk.
+     * Not Allowed. A `qits:agent` or `qits:desk-admin` caller reads only the sessions of its token's project, unless it is the platform's delivery desk or an agent whose token names no project.
      */
     403: ApiError;
     /**
@@ -3939,6 +4036,39 @@ export type ListLaunchPinsResponses = {
 };
 
 export type ListLaunchPinsResponse = ListLaunchPinsResponses[keyof ListLaunchPinsResponses];
+
+export type GetWorkspaceCapacityData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/capacity';
+};
+
+export type GetWorkspaceCapacityErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * CAPACITY_UNKNOWN: nodes-control could not be asked while placement nodes are listed, or qits-system could not be asked while none are. Try again.
+     */
+    503: ApiError;
+};
+
+export type GetWorkspaceCapacityError = GetWorkspaceCapacityErrors[keyof GetWorkspaceCapacityErrors];
+
+export type GetWorkspaceCapacityResponses = {
+    /**
+     * The capacity.
+     */
+    200: WorkspaceCapacity;
+};
+
+export type GetWorkspaceCapacityResponse = GetWorkspaceCapacityResponses[keyof GetWorkspaceCapacityResponses];
 
 export type ListPlacementNodesData = {
     body?: never;
@@ -4144,13 +4274,17 @@ export type ListProjectAgentWaitsErrors = {
      */
     401: unknown;
     /**
-     * Not a project agent: `qits:agent` with `context_kind` project-agent and a `project` claim.
+     * Not a project agent: `qits:agent` with `context_kind` project-agent and a `project` claim, or without the claim the credential of an active standing agent.
      */
     403: ApiError;
     /**
      * qits-projects knows no such work item.
      */
     404: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
 
 export type ListProjectAgentWaitsError = ListProjectAgentWaitsErrors[keyof ListProjectAgentWaitsErrors];
@@ -4173,7 +4307,7 @@ export type CreateProjectAgentWaitData = {
 
 export type CreateProjectAgentWaitErrors = {
     /**
-     * No `work`; a work item of another project, or one that is not an EPIC or a TICKET; neither a selection nor a timeout; an invalid selection; or a bad timeout.
+     * No `work`; a work item that is not an EPIC or a TICKET; neither a selection nor a timeout; an invalid selection; or a bad timeout.
      */
     400: ApiError;
     /**
@@ -4181,7 +4315,7 @@ export type CreateProjectAgentWaitErrors = {
      */
     401: unknown;
     /**
-     * Not a project agent: `qits:agent` with `context_kind` project-agent and a `project` claim.
+     * Not a project agent: `qits:agent` with `context_kind` project-agent and a `project` claim, or without the claim the credential of an active standing agent.
      */
     403: ApiError;
     /**
@@ -4228,13 +4362,17 @@ export type CancelProjectAgentWaitErrors = {
      */
     401: unknown;
     /**
-     * Not a project agent: `qits:agent` with `context_kind` project-agent and a `project` claim.
+     * Not a project agent: `qits:agent` with `context_kind` project-agent and a `project` claim, or without the claim the credential of an active standing agent.
      */
     403: ApiError;
     /**
      * No such wait of this project agent.
      */
     404: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
 
 export type CancelProjectAgentWaitError = CancelProjectAgentWaitErrors[keyof CancelProjectAgentWaitErrors];
@@ -4313,7 +4451,7 @@ export type ListWaitsData = {
 
 export type ListWaitsErrors = {
     /**
-     * No holder: neither `agent` nor `desk`, and the token is not that of an agent, a desk or a project's long-running agent; or both named; no such state; or a `work` of another project, or for a desk.
+     * No holder: neither `agent` nor `desk`, and the token is not that of an agent, a desk or a project's long-running agent; or both named; no such state; or a `work` for a desk.
      */
     400: ApiError;
     /**
@@ -4358,7 +4496,7 @@ export type CreateWaitData = {
 
 export type CreateWaitErrors = {
     /**
-     * No holder: neither `agent` nor `desk`, and the token is not that of an agent, a desk or a project's long-running agent; or both named; nothing to wait on, or two things; an invalid selection; a status the item's archetype does not have; a `work` of another project, or for a desk; or a bad timeout.
+     * No holder: neither `agent` nor `desk`, and the token is not that of an agent, a desk or a project's long-running agent; or both named; nothing to wait on, or two things; an invalid selection; a status the item's archetype does not have; a `work` for a desk; or a bad timeout.
      */
     400: ApiError;
     /**
@@ -4525,11 +4663,11 @@ export type ListWorkspacesData = {
     path?: never;
     query?: {
         /**
-         * The project of the repository: its slug (qits) or name. Needed only when two projects have a repository of that name.
+         * Only the workspaces of this project: its slug (qits) or name. With a repository it is needed only when two projects have one of that name.
          */
         project?: string;
         /**
-         * The repository: its name. Of two projects' repositories with one name, name the project too.
+         * Only the workspaces of this repository: its name. Of two projects' repositories with one name, name the project too. Left out: those of every repository.
          */
         repositoryId?: string;
     };
@@ -4812,7 +4950,7 @@ export type EnsureWorkspaceContainerError = EnsureWorkspaceContainerErrors[keyof
 
 export type EnsureWorkspaceContainerResponses = {
     /**
-     * The start this call made, or the start under way that it joined.
+     * The start this call made, or the start under way that it joined. It can still be going on - after 10 seconds the call answers all the same, with the workspace as it is, STOPPED until its container is placed, and `technicalProcessId` tells how it goes on. A start refused or failed after that is no 409 any more; `runtimeError` of the workspace has the reason.
      */
     200: Response10;
 };

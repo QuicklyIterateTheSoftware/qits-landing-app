@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsEntityList, QitsExit, QitsField } from '@qits/angular';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
-import { SelectedProject } from '$core/projects/selected-project';
 import { requestTone } from '$core/projects/release-request-states';
 import { lifecycleSummary, type SummaryPoint } from '$core/release-requests/release-lifecycle';
 import { projectOfItem } from '$core/work/work-ids';
@@ -16,10 +15,11 @@ import {
   type AttentionAction,
   type WaitSubject,
 } from '$core/workspaces/agent-attention';
-import type { AgentWait, ProjectStatusAgent } from '$core/workspaces/agents.consumes';
+import type { AgentWait, ListedAgent } from '$core/workspaces/agents.consumes';
 import { agentName, itemDoneLabel } from '$core/workspaces/agent-labels';
 import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
-import type { ProjectActiveAgents } from '$core/workspaces/project-active-agents';
+import { projectOfAgent } from '$core/workspaces/agent-lists';
+import type { ActiveAgents } from '$core/workspaces/active-agents';
 import { AdminMark } from '$ui/components/admin-mark/admin-mark';
 import { AdhocMark } from '$ui/components/adhoc-mark/adhoc-mark';
 import { chipClass, type ChipTone } from '$ui/components/chip/chip';
@@ -163,15 +163,18 @@ const MARKS = {
   led: { derived: ['adhoc', 'leader', 'host'] },
   prompt: { derived: ['attention.code', 'attention.waitId', 'waits'] },
   openItem: { derived: ['attention.code', 'entityId'] },
+  project: { derived: ['projectSlug', 'repositoryProjectSlug'] },
 } as const;
 
-/** The agents' answer, as `LIST_PROJECT_ACTIVE_AGENTS` cuts it. */
-type ActiveAgentsAnswer = NonNullable<ReturnType<ProjectActiveAgents['resource']['value']>>;
+/** The agents' answer, as `ACTIVE_AGENTS` cuts it. */
+type ActiveAgentsAnswer = NonNullable<ReturnType<ActiveAgents['resource']['value']>>;
 
 /** One agent's row. */
 interface AgentMenuRow {
-  readonly agent: ProjectStatusAgent;
+  readonly agent: ListedAgent;
   readonly name: string;
+  /** Its project's slug, for an agent whose item does not name it. */
+  readonly project?: string;
   /** Who leads an ad-hoc agent; undefined for any other. */
   readonly leader?: string;
   /** Whether the signed-in person may prompt it: an ad-hoc agent hears only its leader. */
@@ -185,9 +188,8 @@ interface AgentMenuRow {
 /**
  * The sidebar's agents menu (epic qits-1681; the top bar's, beside the lightning menu, until
  * qits-2792 moved it to the sidebar's foot): a row, the robot, "Agents" and the badge, whose panel
- * lists the open project's ACTIVE
- * agents (`agents`, the shell's `ProjectActiveAgents.resource`, qits-2146), each with its item
- * linked to the agent's page
+ * lists the ACTIVE agents of all projects (`agents`, the shell's `ActiveAgents.resource`, qits-2146,
+ * qits-5418), each with its item, or its name and project, linked to the agent's page
  * (`agents/<agent id>`), an
  * activity chip (Queued / Starting while it comes up, with the minutes in that phase (qits-2007),
  * Working, Waiting, Done, awaiting acceptance / Done (qits-1776), Idle since HH:mm, Ended), a line
@@ -196,10 +198,8 @@ interface AgentMenuRow {
  * wait's label), "Blocked since HH:mm" when its item is blocked (the work list carries no block
  * reason), and, when it needs a person (`needsAttention`), the attention's reason in the danger tone with
  * its action (`attentionAction`: Prompt agent → the agent page's Chat tab, Open item → the item,
- * or the overdue wait's subject). Shown only while a project is open, like the lightning menu;
- * with none open the dropdown is not rendered at all (ticket qits-2225), not just hidden: its
- * "All agents" link would be a trigger the page renders and no person can reach, which the
- * per-route outcome check counts against every project-less route.
+ * or the overdue wait's subject). Every link leads into the subject's own project; a subject whose
+ * project is not known yet has none. Shown on every page, with or without a project open.
  *
  * An ad-hoc agent (qits-4758) goes by its name, with who leads it and on which machine
  * (`ui-adhoc-mark`, `AdhocLeaders`, whose names are asked for on an opening only); Prompt agent is
@@ -207,20 +207,19 @@ interface AgentMenuRow {
  *
  * Rows needing a person come first, then the rest by `lastActivityAt`, newest first. The badge
  * counts the agents needing a person, in red; with none, the active agents, in amber; it is hidden
- * at none. The footer links "All agents" to the project's Agents page; it sits below the list's
+ * at none. The footer links "All agents" to the Agents page; it sits below the list's
  * spinner rather than in it, so it stays usable while the agents cannot be read (a refusal, an
  * error: the spinner's overlay covers only the list, qits-2225).
  *
- * The agents are read as soon as a project opens (`ProjectActiveAgents`, a root service: the
- * shell's trail names an agent from the same read), and again on each opening (`reload()`). The
+ * The agents are read with the shell (`ActiveAgents`, a root service), and again on each opening (`reload()`). The
  * shell hands the menu that service's resource and its load state; the menu reads nothing on its
  * own. A start-up chip's minutes are counted when the agents are read (no timer: the lint rule
  * keeps refresh timers in `core/events/`), so they move on the next read, an opening or a status
- * event. A wait's request comes from the project's release requests (`ProjectReleaseRequests`); an
- * item's status from the open project's work, when something has read it (else the wait's last
- * known state), both through `OpenProjectWaits`. Staleness (qits-1270): `AGENT_STATUS_EVENTS`
- * about the open project (its start-up's `AgentStarted` and `WorkspaceStarted` among them,
- * qits-2007) → its agents (the resource's `refreshOn`, debounced 1 s, see `ProjectActiveAgents`);
+ * event. A wait's request comes from the open project's release requests (`ProjectReleaseRequests`), an
+ * item's status from its work, when something has read it, else the wait's last
+ * known state shows; both through `OpenProjectWaits`. Staleness (qits-1270): `AGENT_STATUS_EVENTS`
+ * of any project (its start-up's `AgentStarted` and `WorkspaceStarted` among them,
+ * qits-2007) → the agents (the resource's `refreshOn`, debounced 1 s, see `ActiveAgents`);
  * a request's gates follow `RELEASE_REQUEST_EVENTS` through `ProjectReleaseRequests`, an item's
  * status `WORK_EVENTS` wherever the work is followed. Every link closes the panel and emits
  * `chosen`, on which the shell closes the burger's navigation, as a sidebar link does (qits-2493).
@@ -256,333 +255,341 @@ interface AgentMenuRow {
     QitsField,
     Spinner,
   ],
-  // One display class or the other: a static display class would beat `hidden`.
-  host: {
-    '[class]': "projectId() ? 'block' : 'hidden'",
-  },
+  host: { class: 'block' },
   template: `
-    @if (projectId()) {
-      <ui-dropdown
-        #menu
-        class="w-full"
-        label="Agents"
-        panelLabel="The project's agents"
-        panelId="agents-menu"
-        align="start"
-        [triggerClass]="rowClass"
-        [panelClass]="panelFrame"
-        (opened)="load()"
+    <ui-dropdown
+      #menu
+      class="w-full"
+      label="Agents"
+      panelLabel="Active agents"
+      panelId="agents-menu"
+      align="start"
+      [triggerClass]="rowClass"
+      [panelClass]="panelFrame"
+      (opened)="load()"
+    >
+      <svg
+        dropdown-trigger
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        class="size-5 shrink-0"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
       >
-        <svg
-          dropdown-trigger
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          class="size-5 shrink-0"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.75"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <rect x="4" y="8" width="16" height="12" rx="3" />
-          <path d="M12 8V4" />
-          <circle cx="12" cy="3.5" r="1" />
-          <circle cx="9" cy="14" r="1" />
-          <circle cx="15" cy="14" r="1" />
-          <path d="M2 13v3M22 13v3" />
-        </svg>
-        <span dropdown-trigger>Agents</span>
-        <span
-          dropdown-trigger
-          class="ml-auto min-w-4 rounded-full px-1 text-center text-[0.625rem] leading-4 font-semibold"
-          [class]="
-            (attention()
-              ? 'bg-danger text-fg-on-accent'
-              : 'bg-warning-soft text-warning-strong ring-1 ring-warning-line') +
-            (count() ? '' : ' hidden')
-          "
-          aria-hidden="true"
-          [qitsEntityList]="agents()"
-          [fieldOf]="answer()"
-          [qitsField]="{ derived: ['agents'] }"
-          >{{ attention() || count() }}</span
-        >
-        <ui-spinner dropdown-panel [state]="state()" class="min-h-16">
-          <ul class="m-0 list-none p-0" [qitsEntityList]="agents()">
-            @for (row of rows(); track row.agent.agentId) {
-              @let agent = row.agent;
-              <li
-                class="flex flex-col gap-1 border-b border-line-subtle px-3 py-2 last:border-b-0"
-                [class]="row.action ? 'border-l-4 border-l-danger bg-danger-soft' : ''"
-                [qitsEntity]="agent"
-                entityKey="agentId"
-              >
-                <div class="flex items-baseline justify-between gap-2">
-                  @if (slug() && agent.agentId; as agentId) {
-                    <a
-                      class="min-w-0 truncate text-sm text-fg no-underline hover:underline"
-                      [qitsExit]="opening.agent"
-                      [exitParams]="{ slug: slug(), agentId }"
-                      (click)="choose(menu)"
-                      [fieldOf]="agent"
-                      [qitsField]="{ derived: ['entityId', 'name', 'entityTitle'] }"
-                    >
-                      @if (agent.entityId; as id) {
-                        <span class="font-semibold" [fieldOf]="agent" qitsField="entityId">{{
-                          id
-                        }}</span>
-                      } @else {
-                        <span class="font-semibold" [fieldOf]="agent" [qitsField]="marks.name">{{
-                          row.name
-                        }}</span>
-                      }
-                      {{ agent.entityTitle }}</a
-                    >
-                  } @else {
-                    <span
-                      class="min-w-0 truncate text-sm text-fg"
-                      [fieldOf]="agent"
-                      [qitsField]="{ derived: ['entityId', 'name', 'agentId', 'entityTitle'] }"
-                      ><span class="font-semibold">{{ row.name }}</span>
-                      {{ agent.entityTitle }}</span
-                    >
-                  }
+        <rect x="4" y="8" width="16" height="12" rx="3" />
+        <path d="M12 8V4" />
+        <circle cx="12" cy="3.5" r="1" />
+        <circle cx="9" cy="14" r="1" />
+        <circle cx="15" cy="14" r="1" />
+        <path d="M2 13v3M22 13v3" />
+      </svg>
+      <span dropdown-trigger>Agents</span>
+      <span
+        dropdown-trigger
+        class="ml-auto min-w-4 rounded-full px-1 text-center text-[0.625rem] leading-4 font-semibold"
+        [class]="
+          (attention()
+            ? 'bg-danger text-fg-on-accent'
+            : 'bg-warning-soft text-warning-strong ring-1 ring-warning-line') +
+          (count() ? '' : ' hidden')
+        "
+        aria-hidden="true"
+        [qitsEntityList]="agents()"
+        [fieldOf]="answer()"
+        [qitsField]="{ derived: ['agents'] }"
+        >{{ attention() || count() }}</span
+      >
+      <ui-spinner dropdown-panel [state]="state()" class="min-h-16">
+        <ul class="m-0 list-none p-0" [qitsEntityList]="agents()">
+          @for (row of rows(); track row.agent.agentId) {
+            @let agent = row.agent;
+            <li
+              class="flex flex-col gap-1 border-b border-line-subtle px-3 py-2 last:border-b-0"
+              [class]="row.action ? 'border-l-4 border-l-danger bg-danger-soft' : ''"
+              [qitsEntity]="agent"
+              entityKey="agentId"
+            >
+              <div class="flex items-baseline justify-between gap-2">
+                @if (agent.agentId; as agentId) {
+                  <a
+                    class="min-w-0 truncate text-sm text-fg no-underline hover:underline"
+                    [qitsExit]="opening.agent"
+                    [exitParams]="{ agentId }"
+                    (click)="choose(menu)"
+                    [fieldOf]="agent"
+                    [qitsField]="{ derived: ['entityId', 'name', 'entityTitle'] }"
+                  >
+                    @if (agent.entityId; as id) {
+                      <span class="font-semibold" [fieldOf]="agent" qitsField="entityId">{{
+                        id
+                      }}</span>
+                    } @else {
+                      <span class="font-semibold" [fieldOf]="agent" [qitsField]="marks.name">{{
+                        row.name
+                      }}</span>
+                    }
+                    {{ agent.entityTitle }}
+                    @if (row.project; as project) {
+                      <span class="text-fg-muted" [fieldOf]="agent" [qitsField]="marks.project">{{
+                        project
+                      }}</span>
+                    }
+                  </a>
+                } @else {
                   <span
-                    class="shrink-0 rounded px-1.5 text-[0.6875rem] leading-4 font-semibold whitespace-nowrap"
-                    [class]="chip(row.activity.tone)"
-                    data-activity
+                    class="min-w-0 truncate text-sm text-fg"
                     [fieldOf]="agent"
-                    [qitsField]="marks.activity"
-                    >{{ row.activity.label }}</span
+                    [qitsField]="{ derived: ['entityId', 'name', 'agentId', 'entityTitle'] }"
+                    ><span class="font-semibold">{{ row.name }}</span> {{ agent.entityTitle }}</span
                   >
-                </div>
-                @if (agent.admin) {
-                  <ui-admin-mark
-                    class="self-start"
-                    [fieldOf]="agent"
-                    [qitsField]="{ derived: ['admin'] }"
-                  />
                 }
-                @if (row.leader; as leader) {
-                  <ui-adhoc-mark
-                    class="text-[0.8125rem]"
-                    [who]="leader"
-                    [machine]="agent.host"
-                    [fieldOf]="agent"
-                    [qitsField]="marks.led"
-                  />
-                }
-                @for (wait of row.waits; track wait.id) {
-                  @let source = wait.wait;
-                  <div
-                    class="flex flex-col gap-0.5 text-[0.8125rem] text-fg-soft"
-                    data-wait
-                    [qitsEntity]="source"
-                    entityKey="id"
-                  >
-                    <div class="flex items-baseline justify-between gap-2">
-                      <span class="flex min-w-0">
-                        <span class="shrink-0 whitespace-pre text-fg-muted">waits on </span>
-                        @switch (slug() && wait.subject.id ? wait.subject.kind : null) {
-                          @case ('RELEASE_REQUEST') {
-                            <a
-                              class="min-w-0 truncate text-fg"
-                              [qitsExit]="waiting.releaseRequest"
-                              [exitParams]="{ slug: slug(), requestId: wait.subject.id! }"
-                              (click)="choose(menu)"
-                              [fieldOf]="source"
-                              [qitsField]="marks.subject"
-                              >{{ wait.subject.text }}</a
-                            >
-                          }
-                          @case ('WORK_ITEM') {
-                            <a
-                              class="min-w-0 truncate text-fg"
-                              [qitsExit]="waiting.workItem"
-                              [exitParams]="{
-                                slug: itemSlug(wait.subject.id),
-                                id: wait.subject.id!,
-                              }"
-                              (click)="choose(menu)"
-                              [fieldOf]="source"
-                              [qitsField]="marks.subject"
-                              >{{ wait.subject.text }}</a
-                            >
-                          }
-                          @case ('CI_RUN') {
-                            <a
-                              class="min-w-0 truncate text-fg"
-                              [qitsExit]="waiting.step"
-                              [exitParams]="{ slug: slug(), stepRunId: wait.subject.id! }"
-                              (click)="choose(menu)"
-                              [fieldOf]="source"
-                              [qitsField]="marks.run"
-                              >{{ wait.subject.text }}</a
-                            >
-                          }
-                          @case ('COMMENTS') {
-                            <a
-                              class="min-w-0 truncate text-fg"
-                              [qitsExit]="waiting.comments"
-                              [exitParams]="{
-                                slug: itemSlug(wait.subject.id),
-                                id: wait.subject.id!,
-                              }"
-                              (click)="choose(menu)"
-                              [fieldOf]="source"
-                              [qitsField]="marks.subject"
-                              >{{ wait.subject.text }}</a
-                            >
-                          }
-                          @default {
-                            <span
-                              class="min-w-0 truncate text-fg"
-                              [fieldOf]="source"
-                              [qitsField]="marks.run"
-                              >{{ wait.subject.text }}</span
-                            >
-                          }
+                <span
+                  class="shrink-0 rounded px-1.5 text-[0.6875rem] leading-4 font-semibold whitespace-nowrap"
+                  [class]="chip(row.activity.tone)"
+                  data-activity
+                  [fieldOf]="agent"
+                  [qitsField]="marks.activity"
+                  >{{ row.activity.label }}</span
+                >
+              </div>
+              @if (agent.admin) {
+                <ui-admin-mark
+                  class="self-start"
+                  [fieldOf]="agent"
+                  [qitsField]="{ derived: ['admin'] }"
+                />
+              }
+              @if (row.leader; as leader) {
+                <ui-adhoc-mark
+                  class="text-[0.8125rem]"
+                  [who]="leader"
+                  [machine]="agent.host"
+                  [fieldOf]="agent"
+                  [qitsField]="marks.led"
+                />
+              }
+              @for (wait of row.waits; track wait.id) {
+                @let source = wait.wait;
+                <div
+                  class="flex flex-col gap-0.5 text-[0.8125rem] text-fg-soft"
+                  data-wait
+                  [qitsEntity]="source"
+                  entityKey="id"
+                >
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="flex min-w-0">
+                      <span class="shrink-0 whitespace-pre text-fg-muted">waits on </span>
+                      @switch (wait.subject.project && wait.subject.id ? wait.subject.kind : null) {
+                        @case ('RELEASE_REQUEST') {
+                          <a
+                            class="min-w-0 truncate text-fg"
+                            [qitsExit]="waiting.releaseRequest"
+                            [exitParams]="{
+                              slug: wait.subject.project!,
+                              requestId: wait.subject.id!,
+                            }"
+                            (click)="choose(menu)"
+                            [fieldOf]="source"
+                            [qitsField]="marks.subject"
+                            >{{ wait.subject.text }}</a
+                          >
                         }
-                      </span>
-                      @if (wait.subject.state; as state) {
+                        @case ('WORK_ITEM') {
+                          <a
+                            class="min-w-0 truncate text-fg"
+                            [qitsExit]="waiting.workItem"
+                            [exitParams]="{
+                              slug: wait.subject.project!,
+                              id: wait.subject.id!,
+                            }"
+                            (click)="choose(menu)"
+                            [fieldOf]="source"
+                            [qitsField]="marks.subject"
+                            >{{ wait.subject.text }}</a
+                          >
+                        }
+                        @case ('CI_RUN') {
+                          <a
+                            class="min-w-0 truncate text-fg"
+                            [qitsExit]="waiting.step"
+                            [exitParams]="{
+                              slug: wait.subject.project!,
+                              stepRunId: wait.subject.id!,
+                            }"
+                            (click)="choose(menu)"
+                            [fieldOf]="source"
+                            [qitsField]="marks.run"
+                            >{{ wait.subject.text }}</a
+                          >
+                        }
+                        @case ('COMMENTS') {
+                          <a
+                            class="min-w-0 truncate text-fg"
+                            [qitsExit]="waiting.comments"
+                            [exitParams]="{
+                              slug: wait.subject.project!,
+                              id: wait.subject.id!,
+                            }"
+                            (click)="choose(menu)"
+                            [fieldOf]="source"
+                            [qitsField]="marks.subject"
+                            >{{ wait.subject.text }}</a
+                          >
+                        }
+                        @default {
+                          <span
+                            class="min-w-0 truncate text-fg"
+                            [fieldOf]="source"
+                            [qitsField]="marks.run"
+                            >{{ wait.subject.text }}</span
+                          >
+                        }
+                      }
+                    </span>
+                    @if (wait.subject.state; as state) {
+                      <span
+                        class="shrink-0 rounded px-1.5 text-[0.6875rem] leading-4 font-semibold whitespace-nowrap"
+                        [class]="chip(wait.tone)"
+                        [fieldOf]="source"
+                        [qitsField]="marks.subjectState"
+                        >{{ state }}</span
+                      >
+                    }
+                  </div>
+                  @if (wait.lifecycle; as points) {
+                    <ui-lifecycle-line
+                      [points]="points"
+                      [spread]="true"
+                      [fieldOf]="source"
+                      [qitsField]="marks.request"
+                    />
+                  } @else if (wait.subject.gates?.length) {
+                    <span
+                      class="flex flex-wrap gap-1"
+                      [fieldOf]="source"
+                      [qitsField]="marks.request"
+                    >
+                      @for (gate of wait.subject.gates; track $index) {
                         <span
-                          class="shrink-0 rounded px-1.5 text-[0.6875rem] leading-4 font-semibold whitespace-nowrap"
-                          [class]="chip(wait.tone)"
-                          [fieldOf]="source"
-                          [qitsField]="marks.subjectState"
-                          >{{ state }}</span
+                          class="rounded px-1.5 text-[0.6875rem] leading-4 font-semibold"
+                          [class]="chip(tone(gate.state))"
+                          >{{ gate.kind }} {{ gate.state }}</span
                         >
                       }
-                    </div>
-                    @if (wait.lifecycle; as points) {
-                      <ui-lifecycle-line
-                        [points]="points"
-                        [spread]="true"
-                        [fieldOf]="source"
-                        [qitsField]="marks.request"
-                      />
-                    } @else if (wait.subject.gates?.length) {
-                      <span
-                        class="flex flex-wrap gap-1"
-                        [fieldOf]="source"
-                        [qitsField]="marks.request"
-                      >
-                        @for (gate of wait.subject.gates; track $index) {
-                          <span
-                            class="rounded px-1.5 text-[0.6875rem] leading-4 font-semibold"
-                            [class]="chip(tone(gate.state))"
-                            >{{ gate.kind }} {{ gate.state }}</span
-                          >
-                        }
-                      </span>
-                    }
-                  </div>
-                }
-                @if (row.blockedAt !== undefined) {
-                  <span
-                    class="text-[0.8125rem] text-fg-soft"
-                    data-blocked
-                    [fieldOf]="agent"
-                    [qitsField]="{ derived: ['entityBlocked', 'blockedAt'] }"
-                    >{{ row.blockedAt ? 'Blocked since ' + row.blockedAt : 'Blocked' }}</span
-                  >
-                }
-                @if (row.action; as action) {
-                  <div
-                    class="flex flex-wrap items-baseline gap-x-2 text-[0.8125rem]"
-                    data-attention
-                  >
-                    <span class="text-danger" [fieldOf]="agent" qitsField="attention.reason">{{
-                      agent.attention?.reason
-                    }}</span>
-                    @switch (action.kind) {
-                      @case ('prompt') {
-                        @if (row.opens && slug() && agent.agentId; as agentId) {
-                          <a
-                            class="font-semibold text-fg"
-                            [qitsExit]="acting.prompt"
-                            [exitParams]="{ slug: slug(), agentId }"
-                            (click)="choose(menu)"
-                            [fieldOf]="agent"
-                            [qitsField]="marks.prompt"
-                            data-action
-                            >{{ action.label }}</a
-                          >
-                        }
-                      }
-                      @case ('open-item') {
-                        @if (slug() && action.itemId; as id) {
-                          <a
-                            class="font-semibold text-fg"
-                            [qitsExit]="acting.openItem"
-                            [exitParams]="{ slug: itemSlug(id), id }"
-                            (click)="choose(menu)"
-                            [fieldOf]="agent"
-                            [qitsField]="marks.openItem"
-                            data-action
-                            >{{ action.label }}</a
-                          >
-                        }
-                      }
-                      @case ('subject') {
-                        @if (
-                          slug() && action.subject.kind === 'RELEASE_REQUEST' && action.subject.id;
-                          as requestId
-                        ) {
-                          <a
-                            class="font-semibold text-fg"
-                            [qitsExit]="acting.overdueRequest"
-                            [exitParams]="{ slug: slug(), requestId }"
-                            (click)="choose(menu)"
-                            [fieldOf]="agent"
-                            [qitsField]="marks.prompt"
-                            data-action
-                            >{{ action.label }}</a
-                          >
-                        } @else if (
-                          slug() && action.subject.kind === 'CI_RUN' && action.subject.id
-                        ) {
-                          <a
-                            class="font-semibold text-fg"
-                            [qitsExit]="acting.overdueStep"
-                            [exitParams]="{ slug: slug(), stepRunId: action.subject.id }"
-                            (click)="choose(menu)"
-                            [fieldOf]="agent"
-                            [qitsField]="marks.prompt"
-                            data-action
-                            >{{ action.label }}</a
-                          >
-                        }
+                    </span>
+                  }
+                </div>
+              }
+              @if (row.blockedAt !== undefined) {
+                <span
+                  class="text-[0.8125rem] text-fg-soft"
+                  data-blocked
+                  [fieldOf]="agent"
+                  [qitsField]="{ derived: ['entityBlocked', 'blockedAt'] }"
+                  >{{ row.blockedAt ? 'Blocked since ' + row.blockedAt : 'Blocked' }}</span
+                >
+              }
+              @if (row.action; as action) {
+                <div class="flex flex-wrap items-baseline gap-x-2 text-[0.8125rem]" data-attention>
+                  <span class="text-danger" [fieldOf]="agent" qitsField="attention.reason">{{
+                    agent.attention?.reason
+                  }}</span>
+                  @switch (action.kind) {
+                    @case ('prompt') {
+                      @if (row.opens && agent.agentId; as agentId) {
+                        <a
+                          class="font-semibold text-fg"
+                          [qitsExit]="acting.prompt"
+                          [exitParams]="{ agentId }"
+                          (click)="choose(menu)"
+                          [fieldOf]="agent"
+                          [qitsField]="marks.prompt"
+                          data-action
+                          >{{ action.label }}</a
+                        >
                       }
                     }
-                  </div>
-                }
-              </li>
-            }
-          </ul>
-          <p
-            class="m-0 px-3 py-4 text-center text-sm text-fg-muted"
-            [class.hidden]="state() !== 'loaded' || rows().length > 0"
-          >
-            No active agents
-          </p>
-        </ui-spinner>
-        <!-- Below the spinner, not in it: its error overlay would cover the link (qits-2225). -->
-        <a
-          dropdown-panel
-          class="block border-t border-line-subtle px-3 py-2 text-center text-sm font-semibold text-fg-soft no-underline hover:bg-surface-subtle"
-          [qitsExit]="all.agents"
-          [exitParams]="{ slug: slug() }"
-          (click)="choose(menu)"
-          >All agents</a
+                    @case ('open-item') {
+                      @if (itemSlug(action.itemId) && action.itemId; as id) {
+                        <a
+                          class="font-semibold text-fg"
+                          [qitsExit]="acting.openItem"
+                          [exitParams]="{ slug: itemSlug(id)!, id }"
+                          (click)="choose(menu)"
+                          [fieldOf]="agent"
+                          [qitsField]="marks.openItem"
+                          data-action
+                          >{{ action.label }}</a
+                        >
+                      }
+                    }
+                    @case ('subject') {
+                      @if (
+                        action.subject.project &&
+                          action.subject.kind === 'RELEASE_REQUEST' &&
+                          action.subject.id;
+                        as requestId
+                      ) {
+                        <a
+                          class="font-semibold text-fg"
+                          [qitsExit]="acting.overdueRequest"
+                          [exitParams]="{ slug: action.subject.project!, requestId }"
+                          (click)="choose(menu)"
+                          [fieldOf]="agent"
+                          [qitsField]="marks.prompt"
+                          data-action
+                          >{{ action.label }}</a
+                        >
+                      } @else if (
+                        action.subject.project &&
+                        action.subject.kind === 'CI_RUN' &&
+                        action.subject.id
+                      ) {
+                        <a
+                          class="font-semibold text-fg"
+                          [qitsExit]="acting.overdueStep"
+                          [exitParams]="{
+                            slug: action.subject.project,
+                            stepRunId: action.subject.id,
+                          }"
+                          (click)="choose(menu)"
+                          [fieldOf]="agent"
+                          [qitsField]="marks.prompt"
+                          data-action
+                          >{{ action.label }}</a
+                        >
+                      }
+                    }
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ul>
+        <p
+          class="m-0 px-3 py-4 text-center text-sm text-fg-muted"
+          [class.hidden]="state() !== 'loaded' || rows().length > 0"
         >
-      </ui-dropdown>
-    }
+          No active agents
+        </p>
+      </ui-spinner>
+      <!-- Below the spinner, not in it: its error overlay would cover the link (qits-2225). -->
+      <a
+        dropdown-panel
+        class="block border-t border-line-subtle px-3 py-2 text-center text-sm font-semibold text-fg-soft no-underline hover:bg-surface-subtle"
+        [qitsExit]="all.agents"
+        (click)="choose(menu)"
+        >All agents</a
+      >
+    </ui-dropdown>
   `,
 })
 export class AgentsMenu {
-  /** The open project's ACTIVE agents: the shell's `ProjectActiveAgents.resource`. */
-  readonly agents = input.required<ProjectActiveAgents['resource']>();
+  /** The ACTIVE agents of all projects: the shell's `ActiveAgents.resource`. */
+  readonly agents = input.required<ActiveAgents['resource']>();
 
   /** How the agents' read stands, as the shell's resource says it. */
   readonly state = input<LoadState>('loading');
@@ -599,25 +606,16 @@ export class AgentsMenu {
   /** The panel: the menu's frame and its fixed width, hung from the row's left edge. */
   protected readonly panelFrame = 'w-80 rounded-xl border border-line bg-surface shadow-lg';
 
-  private readonly selected = inject(SelectedProject);
   private readonly releaseRequests = inject(ProjectReleaseRequests);
   private readonly waits = inject(OpenProjectWaits);
   private readonly leaders = inject(AdhocLeaders);
 
-  /** The open project's slug, once the list holds it. */
-  protected readonly projectId = computed(() => this.selected.project()?.slug);
-
-  /** The open project's slug, the exits' param. */
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
-
-  /** The project of an item an agent waits on, which may be another than the open one (qits-5428). */
-  protected itemSlug(qualifiedId: string | null): string {
-    return projectOfItem(qualifiedId) ?? this.slug();
-  }
+  /** The slug of an item's own project, for its link. */
+  protected readonly itemSlug = projectOfItem;
 
   /** An agent's item, linked to the agent's page (epic qits-2000). */
   protected readonly opening = outcomes('open-menu-agent', {
-    agent: exit('projects/:slug/releases/agents/:agentId'),
+    agent: exit('agents/:agentId'),
   });
 
   /** A wait's subject, one exit per kind that has a page here (epic qits-2000). */
@@ -630,7 +628,7 @@ export class AgentsMenu {
 
   /** What to do about an agent's attention, one exit per action (epic qits-2000). */
   protected readonly acting = outcomes('act-on-menu-agent-attention', {
-    prompt: exit('projects/:slug/releases/agents/:agentId/chat'),
+    prompt: exit('agents/:agentId/chat'),
     openItem: exit('projects/:slug/work/detail/:id'),
     overdueRequest: exit('projects/:slug/releases/requests/:requestId'),
     overdueStep: exit('projects/:slug/releases/builds/:stepRunId'),
@@ -638,7 +636,7 @@ export class AgentsMenu {
 
   /** The footer's "All agents" (epic qits-2000). */
   protected readonly all = outcomes('open-all-agents', {
-    agents: exit('projects/:slug/releases/agents'),
+    agents: exit('agents'),
   });
 
   /** The agents' answer, once read; an empty one before. */
@@ -647,15 +645,13 @@ export class AgentsMenu {
     return (read.hasValue() ? read.value() : undefined) ?? { agents: [] };
   });
 
-  private readonly listed = computed(
-    (): readonly ProjectStatusAgent[] => this.answer().agents ?? [],
-  );
+  private readonly listed = computed((): readonly ListedAgent[] => this.answer().agents ?? []);
 
   /** The agents needing a person first, then by their last activity, newest first. */
   protected readonly rows = computed((): readonly AgentMenuRow[] => {
     const ctx = this.waits.context();
     const requests = this.releaseRequests.requests();
-    const time = (agent: ProjectStatusAgent) => Date.parse(agent.lastActivityAt ?? '') || 0;
+    const time = (agent: ListedAgent) => Date.parse(agent.lastActivityAt ?? '') || 0;
     const sorted = [...this.listed()].sort(
       (a, b) => Number(needsAttention(b)) - Number(needsAttention(a)) || time(b) - time(a),
     );
@@ -663,6 +659,7 @@ export class AgentsMenu {
       return {
         agent,
         name: agentName(agent),
+        project: agent.entityId ? undefined : projectOfAgent(agent),
         leader: isAdhoc(agent) ? this.leaders.who(agent) : undefined,
         opens: this.leaders.opens(agent),
         activity: activityChip(agent),
@@ -711,9 +708,9 @@ export class AgentsMenu {
     this.chosen.emit();
   }
 
-  /** On each opening: the open project's agents again, and who leads the ad-hoc ones. */
+  /** On each opening: the agents again, and who leads the ad-hoc ones. */
   protected load(): void {
     this.leaders.want(this.listed());
-    if (this.projectId() !== undefined) this.agents().reload();
+    this.agents().reload();
   }
 }

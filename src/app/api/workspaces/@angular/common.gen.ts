@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CancelWaitData, CancelWaitResponse, CaptureWorkData, CaptureWorkResponse, ClaimAdhocLeaseData, ClaimAdhocLeaseResponse, CleanupBranchData, CleanupBranchResponse, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentData, CreateAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, CreateWaitData, CreateWaitResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, DispatchAgentData, DispatchAgentResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetMeData, GetMeResponse, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListPlacementNodesData, ListPlacementNodesResponse, ListProjectAgentsData, ListProjectAgentsResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListWaitsData, ListWaitsResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, PutPlacementNodesData, PutPlacementNodesResponse, PutProjectAgentsData, PutProjectAgentsResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ReplaceAdhocAgentData, ReplaceAdhocAgentResponse, ReportAdhocLeaseData, ReportAdhocLeaseResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, StartAdhocAgentData, StartAdhocAgentResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SweepBranchesData, SweepBranchesResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse, UploadAgentImageData, UploadAgentImageResponse } from '../types.gen';
+import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CancelWaitData, CancelWaitResponse, CaptureWorkData, CaptureWorkResponse, ClaimAdhocLeaseData, ClaimAdhocLeaseResponse, CleanupBranchData, CleanupBranchResponse, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentData, CreateAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, CreateWaitData, CreateWaitResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, DispatchAgentData, DispatchAgentResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetMeData, GetMeResponse, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceCapacityData, GetWorkspaceCapacityResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListPlacementNodesData, ListPlacementNodesResponse, ListProjectAgentsData, ListProjectAgentsResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListWaitsData, ListWaitsResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, PutPlacementNodesData, PutPlacementNodesResponse, PutProjectAgentsData, PutProjectAgentsResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ReplaceAdhocAgentData, ReplaceAdhocAgentResponse, ReportAdhocLeaseData, ReportAdhocLeaseResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, StartAdhocAgentData, StartAdhocAgentResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SweepBranchesData, SweepBranchesResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse, UploadAgentImageData, UploadAgentImageResponse } from '../types.gen';
 
 /**
  * List your ad-hoc agents
@@ -21,7 +21,7 @@ export const listAdhocAgentsRequest = <ThrowOnError extends boolean = false>(opt
 /**
  * Create an ad-hoc agent
  *
- * Creates an agent in a new workspace, or in one of the caller's, and makes sure the workspace has a lease. While runtimeStatus is QUEUED the caller claims leaseId at qits-system and starts the container; the agent's harness starts once the daemon is connected. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * Creates an agent in a new workspace, or in one of the caller's, and makes sure the workspace has a lease. Its work item may be of any project; the agent works in the project it is created in. While runtimeStatus is QUEUED the caller claims leaseId (POST /workspaces/api/adhoc/leases/{leaseId}/claim) and starts the container; the agent's harness starts once the daemon is connected. Only a person signed in with the qits CLI, and only for the agents they lead.
  */
 export const createAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<CreateAdhocAgentData, ThrowOnError>): HttpRequest<CreateAdhocAgentResponse> => (options?.client ?? client).requestOptions<CreateAdhocAgentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -569,6 +569,18 @@ export const listLaunchPinsRequest = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * How many more workspaces can start now
+ *
+ * The desk's capacity (qits-5341), in the shape of qits-system's GET /system/api/targets/capacity?slotType=WORKSPACE. Without placement nodes it is qits-system's WORKSPACE capacity. With them a new workspace goes only to a node, so only the nodes grant: the lease targets no placement node names stay rows with their own numbers and held, marked as not used for new workspaces, and a target a placement node names (every node nodes-control has, with *) is that node's row instead. A placement node counts when it has Docker and its resources are current: its available memory less, for each container on it that takes memory, what the container may still take up to its limit (nodes-control's own rule), divided by memoryMb.
+ */
+export const getWorkspaceCapacityRequest = <ThrowOnError extends boolean = false>(options?: Options<GetWorkspaceCapacityData, ThrowOnError>): HttpRequest<GetWorkspaceCapacityResponse> => (options?.client ?? client).requestOptions<GetWorkspaceCapacityResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/capacity',
+    ...options
+});
+
+/**
  * The nodes new workspace placements go to
  *
  * In the order they are tried (qits-5341). Empty: every new placement is a lease of qits-system, as before. * alone is every node nodes-control has.
@@ -727,7 +739,9 @@ export const listWorkItemWorkspacesRequest = <ThrowOnError extends boolean = fal
 });
 
 /**
- * A repository's ACTIVE workspaces
+ * The ACTIVE workspaces: of every repository, or of one
+ *
+ * Without repositoryId those of every repository (qits-5418), by id; project alone narrows them to one project. Each names its repository and the repository's project. Every role that may read one repository's list may read all.
  */
 export const listWorkspacesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListWorkspacesData, ThrowOnError>): HttpRequest<ListWorkspacesResponse> => (options?.client ?? client).requestOptions<ListWorkspacesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -942,7 +956,7 @@ export const listAdhocAgentsResource = <ThrowOnError extends boolean = false>(op
 /**
  * Create an ad-hoc agent
  *
- * Creates an agent in a new workspace, or in one of the caller's, and makes sure the workspace has a lease. While runtimeStatus is QUEUED the caller claims leaseId at qits-system and starts the container; the agent's harness starts once the daemon is connected. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * Creates an agent in a new workspace, or in one of the caller's, and makes sure the workspace has a lease. Its work item may be of any project; the agent works in the project it is created in. While runtimeStatus is QUEUED the caller claims leaseId (POST /workspaces/api/adhoc/leases/{leaseId}/claim) and starts the container; the agent's harness starts once the daemon is connected. Only a person signed in with the qits CLI, and only for the agents they lead.
  */
 export const createAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateAdhocAgentData, ThrowOnError> | undefined) => httpResource<CreateAdhocAgentResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1386,6 +1400,16 @@ export const listLaunchPinsResource = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * How many more workspaces can start now
+ *
+ * The desk's capacity (qits-5341), in the shape of qits-system's GET /system/api/targets/capacity?slotType=WORKSPACE. Without placement nodes it is qits-system's WORKSPACE capacity. With them a new workspace goes only to a node, so only the nodes grant: the lease targets no placement node names stay rows with their own numbers and held, marked as not used for new workspaces, and a target a placement node names (every node nodes-control has, with *) is that node's row instead. A placement node counts when it has Docker and its resources are current: its available memory less, for each container on it that takes memory, what the container may still take up to its limit (nodes-control's own rule), divided by memoryMb.
+ */
+export const getWorkspaceCapacityResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetWorkspaceCapacityData, ThrowOnError> | undefined) => httpResource<GetWorkspaceCapacityResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getWorkspaceCapacityRequest(opts) : undefined;
+});
+
+/**
  * The nodes new workspace placements go to
  *
  * In the order they are tried (qits-5341). Empty: every new placement is a lease of qits-system, as before. * alone is every node nodes-control has.
@@ -1516,7 +1540,9 @@ export const listWorkItemWorkspacesResource = <ThrowOnError extends boolean = fa
 });
 
 /**
- * A repository's ACTIVE workspaces
+ * The ACTIVE workspaces: of every repository, or of one
+ *
+ * Without repositoryId those of every repository (qits-5418), by id; project alone narrows them to one project. Each names its repository and the repository's project. Every role that may read one repository's list may read all.
  */
 export const listWorkspacesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListWorkspacesData, ThrowOnError> | undefined) => httpResource<ListWorkspacesResponse>(() => {
     const opts = options ? options() : undefined;

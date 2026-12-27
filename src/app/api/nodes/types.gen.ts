@@ -42,6 +42,26 @@ export type AgentContainerReport = {
      * Each id once. An entry whose id is no UUID is ignored: somebody else made its label.
      */
     volumes: Array<ReportedVolume>;
+    /**
+     * The agent can mount directories. Left out by an agent from before nodes-32, which gets no container with directories.
+     */
+    directories?: boolean;
+    /**
+     * The names of all volumes of a node in a swarm, without those that Docker named itself. [] outside of a swarm. Left out by an agent from before nodes-14, which gets no services.
+     */
+    volumeNames?: Array<string>;
+    /**
+     * The containers of Swarm's tasks on this node.
+     */
+    taskContainers?: Array<TaskContainer>;
+    /**
+     * Only of a manager. Null or left out: Swarm does not answer, or the node is no manager. Nothing of the services is taken over then.
+     */
+    swarm?: ReportedSwarm | null;
+    /**
+     * Taken over also while docker is null. Left out by an agent from before nodes-12, whose node can not be switched to a swarm, and no other node beside it.
+     */
+    subnets?: ReportedSubnets | null;
 };
 
 export type AgentContainerReportAnswer = {
@@ -49,6 +69,10 @@ export type AgentContainerReportAnswer = {
      * The containers whose inspect document the service has not in the version of this report. The agent sends them with putAgentContainerInspect.
      */
     inspect: Array<string>;
+    /**
+     * The same of services, for putAgentServiceInspect. Empty for every node but the acting manager of a swarm.
+     */
+    inspectServices: Array<string>;
 };
 
 export type AgentPin = {
@@ -422,6 +446,22 @@ export type ContainerLogs = {
     problem: string | null;
 };
 
+export type ContainerDirectory = {
+    /**
+     * The directory of the node: absolute and in its shortest form. It is /srv/<project>, with the project of the calling service, or below it.
+     */
+    source: string;
+    /**
+     * Where it is in the container: absolute, not /, and each path once, over volumes and sharedVolumes too.
+     */
+    path: string;
+    readOnly?: boolean;
+    /**
+     * Docker makes the source when it is missing, owned by root with mode 0755. Without it a missing source fails the container.
+     */
+    create?: boolean;
+};
+
 export type ContainerMemory = {
     /**
      * In MiB.
@@ -480,7 +520,7 @@ export type ContainerRequest = {
      */
     memoryMb: number;
     /**
-     * The node's target, by its name in qits-system or its id. Left out, the node with the most free memory is chosen. Only for what prepares a node.
+     * The node's target, by its name in qits-system or its id. Left out, the node with the most free memory is chosen, which is the default. A consumer may choose the node, for speed too, for example where its data is.
      */
     node?: string;
     image: string;
@@ -552,6 +592,10 @@ export type ContainerRequest = {
      * Volumes of the node by their Docker name, which others may use too. One that is there is used as it is, another one is made. They are never orphans and never deleted. Names that begin with nodes- are refused.
      */
     sharedVolumes?: Array<ContainerMount>;
+    /**
+     * Directories of the node below /srv/<project>, with the project of the calling service. Several containers can mount one. They are never orphans and never deleted.
+     */
+    directories?: Array<ContainerDirectory>;
 };
 
 /**
@@ -609,6 +653,154 @@ export type CpuUsage = {
      * How busy they were between the last two samples, about 5 s apart, with one decimal. Null until there are two.
      */
     busyPercent: number | null;
+};
+
+export type DefinedBind = {
+    /**
+     * The file or directory of the machine, absolute. It has to be there.
+     */
+    source: string;
+    /**
+     * Where it is in the container: absolute, not /, and each path once.
+     */
+    path: string;
+    readOnly: boolean;
+};
+
+export type DefinedDns = {
+    /**
+     * Empty with a resolver.
+     */
+    servers: Array<string>;
+    resolver: ServiceResolver | null;
+};
+
+export type DefinedHealth = {
+    /**
+     * A line for the shell of the container. It is healthy when the line ends with 0.
+     */
+    command: string;
+    intervalSeconds: number;
+    /**
+     * How long one check may take.
+     */
+    timeoutSeconds: number;
+    /**
+     * How many failures in a row make it unhealthy.
+     */
+    retries: number;
+    /**
+     * How long failures do not count after the start.
+     */
+    startPeriodSeconds: number;
+};
+
+export type DefinedNetwork = {
+    /**
+     * Its name in Docker. host and none are refused.
+     */
+    name: string;
+    /**
+     * More names of the service in it.
+     */
+    aliases: Array<string>;
+    /**
+     * Null: it has to be there.
+     */
+    create: DefinedNetworkCreate | null;
+};
+
+/**
+ * How the agent makes the network when it is missing. Null is what the request left out.
+ */
+export type DefinedNetworkCreate = {
+    /**
+     * With IPsec between the machines.
+     */
+    encrypted: boolean;
+    subnet: string | null;
+    /**
+     * Labels of the network.
+     */
+    labels: {
+        [key: string]: string;
+    };
+};
+
+export type DefinedPort = {
+    /**
+     * The port in the container.
+     */
+    target: number;
+    /**
+     * Null: Swarm chooses.
+     */
+    published: number | null;
+    protocol: ServiceProtocol;
+    mode: ServicePublishMode;
+};
+
+/**
+ * Its content is in sealed.
+ */
+export type DefinedSecretFile = {
+    /**
+     * The name of the Docker secret. One that is there is used as it is, so new content needs a new name.
+     */
+    secret: string;
+    /**
+     * Below /run/secrets/, relative.
+     */
+    path: string;
+    /**
+     * The permissions as a number: 288 is 0440.
+     */
+    mode: number;
+    /**
+     * The number of the owner, 0 when left out.
+     */
+    uid: string;
+    /**
+     * The number of the group, 0 when left out.
+     */
+    gid: string;
+    /**
+     * Of the Docker secret, when the agent makes it. At most 1000.
+     */
+    labels: {
+        [key: string]: string;
+    };
+};
+
+export type DefinedUpdate = {
+    order: ServiceUpdateOrder;
+    /**
+     * How long Swarm watches a new task before the next one. A failure in this time rolls back.
+     */
+    monitorSeconds: number;
+};
+
+export type DefinedVolatile = {
+    /**
+     * Names of variables in environment.
+     */
+    environment: Array<string>;
+    /**
+     * Names of labels in containerLabels.
+     */
+    containerLabels: Array<string>;
+};
+
+export type DefinedVolume = {
+    /**
+     * Its name in Docker. One that is missing is made. Names that begin with nodes- are refused.
+     */
+    name: string;
+    /**
+     * Where it is in the container: absolute, not /, and each path once.
+     */
+    path: string;
+    readOnly: boolean;
 };
 
 /**
@@ -675,12 +867,32 @@ export type DockerEngine = {
      */
     kvm: boolean;
     architecture: string;
+    /**
+     * The id of this node in its swarm. Null outside of one.
+     */
+    swarmNodeId?: string | null;
 };
 
 /**
  * What the node's Docker is in a swarm.
  */
 export type DockerSwarm = 'none' | 'manager' | 'worker';
+
+export type DockerNetwork = {
+    name: string;
+    /**
+     * Docker's word, for example bridge or overlay.
+     */
+    driver: string;
+    /**
+     * local: of this machine only. swarm: of all machines of its swarm.
+     */
+    scope: string;
+    /**
+     * IPv4 and IPv6. [] for a network without one, such as host.
+     */
+    subnets: Array<string>;
+};
 
 /**
  * Where a peer can be dialled with UDP.
@@ -763,6 +975,14 @@ export type JoinTokenRequest = {
     ttlMinutes?: number;
 };
 
+export type LocalNetwork = {
+    interface: string;
+    /**
+     * IPv4.
+     */
+    subnet: string;
+};
+
 /**
  * Somebody waits for a page of logs. The agent answers with putAgentContainerLogs.
  */
@@ -819,6 +1039,23 @@ export type Network = {
     cidr: string;
     mtu: number;
 };
+
+/**
+ * The node is to become the only manager of a new swarm. The agent tries each id at most once, and only when this service itself has just said so.
+ */
+export type NewSwarm = {
+    id: string;
+    /**
+     * The networks of the swarm get their subnets from it.
+     */
+    subnet: string;
+    /**
+     * The prefix length of the subnet of each network.
+     */
+    networkSize: number;
+};
+
+export type NewSwarmState = 'running' | 'done' | 'failed';
 
 /**
  * A target of qits-system as a node of the network, joined or not.
@@ -983,8 +1220,66 @@ export type NodeResources = {
  */
 export type NodeResourcesState = 'current' | 'out-of-date' | 'missing';
 
+export type NodeSubnets = {
+    node: NodeRef;
+    state: NodeSubnetsState;
+    /**
+     * When the agent last reported everything, by the clock of the service. Null: never since its last join.
+     */
+    reportedAt: string | null;
+    /**
+     * Docker's word, as the agent last read it: inactive, pending, active, error or locked. Null: the machine has no Docker, or it could never be read.
+     */
+    swarmState: string | null;
+    /**
+     * The swarm that the node is in. Null: in none, or in one of which no manager is a node here.
+     */
+    swarm: NodeSwarm | null;
+    /**
+     * Every Docker network of the machine, as last read.
+     */
+    networks: Array<DockerNetwork>;
+    /**
+     * The networks that the machine itself is in, as last read.
+     */
+    localNetworks: Array<LocalNetwork>;
+    /**
+     * What putSwarmSubnet set for a swarm of this node. It stays when the node leaves the network. It says nothing of a swarm that the node came to in another way.
+     */
+    setting: SwarmSubnet | null;
+    /**
+     * What a switch with the setting would conflict with now. Empty without a setting, and once the node is in a swarm.
+     */
+    settingConflicts: Array<SubnetConflict>;
+    /**
+     * The last switch of the node to a swarm of its own. It stays as history. Null: there was none.
+     */
+    switch: SwarmSwitch | null;
+};
+
 /**
- * A container or volume with a label of this network that nobody has a placement for.
+ * current: the second process of the agent called in the last 60 s, and its last report had everything. out-of-date: it did not, and the last known values are shown. missing: it has not reported subnets since its last join, or its agent is from before nodes-12.
+ */
+export type NodeSubnetsState = 'current' | 'out-of-date' | 'missing';
+
+export type NodeSwarm = {
+    /**
+     * The one that Docker gives it.
+     */
+    id: string;
+    role: SwarmRole;
+    /**
+     * The range that the networks of the swarm get their subnets from, as a manager said it. Null: none has said it yet.
+     */
+    subnets: Array<string> | null;
+    /**
+     * The prefix length of the subnet that each network gets. Null with subnets.
+     */
+    networkSize: number | null;
+};
+
+/**
+ * A container, volume or swarm service with a label of this network that nobody has a placement for.
  */
 export type Orphan = {
     kind: OrphanKind;
@@ -992,9 +1287,12 @@ export type Orphan = {
      * The id of its label.
      */
     id: string;
+    /**
+     * Where it is. Of a service, the acting manager of its swarm.
+     */
     node: NodeRef;
     /**
-     * A volume: its name in the request. A container: its name in Docker.
+     * A volume: its name in the request. A container or a service: its name in Docker.
      */
     name: string;
     /**
@@ -1016,10 +1314,10 @@ export type Orphan = {
     state: OrphanState;
 };
 
-export type OrphanKind = 'container' | 'volume';
+export type OrphanKind = 'container' | 'volume' | 'service';
 
 /**
- * running and stopped: a container. kept: a volume. removing: the node was told to remove it, and does so as soon as it can.
+ * running and stopped: a container or a service. kept: a volume. removing: the node was told to remove it, and does so as soon as it can.
  */
 export type OrphanState = 'running' | 'stopped' | 'kept' | 'removing';
 
@@ -1109,6 +1407,10 @@ export type Problem = {
      * With clock-skew, the time here.
      */
     serverTime?: string;
+    /**
+     * With subnet-conflict, every one. The message has the first few.
+     */
+    conflicts?: Array<SubnetConflict>;
 };
 
 export type Protocol = 'tcp' | 'udp';
@@ -1181,6 +1483,18 @@ export type ReportedContainer = {
  */
 export type ReportedContainerState = 'pulling' | 'starting' | 'running' | 'restarting' | 'stopping' | 'stopped' | 'exited' | 'failed' | 'gone';
 
+export type ReportedFailedTask = {
+    id: string;
+    nodeId: string | null;
+    state: string;
+    error: string | null;
+    exitCode: number | null;
+    /**
+     * The end of its output. The service keeps the last 6 KiB. Null when there is none.
+     */
+    log: string | null;
+};
+
 export type ReportedPath = {
     /**
      * The peer's id.
@@ -1203,6 +1517,194 @@ export type ReportedPath = {
      * From a gateway, the address that the peer's packets come from.
      */
     seenAt?: string;
+};
+
+export type ReportedNewSwarm = {
+    /**
+     * That of the wanted list. Another one than the last of the node is ignored.
+     */
+    id: string;
+    state: NewSwarmState;
+    /**
+     * Why it failed.
+     */
+    problem: string | null;
+};
+
+export type ReportedService = {
+    /**
+     * That of the label.
+     */
+    id: string;
+    name: string;
+    consumer: string | null;
+    /**
+     * The generation that this is about: the wanted one once the agent has taken it over.
+     */
+    generation: number;
+    state: ReportedServiceState;
+    /**
+     * What is wrong, for people. The service keeps the first 1000 characters, in one line.
+     */
+    problem: string | null;
+    image: string;
+    /**
+     * How many are wanted in Docker.
+     */
+    replicas: number;
+    /**
+     * How many run.
+     */
+    running: number;
+    update: ServiceUpdateStatus | null;
+    /**
+     * The SHA-256 of the inspect document that the agent would send now.
+     */
+    inspectHash: string | null;
+    /**
+     * Those that are wanted, and the last ones that failed.
+     */
+    tasks: Array<ReportedTask>;
+    /**
+     * From the beginning of a generation, pending first, until the wanted list has it as settled.
+     */
+    result: ReportedServiceResult | null;
+};
+
+export type ReportedServiceResult = {
+    generation: number;
+    outcome: ServiceOutcome;
+    /**
+     * The tasks of the version before run on, as nothing but volatile values differs.
+     */
+    kept: boolean;
+    /**
+     * As in ServiceResult.
+     */
+    reason: string | null;
+    /**
+     * For people. The service keeps the first 1000 characters, in one line.
+     */
+    problem: string | null;
+    /**
+     * The newest first.
+     */
+    failedTasks: Array<ReportedFailedTask>;
+    imageDigest: string | null;
+    /**
+     * When it was decided.
+     */
+    at: string | null;
+};
+
+/**
+ * As in ServiceState.
+ */
+export type ReportedServiceState = 'pulling' | 'updating' | 'rolling-back' | 'running' | 'degraded' | 'stopped' | 'gone';
+
+/**
+ * The subnets that a machine and its Docker use.
+ */
+export type ReportedSubnets = {
+    /**
+     * Docker's LocalNodeState as it came: inactive, pending, active, error or locked. Null: it could not be read, or there is no Docker.
+     */
+    swarmState: string | null;
+    /**
+     * Only of a manager.
+     */
+    swarmRange: SwarmRange | null;
+    /**
+     * Every Docker network. [] on a machine without Docker. Null: they could not be read, and the last known ones stay.
+     */
+    networks: Array<DockerNetwork> | null;
+    /**
+     * The IPv4 networks that the machine itself is in. Null: they could not be read, and the last known ones stay.
+     */
+    localNetworks: Array<LocalNetwork> | null;
+    /**
+     * The last switch to a new swarm that the agent took up. Null: none.
+     */
+    newSwarm: ReportedNewSwarm | null;
+};
+
+/**
+ * What a manager says of its swarm. The services count only from the acting manager.
+ */
+export type ReportedSwarm = {
+    /**
+     * The one that Docker gives the swarm.
+     */
+    id: string;
+    /**
+     * How many managers the swarm has.
+     */
+    managers: number;
+    /**
+     * All machines of the swarm.
+     */
+    nodes: Array<ReportedSwarmNode>;
+    /**
+     * The DNS servers of this machine, by address.
+     */
+    upstreamDns: Array<string>;
+    /**
+     * As the revision of the report, for the services: ended, released and the removals of services are carried out.
+     */
+    revision: number;
+    /**
+     * Services with the label qits.platform.deployments.application and without qits.nodes.id.
+     */
+    unmanaged: Array<UnmanagedService>;
+    /**
+     * All with the label qits.nodes.id, orphans too, and those of the wanted list that are not there, as gone. Each id once. An entry whose id is no UUID is ignored.
+     */
+    services: Array<ReportedService>;
+};
+
+export type ReportedSwarmNode = {
+    /**
+     * Its id in the swarm.
+     */
+    id: string;
+    hostname: string;
+    /**
+     * manager or worker.
+     */
+    role: string;
+    /**
+     * Docker's word, for example ready or down.
+     */
+    state: string;
+    /**
+     * active, pause or drain.
+     */
+    availability: string;
+};
+
+export type ReportedTask = {
+    id: string;
+    slot: number;
+    /**
+     * The id of its machine in the swarm. Null: it has none yet.
+     */
+    nodeId: string | null;
+    /**
+     * What Swarm wants of it, for example running or shutdown.
+     */
+    wanted: string;
+    /**
+     * Swarm's word, for example running, preparing or failed.
+     */
+    state: string;
+    since: string | null;
+    error: string | null;
+    exitCode: number | null;
+    image: string;
+    /**
+     * The id of its container.
+     */
+    container: string | null;
 };
 
 export type ReportedTest = {
@@ -1235,6 +1737,725 @@ export type ReportedVolume = {
 };
 
 /**
+ * A swarm service that a consumer requested or took over. What the acting manager reports counts only for the present generation: until then running, problem and update are null.
+ */
+export type Service = {
+    /**
+     * The UUID that the consumer chose.
+     */
+    id: string;
+    /**
+     * Who requested it.
+     */
+    consumer: string;
+    /**
+     * The id of its swarm.
+     */
+    swarm: string;
+    /**
+     * Its name in Docker. Null until a takeover is done.
+     */
+    name: string | null;
+    /**
+     * Of one that was taken over: the label that it was found by.
+     */
+    application: string | null;
+    /**
+     * Rises with each request that changes something, each restart and each change of replicas.
+     */
+    generation: number;
+    /**
+     * Of the last definition. Null after a takeover, until the first one.
+     */
+    image: string | null;
+    /**
+     * How many tasks are wanted. Null until a takeover is done.
+     */
+    replicas: number | null;
+    /**
+     * How many run.
+     */
+    running: number | null;
+    /**
+     * The most memory of a task, in MiB. Null: no limit, or no definition.
+     */
+    memoryMb: number | null;
+    /**
+     * The readable environment variables of the definition.
+     */
+    environment: {
+        [key: string]: string;
+    };
+    /**
+     * The names of the secret variables. Their values are in no answer.
+     */
+    secretNames: Array<string>;
+    /**
+     * When the request of this generation came.
+     */
+    requestedAt: string;
+    /**
+     * The subject of who sent it.
+     */
+    requestedBy: string;
+    wanted: ServiceWanted;
+    state: ServiceState;
+    /**
+     * With swarm-away: the state before. Null otherwise.
+     */
+    lastState: ServiceState | null;
+    /**
+     * Since when it has this state, by the clock of the service. With swarm-away: the last call from a manager.
+     */
+    stateSince: string;
+    /**
+     * What is wrong now, for people. Why a generation failed is in result.
+     */
+    problem: string | null;
+    update: ServiceUpdateStatus | null;
+    /**
+     * What became of this generation.
+     */
+    result: ServiceResult | null;
+    /**
+     * The last report of the acting manager.
+     */
+    reportedAt: string | null;
+    /**
+     * Those that are wanted, and the last ones that failed. Null in listServices.
+     */
+    tasks: Array<ServiceTask> | null;
+    /**
+     * Only in getService: docker service inspect, an object, with *** for each secret value. Null until it came.
+     */
+    inspect?: unknown;
+};
+
+/**
+ * A file or directory of the machine that the service runs on. It keeps the service there.
+ */
+export type ServiceBind = {
+    /**
+     * The file or directory of the machine, absolute. It has to be there.
+     */
+    source: string;
+    /**
+     * Where it is in the container: absolute, not /, and each path once.
+     */
+    path: string;
+    readOnly?: boolean;
+};
+
+/**
+ * The request without its secrets. Null, [] or {} is what the request left out, and the defaults are filled in.
+ */
+export type ServiceDefinition = {
+    /**
+     * Who requests it, for example qits-deployments. Printable characters.
+     */
+    consumer: string;
+    /**
+     * The id of the swarm.
+     */
+    swarm: string;
+    /**
+     * Its name in Docker: letters, digits, - and _, with a letter or a digit at both ends. Docker takes no dot. It never changes.
+     */
+    name: string;
+    /**
+     * Your word for this version. The result has it. Another one makes another request.
+     */
+    deployment: string;
+    /**
+     * How many tasks, 0 for none. After a change of the replicas the new number.
+     */
+    replicas: number;
+    image: string;
+    /**
+     * The machine to run on, by its id in the swarm. Null: none was named.
+     */
+    node: string | null;
+    /**
+     * Null: no limit.
+     */
+    memoryMb: number | null;
+    /**
+     * Docker's own init is process 1.
+     */
+    init: boolean;
+    entrypoint: Array<string> | null;
+    command: Array<string> | null;
+    workingDirectory: string | null;
+    user: string | null;
+    /**
+     * More groups of the user, by name or number.
+     */
+    groups: Array<string>;
+    /**
+     * Environment variables that everybody who may read services can read.
+     */
+    environment: {
+        [key: string]: string;
+    };
+    /**
+     * Labels of the service. Names that begin with qits.nodes. are refused.
+     */
+    labels: {
+        [key: string]: string;
+    };
+    /**
+     * Labels of its containers. Names that begin with qits.nodes. are refused.
+     */
+    containerLabels: {
+        [key: string]: string;
+    };
+    /**
+     * Linux capabilities that its containers get more, for example NET_ADMIN.
+     */
+    capabilities: Array<string>;
+    /**
+     * Kernel parameters of its containers.
+     */
+    sysctls: {
+        [key: string]: string;
+    };
+    networks: Array<DefinedNetwork>;
+    /**
+     * Null: Docker's own.
+     */
+    dns: DefinedDns | null;
+    /**
+     * What is published on the machines.
+     */
+    ports: Array<DefinedPort>;
+    volumes: Array<DefinedVolume>;
+    binds: Array<DefinedBind>;
+    secretFiles: Array<DefinedSecretFile>;
+    /**
+     * Null: that of the image.
+     */
+    health: DefinedHealth | null;
+    update: DefinedUpdate;
+    /**
+     * How long a task may take to end by itself.
+     */
+    stopGraceSeconds: number;
+    /**
+     * How long one task may take to get healthy. Each further replica adds the time of its health check.
+     */
+    timeoutSeconds: number;
+    volatile: DefinedVolatile;
+};
+
+/**
+ * Either servers or a resolver.
+ */
+export type ServiceDns = {
+    /**
+     * Addresses, in this order.
+     */
+    servers?: Array<string>;
+    resolver?: ServiceResolver;
+};
+
+export type ServiceFailedTask = {
+    id: string;
+    node: ServiceTaskNode | null;
+    state: string;
+    error: string | null;
+    exitCode: number | null;
+    /**
+     * The end of its output, at most 6 KiB. Null when there is none, and in listServices. The agent puts *** in the place of the secret values that it knows, and of what looks like a credential.
+     */
+    log: string | null;
+};
+
+/**
+ * In the place of the health check of the image.
+ */
+export type ServiceHealth = {
+    /**
+     * A line for the shell of the container. It is healthy when the line ends with 0.
+     */
+    command: string;
+    intervalSeconds?: number;
+    /**
+     * How long one check may take.
+     */
+    timeoutSeconds?: number;
+    /**
+     * How many failures in a row make it unhealthy.
+     */
+    retries?: number;
+    /**
+     * How long failures do not count after the start.
+     */
+    startPeriodSeconds?: number;
+};
+
+/**
+ * Docker's inspect document, an object, with *** for each secret value.
+ */
+export type ServiceInspect = unknown;
+
+/**
+ * An overlay network. Without create it has to be there.
+ */
+export type ServiceNetwork = {
+    /**
+     * Its name in Docker. host and none are refused.
+     */
+    name: string;
+    /**
+     * More names of the service in it.
+     */
+    aliases?: Array<string>;
+    create?: ServiceNetworkCreate;
+};
+
+/**
+ * How the agent makes the network when it is missing: an attachable overlay.
+ */
+export type ServiceNetworkCreate = {
+    /**
+     * With IPsec between the machines.
+     */
+    encrypted?: boolean;
+    /**
+     * An IPv4 network such as 10.231.0.0/20. Left out, Docker chooses.
+     */
+    subnet?: string;
+    /**
+     * Labels of the network.
+     */
+    labels?: {
+        [key: string]: string;
+    };
+};
+
+/**
+ * deploy: a request with a definition.
+ */
+export type ServiceOperation = 'deploy' | 'restart' | 'scale' | 'takeover';
+
+/**
+ * pending: not begun, or not decided yet. healthy: all tasks run this version. rolled-back: Swarm has put the version before back. failed: it was not applied, or did not get healthy in time. superseded: the next request came before this one was begun. One that is not pending never changes.
+ */
+export type ServiceOutcome = 'pending' | 'healthy' | 'rolled-back' | 'failed' | 'superseded';
+
+export type ServicePort = {
+    /**
+     * The port in the container.
+     */
+    target: number;
+    /**
+     * The port of the machine. Left out, Swarm chooses.
+     */
+    published?: number;
+    protocol?: ServiceProtocol;
+    mode?: ServicePublishMode;
+};
+
+/**
+ * tcp when left out.
+ */
+export type ServiceProtocol = 'tcp' | 'udp' | 'sctp';
+
+/**
+ * ingress: every machine of the swarm has the port. host: only that of the task. ingress when left out.
+ */
+export type ServicePublishMode = 'ingress' | 'host';
+
+export type ServiceReplicas = {
+    /**
+     * 0 stops it. It has to be there: a call without it is refused.
+     */
+    replicas?: number;
+    /**
+     * Your word for this generation: its result has it, and the same call again with it changes nothing. Left out, a call with the present number changes nothing.
+     */
+    deployment?: string;
+};
+
+/**
+ * The complete definition of a service: what it does not state, the service has no longer after the update. A request is at most 512 KiB of JSON.
+ */
+export type ServiceRequest = {
+    /**
+     * Who requests it, for example qits-deployments. Printable characters.
+     */
+    consumer: string;
+    /**
+     * The id of the swarm, or the target of a node that is a manager in it. It never changes.
+     */
+    swarm: string;
+    /**
+     * Its name in Docker: letters, digits, - and _, with a letter or a digit at both ends. Docker takes no dot. It never changes.
+     */
+    name: string;
+    /**
+     * Your word for this version. The result has it. Another one makes another request.
+     */
+    deployment: string;
+    /**
+     * How many tasks, 0 for none. It has to be there: a request without it is refused.
+     */
+    replicas?: number;
+    image: string;
+    /**
+     * The node to run on, by its target's name in qits-system or its id. Only for a service with a volume or a bind whose data is nowhere yet or on several nodes.
+     */
+    node?: string;
+    registryLogin?: ContainerRegistryLogin;
+    /**
+     * The most memory of each task, in MiB. Left out: no limit.
+     */
+    memoryMb?: number;
+    /**
+     * Docker's own init is process 1.
+     */
+    init?: boolean;
+    /**
+     * Left out, it is the image's.
+     */
+    entrypoint?: Array<string>;
+    /**
+     * Left out, it is the image's.
+     */
+    command?: Array<string>;
+    /**
+     * Absolute. Left out, it is the image's.
+     */
+    workingDirectory?: string;
+    /**
+     * A name or number, or two with a colon for user and group. Left out, it is the image's.
+     */
+    user?: string;
+    /**
+     * More groups of the user, by name or number.
+     */
+    groups?: Array<string>;
+    /**
+     * Environment variables that everybody who may read services can read.
+     */
+    environment?: {
+        [key: string]: string;
+    };
+    /**
+     * Environment variables whose values are in no answer. They are sealed for each manager of the swarm at once, and the service cannot read them again. A name has no comma, and is not in environment.
+     */
+    secrets?: {
+        [key: string]: string;
+    };
+    /**
+     * Labels of the service. Names that begin with qits.nodes. are refused.
+     */
+    labels?: {
+        [key: string]: string;
+    };
+    /**
+     * Labels of its containers. Names that begin with qits.nodes. are refused.
+     */
+    containerLabels?: {
+        [key: string]: string;
+    };
+    /**
+     * Linux capabilities that its containers get more, for example NET_ADMIN.
+     */
+    capabilities?: Array<string>;
+    /**
+     * Kernel parameters of its containers.
+     */
+    sysctls?: {
+        [key: string]: string;
+    };
+    networks?: Array<ServiceNetwork>;
+    dns?: ServiceDns;
+    /**
+     * What is published on the machines.
+     */
+    ports?: Array<ServicePort>;
+    volumes?: Array<ServiceVolume>;
+    binds?: Array<ServiceBind>;
+    secretFiles?: Array<ServiceSecretFile>;
+    health?: ServiceHealth;
+    update?: ServiceUpdate;
+    /**
+     * How long a task may take to end by itself.
+     */
+    stopGraceSeconds?: number;
+    /**
+     * How long one task may take to get healthy. Each further replica adds the time of its health check.
+     */
+    timeoutSeconds?: number;
+    volatile?: ServiceVolatile;
+};
+
+/**
+ * The address of this service in this network, followed by the DNS servers of the acting manager's machine.
+ */
+export type ServiceResolver = {
+    /**
+     * The name of the DNS service in Docker.
+     */
+    service: string;
+    /**
+     * The network that its address is of.
+     */
+    network: string;
+};
+
+export type ServiceRestart = {
+    /**
+     * Your word for this generation: its result has it, and the same call again with it changes nothing. Left out, each call is a restart.
+     */
+    deployment?: string;
+};
+
+export type ServiceResult = {
+    generation: number;
+    operation: ServiceOperation;
+    /**
+     * The word of the caller for this generation. Null when it gave none.
+     */
+    deployment: string | null;
+    outcome: ServiceOutcome;
+    /**
+     * The tasks of the version before run on, as nothing but volatile values differs.
+     */
+    kept: boolean;
+    /**
+     * For programs: image-missing, registry-refused, pull-failed, secrets-lost, not-found, refused, unhealthy, timeout. Null when none of them fits.
+     */
+    reason: string | null;
+    /**
+     * Why, for people.
+     */
+    problem: string | null;
+    /**
+     * The last ones that failed, up to 3, the newest first.
+     */
+    failedTasks: Array<ServiceFailedTask>;
+    /**
+     * What the image was.
+     */
+    imageDigest: string | null;
+    requestedAt: string;
+    /**
+     * The subject of who sent it.
+     */
+    requestedBy: string;
+    /**
+     * When it was decided. Null while pending.
+     */
+    at: string | null;
+};
+
+/**
+ * A Docker secret as a file in the container.
+ */
+export type ServiceSecretFile = {
+    /**
+     * The name of the Docker secret. One that is there is used as it is, so new content needs a new name.
+     */
+    secret: string;
+    /**
+     * Below /run/secrets/, relative.
+     */
+    path: string;
+    /**
+     * What the agent makes a missing secret with, at most 500 KiB. As secret as secrets: it is in no answer.
+     */
+    content: string;
+    /**
+     * The permissions as a number: 288 is 0440.
+     */
+    mode?: number;
+    /**
+     * The number of the owner, 0 when left out.
+     */
+    uid?: string;
+    /**
+     * The number of the group, 0 when left out.
+     */
+    gid?: string;
+    /**
+     * Of the Docker secret, when the agent makes it. At most 1000.
+     */
+    labels?: {
+        [key: string]: string;
+    };
+};
+
+/**
+ * waiting: the acting manager has not taken this generation over yet. pulling: it gets the image. updating, rolling-back: Swarm replaces the tasks, or puts the old version back. running: as many tasks run as are wanted, after a rollback too. degraded: fewer do. stopped: 0 are wanted. gone: there is none in Swarm. ending: it is removed or handed back, and the manager has not confirmed it. swarm-away: no manager has called for 60 s, see lastState.
+ */
+export type ServiceState = 'waiting' | 'pulling' | 'updating' | 'rolling-back' | 'running' | 'degraded' | 'stopped' | 'gone' | 'ending' | 'swarm-away';
+
+export type ServiceTakeover = {
+    /**
+     * Who takes it over. Printable characters.
+     */
+    consumer: string;
+    /**
+     * The id of the swarm, or the target of a node that is a manager in it.
+     */
+    swarm: string;
+    /**
+     * The value of its label qits.platform.deployments.application, as listSwarms has it.
+     */
+    application: string;
+};
+
+/**
+ * A task of Swarm. Health and outOfMemory come from the agent of its node: none and false when that does not say.
+ */
+export type ServiceTask = {
+    id: string;
+    slot: number;
+    /**
+     * Where it is. Null: nowhere yet.
+     */
+    node: ServiceTaskNode | null;
+    /**
+     * What Swarm wants of it, for example running or shutdown.
+     */
+    wanted: string;
+    /**
+     * Swarm's word, for example running, preparing or failed.
+     */
+    state: string;
+    since: string | null;
+    error: string | null;
+    image: string;
+    /**
+     * The id of its container.
+     */
+    container: string | null;
+    health: ContainerHealth;
+    exitCode: number | null;
+    /**
+     * Its container ended because it needed more than memoryMb.
+     */
+    outOfMemory: boolean;
+};
+
+export type ServiceTaskNode = {
+    /**
+     * Its id in the swarm.
+     */
+    id: string;
+    /**
+     * Null when the swarm does not have it any more.
+     */
+    hostname: string | null;
+    /**
+     * The name of the target that it is, if it is a node here.
+     */
+    target: string | null;
+};
+
+export type ServiceUpdate = {
+    order?: ServiceUpdateOrder;
+    /**
+     * How long Swarm watches a new task before the next one. A failure in this time rolls back.
+     */
+    monitorSeconds?: number;
+};
+
+/**
+ * start-first: the new task runs before the old one ends. stop-first when left out.
+ */
+export type ServiceUpdateOrder = 'start-first' | 'stop-first';
+
+/**
+ * Docker's own UpdateStatus.
+ */
+export type ServiceUpdateStatus = {
+    /**
+     * Docker's word, for example updating, completed or rollback_completed.
+     */
+    state: string;
+    startedAt: string | null;
+    message: string | null;
+};
+
+/**
+ * What differs in every version and means nothing to the program. When nothing else differs, the tasks run on.
+ */
+export type ServiceVolatile = {
+    /**
+     * Names of variables in environment.
+     */
+    environment?: Array<string>;
+    /**
+     * Names of labels in containerLabels.
+     */
+    containerLabels?: Array<string>;
+};
+
+/**
+ * A volume of the machine that the service runs on. It keeps the service there.
+ */
+export type ServiceVolume = {
+    /**
+     * Its name in Docker. One that is missing is made. Names that begin with nodes- are refused.
+     */
+    name: string;
+    /**
+     * Where it is in the container: absolute, not /, and each path once.
+     */
+    path: string;
+    readOnly?: boolean;
+};
+
+/**
+ * ended: it is removed. released: it is handed back.
+ */
+export type ServiceWanted = 'running' | 'ended' | 'released';
+
+/**
+ * Two ranges that overlap and must not. first is that of a swarm, of a switch, or a setting.
+ */
+export type SubnetConflict = {
+    first: SubnetUse;
+    second: SubnetUse;
+};
+
+/**
+ * swarm: the range of a swarm. new-swarm: that of a switch that has not ended. setting: that of putSwarmSubnet, only in settingConflicts and in the refusal of a switch. network: a Docker network. local-network: one that a machine is in. vpn: the network of this project, or the one before it.
+ */
+export type SubnetKind = 'swarm' | 'new-swarm' | 'setting' | 'network' | 'local-network' | 'vpn';
+
+export type SubnetOverview = {
+    /**
+     * Every node, in the order and with the nodes of listNodes.
+     */
+    nodes: Array<NodeSubnets>;
+    /**
+     * Every conflict of a swarm or of a switch that has not ended. By the last known values, also of nodes that are away.
+     */
+    conflicts: Array<SubnetConflict>;
+    /**
+     * A subnet for the next swarm: the first /20 of 172.16.0.0/16 that overlaps with nothing known. Null: none is free.
+     */
+    suggested: SwarmSubnet | null;
+};
+
+export type SubnetUse = {
+    kind: SubnetKind;
+    subnet: string;
+    /**
+     * The id of the swarm, the name of the Docker network or of the VPN, or the interface. Null for new-swarm and setting.
+     */
+    name: string | null;
+    /**
+     * The nodes that use it: of a swarm its nodes, of a network those that have it. Empty for a VPN.
+     */
+    nodes: Array<NodeRef>;
+};
+
+/**
  * A direct connection that a test showed to work, in the one direction that it needs.
  */
 export type Suggestion = {
@@ -1261,6 +2482,142 @@ export type Suggestion = {
 };
 
 export type SuggestionState = 'open' | 'accepted' | 'dismissed';
+
+export type Swarm = {
+    /**
+     * The one that Docker gives it.
+     */
+    id: string;
+    /**
+     * The one manager whose agent carries out what is wanted. Another one takes over once it has not called for 4 minutes. Null: there never was one that could.
+     */
+    actingManager: NodeRef | null;
+    /**
+     * No manager has called for 60 s.
+     */
+    away: boolean;
+    /**
+     * How many managers it has.
+     */
+    managers: number;
+    /**
+     * By host name.
+     */
+    nodes: Array<SwarmNode>;
+    /**
+     * The DNS servers of the acting manager's machine.
+     */
+    upstreamDns: Array<string>;
+    /**
+     * What can be taken over, by name.
+     */
+    unmanaged: Array<UnmanagedService>;
+};
+
+export type SwarmNode = {
+    /**
+     * Its id in the swarm.
+     */
+    id: string;
+    hostname: string;
+    /**
+     * manager or worker.
+     */
+    role: string;
+    /**
+     * Docker's word, for example ready or down.
+     */
+    state: string;
+    /**
+     * active, pause or drain.
+     */
+    availability: string;
+    /**
+     * The node of this network that it is. Null: it has none, or its agent has not reported.
+     */
+    node: NodeRef | null;
+};
+
+export type SwarmRange = {
+    subnets: Array<string>;
+    /**
+     * The prefix length of the subnet that each network gets.
+     */
+    networkSize: number;
+};
+
+export type SwarmRole = 'manager' | 'worker';
+
+export type SwarmSubnet = {
+    subnet: string;
+    /**
+     * The prefix length of the subnet that each network of the swarm gets from it.
+     */
+    networkSize: number;
+};
+
+export type SwarmSubnetRequest = {
+    /**
+     * An IPv4 prefix without host bits, such as 172.16.0.0/20, inside 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 or 100.64.0.0/10. listSubnets suggests one.
+     */
+    subnet: string;
+    /**
+     * The prefix length of the subnet that each network gets from it, longer than that of subnet. 24 when it is left out.
+     */
+    networkSize?: number;
+};
+
+export type SwarmSwitch = {
+    id: string;
+    subnet: string;
+    networkSize: number;
+    state: SwarmSwitchState;
+    /**
+     * Why it failed.
+     */
+    problem: string | null;
+    requestedAt: string;
+    requestedBy: string;
+    /**
+     * Null while it is requested or running.
+     */
+    endedAt: string | null;
+};
+
+/**
+ * requested: the agent has not said yet that it has begun. It fails after 3 minutes. running: it has begun. It fails after 10 minutes. done: the node is a swarm. failed: see problem. It can be requested again.
+ */
+export type SwarmSwitchState = 'requested' | 'running' | 'done' | 'failed';
+
+export type TaskContainer = {
+    id: string;
+    /**
+     * The id of the task.
+     */
+    task: string;
+    /**
+     * Docker's word for it, for example running or exited.
+     */
+    state: string;
+    health: ContainerHealth;
+    exitCode: number | null;
+    outOfMemory: boolean;
+};
+
+/**
+ * A service that somebody else started and nobody has taken over.
+ */
+export type UnmanagedService = {
+    /**
+     * Its name in Docker.
+     */
+    name: string;
+    /**
+     * The value of its label qits.platform.deployments.application. takeOverService takes it.
+     */
+    application: string;
+    image: string;
+};
 
 export type WantedContainer = {
     id: string;
@@ -1291,8 +2648,29 @@ export type WantedList = {
     revision: number;
     network: WantedNetwork;
     containers: Array<WantedContainer>;
+    /**
+     * The services of the node's swarm. Empty for every node but its acting manager.
+     */
+    services: Array<WantedService>;
     removals: Array<WantedRemoval>;
     logs: Array<LogQuestion>;
+    /**
+     * A switch that has not ended. Null: none.
+     */
+    newSwarm: NewSwarm | null;
+};
+
+export type WantedDirectory = {
+    /**
+     * Below /srv/<one segment>, or that itself. The agent checks it again, and refuses a symlink in it.
+     */
+    source: string;
+    path: string;
+    readOnly: boolean;
+    /**
+     * Docker makes the source when it is missing. Without it a missing source fails the container.
+     */
+    create: boolean;
 };
 
 export type WantedMount = {
@@ -1334,6 +2712,55 @@ export type WantedRestart = {
     maximumRetries: number;
 };
 
+export type WantedService = {
+    id: string;
+    generation: number;
+    operation: ServiceOperation;
+    wanted: ServiceWanted;
+    consumer: string;
+    /**
+     * Null until a takeover is done.
+     */
+    name: string | null;
+    /**
+     * Only of one that was taken over.
+     */
+    application: string | null;
+    /**
+     * Null until a takeover is done.
+     */
+    replicas: number | null;
+    /**
+     * The service has the result of this generation. It is not applied any more, but for recreate.
+     */
+    settled: boolean;
+    /**
+     * Some manager reported that it has begun this generation.
+     */
+    begun: boolean;
+    /**
+     * The definition got healthy, so the service is made again when it is gone.
+     */
+    recreate: boolean;
+    /**
+     * The machines of the swarm that have all volumes of the definition, by their ids in it. Empty without volumes.
+     */
+    dataNodes: Array<string>;
+    /**
+     * Null after a takeover, until the first one.
+     */
+    definition: ServiceDefinition | null;
+    secretNames: Array<string>;
+    /**
+     * {"secrets": {name: value}, "registryLogin": {"username", "password"} or null, "files": {secret: content}} as JSON, in an anonymous NaCl box for sealedFor, base64. Null when the request has none of them, or was not sealed for this node: secretNames and secretFiles say what is missing.
+     */
+    sealed: string | null;
+    /**
+     * The sealingKey that it is sealed with.
+     */
+    sealedFor: string | null;
+};
+
 /**
  * The request without its secrets. Null is what the request left out.
  */
@@ -1361,6 +2788,7 @@ export type WantedSpec = {
     imageBuilds: boolean;
     volumes: Array<WantedMount>;
     sharedVolumes: Array<WantedMount>;
+    directories: Array<WantedDirectory>;
 };
 
 export type GetAgentProgramData = {
@@ -1931,6 +3359,125 @@ export type PutMemoryLimitResponses = {
 
 export type PutMemoryLimitResponse = PutMemoryLimitResponses[keyof PutMemoryLimitResponses];
 
+export type ListSubnetsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/subnets';
+};
+
+export type ListSubnetsErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+};
+
+export type ListSubnetsResponses = {
+    /**
+     * The subnets
+     */
+    200: SubnetOverview;
+};
+
+export type ListSubnetsResponse = ListSubnetsResponses[keyof ListSubnetsResponses];
+
+export type PutSwarmSubnetData = {
+    body: SwarmSubnetRequest;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/swarm-subnet';
+};
+
+export type PutSwarmSubnetErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+    /**
+     * in-swarm: the node is in a swarm, whose subnet Docker cannot change; switch-running: a switch of the node still runs
+     */
+    409: Problem;
+};
+
+export type PutSwarmSubnetError = PutSwarmSubnetErrors[keyof PutSwarmSubnetErrors];
+
+export type PutSwarmSubnetResponses = {
+    /**
+     * The node with its new setting
+     */
+    200: NodeSubnets;
+};
+
+export type PutSwarmSubnetResponse = PutSwarmSubnetResponses[keyof PutSwarmSubnetResponses];
+
+export type CreateNodeSwarmData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/swarm';
+};
+
+export type CreateNodeSwarmErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+    /**
+     * platform-host: the machine of the platform keeps its swarm; in-swarm: the node is in a swarm, or Swarm there is not inactive; switch-running: the last switch still runs; no-subnet: none is set; no-docker: Docker does not answer there, or there is none; subnets-unknown: a joined node has not reported its subnets lately; subnet-conflict: the subnet overlaps with others, which are in conflicts
+     */
+    409: Problem;
+    /**
+     * node-away: the node has not joined, or its agent does not call
+     */
+    503: Problem;
+};
+
+export type CreateNodeSwarmError = CreateNodeSwarmErrors[keyof CreateNodeSwarmErrors];
+
+export type CreateNodeSwarmResponses = {
+    /**
+     * The switch is requested. It is in switch
+     */
+    202: NodeSubnets;
+};
+
+export type CreateNodeSwarmResponse = CreateNodeSwarmResponses[keyof CreateNodeSwarmResponses];
+
 export type CreateJoinTokenData = {
     body: JoinTokenRequest;
     path?: never;
@@ -2392,15 +3939,15 @@ export type PutContainerErrors = {
      */
     401: unknown;
     /**
-     * The caller has none of the roles
+     * directory-refused: the request has a directory that is not in /srv/<project>, with the project that the caller's token names, or the token names none. A caller with none of the roles gets a 403 too, but from the check of its token, with another body
      */
-    403: unknown;
+    403: Problem;
     /**
      * unknown-node: the request names a node that is not known
      */
     404: Problem;
     /**
-     * no-space: no node has so much free memory, and the message says how much there is; node-unfit: the named node, or the one that it is on, is away or has no Docker or no /dev/kvm; ended: a container with this id was given up, take another id
+     * no-space: no node has so much free memory, and the message says how much there is; node-unfit: the named node, or the one that it is on, is away or has no Docker or no /dev/kvm, or the request has directories and the agent there is from before them; ended: a container with this id was given up, take another id
      */
     409: Problem;
 };
@@ -2446,7 +3993,7 @@ export type StartContainerErrors = {
      */
     404: Problem;
     /**
-     * no-space: its node has not so much free memory; node-unfit: its node is away, or has no Docker; secrets-lost: the node has another key than the one that the secrets were sealed with, so request it again with putContainer; ended: it was given up
+     * no-space: its node has not so much free memory; node-unfit: its node is away, or has no Docker, or the request has directories and the agent there is from before them; secrets-lost: the node has another key than the one that the secrets were sealed with, so request it again with putContainer; ended: it was given up
      */
     409: Problem;
 };
@@ -2694,7 +4241,7 @@ export type RemoveOrphanData = {
          */
         node: string;
         /**
-         * container or volume
+         * container, volume or service
          */
         kind: OrphanKind;
         /**
@@ -2720,7 +4267,7 @@ export type RemoveOrphanErrors = {
      */
     403: unknown;
     /**
-     * unknown-node, or unknown-orphan: there is none, or it belongs to a container
+     * unknown-node, or unknown-orphan: there is none, or it belongs to a container, or it is a service that somebody requested
      */
     404: Problem;
 };
@@ -2735,6 +4282,487 @@ export type RemoveOrphanResponses = {
 };
 
 export type RemoveOrphanResponse = RemoveOrphanResponses[keyof RemoveOrphanResponses];
+
+export type ListServicesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only those of this swarm, by its id or the target of a node that is a manager in it.
+         */
+        swarm?: string;
+        /**
+         * Only those of this consumer.
+         */
+        consumer?: string;
+    };
+    url: '/nodes/api/services';
+};
+
+export type ListServicesErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-swarm: no swarm has this id, and no manager of one this name
+     */
+    404: Problem;
+};
+
+export type ListServicesError = ListServicesErrors[keyof ListServicesErrors];
+
+export type ListServicesResponses = {
+    /**
+     * The oldest request first
+     */
+    200: Array<Service>;
+};
+
+export type ListServicesResponse = ListServicesResponses[keyof ListServicesResponses];
+
+export type RemoveServiceData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        service: string;
+    };
+    query?: never;
+    url: '/nodes/api/services/{service}';
+};
+
+export type RemoveServiceErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-service: none has this id, or it was removed or handed back and is gone
+     */
+    404: Problem;
+    /**
+     * ended: it is being handed back
+     */
+    409: Problem;
+};
+
+export type RemoveServiceError = RemoveServiceErrors[keyof RemoveServiceErrors];
+
+export type RemoveServiceResponses = {
+    /**
+     * It is ending. It disappears once the acting manager has confirmed it
+     */
+    202: Service;
+    /**
+     * It is gone: no manager had heard of it yet
+     */
+    204: void;
+};
+
+export type RemoveServiceResponse = RemoveServiceResponses[keyof RemoveServiceResponses];
+
+export type GetServiceData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        service: string;
+    };
+    query?: never;
+    url: '/nodes/api/services/{service}';
+};
+
+export type GetServiceErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-service: none has this id, or it was removed or handed back and is gone
+     */
+    404: Problem;
+};
+
+export type GetServiceError = GetServiceErrors[keyof GetServiceErrors];
+
+export type GetServiceResponses = {
+    /**
+     * The service
+     */
+    200: Service;
+};
+
+export type GetServiceResponse = GetServiceResponses[keyof GetServiceResponses];
+
+export type PutServiceData = {
+    body: ServiceRequest;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        service: string;
+    };
+    query?: never;
+    url: '/nodes/api/services/{service}';
+};
+
+export type PutServiceErrors = {
+    /**
+     * invalid-request: the message says what is wrong. It never repeats a value of the request that is secret
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-swarm, or unknown-node: the request names one that is not known
+     */
+    404: Problem;
+    /**
+     * update-running: the generation before has begun and has no result yet, or it is a takeover that is not done; name-taken: another service here has the name in this swarm; name-fixed: the name or the swarm of a service cannot change; swarm-away: the request has secrets, and no manager of the swarm has ever reported a key for them; too-large: the definitions in this swarm are together larger than its agent reads; ended: it is removed or handed back
+     */
+    409: Problem;
+};
+
+export type PutServiceError = PutServiceErrors[keyof PutServiceErrors];
+
+export type PutServiceResponses = {
+    /**
+     * It was known. It is as requested now
+     */
+    200: Service;
+    /**
+     * It is new. The acting manager takes it over
+     */
+    201: Service;
+};
+
+export type PutServiceResponse = PutServiceResponses[keyof PutServiceResponses];
+
+export type ListServiceResultsData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        service: string;
+    };
+    query?: {
+        /**
+         * Only those with this word of the caller.
+         */
+        deployment?: string;
+    };
+    url: '/nodes/api/services/{service}/results';
+};
+
+export type ListServiceResultsErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-service: none has this id, or it was removed or handed back and is gone
+     */
+    404: Problem;
+};
+
+export type ListServiceResultsError = ListServiceResultsErrors[keyof ListServiceResultsErrors];
+
+export type ListServiceResultsResponses = {
+    /**
+     * The newest first
+     */
+    200: Array<ServiceResult>;
+};
+
+export type ListServiceResultsResponse = ListServiceResultsResponses[keyof ListServiceResultsResponses];
+
+export type RestartServiceData = {
+    body?: ServiceRestart;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        service: string;
+    };
+    query?: never;
+    url: '/nodes/api/services/{service}/restart';
+};
+
+export type RestartServiceErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-service: none has this id, or it was removed or handed back and is gone
+     */
+    404: Problem;
+    /**
+     * update-running: the generation before has no result yet; name-fixed: its takeover failed, so there is nothing to restart; ended: it is removed or handed back
+     */
+    409: Problem;
+};
+
+export type RestartServiceError = RestartServiceErrors[keyof RestartServiceErrors];
+
+export type RestartServiceResponses = {
+    /**
+     * The service
+     */
+    200: Service;
+};
+
+export type RestartServiceResponse = RestartServiceResponses[keyof RestartServiceResponses];
+
+export type PutServiceReplicasData = {
+    body: ServiceReplicas;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        service: string;
+    };
+    query?: never;
+    url: '/nodes/api/services/{service}/replicas';
+};
+
+export type PutServiceReplicasErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-service: none has this id, or it was removed or handed back and is gone
+     */
+    404: Problem;
+    /**
+     * update-running: the generation before has no result yet; name-fixed: its takeover failed, so there is nothing to scale; ended: it is removed or handed back
+     */
+    409: Problem;
+};
+
+export type PutServiceReplicasError = PutServiceReplicasErrors[keyof PutServiceReplicasErrors];
+
+export type PutServiceReplicasResponses = {
+    /**
+     * The service
+     */
+    200: Service;
+};
+
+export type PutServiceReplicasResponse = PutServiceReplicasResponses[keyof PutServiceReplicasResponses];
+
+export type TakeOverServiceData = {
+    body: ServiceTakeover;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        service: string;
+    };
+    query?: never;
+    url: '/nodes/api/services/{service}/takeover';
+};
+
+export type TakeOverServiceErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-swarm: no swarm has this id, and no manager of one this name
+     */
+    404: Problem;
+    /**
+     * name-taken: another service here has taken it over already, or this id is one that was requested; name-fixed: this id has taken over another one; ended: it is removed or handed back
+     */
+    409: Problem;
+};
+
+export type TakeOverServiceError = TakeOverServiceErrors[keyof TakeOverServiceErrors];
+
+export type TakeOverServiceResponses = {
+    /**
+     * It was known
+     */
+    200: Service;
+    /**
+     * The acting manager takes it over
+     */
+    201: Service;
+};
+
+export type TakeOverServiceResponse = TakeOverServiceResponses[keyof TakeOverServiceResponses];
+
+export type HandBackServiceData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        service: string;
+    };
+    query?: never;
+    url: '/nodes/api/services/{service}/handback';
+};
+
+export type HandBackServiceErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-service: none has this id, or it was removed or handed back and is gone
+     */
+    404: Problem;
+    /**
+     * ended: it is being removed
+     */
+    409: Problem;
+};
+
+export type HandBackServiceError = HandBackServiceErrors[keyof HandBackServiceErrors];
+
+export type HandBackServiceResponses = {
+    /**
+     * It is ending here. It disappears once the acting manager has confirmed it
+     */
+    202: Service;
+    /**
+     * It is unknown here: no manager had heard of it yet
+     */
+    204: void;
+};
+
+export type HandBackServiceResponse = HandBackServiceResponses[keyof HandBackServiceResponses];
+
+export type ListSwarmsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/swarms';
+};
+
+export type ListSwarmsErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+};
+
+export type ListSwarmsResponses = {
+    /**
+     * By id
+     */
+    200: Array<Swarm>;
+};
+
+export type ListSwarmsResponse = ListSwarmsResponses[keyof ListSwarmsResponses];
+
+export type ListSwarmVolumeNodesData = {
+    body?: never;
+    path: {
+        /**
+         * Its id in Docker, or the target of a node that is a manager in it, by its name in qits-system or its id.
+         */
+        swarm: string;
+    };
+    query: {
+        /**
+         * The name of the volume in Docker.
+         */
+        name: string;
+    };
+    url: '/nodes/api/swarms/{swarm}/volumes';
+};
+
+export type ListSwarmVolumeNodesErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-swarm: no swarm has this id, and no manager of one this name
+     */
+    404: Problem;
+};
+
+export type ListSwarmVolumeNodesError = ListSwarmVolumeNodesErrors[keyof ListSwarmVolumeNodesErrors];
+
+export type ListSwarmVolumeNodesResponses = {
+    /**
+     * By host name
+     */
+    200: Array<SwarmNode>;
+};
+
+export type ListSwarmVolumeNodesResponse = ListSwarmVolumeNodesResponses[keyof ListSwarmVolumeNodesResponses];
 
 export type GetAgentPeersData = {
     body?: never;
@@ -2998,6 +5026,58 @@ export type PutAgentContainerInspectResponses = {
 };
 
 export type PutAgentContainerInspectResponse = PutAgentContainerInspectResponses[keyof PutAgentContainerInspectResponses];
+
+export type PutAgentServiceInspectData = {
+    body: ServiceInspect;
+    headers: {
+        /**
+         * The agent's signed token, a JWT with EdDSA (docs/contract.md). It works once.
+         */
+        'Nodes-Agent-Token': string;
+        /**
+         * Its hash, as inspectHash in the report has it. Left out, it is the SHA-256 of the body.
+         */
+        'Inspect-Hash'?: string;
+    };
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        service: string;
+    };
+    query?: never;
+    url: '/nodes/api/agent/services/{service}/inspect';
+};
+
+export type PutAgentServiceInspectErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * agent-refused: no such node, or not its signature; clock-skew, with serverTime; or token-replayed
+     */
+    401: Problem;
+    /**
+     * unknown-service: the last report of the node does not have it, or the node is not the acting manager
+     */
+    404: Problem;
+    /**
+     * rate-limited: too many calls, try again after Retry-After
+     */
+    429: Problem;
+};
+
+export type PutAgentServiceInspectError = PutAgentServiceInspectErrors[keyof PutAgentServiceInspectErrors];
+
+export type PutAgentServiceInspectResponses = {
+    /**
+     * It replaces the last one
+     */
+    204: void;
+};
+
+export type PutAgentServiceInspectResponse = PutAgentServiceInspectResponses[keyof PutAgentServiceInspectResponses];
 
 export type PutAgentContainerLogsData = {
     body: ContainerLogs;

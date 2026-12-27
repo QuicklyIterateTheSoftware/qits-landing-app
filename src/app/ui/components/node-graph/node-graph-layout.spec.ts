@@ -1,4 +1,4 @@
-import { CARD, lineBetween, placeNodes } from './node-graph-layout';
+import { CARD, ROOM, lineBetween, placeNodes } from './node-graph-layout';
 
 describe('placeNodes', () => {
   it('places nothing for no node', () => {
@@ -9,7 +9,7 @@ describe('placeNodes', () => {
     const { places, width, height } = placeNodes(2);
     expect(places[0]).toEqual({ x: 0, y: 0 });
     expect(places[1].y).toBe(0);
-    expect([width, height]).toEqual([places[1].x + CARD.width, CARD.height]);
+    expect([width, height]).toEqual([places[1].x + CARD.width, ROOM]);
   });
 
   it.each([3, 4, 5, 8, 12, 20])('keeps %i cards apart and inside the drawing', (count) => {
@@ -19,9 +19,9 @@ describe('placeNodes', () => {
       expect(a.x).toBeGreaterThanOrEqual(0);
       expect(a.y).toBeGreaterThanOrEqual(0);
       expect(a.x + CARD.width).toBeLessThanOrEqual(width + 1);
-      expect(a.y + CARD.height).toBeLessThanOrEqual(height + 1);
+      expect(a.y + ROOM).toBeLessThanOrEqual(height + 1);
       for (const b of places.slice(index + 1)) {
-        const apart = Math.abs(a.x - b.x) >= CARD.width || Math.abs(a.y - b.y) >= CARD.height;
+        const apart = Math.abs(a.x - b.x) >= CARD.width || Math.abs(a.y - b.y) >= ROOM;
         expect(apart, `${index}`).toBe(true);
       }
     }
@@ -29,8 +29,14 @@ describe('placeNodes', () => {
 });
 
 describe('lineBetween', () => {
-  it.each([3, 4, 5, 6])('leaves room for the word on every line between %i cards', (count) => {
-    const boxes = placeNodes(count).places.map((place) => ({ ...place, ...CARD }));
+  it.each(
+    [3, 4, 5, 6].flatMap((count) => [CARD.height, ROOM].map((height) => [count, height] as const)),
+  )('leaves room for the word on every line between %i cards of %i px', (count, height) => {
+    const boxes = placeNodes(count).places.map((place) => ({
+      ...place,
+      width: CARD.width,
+      height,
+    }));
     for (const [index, a] of boxes.entries()) {
       const b = boxes[(index + 1) % count];
       const { middle } = lineBetween(a, b);

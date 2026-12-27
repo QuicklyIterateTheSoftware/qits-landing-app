@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject } from '@angular/core';
+import { AssigneeFilter } from '$core/work/assignee-filter';
 import { SelectedWork } from '$core/work/selected-work';
 import { Spinner } from '$ui/components/spinner/spinner';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -26,8 +27,9 @@ import { WorkList } from '$patterns/work/work-list/work-list';
 })
 export class WorkArchivePage {
   protected readonly work = inject(SelectedWork);
+  private readonly filter = inject(AssigneeFilter);
 
-  protected readonly archived = computed(() => this.work.graph().tree('archive'));
+  protected readonly archived = computed(() => this.filter.graph().tree('archive'));
 
   constructor() {
     // The open project's work is read once a page wants it (`SelectedWork`, qits-2146); the

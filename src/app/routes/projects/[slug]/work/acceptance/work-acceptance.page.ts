@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { AssigneeFilter } from '$core/work/assignee-filter';
 import { InProgressViewStore } from '$core/work/in-progress-view';
 import { SelectedWork } from '$core/work/selected-work';
 import { Spinner } from '$ui/components/spinner/spinner';
@@ -34,10 +35,11 @@ import { WorkList } from '$patterns/work/work-list/work-list';
 })
 export class WorkAcceptancePage {
   protected readonly work = inject(SelectedWork);
+  private readonly filter = inject(AssigneeFilter);
   private readonly views = inject(InProgressViewStore);
 
   protected readonly acceptance = computed(() =>
-    this.work.graph().tree('acceptance', { withoutEpicBoards: this.views.view() === 'epics' }),
+    this.filter.graph().tree('acceptance', { withoutEpicBoards: this.views.view() === 'epics' }),
   );
 
   constructor() {

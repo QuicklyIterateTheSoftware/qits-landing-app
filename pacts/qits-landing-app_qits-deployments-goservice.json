@@ -6146,10 +6146,12 @@
                 "application": "contract-app",
                 "difference": "none",
                 "differenceSince": null,
+                "expected": false,
                 "host": "contract.public.wohlben.eu",
                 "lastRequestAt": null,
                 "live": false,
                 "liveSince": null,
+                "onDemand": false,
                 "path": "/closed",
                 "project": "contract",
                 "refused": true,
@@ -6161,10 +6163,12 @@
                 "application": "contract-app",
                 "difference": "down",
                 "differenceSince": "2026-01-01T00:00:00Z",
+                "expected": true,
                 "host": "contract.public.wohlben.eu",
                 "lastRequestAt": null,
                 "live": false,
                 "liveSince": null,
+                "onDemand": false,
                 "path": "/down",
                 "project": "contract",
                 "refused": false,
@@ -6176,10 +6180,12 @@
                 "application": "contract-app",
                 "difference": "none",
                 "differenceSince": null,
+                "expected": true,
                 "host": "contract.public.wohlben.eu",
                 "lastRequestAt": "2026-01-01T00:00:00Z",
                 "live": true,
                 "liveSince": "2026-01-01T00:00:00Z",
+                "onDemand": false,
                 "path": "/join",
                 "project": "contract",
                 "refused": false,
@@ -6191,10 +6197,12 @@
                 "application": "contract-app",
                 "difference": "undeclared",
                 "differenceSince": "2026-01-01T00:00:00Z",
+                "expected": false,
                 "host": "contract.public.wohlben.eu",
                 "lastRequestAt": "2026-01-01T00:00:00Z",
                 "live": true,
                 "liveSince": "2026-01-01T00:00:00Z",
+                "onDemand": false,
                 "path": "/old",
                 "project": "contract",
                 "refused": false,
@@ -6259,6 +6267,14 @@
                             }
                           ]
                         },
+                        "$.expected": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.host": {
                           "combine": "AND",
                           "matchers": [
@@ -6268,6 +6284,14 @@
                           ]
                         },
                         "$.live": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.onDemand": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -6336,6 +6360,14 @@
                             }
                           ]
                         },
+                        "$.expected": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.host": {
                           "combine": "AND",
                           "matchers": [
@@ -6345,6 +6377,14 @@
                           ]
                         },
                         "$.live": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.onDemand": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -6421,6 +6461,14 @@
                             }
                           ]
                         },
+                        "$.expected": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.host": {
                           "combine": "AND",
                           "matchers": [
@@ -6446,6 +6494,14 @@
                           ]
                         },
                         "$.liveSince": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.onDemand": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -6530,6 +6586,14 @@
                             }
                           ]
                         },
+                        "$.expected": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.host": {
                           "combine": "AND",
                           "matchers": [
@@ -6555,6 +6619,14 @@
                           ]
                         },
                         "$.liveSince": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.onDemand": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -6613,6 +6685,209 @@
                       }
                     }
                   ]
+                }
+              ]
+            },
+            "$.port": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-deployments-goservice",
+            "operationId": "getPublicEdge"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-public-edge",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-public-edge: getPublicEdge",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a public ingress with a path that opens on demand"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/deployments/api/public-edge"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "askedAt": "2026-01-01T00:00:00Z",
+            "edgeStartedAt": "2026-01-01T00:00:00Z",
+            "paths": [
+              {
+                "application": "contract-app",
+                "difference": "none",
+                "differenceSince": null,
+                "expected": true,
+                "host": "contract.public.wohlben.eu",
+                "lastRequestAt": null,
+                "live": false,
+                "liveSince": null,
+                "onDemand": true,
+                "path": "/connect",
+                "project": "contract",
+                "refused": false,
+                "requests": null,
+                "requestsPerSecond": null,
+                "url": "https://contract.public.wohlben.eu:8443/connect"
+              }
+            ],
+            "port": 8443,
+            "state": "ok"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.askedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.edgeStartedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.paths": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.paths[*].application": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.paths[*].difference": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.paths[*].expected": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.paths[*].host": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.paths[*].live": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.paths[*].onDemand": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.paths[*].path": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.paths[*].project": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.paths[*].refused": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.paths[*].url": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },

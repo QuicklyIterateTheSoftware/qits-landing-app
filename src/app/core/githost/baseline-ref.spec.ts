@@ -1,6 +1,7 @@
 import {
   baselineImagePath,
-  isShownAsImage,
+  baselinePagePath,
+  isShownAsPicture,
   parseBaselineRef,
   withBaselineLabels,
 } from './baseline-ref';
@@ -37,10 +38,21 @@ describe('baseline references (qits-3013)', () => {
   });
 
   it('shows real images and references to images as images, nothing else', () => {
-    expect(isShownAsImage(IMAGE)).toBe(true);
-    expect(isShownAsImage(REF)).toBe(true);
-    expect(isShownAsImage('.baselines/src/testing/browser/freezes/manifest.json.ref')).toBe(false);
-    expect(isShownAsImage('README.md')).toBe(false);
+    expect(isShownAsPicture(IMAGE)).toBe(true);
+    expect(isShownAsPicture(REF)).toBe(true);
+    expect(isShownAsPicture('.baselines/src/testing/browser/freezes/manifest.json.ref')).toBe(
+      false,
+    );
+    expect(isShownAsPicture('README.md')).toBe(false);
+  });
+
+  it('names the frozen page a reference stands for (qits-5501)', () => {
+    const page = 'src/testing/browser/freezes/work/board-desktop-light.html';
+    expect(baselinePagePath(`.baselines/${page}.ref`)).toBe(page);
+    expect(isShownAsPicture(`.baselines/${page}.ref`)).toBe(true);
+    for (const path of [page, REF, '.baselines/freezes/manifest.json.ref', null]) {
+      expect(baselinePagePath(path)).toBeNull();
+    }
   });
 
   it('parses exactly one line of sha256 and size', () => {

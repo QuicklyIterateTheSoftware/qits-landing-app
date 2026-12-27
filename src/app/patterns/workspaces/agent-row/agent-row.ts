@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
-import { SelectedWork } from '$core/work/selected-work';
 import { unmetNeeds } from '$core/work/work-needs';
 import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';
+import { agentItemNeeds } from '$core/workspaces/agent-item-needs';
 import {
   activityLabel,
   agentName,
@@ -10,7 +10,8 @@ import {
   awaitedLabel,
   runStateLabel,
 } from '$core/workspaces/agent-labels';
-import type { ProjectStatusAgent, SlotAgent } from '$core/workspaces/agents.consumes';
+import { projectOfAgent } from '$core/workspaces/agent-lists';
+import type { ListedAgent, SlotAgent } from '$core/workspaces/agents.consumes';
 import { AdhocLead } from '$patterns/workspaces/adhoc-lead/adhoc-lead';
 import { AgentNeeds } from '$patterns/workspaces/agent-needs/agent-needs';
 import { AdminMark } from '$ui/components/admin-mark/admin-mark';
@@ -18,22 +19,22 @@ import { Chip, type ChipTone } from '$ui/components/chip/chip';
 
 /**
  * The agents a row shows, as their reads cut them (qits-2143): the Agents page's ACTIVE agents
- * (`PROJECT_AGENTS`) and a slot's hosted agents (`LIST_SLOT_AGENTS`). Typed from the consumed client
+ * (`LIST_ALL_ACTIVE_AGENTS`) and a slot's hosted agents (`LIST_SLOT_AGENTS`). Typed from the consumed client
  * answers, so a field the row shows is one those reads, and their pacts, hold.
  */
-export type AgentRowAgent = ProjectStatusAgent | SlotAgent;
+export type AgentRowAgent = ListedAgent | SlotAgent;
 
 /** A lifecycle state's chip tone. */
 const STATE_TONES: Readonly<Record<string, ChipTone>> = { ACTIVE: 'ok', OBSOLETE: 'neutral' };
 
 /**
  * One agent, as the Agents and slot pages list it (qits-workspaces-frontend's agent rows): its
- * work item's qualified id, a link to the agent's page (`/projects/<slug>/agents/<agent id>`, epic
- * qits-1681; the declared exit `open-agent-row` `open`, epic qits-2000), the item's title, its state and run state, what it is doing, and — on a line of its own
+ * work item's qualified id, a link to the agent's page (`/agents/<agent id>`, epic
+ * qits-1681; the declared exit `open-agent-row` `open`, epic qits-2000), the item's title (an agent without an item: its project, qits-5418), its state and run state, what it is doing, and — on a line of its own
  * — what it waits on and since when (qits-1229). "waiting on you" only when it waits for input and
  * declared no wait and its item has no need left unmet: a wait on a release request, a CI run or a
  * work item is not a person's, and an unmet need (qits-2494) shows as what it waits on instead
- * (`app-agent-needs`, from `SelectedWork`'s one read of the project's work).
+ * (`app-agent-needs`, from the row's own read of the item, `agentItemNeeds`).
  * An ad-hoc agent (qits-4758) goes by its name and is marked with who leads it and on which machine
  * (`app-adhoc-lead`). `wrapperBranch` and `harness` show when given. Projected content (the Agents page's waits and
  * attention, `app-agent-status`) goes last.
@@ -75,6 +76,14 @@ const STATE_TONES: Readonly<Record<string, ChipTone>> = { ACTIVE: 'ok', OBSOLETE
           <span class="min-w-0 text-fg" [fieldOf]="agent()" qitsField="entityTitle">{{
             title
           }}</span>
+        }
+        @if (project(); as project) {
+          <span
+            class="text-fg-soft"
+            [fieldOf]="agent()"
+            [qitsField]="{ derived: ['projectSlug', 'repositoryProjectSlug'] }"
+            >{{ project }}</span
+          >
         }
       </div>
       <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-fg-soft">
@@ -122,7 +131,7 @@ const STATE_TONES: Readonly<Record<string, ChipTone>> = { ACTIVE: 'ok', OBSOLETE
           {{ wait }}
         </p>
       }
-      <app-agent-needs [agent]="agent()" />
+      <app-agent-needs [agent]="agent()" [item]="item()" />
       @if (agent().wrapperBranch; as branch) {
         <code
           class="font-mono text-xs text-fg-soft"
@@ -137,8 +146,6 @@ const STATE_TONES: Readonly<Record<string, ChipTone>> = { ACTIVE: 'ok', OBSOLETE
 })
 export class AgentRow {
   readonly agent = input.required<AgentRowAgent>();
-  /** The open project's slug, for the link to the agent's page; no link without it. */
-  readonly slug = input<string | undefined>(undefined);
 
   protected readonly name = computed(() => agentName(this.agent()));
   protected readonly state = computed(() => (this.agent().state ?? 'unknown').toLowerCase());
@@ -146,11 +153,12 @@ export class AgentRow {
     (): ChipTone => STATE_TONES[this.agent().state ?? ''] ?? 'neutral',
   );
   protected readonly runState = computed(() => runStateLabel(this.agent()));
-  private readonly work = inject(SelectedWork);
+  /** Its item with its needs, while they may be what it waits on. */
+  protected readonly item = agentItemNeeds(this.agent);
   private readonly leaders = inject(AdhocLeaders);
   protected readonly doing = computed(() => {
     const agent = this.agent();
-    const needs = unmetNeeds(this.work.entryOf(agent.entityId)?.needs).length;
+    const needs = unmetNeeds(this.item()?.needs).length;
     return awaitedLabel(
       activityLabel(agent.activity, agent.waitingOn, agent.entityStatus, needs),
       this.leaders.opens(agent),
@@ -158,13 +166,18 @@ export class AgentRow {
   });
   protected readonly wait = computed(() => agentWaitLabel(this.agent()));
   protected readonly opening = outcomes('open-agent-row', {
-    open: exit('projects/:slug/releases/agents/:agentId'),
+    open: exit('agents/:agentId'),
   });
 
-  /** The agent page's exit params; none without the slug and the agent's id. */
+  /** The project of an agent that works on no item; an item's id names its own. */
+  protected readonly project = computed(() => {
+    const agent = this.agent();
+    return agent.entityId ? undefined : projectOfAgent(agent);
+  });
+
+  /** The agent page's exit params; none without the agent's id. */
   protected readonly link = computed(() => {
-    const slug = this.slug();
     const agentId = this.agent().agentId?.trim();
-    return slug && agentId ? { slug, agentId } : undefined;
+    return agentId ? { agentId } : undefined;
   });
 }

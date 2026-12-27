@@ -15,7 +15,7 @@ export type EndpointList = {
 
 export type DeclaredEndpoint = {
     /**
-     * The same across the versions of the application, for as long as it declares this endpoint unchanged, and longer for a refused one. undeclared:<service>:<port> for an open port that no deployed release publishes, served:<project>:<path> for a path that is still served and declared no more
+     * The same across the versions of the application, for as long as it declares this endpoint unchanged. undeclared:<service>:<port> for an open port that no deployed release publishes, served:<project>:<path> for a path that is still served and declared no more
      */
     id: string;
     environmentName: string;
@@ -43,18 +43,13 @@ export type DeclaredEndpoint = {
      */
     open: boolean | null;
     /**
-     * The running public ingress serves the path although it should not any more, until it has its new table. Null for a port, and when docker did not say
+     * The path is live at the public ingress although the application does not have it, by what the ingress last said. Null for a port, and while the ingress cannot be asked
      */
     stillServed: boolean | null;
     /**
-     * refused: a person closed it. undeclared: open or still served although no deployed release declares it. allowed: everything else; `refused` says why the application may not have it all the same
+     * undeclared: open or still served although no deployed release declares it. allowed: everything else; `refused` says why the application may not have it all the same
      */
-    state: 'allowed' | 'refused' | 'undeclared';
-    /**
-     * Who refused it or opened it again, null when nobody did
-     */
-    decidedBy: string | null;
-    decidedAt: string | null;
+    state: 'allowed' | 'undeclared';
     /**
      * Why the application does not have the endpoint, null when it does, once it is deployed
      */
@@ -90,6 +85,23 @@ export type PublicEdge = {
      * Sorted by host, path and application
      */
     paths: Array<PublicEdgePath>;
+    /**
+     * Paths that two services of one project claim, by the last good answer. Always empty while the ingress is too old to say so
+     */
+    conflicts: Array<PublicEdgeConflict>;
+};
+
+export type PublicEdgeConflict = {
+    url: string;
+    /**
+     * The application that has the path
+     */
+    holder: string;
+    /**
+     * The application that gets it once the holder is gone
+     */
+    claimant: string;
+    since: string;
 };
 
 export type PublicEdgePath = {
@@ -105,7 +117,7 @@ export type PublicEdgePath = {
     project: string;
     application: string;
     /**
-     * The id that approve and refuse take, as in /deployments/api/endpoints. Null for a path that no release declares
+     * The id in /deployments/api/endpoints. Null for a path that no release declares
      */
     endpointId: string | null;
     /**
@@ -113,11 +125,15 @@ export type PublicEdgePath = {
      */
     expected: boolean;
     /**
+     * The release declares `on_demand: true`: the application opens the path only while somebody needs it. Not live is then no difference, and the path is just closed
+     */
+    onDemand: boolean;
+    /**
      * The application holds a session for the path. Null unless state is ok
      */
     live: boolean | null;
     /**
-     * down: expected and not live. undeclared: live and not expected. unknown: state is not ok
+     * down: expected, not live and not onDemand. undeclared: live and not expected. unknown: state is not ok
      */
     difference: 'none' | 'down' | 'undeclared' | 'unknown';
     /**
@@ -138,13 +154,9 @@ export type PublicEdgePath = {
     requestsPerSecond: number | null;
     lastRequestAt: string | null;
     /**
-     * The application does not have the path: a person refused it, or another reason that /deployments/api/endpoints names
+     * The application does not have the path; /deployments/api/endpoints says why
      */
     refused: boolean;
-    /**
-     * The person who refused it, null when no person did
-     */
-    refusedBy: string | null;
 };
 
 /**
@@ -754,6 +766,10 @@ export type RollbackRequest = {
      * Why, in at most 500 characters. The deployer writes it to its audit log and its rollback event.
      */
     reason: string;
+    /**
+     * Allows the rollback of an application that is stop-first at that version: it is stopped before its successor starts, and does not answer in between. Without it such a rollback is refused with a 409. It never allows a rollback of the deployer itself.
+     */
+    acceptDowntime?: boolean;
 };
 
 export type RollbackResponse = {
@@ -800,6 +816,10 @@ export type SoftwareReleasedEvent = {
     priority?: string | null;
     deployHold?: boolean;
     releaseRequestQualifiedId?: string | null;
+    /**
+     * Names this announcement, in at most 200 characters without the space around them: sent again under the same key it starts nothing. Without a key, or with a blank one, each announcement deploys the version again.
+     */
+    idempotencyKey?: string | null;
 };
 
 export type SplitCheckDto = {
@@ -1162,7 +1182,7 @@ export type RollbackApplicationErrors = {
      */
     404: Message;
     /**
-     * A deployment of it is in flight, nothing of it is ACTIVE, the version never served here or is serving now, it is stop-first or undeclared at that version, no request is on record for it, or it is this deployer itself
+     * A deployment of it is in flight, nothing of it is ACTIVE, the version never served here or is serving now, it is stop-first at that version without acceptDowntime, or undeclared there, no request is on record for it, or it is this deployer itself
      */
     409: Message;
     /**
@@ -1275,6 +1295,10 @@ export type StartApplicationErrors = {
      * A deployment of it is in flight, it has no ACTIVE deployment to start, or it is this deployer itself
      */
     409: Message;
+    /**
+     * The start could not be stored, so nothing was started: ask again
+     */
+    503: Message;
 };
 
 export type StartApplicationError = StartApplicationErrors[keyof StartApplicationErrors];
@@ -1986,7 +2010,7 @@ export type SoftwareReleasedData = {
 
 export type SoftwareReleasedErrors = {
     /**
-     * No repoId or no version
+     * No repoId or no version, a value that cannot be stored, or an idempotencyKey that is on record for another release
      */
     400: Message;
     /**
@@ -1997,13 +2021,17 @@ export type SoftwareReleasedErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * The release could not be stored, so nothing was started: announce it again
+     */
+    503: Message;
 };
 
 export type SoftwareReleasedError = SoftwareReleasedErrors[keyof SoftwareReleasedErrors];
 
 export type SoftwareReleasedResponses = {
     /**
-     * Accepted; the deployment runs on the worker
+     * Stored, and deployed by the worker, also after a restart. An idempotencyKey that is on record already starts nothing
      */
     202: unknown;
 };
@@ -2155,90 +2183,6 @@ export type GetPublicEdgeResponses = {
 };
 
 export type GetPublicEdgeResponse = GetPublicEdgeResponses[keyof GetPublicEdgeResponses];
-
-export type ApproveEndpointData = {
-    body?: never;
-    path: {
-        /**
-         * The endpoint's id, as `qits deployments endpoints list` shows it.
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/deployments/api/endpoints/{id}/approve';
-};
-
-export type ApproveEndpointErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not a person's own sign-in
-     */
-    403: unknown;
-    /**
-     * No such endpoint, or its application no longer declares it
-     */
-    404: Message;
-    /**
-     * The cookie names of all public hosts would be over the limit together, or the table of the public ingress would be too large
-     */
-    409: Message;
-};
-
-export type ApproveEndpointError = ApproveEndpointErrors[keyof ApproveEndpointErrors];
-
-export type ApproveEndpointResponses = {
-    /**
-     * The endpoint with the answer
-     */
-    200: DeclaredEndpoint;
-};
-
-export type ApproveEndpointResponse = ApproveEndpointResponses[keyof ApproveEndpointResponses];
-
-export type RefuseEndpointData = {
-    body?: never;
-    path: {
-        /**
-         * The endpoint's id, as `qits deployments endpoints list` shows it.
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/deployments/api/endpoints/{id}/refuse';
-};
-
-export type RefuseEndpointErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not a person's own sign-in
-     */
-    403: unknown;
-    /**
-     * No such endpoint, or its application no longer declares it
-     */
-    404: Message;
-    /**
-     * No deployed release publishes this port
-     */
-    409: Message;
-};
-
-export type RefuseEndpointError = RefuseEndpointErrors[keyof RefuseEndpointErrors];
-
-export type RefuseEndpointResponses = {
-    /**
-     * The endpoint with the answer
-     */
-    200: DeclaredEndpoint;
-};
-
-export type RefuseEndpointResponse = RefuseEndpointResponses[keyof RefuseEndpointResponses];
 
 export type GetRepositoryActiveDeploymentsData = {
     body?: never;

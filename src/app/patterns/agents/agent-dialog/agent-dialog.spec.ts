@@ -15,12 +15,13 @@ import { AgentDialog } from './agent-dialog';
 /**
  * The agent dialog over qits-projects' recording "a project whose agents qits-workspaces runs":
  * the project's `ui-builder` agent IDLE on `ui-builder-command-1`, beside the desk, each with its
- * agent; its start answers its entry of that list. The terminal's socket is a fake (`WEB_SOCKET`),
+ * agent, opened from another project; its start answers its entry of that list. The terminal's socket is a fake (`WEB_SOCKET`),
  * and so is the event stream (`EVENT_SOURCE`), which a case feeds `NamedAgentStateChanged` frames by
  * hand.
  */
 const STATE = 'a project whose agents qits-workspaces runs';
-const ID = 'qits';
+/** The open project: its doors answer the one agent of the project `qits` (qits-5404). */
+const ID = 'nodes';
 const LIST_URL = `/projects/api/projects/${ID}/agents`;
 const START_URL = (name: string) => `${LIST_URL}/${name}/start`;
 
@@ -105,7 +106,7 @@ interface FakeStream {
 })
 class Host {
   readonly open = signal(true);
-  readonly projectId = 'qits';
+  readonly projectId = ID;
   readonly agent = signal('ui-builder');
   readonly context = signal<OpenedContextFields | null>(CONTEXT);
   readonly contextLoading = signal(false);
@@ -215,7 +216,7 @@ describe('AgentDialog', () => {
     stream.onmessage?.({
       data: JSON.stringify({
         name: 'NamedAgentStateChanged',
-        payload: JSON.stringify({ projectId: ID, agentName: 'ui-builder', ...payload }),
+        payload: JSON.stringify({ projectId: 'qits', agentName: 'ui-builder', ...payload }),
       }),
     });
   }
@@ -466,27 +467,32 @@ describe('AgentDialog', () => {
     http.match(LIST_URL);
   });
 
-  it('takes no state from an event that does not say whose agent it is, but reads the list again', async () => {
+  it('ignores another agent’s events, whatever project they name', async () => {
     const { fixture, text } = await render();
-    const untold = '00000000-0000-4000-8000-000000000001';
-    await announce({ projectId: untold, state: 'BUSY', commandId: 'ui-builder-command-1' });
-    await settle(fixture);
-    expect(text('.agent-state')).toBe('Idle');
-    await wait(1_100);
-    await settle(fixture);
-    expect(http.match(LIST_URL)).toHaveLength(1);
-  });
-
-  it('ignores another project’s and another agent’s events', async () => {
-    const { fixture, text } = await render();
-    await announce({ projectId: 'another', state: 'FAILED', commandId: null });
     await announce({ agentName: 'desk', state: 'FAILED', commandId: null });
+    await announce({ projectId: ID, agentName: 'desk', state: 'FAILED', commandId: null });
     await settle(fixture);
     expect(text('.agent-state')).toBe('Idle');
     expect(sockets).toHaveLength(1);
-    // The desk's event names the project: the list is read again.
     await wait(1_100);
     await settle(fixture);
-    http.match(LIST_URL);
+    http.expectNone(LIST_URL);
+  });
+
+  it('reads the list again after its agent’s event, which names `qits` and not the open project', async () => {
+    const { fixture, text } = await render();
+    await announce({ projectId: 'qits', state: 'BUSY', commandId: 'ui-builder-command-1' });
+    await settle(fixture);
+    expect(text('.agent-state')).toBe('Working');
+    await wait(1_100);
+    await settle(fixture);
+    http.expectOne(LIST_URL).flush(goldenMaster(STATE, 'listAgents'));
+    await settle(fixture);
+    expect(text('.agent-state')).toBe('Idle');
+  });
+
+  it('says when no such agent is listed', async () => {
+    const { text } = await render({ agents: [] }, undefined, entry('desk'));
+    expect(text('.no-terminal')).toBe('There is no ui-builder agent.');
   });
 });

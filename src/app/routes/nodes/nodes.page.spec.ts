@@ -7,7 +7,7 @@ import { filter, Subject } from 'rxjs';
 import { client as nodesClient } from '../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../testing/golden-masters';
-import type { NodeEntry, NodeResourcesEntry } from '$core/nodes/nodes.consumes';
+import type { NodeEntry, NodeResourcesEntry, SubnetsAnswer } from '$core/nodes/nodes.consumes';
 import { DIRECT_FORBIDDEN, READ_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import { NodesPage } from './nodes.page';
 
@@ -15,6 +15,8 @@ const NODES = 'nodes, asked by an admin';
 const NONE = 'no nodes, asked by an admin';
 const SUGGESTED = 'a suggested direct connection, asked by an admin';
 const RESOURCES = 'the resources of nodes, asked by an agent of the platform';
+const NO_SWARM = 'a node without a subnet for a swarm, asked by an admin';
+const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
 const API = '/nodes/api';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -65,6 +67,14 @@ describe('NodesPage', () => {
   const pair = (key: string) => element().querySelector<HTMLElement>(`[data-link="${key}"]`)!;
 
   const resources = () => list(RESOURCES, 'listNodeResources') as NodeResourcesEntry[];
+  const subnets = (state = NO_SWARM) => nodesGoldenMaster<SubnetsAnswer>(state, 'listSubnets');
+  const swarmSubnet = (node: string) =>
+    element()
+      .querySelector(`[data-node-row="${node}"] app-node-swarm-subnet`)
+      ?.textContent?.replace(/\s+/g, ' ')
+      .trim();
+  const conflictOf = (node: string) =>
+    element().querySelector<HTMLElement>(`[data-node="${node}"] [data-conflict]`);
   const card = (node: string) =>
     element().querySelector<HTMLElement>(`[data-node="${node}"] [data-cpu]`)!;
   const row = (node: string) =>
@@ -84,11 +94,17 @@ describe('NodesPage', () => {
     await redraw();
   }
 
-  async function open(suggestions?: string, nodes?: object[], values: object[] = resources()) {
+  async function open(
+    suggestions?: string,
+    nodes?: object[],
+    values: object[] = resources(),
+    used: object = subnets(),
+  ) {
     fixture = TestBed.createComponent(NodesPage);
     fixture.detectChanges();
     await settle();
     http.expectOne(`${API}/resources`).flush(values);
+    http.expectOne(`${API}/subnets`).flush(used);
     await answer(suggestions, nodes);
   }
 
@@ -146,10 +162,79 @@ describe('NodesPage', () => {
     fixture.detectChanges();
     await settle();
     http.expectOne(`${API}/resources`).flush(null, { status, statusText: 'Refused' });
+    http.expectOne(`${API}/subnets`).flush(subnets());
     await answer();
     expect(element().querySelector('[data-resources-problem]')?.textContent?.trim()).toBe(said);
     expect(row('laptop')).toContain('Memory, CPU and storage: not known');
     expect(card('laptop').textContent?.trim()).toBe('–');
+    expect(pair('laptop platform').textContent).toContain('broken');
+  });
+
+  it('shows the subnet of each joined node’s swarm, a dash until it is read', async () => {
+    fixture = TestBed.createComponent(NodesPage);
+    fixture.detectChanges();
+    await settle();
+    http.expectOne(`${API}/resources`).flush(resources());
+    await answer();
+    expect(swarmSubnet('laptop')).toBe('Swarm subnet–');
+    http.expectOne(`${API}/subnets`).flush(subnets());
+    await redraw();
+    expect(swarmSubnet('platform')).toBe('Swarm subnet10.0.0.0/8');
+    expect(swarmSubnet('laptop')).toBe('Swarm subnetno swarm');
+    expect(swarmSubnet('spare')).toBeUndefined();
+    expect(element().querySelector('[data-conflict]')).toBeNull();
+    expect(element().textContent).not.toContain('subnet conflict');
+  });
+
+  it('marks both nodes of a conflict in the list and in the graph, in words', async () => {
+    await open(NODES, undefined, resources(), subnets(TWO_SWARMS));
+    const words =
+      '10.0.0.0/8 of the swarm of laptop overlaps with 10.0.0.0/8 of the swarm of platform';
+    for (const node of ['laptop', 'platform']) {
+      expect(swarmSubnet(node)).toBe(`Swarm subnet10.0.0.0/8subnet conflict ${words}`);
+      expect(conflictOf(node)?.textContent?.trim()).toBe('subnet conflict');
+      expect(conflictOf(node)?.getAttribute('aria-label')).toBe(`Subnet conflict: ${words}`);
+      const drawn = conflictOf(node)!.closest('[data-node]')!;
+      expect(drawn.getAttribute('title')).toBe(`Subnet conflict: ${words}`);
+      expect(drawn.classList).toContain('border-danger');
+    }
+  });
+
+  it('names every conflict of a node, one line each, and marks no other node', async () => {
+    const recorded = subnets(TWO_SWARMS);
+    const [{ first }] = recorded.conflicts;
+    // Derived: laptop's swarm also overlaps with a VPN, which has no node; and platform with nobody.
+    const vpn = { kind: 'vpn', subnet: '100.97.0.0/24', name: 'nodes', nodes: [] };
+    await open(NODES, undefined, resources(), {
+      ...recorded,
+      conflicts: [
+        { first, second: vpn },
+        { first, second: { ...vpn, subnet: '100.96.0.0/24' } },
+      ],
+    });
+    const lines = element().querySelectorAll('[data-node-row="laptop"] [data-conflict]');
+    expect([...lines].map((line) => line.textContent?.trim())).toEqual([
+      '10.0.0.0/8 of the swarm of laptop overlaps with 100.97.0.0/24 of the VPN nodes',
+      '10.0.0.0/8 of the swarm of laptop overlaps with 100.96.0.0/24 of the VPN nodes',
+    ]);
+    expect(conflictOf('laptop')?.getAttribute('aria-label')).toContain('100.96.0.0/24');
+    expect(conflictOf('platform')).toBeNull();
+    expect(swarmSubnet('platform')).toBe('Swarm subnet10.0.0.0/8');
+  });
+
+  it.each([
+    [500, 'The subnets could not be read.'],
+    [403, `The subnets could not be read. ${READ_FORBIDDEN}`],
+  ])('keeps the rest of the page when the subnets answer %i', async (status, said) => {
+    fixture = TestBed.createComponent(NodesPage);
+    fixture.detectChanges();
+    await settle();
+    http.expectOne(`${API}/resources`).flush(resources());
+    http.expectOne(`${API}/subnets`).flush(null, { status, statusText: 'Refused' });
+    await answer();
+    expect(element().querySelector('[data-subnets-problem]')?.textContent?.trim()).toBe(said);
+    expect(swarmSubnet('laptop')).toBe('Swarm subnetnot known');
+    expect(row('laptop')).toContain('CPU 12.5% of 4 cores');
     expect(pair('laptop platform').textContent).toContain('broken');
   });
 
@@ -163,8 +248,10 @@ describe('NodesPage', () => {
     http
       .expectOne(`${API}/resources`)
       .flush([{ ...laptop, cpu: { cores: 4, busyPercent: 99.6 } }, ...others]);
+    http.expectOne(`${API}/subnets`).flush(subnets(TWO_SWARMS));
     await answer();
     expect(card('laptop').textContent?.trim()).toBe('100%');
+    expect(swarmSubnet('laptop')).toContain('10.0.0.0/8');
     expect(document.activeElement).toBe(link);
     expect(link.isConnected).toBe(true);
   });
@@ -175,6 +262,7 @@ describe('NodesPage', () => {
     await settle();
     http.expectOne(`${API}/nodes`).flush(list(NONE, 'listNodes'));
     http.expectOne(`${API}/resources`).flush([]);
+    http.expectOne(`${API}/subnets`).flush(subnets(NONE));
     http.expectOne(`${API}/direct-connections`).flush(list(NONE, 'listDirectConnections'));
     http.expectOne(`${API}/suggestions`).flush(list(NONE, 'listSuggestions'));
     await redraw();
@@ -187,7 +275,7 @@ describe('NodesPage', () => {
     fixture = TestBed.createComponent(NodesPage);
     fixture.detectChanges();
     await settle();
-    for (const read of ['nodes', 'resources', 'direct-connections', 'suggestions']) {
+    for (const read of ['nodes', 'resources', 'subnets', 'direct-connections', 'suggestions']) {
       http.expectOne(`${API}/${read}`).flush(null, { status: 403, statusText: 'Forbidden' });
     }
     await redraw();
@@ -267,6 +355,7 @@ describe('NodesPage', () => {
       await redraw();
       http.expectOne(`${API}/nodes`).flush(second);
     }, 4000);
+    http.expectOne(`${API}/subnets`).flush(subnets());
     http.match(() => true).forEach((read) => read.flush([]));
     await redraw();
     expect(address.value).toBe(other);
@@ -314,6 +403,7 @@ describe('NodesPage', () => {
         );
     }, 4000);
     http.expectOne(`${API}/resources`).flush(resources());
+    http.expectOne(`${API}/subnets`).flush(subnets());
     http.expectOne(`${API}/direct-connections`).flush([]);
     http.expectOne(`${API}/suggestions`).flush([]);
     // Its old paths answer late, or never: they are not shown any more.

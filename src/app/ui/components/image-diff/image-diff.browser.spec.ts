@@ -230,3 +230,75 @@ describe('ImageDiff (screenshots)', () => {
     expect(tab('overlay').getAttribute('aria-selected')).toBe('true');
   });
 });
+
+/** A frozen page of 390 px: a heading, and `rows` lines below it. */
+function frozen(title: string, rows: number): ImageDiffSide {
+  const source =
+    `<!doctype html><html data-theme="light"><head><style>:root { --bar: #1e293b }` +
+    `body { margin: 0; min-height: 100vh; font: 16px sans-serif } h1 { margin: 0; color: #fff;` +
+    `background: var(--bar) } p { height: 40px; margin: 8px; background: #94a3b8 }</style></head>` +
+    `<body><h1>${title} &amp; more<br></h1><a href="/elsewhere">Link</a>` +
+    `${'<p></p>'.repeat(rows)}</body></html>`;
+  return {
+    status: 'loaded',
+    blob: new Blob([source], { type: 'text/html' }),
+    page: { html: source, source, width: 390, height: 300 },
+  };
+}
+
+@Component({
+  imports: [ImageDiff],
+  host: { class: 'block w-[44rem] p-4' },
+  template: `<ui-image-diff changeType="MODIFIED" [before]="before" [after]="after()" />`,
+})
+class Pages {
+  readonly before = frozen('Work', 3);
+  readonly after = signal(frozen('Work', 3));
+}
+
+describe('ImageDiff of frozen pages (screenshots, qits-5501)', () => {
+  async function shown(after: ImageDiffSide) {
+    const fixture = TestBed.createComponent(Pages);
+    fixture.componentInstance.after.set(after);
+    fixture.autoDetectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    const view = page.elementLocator(element);
+    await expect.element(view.getByRole('tab', { name: 'Delta' })).toBeEnabled();
+    return { element, view };
+  }
+
+  it('draws both pages as tall as they are, and nothing in them can be used', async () => {
+    const { element, view } = await shown(frozen('Work', 8));
+    await expect.element(view).toMatchTextContent('390 × 300 px → 390 × ');
+    const frames = [...element.querySelectorAll('iframe')];
+    expect(frames).toHaveLength(2);
+    for (const frame of frames) {
+      expect(frame.getAttribute('sandbox')).toBe('allow-same-origin');
+      expect(frame.inert).toBe(true);
+    }
+    expect(frames[1].clientHeight).toBeGreaterThan(400);
+    await expect.element(view).toMatchScreenshot('pages', { kind: 'DATA' });
+  });
+
+  it('finds no pixel different between two drawings of one page', async () => {
+    const { view } = await shown(frozen('Work', 3));
+    await view.getByRole('tab', { name: 'Delta' }).click();
+    await expect.element(view.getByRole('status')).toMatchTextContent('No pixels differ');
+    await view.getByRole('tab', { name: 'HTML' }).click();
+    await expect.element(view).toMatchTextContent('The HTML does not differ.');
+  });
+
+  it.each([
+    ['Delta', '[data-delta-mask]', 'pixels differ'],
+    ['Overlay', '[data-overlay-after] iframe', 'Before'],
+    ['Metadata', '[data-panel="metadata"]', 'HTML'],
+    ['HTML', 'ui-diff-viewer li', '+<h1>Tasks &amp; more<br>'],
+  ])('compares two pages: %s', async (tab, drawn, said) => {
+    const { element, view } = await shown(frozen('Tasks', 4));
+    await view.getByRole('tab', { name: tab }).click();
+    const panel = view.getByRole('tabpanel', { name: tab });
+    await expect.element(panel).toMatchTextContent(said);
+    await expect.poll(() => element.querySelector(drawn)).not.toBeNull();
+    await expect.element(view).toMatchScreenshot(`pages-${tab.toLowerCase()}`, { kind: 'DATA' });
+  });
+});

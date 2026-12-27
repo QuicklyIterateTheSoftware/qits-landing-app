@@ -3,15 +3,16 @@ import { listAgents, startAgent } from '../../api/projects';
 import { AGENT_REFUSAL, LIST_AGENTS, START_AGENT } from './named-agents.consumes';
 
 /**
- * qits-projects' named agents (qits-2154: one per project, tied to no work item, keeping its
- * session across visits) declared as operations (qits-2145), for the agent dialog (qits-2157,
+ * qits-projects' named agents (qits-2154: tied to no work item, keeping its session across
+ * visits; one desk and one UI builder for all projects, which the doors of every project answer,
+ * qits-5404) declared as operations (qits-2145), for the agent dialog (qits-2157,
  * qits-2499), which reads the list through `qitsResource` and starts the agent through
  * `qitsMutation`; `named-agents.operations.pact.spec.ts` binds each with the same provider,
  * operationId and `consumes`. The CLI's twin of the list is `qits projects agents list`.
  */
 
 /**
- * The project's named agents, the desk first: each one's state (STOPPED, STARTING, IDLE, BUSY,
+ * The named agents, the desk first: each one's state (STOPPED, STARTING, IDLE, BUSY,
  * FAILED), the daemon command running it now (null while none runs), and its agent at
  * qits-workspaces, whose terminal is `agentTerminalSocketUrl`.
  */

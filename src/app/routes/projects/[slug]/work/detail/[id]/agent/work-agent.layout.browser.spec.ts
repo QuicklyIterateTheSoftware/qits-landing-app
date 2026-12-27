@@ -112,7 +112,7 @@ describe('WorkAgentLayout (screenshots)', () => {
     const at = await opened(bug.qualifiedId, tab);
     await answerAgents(at, bug.qualifiedId, ON_TICKET);
     await leftFor(at);
-    const target = `/projects/${at.project.slug}/releases/agents/${agentId}${tab}`;
+    const target = `/agents/${agentId}${tab}`;
     expect(first()).toEqual({ outcome: `follow-work-item-agent:${outcome}`, url: target });
     expect(TestBed.inject(Router).url).toBe(target);
   });

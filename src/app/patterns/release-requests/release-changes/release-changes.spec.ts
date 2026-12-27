@@ -377,6 +377,38 @@ describe('ReleaseChangesView', () => {
     );
   });
 
+  it('shows a changed frozen page as the page, before and after, from the store (qits-5501)', async () => {
+    const path =
+      '.baselines/src/testing/browser/freezes/src/app/x.browser.spec.ts/a-phone-light.html.ref';
+    const { element, steps } = await render(path);
+    http.expectOne(CHANGES).flush(foldWithBaseline('MODIFIED', path));
+    await steps(1);
+    const html = (text: string) => new Blob([`<p>${text}</p>`], { type: 'text/html' });
+    const [old, now] = [html('old'), html('newer')];
+    const refs = await rawReads();
+    refs[0].req.flush(reference(BEFORE_DIGEST, old));
+    refs[1].req.flush(reference(AFTER_DIGEST, now));
+    await steps(4);
+    const blobs = blobReads();
+    expect(blobs.map((blob) => blob.digest)).toEqual([BEFORE_DIGEST, AFTER_DIGEST]);
+    blobs[0].req.flush(old);
+    blobs[1].req.flush(now);
+    await steps(4);
+
+    expect(element.querySelector('ui-diff-viewer')).toBeNull();
+    expect(captions(element)).toEqual(['Before', 'After']);
+    const frames = [...element.querySelectorAll('ui-image-diff figure iframe')];
+    expect(frames.map((frame) => frame.getAttribute('srcdoc'))).toEqual([
+      '<p>old</p>',
+      '<p>newer</p>',
+    ]);
+    expect(frames.map((frame) => frame.getAttribute('sandbox'))).toEqual([
+      'allow-same-origin',
+      'allow-same-origin',
+    ]);
+    expect(heading(element).title).toBe('a, phone, light');
+  });
+
   it('keeps the text diff for a reference to no image', async () => {
     const manifest = '.baselines/src/testing/browser/freezes/manifest.json.ref';
     const { element, step } = await render(manifest);
@@ -709,6 +741,9 @@ describe('ReleaseChangesView', () => {
       address({ files: 'pages' });
       await steps(1);
       expect(rows(element)).toEqual(['M a, light']);
+      // The first page is open, as the first screenshot is (qits-5501).
+      expect(text(element, '[data-stepper] [role="status"]')).toBe('1 of 1 a, light');
+      expect(await rawReads()).toHaveLength(2);
       address({ files: 'all' });
       await steps(1);
       expect(rows(element)).toHaveLength(4);

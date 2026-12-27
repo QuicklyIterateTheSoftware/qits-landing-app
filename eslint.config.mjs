@@ -21,7 +21,11 @@ const RELEASE_REQUEST_ANSWERS = [
 ];
 
 /** The answers of `src/testing/browser/changed-screenshots.ts` (qits-5227), as those above. */
-const CHANGED_SCREENSHOT_ANSWERS = ['changedScreenshotsAnswer', 'screenshotSidesAnswer'];
+const CHANGED_SCREENSHOT_ANSWERS = [
+  'changedScreenshotsAnswer',
+  'pageSidesAnswer',
+  'screenshotSidesAnswer',
+];
 
 /** The answers of `src/testing/browser/release-reports.ts` (qits-5227), as those above. */
 const RELEASE_REPORT_ANSWERS = [
@@ -216,10 +220,7 @@ function stalenessBans() {
     except(['src/app/core/workspaces/workspace-hints.ts'], 'eventSource'),
     // TEMPORARY (qits-1270): the 3 s transcript poll (TRANSCRIPT_POLL_MS); the workspace daemon
     // offers no transcript stream.
-    except(
-      ['src/app/routes/projects/[[]slug]/releases/agents/[[]agentId]/chat/agent-chat.page.ts'],
-      'interval',
-    ),
+    except(['src/app/routes/agents/[[]agentId]/chat/agent-chat.page.ts'], 'interval'),
   ];
 }
 

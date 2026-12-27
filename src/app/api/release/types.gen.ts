@@ -885,6 +885,45 @@ export type BranchDelivery = {
     changedAt: Instant;
 };
 
+/**
+ * Where a branch and its suffixed branches stand, in every project.
+ */
+export type BranchFamily = {
+    /**
+     * The branch asked about
+     */
+    branch: string;
+    /**
+     * One row per repository and branch
+     */
+    deliveries: Array<FamilyDelivery>;
+};
+
+/**
+ * The last delivery step one branch of the family reached in one repository.
+ */
+export type FamilyDelivery = {
+    projectId: string;
+    /**
+     * The project's slug; null when it is not known.
+     */
+    projectSlug: string | null;
+    repoId: string;
+    /**
+     * The repository's name when the step was written; its id when it had none then.
+     */
+    repository: string;
+    branch: string;
+    /**
+     * PUSHED, JOINED, MOVED, FAILED, CONFLICTED, WITHDRAWN, RELEASED or LIVE
+     */
+    step: string;
+    /**
+     * The request carrying the branch; null on PUSHED
+     */
+    qualifiedId: string | null;
+};
+
 export type CommitDto = {
     hash: string;
     shortHash: string;
@@ -2145,6 +2184,44 @@ export type GetBranchDeliveriesResponses = {
 
 export type GetBranchDeliveriesResponse = GetBranchDeliveriesResponses[keyof GetBranchDeliveriesResponses];
 
+export type GetBranchFamilyData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * The branch, which names a work item: ticket/<id> or epic/<id>.
+         */
+        branch?: string;
+    };
+    url: '/release/api/branch-deliveries/family';
+};
+
+export type GetBranchFamilyErrors = {
+    /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetBranchFamilyError = GetBranchFamilyErrors[keyof GetBranchFamilyErrors];
+
+export type GetBranchFamilyResponses = {
+    /**
+     * OK
+     */
+    200: BranchFamily;
+};
+
+export type GetBranchFamilyResponse = GetBranchFamilyResponses[keyof GetBranchFamilyResponses];
+
 export type GetReleasePreparersData = {
     body?: never;
     path?: never;
@@ -2309,7 +2386,7 @@ export type ListProjectReleaseRequestsData = {
          */
         repository?: string;
         /**
-         * Only the requests this agent takes part in: it opened or joined them, or added a branch. The agent's id at qits-workspaces, or the name of one of the project's long-running agents. An agent that takes part in none, or that nobody knows, has an empty list. Not with last.
+         * Only the requests this agent takes part in: it opened or joined them, or added a branch. The agent's id at qits-workspaces, or the name of a long-running agent, of any project. An agent that takes part in none, or that nobody knows, has an empty list. Not with last.
          */
         agent?: string;
         /**
@@ -2365,6 +2442,52 @@ export type ListProjectReleaseRequestsResponses = {
 };
 
 export type ListProjectReleaseRequestsResponse = ListProjectReleaseRequestsResponses[keyof ListProjectReleaseRequestsResponses];
+
+export type ListReleaseRequestsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Required: only the requests this agent takes part in: it opened or joined them, or added a branch. The agent's id at qits-workspaces, or the name of a long-running agent, of any project. An agent that takes part in none, or that nobody knows, has an empty list.
+         */
+        agent?: string;
+        /**
+         * At most this many requests, the first of the list's order. Left out: every open one and the 200 newest ended ones.
+         */
+        limit?: number;
+        /**
+         * Only this state (QUEUED, PENDING, FOLDED, CONFLICTED, SOURCE_MISSING, REJECTED, READY, FAILED, RELEASED, FINALIZED, OBSOLETE, WITHDRAWN), or all for every request. Left out: the open ones and the last 10 FINALIZED.
+         */
+        state?: string;
+    };
+    url: '/release/api/release-requests';
+};
+
+export type ListReleaseRequestsErrors = {
+    /**
+     * No agent, or a malformed state or limit
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListReleaseRequestsError = ListReleaseRequestsErrors[keyof ListReleaseRequestsErrors];
+
+export type ListReleaseRequestsResponses = {
+    /**
+     * OK
+     */
+    200: Response12;
+};
+
+export type ListReleaseRequestsResponse = ListReleaseRequestsResponses[keyof ListReleaseRequestsResponses];
 
 export type ListProjectLastReleasesData = {
     body?: never;
@@ -2539,7 +2662,7 @@ export type FileParityTicketErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project; an agent without a project claim
      */
     403: ApiError;
     /**
@@ -2769,7 +2892,7 @@ export type CreateReleaseRequestErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also the delivery desk; an agent for a branch not in its git_refs, or outside its own project for main
+     * Not Allowed; also the delivery desk; an agent for a branch not in its git_refs, or outside its own project or without a project claim for main
      */
     403: ApiError;
     /**
@@ -3005,7 +3128,7 @@ export type ApproveReleaseRequestErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also a caller that is neither a person's own sign-in, the delivery desk nor a workspace agent; an agent, or a desk that is not the platform's, outside its own project; a caller that meets none of the open requirements
+     * Not Allowed; also a caller that is neither a person's own sign-in, the delivery desk nor a workspace agent; an agent, or a desk that is not the platform's, outside its own project; an agent without a project claim, when the request carries no branch in its git_refs; a caller that meets none of the open requirements
      */
     403: ApiError;
     /**
@@ -3619,7 +3742,7 @@ export type RerunReleaseRequestAutomationErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also a desk that is not the platform's, outside its own project; an agent there, when the request carries no branch in its git_refs
+     * Not Allowed; also a desk that is not the platform's, outside its own project; an agent there, when the request carries no branch in its git_refs; an agent without a project claim, when the request carries no branch in its git_refs
      */
     403: ApiError;
     /**
@@ -4166,7 +4289,7 @@ export type CancelReleaseRequestStepErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project; an agent without a project claim, when the request carries no branch in its git_refs
      */
     403: ApiError;
     /**
@@ -4229,7 +4352,7 @@ export type RerunReleaseRequestStepErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also a desk that is not the platform's, outside its own project; an agent there, when the request carries no branch in its git_refs
+     * Not Allowed; also a desk that is not the platform's, outside its own project; an agent there, when the request carries no branch in its git_refs; an agent without a project claim, when the request carries no branch in its git_refs
      */
     403: ApiError;
     /**
@@ -4288,7 +4411,7 @@ export type RelocateReleaseRequestErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project, and force with a node named by a caller that is no person (qits-4022)
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project; an agent without a project claim, when the request carries no branch in its git_refs, and force with a node named by a caller that is no person (qits-4022)
      */
     403: ApiError;
     /**
@@ -4548,7 +4671,7 @@ export type DeclineReleaseRequestErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also a caller that is neither a person's own sign-in nor a workspace agent; an agent outside its own project; a caller that meets none of the requirements. The delivery desk does not decline
+     * Not Allowed; also a caller that is neither a person's own sign-in nor a workspace agent; an agent outside its own project; an agent without a project claim, when the request carries no branch in its git_refs; a caller that meets none of the requirements. The delivery desk does not decline
      */
     403: ApiError;
     /**
@@ -4666,7 +4789,7 @@ export type SetReleaseRequestDeployHoldErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project; an agent without a project claim, when the request carries no branch in its git_refs
      */
     403: ApiError;
     /**
@@ -4729,7 +4852,7 @@ export type RerunReleasePipelinePhaseErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also a desk that is not the platform's, outside its own project; an agent there, when the request carries no branch in its git_refs
+     * Not Allowed; also a desk that is not the platform's, outside its own project; an agent there, when the request carries no branch in its git_refs; an agent without a project claim, when the request carries no branch in its git_refs
      */
     403: ApiError;
     /**
@@ -4788,7 +4911,7 @@ export type AddReleaseRequestSourceErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also the delivery desk; an agent for a branch not in its git_refs, or outside its own project for main
+     * Not Allowed; also the delivery desk; an agent for a branch not in its git_refs, or outside its own project or without a project claim for main
      */
     403: ApiError;
     /**
@@ -4847,7 +4970,7 @@ export type MoveReleaseRequestSourceErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project; an agent for a branch not in its git_refs, unless it is qits:desk-admin
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project; an agent without a project claim, when the request carries no branch in its git_refs; an agent for a branch not in its git_refs, unless it is qits:desk-admin
      */
     403: ApiError;
     /**
@@ -4906,7 +5029,7 @@ export type SetReleaseSourcePriorityErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project; an agent without a project claim, when the request carries no branch in its git_refs
      */
     403: ApiError;
     /**
@@ -5028,7 +5151,7 @@ export type StartReleaseRequestThreadErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project; an agent without a project claim, when the request carries no branch in its git_refs
      */
     403: ApiError;
     /**
@@ -5091,7 +5214,7 @@ export type AddReleaseRequestThreadCommentErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project; an agent without a project claim, when the request carries no branch in its git_refs
      */
     403: ApiError;
     /**
@@ -5158,7 +5281,7 @@ export type EditReleaseRequestThreadCommentErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also anyone but the comment's author; an agent, or a desk that is not the platform's, outside its own project
+     * Not Allowed; also anyone but the comment's author; an agent, or a desk that is not the platform's, outside its own project; an agent without a project claim, when the request carries no branch in its git_refs
      */
     403: ApiError;
     /**
@@ -5339,7 +5462,7 @@ export type WithdrawReleaseRequestErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also a desk that is not the platform's, outside its own project; an agent there, unless every branch on the request but main is in its git_refs
+     * Not Allowed; also a desk that is not the platform's, outside its own project; an agent there, unless every branch on the request but main is in its git_refs; an agent without a project claim, when the request carries no branch in its git_refs
      */
     403: ApiError;
     /**

@@ -225,6 +225,90 @@ describe('asManifest', () => {
   });
 });
 
+describe('asManifest with shared lists (qits-5383)', () => {
+  const records = [{ provider: 'p', state: 's', operationId: 'o' }];
+  const marks = [{ source: 'p#o', item: null, field: null, derived: [] }];
+  const triggers = ['save:done'];
+  const freezeA = { file: 'a.html', name: 'a', route: null };
+  const freezeB = { file: 'b.html', name: 'b', route: null };
+  const freezeC = { file: 'c.html', name: 'c', route: null };
+  const rest = { routes: [], byRoute: {}, outcomes: { declared: [], fired: [] } };
+
+  const inline = {
+    ...rest,
+    freezes: [
+      { ...freezeA, records, triggers, dataMarks: marks },
+      { ...freezeB, records, triggers: [], dataMarks: marks },
+      { ...freezeC, records: [], triggers },
+    ],
+  };
+  const indexed = {
+    ...rest,
+    shared: { records: [records, []], triggers: [triggers, []], dataMarks: [marks] },
+    freezes: [
+      { ...freezeA, records: 0, triggers: 0, dataMarks: 0 },
+      { ...freezeB, records: 0, triggers: 1, dataMarks: 0 },
+      { ...freezeC, records: 1, triggers: 0 },
+    ],
+  };
+
+  /**
+   * The old form with one field of its first freeze given as an index, so that only this field
+   * depends on `shared`: an index it does not hold, or `shared` or its list missing or no list.
+   */
+  const bad = (field: 'records' | 'triggers' | 'dataMarks') => {
+    const withFirst = (index: number, shared?: unknown) => ({
+      ...inline,
+      shared,
+      freezes: [{ ...inline.freezes[0], [field]: index }, ...inline.freezes.slice(1)],
+    });
+    return [
+      ...[9, -1, 0.5].map((index) => withFirst(index, indexed.shared)),
+      withFirst(0),
+      withFirst(0, 'x'),
+      withFirst(0, { ...indexed.shared, [field]: undefined }),
+      withFirst(0, { ...indexed.shared, [field]: { 0: [] } }),
+    ];
+  };
+
+  it('reads the old form as it is', () => {
+    expect(asManifest(inline)).toEqual(inline);
+  });
+
+  it('reads the indexed form as the old form of the same content, without `shared`', () => {
+    const manifest = asManifest(indexed);
+    expect(manifest).toStrictEqual(asManifest(inline));
+    expect(manifest).not.toHaveProperty('shared');
+    expect(manifest?.freezes[2]).not.toHaveProperty('dataMarks');
+    expect(manifest?.freezes[1].records).toBe(manifest?.freezes[0].records);
+    expect(manifest?.freezes[1].dataMarks).toBe(manifest?.freezes[0].dataMarks);
+  });
+
+  it('refuses the manifest for a bad `records` index', () => {
+    for (const value of bad('records')) expect(asManifest(value)).toBeNull();
+  });
+
+  it('reads a bad `triggers` index as invalid outcomes, and drops the triggers', () => {
+    for (const value of bad('triggers')) {
+      const manifest = asManifest(value);
+      expect(manifest?.outcomes).toBe('invalid');
+      expect(manifest?.freezes.some((freeze) => 'triggers' in freeze)).toBe(false);
+    }
+  });
+
+  it('reads a bad `dataMarks` index as no marks', () => {
+    for (const value of bad('dataMarks')) {
+      expect(asManifest(value)?.freezes[0].dataMarks).toEqual([]);
+    }
+  });
+
+  it('does not change its input', () => {
+    const value = structuredClone(indexed);
+    asManifest(value);
+    expect(value).toStrictEqual(indexed);
+  });
+});
+
 describe('routeTree', () => {
   it('lays the recorded routes out by path segment, in tree order', () => {
     expect(routeTree(RECORDED)).toEqual([

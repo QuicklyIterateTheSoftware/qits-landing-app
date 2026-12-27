@@ -63,13 +63,37 @@ async function picture(rows: number): Promise<Blob> {
   return (await fetch(canvas.toDataURL('image/png'))).blob();
 }
 
+/** A small frozen page: a bar, a heading and `rows` lines. */
+const frozenPage = (heading: string, rows: number) =>
+  new Blob(
+    [
+      `<!doctype html><html><head><style>body { margin: 0; font: 16px sans-serif; color: #1e293b }`,
+      `header { height: 56px; background: #1e293b } h1, p { margin: 24px } p { height: 32px;`,
+      `background: #94a3b8 }</style></head><body><header></header><h1>${heading}</h1>`,
+      `${'<p></p>'.repeat(rows)}</body></html>`,
+    ],
+    { type: 'text/html' },
+  );
+
+/** What git and the store hold of one side. */
+type Sides = readonly {
+  readonly digest: string;
+  readonly reference: Blob;
+  readonly bytes: Blob;
+}[];
+
+/** The two sides of a changed frozen page (qits-5501), as {@link screenshotSidesAnswer}'s. */
+export const pageSidesAnswer = async (): Promise<Sides> =>
+  sidesOf(frozenPage('Work', 4), frozenPage('Tasks', 6));
+
 /** The two sides of a changed screenshot: what git holds of each, and its bytes by their digest. */
-export async function screenshotSidesAnswer(): Promise<
-  readonly { readonly digest: string; readonly reference: Blob; readonly bytes: Blob }[]
-> {
+export const screenshotSidesAnswer = async (): Promise<Sides> =>
+  sidesOf(await picture(4), await picture(6));
+
+function sidesOf(before: Blob, after: Blob): Sides {
   const sides = [
-    ['a', await picture(4)],
-    ['b', await picture(6)],
+    ['a', before],
+    ['b', after],
   ] as const;
   return sides.map(([letter, bytes]) => {
     const digest = letter.repeat(64);

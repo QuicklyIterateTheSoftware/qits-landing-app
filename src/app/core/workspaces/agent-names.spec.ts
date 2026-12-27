@@ -50,31 +50,18 @@ describe('AgentNames', () => {
     return agent();
   }
 
-  it('knows a named agent by its name and its own project', async () => {
+  it('knows a named agent by its name', async () => {
     const recorded = workspacesGoldenMaster(STANDING, 'getAgent');
     expect(await known(STANDING, (read) => read.flush(recorded))).toEqual({
       name: 'developer',
-      project: recorded.projectSlug,
     });
   });
 
-  it('knows the agent of a work item by the item, in the project of its repository', async () => {
+  it('knows the agent of a work item by the item', async () => {
     const recorded = workspacesGoldenMaster(ON_ITEM, 'getAgent');
     expect(await known(ON_ITEM, (read) => read.flush(recorded))).toEqual({
       name: `${recorded.entityId}'s agent`,
-      project: recorded.repositoryProjectSlug,
     });
-  });
-
-  it('takes the project from the item’s id where its repository is gone', async () => {
-    // Derived from the recording: qits-workspaces leaves the repository's fields out then.
-    const { repositoryProjectSlug, repositoryName, ...gone } = workspacesGoldenMaster(
-      ON_ITEM,
-      'getAgent',
-    );
-    expect(repositoryProjectSlug && repositoryName).toBeTruthy();
-    const agent = await known(ON_ITEM, (read) => read.flush({ ...gone, entityId: 'two-words-12' }));
-    expect(agent).toEqual({ name: "two-words-12's agent", project: 'two-words' });
   });
 
   it('does not know an agent qits-workspaces does not, nor one whose read failed', async () => {
