@@ -131,7 +131,14 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
 
       <div class="flex flex-col gap-2 md:col-span-2">
         @if (invalid()) {
-          <p class="m-0 text-sm text-danger" role="alert">{{ invalid() }}</p>
+          <p
+            class="m-0 text-sm text-danger"
+            role="alert"
+            [fieldOf]="queue()"
+            [qitsField]="{ derived: ['settings.open', 'settings.workersPerWorkspace'] }"
+          >
+            {{ invalid() }}
+          </p>
         }
         @if (refusal(); as refused) {
           <p class="m-0 text-sm text-danger wrap-anywhere" role="alert">
@@ -145,7 +152,11 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
         }
         @if (!readOnly()) {
           <div class="flex flex-wrap gap-2">
-            <ui-action-button [action]="saving()" />
+            <ui-action-button
+              [action]="saving()"
+              [fieldOf]="queue()"
+              [qitsField]="{ derived: ['mode', 'settings.open', 'settings.workersPerWorkspace'] }"
+            />
             @if (changed()) {
               <ui-action-button [action]="undo" />
             }
@@ -237,7 +248,8 @@ export class QueueSettings {
   protected readonly changed = computed(() => !!this.body() || !!this.invalid());
 
   protected readonly lastChange = computed(() => {
-    const { changedAt, changedBy } = this.queue().settings;
+    const changedAt = this.queue().settings.changedAt;
+    const changedBy = this.queue().settings.changedBy;
     return changedAt
       ? `Last changed by ${changedBy ?? 'somebody'}, ${utcMinute(changedAt)}.`
       : 'Nobody has changed anything yet: these are the defaults.';

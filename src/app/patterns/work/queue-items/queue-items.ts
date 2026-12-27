@@ -1,18 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
+import type { WorkQueueItem } from '../../../api/projects';
 import { projectOfItem } from '$core/work/work-ids';
 import { Chip } from '$ui/components/chip/chip';
 import { Tag } from '$ui/components/tag/tag';
 
 /** A ticket or an epic as the Workers page's lists have it; each list has some of the last three. */
-export interface QueueItem {
-  readonly qualifiedId: string;
-  readonly title: string;
-  readonly status: string;
-  readonly holder?: string | null;
-  readonly returned?: boolean;
-  readonly note?: string | null;
-}
+export type QueueItem = Pick<WorkQueueItem, 'qualifiedId' | 'title' | 'status'> &
+  Partial<Pick<WorkQueueItem, 'holder' | 'returned' | 'note'>>;
 
 /**
  * Tickets and epics of any project, one a line (qits-5552): the id and the title, which open the

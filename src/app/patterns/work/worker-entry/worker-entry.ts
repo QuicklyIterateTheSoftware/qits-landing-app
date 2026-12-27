@@ -110,7 +110,12 @@ type Asking = 'end' | 'force' | null;
         </p>
       }
       @if (noteShown(); as why) {
-        <p class="m-0 text-sm text-fg-soft wrap-anywhere" data-note>
+        <p
+          class="m-0 text-sm text-fg-soft wrap-anywhere"
+          [fieldOf]="worker()"
+          [qitsField]="{ derived: ['state'] }"
+          data-note
+        >
           It gets no more tickets: {{ why }}
         </p>
       }
@@ -122,7 +127,13 @@ type Asking = 'end' | 'force' | null;
           [attr.aria-label]="question()"
           [attr.data-asking]="asked"
         >
-          <p class="m-0 font-semibold">{{ question() }}</p>
+          <p
+            class="m-0 font-semibold"
+            [fieldOf]="worker()"
+            [qitsField]="{ derived: ['name', 'state'] }"
+          >
+            {{ question() }}
+          </p>
           @if (asked === 'force') {
             <p class="mt-1 mb-0">
               It ends at once and hands nothing over. Work that it has not pushed can be lost.
@@ -160,7 +171,11 @@ type Asking = 'end' | 'force' | null;
             />
           </label>
           <div class="mt-3 flex flex-wrap gap-2">
-            <ui-action-button [action]="confirm()" />
+            <ui-action-button
+              [action]="confirm()"
+              [fieldOf]="worker()"
+              [qitsField]="{ derived: ['state', 'runState', 'startRefusal'] }"
+            />
             <ui-action-button [action]="keep()" />
           </div>
         </div>

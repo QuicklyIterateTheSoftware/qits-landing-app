@@ -113,11 +113,15 @@ import { Spinner } from '$ui/components/spinner/spinner';
             data-made
           >
             {{ name }} is made and starts now.
-            {{
-              mode() === 'ON'
-                ? 'The queue gives it tickets.'
-                : 'It waits for tickets that somebody assigns to it, because the queue is not on.'
-            }}
+            @if (queue(); as shown) {
+              <span [qitsEntity]="shown" entityKey="mode"
+                ><span [fieldOf]="shown" [qitsField]="marks.mode">{{
+                  shown.mode === 'ON'
+                    ? 'The queue gives it tickets.'
+                    : 'It waits for tickets that somebody assigns to it, because the queue is not on.'
+                }}</span></span
+              >
+            }
           </p>
         }
         @if (ended(); as end) {
@@ -272,8 +276,10 @@ import { Spinner } from '$ui/components/spinner/spinner';
                   }
 
                   <h3 class="mt-4 mb-1 text-sm font-semibold">
-                    {{ shown.mode === 'DRY' ? 'Would be in work' : 'In work' }}:
-                    <span [fieldOf]="shown" [qitsField]="marks.open">{{ shown.open }}</span> of
+                    <span [fieldOf]="shown" [qitsField]="marks.mode">{{
+                      shown.mode === 'DRY' ? 'Would be in work' : 'In work'
+                    }}</span
+                    >: <span [fieldOf]="shown" [qitsField]="marks.open">{{ shown.open }}</span> of
                     <span [fieldOf]="shown" [qitsField]="marks.most">{{
                       shown.settings.open
                     }}</span>
@@ -292,7 +298,11 @@ import { Spinner } from '$ui/components/spinner/spinner';
                     <app-queue-items label="Next" [items]="shown.next" />
                     @if (shown.waiting > shown.next.length) {
                       <p class="mt-1 mb-0 text-xs text-fg-muted" data-more>
-                        Only the first {{ shown.next.length }} are shown.
+                        Only the first
+                        <span [fieldOf]="shown" [qitsField]="marks.next">{{
+                          shown.next.length
+                        }}</span>
+                        are shown.
                       </p>
                     }
                   } @else {
@@ -306,7 +316,12 @@ import { Spinner } from '$ui/components/spinner/spinner';
                     <p uiEmptyText class="m-0 text-sm text-fg-muted">Nothing is left alone.</p>
                   }
 
-                  <h3 class="mt-6 mb-1 text-sm font-semibold" data-actions-heading>
+                  <h3
+                    class="mt-6 mb-1 text-sm font-semibold"
+                    [fieldOf]="shown"
+                    [qitsField]="marks.mode"
+                    data-actions-heading
+                  >
                     {{ shown.mode === 'DRY' ? 'What it would do now' : 'What it did last' }}
                   </h3>
                   @if (shown.actions.length) {
@@ -382,6 +397,8 @@ export class WorkWorkersPage {
 
   protected readonly marks = {
     passedAt: { derived: ['passedAt'] },
+    mode: { derived: ['mode'] },
+    next: { derived: ['next'] },
     open: { derived: ['open'] },
     most: { derived: ['settings.open'] },
     at: { derived: ['at'] },

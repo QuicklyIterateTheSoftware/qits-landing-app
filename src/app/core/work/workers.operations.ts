@@ -20,11 +20,10 @@ import {
  * qits:admin, qits:admin-agent and the platform's desk may write (403).
  * `workers.operations.pact.spec.ts` binds them.
  */
-const provider = 'qits-projects-goservice';
 
 /** The queue's settings, and what its last pass saw and did. Off, there is no pass: only settings. */
 export const WORK_QUEUE = qitsOperation({
-  provider,
+  provider: 'qits-projects-goservice',
   operationId: 'getWorkQueue',
   method: 'GET',
   call: getWorkQueue,
@@ -33,7 +32,7 @@ export const WORK_QUEUE = qitsOperation({
 
 /** Sets what the body names; it counts from the next pass on. Answers the queue as it is now. */
 export const WORK_QUEUE_SET = qitsOperation({
-  provider,
+  provider: 'qits-projects-goservice',
   operationId: 'setWorkQueue',
   method: 'PATCH',
   call: setWorkQueue,
@@ -43,7 +42,7 @@ export const WORK_QUEUE_SET = qitsOperation({
 
 /** The workers that have not ended, with the items they hold; it works with the queue off, too. */
 export const WORKER_LIST = qitsOperation({
-  provider,
+  provider: 'qits-projects-goservice',
   operationId: 'listWorkers',
   method: 'GET',
   call: listWorkers,
@@ -52,7 +51,7 @@ export const WORKER_LIST = qitsOperation({
 
 /** Makes a worker. The same `requestKey` again is answered with the same worker. */
 export const WORKER_CREATE = qitsOperation({
-  provider,
+  provider: 'qits-projects-goservice',
   operationId: 'createWorker',
   method: 'POST',
   call: createWorker,
@@ -62,7 +61,7 @@ export const WORKER_CREATE = qitsOperation({
 
 /** Asks for a worker's orderly end, or ends it at once with `force`. */
 export const WORKER_END = qitsOperation({
-  provider,
+  provider: 'qits-projects-goservice',
   operationId: 'endWorker',
   method: 'POST',
   call: endWorker,
