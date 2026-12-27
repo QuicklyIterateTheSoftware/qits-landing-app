@@ -12,6 +12,8 @@ import {
   qitsResource,
 } from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
+import { followChanged, readSettled } from '$core/release/live-reads';
+import { followProject, isAway } from '$core/release/release-live';
 import { aboutProjectSteps, RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import type { ProjectReleaseSteps, ReleaseStepRow } from '$core/release/release-steps.consumes';
 import { PROJECT_RELEASE_STEPS } from '$core/release/release-steps.operations';
@@ -75,7 +77,9 @@ const NO_STEPS: ProjectReleaseSteps = {
  * States: loading, a failed read with Retry, "Nothing has run in this project yet", and "No step
  * matches" with a link that clears the filters.
  *
- * Staleness (qits-1270): `RELEASE_STEP_EVENTS` (`ReleaseRequestStepChanged`,
+ * Staleness (qits-5566): the project's live stream of qits-release names the requests that changed
+ * → the steps, at most every 2 s, and once when the stream is ready again (`followChanged`); with
+ * `?request=` only that one counts. While there is no stream (`isAway`): `RELEASE_STEP_EVENTS` (`ReleaseRequestStepChanged`,
  * `ReleaseRequestStateChanged`, `ReleaseRequestChanged`, with or without the `shadow.` prefix)
  * naming the open project (`aboutProjectSteps`) → the steps, debounced 1 s. The page's clock
  * moves (`ticking`) once a second while a step is live, for the elapsed times and the predictions.
@@ -386,9 +390,12 @@ export class ProjectBuildsPage {
   protected readonly filters = computed(() => stepFiltersOf(this.query()));
   protected readonly isFiltered = computed(() => filtered(this.filters()));
 
-  /** The project's steps, as the filters ask; read again after a step or request event. */
+  /** The project's live stream. */
+  private readonly stream = followProject(() => this.projectId());
+
+  /** The project's steps, as the filters ask; read again after a step or request changed. */
   protected readonly steps = qitsResource(
-    PROJECT_RELEASE_STEPS,
+    readSettled(PROJECT_RELEASE_STEPS, () => this.stream()),
     () => {
       const projectId = this.projectId();
       if (!projectId) return undefined;
@@ -397,10 +404,17 @@ export class ProjectBuildsPage {
     {
       refreshOn: {
         names: RELEASE_STEP_EVENTS,
-        when: (event) => aboutProjectSteps(event, this.projectId()),
+        when: (event) => isAway(this.stream()) && aboutProjectSteps(event, this.projectId()),
       },
     },
   );
+
+  constructor() {
+    followChanged(this.stream, this.steps, (ids) => {
+      const request = this.filters().request;
+      return !request || !request.includes('-rr-') || ids.includes(request);
+    });
+  }
 
   protected readonly answer = computed(
     (): ProjectReleaseSteps => (this.steps.hasValue() ? this.steps.value() : undefined) ?? NO_STEPS,

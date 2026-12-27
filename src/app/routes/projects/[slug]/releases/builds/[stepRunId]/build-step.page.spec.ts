@@ -23,6 +23,7 @@ import type {
   RerunReleaseStepAnswer,
 } from '$core/release/release-steps.consumes';
 import { goldenMaster, releaseGoldenMasters } from '../../../../../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../../../../../testing/live-release';
 import { BuildStepPage } from './build-step.page';
 
 /** Runs the effects a read starts on, then the generated client's few awaits. */
@@ -73,11 +74,14 @@ class FakeSource implements EventSourceLike {
 describe('BuildStepPage', () => {
   let http: HttpTestingController;
   let sources: FakeSource[];
+  let streams: FakeLiveStreams;
   const projects = goldenMaster('a project exists', 'listProjects');
   const project = projects.entries[0].project;
 
   beforeEach(() => {
     sources = [];
+    streams = new FakeLiveStreams();
+    streams.exist = false;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -89,6 +93,7 @@ describe('BuildStepPage', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(releaseClient),
+        streams.provider,
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
         {
           provide: EVENT_SOURCE,
@@ -588,5 +593,45 @@ describe('BuildStepPage', () => {
     });
     await answered();
     expect(failure.classList.contains('hidden')).toBe(true);
+  });
+
+  describe('the live stream of its request (qits-5566)', () => {
+    beforeEach(() => (streams.exist = true));
+
+    it('reads the step again when its row changed, and when its request’s did while it waits', async () => {
+      const { answered } = await render(322);
+      read(322).flush(next);
+      await answered();
+      http.match((request) => request.url.includes('/log'));
+      const { requestQualifiedId, state, attempt } = next.step;
+      const [source] = streams.open(`request=${requestQualifiedId}`);
+      const row = { id: 322, state, attempt, startedAt: null };
+      const request = { kind: 'request', id: requestQualifiedId ?? '' };
+      source.tell({ ...request, row: { qualifiedId: requestQualifiedId } });
+      source.tell({ kind: 'step', id: '322', row }, { kind: 'ready' });
+      await answered();
+      // The row says what the page shows.
+      http.expectNone((r) => r.url.endsWith('/steps/322'));
+
+      source.tell({ ...request, row: { qualifiedId: requestQualifiedId } });
+      await answered();
+      read(322).flush(next);
+      await answered();
+
+      source.tell({
+        kind: 'step',
+        id: '322',
+        row: { ...row, state: 'RUNNING', startedAt: '2026-01-01T00:00:00Z' },
+      });
+      await answered();
+      read(322).flush(next);
+      await answered();
+
+      // It runs: its place in the queue is no more, so its request's row says nothing of it.
+      source.tell({ ...request, row: { qualifiedId: requestQualifiedId } });
+      source.tell({ kind: 'step', id: '323', row: { id: 323, state: 'RUNNING' } });
+      await answered();
+      http.expectNone((r) => r.url.endsWith('/steps/322'));
+    });
   });
 });

@@ -20,7 +20,10 @@ import {
 } from '@qits/angular';
 import { repositoryNamed } from '$core/repositories/repository-named';
 import { mayNameRepository, RELEASE_REQUEST_EVENTS } from '$core/projects/release-request-events';
-import { RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
+import { followPlaces } from '$core/release/live-places';
+import { readSettled } from '$core/release/live-reads';
+import { followProject, isAway } from '$core/release/release-live';
+import { releaseEventName, RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import { queueChip, queueForecastAt } from '$core/release/release-steps';
 import { requestStateLabel, requestTone } from '$core/projects/release-request-states';
 import { requestItems, requestTitle } from '$core/projects/release-requests';
@@ -74,9 +77,12 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
  * qits-projects-frontend's list): an optional reason, a second press to confirm, then the requests
  * are read again.
  *
- * Staleness (qits-1270): `RELEASE_REQUEST_EVENTS` and the step events (`RELEASE_STEP_EVENTS`,
- * qits-3953) naming the repository (`mayNameRepository`) → its requests, debounced;
- * Refresh reads both again.
+ * Staleness (qits-5566): the project's live stream of qits-release names the requests that moved;
+ * the places of those shown are read and put on their rows (`followPlaces`), and the requests are
+ * read again when one ended, when the stream is ready again, and on `ReleaseRequestStateChanged`
+ * naming the repository, which also tells a new one. While there is no stream (`isAway`):
+ * `RELEASE_REQUEST_EVENTS` and the step events (`RELEASE_STEP_EVENTS`, qits-3953) naming the
+ * repository (`mayNameRepository`) → its requests, debounced. Refresh reads both again.
  */
 @Component({
   selector: 'app-repository-release-requests-page',
@@ -329,9 +335,12 @@ export class RepositoryReleaseRequestsPage {
   /** Whether the project's repositories are read and none has the address's name. */
   protected readonly unknown = computed(() => this.repositories.hasValue() && !this.found());
 
+  /** The project's live stream. */
+  private readonly live = followProject(() => this.projectSlug());
+
   /** The repository's requests, as the filter asks the door. */
   protected readonly requests = qitsResource(
-    REPOSITORY_RELEASE_REQUESTS,
+    readSettled(REPOSITORY_RELEASE_REQUESTS, () => this.live()),
     () => {
       const project = this.projectSlug();
       const repository = this.found()?.name;
@@ -342,10 +351,21 @@ export class RepositoryReleaseRequestsPage {
     {
       refreshOn: {
         names: [...new Set([...RELEASE_REQUEST_EVENTS, ...RELEASE_STEP_EVENTS])],
-        when: (event) => mayNameRepository(event, this.projectSlug(), this.found()?.name),
+        when: (event) =>
+          (isAway(this.live()) || releaseEventName(event) === 'ReleaseRequestStateChanged') &&
+          mayNameRepository(event, this.projectSlug(), this.found()?.name),
       },
     },
   );
+
+  constructor() {
+    followPlaces<RepositoryReleaseRequest>(this.live, {
+      project: () => this.projectSlug(),
+      resource: this.requests,
+      rows: () => (this.requests.hasValue() ? (this.requests.value()?.requests ?? []) : undefined),
+      put: (requests) => this.requests.set({ ...this.requests.value(), requests }),
+    });
+  }
 
   private readonly answer = computed(
     (): RepositoryReleaseRequests =>

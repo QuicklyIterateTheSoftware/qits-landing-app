@@ -25,6 +25,9 @@ import {
   RELEASE_STATE_EVENTS,
   type LastRelease,
 } from '$core/release/last-release';
+import { followChanged, readSettled } from '$core/release/live-reads';
+import { followProject, isAway } from '$core/release/release-live';
+import { releaseEventName } from '$core/release/release-step-events';
 import { PROJECT_RELEASES } from '$core/release/project-releases.operations';
 import { unmatchedCounts } from '$core/release/parity';
 import { PROJECT_PARITY } from '$core/release/parity.operations';
@@ -111,7 +114,9 @@ const DEPLOYMENT_DEBOUNCE_MS = 1_000;
  * applications, each tier's deployments and the swarm's services, debounced 1 s; a service changed
  * outside a deployment is not followed. `ReleaseRequestStateChanged` of one of the page's
  * repositories, or one naming none (`movesLastRelease`) → the repositories' last releases and the
- * parity counts (a release of either app moves them). No event says a release published an
+ * parity counts (a release of either app moves them). The project's live stream of qits-release
+ * (qits-5566) naming one of the last releases → those releases, at most every 2 s, for their timers;
+ * without a stream the rest of `RELEASE_STATE_EVENTS` does. No event says a release published an
  * artifact, nor that qits-githost counted a commit, so the artifacts and the lines are read once. A
  * pipeline changes only with a repository's `release.yml`, so the summaries are read once too.
  */
@@ -151,9 +156,12 @@ export class ComponentFacts {
     refreshOn: { names: DEPLOYMENT_EVENTS, debounceMs: DEPLOYMENT_DEBOUNCE_MS },
   });
 
+  /** The open project's live stream. */
+  private readonly live = followProject(() => this.projectId());
+
   /** Each repository's last release request in the open project. */
   private readonly releases = qitsResource(
-    PROJECT_RELEASES,
+    readSettled(PROJECT_RELEASES, () => this.live()),
     () => {
       const projectId = this.projectId();
       return projectId ? { path: { projectId } } : undefined;
@@ -200,6 +208,13 @@ export class ComponentFacts {
 
   constructor() {
     if (this.browser) this.loc.load();
+    followChanged(this.live, this.releases, (ids) => {
+      const releases = this.releases.hasValue() ? this.releases.value()?.requests : undefined;
+      return !!releases?.some(
+        ({ qualifiedId, repoName }) =>
+          ids.includes(qualifiedId ?? '') && this.repositoryNames().has(repoName ?? ''),
+      );
+    });
     effect(() => {
       const tiers = this.tiers();
       untracked(() => {
@@ -217,7 +232,10 @@ export class ComponentFacts {
 
   /** Whether a release event is about one of the page's repositories, or may be. */
   private movesRelease(event: QitsDomainEvent): boolean {
-    return movesLastRelease(event, this.repositoryNames(), this.projectId());
+    return (
+      (isAway(this.live()) || releaseEventName(event) === 'ReleaseRequestStateChanged') &&
+      movesLastRelease(event, this.repositoryNames(), this.projectId())
+    );
   }
 
   /** The tiers the applications run in, by name. */

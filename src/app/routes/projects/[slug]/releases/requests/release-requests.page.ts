@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject } from '@angular/core';
 import { sourceMark } from '@qits/angular';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { PROJECT_RELEASE_REQUESTS } from '$core/projects/projects.operations';
@@ -28,10 +28,9 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
  * attribute: the page holds no resource of its own to mark it with), and each row marks its
  * request, traced from the row's input.
  *
- * Staleness (qits-1270): `RELEASE_REQUEST_EVENTS` and the step events (`RELEASE_STEP_EVENTS`)
- * about the open project → its release requests, the shell's resource's `refreshOn`
- * (`ProjectReleaseRequests`, which lives at least as long as the page). The page subscribes no
- * second time: the same answer read twice per burst would only double the call. A refresh keeps
+ * Staleness (qits-5566): the shell's `ProjectReleaseRequests` keeps the requests by qits-release's
+ * live stream (the page asks for their places, `showPlaces`), or by events without one. The page
+ * subscribes no second time. A refresh keeps
  * the rows on show (no spinner). No event tells how many tests a running step ran (qits-5228): while
  * a request runs a step that may have tests, the page reads the project's running steps alone every
  * 10 s for it (`liveStepTests`), never the requests.
@@ -97,6 +96,10 @@ export class ReleaseRequestsPage {
       return projectId ? readRunningSteps(projectId) : undefined;
     },
   });
+
+  constructor() {
+    inject(DestroyRef).onDestroy(this.shared.showPlaces());
+  }
 
   /** Reads the list again after a failed read. */
   protected retry(): void {

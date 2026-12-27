@@ -1,15 +1,21 @@
 import { isPlatformBrowser } from '@angular/common';
-import { computed, inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { qitsResource } from '@qits/angular';
 import { loadState } from '$core/resources/load-state';
 import type { LoadState } from '$ui/components/spinner/spinner';
 import { isPendingRelease, type ReleaseRequestEntry } from './projects.consumes';
 import { PROJECT_RELEASE_REQUESTS } from './projects.operations';
-import { RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
+import { readSettled } from '$core/release/live-reads';
+import { followPlaces } from '$core/release/live-places';
+import { followProject, isAway } from '$core/release/release-live';
+import { releaseEventName, RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import { affectsReleaseRequests, RELEASE_REQUEST_EVENTS } from './release-request-events';
 import { SelectedProject } from './selected-project';
 
-/** The events the list follows: the requests' own and their steps', each name once. */
+/**
+ * The events the list follows: the requests' own and their steps', each name once. Beside the live
+ * stream only `ReleaseRequestStateChanged` reads it; the others are for a qits-release without one.
+ */
 const LIST_EVENTS: readonly string[] = [
   ...new Set<string>([...RELEASE_REQUEST_EVENTS, ...RELEASE_STEP_EVENTS]),
 ];
@@ -23,10 +29,17 @@ const LIST_EVENTS: readonly string[] = [
  * The lightning menu (handed `resource` by the shell) and the Release Requests page read the same
  * answer from here: one request for all of them.
  *
- * Staleness (qits-1270): the resource's `refreshOn`, `RELEASE_REQUEST_EVENTS` and the step events
- * (`RELEASE_STEP_EVENTS`, qits-3953: a step that starts or ends moves the requests' order and
- * queue) about the open project (`affectsReleaseRequests`; a deployment while one
- * of its requests is RELEASED) → the requests, debounced 1 s.
+ * Staleness (qits-5566): the project's live stream of qits-release (`followProject`), one for the
+ * tab. It names the requests that changed or moved in the queue; while a list of them is open
+ * (`showPlaces`: the lightning menu, the Release Requests page) their places alone are read and put
+ * on the rows (`followPlaces`). The list is read again when the stream is ready again, names a
+ * request it lacks or one that ended, and on `ReleaseRequestStateChanged` of the project: a state,
+ * an approval and a version are in no place.
+ *
+ * While there is no stream (`isAway`: an older qits-release, or one that does not answer): the
+ * resource's `refreshOn` (qits-1270), `RELEASE_REQUEST_EVENTS` and `RELEASE_STEP_EVENTS` about the
+ * open project (`affectsReleaseRequests`; a deployment while one of its requests is RELEASED) → the
+ * requests, debounced 1 s.
  */
 @Injectable({ providedIn: 'root' })
 export class ProjectReleaseRequests {
@@ -38,9 +51,12 @@ export class ProjectReleaseRequests {
     this.browser ? this.selected.project()?.slug : undefined,
   );
 
+  /** The open project's live stream. */
+  private readonly live = followProject(() => this.projectId());
+
   /** The open project's release requests. */
   readonly resource = qitsResource(
-    PROJECT_RELEASE_REQUESTS,
+    readSettled(PROJECT_RELEASE_REQUESTS, () => this.live()),
     () => {
       const projectId = this.projectId();
       return projectId ? { path: { projectId } } : undefined;
@@ -50,7 +66,11 @@ export class ProjectReleaseRequests {
         names: LIST_EVENTS,
         when: (event) => {
           const project = this.projectId();
-          return !!project && affectsReleaseRequests(event, project, this.pending());
+          return (
+            !!project &&
+            (isAway(this.live()) || releaseEventName(event) === 'ReleaseRequestStateChanged') &&
+            affectsReleaseRequests(event, project, this.pending())
+          );
         },
       },
     },
@@ -63,6 +83,30 @@ export class ProjectReleaseRequests {
 
   /** The ones still open ({@link isPendingRelease}), in the same order. */
   readonly pending = computed(() => this.requests().filter(isPendingRelease));
+
+  /** How many lists of the requests are open, each with their places. */
+  private readonly placesShown = signal(0);
+
+  constructor() {
+    followPlaces<ReleaseRequestEntry>(this.live, {
+      project: () => this.projectId(),
+      resource: this.resource,
+      rows: () => (this.resource.hasValue() ? (this.resource.value()?.requests ?? []) : undefined),
+      put: (requests) => this.resource.set({ ...this.resource.value(), requests }),
+      shown: () => this.placesShown() > 0,
+      takesNew: true,
+    });
+  }
+
+  /** Keeps the requests' places current until the answered function is called. */
+  showPlaces(): () => void {
+    this.placesShown.update((n) => n + 1);
+    let shown = true;
+    return () => {
+      if (shown) this.placesShown.update((n) => n - 1);
+      shown = false;
+    };
+  }
 
   /** The read: loading until it answered, an error when the first read failed. */
   readonly state = computed((): LoadState => loadState(this.resource));

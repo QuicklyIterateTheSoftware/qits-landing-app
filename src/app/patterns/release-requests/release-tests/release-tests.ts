@@ -20,6 +20,8 @@ import {
 } from '@qits/angular';
 import { mayNameRequest } from '$core/projects/release-request-events';
 import { plainText } from '$core/release/ansi';
+import { followStepEnds, readSettled } from '$core/release/live-reads';
+import { followRequest, isAway } from '$core/release/release-live';
 import { RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import {
   formatInstant,
@@ -62,8 +64,9 @@ import { TestResultsView } from '$ui/components/test-results/test-results';
  * says that the report does not have it. Its long texts are read once it is open
  * (`app-release-test`).
  *
- * Staleness (qits-1270): the small report read follows the steps and changes of the request
- * (`RELEASE_STEP_EVENTS`; a report is there when the step `submit reports` ends). The list, which
+ * Staleness (qits-5566): the small report read is made again when a step of the request ended, as
+ * its live stream tells (a report is there when the step `submit reports` ends), or, without a
+ * stream, after the events of its steps and changes (`RELEASE_STEP_EVENTS`). The list, which
  * may be over a megabyte, is read again only when that names another report (`stepRunId`), and the
  * old one stays shown until then. A test the service refuses because the report was replaced reads
  * the report again too.
@@ -288,12 +291,20 @@ export class ReleaseTests {
 
   private readonly address = computed(() => readAddressOf(this.request()), { equal: sameAddress });
 
-  protected readonly report = qitsResource(TEST_REPORT, this.address, {
-    refreshOn: {
-      names: RELEASE_STEP_EVENTS,
-      when: (event): boolean => mayNameRequest(event, this.request().qualifiedId),
+  /** The request's live stream (qits-5566); its steps' ends read this again. */
+  private readonly live = followRequest(() => this.address()?.path.requestId);
+
+  protected readonly report = qitsResource(
+    readSettled(TEST_REPORT, () => this.live()),
+    this.address,
+    {
+      refreshOn: {
+        names: RELEASE_STEP_EVENTS,
+        when: (event): boolean =>
+          isAway(this.live()) && mayNameRequest(event, this.request().qualifiedId),
+      },
     },
-  });
+  );
   protected readonly state = computed(() => loadState(this.report));
   protected readonly answer = computed(() =>
     this.report.hasValue() ? this.report.value() : undefined,
@@ -373,6 +384,7 @@ export class ReleaseTests {
   protected readonly ago = formatRelativeTime;
 
   constructor() {
+    followStepEnds(this.live, this.report);
     // The two reads name different reports: the older one is read again, once.
     let tried = '';
     effect(() => {

@@ -27,6 +27,8 @@ import {
   aboutStep,
   RELEASE_STEP_EVENTS,
 } from '$core/release/release-step-events';
+import { followStep } from '$core/release/live-reads';
+import { followRequest } from '$core/release/release-live';
 import { liveStepTests, readStep } from '$core/release/live-step-tests';
 import { countsTests, failedTests } from '$core/release/step-tests';
 import type { ReleaseStep } from '$core/release/release-steps.consumes';
@@ -86,7 +88,9 @@ import { TestCountView } from '$ui/components/test-count/test-count';
  * Reads the step through its project (`PROJECT_RELEASE_STEP`, `getProjectReleaseStep`), in the
  * browser only. A 404 is "No step <id> in this project".
  *
- * Staleness (qits-1270): while the step is live, `RELEASE_STEP_EVENTS` naming the open project
+ * Staleness (qits-5566): the live stream of the step's request at qits-release → the step, when its
+ * own row changed, and while it has not started when its request's did (its place in the queue;
+ * `followStep`). While there is no stream: while the step is live, `RELEASE_STEP_EVENTS` naming the open project
  * (`aboutProjectSteps`: another step's start moves this one's place in the queue); once it ended,
  * only events of its own step or request (`aboutStep`) → the step, debounced 1 s. The log follows
  * its own step's events (`app-step-log`). The clock moves (`ticking`) while the step is live. No event
@@ -436,6 +440,7 @@ export class BuildStepPage {
       refreshOn: {
         names: RELEASE_STEP_EVENTS,
         when: (event) => {
+          if (this.stream()?.mode() === 'live') return false;
           const step = this.shown();
           if (step && isLiveStep(step.state)) {
             return aboutProjectSteps(event, this.projectId());
@@ -457,6 +462,18 @@ export class BuildStepPage {
     const step = this.read.hasValue() ? this.read.value()?.step : undefined;
     return step && String(step.id) === this.stepRunId() ? step : undefined;
   });
+
+  /** The live stream of the step's request, once the step's first read names it. */
+  private readonly stream = followRequest(() => this.shown()?.requestQualifiedId ?? undefined);
+
+  constructor() {
+    followStep(
+      this.stream,
+      this.read,
+      () => this.stepRunId(),
+      () => this.shown(),
+    );
+  }
 
   protected readonly missing = computed(() => isMissing(this.read));
 

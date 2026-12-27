@@ -15,12 +15,14 @@ import {
   REOPEN_DEBOUNCE_MS,
   type EventSourceLike,
 } from '$core/events/domain-events';
+import { LIVE_GRACE_MS } from '$core/events/live-stream';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import type {
   ReleaseAutomationsAnswer,
   ReleaseRequest,
 } from '$core/release-requests/release-request.consumes';
 import { goldenMaster } from '../../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../../testing/live-release';
 import {
   recordedAutomations,
   recordedRequest,
@@ -61,11 +63,14 @@ class FakeSource implements EventSourceLike {
 describe('ReleaseRequestView', () => {
   let http: HttpTestingController;
   let sources: FakeSource[];
+  let streams: FakeLiveStreams;
   const projects = goldenMaster('a project exists', 'listProjects');
   const project = projects.entries[0].project;
 
   beforeEach(() => {
     sources = [];
+    streams = new FakeLiveStreams();
+    streams.exist = false;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -77,6 +82,7 @@ describe('ReleaseRequestView', () => {
         provideHeyApiClient(githostClient),
         provideHeyApiClient(releaseClient),
         provideHeyApiClient(systemClient),
+        streams.provider,
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
         {
           provide: EVENT_SOURCE,
@@ -231,6 +237,110 @@ describe('ReleaseRequestView', () => {
     it('are read on the overview alone', async () => {
       const { automations } = await open(pending, 'commits');
       expect(automations()).toHaveLength(0);
+    });
+  });
+
+  describe('the live stream of the request (qits-5566)', () => {
+    beforeEach(() => (streams.exist = true));
+
+    const DOORS = /\/release-requests\/[^/]+(\/automations|\/steps|\/checkout)?(\?|$)/;
+    const rows = (request: ReleaseRequest, automations = answer().automations) => [
+      { kind: 'request', id: request.qualifiedId, row: request },
+      ...automations.map((row) => ({ kind: 'automation', id: row.kind, row })),
+    ];
+
+    /** The page of `pending`, its stream opened and not a word said. */
+    async function stream() {
+      const harness = await RouterTestingHarness.create();
+      const navigated = harness.navigateByUrl(
+        `/projects/${project.slug}/releases/requests/${pending.qualifiedId}`,
+      );
+      await settle();
+      http.expectOne('/projects/api/projects').flush(projects);
+      await navigated;
+      const drawn = async () => {
+        for (let round = 0; round < 3; round++) {
+          await settle();
+          harness.fixture.detectChanges();
+        }
+      };
+      await drawn();
+      const element = harness.routeNativeElement as HTMLElement;
+      const text = () => element.textContent?.replace(/\s+/g, ' ') ?? '';
+      const doors = () => http.match(({ urlWithParams }) => DOORS.test(urlWithParams));
+      const source = () => streams.open(`request=${pending.qualifiedId}`).at(-1)!;
+      return { drawn, text, doors, source, element };
+    }
+
+    it('draws the request and its automations from it, reads neither door, and follows its rows', async () => {
+      const { drawn, text, doors, source, element } = await stream();
+      expect(doors()).toHaveLength(0);
+      source().tell(...rows(pending), { kind: 'ready' });
+      await drawn();
+      expect(text()).toContain(pending.qualifiedId);
+      expect(element.querySelectorAll('app-release-automations li')).toHaveLength(
+        answer().automations.length,
+      );
+      const [first] = answer().automations;
+      source().tell({
+        kind: 'automation',
+        id: first.kind,
+        row: { ...first, state: 'FAILED', detail: 'told by the stream' },
+      });
+      source().tell({ kind: 'lease', id: '1', row: {} });
+      await drawn();
+      expect(text()).toContain('told by the stream');
+      source().tell({ kind: 'automation', id: first.kind, gone: true });
+      await drawn();
+      expect(text()).not.toContain('told by the stream');
+      expect(doors()).toHaveLength(0);
+    });
+
+    it('keeps what it shows while the stream is opened again', async () => {
+      const { drawn, text, doors, source } = await stream();
+      source().tell(...rows(pending), { kind: 'ready' });
+      await drawn();
+      const before = text();
+      vi.useFakeTimers();
+      source().fail();
+      vi.advanceTimersByTime(3_000);
+      vi.useRealTimers();
+      await drawn();
+      expect(text()).toBe(before);
+      source().tell(...rows(pending));
+      await drawn();
+      expect(text()).toBe(before);
+      source().tell({ kind: 'ready' });
+      await drawn();
+      expect(text()).toBe(before);
+      expect(doors()).toHaveLength(0);
+    });
+
+    it('reads the doors when an older qits-release has no stream', async () => {
+      const { drawn, text, doors, source } = await stream();
+      source().fail(404);
+      await drawn();
+      const [read, ...others] = doors();
+      expect(others).toHaveLength(0);
+      read.flush({ request: pending });
+      await drawn();
+      expect(text()).toContain(pending.qualifiedId);
+      const [automations] = doors();
+      expect(automations.request.url).toContain('/automations');
+      automations.flush(answer());
+    });
+
+    it('reads the doors once when the stream does not come back', async () => {
+      const { drawn, text, doors, source } = await stream();
+      source().tell(...rows(pending), { kind: 'ready' });
+      await drawn();
+      vi.useFakeTimers();
+      source().fail();
+      vi.advanceTimersByTime(LIVE_GRACE_MS);
+      vi.useRealTimers();
+      await drawn();
+      expect(text()).toContain(pending.qualifiedId);
+      expect(doors()).toHaveLength(2);
     });
   });
 

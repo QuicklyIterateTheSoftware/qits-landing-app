@@ -43,8 +43,8 @@ its shape is bound by the list's pact (`LIST_EVENTS`, which reads `payload` for 
 
 It is also the app's one basis for staleness (qits-1270). The rule: one stream. Every store, menu
 or page holding platform state reads it again after the domain events that can change it, through
-`DomainEvents`; no polling, no timers, no second stream for staleness. The exceptions are what no
-event can announce, each while a person watches it: a running CI run's live output, read again
+`DomainEvents`; no polling, no timers, no second stream for staleness but
+qits-release's (below). The exceptions are what no event can announce, each while a person watches it: a running CI run's live output, read again
 every 10 s while the run is RUNNING and the page visible (`pollWhile`, `core/events/poll-while.ts`,
 qits-2321); a release step's live log, followed while the step lives and the page is visible by a
 chain of awaited reads that qits-release holds until the step writes lines (`wait`,
@@ -60,7 +60,8 @@ nodes-control announces none; and how many tests a running release step ran so f
 `STEP_TESTS_POLL_MS`, `core/release/live-step-tests.ts`, qits-5228); and since qits-5566, as
 measurements and progress are no events: the use of the nodes, read again every 5 s while the top
 bar's nodes menu is on a visible page (`USAGE_POLL_MS`), and the process run on show, every 5 s while
-it is RUNNING and the page visible (`PROCESS_RUN_POLL_MS`). Both ask again only after the last
+it is RUNNING and the page visible (`PROCESS_RUN_POLL_MS`), and a target's preparer, every 5 s while its block is on a visible page
+(`PREPARERS_EVERY_MS`): the project streams tell nothing of a target. All ask again only after the last
 answer, and at once when the tab is shown again. A subscriber narrows by
 event name and by the ids the payload names (`payloadIds`: project, request, run, work
 item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project
@@ -90,7 +91,22 @@ name: `ProcessLog` (a container start's byte stream), `dev-bearer.ts` and `dev-t
 chat's 3 s transcript poll (the daemon offers no transcript stream). The terminal and chat sockets
 are `WEB_SOCKET`, outside the rule.
 
-What follows what (each store's comment has the detail). A release request's page follows only
+The second stream is qits-release's own (qits-5566), as qits-events no longer carries what happens
+between a request's states: `GET /release/api/live`, one per subject and tab, shared and counted by
+`ReleaseLive` (`core/release/release-live.ts`) over `LiveStream` (`core/events/live-stream.ts`).
+`followRequest` (one open request) holds its rows, replaced by kind and id and swapped whole at
+`ready`: the pages read those doors no more (`answeredLive`). `followProject` names the requests that
+changed: `followPlaces` reads their places alone, and the list only after `ready`, for an id it
+lacks, for one that ended, and after `ReleaseRequestStateChanged`. The stream is closed in a tab hidden
+for 30 s, opened again after 60 s of silence or a drop with a growing pause and a new token, and
+passes over kinds it does not know. While it is `away` (an older qits-release answers 404, or it does
+not come back within 10 s) every reader follows the events and reads the doors as before: a reader's
+`refreshOn` asks `isAway`, so no event reads beside a live stream. A new reader of
+`ReleaseRequestStepChanged`, `ReleaseRequestAutomationChanged` or `ReleaseRequestChanged` without
+the stream is wrong: qits-release stops sending them in between. A spec has no stream unless it
+provides one (`src/testing/live-release.ts`).
+
+What follows what (each store's comment has the detail). Without the live stream, a release request's page follows only
 events about that request (`affectsReleaseRequest`: its `releaseRequestQualifiedId`; a `SoftwareRelease` of its repository
 at its version; a deployment of its version while RELEASED; a
 step event naming it, which moves where it runs and what it does there, qits-3961; a
@@ -1254,7 +1270,7 @@ work key, step `ownerRef`, the MB held, state as a chip, a QUEUED one "Queued ·
 memory", and age from the grant or, queued, the request; the lease with `role` `PREPARER` is in no
 table but a block above them, `app-target-preparer`, qits-4253: qits-release's
 `RELEASE_PREPARERS`, `getReleasePreparers`, cut to the target by its name, read when Leases open and again
-after `TargetLeaseChanged`, `ReleaseRequestStepChanged` or `TargetRenamed` naming it; state, memory, the steps that run or
+every 5 s while it is on a visible page (`PREPARERS_EVERY_MS`, qits-5566); state, memory, the steps that run or
 wait there and the last that ended, in the words of `core/release/preparers.ts`; one that holds
 memory without a step is never called idle, as an image push runs there unlisted; a 503 says so and
 leaves the leases; a preparer whose target is gone has no card and is shown nowhere; on a phone

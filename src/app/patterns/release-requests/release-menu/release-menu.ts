@@ -2,12 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsEntityList, QitsExit, QitsField } from '@qits/angular';
-import type { ProjectReleaseRequests } from '$core/projects/project-release-requests';
+import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
 import { isPendingRelease } from '$core/projects/projects.consumes';
 import { SelectedProject } from '$core/projects/selected-project';
@@ -40,9 +42,8 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
  * `qitsResource` (`requests`): read as soon as a project opens, so the button carries their count
  * right away (none when nothing is pending), one request for the shell, the menu and the Release
  * Requests page. An opening after a failed read reads them again.
- * Staleness (qits-1270): `RELEASE_REQUEST_EVENTS` about the open project → its requests, the
- * shell's resource's `refreshOn` (see `ProjectReleaseRequests`; the list answer is the only read,
- * so a row change reads it too), at most once a second, since one release sends several.
+ * Staleness (qits-5566): `ProjectReleaseRequests` keeps the requests by qits-release's live stream,
+ * or by events without one; their places in the queue only while the panel is open (`showPlaces`).
  * The panel holds the requests only: the runners, slots and release memory are the nodes menu's
  * (qits-4006).
  * What it shows carries the data marks (qits-2141): the list is the requests' read, each row its
@@ -234,6 +235,15 @@ export class ReleaseMenu {
 
   protected chip(tone: ChipTone): string {
     return chipClass(tone);
+  }
+
+  private readonly menu = viewChild.required<Dropdown>('menu');
+
+  constructor() {
+    const shared = inject(ProjectReleaseRequests);
+    effect((onCleanup) => {
+      if (this.menu().isOpen()) onCleanup(untracked(() => shared.showPlaces()));
+    });
   }
 
   /** On each opening: the open project's requests again after a failed read. */
