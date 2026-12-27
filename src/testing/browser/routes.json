@@ -5382,6 +5382,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "an epic in detail",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/work/in-progress"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "an implementing epic with features in mixed statuses",
       "operationId": "listProjectWork",
       "route": "projects/:slug/work/in-progress"

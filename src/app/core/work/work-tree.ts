@@ -11,7 +11,9 @@ import { BOARD_COLUMNS } from './work-statuses';
  *   the schedule (refined, waiting for a person to schedule it), READY_FOR_DEV / IMPLEMENTING /
  *   IMPLEMENTED / VERIFYING the board, VERIFIED the acceptance list, DONE / DROPPED the archive.
  *   A READY_FOR_DEV epic or ticket is also listed on the Schedule tab, as scheduled and not
- *   started (`scheduling`), so it can be unscheduled there; its phase stays the board's. A status this map does not know falls back to the backlog, rather
+ *   started (`scheduling`), so it can be unscheduled there; its phase stays the board's. A ticket
+ *   nobody holds is never on the board (qits-5519): in a board status it is in the schedule too,
+ *   where it waits for somebody. A status this map does not know falls back to the backlog, rather
  *   than being drawn nowhere (the app holds no status model of its own; the fallback is a safety
  *   net, not a model). Features and tasks hold a status of their own too (qits-763), so a task can
  *   be on the board while its epic waits in Acceptance; the epic is then the task's context there.
@@ -59,6 +61,19 @@ const PHASE_BY_STATUS: Readonly<Record<string, Phase>> = {
  */
 function phaseOfStatus(status: string): Phase {
   return PHASE_BY_STATUS[status] ?? 'backlog';
+}
+
+/**
+ * The phase of an item by its own status. A ticket nobody holds is not in progress, however far it
+ * is (qits-5519): it goes back to the schedule. An epic without a holder stays on the board, with
+ * the pieces others hold.
+ */
+function ownPhase(entry: WorkEntry): Phase | undefined {
+  if (!entry.status) return undefined;
+  const phase = phaseOfStatus(entry.status);
+  return phase === 'board' && entry.archetype === 'TICKET' && !entry.assignee?.trim()
+    ? 'schedule'
+    : phase;
 }
 
 /** Each board status's column: its index in `BOARD_COLUMNS`. */
@@ -129,7 +144,7 @@ export class WorkGraph {
     const parent = this.parentEntry(entry);
     if (parent && this.phaseOf(parent) === 'archive') return 'archive';
     const owner = this.statusOwner(entry);
-    return owner?.status ? phaseOfStatus(owner.status) : undefined;
+    return owner && ownPhase(owner);
   }
 
   /** The entity's own status, or its nearest ancestor's (a feature's or task's epic); else none. */
@@ -145,13 +160,15 @@ export class WorkGraph {
   }
 
   /**
-   * The Schedule tab's two lists, epics and tickets only (a feature or a task moves with its epic),
+   * The Schedule tab's lists, epics and tickets only (a feature or a task moves with its epic),
    * each by number (`byNumber`): `toSchedule`, every REFINED one; `scheduled`, every
-   * READY_FOR_DEV one (scheduled, not started: started is IMPLEMENTING).
+   * READY_FOR_DEV one (scheduled, not started: started is IMPLEMENTING); `unheld`, every started
+   * ticket nobody holds.
    */
   scheduling(): {
     readonly toSchedule: readonly WorkEntry[];
     readonly scheduled: readonly WorkEntry[];
+    readonly unheld: readonly WorkEntry[];
   } {
     const roots = this.entries.filter(
       (entry) => entry.archetype === 'EPIC' || entry.archetype === 'TICKET',
@@ -159,6 +176,14 @@ export class WorkGraph {
     return {
       toSchedule: roots.filter((entry) => entry.status === 'REFINED').sort(byNumber),
       scheduled: roots.filter((entry) => entry.status === 'READY_FOR_DEV').sort(byNumber),
+      unheld: roots
+        .filter(
+          (entry) =>
+            entry.status !== 'REFINED' &&
+            entry.status !== 'READY_FOR_DEV' &&
+            ownPhase(entry) === 'schedule',
+        )
+        .sort(byNumber),
     };
   }
 
@@ -166,9 +191,7 @@ export class WorkGraph {
   count(phase: Phase): number {
     return this.entries.filter(
       (entry) =>
-        entry.status &&
-        (entry.archetype === 'EPIC' || entry.archetype === 'TICKET') &&
-        phaseOfStatus(entry.status) === phase,
+        (entry.archetype === 'EPIC' || entry.archetype === 'TICKET') && ownPhase(entry) === phase,
     ).length;
   }
 

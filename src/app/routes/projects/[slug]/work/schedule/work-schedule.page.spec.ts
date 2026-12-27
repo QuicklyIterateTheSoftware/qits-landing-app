@@ -102,6 +102,13 @@ describe('WorkSchedulePage', () => {
     expect(titles('schedule-scheduled')).toEqual(['Ready for dev epic', 'Ready for dev ticket']);
     expect(byTitle('Refined epic').textContent).toContain('It does what it says.');
     expect(byTitle('Ready for dev ticket').textContent).toContain('It does what it says.');
+    // Started tickets nobody holds wait here too, each with its status (qits-5519).
+    expect(titles('schedule-unheld')).toEqual([
+      'Implementing ticket',
+      'Implemented ticket',
+      'Verifying ticket',
+    ]);
+    expect(byTitle('Verifying ticket').querySelector('ui-tag')?.textContent).toContain('verifying');
     // Nothing ticked yet: nothing to send.
     expect(scheduleButton().disabled).toBe(true);
     // A feature or a task is never listed on its own: the started epic's pieces are not here.
