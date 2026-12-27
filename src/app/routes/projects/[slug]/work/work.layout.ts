@@ -175,7 +175,7 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
     <div [style.--app-pin-top]="'calc(var(--work-pin-base) + ' + pinnedHeight() + 'px)'">
       <!-- Hidden by class: one markup on the server and in the browser. -->
       <div class="mx-auto max-w-[72rem] px-6 pt-4" [class.hidden]="!filterable()" data-assigned-to>
-        <app-assignee-toggles [search]="current() === 'archive'" />
+        <app-assignee-toggles [tab]="current()" />
       </div>
       <router-outlet />
     </div>

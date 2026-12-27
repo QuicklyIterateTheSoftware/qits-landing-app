@@ -1,4 +1,4 @@
-import { assignedTo, holderKey, holdersOf, UNASSIGNED } from './assignee-filter';
+import { assignedTo, holderKey, holderKeys, holdersOf, UNASSIGNED } from './assignee-filter';
 import type { WorkEntry } from './work.consumes';
 
 const entry = (qualifiedId: string, more: Partial<WorkEntry> = {}) =>
@@ -54,6 +54,24 @@ describe('the filter by holder', () => {
     expect(kept(holderKey(work[7]))).toEqual(['p-8']);
     expect(holderKey(entry('x', { ...dana, assigneeId: 'u-1' }))).toBe(holderKey(work[0]));
     expect(holderKey(entry('x', { ...fox, assignee: 'dana' }))).not.toBe(holderKey(work[0]));
+  });
+
+  it('takes the holders known by a token name only for one', () => {
+    const tokens = [1, 2].map((i) => entry(`p-2${i}`, { assignee: `tok-workspace-agent-0${i}-x` }));
+    const holders = holdersOf([...work, ...tokens], new Set());
+    const unnamed = holders.filter((h) => h.name === 'Unnamed agents');
+    expect(unnamed).toHaveLength(1);
+    expect(assignedTo(tokens, new Set([unnamed[0].key]))).toHaveLength(2);
+    // One with an id has a name of its own.
+    expect(holderKey(entry('x', { ...fox, assignee: 'tok-workspace-agent-01-x' }))).toBe(
+      holderKey(work[3]),
+    );
+  });
+
+  it('knows a chosen holder by name where only its other work has the id', () => {
+    const old = entry('p-9', { assignee: 'pat' });
+    const pat = { key: 'AGENT a-7', name: 'pat', orphaned: false };
+    expect(holderKeys([old], [pat])(holderKey(old))).toBe(pat.key);
   });
 
   it('lists each holder once by name, the gone ones last, without the issues', () => {

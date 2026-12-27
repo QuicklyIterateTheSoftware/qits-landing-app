@@ -5,10 +5,12 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
-import { AssigneeFilter, UNASSIGNED, type WorkHolder } from '$core/work/assignee-filter';
+import { AssigneeFilter, NOBODY, type WorkHolder } from '$core/work/assignee-filter';
+import { SelectedWork } from '$core/work/selected-work';
 
 /** At most this many holders show in the list at once: the Archive has over a thousand. */
 export const HOLDER_MATCHES = 50;
@@ -28,7 +30,7 @@ const labelOf = (holder: WorkHolder) => `${holder.name}${holder.orphaned ? ' (Or
  * off and leaves the list open, Escape or leaving the field closes it. The list shows the first
  * {@link HOLDER_MATCHES} and says how many more there are.
  *
- * On a phone the buttons are one row that scrolls sideways, so the work stays in sight.
+ * On a phone the buttons are one row that scrolls sideways, All staying in sight.
  */
 @Component({
   selector: 'app-assignee-toggles',
@@ -57,7 +59,7 @@ const labelOf = (holder: WorkHolder) => `${holder.name}${holder.orphaned ? ' (Or
             (blur)="close()"
           />
           <div
-            class="absolute inset-x-0 top-full z-10 mt-1 max-h-72 overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-lg"
+            class="absolute inset-x-0 top-full z-44 mt-1 max-h-72 overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-lg"
             [class.hidden]="!open()"
             (mousedown)="$event.preventDefault()"
           >
@@ -76,7 +78,7 @@ const labelOf = (holder: WorkHolder) => `${holder.name}${holder.orphaned ? ' (Or
                   [attr.aria-selected]="filter.choices().has(holder.key)"
                   class="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-fg-soft hover:bg-surface-muted aria-selected:text-fg"
                   [class.bg-surface-active]="i === active()"
-                  (click)="filter.toggle(holder.key)"
+                  (click)="filter.toggle(holder)"
                 >
                   <span
                     class="w-3 shrink-0 text-accent"
@@ -84,7 +86,7 @@ const labelOf = (holder: WorkHolder) => `${holder.name}${holder.orphaned ? ' (Or
                     aria-hidden="true"
                     >✓</span
                   >
-                  <span class="min-w-0 truncate">{{ label(holder) }}</span>
+                  <span class="min-w-0 truncate" [title]="label(holder)">{{ label(holder) }}</span>
                 </li>
               }
             </ul>
@@ -105,7 +107,7 @@ const labelOf = (holder: WorkHolder) => `${holder.name}${holder.orphaned ? ' (Or
       >
         <button
           type="button"
-          class="h-7 shrink-0 cursor-pointer rounded-md border border-line bg-surface px-2 text-xs font-semibold text-fg-soft transition-opacity hover:text-fg"
+          class="h-7 shrink-0 cursor-pointer rounded-md border border-line bg-surface px-2 text-xs font-semibold text-fg-soft transition-opacity hover:text-fg max-md:sticky max-md:left-0 max-md:z-1"
           [class]="filter.choices().size > 1 ? 'opacity-100' : 'invisible opacity-0'"
           (click)="all()"
         >
@@ -115,9 +117,9 @@ const labelOf = (holder: WorkHolder) => `${holder.name}${holder.orphaned ? ' (Or
           #first
           type="button"
           class="h-7 shrink-0 cursor-pointer rounded-md border px-2 text-xs font-semibold"
-          [class]="look(unassigned)"
-          [attr.aria-pressed]="filter.choices().has(unassigned)"
-          (click)="filter.toggle(unassigned)"
+          [class]="look(nobody.key)"
+          [attr.aria-pressed]="filter.choices().has(nobody.key)"
+          (click)="filter.toggle(nobody)"
         >
           Unassigned
         </button>
@@ -127,7 +129,8 @@ const labelOf = (holder: WorkHolder) => `${holder.name}${holder.orphaned ? ' (Or
             class="h-7 max-w-64 shrink-0 cursor-pointer truncate rounded-md border px-2 text-xs font-semibold"
             [class]="look(holder.key)"
             [attr.aria-pressed]="filter.choices().has(holder.key)"
-            (click)="filter.toggle(holder.key)"
+            [title]="label(holder)"
+            (click)="filter.toggle(holder)"
           >
             {{ label(holder) }}
           </button>
@@ -141,18 +144,46 @@ const labelOf = (holder: WorkHolder) => `${holder.name}${holder.orphaned ? ' (Or
 })
 export class AssigneeToggles {
   protected readonly filter = inject(AssigneeFilter);
-  protected readonly unassigned = UNASSIGNED;
+  protected readonly nobody = NOBODY;
   protected readonly label = labelOf;
 
+  /** The open tab, by its segment. */
+  readonly tab = input<string>();
   /** Finds the holders in a list instead of showing a button for each. */
-  readonly search = input(false);
+  protected readonly search = computed(() => this.tab() === 'archive');
+
+  private readonly work = inject(SelectedWork);
+  /**
+   * The chosen holders, in the order they were chosen, for those without a button by themselves: on
+   * the Archive all of them, elsewhere those without open work. One turned off stays until the tab
+   * changes, so that the other buttons stay where they are.
+   */
+  private readonly extra = linkedSignal<
+    { readonly place: string; readonly chosen: readonly WorkHolder[] },
+    readonly WorkHolder[]
+  >({
+    source: () => ({
+      place: `${this.work.projectId()} ${this.tab()}`,
+      chosen: this.filter.chosenHolders(),
+    }),
+    computation: ({ place, chosen }, previous) => {
+      const before = previous?.source.place === place ? previous.value : [];
+      const now = new Map(chosen.map((holder) => [holder.key, holder]));
+      const names = new Set(chosen.map((holder) => holder.name));
+      return [
+        // A holder known by name until its id was read is there by its id now.
+        ...before.flatMap((one) => now.get(one.key) ?? (names.has(one.name) ? [] : one)),
+        ...chosen.filter((one) => !before.some(({ key }) => key === one.key)),
+      ];
+    },
+  });
 
   /** The holders with a button. */
-  protected readonly buttons = computed(() =>
-    this.search()
-      ? this.filter.holders().filter((holder) => this.filter.choices().has(holder.key))
-      : this.filter.holders(),
-  );
+  protected readonly buttons = computed(() => {
+    const listed = this.search() ? [] : this.filter.listed();
+    const has = new Set(listed.map((holder) => holder.key));
+    return [...listed, ...this.extra().filter((holder) => !has.has(holder.key))];
+  });
 
   /** What is typed. */
   protected readonly text = signal('');
@@ -162,7 +193,7 @@ export class AssigneeToggles {
 
   private readonly matches = computed(() => {
     const wanted = this.text().trim().toLowerCase();
-    return this.filter.holders().filter((holder) => labelOf(holder).toLowerCase().includes(wanted));
+    return this.filter.listed().filter((holder) => labelOf(holder).toLowerCase().includes(wanted));
   });
   protected readonly shown = computed(() => this.matches().slice(0, HOLDER_MATCHES));
   /** How many matches the list leaves out. */
@@ -211,7 +242,7 @@ export class AssigneeToggles {
         const holder = this.shown()[count === 1 ? 0 : this.active()];
         if (!this.open() || !holder) return;
         event.preventDefault();
-        this.filter.toggle(holder.key);
+        this.filter.toggle(holder);
         return;
       }
       case 'Escape':
@@ -225,6 +256,7 @@ export class AssigneeToggles {
   protected close(): void {
     this.open.set(false);
     this.active.set(-1);
+    this.text.set('');
   }
 
   private move(index: number): void {

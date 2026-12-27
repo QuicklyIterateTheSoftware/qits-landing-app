@@ -178,6 +178,7 @@ never an empty list. It reads again after `ORPHANED_WORK_EVENTS` (`core/work/orp
 "Assigned to" (qits-5498, `AssigneeFilter`, `core/work/assignee-filter.ts`; drawn by `WorkLayout` with
 `app-assignee-toggles`, qits-5519) filters every work tab but Orphaned, and the tabs' counts, by holder:
 a toggle button for Unassigned and for each holder of the work read, "(Orphan)" behind one that is gone.
+The agents known by a token name only (`tok-workspace-…`, from before the ids) are one, "Unnamed agents".
 Several can be on, none means everything; All clears them and keeps its place while hidden. The Archive
 has too many holders for buttons, so there a searchable list finds them. A tab's page draws `AssigneeFilter.graph`;
 an item's own page reads `SelectedWork.graph`, never filtered. A feature or a task has no holder: it

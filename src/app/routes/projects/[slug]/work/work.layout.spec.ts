@@ -289,11 +289,30 @@ describe('WorkLayout', () => {
         ['dana.weber', 'true'],
         ['red-fox', 'true'],
       ]);
-      expect(pressed()).toEqual(['dana.weber', 'red-fox']);
+      // In the order chosen.
+      expect(pressed()).toEqual(['red-fox', 'dana.weber']);
       await type('nobody of that name');
       expect(bar.textContent).toContain('No assignee matches.');
       await key('Escape');
       expect(field.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('keeps the button of a holder turned off until the tab changes', async () => {
+      const { harness } = await shown('archive');
+      await answer(harness, held);
+      const { bar, labels, click, pressed } = parts(harness);
+      for (const option of bar.querySelectorAll<HTMLElement>('[role=option]')) option.click();
+      await harness.fixture.whenStable();
+      expect(pressed()).toEqual(['dana.weber', 'red-fox']);
+      await click('dana.weber');
+      expect(labels()).toEqual(['All', 'Unassigned', 'dana.weber', 'red-fox']);
+      expect(pressed()).toEqual(['red-fox']);
+      await click('dana.weber');
+      expect(pressed()).toEqual(['dana.weber', 'red-fox']);
+      await click('dana.weber');
+      await harness.navigateByUrl(`/projects/${project.slug}/work/acceptance`);
+      await harness.navigateByUrl(`/projects/${project.slug}/work/archive`);
+      expect(labels()).toEqual(['All', 'Unassigned', 'red-fox']);
     });
 
     it('lists at most 50 holders, and says how many more there are', async () => {

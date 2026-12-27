@@ -154,7 +154,16 @@ describe('WorkLayout (screenshots)', () => {
     await opened.settled();
     const field = locate().getByRole('combobox', { name: 'Search assignees' });
     await field.click();
-    await locate().getByRole('option', { name: 'dana.weber' }).click();
+    const option = locate().getByRole('option', { name: 'dana.weber' });
+    // A card of the page (`z-10`) under the list, as the Archive has many: the list is above it.
+    const card = document.createElement('div');
+    card.className = 'relative z-10 -mt-40 h-80 bg-surface';
+    opened.page.append(card);
+    const box = option.element().getBoundingClientRect();
+    const at = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    expect(option.element().contains(at)).toBe(true);
+    card.remove();
+    await option.click();
     await opened.settled();
     await expect
       .element(locate().getByRole('button', { name: 'dana.weber' }))
