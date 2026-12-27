@@ -75,12 +75,12 @@ import {
 } from '$core/release-requests/release-changes';
 import {
   baselineHint,
-  baselineImagePath,
-  isShownAsImage,
+  baselinePicturePath,
+  isShownAsPicture,
   withBaselineLabels,
 } from '$core/githost/baseline-ref';
 import { imageReads, type ImageChange } from '$core/githost/raw-image';
-import { RawImages } from '$core/githost/raw-images';
+import { ChangedPictures } from '$core/githost/changed-pictures';
 import { loadState } from '$core/resources/load-state';
 import { ResourceFamily } from '$core/resources/resource-family';
 import { ReleaseDependencyChangesView } from '$patterns/release-requests/release-dependency-changes/release-dependency-changes';
@@ -131,7 +131,8 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
  * two pins, through `RawImages`. Its text diff is not asked for. A screenshot baseline held as a
  * store reference (`.baselines/<image>.ref` in the repository holding it, qits-3013) is listed and
  * shown as the image it stands for, read from the artifact store through `RawImages`, under a line
- * saying git holds its reference; a reference to anything else keeps its text diff.
+ * saying git holds its reference; a frozen page (`….html.ref`, qits-5501) the
+ * same way, drawn as the page; a reference to anything else keeps its text diff.
  *
  * A manifest the fold's dependency bumps moved (qits-2913: a `pom.xml` or `package.json` some
  * dependency's `manifestPath` names, through one `RELEASE_DEPENDENCY_CHANGES` read per fold) shows
@@ -608,7 +609,7 @@ const NO_THREADS: FileThreads = { inline: new Map(), listed: [] };
   `,
 })
 export class ReleaseChangesView {
-  private readonly images = inject(RawImages);
+  private readonly pictureReads = inject(ChangedPictures);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly injector = inject(Injector);
@@ -653,17 +654,21 @@ export class ReleaseChangesView {
   );
 
   /**
-   * The chosen file; `''` for none. With the screenshots asked for and none named, the first one:
+   * The chosen file; `''` for none. With the screenshots or the frozen pages asked for and none named, the first one:
    * they are there to be gone through.
    */
   protected readonly path = computed(() => {
     const { path, filter } = this.asked();
-    return path || (filter === 'screenshots' ? this.firstScreenshot() : '');
+    return (
+      path || (filter === 'screenshots' || filter === 'pages' ? this.firstPicture(filter) : '')
+    );
   });
 
   /** A method, as the chosen file is state of the address, no value of the answer it is found in. */
-  private firstScreenshot(): string {
-    return this.files().find((file) => fileKind(file.path) === 'screenshots')?.path ?? '';
+  private firstPicture(kind: 'screenshots' | 'pages'): string {
+    return (
+      this.files().find(({ path }) => fileKind(path) === kind && isShownAsPicture(path))?.path ?? ''
+    );
   }
 
   /**
@@ -848,7 +853,7 @@ export class ReleaseChangesView {
 
   /** The pictures of the list, in its order. */
   private readonly pictures = computed(() =>
-    this.entries().flatMap(({ path }) => (path && isShownAsImage(path) ? [path] : [])),
+    this.entries().flatMap(({ path }) => (path && isShownAsPicture(path) ? [path] : [])),
   );
 
   /** Where the open picture stands among them; null when it is not listed. */
@@ -883,7 +888,7 @@ export class ReleaseChangesView {
    * heading names it (under its pin's path inside one); null otherwise.
    */
   protected readonly baseline = computed(() => {
-    const image = baselineImagePath(this.repoPath());
+    const image = baselinePicturePath(this.repoPath());
     const inside = this.hoisted();
     return image && inside ? `${inside.gitlink}/${image}` : image;
   });
@@ -920,7 +925,7 @@ export class ReleaseChangesView {
       !!path &&
       !this.pin() &&
       this.inChangeSet() &&
-      !isShownAsImage(this.repoPath()) &&
+      !isShownAsPicture(this.repoPath()) &&
       this.dependenciesKnown() &&
       !this.dependencyView()
     );
@@ -1065,7 +1070,7 @@ export class ReleaseChangesView {
    */
   private readonly imageChange = computed(() => {
     const path = this.path();
-    if (!isShownAsImage(this.repoPath()) || this.pin()) return null;
+    if (!isShownAsPicture(this.repoPath()) || this.pin()) return null;
     const inside = this.hoisted();
     if (inside) {
       const moved = this.expansions().get(inside.gitlink);
@@ -1084,8 +1089,8 @@ export class ReleaseChangesView {
     if (!change) return null;
     return {
       changeType: change.changeType,
-      before: this.images.side(change.reads.before),
-      after: this.images.side(change.reads.after),
+      before: this.pictureReads.side(change.reads.before),
+      after: this.pictureReads.side(change.reads.after),
     };
   });
 
@@ -1112,7 +1117,7 @@ export class ReleaseChangesView {
         }
         // An image is read as bytes, never as a diff.
         for (const read of [image?.reads.before, image?.reads.after]) {
-          if (read) this.images.image(read.repository, read.rev, read.path);
+          if (read) this.pictureReads.start(read);
         }
       });
     });

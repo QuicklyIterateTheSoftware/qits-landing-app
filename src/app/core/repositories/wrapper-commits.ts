@@ -3,7 +3,7 @@ import { namesRepository, type NamedRow } from './repository-ref';
 
 /**
  * What `movesWrapper` reads of a project's repositories: which one is the wrapper, and its main
- * branch. A read of `PROJECT_REPOSITORIES` or of `LIST_PROJECT_WRAPPER` holds it.
+ * branch. A read of `PROJECT_REPOSITORIES` holds it.
  */
 export interface WrapperBranches {
   readonly entries?: readonly {

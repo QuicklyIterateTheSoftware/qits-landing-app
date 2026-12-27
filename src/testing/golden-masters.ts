@@ -235,7 +235,7 @@ export const onboardingGoldenMasters = paramsInBody(
 
 /**
  * nodes-control's golden masters (epic qits-4986, qits-5015: the Nodes pages), a request body's
- * `{node}` and `{address}` filled from its state (`paramsInBody`). The service is another project's,
+ * `{node}`, `{address}` and `{subnet}` filled from its state (`paramsInBody`). The service is another project's,
  * so they are a committed copy and no package (qits-5163; `src/testing/foreign/README.md`).
  */
 export const nodesGoldenMasters = paramsInBody(

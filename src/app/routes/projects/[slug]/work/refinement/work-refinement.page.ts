@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { AssigneeFilter } from '$core/work/assignee-filter';
 import { SelectedWork } from '$core/work/selected-work';
 import { Spinner } from '$ui/components/spinner/spinner';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -25,8 +26,9 @@ import { WorkList } from '$patterns/work/work-list/work-list';
 })
 export class WorkRefinementPage {
   protected readonly work = inject(SelectedWork);
+  private readonly filter = inject(AssigneeFilter);
 
-  protected readonly backlog = computed(() => this.work.graph().tree('backlog'));
+  protected readonly backlog = computed(() => this.filter.graph().tree('backlog'));
 
   constructor() {
     // The open project's work is read once a page wants it (`SelectedWork`, qits-2146).

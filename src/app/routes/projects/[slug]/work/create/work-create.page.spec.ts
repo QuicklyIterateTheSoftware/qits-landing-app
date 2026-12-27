@@ -112,7 +112,7 @@ describe('WorkCreatePage', () => {
     });
     await ticked();
     type('Title', 'Faster builds');
-    await assigned(harness, element, 'qits-12');
+    await assigned(harness, element, 'qits-12 qits');
     button('Create').click();
     await settle();
     const create = http.expectOne('/projects/api/work');

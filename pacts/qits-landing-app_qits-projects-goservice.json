@@ -3462,7 +3462,7 @@
             "app": "qits-landing-app",
             "interaction": "list-projects",
             "kind": "ui",
-            "route": "desk, projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/agents, projects/:slug/releases/agents/:agentId, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal, projects/:slug/releases/builds, projects/:slug/releases/builds/:stepRunId, projects/:slug/releases/flaky-tests, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement, projects/:slug/work/in-progress, projects/:slug/work/orphaned, projects/:slug/work/refinement, projects/:slug/work/schedule, projects/:slug/workspaces/:slotId"
+            "route": "desk, projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/builds, projects/:slug/releases/builds/:stepRunId, projects/:slug/releases/flaky-tests, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement, projects/:slug/work/in-progress, projects/:slug/work/orphaned, projects/:slug/work/refinement, projects/:slug/work/schedule"
           }
         }
       },
@@ -7725,7 +7725,7 @@
             "app": "qits-landing-app",
             "interaction": "show-agent-assigned-work",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents/:agentId"
+            "route": "agents/:agentId"
           }
         }
       },
@@ -8362,6 +8362,164 @@
                       }
                     }
                   ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "getWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-agent-item-needs",
+            "kind": "ui",
+            "route": "agents, agents/:agentId, agents/:agentId/chat, agents/:agentId/files, agents/:agentId/terminal, projects/:slug/work/detail/:id, workspaces/:slotId"
+          }
+        }
+      },
+      "description": "show-agent-item-needs: getWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a ticket that needs another",
+          "params": {
+            "featureQualifiedId": "contract-00000001-6",
+            "neededQualifiedId": "contract-00000001-1",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-2",
+            "taskQualifiedId": "contract-00000001-7",
+            "ticketId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-2$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/work/contract-00000001-2"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "needs": [
+              {
+                "currentStatus": "REFINED",
+                "kind": "ITEM",
+                "met": false,
+                "qualifiedId": "contract-00000001-1",
+                "state": "OPEN",
+                "status": "VERIFIED"
+              }
+            ],
+            "qualifiedId": "contract-00000001-2"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.needs": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 0
+                }
+              ]
+            },
+            "$.needs[*].currentStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.needs[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.needs[*].met": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.needs[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.needs[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.needs[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             }
@@ -9367,7 +9525,7 @@
             "app": "qits-landing-app",
             "interaction": "show-open-issue-count",
             "kind": "ui",
-            "route": "agent-configuration, agent-configuration/mcp-catalog, agent-configuration/surfaces/:surface, agent-configuration/surfaces/:surface/skills, artifacts/repositories/:store/images/:image, desk, events, idp/clients, idp/devices, idp/users, mirror/repositories, mirror/repositories/:repository, mirror/upstreams, network-access, nodes, nodes/-/add, nodes/-/orphans, nodes/:node, onboarding, orchestrator/processes/:kind, projects, projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/agents, projects/:slug/releases/agents/:agentId, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal, projects/:slug/releases/builds, projects/:slug/releases/builds/:stepRunId, projects/:slug/releases/flaky-tests, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement, projects/:slug/work/in-progress, projects/:slug/work/orphaned, projects/:slug/work/refinement, projects/:slug/work/schedule, projects/:slug/workspaces/:slotId, public, system/signing-keys, system/swarm/configs, system/swarm/configs/:id, system/swarm/nodes, system/swarm/nodes/:id, system/swarm/nodes/:id/containers, system/swarm/nodes/:id/images, system/swarm/nodes/:id/networks, system/swarm/nodes/:id/volumes, system/swarm/secrets, system/swarm/services, system/swarm/services/:id, system/targets, system/terminals/:id, toggles, toggles/:slug"
+            "route": "agent-configuration, agent-configuration/mcp-catalog, agent-configuration/surfaces/:surface, agent-configuration/surfaces/:surface/skills, agents, agents/:agentId, agents/:agentId/chat, agents/:agentId/files, agents/:agentId/terminal, artifacts/repositories/:store/images/:image, desk, events, idp/clients, idp/devices, idp/users, mirror/repositories, mirror/repositories/:repository, mirror/upstreams, network-access, nodes, nodes/-/add, nodes/-/orphans, nodes/:node, onboarding, orchestrator/processes/:kind, projects, projects/:slug, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/releases/builds, projects/:slug/releases/builds/:stepRunId, projects/:slug/releases/flaky-tests, projects/:slug/releases/requests, projects/:slug/releases/requests/:requestId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/detail/:id, projects/:slug/work/detail/:id/refinement, projects/:slug/work/in-progress, projects/:slug/work/orphaned, projects/:slug/work/refinement, projects/:slug/work/schedule, public, system/signing-keys, system/swarm/configs, system/swarm/configs/:id, system/swarm/nodes, system/swarm/nodes/:id, system/swarm/nodes/:id/containers, system/swarm/nodes/:id/images, system/swarm/nodes/:id/networks, system/swarm/nodes/:id/volumes, system/swarm/secrets, system/swarm/services, system/swarm/services/:id, system/targets, system/terminals/:id, toggles, toggles/:slug, workspaces/:slotId"
           }
         }
       },
@@ -10242,6 +10400,9 @@
             "entities": [
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-1",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-2",
@@ -10405,6 +10566,9 @@
             "entities": [
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -10414,6 +10578,9 @@
               },
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -10423,6 +10590,9 @@
               },
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -10432,6 +10602,9 @@
               },
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -10441,6 +10614,9 @@
               },
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -10655,6 +10831,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -10664,6 +10843,9 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-19",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-20",
@@ -10890,6 +11072,9 @@
             "entities": [
               {
                 "archetype": "TASK",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-2",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-10",
@@ -11006,7 +11191,7 @@
             "app": "qits-landing-app",
             "interaction": "show-orphaned-work",
             "kind": "ui",
-            "route": "projects/:slug/work/orphaned"
+            "route": "projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/in-progress, projects/:slug/work/orphaned, projects/:slug/work/refinement, projects/:slug/work/schedule"
           }
         }
       },
@@ -11828,6 +12013,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -11837,11 +12025,26 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-1",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-2",
                 "status": "IMPLEMENTED",
                 "title": "CSV export",
+                "unmetNeeds": 0
+              },
+              {
+                "archetype": "TICKET",
+                "assignee": "dana.weber",
+                "assigneeId": "00000000-0000-4000-8000-000000000012",
+                "assigneeType": "USER",
+                "parentQualifiedId": null,
+                "priority": 0,
+                "qualifiedId": "contract-00000001-9",
+                "status": "IMPLEMENTING",
+                "title": "Invoice totals are off by one cent",
                 "unmetNeeds": 0
               }
             ]
@@ -11981,6 +12184,86 @@
                           ]
                         }
                       }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assignee": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assigneeId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assigneeType": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.priority": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "integer"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.unmetNeeds": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
                     }
                   ]
                 }
@@ -12054,6 +12337,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -12063,6 +12349,9 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-1",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-2",
@@ -12283,6 +12572,9 @@
             "entities": [
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -12449,6 +12741,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -12458,11 +12753,26 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-1",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-2",
                 "status": "IMPLEMENTED",
                 "title": "CSV export",
+                "unmetNeeds": 0
+              },
+              {
+                "archetype": "TICKET",
+                "assignee": "dana.weber",
+                "assigneeId": "00000000-0000-4000-8000-000000000012",
+                "assigneeType": "USER",
+                "parentQualifiedId": null,
+                "priority": 0,
+                "qualifiedId": "contract-00000001-9",
+                "status": "IMPLEMENTING",
+                "title": "Invoice totals are off by one cent",
                 "unmetNeeds": 0
               }
             ]
@@ -12551,6 +12861,86 @@
                           ]
                         },
                         "$.parentQualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.priority": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "integer"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.unmetNeeds": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assignee": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assigneeId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assigneeType": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -12693,6 +13083,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -12702,11 +13095,26 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-1",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-2",
                 "status": "IMPLEMENTED",
                 "title": "CSV export",
+                "unmetNeeds": 0
+              },
+              {
+                "archetype": "TICKET",
+                "assignee": "dana.weber",
+                "assigneeId": "00000000-0000-4000-8000-000000000012",
+                "assigneeType": "USER",
+                "parentQualifiedId": null,
+                "priority": 0,
+                "qualifiedId": "contract-00000001-9",
+                "status": "IMPLEMENTING",
+                "title": "Invoice totals are off by one cent",
                 "unmetNeeds": 0
               }
             ]
@@ -12846,6 +13254,86 @@
                           ]
                         }
                       }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assignee": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assigneeId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assigneeType": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.priority": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "integer"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.unmetNeeds": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
                     }
                   ]
                 }
@@ -12921,6 +13409,9 @@
             "entities": [
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -12930,6 +13421,9 @@
               },
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -12939,6 +13433,9 @@
               },
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -12948,6 +13445,9 @@
               },
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -12957,6 +13457,9 @@
               },
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -12966,6 +13469,9 @@
               },
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -13190,6 +13696,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -13199,6 +13708,9 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-19",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-20",
@@ -13419,6 +13931,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -13570,6 +14085,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -13721,6 +14239,9 @@
             "entities": [
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -13887,6 +14408,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -13896,11 +14420,26 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-1",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-2",
                 "status": "IMPLEMENTED",
                 "title": "CSV export",
+                "unmetNeeds": 0
+              },
+              {
+                "archetype": "TICKET",
+                "assignee": "dana.weber",
+                "assigneeId": "00000000-0000-4000-8000-000000000012",
+                "assigneeType": "USER",
+                "parentQualifiedId": null,
+                "priority": 0,
+                "qualifiedId": "contract-00000001-9",
+                "status": "IMPLEMENTING",
+                "title": "Invoice totals are off by one cent",
                 "unmetNeeds": 0
               }
             ]
@@ -14040,6 +14579,86 @@
                           ]
                         }
                       }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assignee": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assigneeId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assigneeType": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.priority": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "integer"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.unmetNeeds": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
                     }
                   ]
                 }
@@ -14113,6 +14732,9 @@
             "entities": [
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -14122,6 +14744,9 @@
               },
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -14131,6 +14756,9 @@
               },
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -14269,7 +14897,7 @@
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
             "kind": "ui",
-            "route": "projects/:slug/releases/agents, projects/:slug/releases/agents/:agentId/chat, projects/:slug/releases/agents/:agentId/files, projects/:slug/releases/agents/:agentId/terminal, projects/:slug/work/detail/:id, projects/:slug/workspaces/:slotId"
+            "route": "projects/:slug/work/detail/:id"
           }
         }
       },
@@ -14315,6 +14943,9 @@
             "entities": [
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "needs": [],
                 "parentQualifiedId": null,
                 "priority": 0,
@@ -14325,6 +14956,9 @@
               },
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "needs": [
                   {
                     "currentStatus": "REFINED",
@@ -14344,6 +14978,9 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "needs": [],
                 "parentQualifiedId": "contract-00000001-3",
                 "priority": 0,
@@ -14354,6 +14991,9 @@
               },
               {
                 "archetype": "TASK",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "needs": [
                   {
                     "currentStatus": "IMPLEMENTED",
@@ -14834,6 +15474,9 @@
             "entities": [
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "needs": [
                   {
                     "branch": "ticket/contract-9",
@@ -15270,6 +15913,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -15279,6 +15925,9 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-1",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-2",
@@ -15496,6 +16145,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -15505,6 +16157,9 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-1",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-2",
@@ -15725,6 +16380,9 @@
             "entities": [
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -15891,6 +16549,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -15900,11 +16561,26 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-1",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-2",
                 "status": "IMPLEMENTED",
                 "title": "CSV export",
+                "unmetNeeds": 0
+              },
+              {
+                "archetype": "TICKET",
+                "assignee": "dana.weber",
+                "assigneeId": "00000000-0000-4000-8000-000000000012",
+                "assigneeType": "USER",
+                "parentQualifiedId": null,
+                "priority": 0,
+                "qualifiedId": "contract-00000001-9",
+                "status": "IMPLEMENTING",
+                "title": "Invoice totals are off by one cent",
                 "unmetNeeds": 0
               }
             ]
@@ -16044,6 +16720,86 @@
                           ]
                         }
                       }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assignee": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assigneeId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assigneeType": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.priority": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "integer"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.unmetNeeds": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
                     }
                   ]
                 }
@@ -16118,6 +16874,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -16127,6 +16886,9 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-1",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-2",
@@ -16345,6 +17107,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -16354,6 +17119,9 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-1",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-2",
@@ -16573,6 +17341,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -16582,6 +17353,9 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-1",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-2",
@@ -16800,6 +17574,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -16809,6 +17586,9 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-1",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-2",
@@ -17029,6 +17809,9 @@
             "entities": [
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -17179,6 +17962,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -17188,6 +17974,9 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-1",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-2",
@@ -17423,6 +18212,9 @@
             "entities": [
               {
                 "archetype": "EPIC",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "qualifiedId": "contract-00000001-1",
@@ -17432,11 +18224,26 @@
               },
               {
                 "archetype": "FEATURE",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": "contract-00000001-1",
                 "priority": 0,
                 "qualifiedId": "contract-00000001-2",
                 "status": "IMPLEMENTED",
                 "title": "CSV export",
+                "unmetNeeds": 0
+              },
+              {
+                "archetype": "TICKET",
+                "assignee": "dana.weber",
+                "assigneeId": "00000000-0000-4000-8000-000000000012",
+                "assigneeType": "USER",
+                "parentQualifiedId": null,
+                "priority": 0,
+                "qualifiedId": "contract-00000001-9",
+                "status": "IMPLEMENTING",
+                "title": "Invoice totals are off by one cent",
                 "unmetNeeds": 0
               }
             ]
@@ -17576,6 +18383,86 @@
                           ]
                         }
                       }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assignee": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assigneeId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.assigneeType": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.priority": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "integer"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.unmetNeeds": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
                     }
                   ]
                 }
@@ -17652,6 +18539,9 @@
             "entities": [
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 2,
                 "qualifiedId": "contract-00000001-1",
@@ -17661,6 +18551,9 @@
               },
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 2,
                 "qualifiedId": "contract-00000001-1",
@@ -17670,6 +18563,9 @@
               },
               {
                 "archetype": "TICKET",
+                "assignee": null,
+                "assigneeId": null,
+                "assigneeType": null,
                 "parentQualifiedId": null,
                 "priority": 2,
                 "qualifiedId": "contract-00000001-1",
@@ -17808,7 +18704,7 @@
             "app": "qits-landing-app",
             "interaction": "show-project-work",
             "kind": "ui",
-            "route": "projects, projects/:slug/observability/errors/:fingerprint, projects/:slug/releases/agents/:agentId, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/in-progress, projects/:slug/work/orphaned, projects/:slug/work/refinement, projects/:slug/work/schedule"
+            "route": "projects, projects/:slug/observability/errors/:fingerprint, projects/:slug/work/acceptance, projects/:slug/work/archive, projects/:slug/work/create, projects/:slug/work/in-progress, projects/:slug/work/orphaned, projects/:slug/work/refinement, projects/:slug/work/schedule"
           }
         }
       },
@@ -25706,7 +26602,7 @@
             "app": "qits-landing-app",
             "interaction": "show-work-item",
             "kind": "ui",
-            "route": "projects/:slug/work/detail/:id"
+            "route": "agents, agents/:agentId, agents/:agentId/chat, agents/:agentId/files, agents/:agentId/terminal, projects/:slug/work/detail/:id, workspaces/:slotId"
           }
         }
       },

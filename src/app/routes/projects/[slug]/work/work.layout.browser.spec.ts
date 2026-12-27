@@ -53,18 +53,8 @@ describe('WorkLayout (screenshots)', () => {
   async function shown(tab: string) {
     const opened = await openRoute((project) => `/projects/${project.slug}/work/${tab}`, {
       work: 'unanswered',
+      ...(tab === 'in-progress' ? { agents: 'a project with agents bound to work items' } : {}),
     });
-    if (tab === 'in-progress') {
-      http
-        .expectOne('/workspaces/api/agents?state=ACTIVE')
-        .flush(
-          await goldenMaster(
-            'a project with agents bound to work items',
-            'listAgents',
-            'qits-workspaces',
-          ),
-        );
-    }
     const work = workListReads(http, opened.project.slug);
     const layout = opened.frame.querySelector<HTMLElement>('app-work-layout')!;
     // A locator finds the element by what it shows when made, so make it once the page is drawn.
@@ -128,6 +118,25 @@ describe('WorkLayout (screenshots)', () => {
         page.elementLocator(activeLi).getByRole('button', { name: 'In Progress view settings' }),
       )
       .toBeVisible();
+  });
+
+  // qits-5498: the filter by holder, above every tab's page but Orphaned's.
+  it('filters the page and the counts by who holds the work', async () => {
+    const { opened, locate, frame, work } = await shown('in-progress');
+    work.flush(await goldenMaster('an epic in detail', 'listProjectWork'));
+    await opened.settled();
+    const filter = locate().getByRole('combobox', { name: 'Assigned to' });
+    const labels = [...(filter.element() as HTMLSelectElement).options].map((option) =>
+      option.textContent?.trim(),
+    );
+    expect(labels.slice(0, 2)).toEqual(['Everyone', 'Unassigned']);
+    const holder = labels.find((label) => label?.startsWith('dana.weber'))!;
+    await filter.selectOptions(holder);
+    await opened.settled();
+    expect((filter.element() as HTMLSelectElement).selectedOptions[0].textContent?.trim()).toBe(
+      holder,
+    );
+    await expect.element(frame).toMatchScreenshot('assigned-to', { kind: 'DATA' });
   });
 
   it('hides the counts while the work is loading', async () => {

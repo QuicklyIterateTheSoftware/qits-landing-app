@@ -547,8 +547,8 @@ interface EntityGroup {
  *   before. A tree row scrolled into view (`revealSelected`) scrolls the tree's panel.
  *
  * - Agent (qits-2157, qits-2499): the header's one action opens `app-agent-dialog` for the
- *   project's `ui-builder` named agent, which it starts if it is not running: its terminal and its
- *   state, and Insert page context, which pastes the opened-context block into the agent's input
+ *   `ui-builder` named agent (one for all projects, qits-5404), which it starts if it is not
+ *   running: its terminal and its state, and Insert page context, which pastes the opened-context block into the agent's input
  *   without sending it (`openedContextFields`: the repository, the selected route, the bundle's
  *   version, the drawn freeze and its kind, viewport, scheme and network, else the switches', and
  *   the selected entity or data mark). The dialog's `contextLoading` is this page's own `state()`

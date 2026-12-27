@@ -78,6 +78,7 @@ describe('agent attention', () => {
         state: 'RELEASED',
         gates: [{ kind: 'QA', state: 'PASSED' }],
         id: 'contract-qits-rr-368',
+        project: 'contract',
       });
     });
 
@@ -102,6 +103,7 @@ describe('agent attention', () => {
         text: `Step run ${RUN_ID}`,
         state: 'RUNNING',
         id: RUN_ID,
+        project: null,
       });
       expect(waitSubject(runWait, { slug: 'contract' }).id).toBe(RUN_ID);
     });
@@ -112,6 +114,7 @@ describe('agent attention', () => {
         text: 'contract-5',
         state: 'VERIFYING',
         id: 'contract-5',
+        project: 'contract',
       });
       expect(waitSubject(itemWait, { slug: 'contract' }).state).toBe('IMPLEMENTING');
     });
@@ -122,11 +125,27 @@ describe('agent attention', () => {
         text: 'Comments on contract-5',
         state: undefined,
         id: 'contract-5',
+        project: 'contract',
       });
       // Opened on the item's UUID and not resolved yet: its label names the item.
       const unresolved = waitSubject({ ...commentsWait, subjectRef: ITEM_ID }, ctx);
       expect(unresolved.text).toBe('a comment on contract-5');
       expect(unresolved.id).toBeNull();
+    });
+
+    it('says the subject’s own project, whichever is open (qits-5418)', () => {
+      const none: WaitContext = { slug: '' };
+      const of = (wait: WaitLike, subjectProjectSlug: string | null, context = none) =>
+        waitSubject({ ...wait, subjectProjectSlug }, context).project;
+      expect(of(requestWait, 'ledger', ctx)).toBe('ledger');
+      expect(of(runWait, 'ledger')).toBe('ledger');
+      expect(of(itemWait, 'ledger')).toBe('ledger');
+      // Not looked up yet: an item's id says its project, a request's and a run's do not.
+      expect(of(itemWait, null)).toBe('contract');
+      expect(of(commentsWait, null, ctx)).toBe('contract');
+      expect(of(requestWait, null)).toBeNull();
+      expect(of(requestWait, null, { slug: 'another', releaseRequests: [] })).toBeNull();
+      expect(of(runWait, null, ctx)).toBeNull();
     });
 
     it('shows anything else by its label, with no link', () => {
@@ -135,6 +154,7 @@ describe('agent attention', () => {
         text: 'the owner to reply',
         state: undefined,
         id: null,
+        project: null,
       });
     });
   });

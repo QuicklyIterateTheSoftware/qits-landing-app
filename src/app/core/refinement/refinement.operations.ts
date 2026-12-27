@@ -39,7 +39,7 @@ import {
  * qits-projects' refinement room (qits-3086, ported from qits-projects-frontend's room) declared as
  * operations: the room page and its patterns read through `qitsResource` and write through
  * `qitsMutation`; `refinement.operations.pact.spec.ts` binds each with the same provider,
- * operationId (the recording's name) and `consumes`. A room is a session of the project's front
+ * operationId (the recording's name) and `consumes`. A room is a session of the front
  * desk, addressed by its row id; the item names it by qualified id.
  */
 
@@ -56,7 +56,8 @@ export const WORK_REFINEMENT = qitsOperation({
 
 /**
  * Opens the item's room, or answers the one it has (find-or-create). Refused (409, with a
- * `message`) for an item past its first status, and beyond the project's room cap.
+ * `message`) for an item past its first status, and beyond the cap on rooms, which counts
+ * those of all projects (`REFINEMENT_SESSIONS_FULL`, qits-5404).
  */
 export const START_WORK_REFINEMENT = qitsOperation({
   provider: PROVIDER,

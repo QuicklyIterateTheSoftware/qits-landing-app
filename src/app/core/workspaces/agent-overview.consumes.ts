@@ -1,6 +1,6 @@
 import type { Consumed } from '@qits/angular';
 import type { ListWorkResponses } from '../../api/projects';
-import type { ListProjectReleaseRequestsResponses } from '../../api/release';
+import type { ListReleaseRequestsResponses } from '../../api/release';
 
 /**
  * What an agent's Overview tab reads (qits-5254, `agent-overview.operations.ts`). To read another
@@ -21,9 +21,10 @@ export type AgentWorkItem = NonNullable<
   Consumed<ListWorkResponses[200], typeof LIST_AGENT_WORK>['entities']
 >[number];
 
-/** `AGENT_RELEASE_REQUESTS`: each release request the agent takes part in. */
+/** `AGENT_RELEASE_REQUESTS`: each release request the agent takes part in, with its project. */
 export const LIST_AGENT_RELEASE_REQUESTS = [
   'requests[].qualifiedId',
+  'requests[].projectSlug',
   'requests[].repoName',
   'requests[].state',
   'requests[].version',
@@ -33,5 +34,5 @@ export const LIST_AGENT_RELEASE_REQUESTS = [
 
 /** One release request an agent takes part in. */
 export type AgentReleaseRequest = NonNullable<
-  Consumed<ListProjectReleaseRequestsResponses[200], typeof LIST_AGENT_RELEASE_REQUESTS>['requests']
+  Consumed<ListReleaseRequestsResponses[200], typeof LIST_AGENT_RELEASE_REQUESTS>['requests']
 >[number];

@@ -2,6 +2,8 @@ import { DOCUMENT } from '@angular/common';
 import { inject, Injectable } from '@angular/core';
 import type { ImageDelta, Raster } from './image-delta';
 
+const SVG = 'http://www.w3.org/2000/svg';
+
 /**
  * The canvas half of `ui-image-diff`'s Delta tab (qits-3407), in the browser only: decoding a side's
  * bytes into RGBA pixels, and drawing the differing pixels as a mask image. A spec without a canvas
@@ -27,6 +29,30 @@ export class ImageRasters {
     } finally {
       bitmap.close();
     }
+  }
+
+  /**
+   * The pixels of a whole HTML document, laid out in a window of `width` x `height` (qits-5501): the
+   * document goes into an SVG image, which loads and runs nothing, and so must hold what it needs.
+   * Its `:root` there is the SVG's own element, which takes the document's attributes (its theme).
+   */
+  async draw(html: string, width: number, height: number): Promise<Raster> {
+    const root = new DOMParser().parseFromString(html, 'text/html').documentElement;
+    const svg = this.document.implementation.createDocument(SVG, 'svg').documentElement;
+    for (const { name, value } of root.attributes) svg.setAttribute(name, value);
+    svg.setAttribute('width', `${width}`);
+    svg.setAttribute('height', `${height}`);
+    const holder = svg.appendChild(svg.ownerDocument.createElementNS(SVG, 'foreignObject'));
+    holder.setAttribute('width', '100%');
+    holder.setAttribute('height', '100%');
+    holder.appendChild(svg.ownerDocument.importNode(root, true));
+    const image = this.document.createElement('img');
+    // A `data:` URL, not an object URL: Chromium taints the canvas for a `foreignObject` from a blob.
+    image.src = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
+    await image.decode();
+    const context = this.canvas(width, height);
+    context.drawImage(image, 0, 0);
+    return context.getImageData(0, 0, width, height);
   }
 
   /**

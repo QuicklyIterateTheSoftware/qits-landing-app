@@ -25,18 +25,38 @@ export interface BaselineRef {
 /**
  * The image a repository-relative `path` stands for when it is a baseline reference
  * (`.baselines/src/x/__screenshots__/a.png.ref` → `src/x/__screenshots__/a.png`); null for any other
- * path, and for a reference to something that is no image (`….html.ref`, `manifest.json.ref`,
- * `….woff2.ref`), which stays a text file with a text diff.
+ * path, and for a reference to something that is no image: a frozen page ({@link baselinePagePath}),
+ * or `manifest.json.ref` and `….woff2.ref`, which stay text files with a text diff.
  */
 export function baselineImagePath(path: string | null | undefined): string | null {
-  if (!path?.startsWith(BASELINES_DIR) || !path.endsWith(REF_SUFFIX)) return null;
+  if (!path || !isBaselineRef(path)) return null;
   const image = path.slice(BASELINES_DIR.length, -REF_SUFFIX.length);
   return image && isImagePath(image) ? image : null;
 }
 
-/** Whether a repository-relative `path` is shown as images: an image, or a reference to one. */
-export function isShownAsImage(path: string | null | undefined): boolean {
-  return isImagePath(path ?? undefined) || baselineImagePath(path) !== null;
+/** Whether `path` is a baseline reference, whatever it stands for. */
+export const isBaselineRef = (path: string | null | undefined): boolean =>
+  !!path?.startsWith(BASELINES_DIR) && path.endsWith(REF_SUFFIX);
+
+/**
+ * The frozen page a repository-relative `path` stands for when it is a reference to one
+ * (`.baselines/<page>.html.ref`, qits-5501); null for any other path.
+ */
+export function baselinePagePath(path: string | null | undefined): string | null {
+  if (!path || !isBaselineRef(path) || !path.endsWith(`.html${REF_SUFFIX}`)) return null;
+  return path.slice(BASELINES_DIR.length, -REF_SUFFIX.length);
+}
+
+/** The image or frozen page a baseline reference stands for; null for any other path. */
+export const baselinePicturePath = (path: string | null | undefined): string | null =>
+  baselineImagePath(path) ?? baselinePagePath(path);
+
+/**
+ * Whether a repository-relative `path` is shown as a picture instead of a text diff: an image, or a
+ * reference to one or to a frozen page.
+ */
+export function isShownAsPicture(path: string | null | undefined): boolean {
+  return isImagePath(path ?? undefined) || baselinePicturePath(path) !== null;
 }
 
 /** A reference's text, parsed strictly; null when it is not exactly one well-formed line. */
@@ -47,7 +67,7 @@ export function parseBaselineRef(text: string): BaselineRef | null {
   return Number.isSafeInteger(size) ? { sha256: match[1], size } : null;
 }
 
-/** The line under a reference's heading: what the file in git is, and where the image comes from. */
+/** The line under a reference's heading: what the file in git is, and where the picture comes from. */
 export const baselineHint = (refPath: string) =>
   `Baseline from the artifact store; git holds its reference, ${refPath}.`;
 
@@ -68,15 +88,15 @@ interface Labelled {
 }
 
 /**
- * The rows with each baseline reference labelled by the image it stands for (its shown label, or
+ * The rows with each baseline reference labelled by the image or page it stands for (its shown label, or
  * its path, relative to the repository holding it); selection still rides `path`. Other rows are
  * returned as they are.
  */
 export function withBaselineLabels<T extends Labelled>(rows: readonly T[]): readonly T[] {
   return rows.map((row) => {
-    const image = baselineImagePath(row.label ?? row.path);
+    const image = baselinePicturePath(row.label ?? row.path);
     if (!image) return row;
     const old = row.oldLabel ?? row.oldPath ?? undefined;
-    return { ...row, label: image, oldLabel: (old && baselineImagePath(old)) || old };
+    return { ...row, label: image, oldLabel: (old && baselinePicturePath(old)) || old };
   });
 }

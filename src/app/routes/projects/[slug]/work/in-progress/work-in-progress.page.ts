@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID } from '@angular/core';
+import { AssigneeFilter } from '$core/work/assignee-filter';
 import { InProgressViewStore } from '$core/work/in-progress-view';
 import { SelectedWork } from '$core/work/selected-work';
 import { WorkspaceActivity } from '$core/workspaces/workspace-activity';
@@ -89,6 +90,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 })
 export class WorkInProgressPage {
   protected readonly work = inject(SelectedWork);
+  private readonly filter = inject(AssigneeFilter);
   private readonly workspaces = inject(WorkspaceActivity);
   private readonly views = inject(InProgressViewStore);
 
@@ -96,14 +98,14 @@ export class WorkInProgressPage {
   protected readonly epics = computed(() => this.views.view() === 'epics');
 
   /** The inline view's board: everything on the board. */
-  protected readonly board = computed(() => this.work.graph().tree('board'));
+  protected readonly board = computed(() => this.filter.graph().tree('board'));
 
   /** Each root epic on the board, whole, for its own epic board. */
-  protected readonly epicBoards = computed(() => this.work.graph().epicBoards());
+  protected readonly epicBoards = computed(() => this.filter.graph().epicBoards());
 
   /** The board without the epics that have their own. */
   protected readonly rest = computed(() =>
-    this.work.graph().tree('board', { withoutEpicBoards: true }),
+    this.filter.graph().tree('board', { withoutEpicBoards: true }),
   );
 
   /** Below `md`, with epic boards: those epics first, then the rest, as the boards are drawn. */
@@ -111,12 +113,12 @@ export class WorkInProgressPage {
 
   /** Work an agent is on that has not reached the board. */
   protected readonly before = computed(() =>
-    this.work.graph().treeOf(this.workspaces.agentSet(), ['backlog', 'schedule']),
+    this.filter.graph().treeOf(this.workspaces.agentSet(), ['backlog', 'schedule']),
   );
 
   /** Work an agent is on that is past the board. */
   protected readonly after = computed(() =>
-    this.work.graph().treeOf(this.workspaces.agentSet(), ['acceptance', 'archive']),
+    this.filter.graph().treeOf(this.workspaces.agentSet(), ['acceptance', 'archive']),
   );
 
   constructor() {

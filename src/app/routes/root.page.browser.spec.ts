@@ -10,7 +10,7 @@ import { openRoute, provideAppRoute, type OpenedRoute } from '../../testing/brow
  * once through its one declared outcome, `leave-root:projects` (epic qits-2000), which no element
  * triggers (`triggered: false`), so there is nothing to screenshot: the test reaches it and checks
  * that the picker takes the root's place in the history. The picker it leaves for is its own
- * spec's: the frame's project list and nodes read are left to this spec, and every read is answered
+ * spec's: the frame's project list, nodes and agents reads are left to this spec, and every read is answered
  * with an error (`leftFor`).
  */
 describe('RootPage', () => {
@@ -42,7 +42,11 @@ describe('RootPage', () => {
     const pushed = vi.spyOn(location, 'go');
     // The top bar's nodes read too (qits-4004): answered here, it was noted on `projects` or on
     // no route, as the node's speed put it before or after the redirect.
-    const opened = await openRoute('/', { projects: 'unanswered', nodes: 'unanswered' });
+    const opened = await openRoute('/', {
+      projects: 'unanswered',
+      nodes: 'unanswered',
+      agents: 'unanswered',
+    });
     await leftFor(opened);
     expect(TestBed.inject(Router).url).toBe('/projects');
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome} ${r.url}`)).toEqual([

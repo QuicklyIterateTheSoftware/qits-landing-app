@@ -86,10 +86,10 @@ export class RefKinds {
     idea: exit('projects/:slug/ideas/detail/:ideaId'),
     desk: exit('desk'),
     repository: exit('projects/:slug/components/:repo'),
-    workspace: exit('projects/:slug/workspaces/:slotId'),
+    workspace: exit('workspaces/:slotId'),
     machine: exit('nodes/:node'),
     toggle: exit('toggles/:slug'),
-    agent: exit('projects/:slug/releases/agents/:agentId'),
+    agent: exit('agents/:agentId'),
   });
 
   private readonly projects = computed((): ReadonlySet<string> => {
@@ -146,8 +146,9 @@ export class RefKinds {
       candidate: (word) => /^ws-\d+$/.test(word.text),
       find: ({ text }) => {
         const slotId = text.slice('ws-'.length);
-        const slug = this.agents()?.workspaces.get(slotId);
-        return slug ? link(this.pages.workspace, { slug, slotId }) : undefined;
+        return this.agents()?.workspaces.has(slotId)
+          ? link(this.pages.workspace, { slotId })
+          : undefined;
       },
     },
     // A repository's name, or `<project slug>/<name>`; an old name leads to the current one.
@@ -191,8 +192,8 @@ export class RefKinds {
         (kind === 'mention' || (kind === 'word' && place === 'alone')) &&
         /^adhoc-[a-z0-9]+-[a-z0-9]+$/.test(value),
       find: ({ value }) => {
-        const agent = this.agents()?.adhoc.get(value);
-        return agent ? link(this.pages.agent, agent) : undefined;
+        const agentId = this.agents()?.adhoc.get(value);
+        return agentId ? link(this.pages.agent, { agentId }) : undefined;
       },
     },
     // `@desk`: the platform's one Desk.
@@ -297,16 +298,13 @@ function repositoryIndex(answer: NamedRepositories) {
   };
 }
 
-/** The active agents: each one's workspace, with its project, and the ad-hoc ones by name. */
+/** The active agents: each one's workspace, and the ad-hoc ones by name. */
 function agentIndex(answer: ReferableAgents) {
-  const workspaces = new Map<string, string>();
-  const adhoc = new Map<string, { readonly slug: string; readonly agentId: string }>();
-  for (const { agentId, name, entityId, projectSlug, workspaceRowId } of answer.agents ?? []) {
-    // An agent without a project of its own works on an item, whose id names the project.
-    const slug = projectSlug || entityId?.replace(/-\d+$/, '');
-    if (!slug) continue;
-    if (workspaceRowId != null) workspaces.set(`${workspaceRowId}`, slug);
-    if (name && agentId) adhoc.set(name, { slug, agentId });
+  const workspaces = new Set<string>();
+  const adhoc = new Map<string, string>();
+  for (const { agentId, name, workspaceRowId } of answer.agents ?? []) {
+    if (workspaceRowId != null) workspaces.add(`${workspaceRowId}`);
+    if (name && agentId) adhoc.set(name, agentId);
   }
   return { workspaces, adhoc };
 }

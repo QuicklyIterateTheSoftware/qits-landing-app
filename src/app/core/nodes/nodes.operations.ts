@@ -2,6 +2,7 @@ import { qitsOperation } from '@qits/angular';
 import {
   acceptSuggestion,
   createJoinToken,
+  createNodeSwarm,
   deleteDirectConnection,
   dismissSuggestion,
   getContainer,
@@ -13,11 +14,13 @@ import {
   listNodeResources,
   listNodes,
   listOrphans,
+  listSubnets,
   listSuggestions,
   putAllowedPorts,
   putDirectConnection,
   putMemoryLimit,
   putPublicAddresses,
+  putSwarmSubnet,
   removeNode,
   removeOrphan,
   revokeJoinToken,
@@ -37,11 +40,15 @@ import {
   LIST_ORPHANS,
   LIST_PATHS,
   LIST_RESOURCES,
+  LIST_SUBNETS,
   LIST_SUGGESTED,
   NODES_REFUSAL,
   READ_CONTAINER,
   READ_NODE,
   REMOVED_ORPHAN,
+  REQUESTED_SWITCH,
+  SET_SUBNET,
+  SWITCH_REFUSAL,
 } from './nodes.consumes';
 
 /**
@@ -313,4 +320,46 @@ export const ORPHAN_REMOVE = qitsOperation({
   call: removeOrphan,
   consumes: REMOVED_ORPHAN,
   errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Every node's subnets, the conflicts between them and a free subnet for the next swarm
+ * (`GET /nodes/api/subnets`, qits-5336); 403 without a role.
+ */
+export const SUBNET_LIST = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listSubnets',
+  method: 'GET',
+  call: listSubnets,
+  consumes: LIST_SUBNETS,
+});
+
+/**
+ * Sets the subnet a swarm of a node is to have (`PUT /nodes/api/nodes/{node}/swarm-subnet`,
+ * qits-5336). One that conflicts is stored too, and the answer names the conflicts. 400
+ * `invalid-request`, 403, 404 `unknown-node`, 409 `in-swarm` (Docker cannot change its range) and
+ * `switch-running`.
+ */
+export const SWARM_SUBNET_PUT = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'putSwarmSubnet',
+  method: 'PUT',
+  call: putSwarmSubnet,
+  consumes: SET_SUBNET,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Switches a node to a swarm of its own, with the subnet set for it
+ * (`POST /nodes/api/nodes/{node}/swarm`, qits-5336): 202, requested. 403, 404 `unknown-node`, 409
+ * `platform-host`, `in-swarm`, `switch-running`, `no-subnet`, `no-docker`, `subnets-unknown` and
+ * `subnet-conflict` (with `conflicts`), 503 `node-away`.
+ */
+export const NODE_SWARM_CREATE = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'createNodeSwarm',
+  method: 'POST',
+  call: createNodeSwarm,
+  consumes: REQUESTED_SWITCH,
+  errorConsumes: SWITCH_REFUSAL,
 });

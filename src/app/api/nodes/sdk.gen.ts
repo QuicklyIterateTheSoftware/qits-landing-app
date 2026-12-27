@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptSuggestionData, AcceptSuggestionErrors, AcceptSuggestionResponses, AskAgentUpdateData, AskAgentUpdateErrors, AskAgentUpdateResponses, CreateJoinTokenData, CreateJoinTokenErrors, CreateJoinTokenResponses, DeleteDirectConnectionData, DeleteDirectConnectionErrors, DeleteDirectConnectionResponses, DismissSuggestionData, DismissSuggestionErrors, DismissSuggestionResponses, GetAgentContainersData, GetAgentContainersErrors, GetAgentContainersResponses, GetAgentPeersData, GetAgentPeersErrors, GetAgentPeersResponses, GetAgentProgramData, GetAgentProgramErrors, GetAgentProgramResponses, GetAgentRolloutData, GetAgentRolloutErrors, GetAgentRolloutResponses, GetContainerData, GetContainerErrors, GetContainerLogsData, GetContainerLogsErrors, GetContainerLogsResponses, GetContainerResponses, GetJoinScriptData, GetJoinScriptErrors, GetJoinScriptResponses, GetNodeData, GetNodeErrors, GetNodeResponses, GiveUpContainerData, GiveUpContainerErrors, GiveUpContainerResponses, JoinData, JoinErrors, JoinResponses, ListAgentPinsData, ListAgentPinsErrors, ListAgentPinsResponses, ListContainersData, ListContainersErrors, ListContainersResponses, ListDirectConnectionsData, ListDirectConnectionsErrors, ListDirectConnectionsResponses, ListNamesData, ListNamesErrors, ListNamesResponses, ListNodePathsData, ListNodePathsErrors, ListNodePathsResponses, ListNodeResourcesData, ListNodeResourcesErrors, ListNodeResourcesResponses, ListNodesData, ListNodesErrors, ListNodesResponses, ListOrphansData, ListOrphansErrors, ListOrphansResponses, ListSuggestionsData, ListSuggestionsErrors, ListSuggestionsResponses, PutAgentContainerInspectData, PutAgentContainerInspectErrors, PutAgentContainerInspectResponses, PutAgentContainerLogsData, PutAgentContainerLogsErrors, PutAgentContainerLogsResponses, PutAgentContainersData, PutAgentContainersErrors, PutAgentContainersResponses, PutAgentReportData, PutAgentReportErrors, PutAgentReportResponses, PutAgentResourcesData, PutAgentResourcesErrors, PutAgentResourcesResponses, PutAllowedPortsData, PutAllowedPortsErrors, PutAllowedPortsResponses, PutContainerData, PutContainerErrors, PutContainerMemoryData, PutContainerMemoryErrors, PutContainerMemoryResponses, PutContainerResponses, PutDirectConnectionData, PutDirectConnectionErrors, PutDirectConnectionResponses, PutMemoryLimitData, PutMemoryLimitErrors, PutMemoryLimitResponses, PutPublicAddressesData, PutPublicAddressesErrors, PutPublicAddressesResponses, RemoveContainerVolumeData, RemoveContainerVolumeErrors, RemoveContainerVolumeResponses, RemoveNodeData, RemoveNodeErrors, RemoveNodeResponses, RemoveOrphanData, RemoveOrphanErrors, RemoveOrphanResponses, RetryAgentRolloutData, RetryAgentRolloutErrors, RetryAgentRolloutResponses, RevokeJoinTokenData, RevokeJoinTokenErrors, RevokeJoinTokenResponses, StartContainerData, StartContainerErrors, StartContainerResponses, StopContainerData, StopContainerErrors, StopContainerResponses } from './types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionErrors, AcceptSuggestionResponses, AskAgentUpdateData, AskAgentUpdateErrors, AskAgentUpdateResponses, CreateJoinTokenData, CreateJoinTokenErrors, CreateJoinTokenResponses, CreateNodeSwarmData, CreateNodeSwarmErrors, CreateNodeSwarmResponses, DeleteDirectConnectionData, DeleteDirectConnectionErrors, DeleteDirectConnectionResponses, DismissSuggestionData, DismissSuggestionErrors, DismissSuggestionResponses, GetAgentContainersData, GetAgentContainersErrors, GetAgentContainersResponses, GetAgentPeersData, GetAgentPeersErrors, GetAgentPeersResponses, GetAgentProgramData, GetAgentProgramErrors, GetAgentProgramResponses, GetAgentRolloutData, GetAgentRolloutErrors, GetAgentRolloutResponses, GetContainerData, GetContainerErrors, GetContainerLogsData, GetContainerLogsErrors, GetContainerLogsResponses, GetContainerResponses, GetJoinScriptData, GetJoinScriptErrors, GetJoinScriptResponses, GetNodeData, GetNodeErrors, GetNodeResponses, GetServiceData, GetServiceErrors, GetServiceResponses, GiveUpContainerData, GiveUpContainerErrors, GiveUpContainerResponses, HandBackServiceData, HandBackServiceErrors, HandBackServiceResponses, JoinData, JoinErrors, JoinResponses, ListAgentPinsData, ListAgentPinsErrors, ListAgentPinsResponses, ListContainersData, ListContainersErrors, ListContainersResponses, ListDirectConnectionsData, ListDirectConnectionsErrors, ListDirectConnectionsResponses, ListNamesData, ListNamesErrors, ListNamesResponses, ListNodePathsData, ListNodePathsErrors, ListNodePathsResponses, ListNodeResourcesData, ListNodeResourcesErrors, ListNodeResourcesResponses, ListNodesData, ListNodesErrors, ListNodesResponses, ListOrphansData, ListOrphansErrors, ListOrphansResponses, ListServiceResultsData, ListServiceResultsErrors, ListServiceResultsResponses, ListServicesData, ListServicesErrors, ListServicesResponses, ListSubnetsData, ListSubnetsErrors, ListSubnetsResponses, ListSuggestionsData, ListSuggestionsErrors, ListSuggestionsResponses, ListSwarmsData, ListSwarmsErrors, ListSwarmsResponses, ListSwarmVolumeNodesData, ListSwarmVolumeNodesErrors, ListSwarmVolumeNodesResponses, PutAgentContainerInspectData, PutAgentContainerInspectErrors, PutAgentContainerInspectResponses, PutAgentContainerLogsData, PutAgentContainerLogsErrors, PutAgentContainerLogsResponses, PutAgentContainersData, PutAgentContainersErrors, PutAgentContainersResponses, PutAgentReportData, PutAgentReportErrors, PutAgentReportResponses, PutAgentResourcesData, PutAgentResourcesErrors, PutAgentResourcesResponses, PutAgentServiceInspectData, PutAgentServiceInspectErrors, PutAgentServiceInspectResponses, PutAllowedPortsData, PutAllowedPortsErrors, PutAllowedPortsResponses, PutContainerData, PutContainerErrors, PutContainerMemoryData, PutContainerMemoryErrors, PutContainerMemoryResponses, PutContainerResponses, PutDirectConnectionData, PutDirectConnectionErrors, PutDirectConnectionResponses, PutMemoryLimitData, PutMemoryLimitErrors, PutMemoryLimitResponses, PutPublicAddressesData, PutPublicAddressesErrors, PutPublicAddressesResponses, PutServiceData, PutServiceErrors, PutServiceReplicasData, PutServiceReplicasErrors, PutServiceReplicasResponses, PutServiceResponses, PutSwarmSubnetData, PutSwarmSubnetErrors, PutSwarmSubnetResponses, RemoveContainerVolumeData, RemoveContainerVolumeErrors, RemoveContainerVolumeResponses, RemoveNodeData, RemoveNodeErrors, RemoveNodeResponses, RemoveOrphanData, RemoveOrphanErrors, RemoveOrphanResponses, RemoveServiceData, RemoveServiceErrors, RemoveServiceResponses, RestartServiceData, RestartServiceErrors, RestartServiceResponses, RetryAgentRolloutData, RetryAgentRolloutErrors, RetryAgentRolloutResponses, RevokeJoinTokenData, RevokeJoinTokenErrors, RevokeJoinTokenResponses, StartContainerData, StartContainerErrors, StartContainerResponses, StopContainerData, StopContainerErrors, StopContainerResponses, TakeOverServiceData, TakeOverServiceErrors, TakeOverServiceResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -188,6 +188,43 @@ export const putMemoryLimit = <ThrowOnError extends boolean = false>(options: Op
 });
 
 /**
+ * The subnets of all nodes, and which of them conflict
+ *
+ * The ranges of the swarms, every Docker network, and the networks that the machines are in, as the agents last reported them. docs/contract.md, section 18, says what counts as a conflict.
+ */
+export const listSubnets = <ThrowOnError extends boolean = false>(options?: Options<ListSubnetsData, ThrowOnError>): RequestResult<ListSubnetsResponses, ListSubnetsErrors, ThrowOnError> => (options?.client ?? client).get<ListSubnetsResponses, ListSubnetsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/subnets',
+    ...options
+});
+
+/**
+ * Say which subnet a swarm of this node is to have
+ *
+ * createNodeSwarm uses it, and until then it changes nothing on the node. Any node can have one, joined or not, as long as it is in no swarm. One that conflicts is stored too: settingConflicts of the answer has the conflicts.
+ */
+export const putSwarmSubnet = <ThrowOnError extends boolean = false>(options: Options<PutSwarmSubnetData, ThrowOnError>): RequestResult<PutSwarmSubnetResponses, PutSwarmSubnetErrors, ThrowOnError> => (options.client ?? client).put<PutSwarmSubnetResponses, PutSwarmSubnetErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/nodes/{node}/swarm-subnet',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Switch a node to a swarm of its own
+ *
+ * The agent makes the node the only manager of a new swarm, with the subnet of putSwarmSubnet. It is refused when in doubt: as long as any joined node has not reported its subnets lately, nobody knows whether the subnet is free. No call here has a node leave a swarm.
+ */
+export const createNodeSwarm = <ThrowOnError extends boolean = false>(options: Options<CreateNodeSwarmData, ThrowOnError>): RequestResult<CreateNodeSwarmResponses, CreateNodeSwarmErrors, ThrowOnError> => (options.client ?? client).post<CreateNodeSwarmResponses, CreateNodeSwarmErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/nodes/{node}/swarm',
+    ...options
+});
+
+/**
  * Make a join token for a target
  *
  * It works once, for this target. An earlier one of the target stops working.
@@ -313,7 +350,7 @@ export const getContainer = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * Request a container
  *
- * The caller chooses the id, so the same call can be made again after a lost answer. A new id gets a node: the one with the most free memory, and it never moves. A known id stays on its node. The same request changes nothing while the container is wanted and has not ended. Another registryLogin alone makes no other request. Another request is a new generation: a new container in the place of the old one, with the same volumes. A container that was stopped or has ended is started. There is no queue: after no-space nothing is kept.
+ * The caller chooses the id, so the same call can be made again after a lost answer. A new id gets a node: the one that the request names, or else the one with the most free memory, and it never moves. A known id stays on its node. The same request changes nothing while the container is wanted and has not ended. Another registryLogin alone makes no other request. Another request is a new generation: a new container in the place of the old one, with the same volumes. A container that was stopped or has ended is started. There is no queue: after no-space nothing is kept.
  */
 export const putContainer = <ThrowOnError extends boolean = false>(options: Options<PutContainerData, ThrowOnError>): RequestResult<PutContainerResponses, PutContainerErrors, ThrowOnError> => (options.client ?? client).put<PutContainerResponses, PutContainerErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -385,7 +422,7 @@ export const getContainerLogs = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * Containers and volumes that nobody has a place for
+ * Containers, volumes and services that nobody has a place for
  *
  * Only what has a label of this network. Volumes of a container that was given up are removed after a week, at deleteAt. Nothing else is ever removed by itself.
  */
@@ -403,6 +440,141 @@ export const listOrphans = <ThrowOnError extends boolean = false>(options?: Opti
 export const removeOrphan = <ThrowOnError extends boolean = false>(options: Options<RemoveOrphanData, ThrowOnError>): RequestResult<RemoveOrphanResponses, RemoveOrphanErrors, ThrowOnError> => (options.client ?? client).delete<RemoveOrphanResponses, RemoveOrphanErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/nodes/api/orphans/{node}/{kind}/{id}',
+    ...options
+});
+
+/**
+ * The services of all swarms
+ *
+ * Without tasks, inspect documents and logs.
+ */
+export const listServices = <ThrowOnError extends boolean = false>(options?: Options<ListServicesData, ThrowOnError>): RequestResult<ListServicesResponses, ListServicesErrors, ThrowOnError> => (options?.client ?? client).get<ListServicesResponses, ListServicesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/services',
+    ...options
+});
+
+/**
+ * Remove a service
+ *
+ * It works while the swarm is away too: it is removed when a manager is back. Its volumes and networks stay.
+ */
+export const removeService = <ThrowOnError extends boolean = false>(options: Options<RemoveServiceData, ThrowOnError>): RequestResult<RemoveServiceResponses, RemoveServiceErrors, ThrowOnError> => (options.client ?? client).delete<RemoveServiceResponses, RemoveServiceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/services/{service}',
+    ...options
+});
+
+/**
+ * One service, with its tasks and its inspect document
+ */
+export const getService = <ThrowOnError extends boolean = false>(options: Options<GetServiceData, ThrowOnError>): RequestResult<GetServiceResponses, GetServiceErrors, ThrowOnError> => (options.client ?? client).get<GetServiceResponses, GetServiceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/services/{service}',
+    ...options
+});
+
+/**
+ * Request a service
+ *
+ * The caller chooses the id, so the same call can be made again after a lost answer: it changes nothing, also when the version has failed. Another registryLogin alone makes no other request, another deployment does. The definition is complete: what it does not state, the service has no longer after the update. Swarm replaces one task after the other, and puts the version before back when the new one does not get healthy. The result says what came of it.
+ */
+export const putService = <ThrowOnError extends boolean = false>(options: Options<PutServiceData, ThrowOnError>): RequestResult<PutServiceResponses, PutServiceErrors, ThrowOnError> => (options.client ?? client).put<PutServiceResponses, PutServiceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/services/{service}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * What became of the last generations of a service
+ *
+ * The last 20, with the failed tasks and the end of their logs.
+ */
+export const listServiceResults = <ThrowOnError extends boolean = false>(options: Options<ListServiceResultsData, ThrowOnError>): RequestResult<ListServiceResultsResponses, ListServiceResultsErrors, ThrowOnError> => (options.client ?? client).get<ListServiceResultsResponses, ListServiceResultsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/services/{service}/results',
+    ...options
+});
+
+/**
+ * Restart a service
+ *
+ * Swarm replaces its tasks one after the other. Nothing of its definition changes.
+ */
+export const restartService = <ThrowOnError extends boolean = false>(options: Options<RestartServiceData, ThrowOnError>): RequestResult<RestartServiceResponses, RestartServiceErrors, ThrowOnError> => (options.client ?? client).post<RestartServiceResponses, RestartServiceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/services/{service}/restart',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Scale a service
+ *
+ * Also to 0. Nothing else of its definition changes.
+ */
+export const putServiceReplicas = <ThrowOnError extends boolean = false>(options: Options<PutServiceReplicasData, ThrowOnError>): RequestResult<PutServiceReplicasResponses, PutServiceReplicasErrors, ThrowOnError> => (options.client ?? client).put<PutServiceReplicasResponses, PutServiceReplicasErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/services/{service}/replicas',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Take over a service that somebody else started
+ *
+ * With a new id. The acting manager adds the labels of this network to it, which changes nothing else and restarts nothing. From then on only this service changes it. The same call again changes nothing.
+ */
+export const takeOverService = <ThrowOnError extends boolean = false>(options: Options<TakeOverServiceData, ThrowOnError>): RequestResult<TakeOverServiceResponses, TakeOverServiceErrors, ThrowOnError> => (options.client ?? client).post<TakeOverServiceResponses, TakeOverServiceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/services/{service}/takeover',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Hand a service back
+ *
+ * It runs on, and nobody here changes it any more: the acting manager takes the labels of this network off again, which restarts nothing. Then its id is unknown here.
+ */
+export const handBackService = <ThrowOnError extends boolean = false>(options: Options<HandBackServiceData, ThrowOnError>): RequestResult<HandBackServiceResponses, HandBackServiceErrors, ThrowOnError> => (options.client ?? client).post<HandBackServiceResponses, HandBackServiceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/services/{service}/handback',
+    ...options
+});
+
+/**
+ * The swarms
+ *
+ * With their machines, and the services in them that nobody has taken over.
+ */
+export const listSwarms = <ThrowOnError extends boolean = false>(options?: Options<ListSwarmsData, ThrowOnError>): RequestResult<ListSwarmsResponses, ListSwarmsErrors, ThrowOnError> => (options?.client ?? client).get<ListSwarmsResponses, ListSwarmsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/swarms',
+    ...options
+});
+
+/**
+ * The machines of a swarm that have a volume
+ *
+ * By the last report of the agent of each node.
+ */
+export const listSwarmVolumeNodes = <ThrowOnError extends boolean = false>(options: Options<ListSwarmVolumeNodesData, ThrowOnError>): RequestResult<ListSwarmVolumeNodesResponses, ListSwarmVolumeNodesErrors, ThrowOnError> => (options.client ?? client).get<ListSwarmVolumeNodesResponses, ListSwarmVolumeNodesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/swarms/{swarm}/volumes',
     ...options
 });
 
@@ -445,7 +617,7 @@ export const getAgentContainers = <ThrowOnError extends boolean = false>(options
 /**
  * What the Docker of a node runs
  *
- * At the start, on each change, and every 30 s. At most 8 MiB. What was given up is forgotten here once a report no longer has it, with Docker answering and a revision that has the change.
+ * At the start, on each change, and every 30 s. At most 16 MiB. What was given up is forgotten here once a report no longer has it, with Docker answering and a revision that has the change.
  */
 export const putAgentContainers = <ThrowOnError extends boolean = false>(options: Options<PutAgentContainersData, ThrowOnError>): RequestResult<PutAgentContainersResponses, PutAgentContainersErrors, ThrowOnError> => (options.client ?? client).put<PutAgentContainersResponses, PutAgentContainersErrors, ThrowOnError>({
     url: '/nodes/api/agent/containers',
@@ -463,6 +635,20 @@ export const putAgentContainers = <ThrowOnError extends boolean = false>(options
  */
 export const putAgentContainerInspect = <ThrowOnError extends boolean = false>(options: Options<PutAgentContainerInspectData, ThrowOnError>): RequestResult<PutAgentContainerInspectResponses, PutAgentContainerInspectErrors, ThrowOnError> => (options.client ?? client).put<PutAgentContainerInspectResponses, PutAgentContainerInspectErrors, ThrowOnError>({
     url: '/nodes/api/agent/containers/{container}/inspect',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Docker's inspect document of a swarm service
+ *
+ * At most 512 KiB. Only from the acting manager of the swarm. The agent has put *** in the place of each secret value before.
+ */
+export const putAgentServiceInspect = <ThrowOnError extends boolean = false>(options: Options<PutAgentServiceInspectData, ThrowOnError>): RequestResult<PutAgentServiceInspectResponses, PutAgentServiceInspectErrors, ThrowOnError> => (options.client ?? client).put<PutAgentServiceInspectResponses, PutAgentServiceInspectErrors, ThrowOnError>({
+    url: '/nodes/api/agent/services/{service}/inspect',
     ...options,
     headers: {
         'Content-Type': 'application/json',

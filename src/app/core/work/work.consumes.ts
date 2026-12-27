@@ -21,13 +21,17 @@ import type { Consumed } from '@qits/angular';
  * nobody ranked it, qits-2496). Each card says how many of the items the entity needs are not at their
  * status yet (`app-work-needs`, epic qits-1899): `unmetNeeds`, and each need's item (`qualifiedId`),
  * the status it needs and whether it is `met`, for the badge's tooltip; from qits-5194 on also the
- * kind, state and own members of a need that is no item (`RELEASE_NEEDS_STATE`).
+ * kind, state and own members of a need that is no item (`RELEASE_NEEDS_STATE`). Who holds it
+ * (`assignee`, `assigneeType`, `assigneeId`) is what the pages filter by (`AssigneeFilter`, qits-5498).
  */
 export const LIST_PROJECT_WORK = [
   'entities[].qualifiedId',
   'entities[].title',
   'entities[].archetype',
   'entities[].status',
+  'entities[].assignee',
+  'entities[].assigneeType',
+  'entities[].assigneeId',
   'entities[].parentQualifiedId',
   'entities[].priority',
   'entities[].needs[].qualifiedId',

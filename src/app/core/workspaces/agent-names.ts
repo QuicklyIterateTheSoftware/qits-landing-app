@@ -3,10 +3,9 @@ import { inject, Injectable, PLATFORM_ID, signal, type Signal } from '@angular/c
 import type { NamedAgent } from './agents.consumes';
 import { NAMED_AGENT } from './agents.operations';
 
-/** What an agent goes by, and the project its page is in; each unknown where the agent names none. */
+/** What an agent goes by; unknown where the agent names none. */
 export interface KnownAgent {
   readonly name: string | undefined;
-  readonly project: string | undefined;
 }
 
 /** The most reads under way at a time: a list may name many agents. */
@@ -20,7 +19,7 @@ const UNKNOWN: Signal<KnownAgent | undefined> = signal(undefined).asReadonly();
  * {@link AGENT_NAME_READS} at a time. An agent is unknown while it is read, and stays so when
  * qits-workspaces does not know it or the read failed.
  *
- * Staleness (qits-1270): nothing is read again. An agent keeps its name and its project.
+ * Staleness (qits-1270): nothing is read again. An agent keeps its name.
  */
 @Injectable({ providedIn: 'root' })
 export class AgentNames {
@@ -65,10 +64,7 @@ async function read(agentId: string): Promise<KnownAgent | undefined> {
   }
 }
 
-/** An agent of a work item has no name of its own: it is the item's, and in the item's project. */
-function known({ name, entityId, projectSlug, repositoryProjectSlug }: NamedAgent): KnownAgent {
-  return {
-    name: name || (entityId ? `${entityId}'s agent` : undefined),
-    project: projectSlug || repositoryProjectSlug || entityId?.replace(/-\d+$/, '') || undefined,
-  };
+/** An agent of a work item has no name of its own: it is the item's. */
+function known({ name, entityId }: NamedAgent): KnownAgent {
+  return { name: name || (entityId ? `${entityId}'s agent` : undefined) };
 }

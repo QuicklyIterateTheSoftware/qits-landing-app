@@ -12,7 +12,7 @@ import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import { projectReleaseRequests } from '../../../../testing/browser/release-requests';
-import type { ProjectStatusAgent } from '$core/workspaces/agents.consumes';
+import type { ListedAgent } from '$core/workspaces/agents.consumes';
 import { AgentStatus } from './agent-status';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -20,6 +20,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const NEEDING_ATTENTION = 'a project with agents needing attention';
 const OVERDUE = 'a project with an agent overdue on a release request';
+const TWO_PROJECTS = 'agents of two projects waiting';
 
 /**
  * Screenshots of what agents wait on and need a person for (epic qits-1681), 40rem wide, one block
@@ -27,8 +28,9 @@ const OVERDUE = 'a project with an agent overdue on a release request';
  * attention" (a request wait already FINALIZED → Prompt agent; blocked with no `@desk` answer →
  * Open item; idle → Prompt agent; overdue on a CI run → the step's page, qits-4063; a wait on another
  * item and on its comments, not overdue) and "a project with an agent overdue on a release
- * request" (qits-2040: the request unchanged for hours → the request; and a wait on the item's
- * comments). The open project is qits-projects' "a project exists" (slug `contract-00000001`),
+ * request" (qits-2040: a wait on the item's comments; its request's project is not known, so it has no
+ * link), and "agents of two projects waiting" (qits-5418: a request of the other project, unchanged
+ * for hours → the request in that project). The open project is qits-projects' "a project exists" (slug `contract-00000001`),
  * which the states' entity ids name; it has no release requests and no work is loaded, so a subject
  * falls back to what the wait names.
  *
@@ -49,7 +51,7 @@ const OVERDUE = 'a project with an agent overdue on a release request';
   `,
 })
 class Statuses {
-  readonly agents = input.required<readonly ProjectStatusAgent[]>();
+  readonly agents = input.required<readonly ListedAgent[]>();
 }
 
 describe('AgentStatus (screenshots)', () => {
@@ -64,7 +66,7 @@ describe('AgentStatus (screenshots)', () => {
           { path: 'projects/:slug', children: [] },
           { path: 'projects/:slug/releases/requests/:requestId', children: [] },
           { path: 'projects/:slug/work/detail/:id', children: [] },
-          { path: 'projects/:slug/releases/agents/:agentId/chat', children: [] },
+          { path: 'agents/:agentId/chat', children: [] },
           { path: 'projects/:slug/releases/builds/:stepRunId', children: [] },
         ]),
         provideHttpClient(),
@@ -129,7 +131,7 @@ describe('AgentStatus (screenshots)', () => {
     const { locator, agent } = await shown(NEEDING_ATTENTION);
     await expect
       .element(agent('contract-00000001-9').getByRole('link', { name: 'contract-qits-rr-368' }))
-      .toHaveAttribute('href', `/projects/${slug}/releases/requests/contract-qits-rr-368`);
+      .toHaveAttribute('href', '/projects/contract-qits/releases/requests/contract-qits-rr-368');
     await expect
       .element(agent('contract-00000001-4'))
       .toMatchTextContent('Step run 00000000-0000-4000-8000-0000000000c2');
@@ -141,16 +143,30 @@ describe('AgentStatus (screenshots)', () => {
   });
 
   it('overdue-on-a-request', async () => {
-    const { locator, agent } = await shown(OVERDUE);
-    const overdue = agent('contract-00000001-11');
-    await expect
-      .element(overdue.getByRole('link', { name: 'Comments on contract-00000001-11' }))
-      .toBeVisible();
-    await expect
-      .element(overdue.getByRole('link', { name: 'contract-qits-rr-369' }).last())
-      .toHaveAttribute('data-action');
+    const { locator, agent } = await shown(TWO_PROJECTS);
+    for (const [id, project, request] of [
+      ['contract-00000001-11', 'ledger', 'ledger-rr-7'],
+      ['ledger-3', 'contract-qits', 'contract-qits-rr-369'],
+    ]) {
+      const action = agent(id).getByRole('link', { name: request }).last();
+      await expect.element(action).toHaveAttribute('data-action');
+      await expect
+        .element(action)
+        .toHaveAttribute('href', `/projects/${project}/releases/requests/${request}`);
+    }
     await commands.parkPointer();
     await expect.element(locator).toMatchScreenshot('overdue-on-a-request', { kind: 'DATA' });
+  });
+
+  it('links no request whose project is not known (qits-5418)', async () => {
+    const { locator, agent } = await shown(OVERDUE);
+    const overdue = agent('contract-00000001-11');
+    await expect.element(overdue).toMatchTextContent('contract-qits-rr-369');
+    await expect
+      .element(overdue.getByRole('link', { name: 'contract-qits-rr-369' }))
+      .not.toBeInTheDocument();
+    await commands.parkPointer();
+    await expect.element(locator).toMatchScreenshot('request-project-unknown', { kind: 'DATA' });
   });
 
   it('open-agent-wait releaseRequest: a request wait opens the request', async () => {
@@ -158,7 +174,7 @@ describe('AgentStatus (screenshots)', () => {
     const { url, reached } = await follow(
       agent('contract-00000001-9').getByRole('link', { name: 'contract-qits-rr-368' }),
     );
-    expect(url).toBe(`/projects/${slug}/releases/requests/contract-qits-rr-368`);
+    expect(url).toBe('/projects/contract-qits/releases/requests/contract-qits-rr-368');
     expect(reached).toEqual(['open-agent-wait:releaseRequest']);
   });
 
@@ -187,17 +203,19 @@ describe('AgentStatus (screenshots)', () => {
         .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
         .first(),
     );
-    expect(url).toBe(`/projects/${slug}/releases/builds/00000000-0000-4000-8000-0000000000c2`);
+    expect(url).toBe(
+      '/projects/contract-second/releases/builds/00000000-0000-4000-8000-0000000000c2',
+    );
     expect(reached).toEqual(['open-agent-wait:step']);
   });
 
   it('act-on-agent-attention prompt: Prompt agent opens the agent’s Chat tab', async () => {
     const { agent, agents } = await shown(NEEDING_ATTENTION);
-    const idle = agents.find((a: ProjectStatusAgent) => a.attention?.code === 'IDLE_NO_WAIT');
+    const idle = agents.find((a: ListedAgent) => a.attention?.code === 'IDLE_NO_WAIT');
     const { url, reached } = await follow(
       agent(idle.entityId).getByRole('link', { name: 'Prompt agent' }),
     );
-    expect(url).toBe(`/projects/${slug}/releases/agents/${idle.agentId}/chat`);
+    expect(url).toBe(`/agents/${idle.agentId}/chat`);
     expect(reached).toEqual(['act-on-agent-attention:prompt']);
   });
 
@@ -211,11 +229,11 @@ describe('AgentStatus (screenshots)', () => {
   });
 
   it('act-on-agent-attention overdueRequest: an overdue request’s action opens it', async () => {
-    const { agent } = await shown(OVERDUE);
+    const { agent } = await shown(TWO_PROJECTS);
     const { url, reached } = await follow(
-      agent('contract-00000001-11').getByRole('link', { name: 'contract-qits-rr-369' }).last(),
+      agent('contract-00000001-11').getByRole('link', { name: 'ledger-rr-7' }).last(),
     );
-    expect(url).toBe(`/projects/${slug}/releases/requests/contract-qits-rr-369`);
+    expect(url).toBe('/projects/ledger/releases/requests/ledger-rr-7');
     expect(reached).toEqual(['act-on-agent-attention:overdueRequest']);
   });
 
@@ -226,7 +244,9 @@ describe('AgentStatus (screenshots)', () => {
         .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
         .last(),
     );
-    expect(url).toBe(`/projects/${slug}/releases/builds/00000000-0000-4000-8000-0000000000c2`);
+    expect(url).toBe(
+      '/projects/contract-second/releases/builds/00000000-0000-4000-8000-0000000000c2',
+    );
     expect(reached).toEqual(['act-on-agent-attention:overdueStep']);
   });
 });

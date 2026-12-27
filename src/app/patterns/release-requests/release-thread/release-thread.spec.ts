@@ -144,9 +144,7 @@ describe('ReleaseThreadView', () => {
     for (const place of ['[data-author]', '[data-resolution]']) {
       const link = element.querySelector(`${place} a`)!;
       expect(link.textContent).toBe('developer');
-      expect(link.getAttribute('href')).toBe(
-        `/projects/${agent.projectSlug}/releases/agents/${agentId}`,
-      );
+      expect(link.getAttribute('href')).toBe(`/agents/${agentId}`);
     }
     expect(button('Edit')).toBeUndefined();
   });

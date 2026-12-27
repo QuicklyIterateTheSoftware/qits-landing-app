@@ -216,7 +216,7 @@ describe('AgentDialog (screenshots)', () => {
       data: JSON.stringify({
         name: 'NamedAgentStateChanged',
         payload: JSON.stringify({
-          projectId: 'contract-00000001',
+          projectId: 'qits',
           agentName: 'ui-builder',
           state: 'STARTING',
           commandId: null,

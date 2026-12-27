@@ -1,17 +1,18 @@
+import { projectOfItem } from '$core/work/work-ids';
+
 /** The agents of `agents` that are not removed, in their order. */
 export const notRemoved = <T extends { readonly state?: string }>(
   agents: readonly T[] | undefined,
 ): T[] => (agents ?? []).filter((agent) => agent.state !== 'REMOVED');
 
 /**
- * Whether a work item's qualified id (`<slug>-<n>`) is one of the project `slug`'s. Exact:
- * `qits-12` is `qits`', never `qits-ci`'s, and `qits-ci-3` is `qits-ci`'s, never `qits`'.
+ * The slug of the project an agent works for: its own, which only a named or ad-hoc one has, else
+ * that of the repository it was dispatched in, else its item's.
  */
-export function ofProject(
-  qualifiedId: string | null | undefined,
-  slug: string | null | undefined,
-): boolean {
-  if (!qualifiedId || !slug) return false;
-  const at = qualifiedId.lastIndexOf('-');
-  return at > 0 && qualifiedId.slice(0, at) === slug && /^\d+$/.test(qualifiedId.slice(at + 1));
+export function projectOfAgent(agent: {
+  readonly projectSlug?: string | null;
+  readonly repositoryProjectSlug?: string | null;
+  readonly entityId?: string | null;
+}): string | undefined {
+  return agent.projectSlug || agent.repositoryProjectSlug || projectOfItem(agent.entityId);
 }
