@@ -1,7 +1,7 @@
 # Golden masters of other projects' services
 
 A repository of the project `qits` names no package that another project releases, in `package.json`
-or `package-lock.json` (qits-5163): a new platform must build and release with its own project alone.
+or `pnpm-lock.yaml` (qits-5163): a new platform must build and release with its own project alone.
 So the recordings of a service of another project are committed here, one directory per provider
 repository, and `src/testing/golden-masters.ts` reads them by path.
 

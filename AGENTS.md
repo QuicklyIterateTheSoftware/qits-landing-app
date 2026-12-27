@@ -2516,7 +2516,7 @@ file in a folder of that provider's, and published as a jar the provider verifie
 | nodes-control-goservice      | `core/nodes/nodes.operations*.ts`                                                                                                                     | `pacts/qits-landing-app_nodes-control-goservice.json`      | `src/testing/foreign/` (a copy)           |
 
 nodes-control is a service of another project. A repository of the project `qits` names no package of
-another project in `package.json` or `package-lock.json` (qits-5163), so its golden masters are a
+another project in `package.json` or `pnpm-lock.yaml` (qits-5163), so its golden masters are a
 committed copy, read by path; `src/testing/foreign/README.md` names the release they come from and
 how to refresh them. The provider still verifies the pact in its own releases.
 

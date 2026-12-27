@@ -2,7 +2,7 @@
 # uploaded to the builder unless it is named here.
 
 # A host-built dependency tree is the wrong toolchain's, and it is the single largest thing in the
-# tree. The image build runs its own `npm ci`.
+# tree. The image build runs its own `pnpm install`.
 node_modules
 **/node_modules
 
@@ -18,8 +18,8 @@ dist
 # contract names this exact hazard and offers exactly two ways out; this is one of them.
 .npmrc
 
-# The screenshot baselines (qits-3013) and their references. The image build runs `npm ci` and
-# `npm run build` only; the app tsconfig excludes src/testing/**, and styles.css names the freezes
+# The screenshot baselines (qits-3013) and their references. The image build runs `pnpm install`
+# and `npm run build` only; the app tsconfig excludes src/testing/**, and styles.css names the freezes
 # and __screenshots__ in `@source not`, so no build step reads them. Withholding them keeps up to
 # ~500 MB of test output out of the builder upload.
 .baselines

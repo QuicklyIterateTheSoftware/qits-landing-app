@@ -2,7 +2,7 @@
 #
 # THIS BUILD IS SELF-CONTAINED, and that is the `app` archetype's one deliberate divergence from
 # java-service's shape. `.config/qits/release.yml`'s release slot runs `buildctl` and nothing else —
-# no pre-built `dist/` is COPY'd in — so the `npm ci` and the `npm run build` happen HERE. The
+# no pre-built `dist/` is COPY'd in — so the `pnpm install` and the `npm run build` happen HERE. The
 # consequence is the point: the image a person builds with `docker build` on a workstation and the
 # image CI builds through the platform builder are produced by the same instructions, so there is no
 # build that only one of them can run.
@@ -21,8 +21,8 @@
 #                               workstation, where the QITS_DOMAIN derivations stand in.
 #   ARG QITS_NPM_REPLACE_REGISTRY_HOST
 #                               `always` on a routed lease, `npmjs` otherwise (qits-3322): written
-#                               as npm's `replace-registry-host` so the lockfile's tarballs are read
-#                               through the node's mirror too. Empty writes nothing: npm's default.
+#                               as npm's `replace-registry-host`, so npm fetches pnpm itself through
+#                               the node's mirror too. Empty writes nothing: npm's default.
 #   --secret id=qits-npm-token  a CREDENTIAL. A build arg is written into the image history and this
 #                               image is pullable, so a token passed that way would ship with it.
 #
@@ -61,9 +61,10 @@ WORKDIR /src
 # a registry this build has no credential for.
 COPY . .
 
-# THE LOCKFILE IS INSTALLED EXACTLY AS COMMITTED (qits-731): package-lock.json and .npmrc are
-# published through the public hosts already, the same pair this build derives below, so there is no
-# origin left to rewrite. `npm ci` needs only a credential, which arrives from the secret mount.
+# THE LOCKFILE IS INSTALLED EXACTLY AS COMMITTED (qits-731): pnpm-lock.yaml names no host, so each
+# package comes from the registry written below. The install needs only a credential, which arrives
+# from the secret mount. pnpm is the version `packageManager` names, fetched with the image's npm
+# (qits-5494).
 #
 # THE `_authToken` KEY MUST MATCH THE REGISTRY URL EXACTLY, TRAILING SLASH INCLUDED. npm looks the
 # token up under the scheme-less form of the registry it is about to dial and does not normalise the
@@ -74,10 +75,7 @@ COPY . .
 #
 # THE READS GO WHERE THE STEP'S OWN DO (qits-3322). The release step hands in its npm read urls,
 # which on a node with the artifacts mirror on name that node's mirror, and its decision for
-# `replace-registry-host`: `npm ci` fetches every tarball from the lockfile's `resolved` url, which
-# names the platform hosts, so routing the registries alone would still download each one from the
-# platform; `always` swaps each onto the default registry's host (the @qits scope's too) and the node
-# mirror answers by the lockfile's own path. The lockfile is not rewritten. The `_authToken` lines
+# `replace-registry-host`, which only the npm that fetches pnpm reads. The `_authToken` lines
 # stay keyed on the platform urls: the node mirror is plain http, needs no token (it reads upstream
 # with its own), and so is sent none. With no args — a workstation build — nothing changes.
 #
@@ -113,7 +111,8 @@ RUN --mount=type=secret,id=qits-npm-token \
       [ -n "$token" ] && printf '%s:_authToken=%s\n%s:_authToken=%s\n' \
         "${hosted_url#*:}" "$token" \
         "${proxy_url#*:}" "$token" >> ~/.npmrc; ) ; \
-    npm ci --no-audit --no-fund && npm run build || exit; \
+    npm install --global --no-audit --no-fund "$(node -p 'require("./package.json").packageManager')" \
+      && pnpm install --frozen-lockfile --ignore-scripts && npm run build || exit; \
     set -eu; \
     out=dist/qits-landing-app; \
     mkdir -p /src/sourcemaps; \
@@ -148,7 +147,7 @@ COPY --from=build /src/sourcemaps/ /
 # server` bundles every third-party dependency — express and @angular/ssr included — into
 # `server/server.mjs`; the only bare specifiers left in it are node builtins (`node:module`, `path`,
 # `process`, `url`). Verified by running the built server from a directory with no `node_modules` in
-# or above it. So there is no `npm ci --omit=dev` here, and adding one would install a tree nothing
+# or above it. So there is no `pnpm install --prod` here, and adding one would install a tree nothing
 # imports.
 #
 # If a future change externalises a dependency, this is the line that breaks — loudly, at

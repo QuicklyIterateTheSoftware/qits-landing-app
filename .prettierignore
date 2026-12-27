@@ -2,9 +2,9 @@
 dist
 .angular
 
-# npm writes this file, not a person. A regenerated lockfile that prettier happens to disagree with
+# pnpm writes this file, not a person. A regenerated lockfile that prettier happens to disagree with
 # would fail `npm run lint` — the QA gate — for a reason that is not a defect.
-package-lock.json
+pnpm-lock.yaml
 
 # THE PLATFORM CONFIG FILES ARE NOT PRETTIER'S, AND THIS ENTRY IS LOAD-BEARING.
 #

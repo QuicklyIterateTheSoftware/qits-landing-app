@@ -41,7 +41,7 @@ Three things make that true and each is easy to undo:
 ## Running it
 
 ```
-npm ci
+pnpm install --frozen-lockfile
 npm run lint          # prettier --check .
 npm test              # vitest, jsdom target (vitest-jsdom.config.mts: at most 4 workers)
 npm run build
@@ -52,7 +52,9 @@ The server checks every caller itself (see "Reached directly" below). Without
 `QITS_INGRESS_AUTH_ENABLED=false` it needs `QITS_DOMAIN` and an idp client, and refuses to start
 without them.
 
-`npm ci` is the gate qits-ci runs (`.config/qits/release.yml`'s QA slot runs exactly these four).
+The release check runs these four too, with pnpm for the install (qits-5494). pnpm keeps each package
+once in a store and links it into `node_modules`, so a second checkout writes almost nothing. The
+version is `packageManager` in `package.json`.
 
 **Node 22.22.3 or newer** (or 24.15+): Angular 22 refuses older versions.
 
@@ -89,11 +91,12 @@ redirect `http://{localhost|127.0.0.1|[::1]}:<port>/auth/callback`).
 A sign-in that fails stays on `/auth/callback` with the reason in the browser console; open `/` to
 try again.
 
-**Generate the lockfile with npm 11 or newer.** npm 10.9.8 — the version on the current workstation
-image — crashes with `Cannot read properties of null (reading 'edgesOut')` while resolving the
-vitest peer graph (`@vitest/browser-playwright` → `jsdom` → the optional `canvas` peer); it is an
-arborist bug, not a dependency conflict. `npm ci` is unaffected, because it installs the lockfile
-rather than resolving one. The committed lockfile was produced by `npx npm@11 install`.
+**The lockfile is pnpm's** (`pnpm-lock.yaml`); do not commit a `package-lock.json`, which would win. After
+a change to `package.json`, run `pnpm install --lockfile-only --no-frozen-lockfile`. It names no host: an
+entry with `tarball:` is a mistake, and the release would fail on it with 401.
+
+**No `zone.js`.** The app is zoneless. One telemetry package lists `zone.js` as a peer it does not need, so
+`pnpm.packageExtensions` in `package.json` makes that peer optional.
 
 ## The port, the health path, and where they are spelled
 
@@ -154,7 +157,7 @@ revisiting once that is measured, and not worth guessing at now.
 `docker/Dockerfile`, two stages, no JVM.
 
 **The build is self-contained.** `.config/qits/release.yml`'s release slot runs `buildctl` and
-nothing else, so the `npm ci` and the `npm run build` happen inside the image build — which is what
+nothing else, so the `pnpm install` and the `npm run build` happen inside the image build — which is what
 makes the image a person builds on a workstation and the image CI builds the same image. The two
 registry origins are code derived from one build arg (`QITS_DOMAIN`, qits-731) and the credential
 arrives as a buildkit SECRET (`id=qits-npm-token`, mounted at `/run/secrets/qits-npm-token`); both
@@ -174,7 +177,7 @@ Two things about it that are decisions:
 - **The runtime stage installs nothing.** `outputMode: server` bundles every third-party dependency,
   express and `@angular/ssr` included, into `server/server.mjs`; the only bare specifiers left are
   node builtins. Measured by running the built server from a directory with no `node_modules`
-  anywhere above it. An `npm ci --omit=dev` here would install a tree nothing imports.
+  anywhere above it. A `pnpm install --prod` here would install a tree nothing imports.
 - **Base image `node:24-alpine`.** Angular 22 needs `^22.22.3 || ^24.15.0 || >=26.0.0`; the
   workstation's node 22 is irrelevant to the image and nothing in the build may depend on it.
 
@@ -194,7 +197,7 @@ tag, so an archetype default is invisible to it. The file's own header carries t
 ```
 .config/qits/release.yml        the release cycle: QA slot, publish slot, one docker artifact
 .config/qits/deployments.yml    application: qits-landing, host: landing, routes: /landing
-docker/Dockerfile               build stage (npm ci + ng build) -> slim non-root runtime
+docker/Dockerfile               build stage (pnpm install + ng build) -> slim non-root runtime
 src/server.ts                   express + AngularNodeAppEngine, :8080, /landing/health
 src/app/routes/                the pages, on a tree that mirrors the URL (see AGENTS.md)
 src/app/app.routes.ts          lazy routes, and a '**' catch-all, so /landing renders too
