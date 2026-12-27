@@ -1,8 +1,8 @@
 /**
  * Ad-hoc agents and workspaces (qits-4758, epic qits-4753): a person leads the agent from a
- * terminal, in a workspace container on their own machine. Only the `qits` CLI creates, starts,
- * stops and removes one; qits-workspaces refuses every other verb (409 `ADHOC_AGENT`,
- * `ADHOC_WORKSPACE`), and opens its terminal, chat and files, and takes a prompt, only for its
+ * terminal, in a workspace container on their own machine. Only the `qits` CLI creates and starts
+ * one; its leader stops and removes it there or here (`adhoc-actions.operations.ts`, qits-5586).
+ * qits-workspaces refuses every other verb (409 `ADHOC_AGENT`, `ADHOC_WORKSPACE`), and opens its terminal, chat and files, and takes a prompt, only for its
  * leader (403 `ADHOC_NOT_LEADER`). Pure functions; who is signed in, and a leader's name, are
  * `AdhocLeaders`'.
  */

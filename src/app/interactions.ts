@@ -1701,6 +1701,16 @@ export const INTERACTIONS = {
    * confirmed, starts the agent again on its session or hands it back to the scheduler.
    */
   'restart-agent': 'Restart on an agent starts it again on its session',
+  /**
+   * `adhoc-actions.ts` via `ADHOC_STOP` (qits-5586): Stop, confirmed, on an ad-hoc agent, or on each
+   * running agent of an ad-hoc workspace. Its leader only.
+   */
+  'stop-adhoc-agent': 'Stop on an ad-hoc agent stops it until its leader restores it',
+  /**
+   * `adhoc-actions.ts` via `ADHOC_REMOVE` (qits-5586): Discard, confirmed, on an ad-hoc agent, or on
+   * each agent of an ad-hoc workspace; "Discard anyway" sends a refused one again with `force`.
+   */
+  'discard-adhoc-agent': 'Discarding an ad-hoc agent removes it, or says why the service refused',
   /** `container-actions.ts` via `CONTAINER_ENSURE`: Start on a slot's container. */
   'start-workspace-container': 'Start on a workspace slot brings its container up',
   /**

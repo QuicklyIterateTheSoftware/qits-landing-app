@@ -71,12 +71,15 @@ describe('WorkspaceSlotPage (ad-hoc)', () => {
 
   const setUp = (element: HTMLElement) => element.querySelector('app-harness-setup');
 
-  it('offers its leader the harness setup, but none of the container’s verbs', async () => {
+  it('offers its leader the harness setup, and its agents’ verbs for the container’s', async () => {
     const { element, text } = await open(ME);
     expect(text()).toContain('led by you on contract-laptop');
     expect(text()).toContain('on its leader’s machine, uses no slot');
     expect(text()).toContain('qits agents adhoc');
     expect(element.querySelector('app-container-actions')).toBeNull();
+    const verbs = element.querySelector('app-adhoc-actions')?.textContent;
+    expect(verbs).toContain('Stop');
+    expect(verbs).toContain('Discard');
     expect(setUp(element)?.textContent).toContain('in this workspace only');
     expect(element.querySelector('[data-leader-only]')).toBeNull();
   });
@@ -95,7 +98,7 @@ describe('WorkspaceSlotPage (ad-hoc)', () => {
     harness.fixture.detectChanges();
     expect(text()).toContain('led by alex on contract-laptop');
     expect(text()).not.toContain(SOMEBODY);
-    expect(element.querySelector('app-container-actions')).toBeNull();
+    expect(element.querySelector('app-container-actions, app-adhoc-actions')).toBeNull();
     expect(setUp(element)).toBeNull();
     expect(element.querySelector('[data-leader-only]')?.textContent).toContain('Only the person');
   });
