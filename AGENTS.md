@@ -366,35 +366,44 @@ read the edge's upstream pools: only the edge answers `/upstream-pools`, and the
 reached without the edge (qits-3289).
 The lightning menu holds the release requests only: its runners and slots line moved to the nodes
 menu (qits-4006, below).
-The agents menu (the robot and "Agents" at the sidebar's foot, above Settings, while a project is
-open; the top bar's, beside the lightning, until qits-2792; `patterns/agents/agents-menu/`; epic
-qits-1681; a link in it emits `chosen`, on which the shell closes the burger's navigation) shows the open project's ACTIVE agents, read when the project opens and on each opening, and again
-after `AGENT_STATUS_EVENTS` about the project (debounced 1 s): `ProjectActiveAgents`
-(`core/workspaces/`, qits-2146), a root service holding that `qitsResource`, which the shell hands
-the menu as an input. Its waits' requests and items, like
+The agents menu (the robot and "Agents" at the sidebar's foot on every page, with or without a
+project open, the Nodes and the Public UI too, qits-5418; above Settings, which needs a project;
+`patterns/agents/agents-menu/`; epic qits-1681; a link in it emits `chosen`, on which the shell
+closes the burger's navigation) shows the ACTIVE agents of all projects, read with the shell and on
+each opening, and again after `AGENT_STATUS_EVENTS` of any project (debounced 1 s): `ActiveAgents`
+(`core/workspaces/`, `listAgents?state=ACTIVE`), a root service holding that `qitsResource`, which
+the shell hands the menu as an input; the Agents page, an agent's page and the Assignee field show
+the same read. Never read `listAgents` without `state`: it answers every agent there ever was. Every
+link leads into its subject's own project (`WaitSubject.project`: the wait's `subjectProjectSlug`,
+else what an item's qualified id says, else the open project's request list); a request or a run
+whose project is not known yet is named and not linked. An agent's project is `projectOfAgent`: its
+own, else its repository's, else its item's. Its waits' requests and items, like
 `app-agent-status`'s, come from `OpenProjectWaits` (`ProjectReleaseRequests`, and the work
 `SelectedWork`'s resource already holds once a work page wanted it, never read for the lines).
-The agent pages (epic qits-1681; Agents below the sidebar's Releases, `AGENTS = 'releases/agents'`,
-was Workspaces; qits-2482 moved them under `releases/`, and the old `agents/…` addresses redirect):
-`projects/<slug>/releases/agents` (`ProjectAgentsPage`) lists the ACTIVE agents, each linking
-`agents/<agent id>` with its waits and attention (`patterns/agents/agent-status/`), then the slots
-under a Workspaces heading with the Targets link (`open-system-targets`, the System section's
+The agent pages (epic qits-1681) belong to the platform, not to a project (qits-5418): Agents is an
+entry of the root sidebar (`open-sidebar-agents`, current on a slot's page too). `/agents`
+(`AgentsPage`) lists the ACTIVE agents of all projects, each linking
+`agents/<agent id>` with its waits and attention (`patterns/agents/agent-status/`), then the slots of
+all projects under a Workspaces heading with the Targets link (`open-system-targets`, the System section's
 Targets page, qits-2351); `agents/<agent id>` (`AgentLayout`) reads the
 agent by id through its own `qitsResource`s (qits-2146: `AGENT_DETAIL`, `getAgent`, and its slot's
-start by the agent, `AGENT_START`, `getAgentActiveProcess`), its waits and attention from the
-project's list (`ProjectActiveAgents`), shows its item (linked), its verbs, a Workspace field
+start by the agent, `AGENT_START`, `getAgentActiveProcess`), its waits and attention from
+`ActiveAgents`, shows its item (linked), its verbs, a Workspace field
 (`ws-<slot id>` → `workspaces/<slot id>`) and the tabs: the Overview at the bare address
 (`AgentOverviewPage`, qits-5254: what the `qits` CLI shows above an agent's terminal, that is the work
 assigned to the agent in every project, `listWork?assigneeId=`, each linked in its own (qits-5428), the release requests it takes part in,
-`listProjectReleaseRequests?state=all&agent=`, a long-running agent by its name, a chunk
+`listReleaseRequests?state=all&agent=`, in every project, a long-running agent by its name, a chunk
 at a time by `limit`, and its waits with
 their start and end, which the header therefore leaves out there; anybody may read it, of an ad-hoc
 agent too) and `AGENT_TABS` (`chat`, `files`, `terminal`), which follow the layout's read through `OPEN_AGENT` (`core/workspaces/open-agent.ts`:
-the layout provides itself under it, so the agent is one request for the page and its tabs). Redirects:
-`workspaces` → `agents`; an item's old address `work/detail/<id>/agent[/<tab>]` (`WorkAgentLayout`,
+the layout provides itself under it, so the agent is one request for the page and its tabs). The old addresses below a
+project (`releases/agents/…`, `agents/…`, `workspaces[/<slot id>]`) redirect straight there, with tab, query and
+fragment. An item's address `work/detail/<id>/agent[/<tab>]` (`WorkAgentLayout`,
 still where the Workspace links on cards and the item page lead, as they know no agent id) finds
 the item's ACTIVE agent (`ITEM_AGENTS`, `listAgents?workId=<qualified id>&state=ACTIVE`, qits-4912) and replaces itself with its page on the same tab,
-or with the item. `workspaces/<slot id>` stays, its agents linking `agents/<agent id>`.
+or with the item. A row and the header read the needs of an agent's item themselves
+(`agentItemNeeds`, `getWork`), only while it neither works nor declared a wait: the open project's work may not hold it.
+A slot's page is `/workspaces/<slot id>`, its agents linking `agents/<agent id>`.
 An ad-hoc agent (qits-4758, epic qits-4753; `core/workspaces/adhoc.ts`) is led by a person from a
 terminal, in a workspace on their own machine. Every agent row, the agent page, the agents menu and
 the workspaces mark it with who leads it and on which machine (`patterns/workspaces/adhoc-lead/`
@@ -420,16 +429,13 @@ see "Reading through resources" below): it injects no store, and its staleness i
 `refreshOn` (the same events and narrowing as below; its doc comment has the mapping).
 The workspace pages (the Agents page's slots, a slot, an agent; epic qits-1230) read again after
 qits-workspaces' lifecycle events (`WORKSPACE_EVENTS`, `core/workspaces/workspace-events.ts`) that
-name their wrapper, slot, item or agent, at most once a second (each resource's `refreshOn`,
+name their slot, item or agent (the Agents page after those of any), at most once a second (each resource's `refreshOn`,
 narrowed by `concerns`; since qits-2146 every workspace page reads through `qitsResource` over
 `core/workspaces/*.operations.ts` and writes through `qitsMutation`, and no workspace store is
-left). A project's
-ACTIVE agents with their waits and attention (epic qits-1681, `ProjectActiveAgents`,
-`listAgents?projectId=&state=ACTIVE`; the pure `core/workspaces/agent-attention.ts` turns a wait into
+left). The
+ACTIVE agents with their waits and attention (epic qits-1681, `ActiveAgents`; the pure `core/workspaces/agent-attention.ts` turns a wait into
 its subject's line and an attention into its action) read again after `AGENT_STATUS_EVENTS` (the
-wait, activity and attention events, `AgentNudged` and `ACTIVE_AGENT_EVENTS`) whose `projectId` is
-the open project, or, for those naming no project, an agent or repository already listed
-(`aboutProjectAgents`). A container
+wait, activity and attention events, `AgentNudged` and `ACTIVE_AGENT_EVENTS`) of any project. A container
 start's log is not a domain event: `ProcessLog` reads that one process's own stream on
 qits-workspaces' origin (`/workspaces/api/technical-processes/{id}/events`), through `EVENT_SOURCE`.
 
@@ -447,7 +453,7 @@ none of it is sent). How the agent runs is its own `getAgent`
 strip, its container verbs and its harness install (sign-in, plugins) are the workspace page's.
 The slot's hint channel (`WorkspaceHints`, `/workspaces/api/workspaces/{id}/events`) stays: it is a
 REST door of qits-workspaces, not the container proxy. `agent-doors.spec.ts` beside the layout
-holds it: it walks the imports of every source under `routes/projects/[slug]/releases/agents/[agentId]/`
+holds it: it walks the imports of every source under `routes/agents/[agentId]/`
 (the app's own, not `api/`) and fails on `workspaces/container`, `WorkspaceContainer`,
 `container-proxy` or `containerRoute` in any of them, and it runs every operation the page calls,
 addressed as the page addresses it, and fails on any request not to the agent's doors. The container proxy's addresses live in
@@ -575,7 +581,8 @@ With no project open, the sidebar shows its global sections in the project's sec
 to no project. A `GlobalLink` is one of two kinds. `kind: 'exit'` is a section of this app, a
 router link through its declared exit (`[qitsExit]`, a `GlobalPath` with no params), current on
 every page below it (the root Artifacts of qits-2316 is gone, qits-2477): first Projects
-(`open-sidebar-projects`, `exit('projects')`, qits-2532), the project picker, current on it; then System
+(`open-sidebar-projects`, `exit('projects')`, qits-2532), the project picker, current on it; then Events,
+Agents (`open-sidebar-agents`, `exit('agents')`, qits-5418), System
 (`open-sidebar-system`, `exit('system')`, qits-2344), Mirror (`open-sidebar-mirror`,
 `exit('mirror')`, qits-2357) and Orchestrator (`open-sidebar-orchestrator`, `exit('orchestrator')`,
 qits-2359), IdP admin and Toggles (below). Such a section may list its own pages below it
@@ -1522,8 +1529,9 @@ fleet line no slots. It reads the use again after `TargetLeaseChanged`,
 `TargetUsageChanged` (each runner's figures, at most every 5 s) is laid over its node from the
 payload (`withSample`, `core/system/target-usage.ts`), with no read. `openRoute` answers its use
 read as a frame read (`nodes`, default "a target reporting its usage"); nothing opens its panel
-there, so the targets read is its own spec's. The agents menu and Settings (the gear's `open-project-settings` exit) sit at the
-sidebar's foot while a project is open, in every layer; the theme is on the project's Setup page,
+there, so the targets read is its own spec's. The agents menu sits at the
+sidebar's foot on every page (qits-5418), below it, while a project is open, in every layer, Settings (the gear's
+`open-project-settings` exit); the theme is on the project's Setup page,
 or, with no project open, in the sidebar below Network access.
 
 The Events list (`app-events-list`, `patterns/events/events-list/`, qits-2906) is what both Events
@@ -2590,7 +2598,7 @@ the diff as it was. The pact binds state `a release request carrying a dependenc
   `qits/pact-names` can read, checked against the operation's). The Agents page was the pilot
   (qits-2143); qits-2146 then moved every route over, group by group. Data the shell or several
   routes share is one `qitsResource` in a root service in `core/<domain>/` (`SelectedProject`,
-  `ProjectReleaseRequests`, `ProjectActiveAgents`), never a store. Both rules now hold for all of
+  `ProjectReleaseRequests`, `ActiveAgents`), never a store. Both rules now hold for all of
   `src/app/**/*.ts`: `eslint.config.mjs`'s `dataMarks()` turns on `qits/reads-through-resources`
   app-wide, and `qits/data-through-fields` for every component, whose templates carry the data
   marks (`QitsEntityList`, `QitsEntity`, `QitsField`). What a component shows of a shared service
@@ -2948,7 +2956,7 @@ step image that has Chromium, so a changed pixel fails the release request.
   `qitsSignedInGuard` passes), the spec's own providers after it; then `openRoute(url, reads?)`,
   which navigates to the page's URL and answers the frame's reads from golden masters by URL: the
   project list (`'a project exists'`), the open project's release requests (`'none'`, a list
-  of `release-requests.ts`), its ACTIVE agents (the recorded empty list, "a work item with no
+  of `release-requests.ts`), the ACTIVE agents (the recorded empty list, "a work item with no
   workspaces": the agents menu shows its icon alone, and open "No active agents"; qits-2719)
   and the open workspaces (`WorkLayout`). A page that reads one of them too gets the same
   answer as the frame (the page's request and the frame's may be two; the helper answers every one
@@ -2961,8 +2969,8 @@ step image that has Chromium, so a changed pixel fails the release request.
 shell-menus.ts`) once, which shoots the page with each shell menu (the top bar's, and the
   sidebar's agents menu) holding a declared exit open (failing a shot whose open panel shows a "Failed to load" image, qits-2719), and a page
   drawing a work reference `shootWorkRefPreview` (its preview open). A trigger
-  nobody can reach on a route is not rendered there at all (a closed sidebar section's pages, the
-  agents menu and Settings with no project, a hidden Workspace link), never only hidden. The
+  nobody can reach on a route is not rendered there at all (a closed sidebar section's pages, Settings
+  with no project, a hidden Workspace link), never only hidden. The
   shell's other states (wide, narrow, the burger, each menu) are `shell.layout.browser.spec.ts`'s, the
   one page or layout spec that keeps stand-in routes (`TestPage`, `TallPage`). A change to the
   shell or the navigation therefore changes every page's references and freezes: regenerate them
