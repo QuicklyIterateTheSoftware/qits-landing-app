@@ -3432,7 +3432,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "edit-node-swarm-subnet",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/:node"
           }
         }
       },
@@ -9646,7 +9647,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-node-subnets",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/:node"
           }
         }
       },
@@ -10365,7 +10367,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-node-subnets",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/:node"
           }
         }
       },
@@ -10982,7 +10985,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-node-subnets",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/:node"
           }
         }
       },
@@ -11987,7 +11991,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-node-subnets",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes, nodes/:node"
           }
         }
       },
@@ -12522,7 +12527,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-node-subnets",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes"
           }
         }
       },
@@ -12689,7 +12695,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-node-subnets",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes, nodes/:node"
           }
         }
       },

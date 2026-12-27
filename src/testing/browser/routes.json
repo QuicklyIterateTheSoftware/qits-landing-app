@@ -434,6 +434,36 @@
   "src/app/routes/nodes/[node]/node.page.browser.spec.ts": [
     {
       "provider": "nodes-control-goservice",
+      "state": "a node whose subnet for a swarm conflicts, asked by an admin",
+      "operationId": "listSubnets",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node whose subnet for a swarm conflicts, asked by an admin",
+      "operationId": "putSwarmSubnet",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node whose switch to a swarm failed, asked by an admin",
+      "operationId": "listSubnets",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node with a subnet for a swarm, asked by an admin",
+      "operationId": "listSubnets",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node without a subnet for a swarm, asked by an admin",
+      "operationId": "listSubnets",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "a target that has not joined, asked by an admin",
       "operationId": "createJoinToken",
       "route": "nodes/:node"
@@ -481,6 +511,12 @@
       "route": "nodes/:node"
     },
     {
+      "provider": "nodes-control-goservice",
+      "state": "two swarms whose subnets conflict, asked by an admin",
+      "operationId": "listSubnets",
+      "route": "nodes/:node"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
@@ -494,6 +530,12 @@
     }
   ],
   "src/app/routes/nodes/nodes.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node without a subnet for a swarm, asked by an admin",
+      "operationId": "listSubnets",
+      "route": "nodes"
+    },
     {
       "provider": "nodes-control-goservice",
       "state": "a suggested direct connection, asked by an admin",
@@ -510,6 +552,12 @@
       "provider": "nodes-control-goservice",
       "state": "no nodes, asked by an admin",
       "operationId": "listNodes",
+      "route": "nodes"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "no nodes, asked by an admin",
+      "operationId": "listSubnets",
       "route": "nodes"
     },
     {
@@ -540,6 +588,12 @@
       "provider": "nodes-control-goservice",
       "state": "the resources of nodes, asked by an agent of the platform",
       "operationId": "listNodeResources",
+      "route": "nodes"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "two swarms whose subnets conflict, asked by an admin",
+      "operationId": "listSubnets",
       "route": "nodes"
     },
     {

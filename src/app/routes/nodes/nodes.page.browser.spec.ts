@@ -11,6 +11,8 @@ const NODES = 'nodes, asked by an admin';
 const NONE = 'no nodes, asked by an admin';
 const SUGGESTED = 'a suggested direct connection, asked by an admin';
 const RESOURCES = 'the resources of nodes, asked by an agent of the platform';
+const NO_SWARM = 'a node without a subnet for a swarm, asked by an admin';
+const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
 const API = '/nodes/api';
 
 /**
@@ -18,7 +20,8 @@ const API = '/nodes/api';
  * sidebar. Every answer is nodes-control's golden master: laptop and the gateway platform, whose
  * direct connection fails, and spare, which has not joined. No recording lists the gateway's own
  * paths, so that read gets the recorded empty list; one side's report is enough for the pair. The
- * recorded memory, CPU and storage are current for laptop, and out of date for platform.
+ * recorded memory, CPU and storage are current for laptop, and out of date for platform. platform is
+ * in a swarm; laptop is in none, or in one whose subnet conflicts with platform's.
  */
 describe('NodesPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -33,11 +36,14 @@ describe('NodesPage (screenshots)', () => {
   });
 
   /** Answers one round of the page's reads. */
-  async function answer(opened: OpenedRoute, suggestions = NONE) {
+  async function answer(opened: OpenedRoute, suggestions = NONE, subnets = NO_SWARM) {
     http.expectOne(`${API}/nodes`).flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
     // A test may have answered this one itself.
     for (const read of http.match(`${API}/resources`)) {
       read.flush(await goldenMaster(RESOURCES, 'listNodeResources', PROVIDER));
+    }
+    for (const read of http.match(`${API}/subnets`)) {
+      read.flush(await goldenMaster(subnets, 'listSubnets', PROVIDER));
     }
     http
       .expectOne(`${API}/direct-connections`)
@@ -55,10 +61,10 @@ describe('NodesPage (screenshots)', () => {
     await opened.settled();
   }
 
-  async function render(suggestions?: string) {
+  async function render(suggestions?: string, subnets?: string) {
     await page.viewport(1280, 900);
     const opened = await openRoute('/nodes');
-    await answer(opened, suggestions);
+    await answer(opened, suggestions, subnets);
     return opened;
   }
 
@@ -94,6 +100,33 @@ describe('NodesPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('resources-unread', { kind: 'ERROR' });
+  });
+
+  it('marks the two nodes whose swarms have overlapping subnets', async () => {
+    const opened = await render(NONE, TWO_SWARMS);
+    const view = page.elementLocator(opened.page);
+    const words =
+      '10.0.0.0/8 of the swarm of laptop overlaps with 10.0.0.0/8 of the swarm of platform';
+    await expect.element(view.getByText(words).first()).toBeVisible();
+    const graph = view.getByRole('region', { name: 'Graph' });
+    await expect
+      .element(graph.getByRole('img', { name: `Subnet conflict: ${words}` }).first())
+      .toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('subnet-conflict', { kind: 'DATA' });
+  });
+
+  it('says that the subnets could not be read, and shows the rest', async () => {
+    await page.viewport(1280, 900);
+    const opened = await openRoute('/nodes');
+    http.expectOne(`${API}/subnets`).flush(null, { status: 503, statusText: 'Unavailable' });
+    await answer(opened);
+    const view = page.elementLocator(opened.page);
+    await expect.element(view.getByText('The subnets could not be read.')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('subnets-unread', { kind: 'ERROR' });
   });
 
   it('marks the pair of the line pressed in the graph', async () => {
@@ -150,6 +183,7 @@ describe('NodesPage (screenshots)', () => {
     http
       .expectOne(`${API}/resources`)
       .flush(await goldenMaster(RESOURCES, 'listNodeResources', PROVIDER));
+    http.expectOne(`${API}/subnets`).flush(await goldenMaster(NONE, 'listSubnets', PROVIDER));
     http
       .expectOne(`${API}/direct-connections`)
       .flush(await goldenMaster(NONE, 'listDirectConnections', PROVIDER));
@@ -180,7 +214,7 @@ describe('NodesPage (screenshots)', () => {
   it('says who may read the nodes', async () => {
     await page.viewport(1280, 900);
     const opened = await openRoute('/nodes');
-    for (const read of ['nodes', 'resources', 'direct-connections', 'suggestions']) {
+    for (const read of ['nodes', 'resources', 'subnets', 'direct-connections', 'suggestions']) {
       http.expectOne(`${API}/${read}`).flush(null, { status: 403, statusText: 'Forbidden' });
     }
     await opened.settled();

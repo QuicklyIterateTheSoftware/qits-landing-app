@@ -693,6 +693,21 @@ known" or a dash, never as 0%. A storage percentage is used / (used + available)
 file system the agent cannot see is named as not measurable. When the read fails, one line says so and
 the rest of the page stays.
 
+The nodes' Docker subnets (qits-5336, nodes-control's contract §18) come from `SUBNET_LIST`
+(`listSubnets`), one call for all nodes, which each page reads once (`NodeSubnetsRead`). `NodesChanged`
+announces subnets, settings and the progress of a switch, so nothing polls. `core/nodes/node-subnets.ts`
+has the words. Which subnets overlap is the service's to say: never calculate it here. The list shows
+the subnet of each joined node's swarm and one line per conflict (`app-node-swarm-subnet`); a card of
+the graph in a conflict has a danger border and the row "subnet conflict", with every conflict as its
+title and accessible name. Every place in the graph has room for that row (`ROOM`), so a conflict moves
+no card, and no line is drawn for one: lines mean paths, and a VPN is no node. `settingConflicts` are
+plans and show on the node's page alone. That page (`app-node-subnets`) lists the Docker networks and,
+while the node is in no swarm, offers two steps: save a subnet (`SWARM_SUBNET_PUT`; the service stores a
+conflicting one too) and Switch to swarm (`NODE_SWARM_CREATE`), which nothing here can undo. So the switch
+uses only what is saved: it waits while a field differs from that or the last read failed, asks first
+with the saved subnet and size, and takes the question back as soon as they or a reason against it
+change. Never switch a real node for a test: the recordings prove it.
+
 Containers and orphans (qits-5341, nodes-control's contract §14). A node's page says what its machine can
 do (`capabilities`: gateway, Docker, swarm manager/worker/none, KVM, architecture, when Docker last
 reported; `core/nodes/node-containers.ts` has the words) and, once its agent has reported Docker

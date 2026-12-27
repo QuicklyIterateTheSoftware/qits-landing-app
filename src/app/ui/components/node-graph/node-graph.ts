@@ -25,7 +25,7 @@ import {
   type ViewportState,
 } from 'ngx-vflow';
 import { Chip } from '$ui/components/chip/chip';
-import { CARD, lineBetween, placeNodes } from './node-graph-layout';
+import { CARD, CONFLICT_ROW, lineBetween, placeNodes } from './node-graph-layout';
 
 /** One node's card. */
 export interface GraphNode {
@@ -37,6 +37,8 @@ export interface GraphNode {
   readonly gateway: boolean;
   /** How busy its processors are, beside a small icon. */
   readonly cpu: GraphCpu;
+  /** What of it conflicts with others, in full: the card is marked, and this is its title. */
+  readonly conflict?: string | null;
 }
 
 /** A node's CPU utilization, in the page's words. */
@@ -115,6 +117,8 @@ const LABELS: Readonly<Record<GraphLineState, string>> = {
  * - A line's label is a button: pressing it, or the line, emits `pick`.
  * - Dragging from a card's round button onto another card emits `draw`: `from` calls `to`.
  * - A card's name opens the node through `open`, an exit that takes the param `node`.
+ * - A card with a `conflict` has a danger border and one row more, "subnet conflict". Every place has
+ *   room for that row, so a conflict that comes or goes moves no card.
  *
  * Dragging elsewhere pans, a pinch or Ctrl and the wheel zooms, and the wheel alone scrolls the page.
  * Drawing needs a pointer, so the page that shows this offers the same in a list.
@@ -213,9 +217,16 @@ const LABELS: Readonly<Record<GraphLineState, string>> = {
               position="center"
               [canStart]="false"
               class="relative box-border overflow-hidden rounded-md border bg-surface px-3 py-1.5"
-              [class]="node.gateway ? 'border-accent-line' : 'border-line'"
+              [class]="
+                node.conflict
+                  ? 'border-danger'
+                  : node.gateway
+                    ? 'border-accent-line'
+                    : 'border-line'
+              "
               [style.width.px]="cardWidth"
-              [style.height.px]="cardHeight"
+              [style.height.px]="heightOf(node)"
+              [title]="node.conflict ?? ''"
               [attr.data-node]="node.name"
             >
               <p class="m-0 flex min-w-0 items-center gap-1.5 pr-7 font-semibold">
@@ -260,6 +271,16 @@ const LABELS: Readonly<Record<GraphLineState, string>> = {
                   <span>{{ age }}</span>
                 }
               </p>
+              @if (node.conflict; as conflict) {
+                <p
+                  role="img"
+                  class="m-0 text-xs leading-5 font-semibold text-danger"
+                  [attr.aria-label]="conflict"
+                  data-conflict
+                >
+                  subnet conflict
+                </p>
+              }
               <span
                 vHandle
                 handleType="source"
@@ -324,7 +345,8 @@ export class NodeGraph {
   private readonly canvas = viewChild<ElementRef<HTMLElement>>('canvas');
 
   protected readonly cardWidth = CARD.width;
-  protected readonly cardHeight = CARD.height;
+  protected readonly heightOf = (node?: GraphNode): number =>
+    CARD.height + (node?.conflict ? CONFLICT_ROW : 0);
   protected readonly strokes = STROKES;
   protected readonly widths = WIDTHS;
   protected readonly dashes = DASHES;
@@ -346,8 +368,8 @@ export class NodeGraph {
   );
 
   /**
-   * The cards' names, in their order: all that the places and the lines depend on. Another value on a
-   * card is no other name, so it makes nothing anew and frames nothing again.
+   * The cards' names, in their order: all that the places depend on. Another value on a card is no
+   * other name, so it makes nothing anew and frames nothing again.
    */
   private readonly names = computed(() => this.nodes().map(({ name }) => name), {
     equal: (a, b) => a.length === b.length && a.every((name, index) => name === b[index]),
@@ -375,11 +397,20 @@ export class NodeGraph {
     },
   });
 
-  /** Every line's geometry, from the places alone. */
+  /** The cards' heights, in their order: the lines end at the cards' borders. */
+  private readonly heights = computed(() => this.nodes().map(this.heightOf), {
+    equal: (a, b) => a.length === b.length && a.every((height, index) => height === b[index]),
+  });
+
+  /** Every line's geometry, from the places and the heights of the cards. */
   private readonly geometry = computed(() => {
     const { places } = this.layout();
+    const heights = this.heights();
     const boxes = new Map(
-      this.names().map((name, index) => [name, { ...places[index], ...CARD }] as const),
+      this.names().map(
+        (name, index) =>
+          [name, { ...places[index], width: CARD.width, height: heights[index] }] as const,
+      ),
     );
     return new Map(
       this.lines().flatMap((line) => {

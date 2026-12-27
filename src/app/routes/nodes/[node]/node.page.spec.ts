@@ -23,6 +23,9 @@ const DOCKER = 'a node with Docker, asked by an admin';
  * answers the same rows here.
  */
 const RUNNING = 'a running container, asked by an admin';
+const NO_SWARM = 'a node without a subnet for a swarm, asked by an admin';
+const WITH_SUBNET = 'a node with a subnet for a swarm, asked by an admin';
+const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
 const API = '/nodes/api';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -55,8 +58,17 @@ describe('NodePage', () => {
   const text = (selector: string) =>
     element().querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
 
-  /** Answers one round of the page's reads, the node itself with `read`; null refuses the values. */
-  async function answer(read: object, resources: object[] | null = RECORDED) {
+  const subnets = (state = NO_SWARM) => nodesGoldenMaster<object>(state, 'listSubnets');
+
+  /**
+   * Answers one round of the page's reads, the node itself with `read`; null refuses the values or
+   * the subnets.
+   */
+  async function answer(
+    read: object,
+    resources: object[] | null = RECORDED,
+    used: object | null = subnets(),
+  ) {
     http.expectOne(`${API}/nodes/${node}`).flush(read);
     http.expectOne(`${API}/nodes/${node}/paths`).flush(nodesGoldenMaster(NODES, 'listNodePaths'));
     http.expectOne(`${API}/nodes`).flush(nodesGoldenMaster(NODES, 'listNodes'));
@@ -67,6 +79,9 @@ describe('NodePage', () => {
     const values = http.expectOne(`${API}/resources`);
     if (resources) values.flush(resources);
     else values.flush(null, { status: 503, statusText: 'Service Unavailable' });
+    http
+      .expectOne(`${API}/subnets`)
+      .flush(used, used ? undefined : { status: 503, statusText: 'Service Unavailable' });
     await redraw();
     containers();
     await redraw();
@@ -190,6 +205,42 @@ describe('NodePage', () => {
     expect(element().textContent).toContain('tcp/22');
   });
 
+  it('shows the subnets of a joined node, and reads them again on Refresh', async () => {
+    await open('laptop');
+    await answer(laptop());
+    expect(text('app-node-subnets [data-swarm]')).toBe('no swarm');
+    await press('Refresh');
+    await answer(laptop(), RECORDED, subnets(TWO_SWARMS));
+    expect(text('app-node-subnets [data-swarm]')).toBe('10.0.0.0/8');
+    expect(text('app-node-subnets [data-conflicts]')).toContain(
+      '10.0.0.0/8 of the swarm of laptop overlaps with 10.0.0.0/8 of the swarm of platform',
+    );
+  });
+
+  it('keeps the rest of the page when the subnets cannot be read', async () => {
+    await open('laptop');
+    await answer(laptop(), RECORDED, null);
+    expect(text('app-node-subnets')).toBe('Subnets The subnets could not be read.');
+    expect(text('app-node-resources')).toContain('CPU 12.5% of 4 cores');
+    expect(element().textContent).toContain('tcp/22');
+  });
+
+  it('keeps the subnet that is typed when nodes changed', async () => {
+    await open('laptop');
+    await answer(laptop());
+    const field = () => element().querySelector<HTMLInputElement>('input[name="subnet"]')!;
+    expect(field().value).toBe('172.16.0.0/20');
+    field().value = '172.16.64.0/20';
+    field().dispatchEvent(new Event('input'));
+    events.next({ name: 'NodesChanged' } as QitsDomainEvent);
+    await vi.waitFor(async () => {
+      await redraw();
+      await answer(laptop(), RECORDED, subnets(WITH_SUBNET));
+    }, 4000);
+    expect(field().value).toBe('172.16.64.0/20');
+    expect(text('[data-blocker]')).toBe('Save the subnet first.');
+  });
+
   /** Opens `label`'s field, types `line` and saves. */
   async function edit(label: string, line: string) {
     await press(`Edit ${label.toLowerCase()}`);
@@ -232,7 +283,7 @@ describe('NodePage', () => {
     put.flush(edited);
     await redraw();
     await answer(edited);
-    expect(element().querySelector('input')).toBeNull();
+    expect(element().querySelector('app-edit-line input')).toBeNull();
     expect(element().textContent).toContain(shown);
   });
 
@@ -291,6 +342,7 @@ describe('NodePage', () => {
     await redraw();
     await answer(nodesGoldenMaster(NOT_JOINED, 'getNode'));
     expect(element().querySelector('app-node-resources')).toBeNull();
+    expect(element().querySelector('app-node-subnets')).toBeNull();
     expect(element().querySelector('[data-invite]')).toBeNull();
   });
 
@@ -306,6 +358,6 @@ describe('NodePage', () => {
       await answer(nodesGoldenMaster<object>(NODES, 'putAllowedPorts'));
     }, 4000);
     expect(element().textContent).toContain('tcp/22, udp/53');
-    expect(element().querySelector<HTMLInputElement>('input')?.value).toBe('300');
+    expect(element().querySelector<HTMLInputElement>('app-edit-line input')?.value).toBe('300');
   });
 });
