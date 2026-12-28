@@ -5588,6 +5588,12 @@
   "src/app/routes/projects/[slug]/work/workers/work-workers.page.browser.spec.ts": [
     {
       "provider": "qits-projects-goservice",
+      "state": "a container reported its harness capabilities",
+      "operationId": "getAgentCapabilities",
+      "route": "projects/:slug/work/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "projects/:slug/work/workers"
@@ -5638,6 +5644,12 @@
       "provider": "qits-projects-goservice",
       "state": "a queue with an item in work",
       "operationId": "listWorkers",
+      "route": "projects/:slug/work/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue with several harnesses",
+      "operationId": "getWorkQueue",
       "route": "projects/:slug/work/workers"
     },
     {

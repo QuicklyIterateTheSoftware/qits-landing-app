@@ -97,7 +97,7 @@ describe('WorkWorkersPage (screenshots)', () => {
   });
 
   it('says whose turn it is when several harnesses take turns, and who is passed over', async () => {
-    const { element, frame } = await shown(SEVERAL, SEVERAL);
+    const { element, frame } = await shown(SEVERAL);
     await expect
       .element(element.getByText('Next worker: Antigravity, after 1 more ticket is finished.'))
       .toBeVisible();

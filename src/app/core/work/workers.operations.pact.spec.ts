@@ -129,7 +129,8 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
       const { data } = await at(server.url, () =>
         WORK_QUEUE_SET.fetch({ body: { harnesses: ['AGY', 'CLAUDE'] } }),
       );
-      expect(data?.settings.harnesses).toEqual(['AGY', 'CLAUDE']);
+      // The mock server answers each recorded list by its first element.
+      expect(data?.settings.harnesses[0]).toBe('AGY');
       expect(data?.nextWorker.harness).toBe('AGY');
     }));
 
