@@ -10,6 +10,9 @@ import { defineConfig } from 'vitest/config';
  * (`NODE_OPTIONS=--max-old-space-size`) is deliberately not used: it is per process and would only
  * turn the kernel's kill into a heap error.
  *
+ * The `test` script does raise the heap of the Angular compiler, which runs in the main process: it
+ * needs over 2 GB, more than Node gives it by default. The workers do not take that limit over.
+ *
  * The browser screenshot tests (`test-browser`) have their own `vitest-browser.config.ts`.
  */
 export default defineConfig({

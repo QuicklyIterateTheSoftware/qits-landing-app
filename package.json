@@ -6,7 +6,7 @@
     "start": "ng serve",
     "build": "NG_BUILD_PARALLEL_TS=0 GOMEMLIMIT=600MiB GOGC=50 ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
+    "test": "node --max-old-space-size=3072 node_modules/@angular/cli/bin/ng.js test",
     "lint": "prettier --check . && eslint .",
     "generate:api": "openapi-ts",
     "serve:ssr": "node dist/qits-landing-app/server/server.mjs",
