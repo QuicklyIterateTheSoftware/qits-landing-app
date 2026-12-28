@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { ClaimPeerData, ClaimPeerResponse, CreatePeerData, CreatePeerResponse, DeletePrivateEdgeData, DeletePrivateEdgeResponse, EnrollPeerData, EnrollPeerResponse, GetCompanionData, GetCompanionResponse, GetEdgePeersData, GetEdgePeersResponse, GetNodeData, GetNodeResponse, GetNodesData, GetNodesResponse, GetNodeTunnelAnswerData, GetNodeTunnelAnswerResponse, GetNodeTunnelData, GetNodeTunnelResponse, GetPeerAppConfigData, GetPeerAppConfigResponse, GetPeerConfigData, GetPeerConfigResponse, GetPeerData, GetPeerListsData, GetPeerListsResponse, GetPeerResponse, GetPeersData, GetPeersResponse, GetPeerTunnelData, GetPeerTunnelResponse, GetPrivateEdgeData, GetPrivateEdgeResponse, HandOverPeerData, HandOverPeerResponse, JoinNodeData, JoinNodeResponse, ReportPrivateEdgeData, ReportPrivateEdgeResponse, RevokePeerData, RevokePeerResponse } from '../types.gen';
+import type { ClaimPeerData, ClaimPeerResponse, CreatePeerData, CreatePeerResponse, DeletePrivateEdgeData, DeletePrivateEdgeResponse, EndMovedPeerData, EndMovedPeerResponse, EnrollPeerData, EnrollPeerResponse, GetCompanionData, GetCompanionResponse, GetEdgePeersData, GetEdgePeersResponse, GetNodeData, GetNodeResponse, GetNodesData, GetNodesResponse, GetNodeTunnelAnswerData, GetNodeTunnelAnswerResponse, GetNodeTunnelData, GetNodeTunnelResponse, GetPeerAppConfigData, GetPeerAppConfigResponse, GetPeerConfigData, GetPeerConfigResponse, GetPeerData, GetPeerListsData, GetPeerListsResponse, GetPeerResponse, GetPeersData, GetPeersResponse, GetPeerTunnelData, GetPeerTunnelResponse, GetPrivateEdgeData, GetPrivateEdgeResponse, JoinNodeData, JoinNodeResponse, PutUploadLimitData, PutUploadLimitResponse, ReportPrivateEdgeData, ReportPrivateEdgeResponse, RevokePeerData, RevokePeerResponse } from '../types.gen';
 
 /**
  * How to run the companion: image, version, entrypoint, user
@@ -17,22 +17,14 @@ export const getCompanionRequest = <ThrowOnError extends boolean = false>(option
 });
 
 /**
- * qits-onboarding registers an ACTIVE device for an owner and gets its tunnel parameters
+ * qits-idp registers an ACTIVE device for an owner and gets its tunnel parameters
+ *
+ * qits-idp may ask again: the same owner and public key get the device they have already, whatever the name. One that was revoked is not registered again.
  */
 export const enrollPeerRequest = <ThrowOnError extends boolean = false>(options: Options<EnrollPeerData, ThrowOnError>): HttpRequest<EnrollPeerResponse> => (options?.client ?? client).requestOptions<EnrollPeerResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/network-access/api/enrollments',
-    ...options
-});
-
-/**
- * qits-onboarding hands an enrolled device to its new owner
- */
-export const handOverPeerRequest = <ThrowOnError extends boolean = false>(options: Options<HandOverPeerData, ThrowOnError>): HttpRequest<HandOverPeerResponse> => (options?.client ?? client).requestOptions<HandOverPeerResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/network-access/api/enrollments/{peerId}/owner',
     ...options
 });
 
@@ -157,12 +149,22 @@ export const getPeerConfigRequest = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * Revoke a peer; idempotent on a revoked one
+ * Revoke a peer; idempotent on a revoked one, but one that ended as MOVED becomes REVOKED and is published again
  */
 export const revokePeerRequest = <ThrowOnError extends boolean = false>(options: Options<RevokePeerData, ThrowOnError>): HttpRequest<RevokePeerResponse> => (options?.client ?? client).requestOptions<RevokePeerResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/network-access/api/peers/{peerId}/revoke',
+    ...options
+});
+
+/**
+ * End the entry of a device that moved to the nodes with its id and key, so that it stays signed in; idempotent on a revoked one
+ */
+export const endMovedPeerRequest = <ThrowOnError extends boolean = false>(options: Options<EndMovedPeerData, ThrowOnError>): HttpRequest<EndMovedPeerResponse> => (options?.client ?? client).requestOptions<EndMovedPeerResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/network-access/api/peers/{peerId}/moved',
     ...options
 });
 
@@ -207,6 +209,16 @@ export const reportPrivateEdgeRequest = <ThrowOnError extends boolean = false>(o
 });
 
 /**
+ * Limit what the nodes behind one internet address send together over an edge; the edge gets it with its peers
+ */
+export const putUploadLimitRequest = <ThrowOnError extends boolean = false>(options: Options<PutUploadLimitData, ThrowOnError>): HttpRequest<PutUploadLimitResponse> => (options?.client ?? client).requestOptions<PutUploadLimitResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/network-access/api/private-edges/{application}/upload-limit',
+    ...options
+});
+
+/**
  * The ACTIVE peers an edge must hold, and their revision; with after=<revision>, waits up to wait (at most 30s) for the set to change
  */
 export const getEdgePeersRequest = <ThrowOnError extends boolean = false>(options: Options<GetEdgePeersData, ThrowOnError>): HttpRequest<GetEdgePeersResponse> => (options?.client ?? client).requestOptions<GetEdgePeersResponse, ThrowOnError>({
@@ -225,19 +237,13 @@ export const getCompanionResource = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * qits-onboarding registers an ACTIVE device for an owner and gets its tunnel parameters
+ * qits-idp registers an ACTIVE device for an owner and gets its tunnel parameters
+ *
+ * qits-idp may ask again: the same owner and public key get the device they have already, whatever the name. One that was revoked is not registered again.
  */
 export const enrollPeerResource = <ThrowOnError extends boolean = false>(options: () => Options<EnrollPeerData, ThrowOnError> | undefined) => httpResource<EnrollPeerResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? enrollPeerRequest(opts) : undefined;
-});
-
-/**
- * qits-onboarding hands an enrolled device to its new owner
- */
-export const handOverPeerResource = <ThrowOnError extends boolean = false>(options: () => Options<HandOverPeerData, ThrowOnError> | undefined) => httpResource<HandOverPeerResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? handOverPeerRequest(opts) : undefined;
 });
 
 /**
@@ -337,11 +343,19 @@ export const getPeerConfigResource = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
- * Revoke a peer; idempotent on a revoked one
+ * Revoke a peer; idempotent on a revoked one, but one that ended as MOVED becomes REVOKED and is published again
  */
 export const revokePeerResource = <ThrowOnError extends boolean = false>(options: () => Options<RevokePeerData, ThrowOnError> | undefined) => httpResource<RevokePeerResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? revokePeerRequest(opts) : undefined;
+});
+
+/**
+ * End the entry of a device that moved to the nodes with its id and key, so that it stays signed in; idempotent on a revoked one
+ */
+export const endMovedPeerResource = <ThrowOnError extends boolean = false>(options: () => Options<EndMovedPeerData, ThrowOnError> | undefined) => httpResource<EndMovedPeerResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? endMovedPeerRequest(opts) : undefined;
 });
 
 /**
@@ -374,6 +388,14 @@ export const deletePrivateEdgeResource = <ThrowOnError extends boolean = false>(
 export const reportPrivateEdgeResource = <ThrowOnError extends boolean = false>(options: () => Options<ReportPrivateEdgeData, ThrowOnError> | undefined) => httpResource<ReportPrivateEdgeResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? reportPrivateEdgeRequest(opts) : undefined;
+});
+
+/**
+ * Limit what the nodes behind one internet address send together over an edge; the edge gets it with its peers
+ */
+export const putUploadLimitResource = <ThrowOnError extends boolean = false>(options: () => Options<PutUploadLimitData, ThrowOnError> | undefined) => httpResource<PutUploadLimitResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putUploadLimitRequest(opts) : undefined;
 });
 
 /**

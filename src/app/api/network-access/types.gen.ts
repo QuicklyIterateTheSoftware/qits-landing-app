@@ -39,6 +39,7 @@ export type EdgePeerDto = {
 export type EdgePeersDto = {
     revision?: string;
     peers?: Array<EdgePeerDto>;
+    uploadLimit?: UploadLimitDto;
 };
 
 export type EnrollRequest = {
@@ -51,10 +52,6 @@ export type EnrollRequest = {
 export type ErrorBody = {
     message?: string;
     error?: string;
-};
-
-export type HandOverRequest = {
-    ownerUserId?: string;
 };
 
 export type Instant = string;
@@ -87,6 +84,9 @@ export type PeerDto = {
     createdBy?: string;
     revokedAt?: Instant;
     revokedBy?: string;
+    /**
+     * REVOKED (removed), MOVED (it is at the nodes now), USER_DELETED, NODE_DELETED or REPLACED
+     */
     revokeReason?: string;
     configCurrent?: boolean;
 };
@@ -124,6 +124,9 @@ export type PeerRowDto = {
     createdBy?: string;
     revokedAt?: Instant;
     revokedBy?: string;
+    /**
+     * REVOKED (removed), MOVED (it is at the nodes now), USER_DELETED, NODE_DELETED or REPLACED
+     */
     revokeReason?: string;
     configCurrent?: boolean;
     /**
@@ -144,6 +147,7 @@ export type PrivateEdgeDto = {
     domain?: string;
     announcedAt?: Instant;
     routedCidrs?: Array<string>;
+    uploadLimit?: UploadLimitDto;
 };
 
 export type PrivateEdgeReport = {
@@ -163,6 +167,28 @@ export type TunnelDto = {
     peerId?: Uuid;
     tunnelIp?: string;
     edge?: EdgeDto;
+};
+
+export type UploadLimitDto = {
+    /**
+     * What the nodes behind one internet address may send together, in Mbit/s
+     */
+    mbit?: number;
+    /**
+     * When it ends by itself. Left out when it stays until the next change
+     */
+    until?: Instant;
+};
+
+export type UploadLimitRequest = {
+    /**
+     * The limit in Mbit/s, 10 to 10000. 0 is no limit.
+     */
+    mbit: number;
+    /**
+     * How long it is there, up to a day, for example for a measurement. Without it the limit stays.
+     */
+    seconds?: number;
 };
 
 export type Uuid = string;
@@ -211,11 +237,11 @@ export type EnrollPeerErrors = {
      */
     401: unknown;
     /**
-     * The caller is not qits-onboarding's own client
+     * The caller is not qits-idp's own client
      */
     403: unknown;
     /**
-     * error taken: a duplicate public key, a duplicate name, or a full address pool
+     * error name-taken, key-taken or full, or revoked: the owner had a device with this key, and it was revoked
      */
     409: ErrorBody;
     /**
@@ -228,51 +254,12 @@ export type EnrollPeerError = EnrollPeerErrors[keyof EnrollPeerErrors];
 
 export type EnrollPeerResponses = {
     /**
-     * The new enrolled DEVICE's tunnel parameters, as GET /peers/{id}/tunnel
+     * The DEVICE's tunnel parameters, as GET /peers/{id}/tunnel, also those of the device that is there already
      */
     201: TunnelDto;
 };
 
 export type EnrollPeerResponse = EnrollPeerResponses[keyof EnrollPeerResponses];
-
-export type HandOverPeerData = {
-    body: HandOverRequest;
-    path: {
-        peerId: Uuid;
-    };
-    query?: never;
-    url: '/network-access/api/enrollments/{peerId}/owner';
-};
-
-export type HandOverPeerErrors = {
-    /**
-     * A bad owner
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * The caller is not qits-onboarding's own client
-     */
-    403: unknown;
-    /**
-     * error not-enrolled: no ACTIVE device qits-onboarding enrolled; error taken: the new owner already has an active peer of this name
-     */
-    409: ErrorBody;
-};
-
-export type HandOverPeerError = HandOverPeerErrors[keyof HandOverPeerErrors];
-
-export type HandOverPeerResponses = {
-    /**
-     * The peer, owned by ownerUserId
-     */
-    200: PeerDto;
-};
-
-export type HandOverPeerResponse = HandOverPeerResponses[keyof HandOverPeerResponses];
 
 export type GetNodesData = {
     body?: never;
@@ -527,7 +514,7 @@ export type CreatePeerErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed
+     * Not Allowed; other-device: the token is that of a phone (claim peer_id), which adds no other device
      */
     403: unknown;
     /**
@@ -734,6 +721,43 @@ export type RevokePeerResponses = {
 
 export type RevokePeerResponse = RevokePeerResponses[keyof RevokePeerResponses];
 
+export type EndMovedPeerData = {
+    body?: never;
+    path: {
+        peerId: Uuid;
+    };
+    query?: never;
+    url: '/network-access/api/peers/{peerId}/moved';
+};
+
+export type EndMovedPeerErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such peer
+     */
+    404: unknown;
+    /**
+     * A node
+     */
+    409: unknown;
+};
+
+export type EndMovedPeerResponses = {
+    /**
+     * The peer, REVOKED. Its revokeReason is MOVED, unless it was revoked before
+     */
+    200: PeerDto;
+};
+
+export type EndMovedPeerResponse = EndMovedPeerResponses[keyof EndMovedPeerResponses];
+
 export type GetPeerTunnelData = {
     body?: never;
     path: {
@@ -874,6 +898,46 @@ export type ReportPrivateEdgeResponses = {
 };
 
 export type ReportPrivateEdgeResponse = ReportPrivateEdgeResponses[keyof ReportPrivateEdgeResponses];
+
+export type PutUploadLimitData = {
+    body: UploadLimitRequest;
+    path: {
+        /**
+         * The edge's application, as `edge` names it.
+         */
+        application: string;
+    };
+    query?: never;
+    url: '/network-access/api/private-edges/{application}/upload-limit';
+};
+
+export type PutUploadLimitErrors = {
+    /**
+     * A number out of bounds, or a bad application
+     */
+    400: unknown;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No row for this application
+     */
+    404: unknown;
+};
+
+export type PutUploadLimitResponses = {
+    /**
+     * The edge with its limit
+     */
+    200: PrivateEdgeDto;
+};
+
+export type PutUploadLimitResponse = PutUploadLimitResponses[keyof PutUploadLimitResponses];
 
 export type GetEdgePeersData = {
     body?: never;
