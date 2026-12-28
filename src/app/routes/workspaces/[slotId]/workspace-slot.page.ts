@@ -45,7 +45,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * tab in epic qits-1667, since they are the container's, not one agent's).
  *
  * An ad-hoc workspace (qits-4758) is marked with its leader and machine. qits-workspaces refuses its
- * container verbs; its leader stops or discards all its agents instead, and the workspace with them
+ * container verbs; its leader stops or removes all its agents instead, and the workspace with them
  * (`app-adhoc-actions`, qits-5586). These, the harness install (while it runs) and the start's log
  * are its leader's alone.
  *
@@ -102,7 +102,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
               <p class="m-0 max-w-[48rem] text-sm text-fg-soft">
                 @if (adhoc()) {
                   A person runs this workspace on their own machine and leads its agents. Only they
-                  stop and discard them, and start them with
+                  stop and remove them, and start them with
                   <code class="font-mono text-xs">qits agents adhoc</code>.
                 } @else {
                   A workspace is a slot that hosts agents. It runs one working agent at a time; an

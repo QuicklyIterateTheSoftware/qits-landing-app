@@ -100,8 +100,8 @@ describe('qits-landing-app → qits-workspaces-service pact: a leader’s writes
       },
     ));
 
-  it('discard-adhoc-agent: the agent is removed', () =>
-    given(WAITING, 'removeAdhocAgent', 'discard-adhoc-agent', REMOVE_ADHOC_AGENT).executeTest(
+  it('remove-adhoc-agent: the agent is removed', () =>
+    given(WAITING, 'removeAdhocAgent', 'remove-adhoc-agent', REMOVE_ADHOC_AGENT).executeTest(
       async (server) => {
         const id = params(WAITING, 'removeAdhocAgent')['agentId'];
         const outcome = await at(server.url, () =>
@@ -111,8 +111,8 @@ describe('qits-landing-app → qits-workspaces-service pact: a leader’s writes
       },
     ));
 
-  it('discard-adhoc-agent: work that was not pushed is refused, with the reason', () =>
-    given(RUNNING, 'removeAdhocAgent', 'discard-adhoc-agent', REFUSAL).executeTest(
+  it('remove-adhoc-agent: work that was not pushed is refused, with the reason', () =>
+    given(RUNNING, 'removeAdhocAgent', 'remove-adhoc-agent', REFUSAL).executeTest(
       async (server) => {
         const id = params(RUNNING, 'removeAdhocAgent')['agentId'];
         const outcome = await at(server.url, () => ADHOC_REMOVE.fetch(agent(id)));

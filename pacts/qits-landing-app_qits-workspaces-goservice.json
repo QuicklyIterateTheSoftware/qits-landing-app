@@ -3173,12 +3173,12 @@
           },
           "qits-trigger": {
             "app": "qits-landing-app",
-            "interaction": "discard-adhoc-agent",
+            "interaction": "remove-adhoc-agent",
             "kind": "ui"
           }
         }
       },
-      "description": "discard-adhoc-agent: removeAdhocAgent",
+      "description": "remove-adhoc-agent: removeAdhocAgent",
       "pending": false,
       "providerStates": [
         {
@@ -3267,12 +3267,12 @@
           },
           "qits-trigger": {
             "app": "qits-landing-app",
-            "interaction": "discard-adhoc-agent",
+            "interaction": "remove-adhoc-agent",
             "kind": "ui"
           }
         }
       },
-      "description": "discard-adhoc-agent: removeAdhocAgent",
+      "description": "remove-adhoc-agent: removeAdhocAgent",
       "pending": false,
       "providerStates": [
         {

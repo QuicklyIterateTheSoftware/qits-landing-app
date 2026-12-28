@@ -20,7 +20,7 @@ export interface AdhocTarget {
   readonly runState?: string | null;
 }
 
-type Verb = 'stop' | 'discard';
+type Verb = 'stop' | 'remove';
 
 /** An agent whose verb was refused, and why. */
 interface Refused {
@@ -39,9 +39,10 @@ const nameOf = (agent: AdhocTarget) => agent.name || `agent ${agent.agentId?.spl
  * running agent, and the workspace goes with its last agent, so ending all of them ends it.
  *
  * - **Stop**, while one runs, confirmed; a double click only asks.
- * - **Discard**, confirmed, first without force. What the service refuses with a 409 (work that was
- *   not pushed, a busy agent, a daemon that does not answer) is said in its words, and "Discard
- *   anyway" sends the refused ones again with `force`.
+ * - **Remove**, confirmed, first without force; the CLI calls it the same. What the service refuses
+ *   with a 409 (work that was not pushed, a busy agent, a daemon that does not answer) is said in its
+ *   words, and "Remove anyway" sends the refused ones again with `force`. The files of a removed
+ *   workspace are deleted by the leader's CLI, which asks the service (qits-5784).
  *
  * The agents are asked one after the other, and one that is refused does not keep the others.
  * Starting one is not offered: that takes the leader's machine, so the page names the command. Every
@@ -59,7 +60,7 @@ const nameOf = (agent: AdhocTarget) => agent.name || `agent ${agent.agentId?.spl
         class="flex flex-col gap-2 rounded-md border border-danger-line bg-danger-soft px-3 py-2"
         role="alert"
       >
-        <p class="m-0 font-semibold text-danger-strong">The service refused the discard.</p>
+        <p class="m-0 font-semibold text-danger-strong">The service refused the removal.</p>
         @for (one of kept(); track one.agent.agentId) {
           <p class="m-0 text-danger-strong">{{ why(one) }}</p>
         }
@@ -73,7 +74,7 @@ const nameOf = (agent: AdhocTarget) => agent.name || `agent ${agent.agentId?.spl
         @if (running().length) {
           <ui-action-button [action]="stop()" />
         }
-        <ui-action-button [action]="discard()" />
+        <ui-action-button [action]="remove()" />
         @if (confirming()) {
           <ui-action-button [action]="cancel()" />
         }
@@ -81,7 +82,7 @@ const nameOf = (agent: AdhocTarget) => agent.name || `agent ${agent.agentId?.spl
     }
     @if (confirming(); as verb) {
       <p class="m-0 mt-1 max-w-[48rem] text-fg-soft" role="status" data-confirm>
-        {{ verb === 'stop' ? stopSays() : discardSays() }}
+        {{ verb === 'stop' ? stopSays() : removeSays() }}
       </p>
     }
     @if (problem(); as problem) {
@@ -111,7 +112,7 @@ export class AdhocActions {
   /** The verb asked about. */
   protected readonly confirming = this.asking.asReadonly();
   private readonly refused = signal<readonly Refused[]>([]);
-  /** The agents a discard was refused for, which force may discard; not one gone since. */
+  /** The agents a removal was refused for, which force may remove; not one gone since. */
   protected readonly kept = computed(() =>
     this.refused().filter(({ agent }) =>
       this.agents().some(({ agentId }) => agentId === agent.agentId),
@@ -130,24 +131,24 @@ export class AdhocActions {
       : 'A turn in work is cut off; its files and its conversation stay. The container stops with its last running agent.',
   );
 
-  protected readonly discardSays = computed(() => {
+  protected readonly removeSays = computed(() => {
     const machine = this.host() || 'the leader’s machine';
-    const files = `The files of a removed workspace stay on ${machine}; to delete them too, use qits agents adhoc remove there instead.`;
+    const files = `Its container and files on ${machine} are deleted within about a minute while it runs, else when a qits agents adhoc command next runs there. An older qits leaves them there.`;
     return this.whole()
       ? `Removes ${this.names(this.agents())} for good, and the workspace with them. ${files}`
-      : `Removes the agent for good: it cannot be restored. Its workspace goes with its last agent. ${files}`;
+      : `Removes the agent for good: it cannot be restored. Its workspace goes with its last agent: ${files[0].toLowerCase()}${files.slice(1)}`;
   });
 
   protected readonly stop = computed(() => this.asked('stop', 'Stop', 'Stopping…'));
-  protected readonly discard = computed(() => this.asked('discard', 'Discard', 'Discarding…'));
+  protected readonly remove = computed(() => this.asked('remove', 'Remove', 'Removing…'));
 
   protected readonly force = computed((): Action => ({
-    label: this.pending() ? 'Discarding…' : 'Discard anyway',
+    label: this.pending() ? 'Removing…' : 'Remove anyway',
     variant: 'danger',
     disabled: this.pending() !== null,
     callback: () =>
       void this.run(
-        'discard',
+        'remove',
         this.kept().map(({ agent }) => agent),
         true,
       ),
@@ -212,7 +213,7 @@ export class AdhocActions {
       if (!outcome.ok) refused.push({ agent, refusal: outcome });
     }
     this.pending.set(null);
-    const forcible = verb === 'discard' && !force;
+    const forcible = verb === 'remove' && !force;
     this.refused.set(forcible ? refused.filter(({ refusal }) => refusal.status === 409) : []);
     const failed = refused.filter(({ refusal }) => !forcible || refusal.status !== 409);
     if (failed.length) {
@@ -220,7 +221,7 @@ export class AdhocActions {
         failed
           .map(({ agent, refusal }) =>
             sentence(
-              `${nameOf(agent)} was not ${verb === 'stop' ? 'stopped' : 'discarded'} — ${describeRefusal(refusal)}`,
+              `${nameOf(agent)} was not ${verb === 'stop' ? 'stopped' : 'removed'} — ${describeRefusal(refusal)}`,
             ),
           )
           .join(' '),

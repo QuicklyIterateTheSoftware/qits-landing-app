@@ -79,7 +79,7 @@ describe('WorkspaceSlotPage (ad-hoc)', () => {
     expect(element.querySelector('app-container-actions')).toBeNull();
     const verbs = element.querySelector('app-adhoc-actions')?.textContent;
     expect(verbs).toContain('Stop');
-    expect(verbs).toContain('Discard');
+    expect(verbs).toContain('Remove');
     expect(setUp(element)?.textContent).toContain('in this workspace only');
     expect(element.querySelector('[data-leader-only]')).toBeNull();
   });

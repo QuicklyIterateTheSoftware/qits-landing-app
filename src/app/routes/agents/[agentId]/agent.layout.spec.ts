@@ -195,7 +195,7 @@ describe('AgentLayout', () => {
     return { harness, element, text: () => element.textContent?.replace(/\s+/g, ' ') ?? '' };
   }
 
-  it('gives an ad-hoc agent’s leader the tabs, Discard, and the command that starts it', async () => {
+  it('gives an ad-hoc agent’s leader the tabs, Remove, and the command that starts it', async () => {
     const { element, text } = await openAdhoc(stopped);
     expect(element.querySelector('h1')?.textContent).toContain('Agent fox');
     expect(text()).toContain('led by you on contract-laptop');
@@ -203,7 +203,7 @@ describe('AgentLayout', () => {
     expect(element.querySelector('[data-adhoc-restore]')?.textContent).toContain(
       'qits agents adhoc restore fox',
     );
-    expect(element.querySelector('app-adhoc-actions')?.textContent).toContain('Discard');
+    expect(element.querySelector('app-adhoc-actions')?.textContent).toContain('Remove');
     expect(element.querySelector('app-agent-run-actions, app-agent-discard')).toBeNull();
     expect(element.querySelectorAll('nav[aria-label=Agent] a')).toHaveLength(4);
     expect(element.querySelector('[data-leader-only]')).toBeNull();
