@@ -81,6 +81,11 @@ export const ENDING = worker({
   heldBecause: 'mail-relay has 2 commits that never reached the git host.',
   openItems: [MAIL],
 });
+/** What the service says of a worker that was ended by force and left work behind. */
+export const LEFT_OVER =
+  'uncommitted changes in /workspace/base/mail-relay; 2 unpushed commit(s) in ' +
+  '/workspace/worktrees/mail-7/mail-relay on ticket/mail-7. ' +
+  "The workspace's directory stays on the node atlas for a week.";
 export const REFUSED = worker({
   id: REFUSED_ID,
   name: 'worker-3',

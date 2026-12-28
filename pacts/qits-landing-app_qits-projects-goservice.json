@@ -32573,7 +32573,7 @@
                 "title": "Round the totals"
               }
             ],
-            "note": "1 in work, the next worker comes at 0",
+            "note": "1 item is in work. The next worker comes when none is.",
             "open": 1,
             "passedAt": "2026-01-01T00:00:00Z",
             "settings": {
@@ -32956,7 +32956,7 @@
                 "title": "Round the totals"
               }
             ],
-            "note": "1 in work, the next worker comes at 0",
+            "note": "1 item is in work. The next worker comes when none is.",
             "open": 1,
             "passedAt": "2026-01-01T00:00:00Z",
             "settings": {
@@ -32970,7 +32970,7 @@
             "workers": [
               {
                 "id": "00000000-0000-4000-8000-000000000002",
-                "note": "it has had its 1 items",
+                "note": "it has had its 1 item",
                 "waitsFor": "release request contract-qits-rr-368 to end",
                 "waitsSince": "2026-01-01T00:00:00Z"
               }

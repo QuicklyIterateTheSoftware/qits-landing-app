@@ -13,6 +13,7 @@ import { NEW_WORKER_REST_MS, WORKERS_POLL_MS } from '$core/work/workers';
 import {
   BUSY,
   ENDING,
+  LEFT_OVER,
   REFUSED,
   WORK_QUEUES,
   WORKER_LISTS,
@@ -599,11 +600,12 @@ describe('WorkWorkersPage', () => {
     await press('End it by force');
     const end = write('POST', `${WORKERS}/${ENDING.id}/end`);
     expect(end.request.body).toEqual({ force: true, reason: 'It does not answer.' });
-    end.flush({ ...ENDING, state: 'ENDED', leftOver: '2 commits of mail-relay' });
+    end.flush({ ...ENDING, state: 'ENDED', leftOver: LEFT_OVER });
     await redraw();
     const said = shown('[data-ended]')!;
     expect(said).toContain('worker-2 was ended by force.');
-    expect(said).toContain('Left behind: 2 commits of mail-relay');
+    // In full: what it is, and where somebody can still save it.
+    expect(said).toContain(`Left behind: ${LEFT_OVER}`);
     await answer('on', 'busy');
   });
 
