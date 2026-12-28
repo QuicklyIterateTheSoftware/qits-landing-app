@@ -725,7 +725,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "add-device",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "network-access"
           }
         }
       },
@@ -8293,7 +8294,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-device-config",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "network-access"
           }
         }
       },
@@ -8403,7 +8405,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-device-entrance",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "network-access"
           }
         }
       },
@@ -8490,7 +8493,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-device-entrance",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "network-access"
           }
         }
       },
@@ -8590,7 +8594,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-devices",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "network-access"
           }
         }
       },
@@ -8926,7 +8931,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-devices",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "network-access"
           }
         }
       },
