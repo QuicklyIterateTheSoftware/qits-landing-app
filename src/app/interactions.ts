@@ -193,7 +193,7 @@ export const INTERACTIONS = {
   'show-work-queue': 'The Workers tab shows the queue that gives work to the workers',
   /** `queue-settings.ts` via `WORK_QUEUE_SET` (qits-5552): Save sends what was changed. */
   'set-work-queue':
-    'Saving the settings on the Workers tab turns the queue off, on or to the trial',
+    'Saving the settings on the Workers tab turns the queue off, on or to the trial, and chooses the harnesses of new workers',
   /** `work-workers.page.ts` via `WORKER_LIST` (qits-5552): the workers with their open tickets. */
   'show-workers': 'The Workers tab lists the platform’s workers and what each one holds',
   /** `work-workers.page.ts` via `WORKER_CREATE` (qits-5552): one request key for each press. */
@@ -2669,7 +2669,8 @@ export const INTERACTIONS = {
   'list-agent-surfaces': 'The agent configuration lists every session surface',
   /**
    * `agent-surface.page.ts` via `AGENT_CAPABILITIES` (qits-3054): a surface's model and effort
-   * controls follow what the harnesses reported.
+   * controls follow what the harnesses reported. `work-workers.page.ts` reads it, too (qits-5618):
+   * which harness nobody is signed in to.
    */
   'show-agent-capabilities': 'A surface’s model and effort controls show what the harnesses offer',
   /**

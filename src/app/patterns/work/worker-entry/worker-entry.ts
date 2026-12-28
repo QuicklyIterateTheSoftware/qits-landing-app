@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { QitsEntity, QitsField, qitsMutation, type Consumed } from '@qits/angular';
 import type { EndWorkerResponses } from '../../../api/projects';
+import { harnessName } from '$core/agent-configuration/harness-names';
 import { utcMinute } from '$core/projects/release-requests';
 import {
   mayForce,
@@ -69,6 +70,16 @@ type Asking = 'end' | 'force' | null;
         <h3 class="m-0 text-sm font-semibold" [fieldOf]="worker()" qitsField="name">
           {{ worker().name }}
         </h3>
+        <!-- None from a service before qits-5618. -->
+        @if (worker().harness) {
+          <span
+            class="text-sm text-fg-soft"
+            [fieldOf]="worker()"
+            [qitsField]="{ derived: ['harness'] }"
+            data-harness
+            >{{ harnessName(worker().harness) }}</span
+          >
+        }
         <ui-chip
           [label]="shown().label"
           [tone]="shown().tone"
@@ -269,6 +280,7 @@ export class WorkerEntry {
   protected readonly button =
     'inline-flex h-8 cursor-pointer items-center rounded-md border border-line-strong bg-surface px-3 text-sm font-semibold text-fg-soft hover:bg-surface-muted hover:text-fg disabled:cursor-default disabled:opacity-60 aria-expanded:bg-surface-active';
 
+  protected readonly harnessName = harnessName;
   private readonly injector = inject(Injector);
   private readonly dialog = viewChild<ElementRef<HTMLElement>>('dialog');
   private readonly endButton = viewChild<ElementRef<HTMLElement>>('endButton');

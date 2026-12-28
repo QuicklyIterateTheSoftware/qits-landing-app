@@ -211,7 +211,11 @@ say "items" (`inTickets`). The app does not know the caller's roles: the first 4
 controls away and says who may change it. No event
 tells of a pass or of what holds an ending worker, so the page also polls both reads
 (`WORKERS_POLL_MS`). On trial the queue's lists are what would be, so they can hold a "new worker"
-that nobody made. The plain specs answer from `src/testing/workers.ts`, typed by the contract; the
+that nobody made. New workers get the chosen harnesses in turn (qits-5618): `nextWorkerInWords` says
+above the settings which worker comes next and when, or why none does. A harness that nobody is signed
+in to can be chosen, and says so (`AGENT_CAPABILITIES`; the sign-in of one never probed is not known).
+A qits-projects from before answers no `settings.harnesses` and no `nextWorker`, though the types say
+it does: the page hides all of it then. The plain specs answer from `src/testing/workers.ts`, typed by the contract; the
 screenshots and the pact use qits-projects' recordings.
 
 A ticket nobody holds is not in progress, whatever its status (qits-5519): `WorkGraph` puts one on the

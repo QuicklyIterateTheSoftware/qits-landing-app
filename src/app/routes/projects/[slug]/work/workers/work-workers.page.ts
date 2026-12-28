@@ -14,6 +14,8 @@ import {
   type Signal,
 } from '@angular/core';
 import { QitsEntity, QitsEntityList, QitsField, qitsMutation, qitsResource } from '@qits/angular';
+import { AGENT_CAPABILITIES } from '$core/agent-configuration/agent-configuration.operations';
+import { harnessName } from '$core/agent-configuration/harness-names';
 import { pollWhile } from '$core/events/poll-while';
 import { refreshOn } from '$core/events/refresh-on';
 import { utcMinute } from '$core/projects/release-requests';
@@ -23,7 +25,9 @@ import {
   changedSincePass,
   inTickets,
   NEW_WORKER_REST_MS,
+  nextWorkerInWords,
   passIsOld,
+  sentence,
   WORKERS_EVENTS,
   WORKERS_POLL_MS,
   WORKERS_READ_ONLY,
@@ -48,7 +52,10 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * that do tickets by themselves, and the queue that gives them tickets. Both serve every project, so
  * the page is the same below each one.
  *
- * - **Settings** (`app-queue-settings`): off, trial or on, and the two numbers.
+ * - **The next worker** (qits-5618), above all: its harness and after how many tickets it comes, or why
+ *   none does, and which harnesses its turn went past. Hidden with a service that does not say it.
+ * - **Settings** (`app-queue-settings`): off, trial or on, the numbers, and the harnesses of new workers.
+ *   Beside each harness stands when nobody is signed in to it (`AGENT_CAPABILITIES`).
  * - **Workers** (`WORKER_LIST`, `app-worker-entry`): each with its open tickets, also with the queue
  *   off. **New worker** (`WORKER_CREATE`) and Decommission work with the queue off, too.
  * - **The queue** (`WORK_QUEUE`): what its last pass saw: what is in work, what comes next, what it
@@ -173,6 +180,41 @@ import { Spinner } from '$ui/components/spinner/spinner';
           </div>
         }
 
+        @if (queue(); as shown) {
+          @if (nextWorker(); as said) {
+            <div
+              class="mb-6 rounded-md border border-line bg-surface-muted px-3 py-2 text-fg"
+              [qitsEntity]="shown"
+              entityKey="mode"
+              data-next-worker
+            >
+              <p
+                class="m-0 font-semibold wrap-anywhere"
+                [fieldOf]="shown"
+                [qitsField]="marks.nextWorker"
+              >
+                {{ said }}
+              </p>
+              @for (passed of shown.nextWorker.passedOver; track passed.harness) {
+                <p
+                  class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
+                  [fieldOf]="shown"
+                  [qitsField]="marks.passedOver"
+                  data-passed-over
+                >
+                  {{ harnessName(passed.harness) }} is passed over:
+                  {{ sentence(inTickets(passed.reason)) }}
+                </p>
+              }
+              @if (shown.mode === 'DRY') {
+                <p class="mt-1 mb-0 text-sm text-fg-soft" data-next-trial>
+                  In the trial it is not made.
+                </p>
+              }
+            </div>
+          }
+        }
+
         <div class="flex flex-col gap-10">
           <section aria-labelledby="settings-heading">
             <h2 id="settings-heading" class="m-0 mb-2 text-lg font-semibold">Settings</h2>
@@ -192,6 +234,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
                   [qitsEntityList]="queueRead"
                   [queue]="shown"
                   [readOnly]="readOnly()"
+                  [signedOut]="signedOut()"
                   (changedTo)="hasChanged($event)"
                   (forbidden)="forbid()"
                 />
@@ -428,6 +471,33 @@ export class WorkWorkersPage {
     this.workers.hasValue() ? this.workers.value() : undefined,
   );
   protected readonly mode = computed(() => this.queue()?.mode);
+  /** Read only where the service has the setting; the page works without the answer. */
+  protected readonly capabilities = qitsResource(AGENT_CAPABILITIES, () =>
+    this.hasHarnesses() ? {} : undefined,
+  );
+  private readonly hasHarnesses = computed(() => !!harnessesOf(this.queue()).length);
+
+  /**
+   * The harnesses that nobody is signed in to, as their last report said. One that the queue would
+   * take next is signed in, whatever an older report says; one that was never probed is not known.
+   */
+  protected readonly signedOut = computed((): ReadonlySet<string> => {
+    const reports = this.capabilities.hasValue() ? this.capabilities.value()?.harnesses : undefined;
+    const next = this.queue()?.nextWorker?.harness;
+    return new Set(
+      (reports ?? [])
+        .filter(
+          ({ harness, authenticated, shipped }) => !shipped && !authenticated && harness !== next,
+        )
+        .map(({ harness }) => harness),
+    );
+  });
+
+  protected readonly nextWorker = computed(() => {
+    const queue = this.queue();
+    return queue ? nextWorkerInWords(queue) : '';
+  });
+
   protected readonly queueState = computed(() => loadState(this.queueRead));
   protected readonly workersState = computed(() => loadState(this.workers));
 
@@ -481,8 +551,20 @@ export class WorkWorkersPage {
     heldUp: { derived: ['heldUp'] },
     taken: { derived: ['mode', 'waiting', 'settings.perWorker'] },
     text: { derived: ['text'] },
+    nextWorker: {
+      derived: [
+        'mode',
+        'waiting',
+        'nextWorker.harness',
+        'nextWorker.itemsLeft',
+        'nextWorker.reason',
+      ],
+    },
+    passedOver: { derived: ['nextWorker.passedOver'] },
   } as const;
   protected readonly inTickets = inTickets;
+  protected readonly sentence = sentence;
+  protected readonly harnessName = harnessName;
   protected readonly leftAloneFirst = 5;
   protected readonly minute = (instant: string) => utcMinute(instant);
   protected readonly readOnlyText = WORKERS_READ_ONLY;
@@ -597,6 +679,11 @@ export class WorkWorkersPage {
     this.ended.set(null);
     this.refusal.set(null);
   }
+}
+
+/** The harnesses set for new workers; none from a service before qits-5618. */
+function harnessesOf(queue: WorkQueueView | undefined): readonly string[] {
+  return (queue?.settings.harnesses as readonly string[] | undefined) ?? [];
 }
 
 /** Why the last read of `what` failed, in words; empty when it did not. */

@@ -13,11 +13,13 @@ import { NEW_WORKER_REST_MS, WORKERS_POLL_MS } from '$core/work/workers';
 import {
   BUSY,
   ENDING,
+  HARNESS_REPORTS,
   LEFT_OVER,
   REFUSED,
   WORK_QUEUES,
   WORKER_LISTS,
   WORKERS_NOW,
+  withoutHarnesses,
   type WorkerListCase,
   type WorkQueueCase,
 } from '../../../../../../testing/workers';
@@ -26,6 +28,7 @@ import { WorkWorkersPage } from './work-workers.page';
 
 const QUEUE = '/projects/api/work/queue';
 const WORKERS = '/projects/api/workers';
+const CAPABILITIES = '/projects/api/agent-capabilities';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -39,11 +42,14 @@ describe('WorkWorkersPage', () => {
   let polls: (() => void)[];
   /** What ends the rest of New worker after an answer, called by hand as well. */
   let rests: (() => void)[];
+  /** How often the page asked what the harnesses reported. */
+  let reportsRead: number;
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: WORKERS_NOW });
     polls = [];
     rests = [];
+    reportsRead = 0;
     const later = globalThis.setTimeout;
     vi.spyOn(globalThis, 'setTimeout').mockImplementation(((run: () => void, after?: number) => {
       if (after !== NEW_WORKER_REST_MS) return later(run, after);
@@ -90,12 +96,20 @@ describe('WorkWorkersPage', () => {
   const element = () => fixture.nativeElement as HTMLElement;
   const textOf = (node: Element | null | undefined) =>
     node?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-  const redraw = async () => {
+  const draw = async () => {
     for (let turn = 0; turn < 3; turn++) {
       TestBed.tick();
       await settle();
       fixture.detectChanges();
     }
+  };
+  const redraw = async () => {
+    await draw();
+    // Read once, as soon as the queue is known to have harnesses.
+    const reports = http.match(CAPABILITIES);
+    reportsRead += reports.length;
+    reports.forEach((request) => request.flush(HARNESS_REPORTS));
+    if (reports.length) await draw();
   };
   /** The text of the visible element that `selector` finds; undefined for none. */
   const shown = (selector: string, within: ParentNode = element()) => {
@@ -465,6 +479,98 @@ describe('WorkWorkersPage', () => {
     expect(said('mode')).toBeUndefined();
     expect(button('Save')!.disabled).toBe(true);
     expect(button('Undo')).toBeUndefined();
+  });
+
+  const chosen = () =>
+    [...element().querySelectorAll<HTMLInputElement>('[data-harnesses] input')].map(
+      ({ value, checked, disabled }) =>
+        `${value}${checked ? ' on' : ''}${disabled ? ' fixed' : ''}`,
+    );
+  const toggle = async (harness: string) => {
+    element().querySelector<HTMLInputElement>(`input[value=${harness}]`)!.click();
+    await redraw();
+  };
+
+  // qits-5618, criteria 1, 2 and 7.
+  it('chooses one harness or several in the order of their turns, and never none', async () => {
+    await open('on');
+    expect(chosen()).toEqual(['CLAUDE on fixed', 'KIMI', 'AGY']);
+    expect(shown('[data-turns]')).toBe('Every new worker is Claude Code.');
+    await toggle('AGY');
+    expect(chosen()).toEqual(['CLAUDE on', 'KIMI', 'AGY on']);
+    expect(shown('[data-turns]')).toBe(
+      'New workers take turns: Claude Code, then Antigravity, and then from the start.',
+    );
+    await toggle('CLAUDE');
+    expect(chosen()).toEqual(['CLAUDE', 'KIMI', 'AGY on fixed']);
+    await toggle('CLAUDE');
+    await press('Save');
+    const save = write('PATCH', QUEUE);
+    expect(save.request.body).toEqual({ harnesses: ['AGY', 'CLAUDE'] });
+    await refuse(save, 503);
+    // Back to what is set, it is no change.
+    await toggle('AGY');
+    expect(button('Save')!.disabled).toBe(true);
+  });
+
+  it('asks once what the harnesses reported', async () => {
+    await open('on');
+    await refresh(WORK_QUEUES.on);
+    expect(reportsRead).toBe(1);
+  });
+
+  it('says in names who changed the harnesses meanwhile', async () => {
+    await open('on');
+    await toggle('AGY');
+    await refresh(setBy('kim.lee', 'ON', { harnesses: ['KIMI'] }));
+    expect(shown('[data-meanwhile=harnesses]')).toBe(
+      'kim.lee changed this to Kimi Code meanwhile. Save sets it to Claude Code, then Antigravity.',
+    );
+  });
+
+  // Criterion 4: it can be chosen all the same.
+  it('says beside a harness that nobody is signed in to it, as far as that is known', async () => {
+    await open('on');
+    const labels = [...element().querySelectorAll('[data-harnesses] label')].map(textOf);
+    expect(labels).toEqual([
+      'Claude Code',
+      'Kimi Code – not signed in, so its turn is passed over',
+      'Antigravity',
+    ]);
+    await toggle('KIMI');
+    expect(chosen()).toEqual(['CLAUDE on', 'KIMI on', 'AGY']);
+  });
+
+  // Criteria 4, 5 and 6.
+  it('says above all which worker comes next and when, and who is passed over', async () => {
+    await open('turns');
+    expect(shown('[data-next-worker] p')).toBe(
+      'Next worker: Antigravity, after 3 more tickets are finished.',
+    );
+    expect(shown('[data-passed-over]')).toBe('Kimi Code is passed over: it is not signed in.');
+    const box = element().querySelector('[data-next-worker]')!;
+    const settings = element().querySelector('#settings-heading')!;
+    expect(box.compareDocumentPosition(settings)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(shown('[data-harness]', entry('worker-1'))).toBe('Claude Code');
+    expect(shown('[data-harness]', entry('worker-2'))).toBe('Antigravity');
+  });
+
+  it('works as before with a service that knows no harness, and hides them', async () => {
+    await start();
+    http.expectOne(QUEUE).flush(withoutHarnesses(WORK_QUEUES.on));
+    const { harness: _harness, ...before } = BUSY;
+    http.expectOne(WORKERS).flush({ enabled: true, workers: [before] });
+    await redraw();
+    expect(reportsRead).toBe(0);
+    expect(shown('[data-next-worker]')).toBeUndefined();
+    expect(shown('[data-harnesses]')).toBeUndefined();
+    expect(shown('[data-harness]')).toBeUndefined();
+    expect(entry('worker-1')).toBeTruthy();
+    await type('#queue-per-worker', '12');
+    await press('Save');
+    const save = write('PATCH', QUEUE);
+    expect(save.request.body).toEqual({ perWorker: 12 });
+    await refuse(save, 503);
   });
 
   it('takes Saved back when somebody else changes something', async () => {

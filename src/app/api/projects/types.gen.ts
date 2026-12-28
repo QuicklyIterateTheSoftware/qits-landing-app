@@ -274,7 +274,7 @@ export type DesignDto = {
  */
 export type DeskTriggerEvent = {
     /**
-     * The source that admitted it: wait, work-verified, approval-needed, desk-mentioned, issue-answered, request-failed, target-oom-killed, request-stalled, agent-idle, verified-unshipped, wait-broken or capacity-opened
+     * The source that admitted it: wait, work-verified, approval-needed, desk-mentioned, issue-answered, request-failed, target-oom-killed, request-stalled, agent-idle, verified-unshipped, wait-broken, dialog-open or capacity-opened
      */
     source: string;
     /**
@@ -667,6 +667,54 @@ export type Entry2 = {
     project: ProjectDto;
 };
 
+/**
+ * The conversation of the platform's front desk, and whether it is to be replaced by an empty one.
+ */
+export type FrontDeskConversation = {
+    /**
+     * The agent session the desk is in; null before the first, and when the platform has no desk
+     */
+    sessionId: string | null;
+    /**
+     * When that session was first seen; null when that is not known
+     */
+    since: string | null;
+    /**
+     * How old a conversation gets before the platform asks for a new one, such as 24h: front_desk.new_conversation_every in the project.yml of qits. Null when that is off
+     */
+    newConversationEvery: string | null;
+    /**
+     * When the platform asks for the next one by itself. Null when that is off, when one is asked for already, and without a conversation. It is the time of this answer when it is due now, as the age is not known
+     */
+    nextDueAt: string | null;
+    /**
+     * The open request for a new conversation; null when there is none
+     */
+    request: FrontDeskConversationRequest | null;
+};
+
+/**
+ * An open request to replace the desk's conversation.
+ */
+export type FrontDeskConversationRequest = {
+    /**
+     * When it was asked for
+     */
+    askedAt: string;
+    /**
+     * Who asked, by name; the schedule when nobody did
+     */
+    askedBy: string;
+    /**
+     * Why the conversation goes on still, as qits-workspaces says it: WORKING, BACKGROUND_WORK, DIALOG, DRAFT, UNHEARD_MESSAGE, NOT_QUIET_YET, STARTING, NOT_RUNNING, OTHER_SESSION, LINE_BUSY, DAEMON_UNREACHABLE or DAEMON_TOO_OLD; there may be more. Null when it did not say
+     */
+    waitsFor: string | null;
+    /**
+     * The same in words, also when it is not known
+     */
+    waitsForText: string;
+};
+
 export type FrontDeskLastAnswer = {
     /**
      * The command that runs the desk's session now
@@ -1021,7 +1069,7 @@ export type LegalMove = {
     to: string;
     kind: TransitionKind;
     /**
-     * The quality gates the move has to pass, by name (ACCEPTANCE_CRITERIA: the entity carries acceptance criteria; PERSON_APPROVAL: a person makes the move — a browser session or a person's qits CLI, never a service client or asserted headers — or the platform's delivery desk, on an item of any project, while the project qits sets front_desk.delivery.start_refined — or a project agent, on an item of its project assigned to it, while its own project sets that — or an ad-hoc agent, which a person leads, on an item of its project assigned to its name; an agent whose token names no project does so on an item of any project assigned to it, a project agent while the item's project sets that; CHILDREN_CLOSED: every child is DONE or DROPPED and a person or the delivery desk makes the move; CHILDREN_VERIFIED: every feature and task under it is VERIFIED, DONE or DROPPED; CONDITION_MET: a ticket closing straight to DONE is tagged CONDITION and a person or the delivery desk makes the move). Only a FORWARD, SKIP or CLOSE move has any, and the key is absent when there are none. A move that fails one is a 409 naming every failing gate.
+     * The quality gates the move has to pass, by name (ACCEPTANCE_CRITERIA: the entity carries acceptance criteria; PERSON_APPROVAL: a person makes the move — a browser session or a person's qits CLI, never a service client or asserted headers — or an admin agent (qits:admin-agent), on any item — or the platform's delivery desk, on an item of any project, while the project qits sets front_desk.delivery.start_refined — or a project agent, on an item of its project assigned to it, while its own project sets that — or an ad-hoc agent, which a person leads, on an item of its project assigned to its name; an agent whose token names no project does so on an item of any project assigned to it, a project agent while the item's project sets that; CHILDREN_CLOSED: every child is DONE or DROPPED and a person, an admin agent or the delivery desk makes the move; CHILDREN_VERIFIED: every feature and task under it is VERIFIED, DONE or DROPPED; CONDITION_MET: a ticket closing straight to DONE is tagged CONDITION and a person, an admin agent or the delivery desk makes the move). Only a FORWARD, SKIP or CLOSE move has any, and the key is absent when there are none. A move that fails one is a 409 naming every failing gate.
      */
     gates?: Array<string>;
 };
@@ -2335,6 +2383,7 @@ export type WorkQueue = {
      * The workers that have not ended, the oldest first.
      */
     workers: Array<WorkQueueWorker>;
+    nextWorker: WorkQueueNextWorker;
     /**
      * The items that can start, in the order they are given out, 50 at most.
      */
@@ -2366,6 +2415,10 @@ export type WorkQueueSettings = {
      * How many workers may share one workspace (qits-5553).
      */
     workersPerWorkspace: number;
+    /**
+     * The harnesses of new workers, used in turn in this order (qits-5618): the next one is the one after that of the worker that was created last.
+     */
+    harnesses: Array<AgentHarness>;
     /**
      * Who last set the mode or a number; null while nobody has, so that they are the defaults.
      */
@@ -2402,6 +2455,10 @@ export type WorkQueueChange = {
      * How many workers may share one workspace, 1 to 10.
      */
     workersPerWorkspace?: number;
+    /**
+     * The harnesses of new workers, in the order of their turns: at least one, none twice. Living workers keep theirs.
+     */
+    harnesses?: Array<AgentHarness> | null;
 };
 
 export type PlatformWorkers = {
@@ -2421,6 +2478,7 @@ export type PlatformWorkers = {
 export type PlatformWorker = {
     id: string;
     name: string;
+    harness: AgentHarness;
     /**
      * STARTED: it has not run yet. WORKING. ENDING: it is asked to end, gets nothing more and hands over; there is no way back. ENDED.
      */
@@ -2496,9 +2554,37 @@ export type WorkQueueItem = {
     note: string | null;
 };
 
+/**
+ * The worker that is created next (qits-5618). With mode OFF the queue creates none.
+ */
+export type WorkQueueNextWorker = {
+    /**
+     * What it runs; null when none of the chosen harnesses is usable, and with mode OFF.
+     */
+    harness: AgentHarness | null;
+    /**
+     * How many items in work have to be finished before it comes: those in work without newWorkerAt, 0 when that many or fewer are.
+     */
+    itemsLeft: number;
+    /**
+     * The harnesses whose turn it was before that one, but that cannot be used.
+     */
+    passedOver: Array<WorkQueuePassedOver>;
+    /**
+     * Why it cannot come: no harness is usable, or it is due and something else holds it back, such as no room; also that a living worker has items to come, which takes the next ones first. Null when only itemsLeft or a lack of waiting items holds it back.
+     */
+    reason: string | null;
+};
+
+export type WorkQueuePassedOver = {
+    harness: AgentHarness;
+    reason: string;
+};
+
 export type WorkQueueWorker = {
     id: string;
     name: string;
+    harness: AgentHarness;
     /**
      * STARTED, WORKING or ENDING, as qits-workspaces says.
      */
@@ -2668,7 +2754,7 @@ export type WorkStatusMove = {
      */
     supersededBy?: string | null;
     /**
-     * An issue's move only, written on its thread: required and one line with OBSOLETE, and with RESOLVED from the desk or a platform service (qits:system); optional with RESOLVED from a person (the answer). Refused on every other archetype.
+     * An issue's move only, written on its thread: required and one line with OBSOLETE, and with RESOLVED from the desk, a platform service (qits:system) or an admin agent; optional with RESOLVED from a person (the answer). Refused on every other archetype.
      */
     reason?: string | null;
 };
@@ -3625,7 +3711,7 @@ export type DeleteImageErrors = {
      */
     401: unknown;
     /**
-     * Neither the image's uploader nor qits:admin
+     * Neither the image's uploader nor qits:admin nor qits:admin-agent
      */
     403: Refusal;
     /**
@@ -4672,6 +4758,124 @@ export type StreamProjectEventsResponses = {
 };
 
 export type StreamProjectEventsResponse = StreamProjectEventsResponses[keyof StreamProjectEventsResponses];
+
+export type CancelNewFrontDeskConversationData = {
+    body?: never;
+    path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/api/projects/{projectId}/front-desk/conversation';
+};
+
+export type CancelNewFrontDeskConversationErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
+     */
+    403: Refusal;
+    /**
+     * No such project
+     */
+    404: Refusal;
+};
+
+export type CancelNewFrontDeskConversationError = CancelNewFrontDeskConversationErrors[keyof CancelNewFrontDeskConversationErrors];
+
+export type CancelNewFrontDeskConversationResponses = {
+    /**
+     * OK
+     */
+    200: FrontDeskConversation;
+};
+
+export type CancelNewFrontDeskConversationResponse = CancelNewFrontDeskConversationResponses[keyof CancelNewFrontDeskConversationResponses];
+
+export type GetFrontDeskConversationData = {
+    body?: never;
+    path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/api/projects/{projectId}/front-desk/conversation';
+};
+
+export type GetFrontDeskConversationErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
+     */
+    403: Refusal;
+    /**
+     * No such project
+     */
+    404: Refusal;
+};
+
+export type GetFrontDeskConversationError = GetFrontDeskConversationErrors[keyof GetFrontDeskConversationErrors];
+
+export type GetFrontDeskConversationResponses = {
+    /**
+     * OK
+     */
+    200: FrontDeskConversation;
+};
+
+export type GetFrontDeskConversationResponse = GetFrontDeskConversationResponses[keyof GetFrontDeskConversationResponses];
+
+export type RequestNewFrontDeskConversationData = {
+    body?: never;
+    path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/api/projects/{projectId}/front-desk/conversation';
+};
+
+export type RequestNewFrontDeskConversationErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
+     */
+    403: Refusal;
+    /**
+     * No such project
+     */
+    404: Refusal;
+    /**
+     * The desk has no conversation yet, so there is none to replace, or the project's name is the name of several
+     */
+    409: Refusal;
+};
+
+export type RequestNewFrontDeskConversationError = RequestNewFrontDeskConversationErrors[keyof RequestNewFrontDeskConversationErrors];
+
+export type RequestNewFrontDeskConversationResponses = {
+    /**
+     * OK
+     */
+    200: FrontDeskConversation;
+};
+
+export type RequestNewFrontDeskConversationResponse = RequestNewFrontDeskConversationResponses[keyof RequestNewFrontDeskConversationResponses];
 
 export type GetFrontDeskLastAnswerData = {
     body?: never;
@@ -6741,7 +6945,7 @@ export type SetWorkQueueData = {
 
 export type SetWorkQueueErrors = {
     /**
-     * Nothing to set, a number out of its range, or newWorkerAt not lower than perWorker
+     * Nothing to set, a number out of its range, newWorkerAt not lower than perWorker, or harnesses without one or with one twice
      */
     400: Refusal;
     /**
@@ -6823,7 +7027,7 @@ export type CreateWorkerErrors = {
      */
     403: Refusal;
     /**
-     * As error: WORKERS_OFF, no workers are created; NO_SPACE_AVAILABLE, no node has room for another workspace; WORKER_NOT_FILLED, no node could fill its workspace
+     * As error: WORKERS_OFF, no workers are created; NO_SPACE_AVAILABLE, no node has room for another workspace; WORKER_NOT_FILLED, no node could fill its workspace; NO_HARNESS_USABLE, none of the chosen harnesses is signed in
      */
     409: Refusal;
     /**
@@ -7987,7 +8191,7 @@ export type SetWorkStatusErrors = {
      */
     404: Refusal;
     /**
-     * A move the lifecycle does not allow, a target naming no status, an agent superseding an epic, a feature or a task whose epic is still REPORTED, or a quality gate refusing a forward move — ACCEPTANCE_CRITERIA, PERSON_APPROVAL for REFINED to READY_FOR_DEV by a caller that is neither a person nor one the gate admits (LegalMove.gates), or QUALITY_CHECKS for a ticket leaving IMPLEMENTED, or CHILDREN_VERIFIED for an epic or a feature entering VERIFIED while a feature or task under it is open — or a ticket's DONE, which no caller of any role may ask for: the platform sets it when the wrapper release request carrying the ticket's branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists
+     * A move the lifecycle does not allow, a target naming no status, an agent superseding an epic, a feature or a task whose epic is still REPORTED, or a quality gate refusing a forward move — ACCEPTANCE_CRITERIA, PERSON_APPROVAL for REFINED to READY_FOR_DEV by a caller that is neither a person, an admin agent nor one the gate admits (LegalMove.gates), or QUALITY_CHECKS for a ticket leaving IMPLEMENTED, or CHILDREN_VERIFIED for an epic or a feature entering VERIFIED while a feature or task under it is open — or a ticket's DONE, which no caller of any role may ask for: the platform sets it when the wrapper release request carrying the ticket's branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists
      */
     409: Refusal;
     /**
