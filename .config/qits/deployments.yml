@@ -134,3 +134,6 @@ ingress: direct
 
 # NO `volumes:`. The page is static text compiled into the bundle; there is nothing to keep
 # between deployments.
+
+rollback_floor: 2026.1225.131248
+rollback_floor_reason: oldest compatible release on the current platform estate (qits-5516)
