@@ -21,7 +21,6 @@ import {
   networkAccessGoldenMasters,
   observabilityGoldenMasters,
   nodesGoldenMasters,
-  onboardingGoldenMasters,
   orchestratorGoldenMasters,
   projectsGoldenMasters,
   releaseGoldenMasters,
@@ -79,10 +78,6 @@ const READERS = {
   ),
   'qits-toggles': pactedGoldenMasters(togglesGoldenMasters, pactWith('qits-toggles-service')),
   'qits-release': pactedGoldenMasters(releaseGoldenMasters, pactWith('qits-release-service')),
-  'qits-onboarding': pactedGoldenMasters(
-    onboardingGoldenMasters,
-    pactWith('qits-onboarding-goservice'),
-  ),
   'nodes-control': pactedGoldenMasters(nodesGoldenMasters, pactWith('nodes-control-goservice')),
   // The one reader no pact of this app gates (qits-2044): the sign-in's code swap (`issueToken`)
   // is `@qits/angular`'s `QitsTokens` calling the idp through `QITS_SIGN_IN_FETCH`, not a store of

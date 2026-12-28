@@ -72,8 +72,6 @@ contracts:
     qits-idp-service: { packages: [maven] }
     # qits-3381: release requests and project releases, from @qits/release-golden-masters.
     qits-release-service: { packages: [maven] }
-    # qits-4234: the Onboarding page's tokens and audit, from @qits/onboarding-golden-masters.
-    qits-onboarding-goservice: { packages: [maven] }
     # qits-5015: the Nodes pages (the private network), from the copied recordings in
     # src/testing/foreign/ (the service is another project's, qits-5163). Every operation the CLI's
     # `qits nodes` commands make has its place on them, so the mirror excludes none.
@@ -160,8 +158,7 @@ contracts:
         listSlowSpans: "qits observe slow-spans; qits-landing-app has no page for it yet"
         listTelemetryErrors: "qits observe errors; the Errors section lists stored error issues instead"
         searchTelemetryRecords: "qits observe query; qits-landing-app has no page for it yet"
-      qits-onboarding-goservice:
-        redeemToken: "qits onboarding (CLI join); landing redeems nothing, the public page does"
+      qits-onboarding-goservice: "the retired service (qits-5483): qits-platform-access-monorepo's released pact still names it until its own pact is gone"
       qits-projects-goservice:
         addPitchVersion: "qits pitches add-version; qits-landing-app has no page for it yet"
         addRefinementDesign: "qits work design put; qits-landing-app has no page for it yet"

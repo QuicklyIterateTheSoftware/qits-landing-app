@@ -139,11 +139,7 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * The Network access page (epic qits-1977) is at `network-access` (`NetworkAccessPage`): the
  * platform's peers, nodes and private edge, and Add device, with no project open. qits-2361 moved
  * it to qits-network-access' own frontend; qits-3060 brought it back, as the platform is reached
- * from inside it, where this app answers (epic qits-3038).
- *
- * The Onboarding page (qits-4234, epic qits-2749) is at `onboarding` (`OnboardingPage`):
- * qits-onboarding's one-time tokens, minted, listed and revoked, and their audit, with no project
- * open. The Network access page links it for a device without a tunnel.
+ * from inside it, where this app answers (epic qits-3038). The old `onboarding` leads there (qits-5483).
  *
  * The Nodes pages (qits-5015, epic qits-4986) are a UI of their own in the heading's menu, with their
  * own sidebar: `nodes` (`NodesPage`) the private network's nodes and connections, `nodes/<node>`
@@ -1389,10 +1385,11 @@ export const routes: Routes = [
           import('./routes/network-access/network-access.page').then((m) => m.NetworkAccessPage),
       },
       {
-        // One-time onboarding tokens (qits-4234, epic qits-2749): qits-onboarding's, no project's.
+        // The Onboarding page is gone with its service (qits-5483): Add device gives the link now.
         path: 'onboarding',
-        loadComponent: () =>
-          import('./routes/onboarding/onboarding.page').then((m) => m.OnboardingPage),
+        pathMatch: 'full',
+        data: { qitsEntry: true },
+        redirectTo: replacedBy('network-access'),
       },
       {
         // The Nodes UI (qits-5015, epic qits-4986): the private network of machines.

@@ -2204,27 +2204,6 @@ export const INTERACTIONS = {
    */
   'show-device-link': 'Add device shows a link that connects a phone, as a QR code and as text',
   /**
-   * `onboarding.page.ts` via `TOKEN_MINT` (qits-4234): Mint sends the kind, the label, the TTL and,
-   * for a TARGET, the target; the token, its page and its line are shown once.
-   */
-  'mint-onboarding-token': 'Minting a one-time onboarding token on the Onboarding page',
-  /** `onboarding.page.ts` via `TOKEN_LIST` (qits-4234): the Tokens table, every token. */
-  'show-onboarding-tokens': 'The Onboarding page lists the onboarding tokens, newest first',
-  /**
-   * `onboarding.page.ts` via `TOKEN_LIST` with `state` and `kind` (qits-4234): the Tokens table's
-   * filters narrow it to one state, one kind, or both.
-   */
-  'filter-onboarding-tokens': 'The Onboarding page’s filters narrow the tokens by state and kind',
-  /** `onboarding.page.ts` via `TOKEN_REVOKE` (qits-4234): Revoke on an ACTIVE token, confirmed. */
-  'revoke-onboarding-token': 'Revoking an onboarding token on the Onboarding page',
-  /** `onboarding.page.ts` via `AUDIT_LIST` (qits-4234): the Audit table, newest first. */
-  'show-onboarding-audit': 'The Onboarding page lists the onboarding audit, newest first',
-  /**
-   * `onboarding.page.ts` via `AUDIT_LIST` with `tokenId` (qits-4234): a token's Audit narrows the
-   * Audit table to that token.
-   */
-  'show-onboarding-token-audit': 'A token’s Audit narrows the Onboarding page’s audit to it',
-  /**
    * `nodes.page.ts`, `node.page.ts` and `node-add.page.ts` via `NODE_LIST` (qits-5015): every target, joined or
    * not, and what its machine reported.
    */
@@ -2415,11 +2394,6 @@ export const INTERACTIONS = {
    * only, and names no pact.
    */
   'open-sidebar-network-access': 'The sidebar’s Network access entry opens the Network access page',
-  /**
-   * `shell.layout.ts`: the sidebar's Onboarding entry, below Network access with no project open
-   * only, opens the Onboarding page, `onboarding` (qits-4234). Navigates only, and names no pact.
-   */
-  'open-sidebar-onboarding': 'The sidebar’s Onboarding entry opens the Onboarding page',
   /**
    * `shell.layout.ts`: the sidebar's IdP admin, a global section shown with no project open, opens
    * the IdP admin section (`idp`, which opens the clients; qits-2481). Navigates only, and names no
