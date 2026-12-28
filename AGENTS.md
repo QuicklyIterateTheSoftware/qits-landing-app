@@ -1576,7 +1576,7 @@ everybody's devices and a person their own, qits-network-access answers only tho
 are named by `People` (`core/idp/people.ts`), never by subject. New devices
 go to the new network only, never to the old VPN: while the entrance is off (`getDeviceEntrance` without
 a `node`), or its node is not fit (`problem`), Add device says that no new device can connect and why, and
-its form is off; it is off too while the entrance cannot be read, and Show a link stays, since the idp still
+its form and Show a link are off; while the entrance cannot be read only the form is, and Show a link stays, since the idp still
 connects devices on a platform without that network. While the entrance is on, the page marks who is "still
 on the old VPN". Remove is confirmed, with one sentence on what happens, then calls `revokePeer` AND
 `removeDevice`: a phone that lost only its new entry would go back to the old VPN, and a 404 is "not

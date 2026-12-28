@@ -312,12 +312,18 @@ type PrivateEdgeRead =
               entityKey="problem"
               [entitySource]="entrance"
             >
-              No new device can connect now: the entrance for devices is closed.
+              @if (entry.node) {
+                No new device can connect now: the node of the entrance for devices is not ready.
+              } @else {
+                No new device can connect now: the entrance for devices is closed.
+              }
               @if (entry.problem) {
                 Why: <span [fieldOf]="entry" qitsField="problem">{{ entry.problem }}</span
                 >.
               }
-              An admin opens it with <code>qits devices entrance set</code>.
+              @if (!entry.node) {
+                An admin opens it with <code>qits devices entrance set --node &lt;name&gt;</code>.
+              }
             </p>
           }
 
@@ -886,11 +892,12 @@ export class NetworkAccessPage {
    * network only. On a platform that has none, the idp still connects a device with a link.
    */
   protected readonly addBlocked = computed((): string | null => {
-    if (this.entrance.status() === 'loading') return 'Reading where a new device connects…';
+    const status = this.entrance.status();
+    if (status === 'idle' || status === 'loading') return 'Reading where a new device connects…';
     if (!this.entrance.hasValue()) {
       return 'The new network could not be read, so no device can be added here now. A link, above, may still work.';
     }
-    return this.mayAdd() ? null : 'It works again once the entrance is open.';
+    return this.mayAdd() ? null : 'It works again once new devices can connect.';
   });
 
   /** Whether the typed name is one the service refuses (an empty field is not refused yet). */
@@ -932,7 +939,7 @@ export class NetworkAccessPage {
   protected readonly linkAction = computed((): Action => ({
     label: this.linkPending() ? 'Making a link…' : 'Show a link',
     variant: 'success',
-    disabled: this.linkPending(),
+    disabled: this.linkPending() || !this.mayAdd(),
     callback: () => void this.showLink(),
   }));
 
@@ -1176,7 +1183,7 @@ export class NetworkAccessPage {
 
   /** Asks the idp for a link and shows it once; it lives in `link`, nowhere else. */
   protected async showLink(): Promise<void> {
-    if (!this.browser || this.linkPending()) return;
+    if (!this.browser || this.linkPending() || !this.mayAdd()) return;
     this.linkFailure.set(null);
     this.linkPending.set(true);
     try {

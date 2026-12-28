@@ -322,7 +322,7 @@ describe('NetworkAccessPage (screenshots)', () => {
   });
 
   it('shows a link that connects a device, as a QR code and its text (qits-5480)', async () => {
-    const opened = await render('announced');
+    const opened = await render('announced', { entrance: OPEN });
     const view = page.elementLocator(opened.page);
     await userEvent.click(view.getByRole('button', { name: 'Show a link' }));
     await opened.settled();

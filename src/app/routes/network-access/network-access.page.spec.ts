@@ -9,6 +9,12 @@ import {
   provideHttpClientTesting,
   type TestRequest,
 } from '@angular/common/http/testing';
+import {
+  createComponent,
+  createEnvironmentInjector,
+  EnvironmentInjector,
+  PLATFORM_ID,
+} from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
 import { catchError, filter, Subject, throwError, timeout } from 'rxjs';
@@ -261,30 +267,50 @@ describe('NetworkAccessPage', () => {
   });
 
   describe('while the new network takes no devices (qits-5348)', () => {
+    it('says that the entrance could not be read only after a try', async () => {
+      // As on the server, where nothing is read.
+      const server = createEnvironmentInjector(
+        [{ provide: PLATFORM_ID, useValue: 'server' }],
+        TestBed.inject(EnvironmentInjector),
+      );
+      const page = createComponent(NetworkAccessPage, { environmentInjector: server });
+      page.changeDetectorRef.detectChanges();
+      const host = page.location.nativeElement as HTMLElement;
+      expect(text(host.querySelector('[data-add-blocked]'))).toBe(
+        'Reading where a new device connects…',
+      );
+      page.destroy();
+    });
+
     it('marks no device with a network', async () => {
       await render();
       expect(element().textContent).not.toMatch(/old VPN|Last seen|own DNS/);
       expect(chips(devices()[0])).toEqual([]);
     });
 
+    const CLOSED_TEXT = 'No new device can connect now: the entrance for devices is closed.';
+    const OPENS = 'An admin opens it with qits devices entrance set --node <name>.';
     it.each([
-      ['off', {}, ''],
-      ['off, as its node went', { problem: 'box was removed' }, 'Why: box was removed. '],
+      ['off', {}, `${CLOSED_TEXT} ${OPENS}`],
+      [
+        'off, as its node went',
+        { problem: 'box was removed' },
+        `${CLOSED_TEXT} Why: box was removed. ${OPENS}`,
+      ],
       [
         'on a node that is not fit',
         { node: { target: 'box' }, problem: 'box has no public address' },
-        'Why: box has no public address. ',
+        'No new device can connect now: the node of the entrance for devices is not ready. Why: box has no public address.',
       ],
     ])(
       'adds no device while the entrance is %s, not to the old VPN either',
-      async (_, extra, why) => {
+      async (_, extra, says) => {
         await render('recorded', {
           entrance: { ...nodesGoldenMaster<object>(CLOSED, 'getDeviceEntrance'), ...extra },
         });
-        expect(text(element().querySelector('[data-add-shut]'))).toBe(
-          `No new device can connect now: the entrance for devices is closed. ${why}` +
-            'An admin opens it with qits devices entrance set.',
-        );
+        expect(text(element().querySelector('[data-add-shut]'))).toBe(says);
+        // A link would lead to the same refusal.
+        expect(button('Show a link')?.disabled).toBe(true);
         const input = element().querySelector('input[name="device-name"]') as HTMLInputElement;
         input.value = 'tablet';
         input.dispatchEvent(new Event('input'));
@@ -1014,7 +1040,7 @@ describe('NetworkAccessPage', () => {
     const section = () => element().querySelector('[data-device-link]')!;
 
     async function ask(edge: 'recorded' | 404 = 'recorded') {
-      await render(edge);
+      await render(edge, { entrance: 'open' });
       button('Show a link')?.click();
       await redraw();
       return http.expectOne((r) => r.url === DEVICE_TOKENS && r.method === 'POST');
