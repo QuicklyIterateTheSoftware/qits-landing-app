@@ -689,7 +689,7 @@ describe('entry points (qits-2049)', () => {
     // qits-2356), the OCI upstreams, the cache roots and a
     // cache root's page where
     // qits-mirror-frontend's do (qits-2357, qits-2471, qits-2358), a process where qits-orchestrator-frontend's
-    // `''` and `processes/:kind` do (qits-2359).
+    // `''` and `processes/:kind` do (qits-2359), and the old Onboarding page (qits-5483).
     expect(entries(routes).filter((path) => path !== qitsAuthCallbackRoute.path)).toEqual([
       '',
       'projects/:slug/work/detail/:id/agent/:tab',
@@ -751,6 +751,7 @@ describe('entry points (qits-2049)', () => {
       'mirror/repositories',
       'mirror/repositories/:repository',
       'orchestrator/processes/:kind',
+      'onboarding',
     ]);
   });
 });
