@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, PLATFORM_ID, signal, type Signal } from '@angular/core';
 import type { NamedAgent } from './agents.consumes';
-import { agentName, identifierOf } from './agent-labels';
+import { identifierOf } from './agent-labels';
 import { NAMED_AGENT } from './agents.operations';
 
 /** What an agent goes by; unknown where the agent names none. */
@@ -69,7 +69,10 @@ async function read(agentId: string): Promise<KnownAgent | undefined> {
 }
 
 /** An agent of a work item has no name of its own: it is the item's. */
-function known({ entityId, ...names }: NamedAgent): KnownAgent {
-  const name = agentName(names) || (entityId ? `${entityId}'s agent` : undefined);
-  return { name, identifier: identifierOf(names) };
+function known(agent: NamedAgent): KnownAgent {
+  const { name, displayName, entityId } = agent;
+  return {
+    name: displayName || name || (entityId ? `${entityId}'s agent` : undefined),
+    identifier: identifierOf(agent),
+  };
 }
