@@ -121,6 +121,26 @@ describe('AdhocActions', () => {
     expect(labels()).not.toContain('Remove anyway');
   });
 
+  it('says which agent goes by its display name and its identifier (qits-5788)', async () => {
+    const named = { ...fox, name: 'adhoc-red-fox', displayName: 'Ad hoc 1' };
+    const { press, answer, text } = render([named]);
+    await press('Remove');
+    expect(text()).toContain('Removes Ad hoc 1 (adhoc-red-fox) for good: it cannot be restored.');
+    await press('Confirm remove?');
+    await answer('DELETE', at('a1', '?force=false'), LEFTOVER(), conflict);
+    expect(text()).toContain('Ad hoc 1 (adhoc-red-fox): The agent');
+  });
+
+  it('says every agent of a workspace the same way (qits-5788)', async () => {
+    const named = { ...fox, name: 'adhoc-red-fox', displayName: 'Ad hoc 1' };
+    const { press, text } = render([named, owl], true);
+    await press('Remove');
+    expect(text()).toContain('Removes Ad hoc 1 (adhoc-red-fox), owl for good, and the workspace');
+    await press('Cancel');
+    await press('Stop');
+    expect(text()).toContain('Stops Ad hoc 1, and the container');
+  });
+
   it('offers no force for a failure that force does not mend', async () => {
     const { press, answer, text, labels } = render([fox]);
     await press('Remove');
