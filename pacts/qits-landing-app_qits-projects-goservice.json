@@ -7997,12 +7997,21 @@
             "items": [],
             "mode": "DRY",
             "next": [],
+            "nextWorker": {
+              "harness": "CLAUDE",
+              "itemsLeft": 0,
+              "passedOver": [],
+              "reason": null
+            },
             "note": null,
             "open": 0,
             "passedAt": null,
             "settings": {
               "changedAt": "2026-01-01T00:00:00Z",
               "changedBy": "dev",
+              "harnesses": [
+                "CLAUDE"
+              ],
               "newWorkerAt": 6,
               "perWorker": 12,
               "workersPerWorkspace": 2
@@ -8021,6 +8030,22 @@
         "matchingRules": {
           "body": {
             "$.mode": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.nextWorker.harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.nextWorker.itemsLeft": {
               "combine": "AND",
               "matchers": [
                 {
@@ -8053,6 +8078,24 @@
                 }
               ]
             },
+            "$.settings.harnesses": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.settings.harnesses[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.settings.newWorkerAt": {
               "combine": "AND",
               "matchers": [
@@ -8078,6 +8121,464 @@
               ]
             },
             "$.waiting": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "setWorkQueue"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "set-work-queue",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "set-work-queue: setWorkQueue",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a queue with several harnesses",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "workerId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "harnesses": [
+              "AGY",
+              "CLAUDE"
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "method": "PATCH",
+        "path": "/projects/api/work/queue"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "actions": [
+              {
+                "at": "2026-01-01T00:00:00Z",
+                "text": "contract-00000001-1 (Export the invoices as CSV) is assigned to worker-1."
+              },
+              {
+                "at": "2026-01-01T00:00:00Z",
+                "text": "contract-00000001-1 (Export the invoices as CSV) is assigned to worker-1."
+              }
+            ],
+            "heldUp": [
+              {
+                "note": "it has a refinement room",
+                "qualifiedId": "contract-00000001-3",
+                "status": "REPORTED",
+                "title": "Sort the invoices"
+              }
+            ],
+            "items": [
+              {
+                "holder": "worker-1",
+                "qualifiedId": "contract-00000001-1",
+                "status": "REPORTED",
+                "title": "Export the invoices as CSV"
+              }
+            ],
+            "mode": "ON",
+            "next": [
+              {
+                "note": null,
+                "qualifiedId": "contract-00000001-2",
+                "returned": false,
+                "status": "REPORTED",
+                "title": "Round the totals"
+              }
+            ],
+            "nextWorker": {
+              "harness": "AGY",
+              "itemsLeft": 1,
+              "passedOver": [],
+              "reason": null
+            },
+            "note": "1 item is in work. The next worker comes when none is.",
+            "open": 1,
+            "passedAt": "2026-01-01T00:00:00Z",
+            "settings": {
+              "changedAt": "2026-01-01T00:00:00Z",
+              "changedBy": "dev",
+              "harnesses": [
+                "AGY",
+                "AGY"
+              ],
+              "newWorkerAt": 0,
+              "perWorker": 1,
+              "workersPerWorkspace": 1
+            },
+            "waiting": 1,
+            "workers": [
+              {
+                "id": "00000000-0000-4000-8000-000000000002",
+                "note": "it has had its 1 item",
+                "waitsFor": "release request contract-qits-rr-368 to end",
+                "waitsSince": "2026-01-01T00:00:00Z"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.actions": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.actions[*].at": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.actions[*].text": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.heldUp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.heldUp[*].note": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.heldUp[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.heldUp[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.heldUp[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.items": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.items[*].holder": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.items[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.items[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.items[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.mode": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.next": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.nextWorker.harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.nextWorker.itemsLeft": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.next[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.next[*].returned": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.next[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.next[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.note": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.open": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.passedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.changedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.settings.changedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.harnesses": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.settings.harnesses[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.newWorkerAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.perWorker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.workersPerWorkspace": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.waiting": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.workers[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].note": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].waitsFor": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].waitsSince": {
               "combine": "AND",
               "matchers": [
                 {
@@ -8302,7 +8803,7 @@
             "app": "qits-landing-app",
             "interaction": "show-agent-capabilities",
             "kind": "ui",
-            "route": "agent-configuration/surfaces/:surface"
+            "route": "agent-configuration/surfaces/:surface, projects/:slug/work/workers"
           }
         }
       },
@@ -8322,6 +8823,7 @@
           "content": {
             "harnesses": [
               {
+                "authenticated": true,
                 "displayName": "Claude Code",
                 "effortLevels": [
                   "low",
@@ -8343,6 +8845,7 @@
                 "shipped": false
               },
               {
+                "authenticated": false,
                 "displayName": "Kimi Code",
                 "effortLevels": [],
                 "effortSupported": false,
@@ -8356,6 +8859,7 @@
                 "shipped": true
               },
               {
+                "authenticated": false,
                 "displayName": "Antigravity",
                 "effortLevels": [
                   "none",
@@ -8404,6 +8908,14 @@
                     {
                       "index": 0,
                       "rules": {
+                        "$.authenticated": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.displayName": {
                           "combine": "AND",
                           "matchers": [
@@ -8529,6 +9041,14 @@
                     {
                       "index": 1,
                       "rules": {
+                        "$.authenticated": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.displayName": {
                           "combine": "AND",
                           "matchers": [
@@ -8606,6 +9126,14 @@
                     {
                       "index": 2,
                       "rules": {
+                        "$.authenticated": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.displayName": {
                           "combine": "AND",
                           "matchers": [
@@ -32096,12 +32624,21 @@
             ],
             "mode": "DRY",
             "next": [],
+            "nextWorker": {
+              "harness": "CLAUDE",
+              "itemsLeft": 2,
+              "passedOver": [],
+              "reason": null
+            },
             "note": null,
             "open": 2,
             "passedAt": "2026-01-01T00:00:00Z",
             "settings": {
               "changedAt": "2026-01-01T00:00:00Z",
               "changedBy": "dana.weber",
+              "harnesses": [
+                "CLAUDE"
+              ],
               "newWorkerAt": 0,
               "perWorker": 2,
               "workersPerWorkspace": 1
@@ -32271,6 +32808,22 @@
                 }
               ]
             },
+            "$.nextWorker.harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.nextWorker.itemsLeft": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.open": {
               "combine": "AND",
               "matchers": [
@@ -32298,6 +32851,24 @@
               ]
             },
             "$.settings.changedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.harnesses": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.settings.harnesses[*]": {
               "combine": "AND",
               "matchers": [
                 {
@@ -32417,12 +32988,21 @@
             "items": [],
             "mode": "OFF",
             "next": [],
+            "nextWorker": {
+              "harness": null,
+              "itemsLeft": 0,
+              "passedOver": [],
+              "reason": "The queue is off, so it creates no worker."
+            },
             "note": null,
             "open": 0,
             "passedAt": null,
             "settings": {
               "changedAt": null,
               "changedBy": null,
+              "harnesses": [
+                "CLAUDE"
+              ],
               "newWorkerAt": 5,
               "perWorker": 10,
               "workersPerWorkspace": 1
@@ -32448,7 +33028,41 @@
                 }
               ]
             },
+            "$.nextWorker.itemsLeft": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.nextWorker.reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.open": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.harnesses": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.settings.harnesses[*]": {
               "combine": "AND",
               "matchers": [
                 {
@@ -32574,12 +33188,21 @@
                 "title": "Round the totals"
               }
             ],
+            "nextWorker": {
+              "harness": "CLAUDE",
+              "itemsLeft": 1,
+              "passedOver": [],
+              "reason": null
+            },
             "note": "1 item is in work. The next worker comes when none is.",
             "open": 1,
             "passedAt": "2026-01-01T00:00:00Z",
             "settings": {
               "changedAt": "2026-01-01T00:00:00Z",
               "changedBy": "dana.weber",
+              "harnesses": [
+                "CLAUDE"
+              ],
               "newWorkerAt": 0,
               "perWorker": 1,
               "workersPerWorkspace": 1
@@ -32740,6 +33363,22 @@
                 }
               ]
             },
+            "$.nextWorker.harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.nextWorker.itemsLeft": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.next[*].qualifiedId": {
               "combine": "AND",
               "matchers": [
@@ -32807,6 +33446,24 @@
               ]
             },
             "$.settings.changedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.harnesses": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.settings.harnesses[*]": {
               "combine": "AND",
               "matchers": [
                 {
@@ -32958,12 +33615,21 @@
                 "title": "Round the totals"
               }
             ],
+            "nextWorker": {
+              "harness": "CLAUDE",
+              "itemsLeft": 1,
+              "passedOver": [],
+              "reason": null
+            },
             "note": "1 item is in work. The next worker comes when none is.",
             "open": 1,
             "passedAt": "2026-01-01T00:00:00Z",
             "settings": {
               "changedAt": "2026-01-01T00:00:00Z",
               "changedBy": "dana.weber",
+              "harnesses": [
+                "CLAUDE"
+              ],
               "newWorkerAt": 0,
               "perWorker": 1,
               "workersPerWorkspace": 1
@@ -33124,6 +33790,22 @@
                 }
               ]
             },
+            "$.nextWorker.harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.nextWorker.itemsLeft": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.next[*].qualifiedId": {
               "combine": "AND",
               "matchers": [
@@ -33193,6 +33875,507 @@
             "$.settings.changedBy": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.harnesses": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.settings.harnesses[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.newWorkerAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.perWorker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.workersPerWorkspace": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.waiting": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.workers[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].note": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].waitsFor": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].waitsSince": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "getWorkQueue"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-work-queue",
+            "kind": "ui",
+            "route": "projects/:slug/work/workers"
+          }
+        }
+      },
+      "description": "show-work-queue: getWorkQueue",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a queue with several harnesses",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "workerId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/projects/api/work/queue"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "actions": [
+              {
+                "at": "2026-01-01T00:00:00Z",
+                "text": "contract-00000001-1 (Export the invoices as CSV) is assigned to worker-1."
+              },
+              {
+                "at": "2026-01-01T00:00:00Z",
+                "text": "contract-00000001-1 (Export the invoices as CSV) is assigned to worker-1."
+              }
+            ],
+            "heldUp": [
+              {
+                "note": "it has a refinement room",
+                "qualifiedId": "contract-00000001-3",
+                "status": "REPORTED",
+                "title": "Sort the invoices"
+              }
+            ],
+            "items": [
+              {
+                "holder": "worker-1",
+                "qualifiedId": "contract-00000001-1",
+                "status": "REPORTED",
+                "title": "Export the invoices as CSV"
+              }
+            ],
+            "mode": "ON",
+            "next": [
+              {
+                "note": null,
+                "qualifiedId": "contract-00000001-2",
+                "returned": false,
+                "status": "REPORTED",
+                "title": "Round the totals"
+              }
+            ],
+            "nextWorker": {
+              "harness": "AGY",
+              "itemsLeft": 1,
+              "passedOver": [
+                {
+                  "harness": "KIMI",
+                  "reason": "it is not signed in"
+                }
+              ],
+              "reason": null
+            },
+            "note": "1 item is in work. The next worker comes when none is.",
+            "open": 1,
+            "passedAt": "2026-01-01T00:00:00Z",
+            "settings": {
+              "changedAt": "2026-01-01T00:00:00Z",
+              "changedBy": "dana.weber",
+              "harnesses": [
+                "CLAUDE",
+                "CLAUDE",
+                "CLAUDE"
+              ],
+              "newWorkerAt": 0,
+              "perWorker": 1,
+              "workersPerWorkspace": 1
+            },
+            "waiting": 1,
+            "workers": [
+              {
+                "id": "00000000-0000-4000-8000-000000000002",
+                "note": "it has had its 1 item",
+                "waitsFor": "release request contract-qits-rr-368 to end",
+                "waitsSince": "2026-01-01T00:00:00Z"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.actions": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.actions[*].at": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.actions[*].text": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.heldUp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.heldUp[*].note": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.heldUp[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.heldUp[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.heldUp[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.items": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.items[*].holder": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.items[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.items[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.items[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.mode": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.next": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.nextWorker.harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.nextWorker.itemsLeft": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.nextWorker.passedOver": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.nextWorker.passedOver[*].harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.nextWorker.passedOver[*].reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.next[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.next[*].returned": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.next[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.next[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.note": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.open": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.passedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.settings.changedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.settings.changedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.harnesses": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$.settings.harnesses[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -33331,6 +34514,7 @@
                 "createdBy": null,
                 "endingAt": "2026-01-01T00:00:00Z",
                 "endingBy": "dana.weber",
+                "harness": "CLAUDE",
                 "heldBecause": "It is at work, and hands its items over at the end of its turn.",
                 "id": "00000000-0000-4000-8000-000000000002",
                 "lastActivityAt": "2026-01-01T00:00:00Z",
@@ -33404,6 +34588,14 @@
               ]
             },
             "$.workers[*].endingBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].harness": {
               "combine": "AND",
               "matchers": [
                 {
@@ -33553,6 +34745,7 @@
                 "createdBy": null,
                 "endingAt": null,
                 "endingBy": null,
+                "harness": "CLAUDE",
                 "heldBecause": null,
                 "id": "00000000-0000-4000-8000-000000000002",
                 "lastActivityAt": "2026-01-01T00:00:00Z",
@@ -33613,6 +34806,14 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.workers[*].harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },

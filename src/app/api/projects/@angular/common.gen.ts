@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkerData, CreateWorkerResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, DispatchWorkData, DispatchWorkResponse, EditWorkCommentData, EditWorkCommentResponse, EndWorkerData, EndWorkerResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDeskOpeningData, GetDeskOpeningResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDispatchData, GetWorkDispatchResponse, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkQueueData, GetWorkQueueResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, GiveUpWorkBranchData, GiveUpWorkBranchResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListRefinementsData, ListRefinementsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkersData, ListWorkersResponse, ListWorkResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkQueueData, SetWorkQueueResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, SweepStaleBranchesData, SweepStaleBranchesResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
+import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CancelNewFrontDeskConversationData, CancelNewFrontDeskConversationResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkerData, CreateWorkerResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, DispatchWorkData, DispatchWorkResponse, EditWorkCommentData, EditWorkCommentResponse, EndWorkerData, EndWorkerResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDeskOpeningData, GetDeskOpeningResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskConversationData, GetFrontDeskConversationResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDispatchData, GetWorkDispatchResponse, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkQueueData, GetWorkQueueResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, GiveUpWorkBranchData, GiveUpWorkBranchResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListRefinementsData, ListRefinementsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkersData, ListWorkersResponse, ListWorkResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, RequestNewFrontDeskConversationData, RequestNewFrontDeskConversationResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkQueueData, SetWorkQueueResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, SweepStaleBranchesData, SweepStaleBranchesResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
 
 /**
  * Catalogue
@@ -253,7 +253,7 @@ export const unarchiveIdeaRequest = <ThrowOnError extends boolean = false>(optio
 /**
  * Delete one image of the image store
  *
- * Deletes the row and its bytes. Its uploader may, and qits:admin; any other caller is refused with a 403. A caller bound to another project gets the 404 of an unknown id.
+ * Deletes the row and its bytes. Its uploader may, and qits:admin and qits:admin-agent; any other caller is refused with a 403. A caller bound to another project gets the 404 of an unknown id.
  */
 export const deleteImageRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteImageData, ThrowOnError>): HttpRequest<DeleteImageResponse> => (options?.client ?? client).requestOptions<DeleteImageResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -519,6 +519,42 @@ export const streamProjectEventsRequest = <ThrowOnError extends boolean = false>
     responseStyle: 'data',
     method: 'GET',
     url: '/projects/api/projects/{projectId}/events',
+    ...options
+});
+
+/**
+ * Withdraw the request for a new conversation of the front desk
+ *
+ * The desk keeps its conversation, and the time to the next request by the schedule counts from now. Without an open request nothing changes.
+ */
+export const cancelNewFrontDeskConversationRequest = <ThrowOnError extends boolean = false>(options: Options<CancelNewFrontDeskConversationData, ThrowOnError>): HttpRequest<CancelNewFrontDeskConversationResponse> => (options?.client ?? client).requestOptions<CancelNewFrontDeskConversationResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/projects/api/projects/{projectId}/front-desk/conversation',
+    ...options
+});
+
+/**
+ * The front desk's conversation, and whether it is to be replaced
+ *
+ * The session the platform's front desk is in and since when, when the platform asks for a new one by itself, and the open request with what it waits for. There is one front desk for all projects, whichever the path names. This only reads.
+ */
+export const getFrontDeskConversationRequest = <ThrowOnError extends boolean = false>(options: Options<GetFrontDeskConversationData, ThrowOnError>): HttpRequest<GetFrontDeskConversationResponse> => (options?.client ?? client).requestOptions<GetFrontDeskConversationResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/api/projects/{projectId}/front-desk/conversation',
+    ...options
+});
+
+/**
+ * Ask for a new, empty conversation of the front desk
+ *
+ * The desk's conversation is replaced by an empty one as soon as nothing is interrupted: no turn, background work, open dialog, half-typed prompt or unheard message, and a few quiet minutes. qits-workspaces waits for that. The new conversation is first sent the message of getDeskOpening. While a request is open, a second one answers it unchanged.
+ */
+export const requestNewFrontDeskConversationRequest = <ThrowOnError extends boolean = false>(options: Options<RequestNewFrontDeskConversationData, ThrowOnError>): HttpRequest<RequestNewFrontDeskConversationResponse> => (options?.client ?? client).requestOptions<RequestNewFrontDeskConversationResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/projects/api/projects/{projectId}/front-desk/conversation',
     ...options
 });
 
@@ -1543,7 +1579,7 @@ export const unarchiveIdeaResource = <ThrowOnError extends boolean = false>(opti
 /**
  * Delete one image of the image store
  *
- * Deletes the row and its bytes. Its uploader may, and qits:admin; any other caller is refused with a 403. A caller bound to another project gets the 404 of an unknown id.
+ * Deletes the row and its bytes. Its uploader may, and qits:admin and qits:admin-agent; any other caller is refused with a 403. A caller bound to another project gets the 404 of an unknown id.
  */
 export const deleteImageResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteImageData, ThrowOnError> | undefined) => httpResource<DeleteImageResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1762,6 +1798,36 @@ export const listDeskTriggerMessagesResource = <ThrowOnError extends boolean = f
 export const streamProjectEventsResource = <ThrowOnError extends boolean = false>(options: () => Options<StreamProjectEventsData, ThrowOnError> | undefined) => httpResource<StreamProjectEventsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? streamProjectEventsRequest(opts) : undefined;
+});
+
+/**
+ * Withdraw the request for a new conversation of the front desk
+ *
+ * The desk keeps its conversation, and the time to the next request by the schedule counts from now. Without an open request nothing changes.
+ */
+export const cancelNewFrontDeskConversationResource = <ThrowOnError extends boolean = false>(options: () => Options<CancelNewFrontDeskConversationData, ThrowOnError> | undefined) => httpResource<CancelNewFrontDeskConversationResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? cancelNewFrontDeskConversationRequest(opts) : undefined;
+});
+
+/**
+ * The front desk's conversation, and whether it is to be replaced
+ *
+ * The session the platform's front desk is in and since when, when the platform asks for a new one by itself, and the open request with what it waits for. There is one front desk for all projects, whichever the path names. This only reads.
+ */
+export const getFrontDeskConversationResource = <ThrowOnError extends boolean = false>(options: () => Options<GetFrontDeskConversationData, ThrowOnError> | undefined) => httpResource<GetFrontDeskConversationResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getFrontDeskConversationRequest(opts) : undefined;
+});
+
+/**
+ * Ask for a new, empty conversation of the front desk
+ *
+ * The desk's conversation is replaced by an empty one as soon as nothing is interrupted: no turn, background work, open dialog, half-typed prompt or unheard message, and a few quiet minutes. qits-workspaces waits for that. The new conversation is first sent the message of getDeskOpening. While a request is open, a second one answers it unchanged.
+ */
+export const requestNewFrontDeskConversationResource = <ThrowOnError extends boolean = false>(options: () => Options<RequestNewFrontDeskConversationData, ThrowOnError> | undefined) => httpResource<RequestNewFrontDeskConversationResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? requestNewFrontDeskConversationRequest(opts) : undefined;
 });
 
 /**

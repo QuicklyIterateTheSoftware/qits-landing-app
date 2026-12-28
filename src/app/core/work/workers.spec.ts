@@ -7,7 +7,9 @@ import {
   holderInWords,
   inTickets,
   mayForce,
+  nextWorkerInWords,
   passIsOld,
+  turnsInWords,
   workersRefusal,
   workerState,
 } from './workers';
@@ -37,6 +39,56 @@ describe('batchesInWords', () => {
     [1, 0, 'When no ticket is in work, a new worker starts with the next one.'],
   ])('says %i per worker and the next at %i', (perWorker, newWorkerAt, sentence) => {
     expect(batchesInWords(perWorker, newWorkerAt)).toBe(sentence);
+  });
+});
+
+describe('nextWorkerInWords', () => {
+  const next = (
+    over: Partial<(typeof WORK_QUEUES.on)['nextWorker']>,
+    queue: Partial<Parameters<typeof nextWorkerInWords>[0]> = {},
+  ) => ({
+    mode: 'ON' as const,
+    waiting: 2,
+    nextWorker: { harness: 'AGY' as const, itemsLeft: 0, passedOver: [], reason: null, ...over },
+    ...queue,
+  });
+
+  it.each([
+    [next({ itemsLeft: 3 }), 'Next worker: Antigravity, after 3 more tickets are finished.'],
+    [next({ itemsLeft: 1 }), 'Next worker: Antigravity, after 1 more ticket is finished.'],
+    [next({}, { waiting: 0 }), 'Next worker: Antigravity, as soon as there is a ticket.'],
+    [next({}), 'Next worker: Antigravity, within half a minute.'],
+    [
+      next({ reason: 'No node has room for 10 items' }),
+      'Next worker: Antigravity, but not yet. No node has room for 10 tickets.',
+    ],
+    // A living worker comes first.
+    [
+      next({
+        reason: 'worker-1 has 4 of its 10 items to come, so it takes the next ones first.',
+      }),
+      'Next worker: Antigravity, but not yet. worker-1 has 4 of its 10 tickets to come, so it takes the next ones first.',
+    ],
+    [
+      next({ harness: null, reason: 'None of the chosen harnesses is signed in.' }),
+      'Next worker: none. None of the chosen harnesses is signed in.',
+    ],
+    [
+      next({ harness: null }, { mode: 'OFF' }),
+      'Next worker: none by itself, because the queue is off.',
+    ],
+    // Before the first pass, and from a service that does not know it.
+    [next({ harness: null }), ''],
+    [{ ...next({}), nextWorker: undefined as never }, ''],
+  ])('says which comes and when, or why none does (%#)', (queue, words) => {
+    expect(nextWorkerInWords(queue)).toBe(words);
+  });
+
+  it('says the order of the turns', () => {
+    expect(turnsInWords(['CLAUDE'])).toBe('Every new worker is Claude Code.');
+    expect(turnsInWords(['AGY', 'KIMI'])).toBe(
+      'New workers take turns: Antigravity, then Kimi Code, and then from the start.',
+    );
   });
 });
 

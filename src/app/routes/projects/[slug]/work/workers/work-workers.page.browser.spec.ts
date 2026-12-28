@@ -13,12 +13,15 @@ import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 
 const QUEUE = '/projects/api/work/queue';
 const WORKERS = '/projects/api/workers';
+const CAPABILITIES = '/projects/api/agent-capabilities';
 
 /** qits-projects' recorded states: on with a new worker, off, on trial, and on with one that ends. */
 const ON = 'a queue with an item in work';
 const OFF = 'a queue that is off';
 const TRIAL = 'a queue on trial';
 const ENDING = 'a queue with a worker that is ending';
+const SEVERAL = 'a queue with several harnesses';
+const REPORTED = 'a container reported its harness capabilities';
 
 /** Ten seconds after the pass they record. */
 const NOW = new Date('2026-01-01T00:00:10Z');
@@ -62,6 +65,8 @@ describe('WorkWorkersPage (screenshots)', () => {
     const started = await start(width, height);
     started.queue.flush(await goldenMaster(queue, 'getWorkQueue'));
     started.workers.flush(await goldenMaster(workers, 'listWorkers'));
+    await started.opened.idle();
+    http.expectOne(CAPABILITIES).flush(await goldenMaster(REPORTED, 'getAgentCapabilities'));
     await started.opened.settled();
     return started;
   }
@@ -89,6 +94,17 @@ describe('WorkWorkersPage (screenshots)', () => {
     await expect.element(element.getByText('What it would do now')).toBeVisible();
     await expect.element(element.getByText('Would be in work')).toBeVisible();
     await expect.element(frame).toMatchScreenshot('trial', { kind: 'DATA' });
+  });
+
+  it('says whose turn it is when several harnesses take turns, and who is passed over', async () => {
+    const { element, frame } = await shown(SEVERAL);
+    await expect
+      .element(element.getByText('Next worker: Antigravity, after 1 more ticket is finished.'))
+      .toBeVisible();
+    await expect
+      .element(element.getByText('Kimi Code is passed over: it is not signed in.'))
+      .toBeVisible();
+    await expect.element(frame).toMatchScreenshot('turns', { kind: 'DATA' });
   });
 
   it('says that the queue is off, and still shows the workers', async () => {
