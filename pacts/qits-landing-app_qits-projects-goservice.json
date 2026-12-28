@@ -32567,6 +32567,7 @@
             "mode": "ON",
             "next": [
               {
+                "note": null,
                 "qualifiedId": "contract-00000001-2",
                 "returned": false,
                 "status": "REPORTED",
@@ -32950,6 +32951,7 @@
             "mode": "ON",
             "next": [
               {
+                "note": null,
                 "qualifiedId": "contract-00000001-2",
                 "returned": false,
                 "status": "REPORTED",

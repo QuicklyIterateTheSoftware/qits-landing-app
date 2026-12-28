@@ -106,6 +106,35 @@ export function mayForce(
   return worker.state === 'ENDING' || worker.runState === 'STOPPED' || !!worker.startRefusal;
 }
 
+/** Who `name` is; "an agent" for the name of a token, which nobody can read (qits-5552). */
+export function readableName(name: string): string {
+  return name.startsWith('tok-') ? 'an agent' : name;
+}
+
+/** Who has a ticket: a worker by its name, and any other agent as one, as `developer` alone is no name. */
+export function holderInWords(holder: string): string {
+  const name = readableName(holder);
+  return name !== holder || /^worker-\d+$/.test(holder) || holder === 'the new worker'
+    ? name
+    : `the agent ${holder}`;
+}
+
+/**
+ * A sentence of the services in the page's one word: they say "items" for tickets and epics. A line
+ * about one ticket (`shop-41 (its title) is …`) stays, as its title may hold the word, and so does a
+ * path or a name with it.
+ */
+export function inTickets(text: string): string {
+  return /^\S+-\d+ \(/.test(text)
+    ? text
+    : text.replace(/(?<![\w/.-])item(s?)(?![\w/-])/g, 'ticket$1');
+}
+
+/** `text` with a full stop, when it has no end of its own. */
+export function sentence(text: string): string {
+  return /[.!?]$/.test(text) ? text : `${text}.`;
+}
+
 /** Said instead of the controls to somebody without the right. */
 export const WORKERS_READ_ONLY =
   'You can see this page but not change it. That takes the role qits:admin or qits:admin-agent, or the platform’s desk.';

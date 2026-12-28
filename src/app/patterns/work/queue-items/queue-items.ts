@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
 import type { WorkQueueItem } from '../../../api/projects';
 import { projectOfItem } from '$core/work/work-ids';
+import { holderInWords } from '$core/work/workers';
 import { Chip } from '$ui/components/chip/chip';
 import { Tag } from '$ui/components/tag/tag';
 
@@ -12,7 +13,8 @@ export type QueueItem = Pick<WorkQueueItem, 'qualifiedId' | 'title' | 'status'> 
 /**
  * Tickets and epics of any project, one a line (qits-5552): the id and the title, which open the
  * item's page in its own project (`open-queue-item` `open`), its status, and what the list knows
- * besides: who holds it, that somebody gave it back, why the queue leaves it alone.
+ * besides: who holds it, that somebody gave it back, why the queue leaves it alone. A list with a
+ * `first` shows only so many, and the rest after **Show all**.
  */
 @Component({
   selector: 'app-queue-items',
@@ -20,8 +22,8 @@ export type QueueItem = Pick<WorkQueueItem, 'qualifiedId' | 'title' | 'status'> 
   imports: [Chip, QitsEntity, QitsExit, QitsField, Tag],
   host: { class: 'block' },
   template: `
-    <ul class="m-0 flex list-none flex-col p-0 text-sm" [attr.aria-label]="label()">
-      @for (item of items(); track item.qualifiedId) {
+    <ul class="m-0 flex list-none flex-col p-0 text-sm" [id]="id()" [attr.aria-label]="label()">
+      @for (item of shown(); track item.qualifiedId) {
         <li
           class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-line-subtle py-1.5 last:border-b-0"
           [qitsEntity]="item"
@@ -50,7 +52,10 @@ export type QueueItem = Pick<WorkQueueItem, 'qualifiedId' | 'title' | 'status'> 
           }
           @if (holders() && item.holder) {
             <span class="text-xs text-fg-soft"
-              >with <span [fieldOf]="item" qitsField="holder">{{ item.holder }}</span></span
+              >with
+              <span [fieldOf]="item" [qitsField]="marks.holder">{{
+                holderOf(item.holder)
+              }}</span></span
             >
           }
           @if (item.note) {
@@ -64,6 +69,18 @@ export type QueueItem = Pick<WorkQueueItem, 'qualifiedId' | 'title' | 'status'> 
         </li>
       }
     </ul>
+    @if (folds()) {
+      <button
+        type="button"
+        class="mt-1 cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-fg-soft underline hover:text-fg"
+        [attr.aria-expanded]="all()"
+        [attr.aria-controls]="id()"
+        [attr.aria-label]="(all() ? 'Show fewer: ' : 'Show all: ') + label()"
+        (click)="all.set(!all())"
+      >
+        {{ all() ? 'Show fewer' : 'Show all' }}
+      </button>
+    }
   `,
 })
 export class QueueItems {
@@ -75,6 +92,18 @@ export class QueueItems {
   /** The list's name. */
   readonly label = input.required<string>();
 
+  /** How many it shows at first; undefined for all. */
+  readonly first = input<number | undefined>(undefined);
+
+  protected readonly all = signal(false);
+  protected readonly folds = computed(() => this.items().length > (this.first() ?? Infinity));
+  protected readonly shown = computed(() =>
+    this.folds() && !this.all() ? this.items().slice(0, this.first()) : this.items(),
+  );
+  protected readonly id = computed(
+    () => `queue-items-${this.label().toLowerCase().replace(/\W+/g, '-')}`,
+  );
+
   protected readonly opening = outcomes('open-queue-item', {
     open: exit('projects/:slug/work/detail/:id'),
   });
@@ -82,7 +111,10 @@ export class QueueItems {
   protected readonly marks = {
     status: { derived: ['status'] },
     returned: { derived: ['returned'] },
+    holder: { derived: ['holder'] },
   } as const;
+
+  protected readonly holderOf = holderInWords;
 
   protected projectOf(id: string): string {
     return projectOfItem(id) ?? '';

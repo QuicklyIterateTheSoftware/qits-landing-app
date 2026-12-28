@@ -19,6 +19,7 @@ import {
   workersRefusal,
   type QueueMode,
   type WorkersRefusal,
+  readableName,
 } from '$core/work/workers';
 import type { WorkQueueView } from '$core/work/workers.consumes';
 import { WORK_QUEUE_SET } from '$core/work/workers.operations';
@@ -59,6 +60,10 @@ const SETTINGS = Object.keys(SET) as readonly Setting[];
 /** Two texts of one setting are the same value: `07` is `7`. */
 const same = (a: string, b: string) =>
   a === b || (/^\d+$/.test(a.trim()) && Number(a) === Number(b));
+
+/** The first word of a sentence; a login name stays as it is written. */
+const capital = (who: string) =>
+  /^(an agent|somebody)$/.test(who) ? who[0].toUpperCase() + who.slice(1) : who;
 
 const wordOf = (text: string) => QUEUE_MODES.find((each) => each.mode === text)?.label ?? text;
 
@@ -413,7 +418,7 @@ export class QueueSettings {
       const typed = this.draft()[setting];
       if (typed?.changedBy === undefined) continue;
       said[setting] =
-        `${typed.changedBy ?? 'Somebody'} changed this to ${wordOf(SET[setting](queue))} meanwhile.` +
+        `${capital(typed.changedBy ? readableName(typed.changedBy) : 'somebody')} changed this to ${wordOf(SET[setting](queue))} meanwhile.` +
         (valid[setting] ? ` Save sets it to ${wordOf(typed.text.trim())}.` : '');
     }
     return said;
@@ -450,7 +455,7 @@ export class QueueSettings {
     const changedAt = this.queue().settings.changedAt;
     const changedBy = this.queue().settings.changedBy;
     return changedAt
-      ? `Last changed by ${changedBy ?? 'somebody'}, ${utcMinute(changedAt)}.`
+      ? `Last changed by ${changedBy ? readableName(changedBy) : 'somebody'}, ${utcMinute(changedAt)}.`
       : 'Nobody has changed anything yet: these are the defaults.';
   });
 
