@@ -368,7 +368,7 @@ describe('SystemTargetsPage (screenshots)', () => {
     await expect.element(line).toMatchTextContent('QITS_SYSTEM_RUNNER_REGISTRATION_TOKEN');
     await expect
       .element(line)
-      .toMatchTextContent('The node has to reach the private network first');
+      .toMatchTextContent('its use of the shared network has to be on (qits nodes shares use)');
     await expect.element(line.getByRole('button', { name: 'Copy install line' })).toBeVisible();
     await shot(opened).toMatchScreenshot('registration', { kind: 'DATA' });
   });
@@ -1321,7 +1321,7 @@ describe('SystemTargetsPage (screenshots)', () => {
       await expect.element(card.getByRole('button', { name: 'Copy install line' })).toBeVisible();
       await expect
         .element(card)
-        .toMatchTextContent('The node has to reach the private network first');
+        .toMatchTextContent('its use of the shared network has to be on (qits nodes shares use)');
       if (picture === 'rotated') {
         await shot(opened).toMatchScreenshot('rotated', { kind: 'DATA' });
       }
