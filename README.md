@@ -43,7 +43,7 @@ Three things make that true and each is easy to undo:
 ```
 pnpm install --frozen-lockfile
 pnpm run lint          # prettier --check .
-pnpm test              # vitest, jsdom target (vitest-jsdom.config.mts: at most 4 workers)
+pnpm test              # vitest, jsdom target (vitest-jsdom.config.mts: at most 3 workers)
 pnpm run build
 QITS_INGRESS_AUTH_ENABLED=false pnpm run serve:ssr   # node dist/qits-landing-app/server/server.mjs, on :8080
 ```
