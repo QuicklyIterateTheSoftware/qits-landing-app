@@ -1,4 +1,9 @@
-import { type HttpRequest, provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  HttpErrorResponse,
+  type HttpRequest,
+  provideHttpClient,
+  withInterceptors,
+} from '@angular/common/http';
 import {
   HttpTestingController,
   provideHttpClientTesting,
@@ -6,7 +11,7 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
-import { filter, Subject } from 'rxjs';
+import { catchError, filter, Subject, throwError, timeout } from 'rxjs';
 import { client as networkAccessClient } from '../../api/network-access/client.gen';
 import { provideHeyApiClient } from '../../api/network-access/client/client.gen';
 import { client as nodesClient } from '../../api/nodes/client.gen';
@@ -73,6 +78,8 @@ describe('NetworkAccessPage', () => {
   /** Every request the page made, as sent: Add device's checks look for the private key in them. */
   let sent: HttpRequest<unknown>[];
   let events: Subject<QitsDomainEvent>;
+  /** Whether a request that gets no answer ends at its time limit. */
+  let hangs: boolean;
   /** What `WIREGUARD_KEYS` makes: the fixed pair, unless a test says otherwise. */
   let makeKeys: WireGuardKeyMaker;
   /** What qits-artifacts' `latest.json` answers; the 404 of a store with no APK yet. */
@@ -84,6 +91,7 @@ describe('NetworkAccessPage', () => {
   beforeEach(() => {
     sent = [];
     events = new Subject();
+    hangs = false;
     makeKeys = fixedWireGuardKeys;
     latest = () => new Response('not found', { status: 404 });
     latestRequests = [];
@@ -94,7 +102,13 @@ describe('NetworkAccessPage', () => {
           withInterceptors([
             (request, next) => {
               sent.push(request);
-              return next(request);
+              // A browser ends a request after its time limit; here 100 times sooner.
+              return request.timeout && hangs
+                ? next(request).pipe(
+                    timeout(request.timeout / 100),
+                    catchError(() => throwError(() => new HttpErrorResponse({ status: 0 }))),
+                  )
+                : next(request);
             },
           ]),
         ),
@@ -143,6 +157,7 @@ describe('NetworkAccessPage', () => {
   /** An element's text with single spaces. */
   const text = (within: Element | null | undefined) =>
     (within?.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const busy = () => element().querySelector('ui-spinner')?.getAttribute('aria-busy') === 'true';
   const chips = (within: Element) => Array.from(within.querySelectorAll('ui-chip')).map(text);
 
   interface Answers {
@@ -189,11 +204,11 @@ describe('NetworkAccessPage', () => {
     await redraw();
   }
 
-  /** Presses Remove and then Remove it on the first device. */
-  async function remove() {
-    button('Remove', devices()[0])?.click();
+  /** Presses Remove and then Remove it on a device, the first by default. */
+  async function remove(row = 0) {
+    button('Remove', devices()[row])?.click();
     await redraw();
-    button('Remove it', devices()[0])?.click();
+    button('Remove it', devices()[row])?.click();
     await redraw();
   }
 
@@ -265,6 +280,37 @@ describe('NetworkAccessPage', () => {
       http.expectOne(ENTRANCE).flush(nodesGoldenMaster(CLOSED, 'getDeviceEntrance'));
       await redraw();
       expect(text(element())).not.toContain('could not be read');
+    });
+
+    it('goes on without the new network when it hangs', async () => {
+      hangs = true;
+      fixture = TestBed.createComponent(NetworkAccessPage);
+      fixture.detectChanges();
+      await settle();
+      http.expectOne(PEERS).flush(deviceAndNode().peers);
+      http.expectOne(NODES).flush([]);
+      http.expectOne(PRIVATE_EDGE).flush(networkAccessGoldenMaster(EDGE, 'getPrivateEdge'));
+      const hanging = [http.expectOne(`${DEVICES}?removed=true`), http.expectOne(ENTRANCE)];
+      await redraw();
+      http.match(SUBJECTS_URL);
+      await vi.waitFor(() => expect(hanging.every(({ cancelled }) => cancelled)).toBe(true));
+      await redraw();
+      expect(devices()).toHaveLength(1);
+      expect(busy()).toBe(false);
+      expect(text(element())).toContain('The devices of the new network could not be read.');
+      const input = element().querySelector('input[name="device-name"]') as HTMLInputElement;
+      expect(input.disabled).toBe(false);
+      expect(element().querySelector('[data-add-blocked]')).toBeNull();
+
+      // Reading it again covers nothing either.
+      button('Retry')?.click();
+      await redraw();
+      expect(busy()).toBe(false);
+      expect(text(element())).toContain('The devices of the new network could not be read.');
+      expect(input.disabled).toBe(false);
+      answerDevices();
+      http.expectOne(ENTRANCE).flush(nodesGoldenMaster(CLOSED, 'getDeviceEntrance'));
+      await redraw();
     });
 
     it('says that devices there cannot connect, and why', async () => {
@@ -417,10 +463,110 @@ describe('NetworkAccessPage', () => {
       await redraw();
       expect(text(element().querySelector('[data-refusal]'))).toBe(
         'phone is not removed everywhere. The old VPN still lets it in: Only an administrator may ' +
-          'remove it there. Remove it again.',
+          'remove it there.',
       );
       // It is still in the list, with what still lets it in.
       expect(devices().map(chips)).toEqual([['still on the old VPN']]);
+    });
+
+    it('removes one device while the removal of another hangs, and ends that one too', async () => {
+      hangs = true;
+      const two = [entry({ id: 'x', name: 'tablet' }), entry({ id: 'y', name: 'pixel' })];
+      await render('recorded', { entrance: 'open', entries: two, peers: [] });
+      await remove(0);
+      const hanging = http.expectOne({ method: 'DELETE', url: `${DEVICES}/x` });
+      expect(button('Removing…', devices()[0])?.disabled).toBe(true);
+      await remove(1);
+      http
+        .expectOne({ method: 'DELETE', url: `${DEVICES}/y` })
+        .flush(nodesGoldenMaster(OPEN, 'removeDevice'));
+      await redraw();
+      answerDevices({ entries: two });
+      await vi.waitFor(() => expect(hanging.cancelled).toBe(true));
+      await redraw();
+      expect(text(element().querySelector('[data-refusal]'))).toBe(
+        'tablet may not be removed everywhere. The new network may still let it in: ' +
+          'The service is unreachable.',
+      );
+      expect(button('Remove', devices()[0])?.disabled).toBe(false);
+    });
+
+    it('can try again when only the new network took a device out', async () => {
+      await render('recorded', { entrance: 'open', entries: [entry()], peers: 502 });
+      const answer = async (status: number) => {
+        const old = http.expectOne(`${PEERS}/${ID}/revoke`);
+        if (status === 200) old.flush(networkAccessGoldenMaster(DEVICE, 'revokePeer'));
+        else old.flush(null, { status, statusText: 'Bad Gateway' });
+        http
+          .expectOne({ method: 'DELETE', url: `${DEVICES}/${ID}` })
+          .flush(nodesGoldenMaster(OPEN, 'removeDevice'));
+        await redraw();
+        answerDevices({ entries: [nodesGoldenMaster(OPEN, 'removeDevice')] });
+        await redraw();
+      };
+      await remove();
+      await answer(502);
+      expect(devices()).toHaveLength(0);
+      expect(text(element().querySelector('[data-refusal]'))).toBe(
+        'phone may not be removed everywhere. The old VPN may still let it in: ' +
+          'The service refused it (HTTP 502).',
+      );
+      button('Try again')?.click();
+      await redraw();
+      expect(element().querySelector('[data-refusal]')).toBeNull();
+      await answer(200);
+      http.expectOne(PEERS).flush([networkAccessGoldenMaster(DEVICE, 'revokePeer')]);
+      http.expectOne(NODES).flush([]);
+      await redraw();
+      expect(element().querySelector('[data-refusal]')).toBeNull();
+    });
+
+    it('tells a person without a role only what is known of the old VPN', async () => {
+      await render('recorded', { entrance: 'open', entries: [entry()], peers: 403 });
+      await remove();
+      http.expectOne(`${PEERS}/${ID}/revoke`).flush(null, { status: 403, statusText: 'Forbidden' });
+      http
+        .expectOne({ method: 'DELETE', url: `${DEVICES}/${ID}` })
+        .flush(nodesGoldenMaster(OPEN, 'removeDevice'));
+      await redraw();
+      answerDevices({ entries: [nodesGoldenMaster(OPEN, 'removeDevice')] });
+      await redraw();
+      expect(text(element().querySelector('[data-refusal]'))).toBe(
+        'phone is out of the new network. If it is in the old VPN too, an administrator has to ' +
+          'remove it there: you cannot see that here.',
+      );
+      expect(button('Try again')).toBeUndefined();
+    });
+
+    it.each([
+      ['its list is not read', null],
+      ['the visitor may not see it there', []],
+    ])('shows a phone that moved as moved, and removes it, while %s', async (_, entries) => {
+      const [recorded] = networkAccessGoldenMaster<object[]>(DEVICE, 'getPeers');
+      const moved = { ...recorded, status: 'REVOKED', revokeReason: 'MOVED' };
+      await render('recorded', { entrance: 'open', entries, peers: [moved] });
+      expect(devices().map(chips)).toEqual([['moved to the new network']]);
+      expect(text(devices()[0])).toContain(
+        'What the new network knows of it cannot be shown to you now.',
+      );
+      // Its address and config of the old VPN are dead.
+      expect(text(devices()[0])).not.toContain('Address');
+      expect(button('Download WireGuard config', devices()[0])).toBeUndefined();
+      await remove();
+      http
+        .expectOne({ method: 'DELETE', url: `${DEVICES}/${ID}` })
+        .flush(nodesGoldenMaster(CLOSED, 'removeDevice'), { status: 404, statusText: 'Not Found' });
+      http
+        .expectOne(`${PEERS}/${ID}/revoke`)
+        .flush(networkAccessGoldenMaster(DEVICE, 'revokePeer'));
+      await redraw();
+      http.expectOne(PEERS).flush([{ ...moved, revokeReason: 'REVOKED' }]);
+      http.expectOne(NODES).flush([]);
+      await redraw();
+      expect(element().querySelector('[data-refusal]')).toBeNull();
+      button('Removed')?.click();
+      await redraw();
+      expect(devices().map(chips)).toEqual([['removed']]);
     });
 
     it('adds a device to the new network, and shows its config once', async () => {
