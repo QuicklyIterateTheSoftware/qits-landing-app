@@ -15297,6 +15297,410 @@
         "references": {
           "qits-call": {
             "app": "qits-release-service",
+            "operationId": "listReleaseRequestPlaces"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-project-release-requests",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-project-release-requests: listReleaseRequestPlaces",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project with steps running, next and waiting",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "csa-rr-3",
+            "repoId": "00000000-0000-4000-8000-000000000002",
+            "requestId": "00000000-0000-4000-8000-000000000023",
+            "stepRunId": "322"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/release/api/projects/${projectId}/release-requests/places",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/release/api/projects/00000000-0000-4000-8000-000000000001/release-requests/places$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/release/api/projects/00000000-0000-4000-8000-000000000001/release-requests/places",
+        "query": {
+          "requests": [
+            "csa-rr-2,csa-rr-3,csa-rr-4"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "requests": [
+              {
+                "placement": {
+                  "detail": null,
+                  "memoryMb": 6000,
+                  "node": "lab",
+                  "phase": "build",
+                  "requestedMb": null,
+                  "since": "2026-01-01T00:00:00Z",
+                  "step": "npm test",
+                  "stepRunId": 312,
+                  "wait": null,
+                  "waitNode": null
+                },
+                "qualifiedId": "csa-rr-2",
+                "queue": {
+                  "group": "RUNNING",
+                  "position": null,
+                  "predictedFinishAt": null,
+                  "predictedStartAt": null,
+                  "reason": null
+                }
+              },
+              {
+                "placement": {
+                  "detail": "build/npm test: Waiting: target lab has 4000 of 10000 MB free",
+                  "memoryMb": 1000,
+                  "node": "lab",
+                  "phase": "build",
+                  "requestedMb": 6000,
+                  "since": null,
+                  "step": "npm test",
+                  "stepRunId": 322,
+                  "wait": "MEMORY",
+                  "waitNode": "lab"
+                },
+                "qualifiedId": "csa-rr-3",
+                "queue": {
+                  "group": "NEXT",
+                  "position": 1,
+                  "predictedFinishAt": "2026-01-01T00:00:00Z",
+                  "predictedStartAt": "2026-01-01T00:00:00Z",
+                  "reason": "build/npm test: Waiting: target lab has 4000 of 10000 MB free"
+                }
+              },
+              {
+                "placement": {
+                  "detail": "Queued behind csa-rr-3: it folds when that request ends or takes no more branches.",
+                  "memoryMb": null,
+                  "node": null,
+                  "phase": null,
+                  "requestedMb": null,
+                  "since": null,
+                  "step": null,
+                  "stepRunId": null,
+                  "wait": "REQUEST",
+                  "waitNode": null
+                },
+                "qualifiedId": "csa-rr-4",
+                "queue": {
+                  "group": "WAITING",
+                  "position": null,
+                  "predictedFinishAt": null,
+                  "predictedStartAt": null,
+                  "reason": "Queued behind csa-rr-3: it folds when that request ends or takes no more branches."
+                }
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.requests": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.placement.memoryMb": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.placement.node": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.placement.phase": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.placement.since": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.placement.step": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.placement.stepRunId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.queue.group": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.placement.detail": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.placement.memoryMb": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.placement.node": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.placement.phase": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.placement.requestedMb": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.placement.step": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.placement.stepRunId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.placement.wait": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.placement.waitNode": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.queue.group": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.queue.position": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.queue.predictedFinishAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.queue.predictedStartAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.queue.reason": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.placement.detail": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.placement.wait": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.queue.group": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.queue.reason": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
             "operationId": "getReleaseRequestBuilds"
           },
           "qits-trigger": {
