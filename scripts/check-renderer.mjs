@@ -1,4 +1,4 @@
-// Runs before the browser screenshot tests (`npm run test:browser`).
+// Runs before the browser screenshot tests (`pnpm run test:browser`).
 //
 // The committed reference screenshots match only on the renderer that made them: the same Chromium
 // build, fonts and OS libraries. That renderer is the step image `qits/build-images/node-browser-base`

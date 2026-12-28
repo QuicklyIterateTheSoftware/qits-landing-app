@@ -641,9 +641,51 @@
   ],
   "src/app/routes/network-access/network-access.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "a device of a person, asked by an admin",
+      "operationId": "listDevices",
+      "route": "network-access"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a person without devices, asked by the person",
+      "operationId": "getDeviceEntrance",
+      "route": "network-access"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a person without devices, asked by the person",
+      "operationId": "listDevices",
+      "route": "network-access"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "an entrance for devices, asked by the person",
+      "operationId": "createDevice",
+      "route": "network-access"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "an entrance for devices, asked by the person",
+      "operationId": "getDeviceConnection",
+      "route": "network-access"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "an entrance for devices, asked by the person",
+      "operationId": "getDeviceEntrance",
+      "route": "network-access"
+    },
+    {
       "provider": "qits-idp-service",
       "state": "a token for a device, read by its user signed in to the CLI",
       "operationId": "mintDeviceToken",
+      "route": "network-access"
+    },
+    {
+      "provider": "qits-idp-service",
+      "state": "an admin signed in to the CLI",
+      "operationId": "listUserSubjects",
       "route": "network-access"
     },
     {

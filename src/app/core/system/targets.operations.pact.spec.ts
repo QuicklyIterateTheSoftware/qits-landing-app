@@ -413,7 +413,7 @@ describe('qits-landing-app → qits-system-goservice pact: the targets', () => {
         );
         const { data, error } = await at(server.url, () => TARGET_CREATE.fetch({ body }));
         expect(error).toBeUndefined();
-        expect(data?.installLine).toContain('QITS_ONBOARDING_TOKEN=');
+        expect(data?.installLine).toContain('QITS_SYSTEM_RUNNER_REGISTRATION_TOKEN=');
       },
     ));
 
@@ -709,7 +709,7 @@ describe('qits-landing-app → qits-system-goservice pact: the targets', () => {
         TARGET_TOKEN_ROTATE.fetch({ path: { id }, body }),
       );
       expect(error).toBeUndefined();
-      expect(data?.installLine).toContain('QITS_ONBOARDING_TOKEN=');
+      expect(data?.installLine).toContain('QITS_SYSTEM_RUNNER_REGISTRATION_TOKEN=');
     }));
 
   it('show-target-health: the last settled health check, each check with its verdict', () =>

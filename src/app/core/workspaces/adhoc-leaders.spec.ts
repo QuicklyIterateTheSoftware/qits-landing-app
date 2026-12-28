@@ -4,7 +4,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { adhocAgent, provideSignedInAs, SOMEBODY, SUBJECTS_URL } from '../../../testing/adhoc';
-import { AdhocLeaders, ANOTHER_PERSON } from './adhoc-leaders';
+import { ANOTHER_PERSON } from '$core/idp/people';
+import { AdhocLeaders } from './adhoc-leaders';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 const mine = adhocAgent();

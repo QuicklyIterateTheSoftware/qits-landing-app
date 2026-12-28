@@ -6,17 +6,17 @@ import type { CreatedPeer, PeerEntry } from './peers.consumes';
  * pane reads through `qitsResource` and writes through `qitsMutation`.
  */
 
-/**
- * The pane's filters, over all three lists: `mine` asks the service (`owner=me`), `revoked`
- * narrows what was read.
- */
-export const PEER_FILTERS = ['all', 'mine', 'revoked'] as const;
+/** The page's filters: what is connected, the visitor's own of it, and what was removed. */
+export const PEER_FILTERS = ['all', 'mine', 'removed'] as const;
 
 /** One of {@link PEER_FILTERS}. */
 export type PeerFilter = (typeof PEER_FILTERS)[number];
 
 /** The 403 a revoke answers a credential without a writing role (`qits:agent`, a viewer). */
 export const REVOKE_FORBIDDEN = 'Your credential may not revoke peers.';
+
+/** The 403 a removal answers a person who may not remove the device. */
+export const REMOVE_FORBIDDEN = 'Only an administrator may remove it there.';
 
 /** The 403 a config read answers a credential that may not read the peer's config. */
 export const CONFIG_FORBIDDEN = 'Your credential may not read this peer’s config.';
@@ -62,8 +62,12 @@ export function networkAccessRefusal(
  * bad name or key; a key or a name already active, a full address pool), a 403 `ADD_FORBIDDEN`.
  * Unlike {@link networkAccessRefusal}, a 409 here is not about the private edge.
  */
-export function addDeviceRefusal(error: unknown, httpStatus: number | undefined): string {
-  if (httpStatus === 403) return ADD_FORBIDDEN;
+export function addDeviceRefusal(
+  error: unknown,
+  httpStatus: number | undefined,
+  forbidden: string = ADD_FORBIDDEN,
+): string {
+  if (httpStatus === 403) return forbidden;
   return messageOf(error) ?? refusedWithout(httpStatus);
 }
 
@@ -91,68 +95,22 @@ function refusedWithout(httpStatus: number | undefined): string {
     : 'The service is unreachable.';
 }
 
-/** The peers `filter` keeps (`mine` is its own read, `owner=me`). */
-export function filterPeers(
-  peers: readonly PeerEntry[],
-  filter: Exclude<PeerFilter, 'mine'>,
-): readonly PeerEntry[] {
-  return filter === 'revoked' ? peers.filter((peer) => peer.status === 'REVOKED') : peers;
-}
-
 /**
- * Who keeps a peer's config current (qits-3503); each has its own list, never merged. CLIENT is a
+ * Who keeps a peer's config current (qits-3503): PLATFORM is a machine, no device. CLIENT is a
  * qits client: the CLI's `qits network-access up`, or the qits Android app (qits-2749).
  */
 export type PeerManagement = 'PLATFORM' | 'CLIENT' | 'MANUAL';
 
-/** One of the pane's three lists: which peers it holds, its heading and what it says. */
-export interface PeerList {
-  readonly management: PeerManagement;
-  readonly heading: string;
-  readonly note: string;
-}
-
-/** The three lists, in the order the pane shows them. */
-export const PEER_LISTS: readonly PeerList[] = [
-  {
-    management: 'PLATFORM',
-    heading: 'Platform managed',
-    note: 'Runner nodes. Each node’s runner brings its config up to date by itself.',
-  },
-  {
-    management: 'CLIENT',
-    heading: 'Kept current by a qits client',
-    note:
-      'Machines connected with qits network-access up, and phones with the qits app. Each brings ' +
-      'its own config up to date.',
-  },
-  {
-    management: 'MANUAL',
-    heading: 'Managed by hand',
-    note:
-      'Configs a person downloaded, for example for a phone. When a config is not current, ' +
-      'download it again.',
-  },
-];
-
 /**
  * Who keeps `peer`'s config current: its `management`, or for a service older than qits-3503, a
  * NODE the platform and any other peer a person. The service answers CLIENT, and a release before
- * qits-2749 answered CLI for the same thing: both are the CLIENT list.
+ * qits-2749 answered CLI for the same thing: both are CLIENT.
  */
 export function managementOf(peer: PeerEntry): PeerManagement {
   const management = peer.management;
   if (management === 'CLI' || management === 'CLIENT') return 'CLIENT';
   if (management === 'PLATFORM' || management === 'MANUAL') return management;
   return peer.kind === 'NODE' ? 'PLATFORM' : 'MANUAL';
-}
-
-/** The peers of one list. */
-export function peersOf(
-  peers: readonly PeerEntry[],
-  management: PeerManagement,
-): readonly PeerEntry[] {
-  return peers.filter((peer) => managementOf(peer) === management);
 }
 
 /**

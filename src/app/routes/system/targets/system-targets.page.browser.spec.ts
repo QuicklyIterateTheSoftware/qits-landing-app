@@ -366,6 +366,10 @@ describe('SystemTargetsPage (screenshots)', () => {
     const line = view.getByRole('region', { name: 'Install line' });
     await expect.element(line).toMatchTextContent('lab is declared.');
     await expect.element(line).toMatchTextContent('QITS_SYSTEM_RUNNER_REGISTRATION_TOKEN');
+    await expect.element(line).toMatchTextContent('is good for 24 hours');
+    await expect
+      .element(line)
+      .toMatchTextContent('its use of the shared network has to be on (qits nodes shares use)');
     await expect.element(line.getByRole('button', { name: 'Copy install line' })).toBeVisible();
     await shot(opened).toMatchScreenshot('registration', { kind: 'DATA' });
   });
@@ -1316,6 +1320,10 @@ describe('SystemTargetsPage (screenshots)', () => {
       await answer(opened, CONNECTED_WITH_LEASES);
       expect(reached()).toEqual(['rotate-target-token:sent']);
       await expect.element(card.getByRole('button', { name: 'Copy install line' })).toBeVisible();
+      await expect.element(card).toMatchTextContent('is good for 24 hours');
+      await expect
+        .element(card)
+        .toMatchTextContent('its use of the shared network has to be on (qits nodes shares use)');
       if (picture === 'rotated') {
         await shot(opened).toMatchScreenshot('rotated', { kind: 'DATA' });
       }

@@ -2156,15 +2156,34 @@ export const INTERACTIONS = {
   /** `network-access.page.ts` via `PEER_LIST`: the Network access page's peers table. */
   'show-network-peers': 'The Network access page lists every peer of the platform network',
   /**
-   * `network-access.page.ts` via `PEER_LIST` with `owner=me`: the "mine" filter. No
-   * recording holds that query yet, so no pact interaction names this slug.
+   * `network-access.page.ts` via `DEVICE_LIST` (qits-5348): the devices of the new network, in one
+   * list with those of the old VPN. An admin sees everybody's, a person their own.
    */
-  'show-my-network-peers': 'The Network access page’s Mine filter lists the visitor’s own peers',
+  'show-devices': 'The Network access page lists the devices of the new network',
+  /**
+   * `network-access.page.ts` via `USER_SUBJECTS` (qits-5348): a device names its owner by username.
+   * Refused (403) for all but admins, who then see "another person".
+   */
+  'show-device-owners': 'The Network access page names the people the devices belong to',
+  /**
+   * `network-access.page.ts` via `DEVICE_ENTRANCE` (qits-5348): whether devices can use the new
+   * network. While they cannot, the page offers the old one.
+   */
+  'show-device-entrance': 'The Network access page knows whether the new network takes devices',
+  /** `network-access.page.ts` via `DEVICE_CREATE` (qits-5348): a name and a public key. */
+  'add-device': 'Adding a device to the new network',
+  /** `network-access.page.ts` via `DEVICE_CONNECTION` (qits-5348): shown once, with its key. */
+  'show-device-config': 'The Network access page shows the config of a new device once',
+  /**
+   * `network-access.page.ts` via `DEVICE_REMOVE` and `PEER_REVOKE` (qits-5348): Remove takes a
+   * device out of both networks.
+   */
+  'remove-device': 'Removing a device takes it out of the new network',
   /** `network-access.page.ts` via `NODE_LIST`: the nodes, naming a NODE peer's target. */
   'show-network-nodes': 'The Network access page names each node peer by its joined node',
   /** `network-access.page.ts` via `PRIVATE_EDGE`: the private edge card. */
   'show-private-edge': 'The Network access page shows the announced private edge',
-  /** `network-access.page.ts` via `PEER_REVOKE`: Revoke on an ACTIVE row, confirmed. */
+  /** `network-access.page.ts` via `PEER_REVOKE`: Remove on a device, Revoke on a machine, confirmed. */
   'revoke-network-peer': 'Revoking a peer on the Network access page',
   /** `network-access.page.ts` via `PEER_CONFIG`: a DEVICE row's WireGuard config download. */
   'download-wireguard-config': 'Downloading a device peer’s WireGuard config',

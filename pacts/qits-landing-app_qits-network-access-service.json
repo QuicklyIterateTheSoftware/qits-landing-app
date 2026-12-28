@@ -501,6 +501,7 @@
               "management": "MANUAL",
               "name": "laptop",
               "ownerUserId": "operator",
+              "revokeReason": null,
               "status": "ACTIVE",
               "tunnelIp": "100.96.0.10"
             }

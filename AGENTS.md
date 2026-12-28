@@ -1325,8 +1325,9 @@ start, reason, who added it), each with Remove (`removeTargetMaintenanceSchedule
 `addTargetMaintenanceSchedule`). Nothing is hidden by role; a 403 says it needs an admin role. Below
 the cards, Declare a target (`patterns/system/declare-target/`: name,
 description, reservations, an optional slots total; on 201 the one-time install line once, with
-Copy, and the note that the token works once and is lost when the page is left, and that rotating
-gives a new one), and View install script (`TARGET_INSTALL_SCRIPT`, read on opening into a
+Copy, and the note that the token works once, for 24 hours, and is lost when the page is left, that rotating
+gives a new one, and that the node has to reach the private network first, as a node whose use of the shared
+network is on when it is outside, qits-5481), and View install script (`TARGET_INSTALL_SCRIPT`, read on opening into a
 `<pre>`). The sign-in flow: Sign in to <harness> starts one (STARTING); AWAITING_BROWSER shows the
 link and the device code, AWAITING_CODE the link and a code field whose Submit posts once per
 state; Cancel until it settles; a terminal state is one sentence (`core/system/sign-in.ts`); a
@@ -1557,17 +1558,25 @@ this app answers. The sidebar's Network access entry below the global sections (
 open only, phones included: it is no project's concern, qits-2485; `open-sidebar-network-access`,
 qits-2262) is its exit, marked current on the page. The page reads through `qitsResource` and
 writes through `qitsMutation` (qits-2146), over `core/network-access/peers.operations.ts`:
-qits-network-access' peers (`getPeers`), nodes (`getNodes`, naming a NODE peer's target) and
-private edge (`getPrivateEdge`; its 404 is "No private edge has announced itself yet."). The
-peers show as three lists, never one (qits-3503, `PEER_LISTS` in `core/network-access/peers.ts`):
-platform managed (nodes), CLI connections and managed by hand, by each peer's `management` (an
-older service's answer without it: a NODE is the platform's, anything else a person's). Each row
-shows its config state (`configCurrent`) and who brings it up to date; only a row managed by hand
-asks a person to download the config again. The filters All and Revoked narrow every list; Mine
-reads `getPeers?owner=me`, which no recording holds, so it has no pact interaction yet. Revoke on an
-ACTIVE row is confirmed, then `revokePeer` (a 403 reads "Your credential may not revoke peers."),
-then the lists are read again. An ACTIVE row managed by hand has Download WireGuard config, which
-reads `getPeerConfig` as text and saves it as
+qits-network-access' peers (`getPeers`), nodes (`getNodes`, naming a machine's node) and
+private edge (`getPrivateEdge`; its 404 is "No private edge has announced itself yet.").
+
+Its Devices are one list over two networks (qits-5348, `devicesOf` in
+`core/network-access/devices.ts`): the old VPN (qits-network-access, every peer but the platform's
+machines, which have a table of their own) and the new network (nodes-control's `listDevices` with
+`removed=true`, `DEVICE_LIST` in `core/nodes/nodes.operations.ts`). A phone that moves keeps its id, so
+it is one device, shown as in the new network; its old entry may have ended with the move, which is no
+removal. Each network's service decides what the visitor sees: nodes-control answers an admin
+everybody's devices and a person their own, qits-network-access answers only those with a role. Owners
+are named by `People` (`core/idp/people.ts`), never by subject. While the entrance is off
+(`getDeviceEntrance` without a `node`) or cannot be read, the page names no network and works with the
+old VPN alone, as before; while it is on, it marks who is "still on the old VPN" and Add device adds to
+the new network. Remove is confirmed, with one sentence on what happens, then calls `revokePeer` AND
+`removeDevice`: a phone that lost only its new entry would go back to the old VPN, and a 404 is "not
+there". Never offer or call qits-network-access' `/moved` for a removal: it keeps a lost phone signed
+in. A machine has Revoke (`revokePeer`; a 403 reads "Your credential may not revoke peers."). A device
+of the old VPN managed by hand has Download WireGuard config, which reads `getPeerConfig` as text and
+saves it as
 `qits.conf` through an `application/octet-stream` `data:` link, `<PRIVATE_KEY>` kept. "Connect
 this machine" shows the copyable `qits network-access up` and the companion's PAC URL, and points a
 phone or a laptop without the CLI at Add device (qits-2262), whose heading carries a note that
@@ -1577,7 +1586,8 @@ browser makes an X25519 keypair (`WIREGUARD_KEYS`, `core/network-access/wireguar
 WebCrypto, a 32-byte `raw` public key and the JWK's `d`; a browser without X25519 sends nothing),
 `createPeer` (`PEER_CREATE`, through `qitsMutation`, the lists read again) gets the name and the
 public key only, and `getPeerAppConfig` (`PEER_APP_CONFIG`, as text) gets the new peer's config for
-the WireGuard apps, whose `<PRIVATE_KEY>` the page fills in memory. It is shown once: a QR code
+the WireGuard apps, whose `<PRIVATE_KEY>` the page fills in memory (in the new network `createDevice`
+and `getDeviceConnection`, whose config is offered without its `DNS` line too). It is shown once: a QR code
 drawn in the page (`ui-qr-code`, over `qrcode-generator`, nothing external), Download .conf, Copy
 and the text; Done or leaving the page drops it. The private key is in no request, no storage, no
 log and no data mark. A refused add shows the service's `message` (`addDeviceRefusal`; a 409 there
@@ -1593,8 +1603,8 @@ still listed there and can be revoked. `createPeer`'s 201 has no schema in the s
 the client types it `unknown` and `asCreatedPeer` checks it. Specs fix the keypair
 (`src/testing/wireguard-keys.ts`), so the QR code is the same each run; `WIREGUARD_KEYS` is allowed
 in a browser spec's providers for that. The recorded configs are JSON strings read as text: a
-browser spec answers them with `goldenMasterString`. qits-network-access sends no domain event, so
-nothing follows live.
+browser spec answers them with `goldenMasterString`. `DEVICE_EVENTS` (`NodesChanged`,
+`DeviceRemoved`, `PeerRevoked`) read the devices and the entrance again.
 
 The top bar's menus, and the sidebar's agents menu, are built on `ui/components/dropdown/`
 (`ui-dropdown`): the trigger and the panel are projected, `opened` fires on each opening. The top
@@ -2168,7 +2178,7 @@ token>, ...protocols])`, with the token from `DevTokens.accessToken()` (refreshe
 
 The environment file is the ONLY importer of this code, so the deployed bundle holds none of it.
 Keep it that way: never import `dev-bearer.ts`, `dev-tokens.ts`, `dev-web-socket.ts` or `fetch-event-source.ts`
-from anywhere else. `npm run build` then `grep -r qits-landing-dev dist/qits-landing-app/browser` and
+from anywhere else. `pnpm run build` then `grep -r qits-landing-dev dist/qits-landing-app/browser` and
 `grep -r qits.bearer dist/qits-landing-app/browser` must find nothing.
 
 ## Telemetry
@@ -2792,8 +2802,8 @@ the diff as it was. The pact binds state `a release request carrying a dependenc
   `@qits/projects-goservice-golden-masters`.
 - **ESLint enforces the layout**: `eslint.config.mjs` turns on `@qits/angular/eslint`'s
   `recommended` rules (generated clients only in stores, every client call wrapped in `consume`,
-  a pact spec beside every store, pact names are repository names). `npm run lint` runs prettier
-  and ESLint, and the release check runs `npm run lint`.
+  a pact spec beside every store, pact names are repository names). `pnpm run lint` runs prettier
+  and ESLint, and the release check runs `pnpm run lint`.
 - **Matchers come from the index's `frozen` lists**, never from a value's shape: `frozen.ids` a uuid
   regex, `frozen.instants` an ISO-8601 regex, every other leaf a type match, a recorded `null` exact
   `null`. `frozen.listFilteredTo` is "at least the recorded count"; every other array is "exactly
@@ -2814,9 +2824,9 @@ would keep an interaction no test makes anymore). `afterAll` compares the result
 file, ignoring `metadata` (library versions) and interaction order, and fails on any other
 difference. If the change is intended, regenerate the file in the same change:
 
-    QITS_GOLDEN_UPDATE=true npm test
+    QITS_GOLDEN_UPDATE=true pnpm test
 
-The QA step runs `npm test`, so a stale committed pact fails the release request. `pacts/` is in
+The QA step runs `pnpm test`, so a stale committed pact fails the release request. `pacts/` is in
 `.prettierignore` because pact-js owns its layout.
 
 The lockfile holds the pact native core for glibc (workstations) and musl (the `node:24-alpine` CI
@@ -2833,7 +2843,7 @@ the `goldenMasterRoutes` command after each spec file, which rewrites the spec's
 `src/testing/golden-masters.ts` hands the ledger to `addGoldenInteraction` (`useRouteLookup`). `npm
 run test:browser` rewrites the ledger, and so does the screenshot-baselines automation, which
 commits it beside the baseline references (`.baselines/`). The ledger itself stays committed. A changed page spec or route changes the ledger, and a changed
-ledger changes the pacts: regenerate them in the branch (`QITS_GOLDEN_UPDATE=true npm test`),
+ledger changes the pacts: regenerate them in the branch (`QITS_GOLDEN_UPDATE=true pnpm test`),
 because golden-recordings re-runs only when a golden-master pin moves. A run filtered to some tests
 (`-t`, `.only`) replaces a spec's section with what those tests showed, so run whole spec files
 before keeping a ledger change.
@@ -2842,7 +2852,7 @@ A page that answers no backend request has no section. Never edit
 the ledger by hand: QA re-runs the browser suite and fails a ledger that differs from what it writes
 as stale `screenshot-baselines`, and the pact specs fail a pact whose routes differ from the ledger.
 Either is fixed by running the generator, not by editing its output: `qits release-request
-regenerate --kind screenshot-baselines` for the ledger, `QITS_GOLDEN_UPDATE=true npm test` for the
+regenerate --kind screenshot-baselines` for the ledger, `QITS_GOLDEN_UPDATE=true pnpm test` for the
 pacts.
 
 The screenshot freezes `src/testing/browser/freezes/` are written by the same browser run (ticket
@@ -2852,7 +2862,7 @@ screenshot as an HTML file (the element, its CSS, the route and the recorded ans
 showed) under the spec's path, and `manifest.json` names the route tree, every freeze and the
 freezes of each route (page specs only, as in the ledger). It may store repeated `records`,
 `triggers` and `dataMarks` lists once, in a top-level `shared` that a freeze indexes (qits-5383).
-They are gitignored working-tree files since qits-3013: `npm run test:browser` rewrites them, and
+They are gitignored working-tree files since qits-3013: `pnpm run test:browser` rewrites them, and
 the screenshot-baselines automation uploads them and commits their references under `.baselines/`.
 A changed page, component or style changes its freezes: QA
 fails a freeze that differs from what the run writes as stale `screenshot-baselines`. Never edit a
@@ -3037,8 +3047,8 @@ repository-side gate, jar builder or PUT sequence left to maintain: `.config/qit
 ## Screenshot tests (`*.browser.spec.ts`)
 
 Components are also tested in a real browser (Chromium, through Playwright and Vitest browser mode),
-and each test compares a screenshot with a committed reference. `npm run test:browser` runs them;
-`npm test` (jsdom) leaves them out. The release check runs `npm run --if-present test:browser` in a
+and each test compares a screenshot with a committed reference. `pnpm run test:browser` runs them;
+`pnpm test` (jsdom) leaves them out. The release check runs `pnpm run --if-present test:browser` in a
 step image that has Chromium, so a changed pixel fails the release request.
 
 - **The backend answers are the providers' golden masters, and nothing else**, in every
@@ -3145,7 +3155,7 @@ shell-menus.ts`) once, which shoots the page with each shell menu (the top bar's
   `vitest-browser.config.ts`) records every reference each spec asks for during the run, and
   `qits-angular screenshots --check` fails on a reference no test uses after the run in
   `test:browser` (judged by name, for every spec whose tests all passed; in an update run it only
-  lists them). The fix is never a hand deletion: the baselines job runs `npm run screenshots:prune`
+  lists them). The fix is never a hand deletion: the baselines job runs `pnpm run screenshots:prune`
   after its update run, so QA reports an orphan as stale and its regeneration deletes it. Trigger it
   as for a changed screenshot.
 
@@ -3157,12 +3167,12 @@ blobs sit in qits-artifacts' `ci-baselines` repository. The GC keeps those that 
 release names and deletes the rest (qits-5380). Git holds a mirrored
 tree, `.baselines/<path of the baseline>.ref`, one line `sha256:<hex> <bytes>` each, and that is what
 a review sees. Only the `screenshot-baselines` automation writes it (it runs
-`UPDATE_SNAPSHOT=all npm run test:browser`, prunes, pushes and commits the changed references); never
+`UPDATE_SNAPSHOT=all pnpm run test:browser`, prunes, pushes and commits the changed references); never
 by hand. CI downloads no baseline (qits-3418): `screenshotReferences({ refs: '.baselines' })` matches
 a screenshot whose file is missing by the hash in its reference, a passing full run writes every
 freeze and the manifest itself, `screenshots:prune` judges the references (`--refs .baselines`), and
 the push uploads only files whose hash changed and keeps the reference of a screenshot the run did
-not render (a test that skipped itself). `npm run baselines:pull` downloads the files for your checkout, and a compare-mode `npm run
+not render (a test that skipped itself). `pnpm run baselines:pull` downloads the files for your checkout, and a compare-mode `pnpm run
 test:browser` pulls first (`scripts/pull-baselines.mjs`; `QITS_BASELINES_PULL=0` skips it offline; it
 needs a `qits` CLI with `artifacts baselines`, so `qits update`). A tag's baselines are retrievable by
 checking it out and pulling only while that release is still pinned: the GC deletes the baselines

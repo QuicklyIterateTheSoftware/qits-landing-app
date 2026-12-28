@@ -4,7 +4,9 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
+  linkedSignal,
   PLATFORM_ID,
   resource,
   signal,
@@ -24,17 +26,22 @@ import {
   CONFIG_FORBIDDEN,
   configState,
   DEVICE_NAME_RULE,
-  filterPeers,
   isDeviceName,
   managementOf,
   networkAccessRefusal,
   PEER_FILTERS,
-  PEER_LISTS,
-  peersOf,
+  REMOVE_FORBIDDEN,
   REVOKE_FORBIDDEN,
   type PeerFilter,
-  type PeerManagement,
 } from '$core/network-access/peers';
+import {
+  type Device,
+  devicesOf,
+  type RemovalAnswer,
+  removalLeft,
+  removalOf,
+  withoutDns,
+} from '$core/network-access/devices';
 import type { PeerEntry, PrivateEdgeEntry } from '$core/network-access/peers.consumes';
 import {
   ANDROID_APP_FETCH,
@@ -52,6 +59,15 @@ import {
 } from '$core/network-access/peers.operations';
 import { deviceLinkOf, type DeviceLink, linkRefusal, LINK_TTL } from '$core/idp/device-links';
 import { DEVICE_LINK } from '$core/idp/device-links.operations';
+import { People } from '$core/idp/people';
+import {
+  DEVICE_CONNECTION,
+  DEVICE_CREATE,
+  DEVICE_ENTRANCE,
+  DEVICE_LIST,
+  DEVICE_REMOVE,
+} from '$core/nodes/nodes.operations';
+import { DEVICE_EVENTS } from '$core/nodes/nodes-events';
 import { WIREGUARD_KEYS, withPrivateKey } from '$core/network-access/wireguard-keys';
 import { utcMinute } from '$core/projects/release-requests';
 import { PlatformOrigins } from '$core/platform/platform-origins';
@@ -63,6 +79,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { QrCode } from '$ui/components/qr-code/qr-code';
+import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /** The line that connects this machine: the companion container, through the CLI. */
@@ -75,20 +92,8 @@ export const PAC_URL = 'http://127.0.0.1:47813/proxy.pac';
 const FILTER_LABELS: Readonly<Record<PeerFilter, string>> = {
   all: 'All',
   mine: 'Mine',
-  revoked: 'Revoked',
+  removed: 'Removed',
 };
-
-/** A peer's status, as a chip's tone. */
-function statusTone(status: string | undefined): ChipTone {
-  switch (status) {
-    case 'ACTIVE':
-      return 'ok';
-    case 'REVOKED':
-      return 'failed';
-    default:
-      return 'neutral';
-  }
-}
 
 /** What Add device says when the browser cannot make WireGuard keys: nothing was sent. */
 export const NO_X25519 =
@@ -101,8 +106,31 @@ export const NO_X25519 =
  */
 interface AddedDevice {
   readonly name: string;
-  readonly tunnelIp: string;
+  readonly address: string;
   readonly config: string;
+  /** Whether it is in the new network, whose config is offered without DNS too. */
+  readonly inNew: boolean;
+}
+
+/**
+ * How long a network may take to answer, in ms, spread into a call: the generated options do not
+ * name `timeout`, but the client hands every option to Angular's `HttpRequest`, which keeps it. A
+ * service that hangs then reads as one that is away.
+ */
+const IN_TIME: { readonly timeout: number; readonly throwOnError?: false } = { timeout: 10_000 };
+
+/** Said after an add without an answer: the device may be there, but its private key is gone. */
+const MAYBE_ADDED = 'It may have been added: if it is in the list, remove it and add it again.';
+
+/** Why something a person did to a device did not work, shown until they try again. */
+interface Failure {
+  /** The device's or machine's id. */
+  readonly id: string;
+  readonly text: string;
+  /** Tries a removal again: the device may be under Removed by then, without a button. */
+  readonly again?: Action;
+  /** Nothing went wrong; it says what the visitor cannot see. */
+  readonly note?: boolean;
 }
 
 /** The private edge, as its read left it: `none` is the service's 404, no edge announced yet. */
@@ -120,18 +148,23 @@ type PrivateEdgeRead =
  * operations in `peers.operations.ts`, in the browser only (the server render has no session to
  * send, so every params stays `undefined` there):
  *
- * - The peers (`peers`, `PEER_LIST`) in three lists, never merged (qits-3503): platform managed
- *   (nodes), qits clients and managed by hand (`PEER_LISTS`, by `management`). Each row: name,
- *   tunnel IP, owner (a DEVICE's user, a NODE's joined node, `nodes`, `NODE_LIST`), status, config
- *   state (current or not, and who brings it up to date: only a row managed by hand asks a person
- *   to download it again) and created, newest first. The filters All and Revoked narrow every
- *   list; Mine reads the visitor's own peers (`mine`, `PEER_LIST` with `owner=me`), from its first
- *   choosing on.
- * - Revoke on an ACTIVE row asks first ("Confirm revoke?"), then `revoking` (`PEER_REVOKE`), which
- *   reads the lists again; a refusal shows under the table in the service's terms (a 403: the
- *   visitor's credential may not revoke peers).
- * - Download WireGuard config on an ACTIVE row managed by hand reads the peer's `wg-quick` text
- *   (`PEER_CONFIG`'s `fetch`: a read on a press, not something the pane shows) and saves it as
+ * - Devices (qits-5348): one list (`devicesOf`) of the old VPN's devices (`peers`, `PEER_LIST`) and
+ *   the new network's (`entries`, `DEVICE_LIST`, removed ones too). A phone that moved has the same
+ *   id in both and is one device. Each names its owner (`People`), when it was last seen (the new
+ *   network alone knows), its address, and on the old VPN whether its config is current. "Still on
+ *   the old VPN" shows only while the new network takes devices (`entrance`, `DEVICE_ENTRANCE`). An
+ *   admin's answers hold everybody's devices, a person's their own. The filters are All (in use),
+ *   Mine and Removed.
+ * - Remove asks first, with one sentence on what happens (`removalOf`), then calls both networks:
+ *   `PEER_REVOKE` and `DEVICE_REMOVE`. A phone that lost only its new entry would go back to the old
+ *   VPN. A 404 is "not there", which is what was asked for. What is not sure after that is said in the
+ *   words of `removalLeft`, with Try again. A removal under way blocks no other device.
+ * - A phone whose old entry ended as `MOVED` is in use, also while its new entry cannot be shown.
+ * - Every call to the two networks ends after `IN_TIME`, so one that hangs reads as one that is away.
+ * - Machines of the platform: the old VPN's nodes (`nodes`, `NODE_LIST`), each with Revoke, which
+ *   asks first too; a refusal shows below in the service's terms.
+ * - Download WireGuard config on a device of the old VPN managed by hand reads the peer's `wg-quick`
+ *   text (`PEER_CONFIG`'s `fetch`: a read on a press, not something the pane shows) and saves it as
  *   `qits.conf`, the `<PRIVATE_KEY>` placeholder kept: an existing device's key is not the pane's.
  * - Add device's heading carries a standing note (`data-keepalive-note`, qits-2398) that configs no
  *   longer set a keepalive, and how to drop it from a device added before the cutover.
@@ -145,6 +178,9 @@ type PrivateEdgeRead =
  *   closed. The private key is never sent, stored or marked; Done and leaving the page drop it. A
  *   refused add shows the service's own words (`addDeviceRefusal`); a browser without X25519 sends
  *   nothing; a config that cannot be read after the add says to revoke the device and add it again.
+ * - While the new network takes devices (qits-5348), Add device adds to it instead (`DEVICE_CREATE`,
+ *   then `DEVICE_CONNECTION`), needs no private edge, and offers the config without DNS too. While it
+ *   does not, or nobody can say, it adds to the old VPN as before.
  * - Add device's other way (qits-5480), for a phone with the qits app or any device without a
  *   tunnel: Show a link asks the idp for a token of the visitor's own (`linking`, `DEVICE_LINK`,
  *   one hour) and shows its link once (`link`): a QR code and the text with Copy. The link connects
@@ -158,13 +194,13 @@ type PrivateEdgeRead =
  *   routes once `up` is running on this machine, is set as the system's or browser's automatic
  *   proxy configuration URL, and leaves public apps working while the companion is stopped.
  *
- * What it shows carries the data marks (qits-2141): each row its peer (`qitsEntity` by `id`, its
- * source the list the filter reads), the edge card its edge (by `publicKey`), each value its field
- * or the fields it is derived from (`qitsField`). A NODE's owner joins `nodes` to the peer, which
- * no mark can say: it is marked derived from the peer's own fields.
+ * What it shows carries the data marks (qits-2141): each device the entry that is shown (`shown`, its
+ * source that network's read), each machine its peer, the edge card its edge (by `publicKey`), each
+ * value its field or the fields it is derived from (`qitsField`). A machine's owner joins `nodes` to
+ * the peer, and a device's owner a username to the subject, which no mark can say.
  *
- * Staleness (qits-1270): none yet. qits-network-access sends no domain event, so the pane reads
- * again only after its own revoke or add, and on Retry.
+ * Staleness (qits-1270): `DEVICE_EVENTS` read the devices of both networks and the entrance again. The
+ * nodes and the private edge are read again after an own change and on Retry only.
  */
 @Component({
   selector: 'app-network-access-page',
@@ -173,6 +209,7 @@ type PrivateEdgeRead =
     ActionButton,
     Chip,
     CopyText,
+    EmptyText,
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
@@ -185,8 +222,7 @@ type PrivateEdgeRead =
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Network access">
         <p class="mt-0 mb-4 text-sm text-fg-soft">
-          The peers on the platform’s private network, newest first, in three lists by who keeps
-          each one’s config up to date.
+          The devices and machines that reach the platform through its private network.
         </p>
 
         <section
@@ -205,7 +241,7 @@ type PrivateEdgeRead =
           <p class="mt-2 mb-0 text-xs text-fg-muted">
             For a phone, or a laptop without the CLI, use Add device below: it makes the device’s
             keys in this browser and shows its WireGuard config once. Download WireGuard config, on
-            a row managed by hand, gives its <code>wg-quick</code> file without the key; put your
+            a device added by hand, gives its <code>wg-quick</code> file without the key; put your
             own private key in place of <code>&lt;PRIVATE_KEY&gt;</code>.
           </p>
 
@@ -324,14 +360,14 @@ type PrivateEdgeRead =
           <p class="mt-0 mb-2 text-xs text-fg-muted" role="note" data-keepalive-note>
             Configs no longer keep the tunnel awake with a keepalive, which drained phone batteries.
             A device added earlier may still send one every 25 s: in the WireGuard app, edit the
-            tunnel and clear Persistent keepalive, or revoke the device and add it again. On Linux,
+            tunnel and clear Persistent keepalive, or remove the device and add it again. On Linux,
             delete the <code>PersistentKeepalive</code> line from <code>qits.conf</code>.
           </p>
           @if (added(); as device) {
             <div data-device-config>
               <p class="mt-0 mb-2 text-sm text-fg-soft">
                 <strong class="text-fg">{{ device.name }}</strong> is added at
-                <code>{{ device.tunnelIp }}</code
+                <code>{{ device.address }}</code
                 >. Scan the QR code with the WireGuard app, or download the file and import it.
               </p>
               <p
@@ -339,16 +375,30 @@ type PrivateEdgeRead =
                 role="note"
               >
                 This config holds the device’s private key. It is shown once and stored nowhere:
-                once you close it, it is gone. If it is lost, revoke this device and add it again.
+                once you close it, it is gone. If it is lost, remove this device and add it again.
               </p>
+              @if (device.inNew) {
+                <label class="mb-3 flex items-start gap-2 text-sm text-fg-soft" data-without-dns>
+                  <input
+                    type="checkbox"
+                    class="mt-1"
+                    [checked]="ownDns()"
+                    (change)="ownDns.set(checked($event))"
+                  />
+                  <span>
+                    Keep the device’s own DNS. Without this, it asks the platform for every name,
+                    also those of other sites. With it, some routers hide the platform’s addresses.
+                  </span>
+                </label>
+              }
               <div class="grid gap-4 md:grid-cols-[16rem_minmax(0,1fr)]">
                 <ui-qr-code
                   class="w-64 max-w-full"
-                  [text]="device.config"
+                  [text]="shownConfig()"
                   [label]="'WireGuard config of ' + device.name"
                 />
                 <div class="min-w-0">
-                  <app-copy-text [text]="device.config" label="Copy" />
+                  <app-copy-text [text]="shownConfig()" label="Copy" />
                   <div class="mt-2 flex flex-wrap gap-1">
                     <ui-action-button [action]="downloadAdded" />
                     <ui-action-button [action]="done" />
@@ -379,7 +429,9 @@ type PrivateEdgeRead =
               <ui-action-button [action]="addAction()" />
             </div>
             @if (addBlocked(); as why) {
-              <p class="mt-2 mb-0 text-xs text-fg-muted" data-add-blocked>{{ why }}</p>
+              <p class="mt-2 mb-0 text-xs text-fg-muted" data-add-blocked>
+                {{ why }}
+              </p>
             } @else if (nameRefused()) {
               <p class="mt-2 mb-0 text-xs text-danger" data-name-rule>{{ nameRule }}</p>
             }
@@ -431,13 +483,17 @@ type PrivateEdgeRead =
           </section>
         }
 
-        <div class="mb-3 flex flex-wrap gap-1" role="group" aria-label="Filter peers">
+        <h2 class="mt-0 mb-1 text-base font-semibold text-fg">Devices</h2>
+        <p class="mt-0 mb-2 text-sm text-fg-soft">
+          Phones, and computers with a WireGuard config or the qits CLI.
+        </p>
+        <div class="mb-3 flex flex-wrap gap-1" role="group" aria-label="Filter devices">
           @for (option of filters; track option) {
             <button
               type="button"
               class="cursor-pointer rounded-md border border-line-strong bg-surface px-3 py-1 text-sm text-fg-soft hover:bg-surface-muted aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
               [attr.aria-pressed]="filter() === option"
-              [attr.data-qits-state]="'peers-' + option"
+              [attr.data-qits-state]="'devices-' + option"
               (click)="choose(option)"
             >
               {{ filterLabel(option) }}
@@ -445,142 +501,235 @@ type PrivateEdgeRead =
           }
         </div>
 
-        <ui-load-failure
-          message="The peers could not be read."
-          [class.hidden]="state() !== 'error'"
-          (retry)="retry()"
-        />
+        @if (closed(); as entry) {
+          <p
+            class="mt-0 mb-3 text-sm text-danger"
+            role="alert"
+            data-entrance-closed
+            [qitsEntity]="entry"
+            entityKey="problem"
+            [entitySource]="entrance"
+          >
+            The new network is closed, so its devices cannot connect.
+            @if (entry.problem) {
+              Why: <span [fieldOf]="entry" qitsField="problem">{{ entry.problem }}</span>
+            }
+          </p>
+        }
+        @if (peersFailed()) {
+          <ui-load-failure [message]="peersFailure()" (retry)="retryPeers()" />
+        }
+        @if (entriesFailed()) {
+          <ui-load-failure
+            message="The devices of the new network could not be read."
+            (retry)="retryEntries()"
+          />
+        }
         <ui-spinner [state]="state()" class="min-h-32" [class.hidden]="state() === 'error'">
-          @for (list of lists; track list.management) {
-            <section
-              class="mb-6"
-              [attr.aria-labelledby]="'peers-' + list.management"
-              [attr.data-peer-list]="list.management"
-            >
-              <h2
-                [id]="'peers-' + list.management"
-                class="m-0 mb-1 text-base font-semibold text-fg"
-              >
-                {{ list.heading }}
-              </h2>
-              <p class="mt-0 mb-2 text-xs text-fg-muted">{{ list.note }}</p>
-              @let peers = grouped()[list.management];
-              @if (peers) {
-                @if (peers.length > 0) {
-                  <div class="relative overflow-x-auto">
-                    <table
-                      class="w-full border-collapse text-left text-sm"
-                      [attr.aria-label]="list.heading"
-                    >
-                      <thead>
-                        <tr class="border-b border-line text-xs text-fg-muted">
-                          <th class="py-1.5 pr-3 font-semibold">Name</th>
-                          <th class="py-1.5 pr-3 font-semibold">Tunnel IP</th>
-                          <th class="py-1.5 pr-3 font-semibold">Owner</th>
-                          <th class="py-1.5 pr-3 font-semibold">Status</th>
-                          <th class="py-1.5 pr-3 font-semibold">Config</th>
-                          <th class="py-1.5 pr-3 font-semibold">Created</th>
-                          <th class="py-1.5 font-semibold"><span class="sr-only">Actions</span></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @for (peer of peers; track peer.id) {
-                          <tr
-                            class="border-b border-line-subtle align-top"
-                            [attr.data-peer]="peer.id"
-                            [qitsEntity]="peer"
-                            entityKey="id"
-                            [entitySource]="listRead()"
-                          >
-                            <td
-                              class="py-1.5 pr-3 font-medium text-fg"
-                              [fieldOf]="peer"
-                              qitsField="name"
-                            >
-                              {{ peer.name }}
-                            </td>
-                            <td class="py-1.5 pr-3 font-mono" [fieldOf]="peer" qitsField="tunnelIp">
-                              {{ peer.tunnelIp }}
-                            </td>
-                            <td
-                              class="py-1.5 pr-3"
-                              [fieldOf]="peer"
-                              [qitsField]="{ derived: ['kind', 'ownerUserId', 'id', 'name'] }"
-                            >
-                              {{ owner(peer) }}
-                            </td>
-                            <td class="py-1.5 pr-3">
-                              <ui-chip
-                                [label]="statusLabel(peer)"
-                                [tone]="tone(peer)"
-                                [fieldOf]="peer"
-                                [qitsField]="{ derived: ['status'] }"
-                              />
-                            </td>
-                            <td
-                              class="py-1.5 pr-3"
-                              data-config-state
-                              [fieldOf]="peer"
-                              [qitsField]="{ derived: ['configCurrent', 'management', 'status'] }"
-                            >
-                              @if (config(peer); as config) {
-                                <ui-chip
-                                  [label]="config.current ? 'current' : 'not current'"
-                                  [tone]="config.current ? 'ok' : 'waiting'"
-                                />
-                                @if (config.hint) {
-                                  <p class="mt-1 mb-0 text-xs text-fg-muted" data-config-hint>
-                                    {{ config.hint }}
-                                  </p>
-                                }
-                              }
-                            </td>
-                            <td
-                              class="py-1.5 pr-3 whitespace-nowrap text-fg-soft"
-                              [fieldOf]="peer"
-                              [qitsField]="{ derived: ['createdAt'] }"
-                            >
-                              {{ when(peer.createdAt) }}
-                            </td>
-                            <td class="py-1.5">
-                              <div class="flex flex-wrap justify-end gap-1">
-                                @if (downloadable(peer)) {
-                                  <ui-action-button
-                                    [action]="downloadAction(peer)"
-                                    [fieldOf]="peer"
-                                    [qitsField]="{ derived: ['id', 'name'] }"
-                                  />
-                                }
-                                @if (peer.status === 'ACTIVE') {
-                                  <ui-action-button
-                                    [action]="revokeAction(peer)"
-                                    [fieldOf]="peer"
-                                    [qitsField]="{ derived: ['id'] }"
-                                  />
-                                  @if (confirming() === peer.id) {
-                                    <ui-action-button [action]="cancel" />
-                                  }
-                                }
-                              </div>
-                            </td>
-                          </tr>
-                        }
-                      </tbody>
-                    </table>
+          @if (shownDevices().length > 0) {
+            <ul class="m-0 mb-6 list-none p-0" aria-label="Devices">
+              @for (device of shownDevices(); track device.id) {
+                <li
+                  class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-t border-line-subtle py-3 text-sm"
+                  [attr.data-device]="device.id"
+                  [qitsEntity]="device.shown"
+                  entityKey="id"
+                  [entitySource]="sourceOf(device)"
+                >
+                  <div class="min-w-0 flex-1 basis-72">
+                    <p class="m-0 flex flex-wrap items-center gap-2">
+                      <strong
+                        class="font-semibold break-all text-fg"
+                        [fieldOf]="device.shown"
+                        qitsField="name"
+                        >{{ device.name }}</strong
+                      >
+                      @if (networkChip(device); as chip) {
+                        <ui-chip
+                          [label]="chip.label"
+                          [tone]="chip.tone"
+                          [fieldOf]="device.shown"
+                          [qitsField]="marks(device).network"
+                        />
+                      }
+                    </p>
+                    <p class="mt-1 mb-0 flex flex-wrap gap-x-4 gap-y-1 text-fg-soft">
+                      <span [fieldOf]="device.shown" [qitsField]="marks(device).owner"
+                        >Owner: {{ people.who(device.owner) }}</span
+                      >
+                      @if (lastSeen(device); as seen) {
+                        <span
+                          data-last-seen
+                          [fieldOf]="device.shown"
+                          [qitsField]="marks(device).lastSeen"
+                          >Last seen: {{ seen }}</span
+                        >
+                      }
+                      @if (!device.moved) {
+                        <span [fieldOf]="device.shown" [qitsField]="marks(device).address"
+                          >Address: <span class="font-mono">{{ device.address }}</span></span
+                        >
+                      }
+                      <span [fieldOf]="device.shown" [qitsField]="{ derived: ['createdAt'] }"
+                        >Added: {{ when(device.createdAt) }}</span
+                      >
+                    </p>
+                    @if (hint(device); as hint) {
+                      <p
+                        class="mt-1 mb-0 text-xs text-fg-muted"
+                        data-device-hint
+                        [fieldOf]="device.shown"
+                        [qitsField]="marks(device).hint"
+                      >
+                        {{ hint }}
+                      </p>
+                    }
+                    @if (confirming() === device.id) {
+                      <p
+                        class="mt-2 mb-0 text-fg"
+                        role="alert"
+                        data-removal
+                        [fieldOf]="device.shown"
+                        [qitsField]="marks(device).removal"
+                      >
+                        {{ removal(device) }}
+                      </p>
+                    }
                   </div>
-                } @else {
-                  <p class="m-0 px-3 py-4 text-sm text-fg-muted" data-no-peers>
-                    No peers match this filter.
-                  </p>
-                }
+                  @if (!device.removed) {
+                    <div class="flex flex-wrap gap-1">
+                      @if (downloadable(device)) {
+                        <ui-action-button
+                          [action]="downloadAction(device)"
+                          [fieldOf]="device.shown"
+                          [qitsField]="{ derived: ['id'] }"
+                        />
+                      }
+                      <ui-action-button
+                        [action]="removeAction(device)"
+                        [fieldOf]="device.shown"
+                        [qitsField]="{ derived: ['id'] }"
+                      />
+                      @if (confirming() === device.id) {
+                        <ui-action-button [action]="cancel" />
+                      }
+                    </div>
+                  }
+                </li>
               }
+            </ul>
+          } @else if (!peersFailed() && !entriesFailed()) {
+            <p uiEmptyText class="mt-0 mb-6 px-3 py-4 text-sm text-fg-muted" data-no-devices>
+              {{ noDevices() }}
+            </p>
+          }
+
+          @if (machines().length > 0) {
+            <section aria-labelledby="machines-heading" data-machines>
+              <h2 id="machines-heading" class="m-0 mb-1 text-base font-semibold text-fg">
+                Machines of the platform
+              </h2>
+              <p class="mt-0 mb-2 text-xs text-fg-muted">
+                Each one’s runner brings its config up to date by itself.
+              </p>
+              <div class="relative overflow-x-auto">
+                <table
+                  class="w-full border-collapse text-left text-sm"
+                  aria-label="Machines of the platform"
+                >
+                  <thead>
+                    <tr class="border-b border-line text-xs text-fg-muted">
+                      <th class="py-1.5 pr-3 font-semibold">Name</th>
+                      <th class="py-1.5 pr-3 font-semibold">Address</th>
+                      <th class="py-1.5 pr-3 font-semibold">Node</th>
+                      <th class="py-1.5 pr-3 font-semibold">Config</th>
+                      <th class="py-1.5 pr-3 font-semibold">Added</th>
+                      <th class="py-1.5 font-semibold"><span class="sr-only">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (peer of machines(); track peer.id) {
+                      <tr
+                        class="border-b border-line-subtle align-top"
+                        [attr.data-peer]="peer.id"
+                        [qitsEntity]="peer"
+                        entityKey="id"
+                        [entitySource]="peers"
+                      >
+                        <td
+                          class="py-1.5 pr-3 font-medium text-fg"
+                          [fieldOf]="peer"
+                          qitsField="name"
+                        >
+                          {{ peer.name }}
+                        </td>
+                        <td class="py-1.5 pr-3 font-mono" [fieldOf]="peer" qitsField="tunnelIp">
+                          {{ peer.tunnelIp }}
+                        </td>
+                        <td
+                          class="py-1.5 pr-3"
+                          [fieldOf]="peer"
+                          [qitsField]="{ derived: ['id', 'name'] }"
+                        >
+                          {{ nodeOf(peer) }}
+                        </td>
+                        <td
+                          class="py-1.5 pr-3"
+                          data-config-state
+                          [fieldOf]="peer"
+                          [qitsField]="{ derived: ['configCurrent', 'management', 'status'] }"
+                        >
+                          @if (config(peer); as config) {
+                            <ui-chip
+                              [label]="config.current ? 'current' : 'not current'"
+                              [tone]="config.current ? 'ok' : 'waiting'"
+                            />
+                          }
+                        </td>
+                        <td
+                          class="py-1.5 pr-3 whitespace-nowrap text-fg-soft"
+                          [fieldOf]="peer"
+                          [qitsField]="{ derived: ['createdAt'] }"
+                        >
+                          {{ when(peer.createdAt) }}
+                        </td>
+                        <td class="py-1.5">
+                          @if (peer.status === 'ACTIVE') {
+                            <div class="flex flex-wrap justify-end gap-1">
+                              <ui-action-button
+                                [action]="revokeAction(peer)"
+                                [fieldOf]="peer"
+                                [qitsField]="{ derived: ['id'] }"
+                              />
+                              @if (confirming() === peer.id) {
+                                <ui-action-button [action]="cancel" />
+                              }
+                            </div>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
             </section>
           }
         </ui-spinner>
-        @if (failure(); as failure) {
-          <p class="mt-2 mb-0 text-sm text-danger" role="alert" data-refusal>
-            {{ failure }}
-          </p>
+        @for (failure of failures(); track failure.id) {
+          <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+            <p
+              class="m-0"
+              [class.text-danger]="!failure.note"
+              [class.text-fg-soft]="failure.note"
+              role="alert"
+              data-refusal
+            >
+              {{ failure.text }}
+            </p>
+            @if (failure.again; as again) {
+              <ui-action-button [action]="again" />
+            }
+          </div>
         }
       </app-page-layout>
     </div>
@@ -594,16 +743,14 @@ export class NetworkAccessPage {
   protected readonly connectCommand = CONNECT_COMMAND;
   protected readonly pacUrl = PAC_URL;
   protected readonly filters = PEER_FILTERS;
-  protected readonly lists = PEER_LISTS;
+  protected readonly people = inject(People);
   protected readonly filter = signal<PeerFilter>('all');
   /** The row whose Revoke waits for its confirmation. */
   protected readonly confirming = signal<string | null>(null);
-  /** The row whose revoke or download is in flight. */
-  protected readonly pending = signal<string | null>(null);
-  /** Why the last revoke or download was refused. */
-  protected readonly failure = signal<string | null>(null);
-  /** Whether Mine was chosen once: its read starts then, and stays. */
-  private readonly mineAsked = signal(false);
+  /** The rows whose removal, revoke or download is in flight; each blocks only itself. */
+  protected readonly pending = signal<ReadonlySet<string>>(new Set());
+  /** What did not work, by row. */
+  protected readonly failures = signal<readonly Failure[]>([]);
   /** Makes a new device's keys: WebCrypto, or a spec's fixed pair. */
   private readonly keys = inject(WIREGUARD_KEYS);
   protected readonly nameRule = DEVICE_NAME_RULE;
@@ -623,13 +770,34 @@ export class NetworkAccessPage {
   /** The link just made: shown once, until Done or leaving the page. */
   protected readonly link = signal<DeviceLink | null>(null);
 
-  /** Every peer. */
-  protected readonly peers = qitsResource(PEER_LIST, () => (this.browser ? {} : undefined));
-
-  /** The visitor's own peers (`owner=me`), once Mine was chosen. */
-  protected readonly mine = qitsResource(PEER_LIST, () =>
-    this.browser && this.mineAsked() ? { query: { owner: 'me' } } : undefined,
+  /** Every entry of the old VPN: devices and machines. */
+  protected readonly peers = qitsResource(
+    PEER_LIST,
+    () => (this.browser ? { ...IN_TIME } : undefined),
+    {
+      refreshOn: { names: DEVICE_EVENTS },
+      showsReloadError: true,
+    },
   );
+
+  /** The devices of the new network, removed ones too: a phone's old entry ends when it moves. */
+  protected readonly entries = qitsResource(
+    DEVICE_LIST,
+    () => (this.browser ? { query: { removed: true }, ...IN_TIME } : undefined),
+    { refreshOn: { names: DEVICE_EVENTS }, showsReloadError: true },
+  );
+
+  /** Whether the new network takes devices. */
+  protected readonly entrance = qitsResource(
+    DEVICE_ENTRANCE,
+    () => (this.browser ? { ...IN_TIME } : undefined),
+    { refreshOn: { names: DEVICE_EVENTS } },
+  );
+
+  /** The new network takes devices; false while it does not, or nobody can say. */
+  protected open(): boolean {
+    return this.entrance.hasValue() && !!this.entrance.value()?.node;
+  }
 
   /**
    * The Android app's download link for the signed-in visitor (qits-5197): the newest APK on the
@@ -656,22 +824,30 @@ export class NetworkAccessPage {
   private readonly androidFetch = inject(ANDROID_APP_FETCH);
 
   /** The joined nodes, naming a NODE peer's target. */
-  protected readonly nodes = qitsResource(NODE_LIST, () => (this.browser ? {} : undefined));
+  protected readonly nodes = qitsResource(NODE_LIST, () =>
+    this.browser ? { ...IN_TIME } : undefined,
+  );
 
   /** The announced private edge; its 404 is "none announced yet". */
-  protected readonly edgeRead = qitsResource(PRIVATE_EDGE, () => (this.browser ? {} : undefined));
+  protected readonly edgeRead = qitsResource(PRIVATE_EDGE, () =>
+    this.browser ? { ...IN_TIME } : undefined,
+  );
 
-  /** Adds a device peer, then reads the lists again, so its row shows. */
-  private readonly creating = qitsMutation(PEER_CREATE, {
-    affects: () => [this.peers, this.mine],
-  });
+  /** Adds a device to the old VPN, then reads its list again, so its row shows. */
+  private readonly creating = qitsMutation(PEER_CREATE, { affects: () => [this.peers] });
+
+  /** Adds a device to the new network, then reads its list again. */
+  private readonly registering = qitsMutation(DEVICE_CREATE, { affects: () => [this.entries] });
+
+  /** Takes a device out of the new network, then reads its list again. */
+  private readonly removing = qitsMutation(DEVICE_REMOVE, { affects: () => [this.entries] });
 
   /** Makes a link that connects a device; no read shows it. */
   private readonly linking = qitsMutation(DEVICE_LINK, { affects: () => [] });
 
   /** Revokes a peer, then reads the lists again. */
   private readonly revoking = qitsMutation(PEER_REVOKE, {
-    affects: () => [this.peers, this.nodes, this.mine],
+    affects: () => [this.peers, this.nodes],
   });
 
   protected readonly edge = computed((): PrivateEdgeRead => {
@@ -686,9 +862,11 @@ export class NetworkAccessPage {
 
   /**
    * Why Add device cannot add now, or null: a peer behind no private edge has no config to
-   * connect with, so it waits for one.
+   * connect with, so it waits for one. The new network needs none.
    */
   protected readonly addBlocked = computed((): string | null => {
+    if (this.open()) return null;
+    if (this.entrance.status() === 'loading') return 'Reading where a new device connects…';
     switch (this.edge().status) {
       case 'loaded':
         return null;
@@ -717,9 +895,18 @@ export class NetworkAccessPage {
     variant: 'muted',
     callback: () => {
       const device = this.added();
-      if (device) this.save(CONFIG_FILE, device.config);
+      if (device) this.save(CONFIG_FILE, this.shownConfig());
     },
   };
+
+  /** Whether the shown config leaves the device its own DNS. */
+  protected readonly ownDns = signal(false);
+
+  /** The added device's config, as the QR code, the file and the text have it. */
+  protected readonly shownConfig = computed(() => {
+    const config = this.added()?.config ?? '';
+    return this.ownDns() ? withoutDns(config) : config;
+  });
 
   /** Closes the shown config: its private key is dropped with it. */
   protected readonly done: Action = {
@@ -743,6 +930,7 @@ export class NetworkAccessPage {
   };
 
   constructor() {
+    effect(() => this.people.want(this.devices().map(({ owner }) => owner)));
     // Leaving the page drops a config or a link still shown.
     inject(DestroyRef).onDestroy(() => {
       this.added.set(null);
@@ -754,30 +942,123 @@ export class NetworkAccessPage {
     this.edgeRead.hasValue() ? this.edgeRead.value() : undefined,
   );
 
-  /** The read the filter shows: Mine's own, else every peer. */
-  protected readonly listRead = computed((): QitsResourceRef<readonly PeerEntry[]> =>
-    this.filter() === 'mine' ? this.mine : this.peers,
+  /** The devices of both networks, as far as they are read. */
+  protected readonly devices = computed((): readonly Device[] =>
+    devicesOf(
+      this.peers.hasValue() ? (this.peers.value() ?? []) : [],
+      this.entries.hasValue() ? (this.entries.value()?.devices ?? []) : [],
+    ),
   );
 
-  protected readonly state = computed((): LoadState => loadState(this.listRead()));
-
-  protected readonly shown = computed((): readonly PeerEntry[] => {
+  protected readonly shownDevices = computed((): readonly Device[] => {
     const filter = this.filter();
-    if (filter === 'mine') return this.mine.hasValue() ? (this.mine.value() ?? []) : [];
-    return filterPeers(this.peers.hasValue() ? (this.peers.value() ?? []) : [], filter);
+    return this.devices().filter(
+      (device) =>
+        device.removed === (filter === 'removed') &&
+        (filter !== 'mine' || this.people.isMe(device.owner)),
+    );
   });
 
-  /** The shown peers, by list. */
-  protected readonly grouped = computed(
-    (): Readonly<Record<PeerManagement, readonly PeerEntry[]>> => {
-      const shown = this.shown();
-      return {
-        PLATFORM: peersOf(shown, 'PLATFORM'),
-        CLIENT: peersOf(shown, 'CLIENT'),
-        MANUAL: peersOf(shown, 'MANUAL'),
-      };
-    },
-  );
+  /** The platform's machines in the old VPN; they are nobody's, so Mine has none. */
+  protected readonly machines = computed((): readonly PeerEntry[] => {
+    const filter = this.filter();
+    if (filter === 'mine' || !this.peers.hasValue()) return [];
+    return (this.peers.value() ?? []).filter(
+      (peer) =>
+        managementOf(peer) === 'PLATFORM' && (peer.status === 'ACTIVE') === (filter === 'all'),
+    );
+  });
+
+  protected readonly peersFailed = computed(() => failed(this.peers));
+  protected readonly entriesFailed = computed(() => failed(this.entries));
+
+  /** Why the old VPN's list was not read; kept while it is read again. */
+  private readonly peersError = linkedSignal<{ busy: boolean; error: unknown }, unknown>({
+    source: () => ({ busy: this.peers.status() === 'reloading', error: this.peers.error() }),
+    computation: ({ busy, error }, before) => (busy ? before?.value : error),
+  });
+
+  /** The old VPN answers people without a role with a 403: they see their new devices alone. */
+  protected readonly peersFailure = computed(() => {
+    const error = this.peersError();
+    return error instanceof QitsApiError && error.status === 403
+      ? 'Only an administrator sees the devices of the old VPN.'
+      : 'The devices of the old VPN could not be read.';
+  });
+
+  /** One list is enough to show; each that failed says so itself. */
+  protected readonly state = computed((): LoadState => {
+    const lists = [this.peers, this.entries];
+    if (lists.some((list) => list.status() === 'loading')) return 'loading';
+    // One that failed and is read again must not cover the other.
+    if (this.peers.hasValue() || this.entries.hasValue()) return 'loaded';
+    return lists.some((list) => loadState(list) === 'loading') ? 'loading' : 'error';
+  });
+
+  /** The entrance while it is off and devices need it, else null: they cannot connect now. */
+  protected readonly closed = computed(() => {
+    const entrance = this.entrance.hasValue() ? this.entrance.value() : undefined;
+    const needed = this.devices().some(
+      ({ network, removed, moved }) => moved || (network === 'new' && !removed),
+    );
+    return entrance && !entrance.node && needed ? entrance : null;
+  });
+
+  protected readonly noDevices = computed(() => {
+    switch (this.filter()) {
+      case 'mine':
+        return 'You have no device here.';
+      case 'removed':
+        return 'No device was removed.';
+      default:
+        return 'No device is connected yet.';
+    }
+  });
+
+  /** The read a device is shown from. */
+  protected sourceOf(device: Device) {
+    return device.network === 'new' ? this.entries : this.peers;
+  }
+
+  /** Which fields a device's values come from: each network names them its own way. */
+  protected marks(device: Device) {
+    return MARKS[device.network];
+  }
+
+  /** Where a device is; nothing while there is only the old VPN to be on. */
+  protected networkChip(device: Device): { label: string; tone: ChipTone } | null {
+    if (device.removed) return { label: 'removed', tone: 'failed' };
+    if (device.moved) return { label: 'moved to the new network', tone: 'ok' };
+    if (device.network === 'new') return { label: 'new network', tone: 'ok' };
+    return this.open() && !this.entriesFailed()
+      ? { label: 'still on the old VPN', tone: 'waiting' }
+      : null;
+  }
+
+  /** When a device was last seen; the old VPN does not tell, which is said once there is a new one. */
+  protected lastSeen(device: Device): string | null {
+    if (device.removed || device.moved) return null;
+    if (device.network === 'new') {
+      return device.entry?.lastSeenAt ? this.when(device.entry.lastSeenAt) : 'never';
+    }
+    return this.open() ? 'the old VPN does not tell' : null;
+  }
+
+  /** What a person can do about a device's connection, or null. */
+  protected hint(device: Device): string | null {
+    if (device.removed || !device.peer) return null;
+    if (device.moved) return 'What the new network knows of it cannot be shown to you now.';
+    if (device.network === 'new') {
+      return device.peer.status === 'ACTIVE' ? 'It can still use the old VPN too.' : null;
+    }
+    if (this.open() && managementOf(device.peer) === 'MANUAL') {
+      return 'To move it, add it again above, use the new config on it, then remove this one.';
+    }
+    const config = configState(device.peer);
+    return config && !config.current ? `Its config is not current. ${config.hint}` : null;
+  }
+
+  protected readonly removal = removalOf;
 
   /** The peer's config state, for its row. */
   protected readonly config = configState;
@@ -807,57 +1088,71 @@ export class NetworkAccessPage {
   protected choose(filter: PeerFilter): void {
     this.filter.set(filter);
     this.confirming.set(null);
-    if (filter === 'mine') this.mineAsked.set(true);
   }
 
-  protected statusLabel(peer: PeerEntry): string {
-    return (peer.status ?? '').toLowerCase();
+  /** The joined node a machine is (its own name while the nodes are not read). */
+  protected nodeOf(peer: PeerEntry): string {
+    return this.nodeNames().get(peer.id ?? '') ?? peer.name ?? '';
   }
 
-  protected tone(peer: PeerEntry): ChipTone {
-    return statusTone(peer.status);
+  /** Only a config a person made is downloaded: the CLI, the app and the runners fetch their own. */
+  protected downloadable(device: Device): boolean {
+    return (
+      device.network === 'old' &&
+      !device.moved &&
+      !!device.peer &&
+      managementOf(device.peer) === 'MANUAL'
+    );
   }
 
-  /** A DEVICE's owner, a NODE's joined node (its own name while the nodes are not read). */
-  protected owner(peer: PeerEntry): string {
-    if (peer.kind === 'NODE') return this.nodeNames().get(peer.id ?? '') ?? peer.name ?? '';
-    return peer.ownerUserId ?? '';
-  }
-
-  /** Only a peer managed by hand downloads its config: the CLI and the runners fetch their own. */
-  protected downloadable(peer: PeerEntry): boolean {
-    return managementOf(peer) === 'MANUAL' && peer.status === 'ACTIVE';
-  }
-
-  protected downloadAction(peer: PeerEntry): Action {
+  protected downloadAction(device: Device): Action {
     return {
       label: 'Download WireGuard config',
       variant: 'muted',
-      disabled: this.pending() !== null,
-      callback: () => void this.download(peer),
+      disabled: this.pending().has(device.id),
+      callback: () => void this.download(device.id),
+    };
+  }
+
+  protected removeAction(device: Device): Action {
+    const confirming = this.confirming() === device.id;
+    return {
+      label: this.pending().has(device.id) ? 'Removing…' : confirming ? 'Remove it' : 'Remove',
+      variant: confirming ? 'danger' : 'muted',
+      disabled: this.pending().has(device.id),
+      callback: () => void (confirming ? this.remove(device) : this.confirming.set(device.id)),
     };
   }
 
   protected revokeAction(peer: PeerEntry): Action {
     const confirming = this.confirming() === peer.id;
     return {
-      label: this.pending() === peer.id ? 'Revoking…' : confirming ? 'Confirm revoke?' : 'Revoke',
+      label: this.pending().has(peer.id ?? '')
+        ? 'Revoking…'
+        : confirming
+          ? 'Confirm revoke?'
+          : 'Revoke',
       variant: confirming ? 'danger' : 'muted',
-      disabled: this.pending() !== null,
+      disabled: this.pending().has(peer.id ?? ''),
       callback: () => void (confirming ? this.revoke(peer) : this.confirming.set(peer.id ?? null)),
     };
   }
 
-  /** Reads again what failed: Mine's list, or every peer, the nodes and the edge (not a 404). */
-  protected retry(): void {
-    const failed = (read: { status(): string }) => read.status() === 'error';
-    if (this.filter() === 'mine') {
-      if (failed(this.mine)) this.mine.reload();
-      return;
-    }
-    if (failed(this.peers)) this.peers.reload();
-    if (failed(this.nodes)) this.nodes.reload();
+  /** Reads the old VPN again: its list, and the nodes and the edge where they failed (not a 404). */
+  protected retryPeers(): void {
+    this.peers.reload();
+    if (this.nodes.status() === 'error') this.nodes.reload();
     if (this.edge().status === 'error') this.edgeRead.reload();
+  }
+
+  /** Reads the new network again: its devices, and whether it takes any. */
+  protected retryEntries(): void {
+    this.entries.reload();
+    this.entrance.reload();
+  }
+
+  protected checked(event: Event): boolean {
+    return (event.target as HTMLInputElement).checked;
   }
 
   /** The text of an input event's target. */
@@ -903,81 +1198,166 @@ export class NetworkAccessPage {
         this.addFailure.set(NO_X25519);
         return;
       }
-      let peer;
+      let device;
+      const inNew = this.open();
       try {
-        peer = asCreatedPeer(
-          await this.creating.run({ body: { name, publicKey: keys.publicKey } }),
-        );
+        device = inNew
+          ? await this.register(name, keys.publicKey)
+          : await this.enroll(name, keys.publicKey);
       } catch (error) {
-        this.addFailure.set(
-          error instanceof QitsApiError
-            ? addDeviceRefusal(error.error, error.status)
-            : addDeviceRefusal(undefined, undefined),
-        );
+        const answered = error instanceof QitsApiError && !!error.status;
+        const why = answered
+          ? addDeviceRefusal(error.error, error.status)
+          : addDeviceRefusal(undefined, undefined);
+        this.addFailure.set(answered ? why : `${why} ${MAYBE_ADDED}`);
+        if (!answered) (inNew ? this.entries : this.peers).reload();
         return;
       }
-      const shownName = peer?.name || name;
-      const config = peer?.id
-        ? await PEER_APP_CONFIG.fetch({ path: { peerId: peer.id }, ...AS_TEXT }).catch(
-            () => undefined,
-          )
-        : undefined;
-      const text = config?.data as unknown;
-      if (!config || config.error !== undefined || typeof text !== 'string') {
+      if (device.config === undefined) {
         this.addFailure.set(
-          `${shownName} was added, but its config could not be read, and its private key is gone ` +
-            'with it. Revoke it and add it again.',
+          `${device.name} was added, but its config could not be read, and its private key is gone ` +
+            'with it. Remove it and add it again.',
         );
         return;
       }
       this.name.set('');
+      this.ownDns.set(false);
       this.added.set({
-        name: shownName,
-        tunnelIp: peer?.tunnelIp ?? '',
-        config: withPrivateKey(text, keys.privateKey),
+        name: device.name,
+        address: device.address,
+        config: withPrivateKey(device.config, keys.privateKey),
+        inNew,
       });
     } finally {
       this.adding.set(false);
     }
   }
 
+  /** Adds a device to the new network and reads its config; none when that read fails. */
+  private async register(name: string, publicKey: string) {
+    const made = await this.registering.run({ body: { name, publicKey }, ...IN_TIME });
+    const read = await DEVICE_CONNECTION.fetch({
+      path: { device: made?.id ?? '' },
+      ...IN_TIME,
+    }).catch(() => undefined);
+    return { name: made?.name || name, address: made?.address ?? '', config: read?.data?.config };
+  }
+
+  /** Adds a device to the old VPN and reads its config; none when that read fails. */
+  private async enroll(name: string, publicKey: string) {
+    const peer = asCreatedPeer(await this.creating.run({ body: { name, publicKey }, ...IN_TIME }));
+    const read = peer?.id
+      ? await PEER_APP_CONFIG.fetch({ path: { peerId: peer.id }, ...AS_TEXT, ...IN_TIME }).catch(
+          () => undefined,
+        )
+      : undefined;
+    const text = read?.data as unknown;
+    return {
+      name: peer?.name || name,
+      address: peer?.tunnelIp ?? '',
+      config: read && read.error === undefined && typeof text === 'string' ? text : undefined,
+    };
+  }
+
+  /** Marks a row as busy and drops what was said of it, and of others but a removal to try again. */
+  private begin(id: string): void {
+    this.pending.update((all) => new Set([...all, id]));
+    this.failures.update((all) => all.filter((failure) => failure.again && failure.id !== id));
+  }
+
+  private end(id: string): void {
+    this.pending.update((all) => new Set([...all].filter((other) => other !== id)));
+  }
+
+  private fail(failure: Failure): void {
+    this.failures.update((all) => [...all, failure]);
+  }
+
+  /**
+   * Takes a device out of both networks, whatever one of them answers. The old VPN is left out once
+   * its list is read and has no such device. The new network is left out while nothing says that it
+   * has the device and it is not known to take any; if it has it all the same, the idp takes it out
+   * there after the old entry ended.
+   */
+  private async remove(device: Device): Promise<void> {
+    const { id } = device;
+    this.confirming.set(null);
+    this.begin(id);
+    try {
+      const [old, now] = await Promise.all([
+        device.peer || this.peersFailed()
+          ? answerOf(
+              this.revoking.run({ path: { peerId: id }, ...IN_TIME }),
+              (peer) => peer?.status === 'REVOKED',
+            )
+          : null,
+        device.entry || device.moved || this.open()
+          ? answerOf(
+              this.removing.run({ path: { device: id }, ...IN_TIME }),
+              (entry) => !!entry?.removedAt,
+            )
+          : null,
+      ]);
+      const left = removalLeft(device, old, now);
+      if (left) {
+        this.fail({
+          id,
+          text: left.text,
+          note: typeof old === 'object' && old?.status === 403 && !device.peer && !left.again,
+          again: left.again ? this.againAction(device) : undefined,
+        });
+      }
+    } finally {
+      this.end(id);
+    }
+  }
+
+  /** Removes a device again, as the lists have it by then. */
+  private againAction(device: Device): Action {
+    return {
+      label: 'Try again',
+      variant: 'muted',
+      callback: () => void this.remove(this.devices().find(({ id }) => id === device.id) ?? device),
+    };
+  }
+
   private async revoke(peer: PeerEntry): Promise<void> {
     const id = peer.id;
     if (!id) return;
     this.confirming.set(null);
-    this.failure.set(null);
-    this.pending.set(id);
+    this.begin(id);
     try {
-      const peer = await this.revoking.run({ path: { peerId: id } });
+      const peer = await this.revoking.run({ path: { peerId: id }, ...IN_TIME });
       // A 2xx that does not answer the peer REVOKED is refused all the same.
       if (peer?.status !== 'REVOKED') {
-        this.failure.set(networkAccessRefusal(undefined, 200, REVOKE_FORBIDDEN));
+        this.fail({ id, text: networkAccessRefusal(undefined, 200, REVOKE_FORBIDDEN) });
       }
     } catch (error) {
-      this.failure.set(refusalOf(error, REVOKE_FORBIDDEN));
+      this.fail({ id, text: refusalOf(error, REVOKE_FORBIDDEN) });
     } finally {
-      this.pending.set(null);
+      this.end(id);
     }
   }
 
-  private async download(peer: PeerEntry): Promise<void> {
-    const id = peer.id;
-    if (!id) return;
-    this.failure.set(null);
-    this.pending.set(id);
+  private async download(id: string): Promise<void> {
+    this.begin(id);
     try {
       const { data, error, response } = await PEER_CONFIG.fetch({
         path: { peerId: id },
         ...AS_TEXT,
+        ...IN_TIME,
       });
       const text = data as unknown;
       if (error !== undefined || typeof text !== 'string') {
-        this.failure.set(networkAccessRefusal(error, response?.status, CONFIG_FORBIDDEN));
+        this.fail({
+          id,
+          text: networkAccessRefusal(error, response?.status, CONFIG_FORBIDDEN),
+        });
         return;
       }
       this.save(CONFIG_FILE, text);
     } finally {
-      this.pending.set(null);
+      this.end(id);
     }
   }
 
@@ -1000,6 +1380,57 @@ export class NetworkAccessPage {
  * interface, at most 15 characters), so it is the platform's, not the device's: `qits`.
  */
 const CONFIG_FILE = 'qits.conf';
+
+/** The fields behind a device's values, by the network it is shown from. */
+const MARKS = {
+  old: {
+    owner: { derived: ['ownerUserId'] },
+    network: { derived: ['status', 'revokeReason'] },
+    address: { derived: ['tunnelIp'] },
+    lastSeen: { derived: ['status'] },
+    hint: { derived: ['configCurrent', 'management', 'status', 'revokeReason'] },
+    removal: { derived: ['name', 'management', 'status', 'revokeReason'] },
+  },
+  new: {
+    owner: { derived: ['owner'] },
+    network: { derived: ['id'] },
+    address: { derived: ['address'] },
+    lastSeen: { derived: ['lastSeenAt'] },
+    hint: { derived: ['id'] },
+    removal: { derived: ['name', 'managed'] },
+  },
+} as const;
+
+/** Whether a list could not be read, at first or again; also while one without a value is read again. */
+function failed(read: { status(): string; hasValue(): boolean; reloadError(): unknown }): boolean {
+  const status = read.status();
+  return (
+    status === 'error' ||
+    (status === 'reloading' && !read.hasValue()) ||
+    read.reloadError() !== undefined
+  );
+}
+
+/** What a network answered to a removal; an answer that does not say it is `out` is a refusal. */
+async function answerOf<T>(
+  removal: Promise<T>,
+  out: (answer: T) => boolean,
+): Promise<RemovalAnswer> {
+  try {
+    return out(await removal)
+      ? 'out'
+      : { why: networkAccessRefusal(undefined, 200, REMOVE_FORBIDDEN), status: 200 };
+  } catch (error) {
+    if (!(error instanceof QitsApiError)) {
+      return { why: addDeviceRefusal(undefined, undefined), status: undefined };
+    }
+    if (error.status === 404) return 'absent';
+    return {
+      why: addDeviceRefusal(error.error, error.status, REMOVE_FORBIDDEN),
+      status: error.status || undefined,
+    };
+  }
+}
 
 /** Why a mutation was refused, for a person: its `QitsApiError`'s status and body, else unreachable. */
 function refusalOf(error: unknown, forbidden: string): string {

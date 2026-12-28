@@ -1,4 +1,4 @@
-// Runs before the browser screenshot tests (`npm run test:browser`), after check-renderer.mjs.
+// Runs before the browser screenshot tests (`pnpm run test:browser`), after check-renderer.mjs.
 //
 // The baselines (reference screenshots, UI freezes) are gitignored files; git holds only their
 // references under `.baselines/` (qits-3013). A compare run needs the files, so this runs
@@ -10,7 +10,7 @@
 // - With QITS_BASELINES_PULL=0: do nothing. The opt-out for offline runs; the baselines already in
 //   the working tree are compared as they are.
 // - When `qits` is missing or its CLI has no `artifacts baselines` (older than qits-3013): refuse and
-//   name `npm run baselines:pull` and `qits update`.
+//   name `pnpm run baselines:pull` and `qits update`.
 // - Otherwise exit with the pull's own code.
 import { spawnSync } from 'node:child_process';
 
@@ -24,7 +24,7 @@ const fail = (message) => {
 };
 const needsCli =
   'The baselines come from the blob store through a `qits` CLI that has `artifacts baselines` ' +
-  '(run `qits update`), then `npm run baselines:pull`. Offline, set QITS_BASELINES_PULL=0.';
+  '(run `qits update`), then `pnpm run baselines:pull`. Offline, set QITS_BASELINES_PULL=0.';
 
 const result = spawnSync('qits', ['artifacts', 'baselines', 'pull'], {
   stdio: ['inherit', 'inherit', 'pipe'],

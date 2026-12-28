@@ -1,14 +1,18 @@
 import { qitsOperation } from '@qits/angular';
 import {
   acceptSuggestion,
+  createDevice,
   createJoinToken,
   createNodeSwarm,
   deleteDirectConnection,
   dismissSuggestion,
   getContainer,
+  getDeviceConnection,
+  getDeviceEntrance,
   getNode,
   giveUpContainer,
   listContainers,
+  listDevices,
   listDirectConnections,
   listNodePaths,
   listNodeResources,
@@ -21,6 +25,7 @@ import {
   putMemoryLimit,
   putPublicAddresses,
   putSwarmSubnet,
+  removeDevice,
   removeNode,
   removeOrphan,
   revokeJoinToken,
@@ -30,10 +35,12 @@ import {
 import {
   ACTED_CONTAINER,
   CREATE_JOIN_TOKEN,
+  CREATED_DEVICE,
   DECIDED_SUGGESTION,
   DEFINED_DIRECT,
   EDITED_NODE,
   LIST_CONTAINERS,
+  LIST_DEVICES,
   LIST_DIRECT,
   LIST_NODE_NAMES,
   LIST_NODES,
@@ -44,7 +51,10 @@ import {
   LIST_SUGGESTED,
   NODES_REFUSAL,
   READ_CONTAINER,
+  READ_DEVICE_CONNECTION,
+  READ_DEVICE_ENTRANCE,
   READ_NODE,
+  REMOVED_DEVICE,
   REMOVED_ORPHAN,
   REQUESTED_SWITCH,
   SET_SUBNET,
@@ -362,4 +372,71 @@ export const NODE_SWARM_CREATE = qitsOperation({
   call: createNodeSwarm,
   consumes: REQUESTED_SWITCH,
   errorConsumes: SWITCH_REFUSAL,
+});
+
+/**
+ * The devices of the new network (`GET /nodes/api/devices`, qits-5348), for the Network access page:
+ * an admin's answer has everybody's, a person's their own; `?removed=true` has the removed ones too.
+ * 403 `people-only` for an agent without an admin's role.
+ */
+export const DEVICE_LIST = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listDevices',
+  method: 'GET',
+  call: listDevices,
+  consumes: LIST_DEVICES,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * The entrance for devices (`GET /nodes/api/device-entrance`, qits-5348). While it is off, `node` is
+ * null, and no device can connect to the new network.
+ */
+export const DEVICE_ENTRANCE = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'getDeviceEntrance',
+  method: 'GET',
+  call: getDeviceEntrance,
+  consumes: READ_DEVICE_ENTRANCE,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Adds a device of the visitor's own (`POST /nodes/api/devices`, qits-5348): its name and public key.
+ * 400 `invalid-request`; 409 `name-taken`, `key-in-use`, `key-removed`, `too-many-devices` and
+ * `owner-deleted`; 429 `too-many-additions`; 503 `network-full`; each in the service's own words.
+ */
+export const DEVICE_CREATE = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'createDevice',
+  method: 'POST',
+  call: createDevice,
+  consumes: CREATED_DEVICE,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * A device's WireGuard config (`GET /nodes/api/devices/{device}/connection`, qits-5348), a read on a
+ * press. 404 `unknown-device`, 409 `no-entrance` and `device-removed`.
+ */
+export const DEVICE_CONNECTION = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'getDeviceConnection',
+  method: 'GET',
+  call: getDeviceConnection,
+  consumes: READ_DEVICE_CONNECTION,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Removes a device from the new network for good (`DELETE /nodes/api/devices/{device}`, qits-5348);
+ * may be repeated. 404 `unknown-device`.
+ */
+export const DEVICE_REMOVE = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'removeDevice',
+  method: 'DELETE',
+  call: removeDevice,
+  consumes: REMOVED_DEVICE,
+  errorConsumes: NODES_REFUSAL,
 });
