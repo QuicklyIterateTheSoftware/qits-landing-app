@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ClaimPeerData, ClaimPeerErrors, ClaimPeerResponses, CreatePeerData, CreatePeerErrors, CreatePeerResponses, DeletePrivateEdgeData, DeletePrivateEdgeErrors, DeletePrivateEdgeResponses, EnrollPeerData, EnrollPeerErrors, EnrollPeerResponses, GetCompanionData, GetCompanionErrors, GetCompanionResponses, GetEdgePeersData, GetEdgePeersErrors, GetEdgePeersResponses, GetNodeData, GetNodeErrors, GetNodeResponses, GetNodesData, GetNodesErrors, GetNodesResponses, GetNodeTunnelAnswerData, GetNodeTunnelAnswerErrors, GetNodeTunnelAnswerResponses, GetNodeTunnelData, GetNodeTunnelErrors, GetNodeTunnelResponses, GetPeerAppConfigData, GetPeerAppConfigErrors, GetPeerAppConfigResponses, GetPeerConfigData, GetPeerConfigErrors, GetPeerConfigResponses, GetPeerData, GetPeerErrors, GetPeerListsData, GetPeerListsErrors, GetPeerListsResponses, GetPeerResponses, GetPeersData, GetPeersErrors, GetPeersResponses, GetPeerTunnelData, GetPeerTunnelErrors, GetPeerTunnelResponses, GetPrivateEdgeData, GetPrivateEdgeErrors, GetPrivateEdgeResponses, HandOverPeerData, HandOverPeerErrors, HandOverPeerResponses, JoinNodeData, JoinNodeErrors, JoinNodeResponses, ReportPrivateEdgeData, ReportPrivateEdgeErrors, ReportPrivateEdgeResponses, RevokePeerData, RevokePeerErrors, RevokePeerResponses } from './types.gen';
+import type { ClaimPeerData, ClaimPeerErrors, ClaimPeerResponses, CreatePeerData, CreatePeerErrors, CreatePeerResponses, DeletePrivateEdgeData, DeletePrivateEdgeErrors, DeletePrivateEdgeResponses, EndMovedPeerData, EndMovedPeerErrors, EndMovedPeerResponses, EnrollPeerData, EnrollPeerErrors, EnrollPeerResponses, GetCompanionData, GetCompanionErrors, GetCompanionResponses, GetEdgePeersData, GetEdgePeersErrors, GetEdgePeersResponses, GetNodeData, GetNodeErrors, GetNodeResponses, GetNodesData, GetNodesErrors, GetNodesResponses, GetNodeTunnelAnswerData, GetNodeTunnelAnswerErrors, GetNodeTunnelAnswerResponses, GetNodeTunnelData, GetNodeTunnelErrors, GetNodeTunnelResponses, GetPeerAppConfigData, GetPeerAppConfigErrors, GetPeerAppConfigResponses, GetPeerConfigData, GetPeerConfigErrors, GetPeerConfigResponses, GetPeerData, GetPeerErrors, GetPeerListsData, GetPeerListsErrors, GetPeerListsResponses, GetPeerResponses, GetPeersData, GetPeersErrors, GetPeersResponses, GetPeerTunnelData, GetPeerTunnelErrors, GetPeerTunnelResponses, GetPrivateEdgeData, GetPrivateEdgeErrors, GetPrivateEdgeResponses, JoinNodeData, JoinNodeErrors, JoinNodeResponses, PutUploadLimitData, PutUploadLimitErrors, PutUploadLimitResponses, ReportPrivateEdgeData, ReportPrivateEdgeErrors, ReportPrivateEdgeResponses, RevokePeerData, RevokePeerErrors, RevokePeerResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -28,24 +28,13 @@ export const getCompanion = <ThrowOnError extends boolean = false>(options?: Opt
 });
 
 /**
- * qits-onboarding registers an ACTIVE device for an owner and gets its tunnel parameters
+ * qits-idp registers an ACTIVE device for an owner and gets its tunnel parameters
+ *
+ * qits-idp may ask again: the same owner and public key get the device they have already, whatever the name. One that was revoked is not registered again.
  */
 export const enrollPeer = <ThrowOnError extends boolean = false>(options: Options<EnrollPeerData, ThrowOnError>): RequestResult<EnrollPeerResponses, EnrollPeerErrors, ThrowOnError> => (options.client ?? client).post<EnrollPeerResponses, EnrollPeerErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/network-access/api/enrollments',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * qits-onboarding hands an enrolled device to its new owner
- */
-export const handOverPeer = <ThrowOnError extends boolean = false>(options: Options<HandOverPeerData, ThrowOnError>): RequestResult<HandOverPeerResponses, HandOverPeerErrors, ThrowOnError> => (options.client ?? client).post<HandOverPeerResponses, HandOverPeerErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/network-access/api/enrollments/{peerId}/owner',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -170,11 +159,20 @@ export const getPeerConfig = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
- * Revoke a peer; idempotent on a revoked one
+ * Revoke a peer; idempotent on a revoked one, but one that ended as MOVED becomes REVOKED and is published again
  */
 export const revokePeer = <ThrowOnError extends boolean = false>(options: Options<RevokePeerData, ThrowOnError>): RequestResult<RevokePeerResponses, RevokePeerErrors, ThrowOnError> => (options.client ?? client).post<RevokePeerResponses, RevokePeerErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/network-access/api/peers/{peerId}/revoke',
+    ...options
+});
+
+/**
+ * End the entry of a device that moved to the nodes with its id and key, so that it stays signed in; idempotent on a revoked one
+ */
+export const endMovedPeer = <ThrowOnError extends boolean = false>(options: Options<EndMovedPeerData, ThrowOnError>): RequestResult<EndMovedPeerResponses, EndMovedPeerErrors, ThrowOnError> => (options.client ?? client).post<EndMovedPeerResponses, EndMovedPeerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/network-access/api/peers/{peerId}/moved',
     ...options
 });
 
@@ -211,6 +209,19 @@ export const deletePrivateEdge = <ThrowOnError extends boolean = false>(options:
 export const reportPrivateEdge = <ThrowOnError extends boolean = false>(options: Options<ReportPrivateEdgeData, ThrowOnError>): RequestResult<ReportPrivateEdgeResponses, ReportPrivateEdgeErrors, ThrowOnError> => (options.client ?? client).put<ReportPrivateEdgeResponses, ReportPrivateEdgeErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/network-access/api/private-edges/{application}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Limit what the nodes behind one internet address send together over an edge; the edge gets it with its peers
+ */
+export const putUploadLimit = <ThrowOnError extends boolean = false>(options: Options<PutUploadLimitData, ThrowOnError>): RequestResult<PutUploadLimitResponses, PutUploadLimitErrors, ThrowOnError> => (options.client ?? client).put<PutUploadLimitResponses, PutUploadLimitErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/network-access/api/private-edges/{application}/upload-limit',
     ...options,
     headers: {
         'Content-Type': 'application/json',

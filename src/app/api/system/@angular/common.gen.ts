@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddTargetMaintenanceScheduleData, AddTargetMaintenanceScheduleResponse, CancelLeaseExecData, CancelLeaseExecResponse, CancelTargetSignInData, CancelTargetSignInResponse, CheckTargetRegistrationData, CheckTargetRegistrationResponse, ClaimLeaseData, ClaimLeaseResponse, ClearTargetMaintenanceData, ClearTargetMaintenanceResponse, ClearTargetMirrorImageData, ClearTargetMirrorImageResponse, ClearTargetRunnerImageData, ClearTargetRunnerImageResponse, CloseTerminalData, CloseTerminalResponse, CreateLeaseData, CreateLeaseResponse, CreateTargetData, CreateTargetResponse, DeleteReleasePreparerData, DeleteReleasePreparerResponse, DeleteTargetData, DeleteTargetResponse, EndLeaseData, EndLeaseResponse, ExecInTargetContainerData, ExecInTargetContainerResponse, GcTargetBuildCacheData, GcTargetBuildCacheResponse, GcTargetImagesData, GcTargetImagesResponse, GcTargetVolumesData, GcTargetVolumesResponse, GetContainerLogsData, GetContainerLogsResponse, GetLeaseData, GetLeaseExecData, GetLeaseExecResponse, GetLeaseResponse, GetNodeContainerData, GetNodeContainerResponse, GetOverviewData, GetOverviewResponse, GetReleasePreparerData, GetReleasePreparerResponse, GetSwarmConfigData, GetSwarmConfigResponse, GetSwarmNodeData, GetSwarmNodeResponse, GetSwarmServiceData, GetSwarmServiceResponse, GetTargetCapacityData, GetTargetCapacityResponse, GetTargetData, GetTargetHealthData, GetTargetInstallScriptData, GetTargetInstallScriptResponse, GetTargetResponse, GetTargetSignInData, GetTargetSignInResponse, GetTargetsUsageData, GetTargetsUsageResponse, GetTerminalData, GetTerminalResponse, GreenlightTargetData, GreenlightTargetResponse, HoldWorkVolumeData, HoldWorkVolumeResponse, InspectTargetContainerData, InspectTargetContainerResponse, InspectTargetVolumeData, InspectTargetVolumeResponse, LeaseExecLogPageData, LeaseExecLogPageResponse, LeaseLogPageData, LeaseLogPageResponse, LeaseLogsData, ListLeaseExecsData, ListLeaseExecsResponse, ListLeasesData, ListLeasesResponse, ListNodeContainersData, ListNodeContainersResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodeNetworksData, ListNodeNetworksResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListRunnerImagePinsData, ListRunnerImagePinsResponse, ListSwarmConfigsData, ListSwarmConfigsResponse, ListSwarmNodesData, ListSwarmNodesResponse, ListSwarmNodeTasksData, ListSwarmNodeTasksResponse, ListSwarmSecretsData, ListSwarmSecretsResponse, ListSwarmServicesData, ListSwarmServicesResponse, ListTargetContainersData, ListTargetContainersResponse, ListTargetMaintenanceSchedulesData, ListTargetMaintenanceSchedulesResponse, ListTargetsData, ListTargetsResponse, ListTargetVolumesData, ListTargetVolumesResponse, ListTerminalsData, ListTerminalsResponse, ListWarmImagesData, ListWarmImagesResponse, ListWorkVolumesData, ListWorkVolumesResponse, OpenTerminalData, OpenTerminalResponse, PatchTargetData, PatchTargetResponse, PurgeWorkVolumeAsOperatorData, PurgeWorkVolumeAsOperatorResponse, PurgeWorkVolumeData, PurgeWorkVolumeResponse, PutReleasePreparerData, PutReleasePreparerResponse, RecalculateTargetSlotsData, RecalculateTargetSlotsResponse, RefreshLeaseData, RefreshLeaseResponse, RegisterTargetData, RegisterTargetResponse, RemoveTargetContainerData, RemoveTargetContainerResponse, RemoveTargetMaintenanceScheduleData, RemoveTargetMaintenanceScheduleResponse, ReplaceLeaseSpecData, ReplaceLeaseSpecResponse, ReportLeaseData, ReportLeaseResponse, RequestTargetHealthCheckData, RequestTargetHealthCheckResponse, RequestTargetLoginCheckData, ResetTargetNodeMirrorData, ResetTargetNodeMirrorResponse, ResizeLeaseMemoryData, ResizeLeaseMemoryResponse, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenResponse, SetLeasePriorityData, SetLeasePriorityResponse, SetTargetMaintenanceData, SetTargetMaintenanceResponse, SetTargetMirrorImageData, SetTargetMirrorImageResponse, SetTargetRunnerImageData, SetTargetRunnerImageResponse, StartLeaseExecData, StartLeaseExecResponse, StartTargetSignInData, StartTargetSignInResponse, StopTargetContainerData, StopTargetContainerResponse, SubmitTargetSignInCodeData, SubmitTargetSignInCodeResponse, TargetAuditData, TargetAuditResponse, TargetContainerLogsData, TargetDiskUsageData, TargetDiskUsageResponse, TargetVolumeSizesData, TargetVolumeSizesResponse } from '../types.gen';
+import type { AddTargetMaintenanceScheduleData, AddTargetMaintenanceScheduleResponse, BeginLeaseImageBuildData, BeginLeaseImageBuildResponse, CancelTargetSignInData, CancelTargetSignInResponse, CheckTargetRegistrationData, CheckTargetRegistrationResponse, ClearTargetMaintenanceData, ClearTargetMaintenanceResponse, ClearTargetMirrorImageData, ClearTargetMirrorImageResponse, ClearTargetRunnerImageData, ClearTargetRunnerImageResponse, CloseTerminalData, CloseTerminalResponse, CreateLeaseData, CreateLeaseResponse, CreateTargetData, CreateTargetResponse, DeleteReleasePreparerData, DeleteReleasePreparerResponse, DeleteTargetData, DeleteTargetResponse, EndLeaseData, EndLeaseImageBuildData, EndLeaseImageBuildResponse, EndLeaseResponse, ExecInTargetContainerData, ExecInTargetContainerResponse, GcTargetBuildCacheData, GcTargetBuildCacheResponse, GcTargetImagesData, GcTargetImagesResponse, GcTargetVolumesData, GcTargetVolumesResponse, GetContainerLogsData, GetContainerLogsResponse, GetLeaseData, GetLeaseResponse, GetNodeContainerData, GetNodeContainerResponse, GetOverviewData, GetOverviewResponse, GetReleasePreparerData, GetReleasePreparerResponse, GetSwarmConfigData, GetSwarmConfigResponse, GetSwarmNodeData, GetSwarmNodeResponse, GetSwarmServiceData, GetSwarmServiceResponse, GetTargetCapacityData, GetTargetCapacityResponse, GetTargetData, GetTargetDiskHistoryData, GetTargetDiskHistoryResponse, GetTargetHealthData, GetTargetInstallScriptData, GetTargetInstallScriptResponse, GetTargetResponse, GetTargetSignInData, GetTargetSignInResponse, GetTargetsUsageData, GetTargetsUsageResponse, GetTerminalData, GetTerminalResponse, GreenlightTargetData, GreenlightTargetResponse, HoldWorkVolumeData, HoldWorkVolumeResponse, InspectTargetContainerData, InspectTargetContainerResponse, InspectTargetVolumeData, InspectTargetVolumeResponse, LeaseLogPageData, LeaseLogPageResponse, LeaseLogsData, ListImagesInUseData, ListImagesInUseResponse, ListLeasesData, ListLeasesResponse, ListNodeContainersData, ListNodeContainersResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodeNetworksData, ListNodeNetworksResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListRunnerImagePinsData, ListRunnerImagePinsResponse, ListSwarmConfigsData, ListSwarmConfigsResponse, ListSwarmNodesData, ListSwarmNodesResponse, ListSwarmNodeTasksData, ListSwarmNodeTasksResponse, ListSwarmSecretsData, ListSwarmSecretsResponse, ListSwarmServicesData, ListSwarmServicesResponse, ListTargetContainersData, ListTargetContainersResponse, ListTargetMaintenanceSchedulesData, ListTargetMaintenanceSchedulesResponse, ListTargetsData, ListTargetsResponse, ListTargetVolumesData, ListTargetVolumesResponse, ListTerminalsData, ListTerminalsResponse, ListWarmImagesData, ListWarmImagesResponse, ListWorkVolumesData, ListWorkVolumesResponse, OpenTerminalData, OpenTerminalResponse, PatchTargetData, PatchTargetResponse, PauseTargetTunnelData, PauseTargetTunnelResponse, PurgeWorkVolumeAsOperatorData, PurgeWorkVolumeAsOperatorResponse, PurgeWorkVolumeData, PurgeWorkVolumeResponse, PutReleasePreparerData, PutReleasePreparerResponse, RecalculateTargetSlotsData, RecalculateTargetSlotsResponse, RefreshLeaseData, RefreshLeaseResponse, RegisterTargetData, RegisterTargetResponse, RemoveTargetContainerData, RemoveTargetContainerResponse, RemoveTargetMaintenanceScheduleData, RemoveTargetMaintenanceScheduleResponse, ReplaceLeaseSpecData, ReplaceLeaseSpecResponse, RequestTargetHealthCheckData, RequestTargetHealthCheckResponse, RequestTargetLoginCheckData, ResetTargetNodeMirrorData, ResetTargetNodeMirrorResponse, ResizeLeaseMemoryData, ResizeLeaseMemoryResponse, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenResponse, SetLeasePriorityData, SetLeasePriorityResponse, SetTargetMaintenanceData, SetTargetMaintenanceResponse, SetTargetMirrorImageData, SetTargetMirrorImageResponse, SetTargetRunnerImageData, SetTargetRunnerImageResponse, StartTargetSignInData, StartTargetSignInResponse, StopTargetContainerData, StopTargetContainerResponse, StreamLiveData, StreamLiveResponse, SubmitTargetSignInCodeData, SubmitTargetSignInCodeResponse, TakeTargetUsesAwayData, TakeTargetUsesAwayResponse, TargetAuditData, TargetAuditResponse, TargetContainerLogsData, TargetDiskUsageData, TargetDiskUsageResponse, TargetVolumeSizesData, TargetVolumeSizesResponse } from '../types.gen';
 
 /**
  * Leases, oldest first; a service sees its own
@@ -19,7 +19,7 @@ export const listLeasesRequest = <ThrowOnError extends boolean = false>(options?
 });
 
 /**
- * Ask for a slot of the caller's type; QUEUED until granted. An ADHOC lease waits QUEUED without a limit until its holder claims it (qits-4754)
+ * Ask for a slot of the caller's type; QUEUED until granted
  */
 export const createLeaseRequest = <ThrowOnError extends boolean = false>(options: Options<CreateLeaseData, ThrowOnError>): HttpRequest<CreateLeaseResponse> => (options?.client ?? client).requestOptions<CreateLeaseResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -49,52 +49,22 @@ export const getLeaseRequest = <ThrowOnError extends boolean = false>(options: O
 });
 
 /**
- * The lease's commands, oldest first, their states read from the runner; with `key`, only the command started with that key
+ * End an image build. Idempotent, for a build nobody began and a lease that ENDED too
  */
-export const listLeaseExecsRequest = <ThrowOnError extends boolean = false>(options: Options<ListLeaseExecsData, ThrowOnError>): HttpRequest<ListLeaseExecsResponse> => (options?.client ?? client).requestOptions<ListLeaseExecsResponse, ThrowOnError>({
+export const endLeaseImageBuildRequest = <ThrowOnError extends boolean = false>(options: Options<EndLeaseImageBuildData, ThrowOnError>): HttpRequest<EndLeaseImageBuildResponse> => (options?.client ?? client).requestOptions<EndLeaseImageBuildResponse, ThrowOnError>({
     responseStyle: 'data',
-    method: 'GET',
-    url: '/system/api/leases/{id}/execs',
+    method: 'DELETE',
+    url: '/system/api/leases/{id}/image-builds/{buildId}',
     ...options
 });
 
 /**
- * Start a command in a RUNNING RELEASE lease; it runs on in the background
+ * Begin an image build in a RUNNING RELEASE lease: ask for its node's shared builder. A repeat for a build that has not ended answers the same
  */
-export const startLeaseExecRequest = <ThrowOnError extends boolean = false>(options: Options<StartLeaseExecData, ThrowOnError>): HttpRequest<StartLeaseExecResponse> => (options?.client ?? client).requestOptions<StartLeaseExecResponse, ThrowOnError>({
+export const beginLeaseImageBuildRequest = <ThrowOnError extends boolean = false>(options: Options<BeginLeaseImageBuildData, ThrowOnError>): HttpRequest<BeginLeaseImageBuildResponse> => (options?.client ?? client).requestOptions<BeginLeaseImageBuildResponse, ThrowOnError>({
     responseStyle: 'data',
-    method: 'POST',
-    url: '/system/api/leases/{id}/execs',
-    ...options
-});
-
-/**
- * One command, its state read from the runner
- */
-export const getLeaseExecRequest = <ThrowOnError extends boolean = false>(options: Options<GetLeaseExecData, ThrowOnError>): HttpRequest<GetLeaseExecResponse> => (options?.client ?? client).requestOptions<GetLeaseExecResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/system/api/leases/{id}/execs/{execId}',
-    ...options
-});
-
-/**
- * Cancel a command: TERM to its process group, KILL 10 s later. One that ended is answered as it is
- */
-export const cancelLeaseExecRequest = <ThrowOnError extends boolean = false>(options: Options<CancelLeaseExecData, ThrowOnError>): HttpRequest<CancelLeaseExecResponse> => (options?.client ?? client).requestOptions<CancelLeaseExecResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/system/api/leases/{id}/execs/{execId}/cancel',
-    ...options
-});
-
-/**
- * One page of a command's log from byte `cursor`: at most 256 KiB, secrets redacted. Read while the lease runs
- */
-export const leaseExecLogPageRequest = <ThrowOnError extends boolean = false>(options: Options<LeaseExecLogPageData, ThrowOnError>): HttpRequest<LeaseExecLogPageResponse> => (options?.client ?? client).requestOptions<LeaseExecLogPageResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/system/api/leases/{id}/execs/{execId}/log-page',
+    method: 'PUT',
+    url: '/system/api/leases/{id}/image-builds/{buildId}',
     ...options
 });
 
@@ -149,32 +119,31 @@ export const refreshLeaseRequest = <ThrowOnError extends boolean = false>(option
 });
 
 /**
- * Claim an ADHOC lease and get its spec (qits-4754). Only its holder may, with the token they got by signing in: no role alone opens it, not an operator's and not the owner app's, nor a token of an agent, a desk or a service. The lease becomes GRANTED. The same claimant may claim again while it is GRANTED or RUNNING and gets the same answer. Report RUNNING within the grace time (10 minutes), and keep reporting
- */
-export const claimLeaseRequest = <ThrowOnError extends boolean = false>(options: Options<ClaimLeaseData, ThrowOnError>): HttpRequest<ClaimLeaseResponse> => (options?.client ?? client).requestOptions<ClaimLeaseResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/system/api/leases/{id}/claim',
-    ...options
-});
-
-/**
- * Say what a claimed ADHOC lease's container does (qits-4754). Only its holder may, with the claimant of the claim. Without a report for the grace time (QITS_SYSTEM_LEASES_ADHOC_REPORT_GRACE, 10 minutes) the lease ends. Read the answer's state: ENDING asks for the container to be stopped and ENDED to be reported
- */
-export const reportLeaseRequest = <ThrowOnError extends boolean = false>(options: Options<ReportLeaseData, ThrowOnError>): HttpRequest<ReportLeaseResponse> => (options?.client ?? client).requestOptions<ReportLeaseResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/system/api/leases/{id}/report',
-    ...options
-});
-
-/**
  * Roll a lease: the runner recreates its container
  */
 export const replaceLeaseSpecRequest = <ThrowOnError extends boolean = false>(options: Options<ReplaceLeaseSpecData, ThrowOnError>): HttpRequest<ReplaceLeaseSpecResponse> => (options?.client ?? client).requestOptions<ReplaceLeaseSpecResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'PUT',
     url: '/system/api/leases/{id}/spec',
+    ...options
+});
+
+/**
+ * Every change of a lease, as it happens (Server-Sent Events); a service sees its own
+ *
+ * First every lease that listLeases answers for the same caller and filters, then a frame
+ * "ready", then each change of a lease after its commit. The data of a frame is one JSON object:
+ * {"kind":"lease","id":"...","row":{...}} with the Lease of listLeases as its row,
+ * {"kind":"lease","id":"...","gone":true} for a lease that left the filter, {"kind":"ready"}, and
+ * {"kind":"ping"} every 25 seconds. There is no replay. A lease that ends sends its last state, ENDED;
+ * one that ended while the reader was away is not among those before "ready", and getLease still
+ * answers its last state. The stream ends when the caller's token expires. Ignore a kind you do
+ * not know.
+ */
+export const streamLiveRequest = <ThrowOnError extends boolean = false>(options?: Options<StreamLiveData, ThrowOnError>): HttpRequest<StreamLiveResponse> => (options?.client ?? client).requestOptions<StreamLiveResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/system/api/live',
     ...options
 });
 
@@ -367,6 +336,18 @@ export const listRunnerImagePinsRequest = <ThrowOnError extends boolean = false>
     responseStyle: 'data',
     method: 'GET',
     url: '/system/api/pins',
+    ...options
+});
+
+/**
+ * The images containers on the targets use, for the registry gc (qits-5448)
+ *
+ * Every tag and digest of the platform's own registry that a container on a target uses, whoever started the container and whether it runs or is stopped. Every connected target is asked now; one that is not connected counts with the last list it gave. qits-orchestrator's registry gc keeps all of them. These are no deployed versions: GET /system/api/pins has those
+ */
+export const listImagesInUseRequest = <ThrowOnError extends boolean = false>(options?: Options<ListImagesInUseData, ThrowOnError>): HttpRequest<ListImagesInUseResponse> => (options?.client ?? client).requestOptions<ListImagesInUseResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/system/api/pins/images-in-use',
     ...options
 });
 
@@ -613,6 +594,18 @@ export const greenlightTargetRequest = <ThrowOnError extends boolean = false>(op
 });
 
 /**
+ * The free disk of a target over the last hours, up to 10 days (qits-5566)
+ *
+ * The lowest free bytes in every five minutes, oldest first. Five minutes in which the target sent nothing are missing. GET /system/api/targets/usage has the disk as it is now
+ */
+export const getTargetDiskHistoryRequest = <ThrowOnError extends boolean = false>(options: Options<GetTargetDiskHistoryData, ThrowOnError>): HttpRequest<GetTargetDiskHistoryResponse> => (options?.client ?? client).requestOptions<GetTargetDiskHistoryResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/system/api/targets/{id}/disk-history',
+    ...options
+});
+
+/**
  * A target's newest settled health check
  */
 export const getTargetHealthRequest = <ThrowOnError extends boolean = false>(options: Options<GetTargetHealthData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
@@ -629,6 +622,26 @@ export const requestTargetHealthCheckRequest = <ThrowOnError extends boolean = f
     responseStyle: 'data',
     method: 'POST',
     url: '/system/api/targets/{id}/healthcheck',
+    ...options
+});
+
+/**
+ * Take the old node tunnel of the target's machine away for some minutes (nodes-15)
+ */
+export const pauseTargetTunnelRequest = <ThrowOnError extends boolean = false>(options: Options<PauseTargetTunnelData, ThrowOnError>): HttpRequest<PauseTargetTunnelResponse> => (options?.client ?? client).requestOptions<PauseTargetTunnelResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/system/api/targets/{id}/tunnel-pause',
+    ...options
+});
+
+/**
+ * Take the routes of the shared networks away on the target's machine (nodes-15)
+ */
+export const takeTargetUsesAwayRequest = <ThrowOnError extends boolean = false>(options: Options<TakeTargetUsesAwayData, ThrowOnError>): HttpRequest<TakeTargetUsesAwayResponse> => (options?.client ?? client).requestOptions<TakeTargetUsesAwayResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/system/api/targets/{id}/use-off',
     ...options
 });
 
@@ -919,7 +932,7 @@ export const listLeasesResource = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Ask for a slot of the caller's type; QUEUED until granted. An ADHOC lease waits QUEUED without a limit until its holder claims it (qits-4754)
+ * Ask for a slot of the caller's type; QUEUED until granted
  */
 export const createLeaseResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateLeaseData, ThrowOnError> | undefined) => httpResource<CreateLeaseResponse>(() => {
     const opts = options ? options() : undefined;
@@ -943,43 +956,19 @@ export const getLeaseResource = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * The lease's commands, oldest first, their states read from the runner; with `key`, only the command started with that key
+ * End an image build. Idempotent, for a build nobody began and a lease that ENDED too
  */
-export const listLeaseExecsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListLeaseExecsData, ThrowOnError> | undefined) => httpResource<ListLeaseExecsResponse>(() => {
+export const endLeaseImageBuildResource = <ThrowOnError extends boolean = false>(options: () => Options<EndLeaseImageBuildData, ThrowOnError> | undefined) => httpResource<EndLeaseImageBuildResponse>(() => {
     const opts = options ? options() : undefined;
-    return opts ? listLeaseExecsRequest(opts) : undefined;
+    return opts ? endLeaseImageBuildRequest(opts) : undefined;
 });
 
 /**
- * Start a command in a RUNNING RELEASE lease; it runs on in the background
+ * Begin an image build in a RUNNING RELEASE lease: ask for its node's shared builder. A repeat for a build that has not ended answers the same
  */
-export const startLeaseExecResource = <ThrowOnError extends boolean = false>(options: () => Options<StartLeaseExecData, ThrowOnError> | undefined) => httpResource<StartLeaseExecResponse>(() => {
+export const beginLeaseImageBuildResource = <ThrowOnError extends boolean = false>(options: () => Options<BeginLeaseImageBuildData, ThrowOnError> | undefined) => httpResource<BeginLeaseImageBuildResponse>(() => {
     const opts = options ? options() : undefined;
-    return opts ? startLeaseExecRequest(opts) : undefined;
-});
-
-/**
- * One command, its state read from the runner
- */
-export const getLeaseExecResource = <ThrowOnError extends boolean = false>(options: () => Options<GetLeaseExecData, ThrowOnError> | undefined) => httpResource<GetLeaseExecResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? getLeaseExecRequest(opts) : undefined;
-});
-
-/**
- * Cancel a command: TERM to its process group, KILL 10 s later. One that ended is answered as it is
- */
-export const cancelLeaseExecResource = <ThrowOnError extends boolean = false>(options: () => Options<CancelLeaseExecData, ThrowOnError> | undefined) => httpResource<CancelLeaseExecResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? cancelLeaseExecRequest(opts) : undefined;
-});
-
-/**
- * One page of a command's log from byte `cursor`: at most 256 KiB, secrets redacted. Read while the lease runs
- */
-export const leaseExecLogPageResource = <ThrowOnError extends boolean = false>(options: () => Options<LeaseExecLogPageData, ThrowOnError> | undefined) => httpResource<LeaseExecLogPageResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? leaseExecLogPageRequest(opts) : undefined;
+    return opts ? beginLeaseImageBuildRequest(opts) : undefined;
 });
 
 /**
@@ -1023,27 +1012,28 @@ export const refreshLeaseResource = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * Claim an ADHOC lease and get its spec (qits-4754). Only its holder may, with the token they got by signing in: no role alone opens it, not an operator's and not the owner app's, nor a token of an agent, a desk or a service. The lease becomes GRANTED. The same claimant may claim again while it is GRANTED or RUNNING and gets the same answer. Report RUNNING within the grace time (10 minutes), and keep reporting
- */
-export const claimLeaseResource = <ThrowOnError extends boolean = false>(options: () => Options<ClaimLeaseData, ThrowOnError> | undefined) => httpResource<ClaimLeaseResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? claimLeaseRequest(opts) : undefined;
-});
-
-/**
- * Say what a claimed ADHOC lease's container does (qits-4754). Only its holder may, with the claimant of the claim. Without a report for the grace time (QITS_SYSTEM_LEASES_ADHOC_REPORT_GRACE, 10 minutes) the lease ends. Read the answer's state: ENDING asks for the container to be stopped and ENDED to be reported
- */
-export const reportLeaseResource = <ThrowOnError extends boolean = false>(options: () => Options<ReportLeaseData, ThrowOnError> | undefined) => httpResource<ReportLeaseResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? reportLeaseRequest(opts) : undefined;
-});
-
-/**
  * Roll a lease: the runner recreates its container
  */
 export const replaceLeaseSpecResource = <ThrowOnError extends boolean = false>(options: () => Options<ReplaceLeaseSpecData, ThrowOnError> | undefined) => httpResource<ReplaceLeaseSpecResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? replaceLeaseSpecRequest(opts) : undefined;
+});
+
+/**
+ * Every change of a lease, as it happens (Server-Sent Events); a service sees its own
+ *
+ * First every lease that listLeases answers for the same caller and filters, then a frame
+ * "ready", then each change of a lease after its commit. The data of a frame is one JSON object:
+ * {"kind":"lease","id":"...","row":{...}} with the Lease of listLeases as its row,
+ * {"kind":"lease","id":"...","gone":true} for a lease that left the filter, {"kind":"ready"}, and
+ * {"kind":"ping"} every 25 seconds. There is no replay. A lease that ends sends its last state, ENDED;
+ * one that ended while the reader was away is not among those before "ready", and getLease still
+ * answers its last state. The stream ends when the caller's token expires. Ignore a kind you do
+ * not know.
+ */
+export const streamLiveResource = <ThrowOnError extends boolean = false>(options?: () => Options<StreamLiveData, ThrowOnError> | undefined) => httpResource<StreamLiveResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? streamLiveRequest(opts) : undefined;
 });
 
 /**
@@ -1198,6 +1188,16 @@ export const getSwarmServiceResource = <ThrowOnError extends boolean = false>(op
 export const listRunnerImagePinsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListRunnerImagePinsData, ThrowOnError> | undefined) => httpResource<ListRunnerImagePinsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listRunnerImagePinsRequest(opts) : undefined;
+});
+
+/**
+ * The images containers on the targets use, for the registry gc (qits-5448)
+ *
+ * Every tag and digest of the platform's own registry that a container on a target uses, whoever started the container and whether it runs or is stopped. Every connected target is asked now; one that is not connected counts with the last list it gave. qits-orchestrator's registry gc keeps all of them. These are no deployed versions: GET /system/api/pins has those
+ */
+export const listImagesInUseResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListImagesInUseData, ThrowOnError> | undefined) => httpResource<ListImagesInUseResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listImagesInUseRequest(opts) : undefined;
 });
 
 /**
@@ -1395,6 +1395,16 @@ export const greenlightTargetResource = <ThrowOnError extends boolean = false>(o
 });
 
 /**
+ * The free disk of a target over the last hours, up to 10 days (qits-5566)
+ *
+ * The lowest free bytes in every five minutes, oldest first. Five minutes in which the target sent nothing are missing. GET /system/api/targets/usage has the disk as it is now
+ */
+export const getTargetDiskHistoryResource = <ThrowOnError extends boolean = false>(options: () => Options<GetTargetDiskHistoryData, ThrowOnError> | undefined) => httpResource<GetTargetDiskHistoryResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getTargetDiskHistoryRequest(opts) : undefined;
+});
+
+/**
  * A target's newest settled health check
  */
 export const getTargetHealthResource = <ThrowOnError extends boolean = false>(options: () => Options<GetTargetHealthData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
@@ -1408,6 +1418,22 @@ export const getTargetHealthResource = <ThrowOnError extends boolean = false>(op
 export const requestTargetHealthCheckResource = <ThrowOnError extends boolean = false>(options: () => Options<RequestTargetHealthCheckData, ThrowOnError> | undefined) => httpResource<RequestTargetHealthCheckResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? requestTargetHealthCheckRequest(opts) : undefined;
+});
+
+/**
+ * Take the old node tunnel of the target's machine away for some minutes (nodes-15)
+ */
+export const pauseTargetTunnelResource = <ThrowOnError extends boolean = false>(options: () => Options<PauseTargetTunnelData, ThrowOnError> | undefined) => httpResource<PauseTargetTunnelResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? pauseTargetTunnelRequest(opts) : undefined;
+});
+
+/**
+ * Take the routes of the shared networks away on the target's machine (nodes-15)
+ */
+export const takeTargetUsesAwayResource = <ThrowOnError extends boolean = false>(options: () => Options<TakeTargetUsesAwayData, ThrowOnError> | undefined) => httpResource<TakeTargetUsesAwayResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? takeTargetUsesAwayRequest(opts) : undefined;
 });
 
 /**

@@ -245,7 +245,7 @@ export const deletePasskey = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * List Devices
  *
- * The DEVICE tokens for the caller's own devices, newest first, whoever made them. GET /idp/api/register-tokens has all tokens, for qits:admin.
+ * The DEVICE tokens for the caller's own devices, newest first, whoever made them. GET /idp/api/register-tokens has all tokens, for qits:admin and qits:admin-agent.
  */
 export const listDeviceTokens = <ThrowOnError extends boolean = false>(options?: Options<ListDeviceTokensData, ThrowOnError>): RequestResult<ListDeviceTokensResponses, ListDeviceTokensErrors, ThrowOnError> => (options?.client ?? client).get<ListDeviceTokensResponses, ListDeviceTokensErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }, {
@@ -313,7 +313,7 @@ export const listRegisterTokens = <ThrowOnError extends boolean = false>(options
 /**
  * Mint
  *
- * Mints one register token, which registers one user until it ends. Callers: qits:admin (a person, or a service client of QITS_IDP_REGISTER_TOKEN_MINTERS) and qits-onboarding's own service client (a client_credentials bearer), which becomes minted_by. id names the token for GET /idp/api/register-tokens/{id}.
+ * Mints one register token, which registers one user until it ends. Callers: a person with qits:admin, an admin agent (qits:admin-agent), and by Basic a service client of QITS_IDP_REGISTER_TOKEN_MINTERS. minted_by says who. id names the token for GET /idp/api/register-tokens/{id}.
  */
 export const mintRegisterToken = <ThrowOnError extends boolean = false>(options?: Options<MintRegisterTokenData, ThrowOnError>): RequestResult<MintRegisterTokenResponses, MintRegisterTokenErrors, ThrowOnError> => (options?.client ?? client).post<MintRegisterTokenResponses, MintRegisterTokenErrors, ThrowOnError>({
     security: [

@@ -46,6 +46,10 @@ export type CommissionRequest1 = {
      * Seconds the token lives; omitted, it lives until deleted. At most qits.idp.token-max-expires-in-seconds, and 7200 for repo-read, which requires it.
      */
     expiresIn?: number;
+    /**
+     * The id of the person the agent works for (qits-5568). It is no claim and gives no right. The token ends when that person is deleted, and so do the open register tokens an admin agent made with it. A person who does not exist answers 409. Omitted, the token names nobody.
+     */
+    userId?: string;
 };
 
 export type CommissionResponse = {
@@ -146,11 +150,11 @@ export type Invitation = {
      */
     joinedAt: string | null;
     /**
-     * Who made it: user:<the user's id>, or the id of a service client.
+     * Who made it: user:<the user's id>, agent:<the id of an admin agent>, the id of a service client, or `the server` for one made there with the command connect-device.
      */
     mintedBy: string;
     /**
-     * The same for people: the username, or the id of a service client. A deleted user is user:<id>.
+     * For a person the username, else as mintedBy. A deleted user is user:<id>.
      */
     mintedByName: string;
     createdAt: string;
@@ -169,7 +173,7 @@ export type Invitation = {
     createdUsername: string | null;
     revokedAt: string | null;
     /**
-     * Who revoked it, as mintedBy.
+     * Who revoked it, as mintedBy, or device:<id>: the phone it was made on was removed.
      */
     revokedBy: string | null;
     /**
@@ -229,14 +233,14 @@ export type MintRequest = {
      */
     ttl?: string;
     /**
-     * true: the token also connects one device of the new person to the private network. The answer then has the links, and may take 15 seconds. qits-onboarding may not ask for it.
+     * true: the token also connects one device of the new person to the private network. The answer then has the links, and may take 15 seconds.
      */
     connect?: boolean;
 };
 
 export type MintDeviceRequest = {
     /**
-     * Whose device it is. Without it: the caller's. Only qits:admin may name somebody else, and a service client has to name a user.
+     * Whose device it is. Without it: the caller's. Only qits:admin, an admin agent and a service client may name somebody else, and the last two have to.
      */
     userId?: string;
     /**
@@ -318,14 +322,14 @@ export type ConnectionServer = {
 export type NextStep = {
     step: 'register' | 'sign-in';
     /**
-     * The page to open over the tunnel. For register the client adds ?token= with the token it holds.
+     * The page to open over the tunnel. For register the client adds #token= with the token it holds.
      */
     url: string;
 };
 
 export type JoinRefusal = {
     /**
-     * bad-request, token-refused, used-by-another-device, name-taken, revoked, too-large or try-again
+     * bad-request, token-refused, used-by-another-device, name-taken, revoked, too-many-devices, too-large or try-again
      */
     code: string;
     message: string;
@@ -472,6 +476,10 @@ export type ServiceClientView = {
      * The slug of the project that the client's service belongs to, as its token states it. Left out when it is not known.
      */
     serviceProject?: string;
+    /**
+     * true: the client's own token has the role qits:admin-agent-commissioner. The idp sets it, for qits-workspaces alone; no route does. Left out when it is false.
+     */
+    commissionsAdminAgents?: boolean;
 };
 
 export type SessionView = {
@@ -1181,7 +1189,7 @@ export type MintDeviceTokenData = {
 
 export type MintDeviceTokenErrors = {
     /**
-     * The ttl is no duration from 1m to 168h, userId is no id, a service client names no user, or the body is no JSON
+     * The ttl is no duration from 1m to 168h, userId is no id, an admin agent or a service client names no user, or the body is no JSON
      */
     400: OAuthError;
     /**
@@ -1189,7 +1197,7 @@ export type MintDeviceTokenErrors = {
      */
     401: unknown;
     /**
-     * A person without qits:admin who names somebody else, a service client that is not one of QITS_IDP_REGISTER_TOKEN_MINTERS, qits-onboarding, or a commissioned token
+     * A person without qits:admin who names somebody else, a service client that is not one of QITS_IDP_REGISTER_TOKEN_MINTERS, a commissioned token that is no admin agent's, or the app on a phone that was removed or signed out
      */
     403: OAuthError;
     /**
@@ -1197,7 +1205,7 @@ export type MintDeviceTokenErrors = {
      */
     404: OAuthError;
     /**
-     * The user has 5 open device tokens
+     * The user has 5 open device tokens, and devices use all of them
      */
     409: OAuthError;
     /**
@@ -1277,7 +1285,7 @@ export type ListRegisterTokensErrors = {
      */
     401: unknown;
     /**
-     * Not a person who holds qits:admin now (by session or bearer). Every service client is refused, and so is a commissioned token.
+     * Neither a person who holds qits:admin now (by session or bearer) nor an admin agent (qits:admin-agent) that qits-workspaces still has. Every service client is refused, and so is every other commissioned token.
      */
     403: unknown;
     /**
@@ -1306,7 +1314,7 @@ export type MintRegisterTokenData = {
 
 export type MintRegisterTokenErrors = {
     /**
-     * The ttl is no duration from 1m to 168h, qits-onboarding asks for connect, or the body is no JSON
+     * The ttl is no duration from 1m to 168h, or the body is no JSON
      */
     400: OAuthError;
     /**
@@ -1314,7 +1322,7 @@ export type MintRegisterTokenErrors = {
      */
     401: unknown;
     /**
-     * Not a person who holds qits:admin now (by session or bearer), not one of QITS_IDP_REGISTER_TOKEN_MINTERS (service clients with qits:system, by Basic; the bootstrap's by default), and not qits-onboarding's own service client by bearer. Every other service client is refused, and so is a commissioned token.
+     * Neither a person who holds qits:admin now (by session or bearer) nor an admin agent (qits:admin-agent) that qits-workspaces still has, nor one of QITS_IDP_REGISTER_TOKEN_MINTERS (service clients with qits:system, by Basic; the bootstrap's by default). Every other service client is refused, and so is every other commissioned token. Also the app on a phone that was removed or signed out.
      */
     403: unknown;
     /**
@@ -1356,7 +1364,7 @@ export type RevokeRegisterTokenErrors = {
      */
     401: unknown;
     /**
-     * Not a person who holds qits:admin now (by session or bearer). Every service client is refused, and so is a commissioned token.
+     * Neither a person who holds qits:admin now (by session or bearer) nor an admin agent (qits:admin-agent) that qits-workspaces still has. Every service client is refused, and so is every other commissioned token.
      */
     403: unknown;
     /**
@@ -1399,7 +1407,7 @@ export type GetRegisterTokenErrors = {
      */
     401: unknown;
     /**
-     * Not a person who holds qits:admin now (by session or bearer), not one of QITS_IDP_REGISTER_TOKEN_MINTERS (service clients with qits:system, by Basic; the bootstrap's by default), and not qits-onboarding's own service client by bearer. Every other service client is refused, and so is a commissioned token.
+     * Neither a person who holds qits:admin now (by session or bearer) nor an admin agent (qits:admin-agent) that qits-workspaces still has, nor one of QITS_IDP_REGISTER_TOKEN_MINTERS (service clients with qits:system, by Basic; the bootstrap's by default). Every other service client is refused, and so is every other commissioned token.
      */
     403: unknown;
     /**
@@ -1874,7 +1882,7 @@ export type CommissionTokenErrors = {
      */
     403: unknown;
     /**
-     * What is there does not allow it; error_description says why
+     * The token's subject belongs to another service client, or there is no user with the given userId; error_description says which
      */
     409: OAuthError;
     /**
@@ -2030,7 +2038,7 @@ export type ListUserSubjectsErrors = {
      */
     401: unknown;
     /**
-     * None of the named roles. A session needs qits:admin, and qits:admin counts only for a person who holds it now. By Basic only a service client is taken.
+     * None of the named roles. A session needs qits:admin. qits:admin counts only for a person who holds it now, qits:admin-agent only for an agent that qits-workspaces still has. By Basic only a service client is taken.
      */
     403: unknown;
     /**
@@ -2063,7 +2071,7 @@ export type ListUsersErrors = {
      */
     401: unknown;
     /**
-     * Not a person who holds qits:admin now (by session or bearer), and not a service client with qits:system by Basic. A bearer with qits:system is refused, and so is a commissioned token.
+     * Neither a person who holds qits:admin now (by session or bearer) nor an admin agent (qits:admin-agent) that qits-workspaces still has, and not a service client with qits:system by Basic. A bearer with qits:system is refused, and so is every other commissioned token.
      */
     403: unknown;
     /**
@@ -2101,7 +2109,7 @@ export type DeleteUserErrors = {
      */
     401: unknown;
     /**
-     * Not a person who holds qits:admin now (by session or bearer), and not a service client with qits:system by Basic. A bearer with qits:system is refused, and so is a commissioned token.
+     * Neither a person who holds qits:admin now (by session or bearer) nor an admin agent (qits:admin-agent) that qits-workspaces still has, and not a service client with qits:system by Basic. A bearer with qits:system is refused, and so is every other commissioned token.
      */
     403: unknown;
     /**
@@ -2109,7 +2117,7 @@ export type DeleteUserErrors = {
      */
     404: OAuthError;
     /**
-     * The caller is this user
+     * The caller is this user, or the user is the last one with qits:admin; error_description says which
      */
     409: OAuthError;
     /**
@@ -2232,7 +2240,7 @@ export type ConnectDeviceErrors = {
      */
     403: JoinRefusal;
     /**
-     * used-by-another-device; name-taken: the person has a device of that name, the same device may ask again with another one; revoked: the device was removed
+     * used-by-another-device; name-taken: the person has a device of that name, the same device may ask again with another one; revoked: the device was removed; too-many-devices: the person has as many as one can have
      */
     409: JoinRefusal;
     /**
