@@ -3106,6 +3106,11 @@ shell-menus.ts`) once, which shoots the page with each shell menu (the top bar's
   limit for a slow test. A workspace container sets `VITEST_MAX_WORKERS=2`, which wins over the config.
   `--max-old-space-size` there is also the Angular compiler's, whose worker inherits it: it needs about
   1.5 GB (December 2026) and has 3 GB, so that the build does not fail as the app grows.
+- **Nothing waits for the disk while the tests run** (qits-5541): one Node process answers all three
+  pages, and what a browser command reads synchronously stops them all while a busy disk answers. So
+  `readAhead` (`src/testing/read-ahead.ts`) reads the references under `.baselines/`, the pacts and the
+  golden masters before the first browser starts. A command that reads files of another directory gets
+  it added to `readByTheCommands`.
 - **The same pixels on every machine**: the font is Inter from `src/testing/browser/fonts/`, never a
   system font; animations and transitions are off (`src/testing/browser/setup.ts`); the viewport is
   800x600 (`angular.json`, target `test-browser`).

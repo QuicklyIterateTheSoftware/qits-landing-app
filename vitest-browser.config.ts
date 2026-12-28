@@ -30,6 +30,7 @@ import {
   workspaceDaemonGoldenMasters,
   workspacesGoldenMasters,
 } from './src/testing/golden-masters';
+import { readAhead, readByTheCommands } from './src/testing/read-ahead';
 
 /** The pact this app holds with `repository`, the provider whose golden masters a reader reads. */
 const pactWith = (repository: string) => `pacts/qits-landing-app_${repository}.json`;
@@ -369,14 +370,35 @@ const chromium: Plugin = {
   },
 };
 
+/**
+ * Reads what the browser commands read during the tests once, before the first browser starts (ticket
+ * qits-5541). One Node process answers all three pages, and the commands read synchronously: a picture's
+ * and a freeze's reference (twelve files a test, each read once and so never in memory yet), a golden
+ * master, a pact. While one read waited for a busy disk, all three pages stood still. In step 517692
+ * the tests took 5.7 times as long in the ten seconds in which the container waited for the disk 59%
+ * of the time, with one core of four in use, and three pictures reached their 4 s.
+ */
+const inMemory: Plugin = {
+  name: 'qits:read-ahead',
+  async configureVitest() {
+    await readAhead(readByTheCommands(fileURLToPath(new URL('.', import.meta.url))));
+  },
+};
+
 export default defineConfig({
+  // inMemory: reads the references, pacts and golden masters before the tests (see above).
   // screenshotReferences: records the reference screenshots each spec asks for, so
   // `qits-angular screenshots --check` (after the run, in `test:browser`) finds the ones no test uses.
   // `freezes`: writes every passing screenshot as HTML to src/testing/browser/freezes/ (qits-1947; gitignored, committed as references under .baselines/, qits-3013),
   // naming the route only for the page specs (`*.page.browser.spec.ts`), as the route ledger does.
   // `refs`: a screenshot whose file was never downloaded is matched by the hash in its `.baselines/` reference (qits-3418), so CI renders without pulling.
   // ledger.plugin: writes the route ledger at the end of the run (see `goldenMasterRoutes` above).
-  plugins: [chromium, screenshotReferences({ freezes: true, refs: '.baselines' }), ledger.plugin],
+  plugins: [
+    chromium,
+    inMemory,
+    screenshotReferences({ freezes: true, refs: '.baselines' }),
+    ledger.plugin,
+  ],
   test: {
     // Vitest 5 moved the default to .vitest/attachments; keep the ignored path the docs name.
     attachmentsDir: '.vitest-attachments',
