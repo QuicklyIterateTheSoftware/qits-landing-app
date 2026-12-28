@@ -60,17 +60,13 @@ describe('workActions', () => {
       [
         'REPORTED',
         {
-          agent: ['Dispatch', 'Refine'],
           status: ['Mark refined', 'Drop', 'Block'],
           plan: [...PLAN, 'Refinement room'],
         },
       ],
-      // A person's Dispatch pre-approves the scheduling, running the whole flow in one press
-      // (qits-1075); `next` stays null, so only Dispatch appears, not Implement.
       [
         'REFINED',
         {
-          agent: ['Dispatch'],
           status: ['Mark ready for dev', 'Back to reported', 'Drop', 'Block'],
           plan: PLAN,
         },
@@ -78,28 +74,24 @@ describe('workActions', () => {
       [
         'READY_FOR_DEV',
         {
-          agent: ['Dispatch', 'Implement'],
           status: ['Mark implementing', 'Skip to implemented', 'Back to refined', 'Drop', 'Block'],
         },
       ],
       [
         'IMPLEMENTING',
         {
-          agent: ['Dispatch', 'Implement'],
           status: ['Mark implemented', 'Drop', 'Block'],
         },
       ],
       [
         'IMPLEMENTED',
         {
-          agent: ['Dispatch', 'Verify'],
           status: ['Mark verifying', 'Skip to verified', 'Back to implementing', 'Drop', 'Block'],
         },
       ],
       [
         'VERIFYING',
         {
-          agent: ['Dispatch', 'Verify'],
           status: ['Mark verified', 'Back to implemented', 'Drop', 'Block'],
         },
       ],
@@ -127,7 +119,7 @@ describe('workActions', () => {
     expect(shown('EPIC', 'VERIFIED').status).toEqual(['Mark done', 'Back to verifying', 'Drop']);
   });
 
-  it('gives a feature or a task its moves and the plan, but nothing to dispatch', () => {
+  it('gives a feature or a task its moves and the plan, but no Block', () => {
     for (const archetype of ['FEATURE', 'TASK']) {
       expect(shown(archetype, 'REFINED')).toEqual({
         status: ['Mark ready for dev', 'Back to reported', 'Drop'],
@@ -171,14 +163,6 @@ describe('workActions', () => {
       expect(allClosed(['DONE', undefined])).toBe(false);
       expect(allClosed([])).toBe(false);
       expect(allClosed(undefined)).toBe(false);
-    });
-  });
-
-  it('lists the flow in the Dispatch popover', () => {
-    const [agent] = workActions(registry['EPIC'], 'EPIC', 'READY_FOR_DEV');
-    expect(lookOf(agent.actions[0]).details).toEqual({
-      title: 'Runs',
-      items: ['implement → IMPLEMENTED', 'verify → VERIFIED'],
     });
   });
 

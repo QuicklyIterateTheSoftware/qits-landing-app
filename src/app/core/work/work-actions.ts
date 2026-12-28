@@ -1,21 +1,18 @@
-import type { ActionDetails, ActionVariant } from '$ui/components/action-button/action';
-import type { ArchetypeEntry, DispatchPhase, LegalMove } from './archetypes.consumes';
+import type { ActionVariant } from '$ui/components/action-button/action';
+import type { ArchetypeEntry, LegalMove } from './archetypes.consumes';
 
 /**
  * Which actions a work item's page offers, from qits-projects' archetype registry
  * (`ArchetypesStore`) for the item's archetype and status. Pure: the page maps each action to a
- * callback. By USER RULE the app holds no status model and no dispatch phases of its own: the
- * Agent and Status groups are exactly what the registry serves.
+ * callback. By USER RULE the app holds no status model and no phases of its own: the Status
+ * group is exactly what the registry serves. No action starts an agent: an item is given to one by
+ * its assignee (Edit), or by the platform's queue (qits-5425).
  *
- * Three groups, each left out when empty:
+ * Two groups, each left out when empty:
  *
- * - `agent`: a dispatch press, from `phases[status]`: "Dispatch" runs the whole `flow` (its
- *   popover lists the phases), the next phase's button (`next`, labelled by its word, e.g.
- *   "Implement") runs that one phase. Each is left out when the registry has none (`next` null,
- *   `flow` empty; a feature and a task have no phases).
  * - `status`: every move the registry serves out of the status, in its order (`transitions`), then
- *   Block wherever the Agent group has something to run; Unblock instead whenever the item is
- *   blocked (qits-3087). A CLOSE move ("Close as
+ *   Block wherever the registry has a phase left to run (`phases[status]`); Unblock instead
+ *   whenever the item is blocked (qits-3087). A CLOSE move ("Close as
  *   done", qits-1757) shows only while every direct child is closed (`allClosed`): the service
  *   refuses it otherwise (its CHILDREN_CLOSED gate), so the page holds it back until it can pass.
  *   A ticket's VERIFIED -> DONE move is held back unconditionally: the registry still lists it
@@ -25,21 +22,19 @@ import type { ArchetypeEntry, DispatchPhase, LegalMove } from './archetypes.cons
  *   registry does not say yet when the plan can change. Refinement room (the item's room page,
  *   qits-3086) where the next phase is refine.
  *
- * `itemActions` adds a fourth group, `item` (qits-3087): Reserve for a person (or Unreserve),
+ * `itemActions` adds a third group, `item` (qits-3087): Reserve for a person (or Unreserve),
  * Supersede and Delete.
  */
 
 /** One action a work item's page can offer. */
 export type WorkAction =
-  | { readonly kind: 'dispatch'; readonly flow: readonly DispatchPhase[] }
-  | { readonly kind: 'nextPhase'; readonly phase: DispatchPhase }
   | { readonly kind: 'move'; readonly move: LegalMove }
   | { readonly kind: 'block' | 'unblock' | 'edit' | 'reshape' | 'refine' }
   | { readonly kind: 'reserve'; readonly reserved: boolean }
   | { readonly kind: 'supersede' | 'delete'; readonly confirming: boolean };
 
 /** The groups, in the order the page shows them. */
-export type WorkActionGroupId = 'agent' | 'status' | 'plan' | 'item';
+export type WorkActionGroupId = 'status' | 'plan' | 'item';
 
 /** One non-empty group of available actions. */
 export interface WorkActionGroup {
@@ -64,7 +59,7 @@ export function allClosed(children: readonly (string | null | undefined)[] | und
 
 /**
  * The actions available for `archetype` at `status`, by group; empty groups are left out.
- * `registry` is the archetype's registry entry: without it (not loaded yet) there are no Agent or
+ * `registry` is the archetype's registry entry: without it (not loaded yet) there are no
  * Status actions. `children` are the statuses of the item's direct children, for `allClosed`.
  * `blocked`: whether the item is blocked now (Unblock in place of Block).
  */
@@ -85,21 +80,15 @@ export function workActions(
     .filter((m) => m.kind !== 'CLOSE' || closable)
     .filter((m) => !(archetype === 'TICKET' && m.to === 'DONE'));
 
-  const agent: WorkAction[] = [];
-  const flow = phases?.flow ?? [];
-  if (flow.length) agent.push({ kind: 'dispatch', flow });
-  if (phases?.next) agent.push({ kind: 'nextPhase', phase: phases.next });
-
   const moving: WorkAction[] = moves.map((move) => ({ kind: 'move', move }));
   if (blocked) moving.push({ kind: 'unblock' });
-  else if (agent.length) moving.push({ kind: 'block' });
+  else if (phases?.next || phases?.flow?.length) moving.push({ kind: 'block' });
 
   const plan: WorkAction[] = [];
   if (PLANNING.has(s)) plan.push({ kind: 'edit' }, { kind: 'reshape' });
   if (phases?.next?.phase === 'refine') plan.push({ kind: 'refine' });
 
   const groups: WorkActionGroup[] = [
-    { id: 'agent', actions: agent },
     { id: 'status', actions: moving },
     { id: 'plan', actions: plan },
   ];
@@ -147,33 +136,18 @@ export function itemActions(
   return actions.length ? { id: 'item', actions } : undefined;
 }
 
-/** How an action looks: its label, its variant and, for Dispatch, its popover. */
+/** How an action looks: its label and its variant. */
 export interface WorkActionLook {
   readonly label: string;
   readonly variant: ActionVariant;
-  readonly details?: ActionDetails;
 }
 
 /** A status word as a label shows it: `IMPLEMENTED` → `implemented`, `READY_FOR_DEV` → `ready for dev`. */
 const word = (status: string | undefined) => (status ?? '').toLowerCase().replaceAll('_', ' ');
 
-/** A phase word as a button shows it: `implement` → `Implement`. */
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
 /** How `action` looks on the page. */
 export function lookOf(action: WorkAction): WorkActionLook {
   switch (action.kind) {
-    case 'dispatch':
-      return {
-        label: 'Dispatch',
-        variant: 'success',
-        details: {
-          title: 'Runs',
-          items: action.flow.map((p) => `${p.phase ?? ''} → ${p.endsIn ?? ''}`),
-        },
-      };
-    case 'nextPhase':
-      return { label: capital(action.phase.phase ?? 'Next phase'), variant: 'muted' };
     case 'move':
       return moveLook(action.move);
     case 'block':

@@ -20,9 +20,9 @@ import {
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import { numericPriority } from '../../../testing/numeric-priority';
 import type { WorkEntry } from './work.consumes';
-import { type DispatchMode, type WorkStatus } from './moves';
+import { type WorkStatus } from './moves';
 import type { DropMove, WorkOutcome } from './work-outcome';
-import { DISPATCH_WORK, PROJECT_WORK } from './project-work.operations';
+import { PROJECT_WORK } from './project-work.operations';
 import { MOVE_WORK } from './work.operations';
 import {
   ACTIVE_WORK,
@@ -36,8 +36,8 @@ import { keptBy, narrowedTo, wireQuery } from '../../../testing/project-work';
 
 /**
  * The project work operations' part of qits-landing-app's pact with qits-projects-goservice (epics
- * qits-112, qits-965; `project-work.operations.ts`, qits-2146): `PROJECT_WORK` (`listProjectWork`),
- * `DISPATCH_WORK` (`dispatchWork`) and the finish, drop and schedule moves through `MOVE_WORK`
+ * qits-112, qits-965; `project-work.operations.ts`, qits-2146): `PROJECT_WORK` (`listProjectWork`)
+ * and the finish, drop and schedule moves through `MOVE_WORK`
  * (`setWorkStatus`, `work.operations.ts`), in the same file as the other operations'
  * (`pacts/qits-landing-app_qits-projects-goservice.json`, see `src/testing/pact-part.ts`). Every
  * entity is addressed by its qualified id.
@@ -75,7 +75,6 @@ const OPERATIONS: readonly OwnedOperation[] = [
     operationId: 'setWorkStatus',
     interactions: ['finish-epic', 'drop-work-item', 'schedule-work'],
   },
-  'dispatchWork',
 ];
 
 /**
@@ -284,17 +283,7 @@ const dropOf = (state: string, body: Readonly<Record<string, string>>): GoldenMa
   text: (s, operationId) => masters.text(s, operationId),
 });
 
-/** A dispatch press: Dispatch (`FLOW`) or the next phase's button (`PHASE`). */
-const givenDispatch = (state: string) =>
-  addGoldenInteraction(pact, masters, {
-    provider: PROVIDER,
-    state,
-    operationId: DISPATCH_WORK.operationId,
-    trigger: { kind: 'ui', app: CONSUMER, interaction: 'dispatch-work-item' },
-    consumes: DISPATCH_WORK.consumes,
-  });
-
-/** The entity a move or dispatch state names: its id, its qualified id and its project. */
+/** The entity a move state names: its id, its qualified id and its project. */
 function movedIn(state: string, operationId: string) {
   const { params, body } = masters.operation(state, operationId);
   const id = params['epicId'] ?? params['ticketId'];
@@ -365,7 +354,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the project work op
   });
 
   it('declares the provider this spec binds', () => {
-    for (const op of [PROJECT_WORK, DISPATCH_WORK, MOVE_WORK]) expect(op.provider).toBe(PROVIDER);
+    for (const op of [PROJECT_WORK, MOVE_WORK]) expect(op.provider).toBe(PROVIDER);
   });
 
   it('show-project-work-board: the Work page lays out work in every status', () =>
@@ -549,24 +538,6 @@ describe('qits-landing-app → qits-projects-goservice pact: the project work op
         entries.map((entry) => moveAt(server.url, entry, 'READY_FOR_DEV')),
       );
       expect(moved.every(Boolean)).toBe(true);
-    }),
-  );
-
-  it.each([
-    'a reported epic',
-    'a ready for dev epic',
-    'a ready for dev ticket',
-    'an implemented ticket',
-  ])('dispatch-work-item: a dispatch press for %s', (state) =>
-    givenDispatch(state).executeTest(async (server) => {
-      const { qualifiedId, body } = movedIn(state, 'dispatchWork');
-      if (!qualifiedId) throw new Error(`${state}: no qualified id`);
-      const mode = body['mode'] as DispatchMode;
-      const { data, error } = await at(server.url, () =>
-        DISPATCH_WORK.fetch({ path: { qualifiedId }, body: { mode } }),
-      );
-      expect(error).toBeUndefined();
-      expect(data && 'dispatch' in data ? data.dispatch?.phase : undefined).toBeTruthy();
     }),
   );
 });

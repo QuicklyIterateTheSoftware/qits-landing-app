@@ -30,7 +30,7 @@ import { readsWorkList, workListReads } from '../../../../../../../testing/brows
  * - the actions for several statuses, each item from a state of its own that records its reads
  *   ("a reported ticket", "a refined epic", "a dropped ticket", …, and "an epic with features and
  *   tasks"' open feature): the page in full, its actions and its body. A press answers with the
- *   move or dispatch the same state recorded; done work, whose page shows no action, comes from
+ *   move the same state recorded; done work, whose page shows no action, comes from
  *   "a project with work in every status", which records no item reads (they answer 404);
  * - a VERIFIED ticket's wrapper closing (qits-1873): the IN_FLIGHT ticket of "a project with
  *   VERIFIED tickets in every wrapper verdict", from its work, its `getWork` and its closings, its
@@ -294,15 +294,6 @@ describe('WorkItemPage (screenshots)', () => {
     await settle();
     const request = http.expectOne(url);
     return request;
-  }
-
-  /** The Agent group holds exactly these buttons (by name: Dispatch's popover is text too). */
-  async function agentButtons(element: Locator, names: readonly string[]) {
-    const agent = element.getByRole('group', { name: 'Agent' });
-    for (const name of names) {
-      await expect.element(agent.getByRole('button', { name, exact: true })).toBeVisible();
-    }
-    expect(agent.getByRole('button').elements()).toHaveLength(names.length);
   }
 
   /** Lets an answer reach the page. */
@@ -637,7 +628,6 @@ describe('WorkItemPage (screenshots)', () => {
   describe('actions, as the registry serves them', () => {
     it('a reported ticket: every group', async () => {
       const { element, frame, opened } = await render(REPORTED, TICKET, true);
-      await agentButtons(element, ['Dispatch', 'Refine']);
       await expect
         .element(element.getByRole('group', { name: 'Status' }))
         .toMatchTextContent('Mark refined Drop Block');
@@ -676,21 +666,19 @@ describe('WorkItemPage (screenshots)', () => {
       expect(actions).toHaveLength(0);
     });
 
-    it('a scheduled feature: its own moves, nothing to dispatch', async () => {
+    it('a scheduled feature: its own moves, no Block', async () => {
       const { element, frame, opened } = await render(FEATURES, 'Open feature', true);
       await expect
         .element(element.getByRole('group', { name: 'Status' }))
         .toMatchTextContent('Mark implementing Skip to implemented Back to refined Drop');
-      expect(element.getByRole('group', { name: 'Agent' }).elements()).toHaveLength(0);
       await fitWholePage(opened);
       await expect.element(frame).toMatchScreenshot('actions-scheduled-feature', { kind: 'DATA' });
     });
 
     it.each(['actions-implemented-ticket', 'actions-verifying-ticket'])(
-      'an implemented ticket: the verify phase, its flow, and the move to VERIFYING (%s)',
+      'an implemented ticket: the move to VERIFYING (%s)',
       async (picture) => {
         const { element, frame, opened } = await render(IMPLEMENTED, TICKET, true);
-        await agentButtons(element, ['Dispatch', 'Verify']);
         await expect
           .element(element.getByRole('group', { name: 'Status' }))
           .toMatchTextContent('Mark verifying Skip to verified Back to implementing Drop Block');
@@ -701,13 +689,7 @@ describe('WorkItemPage (screenshots)', () => {
             .toMatchScreenshot('actions-implemented-ticket', { kind: 'DATA' });
         }
 
-        // The next phase: one phase, PHASE.
         const ref = (await goldenMaster(IMPLEMENTED, 'getWork')).qualifiedId;
-        const dispatched = await press(element, 'Verify', `/projects/api/work/${ref}/dispatch`);
-        expect(dispatched.request.body).toEqual({ mode: 'PHASE' });
-        dispatched.flush(await goldenMaster(IMPLEMENTED, 'dispatchWork'));
-        await answered();
-
         const moved = await press(element, 'Mark verifying', `/projects/api/work/${ref}/status`);
         expect(moved.request.body).toEqual({ target: 'VERIFYING' });
         moved.flush(await goldenMaster(IMPLEMENTED, 'setWorkStatus'));
@@ -725,28 +707,8 @@ describe('WorkItemPage (screenshots)', () => {
       },
     );
 
-    it('an implementing epic: Dispatch lists the flow it runs', async () => {
-      // Tall enough for the whole page: the shell shows only what is in the viewport.
-      await page.viewport(1040, 2650);
-      await commands.stubFigure(`${PROJECTS}/projects/api/work/*/dossier-assets/*/content`);
-      const { element, frame } = await render(
-        'an epic in detail',
-        'Export invoices for the accountants',
-        true,
-      );
-      await userEvent.hover(element.getByRole('button', { name: 'Dispatch' }));
-      await expect
-        .element(element.getByRole('tooltip'))
-        .toMatchTextContent('Runsimplement → IMPLEMENTEDverify → VERIFIED');
-      await expect
-        .element(frame)
-        .toMatchScreenshot('actions-implementing-epic-runs', { kind: 'DATA' });
-    });
-
-    it('a refined epic offers Dispatch (qits-1075)', async () => {
+    it('a refined epic: its moves', async () => {
       const { element, frame, opened } = await render(REFINED_EPIC, EPIC, true);
-      // A person's Dispatch pre-approves the scheduling, running the whole flow in one press.
-      await agentButtons(element, ['Dispatch']);
       await expect
         .element(element.getByRole('group', { name: 'Status' }))
         .toMatchTextContent('Status Mark ready for dev Back to reported Drop Block');
@@ -757,17 +719,15 @@ describe('WorkItemPage (screenshots)', () => {
       expect(moved.request.body).toEqual({ target: 'READY_FOR_DEV' });
       moved.flush(await goldenMaster(REFINED_EPIC, 'setWorkStatus'));
       await answered();
-      await agentButtons(element, ['Dispatch', 'Implement']);
       await expect
         .element(element.getByRole('group', { name: 'Status' }))
         .toMatchTextContent('Mark implementing Skip to implemented Back to refined Drop Block');
     });
 
     it.each(['actions-ready-for-dev-epic', 'actions-implementing-epic'])(
-      'a ready for dev epic: the implement phase, and the move to IMPLEMENTING (%s)',
+      'a ready for dev epic: the move to IMPLEMENTING (%s)',
       async (picture) => {
         const { element, frame, opened } = await render(READY_EPIC, EPIC, true);
-        await agentButtons(element, ['Dispatch', 'Implement']);
         await fitWholePage(opened);
         if (picture === 'actions-ready-for-dev-epic') {
           await expect

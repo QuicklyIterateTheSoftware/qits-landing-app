@@ -2761,9 +2761,9 @@ the diff as it was. The pact binds state `a release request carrying a dependenc
   helper computes is a class constant (`marks.x`), which the rule trusts.
   Group 6 (the work routes, the last) leaves no store that calls a client. The open project's work
   is `SelectedWork`'s root `qitsResource` over `PROJECT_WORK` (`project-work.operations.ts`), read
-  once a work page `want()`s it (`OpenProjectWaits` reads what it holds without asking); the moves,
-  dispatches and the Acceptance list's delayed finishes are `WorkMoves` (root, `qitsMutation` over
-  `MOVE_WORK` and `DISPATCH_WORK`, the pending finishes UI state in `PendingFinishes`), which write
+  once a work page `want()`s it (`OpenProjectWaits` reads what it holds without asking); the moves
+  and the Acceptance list's delayed finishes are `WorkMoves` (root, `qitsMutation` over
+  `MOVE_WORK`, the pending finishes UI state in `PendingFinishes`), which write
   the answered status into that read (`put`). The wrapper closings, the archetype registry and the
   open workspaces and ACTIVE agents are root services too (`WrapperClosings`, `Archetypes`,
   `WorkspaceActivity`), each read once wanted. A root resource whose events matter only while a page

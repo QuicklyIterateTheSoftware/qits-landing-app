@@ -8,8 +8,8 @@ import { WORK_ARCHETYPES } from './archetypes.operations';
  * qits-projects' archetype registry (qits-2146, in place of `ArchetypesStore`): one root
  * `qitsResource` over `WORK_ARCHETYPES` (`listWorkArchetypes`), one request for the whole app, read
  * in the browser once something wants it (`want()`: the work item page). Which moves each archetype
- * has out of each status, and what a dispatch press runs from it: the work item page builds its
- * Agent and Status actions from it (`work-actions.ts`), so the app holds no status model of its own.
+ * has out of each status, and the phases an agent runs from it: the work item page builds its
+ * Status actions from it (`work-actions.ts`), so the app holds no status model of its own.
  * `of(archetype)`: that archetype's entry, or undefined until the registry is in (or when it does
  * not name the archetype). A failed read is read again on the next `want()`.
  *

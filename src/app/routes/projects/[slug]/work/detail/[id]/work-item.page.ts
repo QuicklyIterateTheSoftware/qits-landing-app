@@ -83,7 +83,6 @@ import { WrapperClosingLine } from '$patterns/work/wrapper-closing/wrapper-closi
 
 /** Each group's caption, shown below its buttons. */
 const GROUP_TITLES: Readonly<Record<WorkActionGroupId, string>> = {
-  agent: 'Agent',
   status: 'Status',
   plan: 'Plan',
   item: 'Item',
@@ -127,8 +126,7 @@ const notBuiltYet = (): void => undefined;
  *
  * Wired, through `WorkMoves` (`qitsMutation`): every Status move (`transition`, the item's entry
  * takes the answered status; "Close as done", a CLOSE move, shows only while every direct child is
- * DONE or DROPPED: an epic's features or a feature's tasks as `SelectedWork`'s graph holds them),
- * Dispatch (`dispatch`, the whole flow) and the next phase's button (that phase alone).
+ * DONE or DROPPED: an epic's features or a feature's tasks as `SelectedWork`'s graph holds them).
  * Drop opens its own form instead of moving at once (`app-work-drop`, qits-248): it asks for the
  * outcome and, where the outcome needs one, a reference, then sends `WorkMoves.drop`.
  *
@@ -740,11 +738,6 @@ export class WorkItemPage {
         if (action.move.kind === 'DROP') return () => this.dropping.set(entry);
         return () => void this.moves.transition(projectId, entry, target);
       }
-      case 'dispatch':
-        // TODO: the old UI then links the workspace the dispatch stood up.
-        return () => void this.moves.dispatch(entry, 'FLOW');
-      case 'nextPhase':
-        return () => void this.moves.dispatch(entry, 'PHASE');
       case 'block':
       case 'unblock':
         return () => this.open('block');

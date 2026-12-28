@@ -1,5 +1,4 @@
 import type {
-  DispatchWorkResponses,
   ListProjectWorkResponses,
   ListWorkResponses,
   ListWrapperClosingsResponses,
@@ -149,14 +148,6 @@ export function countsAsWork(entry: Pick<WorkEntry, 'status' | 'archetype'>): bo
 export const SET_WORK_STATUS = ['status'] as const;
 
 /**
- * `WorkStore.dispatch(projectId, entry, mode)`: which phase the press started (`dispatchWork`, by qualified
- * id).
- * The answer carries no status: the platform's move (to IMPLEMENTING, VERIFYING) arrives as an
- * `EntityTransitioned` event, which refetches the work.
- */
-export const DISPATCH_WORK = ['dispatch.phase'] as const;
-
-/**
  * Whether an entry can be finished (moved to DONE) from the Acceptance list: a VERIFIED epic.
  * A ticket's own DONE move is the platform's: it sets a ticket DONE itself once the workspace's
  * wrapper release request is finalized, and qits-projects-service now refuses any caller's move
@@ -168,5 +159,3 @@ export function finishable(entry: WorkEntry): boolean {
 
 /** The move answer, cut to what the store reads. */
 export type MovedEntity = Consumed<SetWorkStatusResponses[200], typeof SET_WORK_STATUS>;
-/** The dispatch answer, cut to what the store reads. */
-export type DispatchedEntity = Consumed<DispatchWorkResponses[200], typeof DISPATCH_WORK>;

@@ -2,7 +2,7 @@ import { QitsApiError } from '@qits/angular';
 import type { WorkEntry } from './work.consumes';
 import { FINISH_DELAY_MS } from './finish-delay';
 
-/** How a finish (a move to DONE), a move or a dispatch is going: running, or failed. */
+/** How a finish (a move to DONE) or a move is going: running, or failed. */
 export type FinishState = 'running' | 'error';
 
 /**
@@ -12,9 +12,6 @@ export type FinishState = 'running' | 'error';
  * entity before the client is regenerated. Nothing here may depend on the union being exhaustive.
  */
 export type WorkStatus = string;
-
-/** What a dispatch press runs: the whole flow, or the next phase only. */
-export type DispatchMode = 'FLOW' | 'PHASE';
 
 export { FINISH_DELAY_MS };
 

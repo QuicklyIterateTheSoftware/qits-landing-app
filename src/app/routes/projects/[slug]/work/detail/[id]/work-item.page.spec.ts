@@ -282,7 +282,6 @@ describe('WorkItemPage', () => {
     const { element, groups } = await shown('Reported ticket');
     expect(element.querySelector('h1')?.textContent).toContain('Reported ticket');
     expect(groups()).toEqual([
-      { title: 'Agent', actions: ['Dispatch', 'Refine'] },
       { title: 'Status', actions: ['Mark refined', 'Drop', 'Block'] },
       { title: 'Plan', actions: ['Edit', 'Reshape', 'Refinement room'] },
       { title: 'Item', actions: ['Delete'] },
@@ -500,10 +499,7 @@ describe('WorkItemPage', () => {
     request.flush(goldenMaster('a reported ticket', 'setWorkStatus'));
     await settle();
     await harness.fixture.whenStable();
-    // A person's Dispatch pre-approves the scheduling, running the whole flow in one press
-    // (qits-1075).
     expect(groups().map((g) => g.actions)).toEqual([
-      ['Dispatch'],
       ['Mark ready for dev', 'Back to reported', 'Drop', 'Block'],
       ['Edit', 'Reshape'],
       ['Delete'],
@@ -530,19 +526,6 @@ describe('WorkItemPage', () => {
     await settle();
     await harness.fixture.whenStable();
     expect(groups()).toEqual([{ title: 'Status', actions: ['Reopen'] }]);
-  });
-
-  it.each([
-    ['Dispatch', 'FLOW', 'a ready for dev epic'],
-    ['Implement', 'PHASE', 'a reported epic'],
-  ])('presses %s: a dispatch with mode %s', async (label, mode, recorded) => {
-    const { entity, press } = await shown('Ready for dev epic');
-    press(label);
-    await settle();
-    const request = http.expectOne(`/projects/api/work/${entity.qualifiedId}/dispatch`);
-    expect(request.request.body).toEqual({ mode });
-    request.flush(goldenMaster(recorded, 'dispatchWork'));
-    await settle();
   });
 
   it('sends nothing until a form is confirmed', async () => {

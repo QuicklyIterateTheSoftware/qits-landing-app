@@ -4,7 +4,7 @@ import { LIST_WORK_ARCHETYPES } from './archetypes.consumes';
 
 /**
  * qits-projects' archetype registry (`listWorkArchetypes`, qits-2146, in place of
- * `ArchetypesStore`): each archetype's moves out of each status and what a dispatch press runs
+ * `ArchetypesStore`): each archetype's moves out of each status and the phases an agent runs
  * from it. `archetypes.operations.pact.spec.ts` binds it.
  */
 export const WORK_ARCHETYPES = qitsOperation({

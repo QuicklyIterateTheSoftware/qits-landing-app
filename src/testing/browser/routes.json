@@ -5309,12 +5309,6 @@
     {
       "provider": "qits-projects-goservice",
       "state": "an implemented ticket",
-      "operationId": "dispatchWork",
-      "route": "projects/:slug/work/detail/:id"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "an implemented ticket",
       "operationId": "getWork",
       "route": "projects/:slug/work/detail/:id"
     },

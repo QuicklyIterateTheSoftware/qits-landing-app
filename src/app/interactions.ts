@@ -95,7 +95,7 @@ export const INTERACTIONS = {
   'finish-epic': 'The finish button marks a verified epic done',
   /**
    * `work-item.page.ts` via `Archetypes` (`WORK_ARCHETYPES`, qits-2146): the work item page reads
-   * the archetype registry, which says the moves and the dispatch phases its actions offer.
+   * the archetype registry, which says the moves its actions offer and the phases.
    */
   'show-work-item-actions': 'The work item page offers the moves and phases the registry serves',
   /**
@@ -200,11 +200,6 @@ export const INTERACTIONS = {
   'create-worker': 'New worker on the Workers tab makes one, with the queue on or off',
   /** `worker-entry.ts` via `WORKER_END` (qits-5552): Decommission, or the end by force. */
   'end-worker': 'Decommission on the Workers tab ends a worker and frees its tickets',
-  /**
-   * `work-item.page.ts` via `WorkMoves` (`DISPATCH_WORK`): Dispatch (the whole flow) or the next
-   * phase's button.
-   */
-  'dispatch-work-item': 'Dispatch or the next phase on the work item page starts an agent',
   /**
    * `lines-of-code.ts` via `LOC_LIST` (qits-2146), once a card's languages first open: every
    * card's lines of code, one request.

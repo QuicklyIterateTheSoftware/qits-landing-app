@@ -1,10 +1,9 @@
 import { isPlatformBrowser } from '@angular/common';
 import { DestroyRef, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { qitsMutation } from '@qits/angular';
-import { moveRefusal, type DispatchMode, type FinishState, type WorkStatus } from './moves';
+import { moveRefusal, type FinishState, type WorkStatus } from './moves';
 import { FINISH_DELAY_MS } from './finish-delay';
 import { PendingFinishes } from './pending-finishes';
-import { DISPATCH_WORK } from './project-work.operations';
 import { SelectedWork } from './selected-work';
 import type { WorkEntry } from './work.consumes';
 import { MOVE_WORK } from './work.operations';
@@ -21,9 +20,9 @@ function setIn<T>(
 }
 
 /**
- * The work section's moves and dispatch presses (qits-2146, in place of `WorkStore`'s writes), each
- * through `qitsMutation`: `MOVE_WORK` (`setWorkStatus`, one door for every archetype, by qualified
- * id) and `DISPATCH_WORK` (`dispatchWork`). One for the app, so a finish waiting for its Undo
+ * The work section's moves (qits-2146, in place of `WorkStore`'s writes), each through
+ * `qitsMutation`: `MOVE_WORK` (`setWorkStatus`, one door for every archetype, by qualified
+ * id). One for the app, so a finish waiting for its Undo
  * outlives the page that asked for it (its toast is the shell's).
  *
  * - `transition(projectId, entry, target)` moves any item to a status the archetype registry serves
@@ -38,8 +37,6 @@ function setIn<T>(
  *   {@link FINISH_DELAY_MS}, unless `undoFinish(id)` takes it back first. On failure the item shows
  *   again and the pending finish stays `failed` until `dismissFinish`. Leaving the page
  *   (`pagehide`) sends every waiting finish at once, with `keepalive`, so it outlives the page.
- * - `dispatch(entry, mode)` presses dispatch: the answer names the phase it started
- *   (`dispatched`); the status the platform moves the item to arrives as an event.
  *
  * Only the moved entry changes: an epic going to DONE moves none of its features or tasks in
  * qits-projects (only REPORTED ↔ REFINED ↔ READY_FOR_DEV and → IMPLEMENTED cascade, qits-763,
@@ -51,7 +48,6 @@ export class WorkMoves {
   private readonly work = inject(SelectedWork);
   private readonly pending = inject(PendingFinishes);
   private readonly moving = qitsMutation(MOVE_WORK);
-  private readonly presses = qitsMutation(DISPATCH_WORK);
 
   /** Each entity's running or failed finish, by qualified id. */
   readonly finishing = signal<Readonly<Record<string, FinishState>>>({});
@@ -59,10 +55,6 @@ export class WorkMoves {
   readonly transitioning = signal<Readonly<Record<string, FinishState>>>({});
   /** Why each entity's last `transition` failed, by qualified id. */
   readonly refusals = signal<Readonly<Record<string, string>>>({});
-  /** Each entity's running or failed `dispatch`, by qualified id. */
-  readonly dispatching = signal<Readonly<Record<string, FinishState>>>({});
-  /** The phase each entity's last dispatch started, by qualified id. */
-  readonly dispatched = signal<Readonly<Record<string, string>>>({});
 
   /** The timer of each waiting finish, by qualified id. */
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -152,19 +144,6 @@ export class WorkMoves {
   /** Sends every waiting finish now. */
   async flushFinishes(): Promise<void> {
     await Promise.all(Object.keys(this.pending.all()).map((id) => this.send(id)));
-  }
-
-  /** Presses dispatch for `entry`; a running press is not repeated. */
-  async dispatch(entry: WorkEntry, mode: DispatchMode): Promise<void> {
-    const id = entry.qualifiedId;
-    if (!id || this.dispatching()[id] === 'running') return;
-    setIn(this.dispatching, id, 'running');
-    const data = await this.presses
-      .run({ path: { qualifiedId: id }, body: { mode } })
-      .catch(() => undefined);
-    setIn(this.dispatching, id, data ? undefined : 'error');
-    const phase = data && 'dispatch' in data ? data.dispatch?.phase : undefined;
-    if (phase) setIn(this.dispatched, id, phase);
   }
 
   private stopTimer(qualifiedId: string): void {

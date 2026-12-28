@@ -28,7 +28,7 @@ import { OPEN_WORK_QUERIES } from './work-queries';
  * Ported from `work.store.spec.ts` (qits-2146): `WorkStore`'s per-project `load`/`byProject` record,
  * its refined-work count and its settled-status clock are gone (the read is `SelectedWork`'s one
  * resource, and a move's answer drops a read on its way instead of being laid over it), so only
- * the moves, the finishes with Undo, dispatch and what they write into that read are tested here.
+ * the moves, the finishes with Undo and what they write into that read are tested here.
  */
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -517,48 +517,6 @@ describe('WorkMoves', () => {
         http.expectOne('/projects/api/work/qits-1/status').flush({ status: 'DROPPED' });
         await moved;
       });
-    });
-  });
-
-  describe('dispatch', () => {
-    const epic = {
-      qualifiedId: 'qits-2',
-      archetype: 'EPIC',
-      status: 'READY_FOR_DEV',
-    } as WorkEntry;
-
-    it.each([
-      ['FLOW', 'a ready for dev epic'],
-      ['PHASE', 'a reported epic'],
-    ] as const)(
-      'presses dispatch with mode %s and keeps the phase it started',
-      async (mode, state) => {
-        const moves = TestBed.inject(WorkMoves);
-        const pressed = moves.dispatch(epic, mode);
-        expect(moves.dispatching()['qits-2']).toBe('running');
-        await settle();
-        const request = http.expectOne('/projects/api/work/qits-2/dispatch');
-        expect(request.request.method).toBe('POST');
-        expect(request.request.body).toEqual({ mode });
-        const answer = goldenMaster(state, 'dispatchWork');
-        request.flush(answer);
-        await pressed;
-        expect(moves.dispatching()).toEqual({});
-        expect(moves.dispatched()['qits-2']).toBe(answer.dispatch.phase);
-      },
-    );
-
-    it('marks the press failed when it is refused, and sends one press at a time', async () => {
-      const moves = TestBed.inject(WorkMoves);
-      const pressed = moves.dispatch(epic, 'FLOW');
-      await moves.dispatch(epic, 'FLOW');
-      await settle();
-      http
-        .expectOne('/projects/api/work/qits-2/dispatch')
-        .flush(null, { status: 409, statusText: 'Conflict' });
-      await pressed;
-      expect(moves.dispatching()['qits-2']).toBe('error');
-      expect(moves.dispatched()).toEqual({});
     });
   });
 });
