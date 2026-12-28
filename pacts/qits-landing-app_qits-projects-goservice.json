@@ -32728,7 +32728,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-work-queue",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/work/workers"
           }
         }
       },
@@ -34890,7 +34891,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-workers",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/work/workers"
           }
         }
       },
