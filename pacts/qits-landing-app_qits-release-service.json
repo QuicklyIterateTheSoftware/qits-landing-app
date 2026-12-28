@@ -34645,19 +34645,19 @@
                 "gates": [
                   {
                     "between": "PRE_RUN_QA",
-                    "detail": "A person waived the automations for this fold.",
+                    "detail": "a-person waived the automations for this fold.",
                     "kind": "AUTOMATIONS",
                     "state": "PASSED"
                   },
                   {
                     "between": "PRE_RUN_QA",
-                    "detail": "A person waived the automations for this fold.",
+                    "detail": "a-person waived the automations for this fold.",
                     "kind": "AUTOMATIONS",
                     "state": "PASSED"
                   },
                   {
                     "between": "PRE_RUN_QA",
-                    "detail": "A person waived the automations for this fold.",
+                    "detail": "a-person waived the automations for this fold.",
                     "kind": "AUTOMATIONS",
                     "state": "PASSED"
                   }
@@ -34699,7 +34699,7 @@
               "qualityGates": [
                 {
                   "checks": [],
-                  "detail": "A person waived the automations for this fold.",
+                  "detail": "a-person waived the automations for this fold.",
                   "failures": [],
                   "kind": "automations",
                   "label": "Automations",
@@ -34709,7 +34709,7 @@
                 },
                 {
                   "checks": [],
-                  "detail": "A person waived the automations for this fold.",
+                  "detail": "a-person waived the automations for this fold.",
                   "failures": [],
                   "kind": "automations",
                   "label": "Automations",
@@ -34719,7 +34719,7 @@
                 },
                 {
                   "checks": [],
-                  "detail": "A person waived the automations for this fold.",
+                  "detail": "a-person waived the automations for this fold.",
                   "failures": [],
                   "kind": "automations",
                   "label": "Automations",
@@ -34729,7 +34729,7 @@
                 },
                 {
                   "checks": [],
-                  "detail": "A person waived the automations for this fold.",
+                  "detail": "a-person waived the automations for this fold.",
                   "failures": [],
                   "kind": "automations",
                   "label": "Automations",
