@@ -557,8 +557,12 @@ An agent's chat (`agents/<agent id>/chat`, `AgentChatPage`) shows the agent's tr
 prompt box. The transcript is the agent proxy's `log` (the tab's own `qitsResource` over
 `AGENT_TRANSCRIPT`, `GET …/workspaces/agent/<agent id>/log?channel=TRANSCRIPT`, the daemon's
 `getCommandLog` of the agent's command), read again (`reload()`) every 3 s while the agent is
-RUNNING and once more when it stops; the lines
-become items in `core/workspaces/chat-model.ts`, drawn by `patterns/workspaces/conversation/`. The
+RUNNING and once more when it stops. Each read again sends the last answer's `cursor` and gets only
+what is new (qits-5544): `HeldTranscript` (`core/workspaces/held-transcript.ts`), in the read's
+params, holds the lines and the cursor of one agent in one slot; it adds only on `reset: false` and
+replaces otherwise, as a daemon from before the cursor needs. The lines
+become items in `core/workspaces/chat-model.ts`, drawn by `patterns/workspaces/conversation/`, which
+tracks an item by its content (`keyed`), so an open tool result stays open when lines come in. The
 live screen is the Terminal tab; Interrupt and Stop are the agent page's verbs (the old chat
 Terminate is gone). The agent's own chat socket (`agentChatSocketUrl`, `ChatSocket`: it replays the
 whole conversation on open and takes `{"type":"user","text":…}`) is kept in `core/`, but the tab

@@ -7,6 +7,7 @@ import { AGENT_TRANSCRIPT, PROMPT_REFINEMENT } from './agent-chat.operations';
 import { WORKTREE_DETECTION, WORKTREE_FILE, WORKTREE_FILES } from './agent-files.operations';
 import { HOME_PLUGINS, PLUGIN_INSTALL } from './agent-plugins.operations';
 import { agentRoute } from './agent-proxy';
+import { HeldTranscript } from './held-transcript';
 import { HARNESS_REPORT, SIGN_IN_TERMINAL } from './agent-sign-in.operations';
 import { containerRoute } from './container-proxy';
 import { installPluginParams } from './plugin-catalogue';
@@ -31,7 +32,12 @@ describe('the agent daemon’s addresses', () => {
     ],
     [
       `GET ${WORKSPACES}/workspaces/agent/a%2F1/log?channel=TRANSCRIPT`,
-      () => AGENT_TRANSCRIPT.fetch({ ...agent('log'), query: { channel: 'TRANSCRIPT' } }),
+      () =>
+        AGENT_TRANSCRIPT.fetch({
+          ...agent('log'),
+          query: { channel: 'TRANSCRIPT' },
+          held: new HeldTranscript(),
+        }),
     ],
     [
       `POST ${WORKSPACES}/workspaces/agent/a%2F1/prompt-refinements`,
@@ -59,7 +65,7 @@ describe('the agent daemon’s addresses', () => {
     await new Promise((resolve) => setTimeout(resolve));
     const request = http.expectOne(() => true);
     expect(`${request.request.method} ${request.request.urlWithParams}`).toBe(address);
-    request.flush({});
+    request.flush({ lines: [] });
     await answered;
   });
 });

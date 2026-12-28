@@ -33,6 +33,34 @@ describe('Conversation', () => {
     expect(folds[1].querySelector('summary')?.textContent?.trim()).toBe('Tool result');
   });
 
+  it('keeps every element, and what is open, while the conversation grows (qits-5544)', () => {
+    const fixture = TestBed.createComponent(Conversation);
+    const show = (lines: readonly string[]) => {
+      // Built anew from all lines each time, as the page does.
+      fixture.componentRef.setInput('items', buildConversation(lines).items);
+      fixture.detectChanges();
+    };
+    const element = fixture.nativeElement as HTMLElement;
+    show(RECORDED);
+    const result = element.querySelectorAll('details')[1];
+    result.open = true;
+    const before = [...element.children];
+
+    // An error line above all, a side-chain under the tool call, and a turn at the end.
+    const error = JSON.stringify({ type: 'result', is_error: true, result: 'It broke.' });
+    const turn = JSON.stringify({ type: 'user', text: 'Go on' });
+    const chain = JSON.stringify({ type: 'qits_agent_meta', toolUseId: 'toolu_01' });
+    show([error, ...RECORDED, turn, chain]);
+
+    const after = [...element.children];
+    expect(after).toHaveLength(before.length + 3);
+    expect(after.filter((child) => before.includes(child))).toEqual(before);
+    expect(after[0].textContent).toContain('It broke.');
+    expect(after.at(-1)?.textContent).toContain('Go on');
+    expect(result.isConnected && result.open).toBe(true);
+    expect([...element.querySelectorAll('details')].filter((d) => d.open)).toEqual([result]);
+  });
+
   it('cannot let an error go unseen', () => {
     const element = render([{ kind: 'error', text: 'The run ended with error_max_turns.' }]);
     expect(element.querySelector('[role="alert"]')?.textContent).toContain('error_max_turns');

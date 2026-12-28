@@ -1,4 +1,4 @@
-import { TOOL_RESULT_LIMIT, buildConversation, summarise } from './chat-model';
+import { TOOL_RESULT_LIMIT, buildConversation, keyed, summarise } from './chat-model';
 
 /** A line, as the wire carries it. */
 const line = (value: unknown): string => JSON.stringify(value);
@@ -200,6 +200,32 @@ describe('buildConversation', () => {
 
   it('drops empty text blocks so a stream of whitespace draws nothing', () => {
     expect(buildConversation([assistant({ type: 'text', text: '  ' })]).items).toEqual([]);
+  });
+});
+
+describe('keyed', () => {
+  it('tells items apart that look the same, each by its number', () => {
+    const { items } = buildConversation([
+      assistant({ type: 'text', text: 'ok' }),
+      assistant({ type: 'text', text: 'ok' }),
+      assistant({ type: 'tool_use', id: 't', name: 'Read', input: {} }),
+    ]);
+    const keys = keyed(items).map((row) => row.key);
+    expect(new Set(keys).size).toBe(3);
+    expect(keyed(items).map((row) => row.item)).toEqual(items);
+  });
+
+  it('gives an item the same key when others come in around it', () => {
+    const line2 = assistant({ type: 'text', text: 'here' });
+    const [alone] = keyed(buildConversation([line2]).items);
+    const among = keyed(
+      buildConversation([
+        assistant({ type: 'text', text: 'above' }),
+        line2,
+        assistant({ type: 'text', text: 'below' }),
+      ]).items,
+    );
+    expect(among[1].key).toBe(alone.key);
   });
 });
 

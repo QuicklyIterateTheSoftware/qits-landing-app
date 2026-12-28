@@ -15,6 +15,7 @@ import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 import { GET_TRANSCRIPT, REFINE_PROMPT } from './agent-chat.consumes';
 import { AGENT_TRANSCRIPT, PROMPT_REFINEMENT } from './agent-chat.operations';
 import { containerRoute } from './container-proxy';
+import { HeldTranscript } from './held-transcript';
 
 /**
  * qits-landing-app's pact with qits-workspace-daemon (epic qits-1230), the part the Chat tab reads
@@ -30,7 +31,8 @@ import { containerRoute } from './container-proxy';
  * page spec's.
  *
  * - "a workspace daemon with an agent that has taken turns": the harness's transcript
- *   (`channel=TRANSCRIPT`): the person's prompt, the agent's text, a tool call and its result;
+ *   (`channel=TRANSCRIPT`): the person's prompt, the agent's text, a tool call and its result, with
+ *   the `cursor` and `reset` that a read of only what is new needs (qits-5544);
  * - "a workspace daemon with a signed-in harness": rough notes rewritten into a prompt. The
  *   recorded notes and preamble are what the composer sends.
  *
@@ -95,15 +97,20 @@ describe('qits-landing-app → qits-workspace-daemon pact: the agent’s chat', 
     given(TURNS, 'getCommandLog', 'show-agent-chat', GET_TRANSCRIPT).executeTest(async (server) => {
       const { workspaceRowId, commandId } = masters.operation(TURNS, 'getCommandLog').params;
       const slot = containerRoute(server.url, Number(workspaceRowId));
+      const held = new HeldTranscript();
       const { data } = await at(server.url, () =>
         AGENT_TRANSCRIPT.fetch({
           ...slot,
           path: { ...slot.path, commandId },
           query: { channel: 'TRANSCRIPT' },
+          held,
         }),
       );
       expect(data?.lines.length).toBe(4);
       expect(JSON.parse(data!.lines[0].content).type).toBe('user');
+      // What the next read sends (qits-5544). No recording holds a read with a cursor.
+      const { cursor } = masters.body<{ cursor: string }>(TURNS, 'getCommandLog');
+      expect(held.ask().cursor).toBe(cursor);
     }));
 
   it('refine-agent-prompt: rough notes become a prompt', () =>
