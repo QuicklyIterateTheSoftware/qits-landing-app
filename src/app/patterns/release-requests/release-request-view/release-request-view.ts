@@ -248,8 +248,8 @@ const UNATTENDED_TITLE =
  * request (`releaseRequestQualifiedId`: `ReleaseRequestStateChanged`, `ReleaseRequestChanged`,
  * `SCMRelease`), a `SoftwareRelease` naming it, or, naming none, of its repository and version, and while it is RELEASED a
  * deployment of its version
- * (`affectsReleaseRequest`), and its steps' changes (`RELEASE_STEP_EVENTS` naming it, qits-3961:
- * where it runs and what it does there), and a comment on or a resolve of one of its review threads
+ * (`affectsReleaseRequest`), and its steps' outcomes (`RELEASE_STEP_EVENTS` naming it; where it
+ * runs and what it does there in between only the stream tells, qits-5566), and a comment on or a resolve of one of its review threads
  * (`RELEASE_THREAD_EVENTS`, qits-3668), and a change of one of its automations
  * (`RELEASE_AUTOMATION_EVENTS`, qits-5158: their gate moves with them) → this request, at most once a second; its commits and verdicts are
  * read again only for a new fold (their params), its artifacts once. An event about another

@@ -106,14 +106,16 @@ passes over kinds it does not know. While it is `away` (an older qits-release an
 not come back within 10 s) every reader follows the events and reads the doors as before: a reader's
 `refreshOn` asks `isAway`, so no event reads beside a live stream. A new reader of
 `ReleaseRequestStepChanged`, `ReleaseRequestAutomationChanged` or `ReleaseRequestChanged` without
-the stream is wrong: qits-release stops sending them in between. A spec has no stream unless it
+the stream is wrong: qits-release sends the first two for outcomes only. A spec has no stream unless it
 provides one (`src/testing/live-release.ts`).
 
 What follows what (each store's comment has the detail). Without the live stream, a release request's page follows only
 events about that request (`affectsReleaseRequest`: its `releaseRequestQualifiedId`; a `SoftwareRelease` of its repository
 at its version; a deployment of its version while RELEASED; a
-step event naming it, which moves where it runs and what it does there, qits-3961; a
-`ReleaseRequestAutomationChanged` naming it, which also reads its automations again, qits-5158). The
+step event naming it, sent only for a step that failed and for `build and test` that succeeded; a
+`ReleaseRequestAutomationChanged` naming it, sent when an automation ended, which also reads its
+automations again, qits-5158). Where its steps wait and run in between (qits-3961) only the stream
+tells; without it the page shows that as of its last read. The
 Components page and the project cards read a project's repositories again after a
 `SCMPublishCommit` to the wrapper's main branch (their resources' `refreshOn`, `movesWrapper`). The work pages read the
 open project's work again after `EntityTransitioned` naming it (`entities[].projectId`) or an item it needs (qits-5428), and after
