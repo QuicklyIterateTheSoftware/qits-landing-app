@@ -30,8 +30,10 @@ import { agentItemNeeds } from '$core/workspaces/agent-item-needs';
 import { projectOfAgent } from '$core/workspaces/agent-lists';
 import {
   activityLabel,
+  agentTitle,
   agentWaitLabel,
   awaitedLabel,
+  nameBesideTitle,
   runStateLabel,
 } from '$core/workspaces/agent-labels';
 import { AGENT_TABS } from '$core/workspaces/agent-tabs';
@@ -39,6 +41,7 @@ import type { AgentDetail } from '$core/workspaces/agents.consumes';
 import { AGENT_DETAIL, AGENT_START, ACTIVE_AGENTS } from '$core/workspaces/agents.operations';
 import { OPEN_AGENT, type OpenAgentRead } from '$core/workspaces/open-agent';
 import { ActiveAgents } from '$core/workspaces/active-agents';
+import { followSessionNames } from '$core/workspaces/session-names';
 import {
   concerns,
   WORKSPACE_EVENTS,
@@ -73,7 +76,8 @@ import { projectOfItem } from '$core/work/work-ids';
  * `ui-agent-configuration-warning`) — and the log of the start bringing the slot's container up
  * while one runs (`getAgentActiveProcess`, by the agent). After a verb or a discard the agent is read again.
  *
- * An ad-hoc agent (qits-4758) goes by its name and is marked with who leads it and on which machine
+ * An ad-hoc agent (qits-4758) goes by what its session is called (`agentTitle`, qits-5785), with its own
+ * name below where that lacks it, and is marked with who leads it and on which machine
  * (`app-adhoc-lead`). Its leader stops and removes it here (`app-adhoc-actions`, qits-5586); only the
  * `qits` CLI starts one, so a stopped one names the command. Anyone but its leader gets no verbs,
  * neither the tabs nor the start's log, and a line says why (qits-workspaces refuses them).
@@ -102,7 +106,7 @@ import { projectOfItem } from '$core/work/work-ids';
  *
  * Staleness (qits-1270): `WORKSPACE_EVENTS` naming the agent (`agentId`) or its slot
  * (`workspaceId`) → the agent, and with it its start (the resource's `refreshOn`, quietly, at most
- * once a second). `AGENT_STATUS_EVENTS` → its waits and attention
+ * once a second); `SESSION_NAME_EVENTS` → the agent (`followSessionNames`). `AGENT_STATUS_EVENTS` → its waits and attention
  * (`ActiveAgents`' `refreshOn`). The needs follow their item (`agentItemNeeds`). Not announced: a queued agent's creation, the slot's
  * container stopping.
  */
@@ -169,6 +173,16 @@ import { projectOfItem } from '$core/work/work-ids';
                     [qitsField]="{ derived: ['projectSlug', 'repositoryProjectSlug'] }"
                   >
                     {{ project }}
+                  </p>
+                }
+                @if (ownName(); as name) {
+                  <p
+                    class="m-0 text-fg-soft"
+                    [fieldOf]="agent"
+                    [qitsField]="{ derived: ['sessionName', 'name'] }"
+                    data-own-name
+                  >
+                    {{ name }}
                   </p>
                 }
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-fg-soft">
@@ -464,14 +478,19 @@ export class AgentLayout implements OpenAgentRead {
 
   protected readonly title = computed(() => {
     const agent = this.agent();
-    const name = agent?.entityId || agent?.name;
-    return name ? `Agent ${name}` : 'Agent';
+    const named = agent?.entityId || agent?.name;
+    return named ? `Agent ${agentTitle(agent)}` : 'Agent';
+  });
+  /** The agent's own name, where the title lacks it. */
+  protected readonly ownName = computed(() => {
+    const agent = this.agent();
+    return agent && nameBesideTitle(agent);
   });
   /** The title's data marks (qits-2146): the agent's work item or name, once the agent is read. */
   protected readonly titleMarks = computed(() => {
     const agent = this.agent();
     return agent?.entityId || agent?.name
-      ? valueMarks(AGENT_DETAIL, agent, 'agentId', { derived: ['entityId', 'name'] })
+      ? valueMarks(AGENT_DETAIL, agent, 'agentId', { derived: ['sessionName', 'entityId', 'name'] })
       : undefined;
   });
 
@@ -517,6 +536,10 @@ export class AgentLayout implements OpenAgentRead {
     const state = this.state();
     return state === 'missing' ? 'loaded' : state;
   });
+
+  constructor() {
+    followSessionNames(this.read, () => !!this.agent()?.sessionName);
+  }
 
   /** Reads the agent, and with it its start, again (after a discard, a verb, a tab's ask). */
   reload(): void {

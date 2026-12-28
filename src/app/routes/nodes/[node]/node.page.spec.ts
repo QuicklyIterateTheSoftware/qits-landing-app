@@ -136,6 +136,9 @@ describe('NodePage', () => {
     expect(section).toContain('Received less than a minute ago');
     expect(section).toContain('CPU 12.5% of 4 cores');
     expect(section).toContain('Memory 2.76 GiB of 7.76 GiB (36%) · 5.00 GiB available');
+    expect(text('[data-container-memory]')).toBe(
+      '3.00 GiB free of 5.76 GiB; container limits 0 B, everything else 2.76 GiB',
+    );
     expect(text('[data-file-system="/"]')).toBe('/ 42% 92.0 GiB 129 GiB 233 GiB');
     expect(text('[data-file-system="/boot/efi"]')).toBe('/boot/efi 2% 6.12 MiB 505 MiB 511 MiB');
     expect(text('[data-unmeasurable="/home"]')).toBe(
@@ -278,6 +281,14 @@ describe('NodePage', () => {
       'putPublicAddresses',
       '203.0.113.9:27812',
     ],
+    [
+      'Usable memory',
+      'usable-memory',
+      '6144',
+      { usableMemoryMb: 6144 },
+      'putUsableMemory',
+      '6144 MiB',
+    ],
     ['Memory limit', 'memory-limit', '256', { memoryLimitMb: 256 }, 'putMemoryLimit', '256 MB'],
   ])('edits the %s and reads the node again', async (label, door, line, body, operation, shown) => {
     await open('laptop');
@@ -292,6 +303,25 @@ describe('NodePage', () => {
     await answer(edited);
     expect(element().querySelector('app-edit-line input')).toBeNull();
     expect(element().textContent).toContain(shown);
+  });
+
+  it('takes the usable memory back when its line is empty, and reads no other text', async () => {
+    await open('laptop');
+    const set = nodesGoldenMaster<object>(NODES, 'putUsableMemory');
+    await answer(set);
+    await edit('Usable memory', 'all');
+    expect(element().querySelector('form [role="alert"]')?.textContent?.trim()).toBe(
+      'It is a number of MiB from 1 to 16777216, or empty.',
+    );
+    element().querySelector<HTMLInputElement>('input[aria-label="Usable memory"]')!.value = ' ';
+    await press('Save');
+    const taken = http.expectOne(`${API}/nodes/laptop/usable-memory`);
+    expect(taken.request.method).toBe('DELETE');
+    const without = nodesGoldenMaster<object>(NODES, 'deleteUsableMemory');
+    taken.flush(without);
+    await redraw();
+    await answer(without);
+    expect(element().textContent).toContain('Not set: all but 2048 MiB');
   });
 
   it('keeps the field open with the reason: what it cannot read, the service’s words, the role', async () => {

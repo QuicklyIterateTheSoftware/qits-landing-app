@@ -81,6 +81,19 @@ export function memoryLine({ memory }: NodeResourcesEntry): string {
 }
 
 /**
+ * `3.00 GiB free of 5.76 GiB; container limits 1.00 GiB, everything else 1.76 GiB` (nodes-64). A
+ * container counts with its limit, whatever it uses; everything else with what it uses.
+ */
+export function containerMemoryLine({ containerMemory }: NodeResourcesEntry): string {
+  if (!containerMemory) return NOT_KNOWN;
+  const { freeBytes, usableBytes, limitsBytes, othersBytes } = containerMemory;
+  return (
+    `${formatBytes(freeBytes)} free of ${formatBytes(usableBytes)}; ` +
+    `container limits ${formatBytes(limitsBytes)}, everything else ${formatBytes(othersBytes)}`
+  );
+}
+
+/**
  * How full a file system is, from 0 to 100, as `df` counts it: used / (used + available). What is
  * reserved for root is in the size but in neither of the two, so used / size would say less than
  * full of a disk that nobody can write to any more. Every storage percentage of the Nodes pages is

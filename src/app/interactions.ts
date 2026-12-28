@@ -46,6 +46,22 @@ export const INTERACTIONS = {
    */
   'sync-backups': 'Sync backups on Setup schedules every repository’s backup',
   /**
+   * `backup-address.ts` via `BACKUP_ADDRESS` (qits-5776): Setup says where the project's wrapper is
+   * backed up, and who decided that.
+   */
+  'show-backup-address': 'Setup says where the project’s wrapper is backed up',
+  /**
+   * `backup-address.ts` via `SET_BACKUP_ADDRESS` without `confirm` (qits-5776): Check lists what an
+   * address would copy; nothing is changed.
+   */
+  'preview-backup-address': 'Check on a backup address lists the repositories it would copy',
+  /** `backup-address.ts` via `SET_BACKUP_ADDRESS` with `confirm` (qits-5776). */
+  'set-backup-address': 'Confirming a backup address sets it and copies the listed repositories',
+  /** `backup-address.ts` via `REMOVE_BACKUP_ADDRESS` without `confirm` (qits-5776). */
+  'preview-backup-removal': 'Stop the copies lists the repositories whose copies would end',
+  /** `backup-address.ts` via `REMOVE_BACKUP_ADDRESS` with `confirm` (qits-5776). */
+  'remove-backup-address': 'Confirming Stop the copies ends the project’s backups',
+  /**
    * `project-setup.page.ts` via `SETUP_REPOSITORIES` (qits-3087): Setup lists the project's
    * repositories its wrapper does not name.
    */
@@ -2254,6 +2270,10 @@ export const INTERACTIONS = {
    * `node.page.ts` via `MEMORY_LIMIT_PUT` (qits-5015).
    */
   'edit-node-memory-limit': 'Changing the memory limit of a node’s agent',
+  /**
+   * `node.page.ts` via `USABLE_MEMORY_PUT` and `USABLE_MEMORY_DELETE` (nodes-64).
+   */
+  'edit-node-usable-memory': 'Changing how much memory of a node containers may use',
   /**
    * `node.page.ts` via `NODE_REMOVE` (qits-5015): asked in words first.
    */

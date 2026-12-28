@@ -16,6 +16,7 @@ import { isAdhoc } from '$core/workspaces/adhoc';
 import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';
 import { notRemoved } from '$core/workspaces/agent-lists';
 import { SLOT_AGENTS, SLOT_DETAIL, SLOT_START } from '$core/workspaces/agents.operations';
+import { followSessionNames } from '$core/workspaces/session-names';
 import { valueMarks } from '$core/marks/value-marks';
 import {
   concerns,
@@ -59,7 +60,8 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * read.
  *
  * Staleness (qits-1270): `WORKSPACE_EVENTS` naming this slot (`workspaceId`, its row id) → the
- * slot, its live start and the agents it hosts (each resource's `refreshOn`, quietly). Not
+ * slot, its live start and the agents it hosts (each resource's `refreshOn`, quietly);
+ * `SESSION_NAME_EVENTS` → the agents it hosts (`followSessionNames`). Not
  * announced: the container stopping or a start beginning (and with it the start's log, which shows
  * on a container verb of this page's or the next lifecycle event), the runner going offline, the
  * hosted agents' activity.
@@ -239,6 +241,10 @@ export class WorkspaceSlotPage {
   });
 
   protected readonly agentsState = computed((): LoadState => loadState(this.hosted));
+
+  constructor() {
+    followSessionNames(this.hosted, () => this.agents().some((agent) => agent.sessionName));
+  }
 
   /** Reads the slot, its start and its agents again (after a container verb). */
   protected reload(): void {

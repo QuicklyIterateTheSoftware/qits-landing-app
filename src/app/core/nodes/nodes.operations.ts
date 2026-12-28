@@ -5,6 +5,7 @@ import {
   createJoinToken,
   createNodeSwarm,
   deleteDirectConnection,
+  deleteUsableMemory,
   dismissSuggestion,
   getContainer,
   getDeviceConnection,
@@ -25,6 +26,7 @@ import {
   putMemoryLimit,
   putPublicAddresses,
   putSwarmSubnet,
+  putUsableMemory,
   removeDevice,
   removeNode,
   removeOrphan,
@@ -210,6 +212,26 @@ export const MEMORY_LIMIT_PUT = qitsOperation({
   operationId: 'putMemoryLimit',
   method: 'PUT',
   call: putMemoryLimit,
+  consumes: EDITED_NODE,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/** Sets how much memory of a node containers may use (nodes-64); 400 `invalid-request`. */
+export const USABLE_MEMORY_PUT = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'putUsableMemory',
+  method: 'PUT',
+  call: putUsableMemory,
+  consumes: EDITED_NODE,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/** Takes that setting back: containers may use what the machine has less 2 GiB. */
+export const USABLE_MEMORY_DELETE = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'deleteUsableMemory',
+  method: 'DELETE',
+  call: deleteUsableMemory,
   consumes: EDITED_NODE,
   errorConsumes: NODES_REFUSAL,
 });

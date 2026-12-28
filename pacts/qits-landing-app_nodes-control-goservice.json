@@ -5600,6 +5600,763 @@
         "references": {
           "qits-call": {
             "app": "nodes-control-goservice",
+            "operationId": "deleteUsableMemory"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-usable-memory",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-usable-memory: deleteUsableMemory",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/usable-memory",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/usable-memory$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/nowhere/usable-memory"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "deleteUsableMemory"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-usable-memory",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-usable-memory: deleteUsableMemory",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin",
+          "params": {
+            "address": "192.168.1.5",
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/usable-memory",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/usable-memory$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop/usable-memory"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "target": "laptop"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "deleteUsableMemory"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-usable-memory",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-usable-memory: deleteUsableMemory",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/usable-memory",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/usable-memory$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop/usable-memory"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putUsableMemory"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-usable-memory",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-usable-memory: putUsableMemory",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "usableMemoryMb": 6144
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/usable-memory",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/usable-memory$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/nowhere/usable-memory"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putUsableMemory"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-usable-memory",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-usable-memory: putUsableMemory",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin",
+          "params": {
+            "address": "192.168.1.5",
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "usableMemoryMb": 6144
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/usable-memory",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/usable-memory$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/usable-memory"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "target": "laptop"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putUsableMemory"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-usable-memory",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-usable-memory: putUsableMemory",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin with wrong values",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "usableMemoryMb": 0
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/usable-memory",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/usable-memory$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/usable-memory"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "invalid-request",
+            "message": "usableMemoryMb is 0, not 1 to 16777216"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 400
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putUsableMemory"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-usable-memory",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-usable-memory: putUsableMemory",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "usableMemoryMb": 6144
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/usable-memory",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/usable-memory$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/usable-memory"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
             "operationId": "listNodes"
           },
           "qits-trigger": {
@@ -10346,6 +11103,12 @@
           "content": [
             {
               "ageSeconds": 5,
+              "containerMemory": {
+                "freeBytes": 3221225472,
+                "limitsBytes": 0,
+                "othersBytes": 2962407424,
+                "usableBytes": 6183632896
+              },
               "cpu": {
                 "busyPercent": 12.5,
                 "cores": 4
@@ -10378,6 +11141,12 @@
             },
             {
               "ageSeconds": 120,
+              "containerMemory": {
+                "freeBytes": 3221225472,
+                "limitsBytes": 0,
+                "othersBytes": 2962407424,
+                "usableBytes": 6183632896
+              },
               "cpu": {
                 "busyPercent": null,
                 "cores": 4
@@ -10408,6 +11177,7 @@
             },
             {
               "ageSeconds": null,
+              "containerMemory": null,
               "cpu": null,
               "fileSystems": [],
               "memory": null,
@@ -10437,6 +11207,38 @@
                       "index": 0,
                       "rules": {
                         "$.ageSeconds": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containerMemory.freeBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containerMemory.limitsBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containerMemory.othersBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containerMemory.usableBytes": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -10587,6 +11389,38 @@
                       "index": 1,
                       "rules": {
                         "$.ageSeconds": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containerMemory.freeBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containerMemory.limitsBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containerMemory.othersBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containerMemory.usableBytes": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -16245,7 +17079,8 @@
               "reportedAt": "2026-01-01T00:00:00Z",
               "wsl2Nat": false
             },
-            "target": "laptop"
+            "target": "laptop",
+            "usableMemoryMb": null
           },
           "contentType": "application/json",
           "encoded": false
@@ -16545,7 +17380,8 @@
             "nameProblem": null,
             "publicAddresses": [],
             "report": null,
-            "target": "spare"
+            "target": "spare",
+            "usableMemoryMb": null
           },
           "contentType": "application/json",
           "encoded": false
@@ -16854,7 +17690,8 @@
               "reportedAt": "2026-01-01T00:00:00Z",
               "wsl2Nat": false
             },
-            "target": "laptop"
+            "target": "laptop",
+            "usableMemoryMb": null
           },
           "contentType": "application/json",
           "encoded": false

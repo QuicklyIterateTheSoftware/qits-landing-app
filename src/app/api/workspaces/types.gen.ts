@@ -73,6 +73,10 @@ export type AgentDto = {
     slot: AgentSlot;
     kind?: AgentKind;
     name?: string;
+    /**
+     * What the session of an ad-hoc agent or a worker is called: how much of its assigned work is done, then its name, or for an ad-hoc agent with one item left that item (`1/2 qits-12 Fix the login`). Its name alone while it holds nothing. Left out for any other agent, and until it is worked out.
+     */
+    sessionName?: string;
     projectSlug?: string;
     surface?: string;
     /**

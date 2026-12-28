@@ -172,6 +172,16 @@ describe('CreateRepositoryPage (screenshots)', () => {
     http
       .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
       .flush(await goldenMaster(COMPONENTS, 'listProjectRepositoryRecords', 'qits-githost'));
+    // And where the project is copied to (qits-5776).
+    http
+      .expectOne(`/githost/api/projects/${opened.project.slug}/backup-address`)
+      .flush(
+        await goldenMaster(
+          'a project whose wrapper can get a copy',
+          'getProjectBackupAddress',
+          'qits-githost',
+        ),
+      );
     await opened.settled();
     expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/setup`);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([

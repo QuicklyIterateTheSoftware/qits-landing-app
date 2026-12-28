@@ -33,6 +33,8 @@ import {
   parseAddresses,
   parsePorts,
   portsLine,
+  USABLE_MEMORY,
+  usableMemoryOf,
 } from '$core/nodes/node-settings';
 import { nodesRefusal, READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
 import {
@@ -41,6 +43,8 @@ import {
   NODE_READ,
   NODE_REMOVE,
   PUBLIC_ADDRESSES_PUT,
+  USABLE_MEMORY_DELETE,
+  USABLE_MEMORY_PUT,
 } from '$core/nodes/nodes.operations';
 import { utcMinute } from '$core/projects/release-requests';
 import { loadState } from '$core/resources/load-state';
@@ -379,6 +383,25 @@ const KINDS: Readonly<Record<string, string>> = {
                       />
                     </div>
                     <div>
+                      <h3 class="m-0 text-sm font-semibold">Usable memory</h3>
+                      <p class="mt-0 mb-1 max-w-[45rem] text-xs text-fg-muted">
+                        How much of the machine’s memory is given out, for a machine that reports
+                        more than it has or has to keep some for itself. What else runs there comes
+                        out of it too, so what is set aside is room for that to grow. Empty: all but
+                        {{ usableMemory.kept }} MiB. It stops nothing that runs. A value above what
+                        the machine has does nothing.
+                      </p>
+                      <app-edit-line
+                        label="Usable memory"
+                        unit=" MiB"
+                        [none]="'Not set: all but ' + usableMemory.kept + ' MiB'"
+                        [value]="'' + (shown.usableMemoryMb ?? '')"
+                        [save]="saveUsableMemory"
+                        [fieldOf]="shown"
+                        qitsField="usableMemoryMb"
+                      />
+                    </div>
+                    <div>
                       <h3 class="m-0 text-sm font-semibold">Memory limit</h3>
                       <p class="mt-0 mb-1 text-xs text-fg-muted">
                         The most memory its agent may use, {{ memory.min }} to {{ memory.max }} MB.
@@ -497,6 +520,7 @@ export class NodePage {
 
   private readonly containers = viewChild(NodeContainers);
   protected readonly memory = MEMORY;
+  protected readonly usableMemory = USABLE_MEMORY;
   protected readonly ports = portsLine;
   protected readonly addresses = addressesLine;
 
@@ -509,6 +533,8 @@ export class NodePage {
   private readonly puttingPorts = qitsMutation(ALLOWED_PORTS_PUT);
   private readonly puttingAddresses = qitsMutation(PUBLIC_ADDRESSES_PUT);
   private readonly puttingMemory = qitsMutation(MEMORY_LIMIT_PUT);
+  private readonly puttingUsable = qitsMutation(USABLE_MEMORY_PUT);
+  private readonly clearingUsable = qitsMutation(USABLE_MEMORY_DELETE);
   private readonly removal = qitsMutation(NODE_REMOVE);
 
   /** Whether Remove waits for its confirmation, and whether it is under way. */
@@ -572,6 +598,16 @@ export class NodePage {
       return `The limit is a number of MB from ${MEMORY.min} to ${MEMORY.max}.`;
     }
     return this.save((path) => this.puttingMemory.run({ path, body: { memoryLimitMb } }));
+  };
+
+  /** An empty line takes the setting back. */
+  protected readonly saveUsableMemory = async (line: string): Promise<string | null> => {
+    if (!line.trim()) return this.save((path) => this.clearingUsable.run({ path }));
+    const usableMemoryMb = usableMemoryOf(line);
+    if (usableMemoryMb === null) {
+      return `It is a number of MiB from ${USABLE_MEMORY.min} to ${USABLE_MEMORY.max}, or empty.`;
+    }
+    return this.save((path) => this.puttingUsable.run({ path, body: { usableMemoryMb } }));
   };
 
   /** Runs an edit and reads the node again; answers why it was refused, or null. */

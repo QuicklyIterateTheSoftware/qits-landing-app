@@ -23,6 +23,7 @@ import {
 } from '$core/repositories/repositories.operations';
 import { SETUP_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { loadState } from '$core/resources/load-state';
+import { BackupAddressPanel } from '$patterns/repositories/backup-address/backup-address';
 import { ThemeChoices } from '$patterns/appearance/theme-choices/theme-choices';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -44,7 +45,8 @@ import { githostAddress, repositoryRef } from '$core/repositories/repository-ref
  * qits-3087): the first press says the delete also removes its bare repository on the git host and
  * asks again; the second deletes, and the list is read again. Under Backups, Sync backups
  * (`BACKUP_SYNC`, qits-3087) pushes every repository with a backup remote, and says how many it
- * scheduled.
+ * scheduled. Below it, where the project is copied to, set and removed (`app-backup-address`,
+ * qits-5776).
  *
  * It reads the project through its own `qitsResource` over `PROJECT_DETAIL` (qits-2146), by its slug
  * once `SelectedProject`'s list holds it, and marks its name (qits-2141).
@@ -59,6 +61,7 @@ import { githostAddress, repositoryRef } from '$core/repositories/repository-ref
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ActionButton,
+    BackupAddressPanel,
     EmptyText,
     QitsEntity,
     QitsEntityList,
@@ -221,6 +224,10 @@ import { githostAddress, repositoryRef } from '$core/repositories/repository-ref
         @if (syncFailure(); as failure) {
           <p class="mt-2 mb-0 text-sm text-danger" role="alert">{{ failure }}</p>
         }
+        @if (projectSlug(); as project) {
+          <h3 class="mt-6 mb-1 text-base font-semibold">Copy outside of the platform</h3>
+          <app-backup-address [project]="project" />
+        }
       </section>
     </div>
   `,
@@ -268,7 +275,7 @@ export class ProjectSetupPage {
   }));
 
   /** The project's slug, once the project is read: what the githost is asked by (qits-4946). */
-  private readonly projectSlug = computed(() => this.shown().slug);
+  protected readonly projectSlug = computed(() => this.shown().slug);
 
   /** The project's repositories, for the ones the wrapper does not name (qits-3087). */
   protected readonly repositories = qitsResource(SETUP_REPOSITORIES, () => {
