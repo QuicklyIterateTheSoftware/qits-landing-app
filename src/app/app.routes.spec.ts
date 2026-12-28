@@ -30,6 +30,7 @@ import { ProjectIdeasPage } from './routes/projects/[slug]/ideas/project-ideas.p
 import { IdeaCreatePage } from './routes/projects/[slug]/ideas/create/idea-create.page';
 import { IdeaPage } from './routes/projects/[slug]/ideas/detail/[ideaId]/idea.page';
 import { IdeaEditPage } from './routes/projects/[slug]/ideas/detail/[ideaId]/edit/idea-edit.page';
+import { NetworkAccessPage } from './routes/network-access/network-access.page';
 import { DocsReadRedirectPage } from './routes/projects/[slug]/docs/read/[site]/docs-read-redirect.page';
 import { RepositoryDependsOnPage } from './routes/projects/[slug]/components/[repo]/depends-on/repository-depends-on.page';
 import { RepositoryDependentsPage } from './routes/projects/[slug]/components/[repo]/dependents/repository-dependents.page';
@@ -236,6 +237,11 @@ describe('agents and workspaces routes', () => {
       expect(TestBed.inject(Router).url).toBe('/projects/x/components');
     },
   );
+
+  it('leads the old Onboarding page to Network access, the query dropped (qits-5483)', async () => {
+    expect(await opened('/onboarding?state=ACTIVE')).toEqual([NetworkAccessPage]);
+    expect(TestBed.inject(Router).url).toBe('/network-access');
+  });
 
   it.each([
     ['depends-on', RepositoryDependsOnPage],
@@ -683,7 +689,7 @@ describe('entry points (qits-2049)', () => {
     // qits-2356), the OCI upstreams, the cache roots and a
     // cache root's page where
     // qits-mirror-frontend's do (qits-2357, qits-2471, qits-2358), a process where qits-orchestrator-frontend's
-    // `''` and `processes/:kind` do (qits-2359).
+    // `''` and `processes/:kind` do (qits-2359), and the old Onboarding page (qits-5483).
     expect(entries(routes).filter((path) => path !== qitsAuthCallbackRoute.path)).toEqual([
       '',
       'projects/:slug/work/detail/:id/agent/:tab',
@@ -745,6 +751,7 @@ describe('entry points (qits-2049)', () => {
       'mirror/repositories',
       'mirror/repositories/:repository',
       'orchestrator/processes/:kind',
+      'onboarding',
     ]);
   });
 });

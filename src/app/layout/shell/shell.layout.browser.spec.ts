@@ -155,8 +155,7 @@ class PinnedPage {}
  * to a stand-in route, with System's own pages below it
  * while it is open, `open-sidebar-system-page`, qits-2346, Mirror's, `open-sidebar-mirror-page`,
  * qits-2479, and IdP admin, `open-sidebar-idp`, qits-2481, with its pages,
- * `open-sidebar-idp-page`), and Network access, `open-sidebar-network-access`, qits-2262 (then
- * Onboarding, `open-sidebar-onboarding`, qits-4234), shown with
+ * `open-sidebar-idp-page`), and Network access, `open-sidebar-network-access`, qits-2262, shown with
  * no project open only (qits-2485), to a stand-in route for this app's page (qits-3060), and Agent
  * configuration below it, `open-sidebar-agent-configuration`, qits-3054. A page's own navigation (qits-2493) is a
  * stand-in page holding a template (`NavHoldingPage`), shown in the repository sidebar's place and
@@ -196,7 +195,6 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'system/terminals/:id', component: TestPage },
           { path: 'mirror', component: TestPage },
           { path: 'network-access', component: TestPage },
-          { path: 'onboarding', component: TestPage },
           { path: 'agent-configuration', component: TestPage },
           { path: 'nodes', component: TestPage },
           { path: 'nodes/-/add', component: TestPage },
@@ -389,7 +387,6 @@ describe('ShellLayout (screenshots)', () => {
       'IdP admin',
       'Toggles',
       'Network access',
-      'Onboarding',
       'Agent configuration',
     ]);
     await expect.element(links.first()).toBeVisible();
@@ -1577,19 +1574,6 @@ describe('ShellLayout (screenshots)', () => {
     expect(reached()).toEqual(['switch-ui:qits']);
   });
 
-  it('open-sidebar-onboarding open: the sidebar’s Onboarding opens its page with no project open, marked current there', async () => {
-    await page.viewport(1280, 800);
-    const { fixture } = await render();
-    const entry = page
-      .getByRole('navigation', { name: 'qits' })
-      .getByRole('link', { name: 'Onboarding', exact: true });
-    await expect.element(entry).toHaveAttribute('href', '/onboarding');
-    await expect.element(entry).not.toHaveAttribute('aria-current');
-    expect(await follow(fixture, entry)).toBe('/onboarding');
-    expect(reached()).toEqual(['open-sidebar-onboarding:open']);
-    await expect.element(entry).toHaveAttribute('aria-current', 'page');
-  });
-
   it('open-sidebar-agent-configuration open: the sidebar’s Agent configuration opens its page with no project open, marked current there', async () => {
     await page.viewport(1280, 800);
     const { fixture } = await render();
@@ -1620,7 +1604,6 @@ describe('ShellLayout (screenshots)', () => {
       'IdP admin',
       'Toggles',
       'Network access',
-      'Onboarding',
       'Agent configuration',
     ]);
     await expect.element(layout).toMatchScreenshot('root-sidebar', { kind: 'DATA' });
@@ -1771,7 +1754,6 @@ describe('ShellLayout (screenshots)', () => {
       'IdP admin',
       'Toggles',
       'Network access',
-      'Onboarding',
       'Agent configuration',
     ]);
     await expect
@@ -1883,7 +1865,6 @@ describe('ShellLayout (screenshots)', () => {
       'IdP admin',
       'Toggles',
       'Network access',
-      'Onboarding',
       'Agent configuration',
     ]);
     await expect
@@ -2000,7 +1981,6 @@ describe('ShellLayout (screenshots)', () => {
       'Signed-in devices',
       'Toggles',
       'Network access',
-      'Onboarding',
       'Agent configuration',
     ]);
     await expect

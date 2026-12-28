@@ -18,7 +18,6 @@ export type PlatformApp =
   | 'orchestrator'
   | 'toggles'
   | 'release'
-  | 'onboarding'
   | 'nodes'
   | 'public';
 
@@ -41,7 +40,6 @@ export const HOST_LABELS: Readonly<Record<PlatformApp, string>> = {
   orchestrator: 'orchestrator',
   toggles: 'toggles',
   release: 'release',
-  onboarding: 'onboarding',
   nodes: 'nodes',
   public: 'public',
 };

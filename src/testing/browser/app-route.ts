@@ -45,7 +45,6 @@ import { client as maintenanceClient } from '../../app/api/maintenance/client.ge
 import { client as networkAccessClient } from '../../app/api/network-access/client.gen';
 import { client as nodesClient } from '../../app/api/nodes/client.gen';
 import { client as observabilityClient } from '../../app/api/observability/client.gen';
-import { client as onboardingClient } from '../../app/api/onboarding/client.gen';
 import { client as orchestratorClient } from '../../app/api/orchestrator/client.gen';
 import { client as projectsClient } from '../../app/api/projects/client.gen';
 import { client as releaseClient } from '../../app/api/release/client.gen';
@@ -133,7 +132,6 @@ export function provideAppRoute(): (Provider | EnvironmentProviders)[] {
     provideHeyApiClient(releaseClient),
     provideHeyApiClient(togglesClient),
     provideHeyApiClient(idpClient),
-    provideHeyApiClient(onboardingClient),
     provideHeyApiClient(nodesClient),
     // The idp's page origin, so the IdP admin section's frames (qits-2481) have an address, as
     // they do deployed; the old artifacts explorer's, so the store
