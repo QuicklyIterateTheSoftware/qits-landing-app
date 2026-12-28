@@ -475,7 +475,7 @@ over `ui/components/adhoc-mark/`): "you", the leader's username where qits-idp l
 (`listUserSubjects`, admins and the desk only; read once, by `AdhocLeaders`), else "another person", never
 the subject. qits-workspaces refuses the agent's verbs, Discard and the container's verbs for one. Its
 leader gets `patterns/workspaces/adhoc-actions/` instead (qits-5586, `core/workspaces/adhoc-actions.operations.ts`):
-Stop and Discard, on the agent's page for it and on the workspace's for all its agents, with which the
+Stop and Remove, on the agent's page for it and on the workspace's for all its agents, with which the
 workspace ends. Only the `qits` CLI creates or starts one, so a stopped one names the command. For anybody but the leader these, the tabs, Prompt agent, the start's
 log and the harness setup are not either, and a line says why. It uses no slot. An agent of no item
 goes by its `name`. qits-workspaces' golden masters hold no ad-hoc agent or workspace in the

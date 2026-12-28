@@ -74,7 +74,7 @@ import { projectOfItem } from '$core/work/work-ids';
  * while one runs (`getAgentActiveProcess`, by the agent). After a verb or a discard the agent is read again.
  *
  * An ad-hoc agent (qits-4758) goes by its name and is marked with who leads it and on which machine
- * (`app-adhoc-lead`). Its leader stops and discards it here (`app-adhoc-actions`, qits-5586); only the
+ * (`app-adhoc-lead`). Its leader stops and removes it here (`app-adhoc-actions`, qits-5586); only the
  * `qits` CLI starts one, so a stopped one names the command. Anyone but its leader gets no verbs,
  * neither the tabs nor the start's log, and a line says why (qits-workspaces refuses them).
  *
