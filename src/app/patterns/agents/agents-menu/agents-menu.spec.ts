@@ -611,6 +611,15 @@ describe('AgentsMenu', () => {
     expect(panel.querySelector('li a')?.getAttribute('title')).toBe('1/2 qits-12 Fix the login');
   });
 
+  it('has the identifier of an ad-hoc agent on hover alone (qits-5788)', async () => {
+    const { panel } = await render([
+      adhocAgent({ name: 'adhoc-red-fox', displayName: 'Ad hoc 1', sessionName: '1/3 Ad hoc 1' }),
+    ]);
+    expect(panel.querySelector('li')?.textContent).toContain('1/3 Ad hoc 1');
+    expect(panel.querySelector('li')?.textContent).not.toContain('adhoc-red-fox');
+    expect(panel.querySelector('li a')?.getAttribute('title')).toBe('1/3 Ad hoc 1 · adhoc-red-fox');
+  });
+
   it('shows an ad-hoc agent by its name, with who leads it and where (qits-4758)', async () => {
     const theirs = adhocAgent({
       agentId: 'agent-2',

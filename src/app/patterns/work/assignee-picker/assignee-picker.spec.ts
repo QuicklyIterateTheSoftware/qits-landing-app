@@ -371,6 +371,21 @@ describe('AssigneePicker (qits-5034)', () => {
     expect(field.getAttribute('aria-describedby')).toBe('assignee-refusal');
   });
 
+  it('finds an ad-hoc agent by its display name too, and chooses its name (qits-5788)', async () => {
+    const { host, texts, open, type, key } = await shown();
+    await open(undefined, () =>
+      answerAgents(http, {
+        agents: [
+          { agentId: 'a-3', name: 'adhoc-red-fox', displayName: 'Ad hoc 1', projectSlug: 'qits' },
+        ],
+      }),
+    );
+    await type('ad hoc 1');
+    expect(texts().map((text) => text.replace(/\s+/g, ' '))).toEqual(['adhoc-red-fox Ad hoc 1']);
+    await key('Enter');
+    expect(host.value()).toEqual({ type: 'AGENT', id: 'a-3', name: 'adhoc-red-fox' });
+  });
+
   it('leaves an agent without a name out', async () => {
     const { texts, open } = await shown();
     await open(undefined, () =>

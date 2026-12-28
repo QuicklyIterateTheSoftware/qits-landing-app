@@ -33,6 +33,7 @@ import {
   agentTitle,
   agentWaitLabel,
   awaitedLabel,
+  identifierOf,
   nameBesideTitle,
   runStateLabel,
 } from '$core/workspaces/agent-labels';
@@ -179,7 +180,7 @@ import { projectOfItem } from '$core/work/work-ids';
                   <p
                     class="m-0 text-fg-soft"
                     [fieldOf]="agent"
-                    [qitsField]="{ derived: ['sessionName', 'name'] }"
+                    [qitsField]="{ derived: ['sessionName', 'displayName', 'name'] }"
                     data-own-name
                   >
                     {{ name }}
@@ -481,16 +482,20 @@ export class AgentLayout implements OpenAgentRead {
     const named = agent?.entityId || agent?.name;
     return named ? `Agent ${agentTitle(agent)}` : 'Agent';
   });
-  /** The agent's own name, where the title lacks it. */
+  /** The agent's own name, where the title lacks it, and the name commands use, where it is another. */
   protected readonly ownName = computed(() => {
     const agent = this.agent();
-    return agent && nameBesideTitle(agent);
+    return (
+      agent && [nameBesideTitle(agent), identifierOf(agent)].filter((name) => name).join(' · ')
+    );
   });
   /** The title's data marks (qits-2146): the agent's work item or name, once the agent is read. */
   protected readonly titleMarks = computed(() => {
     const agent = this.agent();
     return agent?.entityId || agent?.name
-      ? valueMarks(AGENT_DETAIL, agent, 'agentId', { derived: ['sessionName', 'entityId', 'name'] })
+      ? valueMarks(AGENT_DETAIL, agent, 'agentId', {
+          derived: ['sessionName', 'entityId', 'displayName', 'name'],
+        })
       : undefined;
   });
 

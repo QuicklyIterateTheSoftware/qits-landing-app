@@ -23,6 +23,7 @@ import {
 import { USER_SUBJECTS } from '$core/idp/user-subjects.operations';
 import { SelectedProject } from '$core/projects/selected-project';
 import { agentHolderName, asAssignee, sameAssignee, type Assignee } from '$core/work/assignees';
+import { identifierOf } from '$core/workspaces/agent-labels';
 import { projectOfAgent } from '$core/workspaces/agent-lists';
 import { ACTIVE_AGENTS } from '$core/workspaces/agents.operations';
 import { ActiveAgents } from '$core/workspaces/active-agents';
@@ -34,8 +35,9 @@ const NOBODY = 'Nobody';
  * Who holds an epic or a ticket, chosen and not typed (qits-5034): nobody, a user (qits-idp's
  * accounts, `USER_SUBJECTS`, `list-assignable-users`), a live agent of the open project or one of
  * another project (qits-5428; both `ActiveAgents`, the shell's read of all projects', qits-5418), in
- * three groups. An agent is called by its name, a dispatched one by its item's
- * qualified id; one of another project shows its project too. No id is ever shown.
+ * three groups. An agent is called by its name, with an ad-hoc one's display name beside it (qits-5788),
+ * a dispatched one by its item's qualified id; one of another project shows its project too. No id is
+ * ever shown.
  *
  * It is an ARIA combobox as `app-component-search` is: the field keeps the focus and shows the
  * chosen name; a click, an arrow key or typing opens the list, typing narrows it by name (or by
@@ -167,10 +169,13 @@ const NOBODY = 'Nobody';
               [class.bg-surface-active]="above() + users().length + i === active()"
               [attr.aria-selected]="chosen(asAgent(agent))"
               [attr.data-qits-item]="agentMark(agent)"
-              data-qits-derived="name entityId"
+              data-qits-derived="name entityId displayName"
               (click)="choose(asAgent(agent))"
             >
               {{ nameOf(agent) }}
+              @if (shownAs(agent); as shown) {
+                <span class="text-xs text-fg-muted">{{ shown }}</span>
+              }
             </div>
           }
           @if (agentsNote(); as note) {
@@ -207,10 +212,13 @@ const NOBODY = 'Nobody';
                 "
                 [attr.aria-selected]="chosen(asAgent(agent))"
                 [attr.data-qits-item]="agentMark(agent)"
-                data-qits-derived="name entityId projectSlug repositoryProjectSlug"
+                data-qits-derived="name entityId displayName projectSlug repositoryProjectSlug"
                 (click)="choose(asAgent(agent))"
               >
                 {{ nameOf(agent) }}
+                @if (shownAs(agent); as shown) {
+                  <span class="text-xs text-fg-muted">{{ shown }}</span>
+                }
                 <span class="text-xs text-fg-muted">{{ projectOf(agent) }}</span>
               </div>
             }
@@ -278,11 +286,15 @@ export class AssigneePicker {
     this.allUsers().filter((user) => this.matches(user.username ?? '')),
   );
   protected readonly agents = computed(() =>
-    this.allAgents().filter((agent) => this.matches(agentHolderName(agent))),
+    this.allAgents().filter((agent) =>
+      this.matches(`${agentHolderName(agent)} ${shownAs(agent) ?? ''}`),
+    ),
   );
   protected readonly others = computed(() =>
     this.allOthers().filter((agent) =>
-      this.matches(`${agentHolderName(agent)} ${projectOfAgent(agent) ?? ''}`),
+      this.matches(
+        `${agentHolderName(agent)} ${shownAs(agent) ?? ''} ${projectOfAgent(agent) ?? ''}`,
+      ),
     ),
   );
 
@@ -360,6 +372,7 @@ export class AssigneePicker {
   protected readonly asUser = asUser;
   protected readonly asAgent = asAgent;
   protected readonly nameOf = agentHolderName;
+  protected readonly shownAs = shownAs;
   protected readonly projectOf = projectOfAgent;
 
   protected agentMark(agent: { readonly agentId?: string }) {
@@ -490,4 +503,12 @@ function asAgent(agent: {
   readonly entityId?: string | null;
 }) {
   return asAssignee('AGENT', { id: agent.agentId, name: agentHolderName(agent) });
+}
+
+/** The display name of an agent, where it is not its name. */
+function shownAs(agent: {
+  readonly displayName?: string | null;
+  readonly name?: string | null;
+}): string | null | undefined {
+  return identifierOf(agent) && agent.displayName;
 }

@@ -74,7 +74,11 @@ export type AgentDto = {
     kind?: AgentKind;
     name?: string;
     /**
-     * What the session of an ad-hoc agent or a worker is called: how much of its assigned work is done, then its name, or for an ad-hoc agent with one item left that item (`1/2 qits-12 Fix the login`). Its name alone while it holds nothing. Left out for any other agent, and until it is worked out.
+     * What to show an ad-hoc agent as: `Ad hoc 1`, or its name when a person gave it. The number is the agent's until it is removed, and another agent may get it then. Everything that names an agent to the platform takes `name`. Left out for any other agent.
+     */
+    displayName?: string;
+    /**
+     * What the session of an ad-hoc agent or a worker is called: how much of its assigned work is done, then its display name, or for an ad-hoc agent with one item left that item (`1/2 qits-12 Fix the login`). Its name alone while it holds nothing. Left out for any other agent, and until it is worked out.
      */
     sessionName?: string;
     projectSlug?: string;

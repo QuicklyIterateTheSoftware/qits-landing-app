@@ -1,11 +1,14 @@
 import { isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, PLATFORM_ID, signal, type Signal } from '@angular/core';
 import type { NamedAgent } from './agents.consumes';
+import { agentName, identifierOf } from './agent-labels';
 import { NAMED_AGENT } from './agents.operations';
 
 /** What an agent goes by; unknown where the agent names none. */
 export interface KnownAgent {
   readonly name: string | undefined;
+  /** The name commands use, where `name` is another. */
+  readonly identifier?: string;
 }
 
 /** The most reads under way at a time: a list may name many agents. */
@@ -19,7 +22,7 @@ const UNKNOWN: Signal<KnownAgent | undefined> = signal(undefined).asReadonly();
  * {@link AGENT_NAME_READS} at a time. An agent is unknown while it is read, and stays so when
  * qits-workspaces does not know it or the read failed.
  *
- * Staleness (qits-1270): nothing is read again. An agent keeps its name.
+ * Staleness (qits-1270): nothing is read again. An agent keeps its name until it is removed.
  */
 @Injectable({ providedIn: 'root' })
 export class AgentNames {
@@ -66,6 +69,7 @@ async function read(agentId: string): Promise<KnownAgent | undefined> {
 }
 
 /** An agent of a work item has no name of its own: it is the item's. */
-function known({ name, entityId }: NamedAgent): KnownAgent {
-  return { name: name || (entityId ? `${entityId}'s agent` : undefined) };
+function known({ entityId, ...names }: NamedAgent): KnownAgent {
+  const name = agentName(names) || (entityId ? `${entityId}'s agent` : undefined);
+  return { name, identifier: identifierOf(names) };
 }

@@ -186,15 +186,33 @@ export function awaitedLabel(doing: string | null, opens: boolean): string | nul
 }
 
 /**
- * What an agent is called on screen: its work item's qualified id, else its own name (a standing or
- * an ad-hoc agent's), else its id.
+ * What an agent is called on screen: its work item's qualified id, else its display name (an ad-hoc
+ * agent's, `Ad hoc 1`, qits-5788), else its name, else its id.
  */
 export function agentName(agent: {
   readonly entityId?: string | null;
+  readonly displayName?: string | null;
   readonly name?: string | null;
   readonly agentId?: string;
 }): string {
-  return agent.entityId?.trim() || agent.name?.trim() || agent.agentId || '';
+  return agent.entityId?.trim() || shownName(agent) || agent.agentId || '';
+}
+
+/** The names of an agent: what people see it called, where it has one, and its identifier. */
+interface Names {
+  readonly displayName?: string | null;
+  readonly name?: string | null;
+}
+
+/** What an agent's own name reads as; an older qits-workspaces answers no display name. */
+function shownName(agent: Names): string {
+  return agent.displayName?.trim() || agent.name?.trim() || '';
+}
+
+/** The name that commands, mentions and assignees use, where the agent is shown by another. */
+export function identifierOf(agent: Names): string | undefined {
+  const name = agent.name?.trim();
+  return name && name !== shownName(agent) ? name : undefined;
 }
 
 /** The fields an agent's title is read from. */
@@ -202,16 +220,17 @@ type Titled = Parameters<typeof agentName>[0] & { readonly sessionName?: string 
 
 /**
  * An agent's title (qits-5785): what its session is called, as qits-workspaces says it, for an ad-hoc
- * agent and a worker (`1/2 qits-12 Fix the login`, `1/3 adhoc-red-fox`); {@link agentName} for any other.
+ * agent and a worker (`1/2 qits-12 Fix the login`, `1/3 Ad hoc 1`); {@link agentName} for any other.
  */
 export function agentTitle(agent: Titled): string {
   return agent.sessionName?.trim() || agentName(agent);
 }
 
-/** The agent's own name, which commands and mentions need, where its title does not have it. */
+/** What the agent itself is called, where its title, behind the counter, is something else. */
 export function nameBesideTitle(agent: Titled): string | undefined {
-  const name = agent.name?.trim();
-  return agent.sessionName?.trim() && name && !agentTitle(agent).includes(name) ? name : undefined;
+  const name = shownName(agent);
+  const titled = agent.sessionName?.trim().replace(/^\d+\/\d+ /, '');
+  return titled && name && titled !== name ? name : undefined;
 }
 
 /** The agent fields what it waits on is read from: its item, and what it does. */

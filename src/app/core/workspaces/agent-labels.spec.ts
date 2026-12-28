@@ -7,6 +7,7 @@ import {
   agentWaitLabel,
   awaitedLabel,
   daemonState,
+  identifierOf,
   itemDoneLabel,
   nameBesideTitle,
   needsWaitLabel,
@@ -209,6 +210,19 @@ describe('agent labels', () => {
     // An older qits-workspaces, and an agent of one work item.
     expect(titled({ name })).toEqual([name, undefined]);
     expect(titled({ entityId: 'qits-617', agentId: 'a1' })).toEqual(['qits-617', undefined]);
+  });
+
+  it('shows an ad-hoc agent by its display name, with its identifier apart (qits-5788)', () => {
+    const agent = { name: 'adhoc-red-fox', displayName: 'Ad hoc 1' };
+    expect(agentName(agent)).toBe('Ad hoc 1');
+    expect(identifierOf(agent)).toBe('adhoc-red-fox');
+    expect(nameBesideTitle({ ...agent, sessionName: '1/3 Ad hoc 1' })).toBeUndefined();
+    // A work item's title may hold such a name too.
+    for (const sessionName of ['1/2 qits-12 Fix the login', '0/1 qits-13 Call them Ad hoc 1'])
+      expect(nameBesideTitle({ ...agent, sessionName })).toBe('Ad hoc 1');
+    // A name a person gave, and an older qits-workspaces.
+    expect(identifierOf({ name: 'fox', displayName: 'fox' })).toBeUndefined();
+    expect(identifierOf({ name: 'fox' })).toBeUndefined();
   });
 
   it('says how an ad-hoc agent and its workspace stand (qits-4758)', () => {

@@ -17,6 +17,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 export interface AdhocTarget {
   readonly agentId?: string | null;
   readonly name?: string | null;
+  readonly displayName?: string | null;
   readonly runState?: string | null;
 }
 
@@ -31,7 +32,8 @@ interface Refused {
 /** A click this soon after the first is the second half of a double click, not a confirmation. */
 const DOUBLE_CLICK_MS = 500;
 
-const nameOf = (agent: AdhocTarget) => agent.name || `agent ${agent.agentId?.split('-')[0]}`;
+const nameOf = (agent: AdhocTarget) =>
+  agent.displayName || agent.name || `agent ${agent.agentId?.split('-')[0]}`;
 
 /**
  * The verbs a leader has on their ad-hoc agents (qits-5586), for one agent on its page, or for all

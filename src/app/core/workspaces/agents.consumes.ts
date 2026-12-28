@@ -28,6 +28,8 @@ import type { Consumed } from '@qits/angular';
  */
 export const LEFT_OUT_FIELDS: ReadonlySet<string> = new Set([
   'name',
+  // Of an ad-hoc agent only, and not from a qits-workspaces before qits-5788.
+  'displayName',
   // Of an ad-hoc agent or a worker only, and not from a qits-workspaces before qits-5785.
   'sessionName',
   // Also left out for an agent of a work item: the item's id names the project.
@@ -123,6 +125,7 @@ export const LIST_SLOT_AGENTS = [
   'agents[].wrapperBranch',
   'agents[].phase',
   'agents[].name',
+  'agents[].displayName',
   'agents[].sessionName',
   'agents[].adhoc',
   'agents[].leader',
@@ -198,6 +201,7 @@ export const GET_AGENT = [
   'wrapperBranch',
   'phase',
   'name',
+  'displayName',
   'sessionName',
   'kind',
   'adhoc',
@@ -211,9 +215,9 @@ export type AgentDetail = Consumed<GetAgentResponses[200], typeof GET_AGENT>;
 
 /**
  * `NAMED_AGENT`: what a name of an agent shows and links (`core/workspaces/agent-names.ts`,
- * qits-5274): its own name, or the work item it works on.
+ * qits-5274): its names, or the work item it works on.
  */
-export const GET_NAMED_AGENT = ['name', 'entityId'] as const;
+export const GET_NAMED_AGENT = ['name', 'displayName', 'entityId'] as const;
 
 /** One agent, by what names it. */
 export type NamedAgent = Consumed<GetAgentResponses[200], typeof GET_NAMED_AGENT>;
@@ -271,6 +275,7 @@ export const LIST_ALL_ACTIVE_AGENTS = [
   'agents[].harness',
   'agents[].wrapperBranch',
   'agents[].name',
+  'agents[].displayName',
   'agents[].sessionName',
   'agents[].adhoc',
   'agents[].leader',
