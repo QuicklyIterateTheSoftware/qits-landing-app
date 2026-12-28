@@ -108,7 +108,8 @@ function emptyReservations(): Readonly<Record<SlotType, string>> {
           <p class="m-0 text-sm text-fg">
             {{ declaredName() }} is declared. Run this on its node to install its runner. The token
             in it works once and is lost when you leave this page; rotating the target’s
-            registration token gives a new one.
+            registration token gives a new one. The node has to reach the private network first: Add
+            a node, under Nodes, joins one that does not.
           </p>
           <app-copy-text [text]="line" label="Copy install line" />
         </div>
