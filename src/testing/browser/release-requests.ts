@@ -409,7 +409,6 @@ export async function releaseRequestAnswer(
 /** `request` under a number of its own, for a list. */
 const numbered = (request: ReleaseRequestDto, n: number): ReleaseRequestDto => ({
   ...request,
-  id: `00000000-0000-4000-8000-${String(100 + n).padStart(12, '0')}`,
   qualifiedId: `csa-rr-${n}`,
 });
 

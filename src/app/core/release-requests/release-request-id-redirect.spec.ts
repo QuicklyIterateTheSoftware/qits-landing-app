@@ -16,11 +16,13 @@ class Shown {}
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 /** qits-release's recorded request, as the project door answers it. */
-const answer = releaseGoldenMasters.body<{ request: { id: string; qualifiedId: string } }>(
+const answer = releaseGoldenMasters.body<{ request: { qualifiedId: string } }>(
   'a folded release request with two branches',
   'getProjectReleaseRequest',
 );
-const { id, qualifiedId } = answer.request;
+const { qualifiedId } = answer.request;
+/** The uuid an old link names it by; the answer names it by its qualified id alone. */
+const id = '00000000-0000-4000-8000-000000000011';
 
 describe('releaseRequestIdToQualifiedId', () => {
   let http: HttpTestingController;

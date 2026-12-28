@@ -2,13 +2,13 @@ import { PLATFORM_ID } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { PactV4 } from '@pact-foundation/pact';
-import { addGoldenInteraction } from '@qits/angular/testing';
+import { addGoldenInteraction, type GoldenMasters } from '@qits/angular/testing';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { client as releaseClient } from '../../api/release/client.gen';
 import { provideHeyApiClient } from '../../api/release/client/client.gen';
-import { heldBy, releaseGoldenMasters as masters } from '../../../testing/golden-masters';
+import { heldBy, releaseGoldenMasters } from '../../../testing/golden-masters';
 import { assertPactPart } from '../../../testing/pact-part';
 import { BUSY_PREPARER, IDLE_PREPARER } from '../../../testing/preparer-states';
 import { RELEASE_PREPARERS } from './preparers.operations';
@@ -22,6 +22,25 @@ import { RELEASE_PREPARERS } from './preparers.operations';
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-release-service';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
+
+/** The lease the pact shows for a preparer whose target is gone. */
+const GONE_LEASE = '00000000-0000-4000-8000-000000000043';
+
+/**
+ * The recordings, with that lease as the pact has it: the recorded one is a placeholder numbered by
+ * its place in the answer, which moved when the answer lost its `targetId`s (qits-4928).
+ */
+const masters: GoldenMasters = {
+  operation: (state, operationId) => releaseGoldenMasters.operation(state, operationId),
+  body(state, operationId) {
+    const answer = releaseGoldenMasters.body(state, operationId);
+    for (const preparer of answer.preparers) {
+      if (preparer.targetName === null) preparer.leaseId = GONE_LEASE;
+    }
+    return answer;
+  },
+  text: (state, operationId) => releaseGoldenMasters.text(state, operationId),
+};
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-preparers-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });

@@ -202,8 +202,10 @@ describe('ReleaseRequestPage', () => {
   });
 
   it('opens an old link with the uuid, names it by its logical id and reads on by that', async () => {
-    const { element, answered } = await render(request.id);
-    read(request.id).flush(recorded);
+    // No answer names a request by its uuid any more; an old link still does.
+    const uuid = '00000000-0000-4000-8000-000000000011';
+    const { element, answered } = await render(uuid);
+    read(uuid).flush(recorded);
     await answered();
     expect(element.textContent).toContain(request.qualifiedId);
     http.expectOne(releaseUrl(request, '/commits'));
@@ -1115,7 +1117,6 @@ describe('ReleaseRequestPage', () => {
       await after(() =>
         source.push('ReleaseRequestStateChanged', {
           projectId: project.slug,
-          releaseRequestId: request.id,
           releaseRequestQualifiedId: request.qualifiedId,
           previousState: 'RELEASED',
           state: 'FINALIZED',
@@ -1173,7 +1174,6 @@ describe('ReleaseRequestPage', () => {
       await after(() =>
         source.push('ReleaseRequestThreadCommented', {
           projectId: project.slug,
-          requestId: 'another-request',
           releaseRequestQualifiedId: 'another-rr-1',
         }),
       );
@@ -1183,7 +1183,6 @@ describe('ReleaseRequestPage', () => {
       await after(() =>
         source.push('ReleaseRequestThreadCommented', {
           projectId: project.slug,
-          requestId: request.id,
           releaseRequestQualifiedId: request.qualifiedId,
         }),
       );
@@ -1284,7 +1283,6 @@ describe('ReleaseRequestPage', () => {
       expect(decodeURIComponent(source.url)).toContain('ReleaseRequestThreadResolved');
       vi.useFakeTimers();
       source.push('ReleaseRequestThreadResolved', {
-        requestId: request.id,
         releaseRequestQualifiedId: request.qualifiedId,
         resolved: true,
       });
