@@ -119,6 +119,9 @@ interface AddedDevice {
  */
 const IN_TIME: { readonly timeout: number; readonly throwOnError?: false } = { timeout: 10_000 };
 
+/** Said after an add without an answer: the device may be there, but its private key is gone. */
+const MAYBE_ADDED = 'It may have been added: if it is in the list, remove it and add it again.';
+
 /** Why something a person did to a device did not work, shown until they try again. */
 interface Failure {
   /** The device's or machine's id. */
@@ -1202,11 +1205,12 @@ export class NetworkAccessPage {
           ? await this.register(name, keys.publicKey)
           : await this.enroll(name, keys.publicKey);
       } catch (error) {
-        this.addFailure.set(
-          error instanceof QitsApiError
-            ? addDeviceRefusal(error.error, error.status)
-            : addDeviceRefusal(undefined, undefined),
-        );
+        const answered = error instanceof QitsApiError && !!error.status;
+        const why = answered
+          ? addDeviceRefusal(error.error, error.status)
+          : addDeviceRefusal(undefined, undefined);
+        this.addFailure.set(answered ? why : `${why} ${MAYBE_ADDED}`);
+        if (!answered) (inNew ? this.entries : this.peers).reload();
         return;
       }
       if (device.config === undefined) {

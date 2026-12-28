@@ -616,6 +616,32 @@ describe('NetworkAccessPage', () => {
       ).toBe(false);
     });
 
+    it.each([
+      ['the new network', 'open', DEVICES, `${DEVICES}?removed=true`],
+      ['the old VPN', 'closed', PEERS, PEERS],
+    ] as const)(
+      'reads the list again when an add to %s gets no answer',
+      async (_, entrance, url, list) => {
+        hangs = true;
+        await render('recorded', { entrance });
+        const input = element().querySelector('input[name="device-name"]') as HTMLInputElement;
+        input.value = 'tablet';
+        input.dispatchEvent(new Event('input'));
+        await redraw();
+        button('Add')?.click();
+        await redraw();
+        const hanging = http.expectOne({ method: 'POST', url });
+        await vi.waitFor(() => expect(hanging.cancelled).toBe(true));
+        await redraw();
+        expect(text(element().querySelector('[data-add-refusal]'))).toBe(
+          'The service is unreachable. It may have been added: if it is in the list, remove it ' +
+            'and add it again.',
+        );
+        http.expectOne({ method: 'GET', url: list }).flush(list === PEERS ? [] : { devices: [] });
+        await redraw();
+      },
+    );
+
     it('says why the new network refused an add, in its words', async () => {
       await render('recorded', { entrance: 'open' });
       const input = element().querySelector('input[name="device-name"]') as HTMLInputElement;
