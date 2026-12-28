@@ -1321,7 +1321,7 @@ start, reason, who added it), each with Remove (`removeTargetMaintenanceSchedule
 `addTargetMaintenanceSchedule`). Nothing is hidden by role; a 403 says it needs an admin role. Below
 the cards, Declare a target (`patterns/system/declare-target/`: name,
 description, reservations, an optional slots total; on 201 the one-time install line once, with
-Copy, and the note that the token works once and is lost when the page is left, that rotating
+Copy, and the note that the token works once, for 24 hours, and is lost when the page is left, that rotating
 gives a new one, and that the node has to reach the private network first, as a node whose use of the shared
 network is on when it is outside, qits-5481), and View install script (`TARGET_INSTALL_SCRIPT`, read on opening into a
 `<pre>`). The sign-in flow: Sign in to <harness> starts one (STARTING); AWAITING_BROWSER shows the

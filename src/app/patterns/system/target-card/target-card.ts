@@ -889,10 +889,10 @@ import { Spinner } from '$ui/components/spinner/spinner';
           data-install-line
         >
           <p class="m-0 text-sm text-fg">
-            Run this on the target’s node. The token in it works once and is lost when you leave
-            this page; rotating the token again gives a new one. The node has to reach the private
-            network first: one outside joins with Add a node, under Nodes, and its use of the shared
-            network has to be on (qits nodes shares use).
+            Run this on the target’s node. The token in it works once, is good for 24 hours and is
+            lost when you leave this page; after that, rotating the token again gives a new one. The
+            node has to reach the private network first: one outside joins with Add a node, under
+            Nodes, and its use of the shared network has to be on (qits nodes shares use).
           </p>
           <app-copy-text [text]="line" label="Copy install line" />
         </div>
