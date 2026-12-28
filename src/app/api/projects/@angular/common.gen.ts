@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CancelNewFrontDeskConversationData, CancelNewFrontDeskConversationResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkerData, CreateWorkerResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, DispatchWorkData, DispatchWorkResponse, EditWorkCommentData, EditWorkCommentResponse, EndWorkerData, EndWorkerResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDeskOpeningData, GetDeskOpeningResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskConversationData, GetFrontDeskConversationResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDispatchData, GetWorkDispatchResponse, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkQueueData, GetWorkQueueResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, GiveUpWorkBranchData, GiveUpWorkBranchResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListRefinementsData, ListRefinementsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkersData, ListWorkersResponse, ListWorkResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, RequestNewFrontDeskConversationData, RequestNewFrontDeskConversationResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkQueueData, SetWorkQueueResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, SweepStaleBranchesData, SweepStaleBranchesResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
+import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CancelNewFrontDeskConversationData, CancelNewFrontDeskConversationResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkerData, CreateWorkerResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, EditWorkCommentData, EditWorkCommentResponse, EndWorkerData, EndWorkerResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDeskOpeningData, GetDeskOpeningResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskConversationData, GetFrontDeskConversationResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkQueueData, GetWorkQueueResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, GiveUpWorkBranchData, GiveUpWorkBranchResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListRefinementsData, ListRefinementsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkersData, ListWorkersResponse, ListWorkResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, RequestNewFrontDeskConversationData, RequestNewFrontDeskConversationResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkQueueData, SetWorkQueueResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, SweepStaleBranchesData, SweepStaleBranchesResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
 
 /**
  * Catalogue
@@ -641,7 +641,7 @@ export const listProjectWorkBriefsRequest = <ThrowOnError extends boolean = fals
 /**
  * The work of a project whose holder is gone
  *
- * The project's orphaned work, the newest change first: every item that is assigned, is not VERIFIED, DONE or DROPPED, and whose holder is gone. A user is gone once deleted, an agent once removed; a stopped agent still holds its work. A name without an id is nobody's, unless it is one user's or one live agent's name, or the token of an agent dispatched onto the item that still lives. An item with an open branch external/<id> or external/<id>-... is held by whoever works there, so it is left out; a branch is open until it is live, withdrawn or given up. Each item is as the work list shows it, with holderGoneSince: when the platform first saw that the holder is gone, null when it has not seen it yet. After an hour the project's issue about orphaned work counts the item. When qits-idp, qits-workspaces or qits-release does not answer, the answer is a 503 that names the system, never an empty list. The project is its slug, its name or its id.
+ * The project's orphaned work, the newest change first: every item that is assigned, is not VERIFIED, DONE or DROPPED, and whose holder is gone. A user is gone once deleted, an agent once removed; a stopped agent still holds its work. A name without an id is nobody's, unless it is one user's or one live agent's name, or the token of an agent started for the item that still lives. An item with an open branch external/<id> or external/<id>-... is held by whoever works there, so it is left out; a branch is open until it is live, withdrawn or given up. Each item is as the work list shows it, with holderGoneSince: when the platform first saw that the holder is gone, null when it has not seen it yet. After an hour the project's issue about orphaned work counts the item. When qits-idp, qits-workspaces or qits-release does not answer, the answer is a 503 that names the system, never an empty list. The project is its slug, its name or its id.
  */
 export const listOrphanedWorkRequest = <ThrowOnError extends boolean = false>(options: Options<ListOrphanedWorkData, ThrowOnError>): HttpRequest<ListOrphanedWorkResponse> => (options?.client ?? client).requestOptions<ListOrphanedWorkResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -653,7 +653,7 @@ export const listOrphanedWorkRequest = <ThrowOnError extends boolean = false>(op
 /**
  * The workspaces naming every ticket and epic of a project
  *
- * For each of the project's tickets and epics, in every status, every workspace a dispatch stood on its branch, live and resolved alike, each with its status: one entry per entity that has any, naming it by id and qualified id, in the project listing's tree order. An entity with no workspaces has no entry; the list is empty when qits-workspaces cannot be asked. The project is its slug, its name or its id.
+ * For each of the project's tickets and epics, in every status, every workspace of an agent on its branch, live and resolved alike, each with its status: one entry per entity that has any, naming it by id and qualified id, in the project listing's tree order. An entity with no workspaces has no entry; the list is empty when qits-workspaces cannot be asked. The project is its slug, its name or its id.
  */
 export const listProjectWorkWorkspacesRequest = <ThrowOnError extends boolean = false>(options: Options<ListProjectWorkWorkspacesData, ThrowOnError>): HttpRequest<ListProjectWorkWorkspacesResponse> => (options?.client ?? client).requestOptions<ListProjectWorkWorkspacesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -911,9 +911,9 @@ export const createWorkRequest = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
- * The archetype registry: properties, lifecycles, legal moves and dispatch phases
+ * The archetype registry: properties, lifecycles, legal moves and phases
  *
- * Every archetype's declaration, read off the registry and the state machine the doors enforce: what it requires and permits, its lifecycle, the legal moves out of each status (transitions, each naming the quality gates it has to pass) and what a dispatch press runs from each status (phases).
+ * Every archetype's declaration, read off the registry and the state machine the doors enforce: what it requires and permits, its lifecycle, the legal moves out of each status (transitions, each naming the quality gates it has to pass) and the phases an agent runs from each status (phases).
  */
 export const listWorkArchetypesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListWorkArchetypesData, ThrowOnError>): HttpRequest<ListWorkArchetypesResponse> => (options?.client ?? client).requestOptions<ListWorkArchetypesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -997,7 +997,7 @@ export const putWorkRequest = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Report whether the agent session on a work entity is waiting for a person
  *
- * A session that stays waiting past the debounce makes the entity read as blocked (blockSource AGENT_WAITING) without setting its explicit block; waiting=false clears it. A frame naming waitingOn (a declared wait's label) derives no block: the entity reads waitingOn instead. Ignored for a status that starts no phase, a feature or a task, and a frame older than the entity's last activity. Never refuses a dispatch.
+ * A session that stays waiting past the debounce makes the entity read as blocked (blockSource AGENT_WAITING) without setting its explicit block; waiting=false clears it. A frame naming waitingOn (a declared wait's label) derives no block: the entity reads waitingOn instead. Ignored for a status that starts no phase, a feature or a task, and a frame older than the entity's last activity.
  */
 export const reportWorkAgentWaitingRequest = <ThrowOnError extends boolean = false>(options: Options<ReportWorkAgentWaitingData, ThrowOnError>): HttpRequest<ReportWorkAgentWaitingResponse> => (options?.client ?? client).requestOptions<ReportWorkAgentWaitingResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1187,30 +1187,6 @@ export const editWorkCommentRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * What a dispatch press would start now
- *
- * The entity's status, the phase a press would start (or null), whether it is blocked and dispatchable, and the mode the last press recorded. The path names the entity by qualified id or UUID.
- */
-export const getWorkDispatchRequest = <ThrowOnError extends boolean = false>(options: Options<GetWorkDispatchData, ThrowOnError>): HttpRequest<GetWorkDispatchResponse> => (options?.client ?? client).requestOptions<GetWorkDispatchResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/projects/api/work/{qualifiedId}/dispatch',
-    ...options
-});
-
-/**
- * Put an agent on an epic or a ticket
- *
- * mode PHASE runs the one phase the entity's status starts; mode FLOW runs that phase and the ones after it until a status starts none. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
- */
-export const dispatchWorkRequest = <ThrowOnError extends boolean = false>(options: Options<DispatchWorkData, ThrowOnError>): HttpRequest<DispatchWorkResponse> => (options?.client ?? client).requestOptions<DispatchWorkResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/projects/api/work/{qualifiedId}/dispatch',
-    ...options
-});
-
-/**
  * Read a work entity's dossier
  *
  * The dossier pages of an epic or a ticket in position order, bodies included; empty, never 404, for an entity that has a dossier. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
@@ -1369,7 +1345,7 @@ export const setWorkStatusRequest = <ThrowOnError extends boolean = false>(optio
 /**
  * The workspaces naming a work entity
  *
- * Every workspace a dispatch stood on the entity's branch, live and resolved alike, each with its status; empty when qits-workspaces cannot be asked. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
+ * Every workspace of an agent on the entity's branch, live and resolved alike, each with its status; empty when qits-workspaces cannot be asked. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const listWorkWorkspacesRequest = <ThrowOnError extends boolean = false>(options: Options<ListWorkWorkspacesData, ThrowOnError>): HttpRequest<ListWorkWorkspacesResponse> => (options?.client ?? client).requestOptions<ListWorkWorkspacesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1899,7 +1875,7 @@ export const listProjectWorkBriefsResource = <ThrowOnError extends boolean = fal
 /**
  * The work of a project whose holder is gone
  *
- * The project's orphaned work, the newest change first: every item that is assigned, is not VERIFIED, DONE or DROPPED, and whose holder is gone. A user is gone once deleted, an agent once removed; a stopped agent still holds its work. A name without an id is nobody's, unless it is one user's or one live agent's name, or the token of an agent dispatched onto the item that still lives. An item with an open branch external/<id> or external/<id>-... is held by whoever works there, so it is left out; a branch is open until it is live, withdrawn or given up. Each item is as the work list shows it, with holderGoneSince: when the platform first saw that the holder is gone, null when it has not seen it yet. After an hour the project's issue about orphaned work counts the item. When qits-idp, qits-workspaces or qits-release does not answer, the answer is a 503 that names the system, never an empty list. The project is its slug, its name or its id.
+ * The project's orphaned work, the newest change first: every item that is assigned, is not VERIFIED, DONE or DROPPED, and whose holder is gone. A user is gone once deleted, an agent once removed; a stopped agent still holds its work. A name without an id is nobody's, unless it is one user's or one live agent's name, or the token of an agent started for the item that still lives. An item with an open branch external/<id> or external/<id>-... is held by whoever works there, so it is left out; a branch is open until it is live, withdrawn or given up. Each item is as the work list shows it, with holderGoneSince: when the platform first saw that the holder is gone, null when it has not seen it yet. After an hour the project's issue about orphaned work counts the item. When qits-idp, qits-workspaces or qits-release does not answer, the answer is a 503 that names the system, never an empty list. The project is its slug, its name or its id.
  */
 export const listOrphanedWorkResource = <ThrowOnError extends boolean = false>(options: () => Options<ListOrphanedWorkData, ThrowOnError> | undefined) => httpResource<ListOrphanedWorkResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1909,7 +1885,7 @@ export const listOrphanedWorkResource = <ThrowOnError extends boolean = false>(o
 /**
  * The workspaces naming every ticket and epic of a project
  *
- * For each of the project's tickets and epics, in every status, every workspace a dispatch stood on its branch, live and resolved alike, each with its status: one entry per entity that has any, naming it by id and qualified id, in the project listing's tree order. An entity with no workspaces has no entry; the list is empty when qits-workspaces cannot be asked. The project is its slug, its name or its id.
+ * For each of the project's tickets and epics, in every status, every workspace of an agent on its branch, live and resolved alike, each with its status: one entry per entity that has any, naming it by id and qualified id, in the project listing's tree order. An entity with no workspaces has no entry; the list is empty when qits-workspaces cannot be asked. The project is its slug, its name or its id.
  */
 export const listProjectWorkWorkspacesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListProjectWorkWorkspacesData, ThrowOnError> | undefined) => httpResource<ListProjectWorkWorkspacesResponse>(() => {
     const opts = options ? options() : undefined;
@@ -2119,9 +2095,9 @@ export const createWorkResource = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * The archetype registry: properties, lifecycles, legal moves and dispatch phases
+ * The archetype registry: properties, lifecycles, legal moves and phases
  *
- * Every archetype's declaration, read off the registry and the state machine the doors enforce: what it requires and permits, its lifecycle, the legal moves out of each status (transitions, each naming the quality gates it has to pass) and what a dispatch press runs from each status (phases).
+ * Every archetype's declaration, read off the registry and the state machine the doors enforce: what it requires and permits, its lifecycle, the legal moves out of each status (transitions, each naming the quality gates it has to pass) and the phases an agent runs from each status (phases).
  */
 export const listWorkArchetypesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListWorkArchetypesData, ThrowOnError> | undefined) => httpResource<ListWorkArchetypesResponse>(() => {
     const opts = options ? options() : undefined;
@@ -2191,7 +2167,7 @@ export const putWorkResource = <ThrowOnError extends boolean = false>(options: (
 /**
  * Report whether the agent session on a work entity is waiting for a person
  *
- * A session that stays waiting past the debounce makes the entity read as blocked (blockSource AGENT_WAITING) without setting its explicit block; waiting=false clears it. A frame naming waitingOn (a declared wait's label) derives no block: the entity reads waitingOn instead. Ignored for a status that starts no phase, a feature or a task, and a frame older than the entity's last activity. Never refuses a dispatch.
+ * A session that stays waiting past the debounce makes the entity read as blocked (blockSource AGENT_WAITING) without setting its explicit block; waiting=false clears it. A frame naming waitingOn (a declared wait's label) derives no block: the entity reads waitingOn instead. Ignored for a status that starts no phase, a feature or a task, and a frame older than the entity's last activity.
  */
 export const reportWorkAgentWaitingResource = <ThrowOnError extends boolean = false>(options: () => Options<ReportWorkAgentWaitingData, ThrowOnError> | undefined) => httpResource<ReportWorkAgentWaitingResponse>(() => {
     const opts = options ? options() : undefined;
@@ -2349,26 +2325,6 @@ export const editWorkCommentResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
- * What a dispatch press would start now
- *
- * The entity's status, the phase a press would start (or null), whether it is blocked and dispatchable, and the mode the last press recorded. The path names the entity by qualified id or UUID.
- */
-export const getWorkDispatchResource = <ThrowOnError extends boolean = false>(options: () => Options<GetWorkDispatchData, ThrowOnError> | undefined) => httpResource<GetWorkDispatchResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? getWorkDispatchRequest(opts) : undefined;
-});
-
-/**
- * Put an agent on an epic or a ticket
- *
- * mode PHASE runs the one phase the entity's status starts; mode FLOW runs that phase and the ones after it until a status starts none. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
- */
-export const dispatchWorkResource = <ThrowOnError extends boolean = false>(options: () => Options<DispatchWorkData, ThrowOnError> | undefined) => httpResource<DispatchWorkResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? dispatchWorkRequest(opts) : undefined;
-});
-
-/**
  * Read a work entity's dossier
  *
  * The dossier pages of an epic or a ticket in position order, bodies included; empty, never 404, for an entity that has a dossier. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
@@ -2501,7 +2457,7 @@ export const setWorkStatusResource = <ThrowOnError extends boolean = false>(opti
 /**
  * The workspaces naming a work entity
  *
- * Every workspace a dispatch stood on the entity's branch, live and resolved alike, each with its status; empty when qits-workspaces cannot be asked. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
+ * Every workspace of an agent on the entity's branch, live and resolved alike, each with its status; empty when qits-workspaces cannot be asked. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const listWorkWorkspacesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListWorkWorkspacesData, ThrowOnError> | undefined) => httpResource<ListWorkWorkspacesResponse>(() => {
     const opts = options ? options() : undefined;

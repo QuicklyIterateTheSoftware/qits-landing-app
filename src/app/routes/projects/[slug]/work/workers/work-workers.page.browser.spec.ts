@@ -21,6 +21,7 @@ const OFF = 'a queue that is off';
 const TRIAL = 'a queue on trial';
 const ENDING = 'a queue with a worker that is ending';
 const SEVERAL = 'a queue with several harnesses';
+const LOW = 'a queue whose quota runs low';
 const REPORTED = 'a container reported its harness capabilities';
 
 /** Ten seconds after the pass they record. */
@@ -105,6 +106,15 @@ describe('WorkWorkersPage (screenshots)', () => {
       .element(element.getByText('Kimi Code is passed over: it is not signed in.'))
       .toBeVisible();
     await expect.element(frame).toMatchScreenshot('turns', { kind: 'DATA' });
+  });
+
+  it('shows the quota of each provider and who waits for it', async () => {
+    // Every recorded time is the same, so before it a reset is still to come.
+    vi.setSystemTime(new Date('2025-12-31T23:59:50Z'));
+    const { element, frame } = await shown(LOW, LOW);
+    await expect.element(element.getByText('waits for quota')).toBeVisible();
+    await expect.element(element.getByText('held back').first()).toBeVisible();
+    await expect.element(frame).toMatchScreenshot('quota', { kind: 'DATA' });
   });
 
   it('says that the queue is off, and still shows the workers', async () => {

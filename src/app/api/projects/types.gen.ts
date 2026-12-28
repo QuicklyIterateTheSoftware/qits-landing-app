@@ -235,7 +235,7 @@ export type DeclaredArchetype = {
      */
     lifecycle: Array<string>;
     /**
-     * What a dispatch press (dispatchWork) runs from each status, keyed by every status in lifecycle order. Empty for a kind a dispatch runs no phases on: a feature, a task and an issue.
+     * The phases an agent runs from each status, keyed by every status in lifecycle order. Empty for a kind without phases: a feature, a task and an issue.
      */
     phases: {
         [key: string]: DispatchPhases;
@@ -274,7 +274,7 @@ export type DesignDto = {
  */
 export type DeskTriggerEvent = {
     /**
-     * The source that admitted it: wait, work-verified, approval-needed, desk-mentioned, issue-answered, request-failed, target-oom-killed, request-stalled, agent-idle, verified-unshipped, wait-broken, dialog-open or capacity-opened
+     * The source that admitted it: wait, work-verified, approval-needed, desk-mentioned, issue-answered, request-failed, target-oom-killed, request-stalled, agent-idle, verified-unshipped, wait-broken or dialog-open
      */
     source: string;
     /**
@@ -410,11 +410,9 @@ export type DiscardResponse = {
     success: boolean;
 };
 
-export type DispatchMode = 'FLOW' | 'PHASE';
-
 export type DispatchPhase = {
     /**
-     * The phase's word: refine, implement or verify — the word dispatchWork answers in phase.
+     * The phase's word: refine, implement or verify.
      */
     phase: string;
     /**
@@ -422,7 +420,7 @@ export type DispatchPhase = {
      */
     from: string;
     /**
-     * The status the platform moves the entity into when the phase starts (READY_FOR_DEV to IMPLEMENTING, IMPLEMENTED to VERIFYING). Null where it moves nothing.
+     * The status the entity is moved into when the phase starts (READY_FOR_DEV to IMPLEMENTING, IMPLEMENTED to VERIFYING). Null where it moves nothing.
      */
     enters: string | null;
     /**
@@ -433,11 +431,11 @@ export type DispatchPhase = {
 
 export type DispatchPhases = {
     /**
-     * The one phase a PHASE press runs, which is also the first phase of a FLOW press. Null where a press starts nothing (VERIFIED, DONE, DROPPED).
+     * The phase that is due at this status. Null where none is (REFINED, VERIFIED, DONE, DROPPED).
      */
     next: DispatchPhase | null;
     /**
-     * The phases a FLOW press runs, in order, until a status starts no phase. Empty where a press starts nothing. A block stops a flow early.
+     * Every phase from this status on, in order. Empty where none is left.
      */
     flow: Array<DispatchPhase>;
 };
@@ -501,44 +499,6 @@ export type EntityBlock = {
      * Who set the explicit block; absent otherwise
      */
     blockedBy?: string;
-};
-
-export type EntityDispatchDto = {
-    /**
-     * The qualified id of the dispatched work item (qits-100).
-     */
-    qualifiedId: string;
-    archetype: string;
-    phase: string;
-    mode: DispatchMode;
-    agentId: string;
-    workspaceRowId: number | null;
-    /**
-     * The repository's name.
-     */
-    repositoryName: string;
-    branch: string;
-    fresh: boolean;
-    agentLaunch: string | null;
-    assignee: string | null;
-};
-
-export type EntityDispatchStateDto = {
-    /**
-     * The item's qualified id, <projectSlug>-<n>.
-     */
-    qualifiedId: string | null;
-    archetype: string;
-    status: string;
-    nextPhase: string | null;
-    blocked: boolean;
-    dispatchable: boolean;
-    mode: DispatchMode | null;
-    preApprovedBy: string | null;
-    blockSource?: string;
-    blockReason?: string;
-    blockedBy?: string;
-    waitingOn?: string;
 };
 
 export type EntityProperty = 'TITLE' | 'SLUG' | 'DESCRIPTION' | 'STATUS' | 'TICKET_TYPE' | 'IMPETUS' | 'ASSIGNEE' | 'CREATED_BY' | 'SUPERSEDED_BY' | 'REPOSITORY_ID' | 'IMPLEMENTED_AT' | 'IMPLEMENTING_AT' | 'ACCEPTANCE_CRITERIA' | 'RELATED_TO';
@@ -776,7 +736,7 @@ export type FrontDeskRefusal = {
 
 export type GuideResponse = {
     /**
-     * workstation, agent, desk, refinement, project-agent or adhoc
+     * workstation, desk, refinement, project-agent or adhoc
      */
     variant: string;
     /**
@@ -1007,9 +967,8 @@ export type IdeaReprioritize = {
  */
 export type ImageDto = {
     id: string;
-    projectId: string;
     /**
-     * The project's slug, beside its id.
+     * The project's slug.
      */
     projectSlug: string;
     label: string | null;
@@ -1478,7 +1437,7 @@ export type StandingAgentDto = {
 };
 
 /**
- * The workspaces a dispatch stood on each of a project's tickets and epics: one entry per entity that has any, in the project listing's tree order.
+ * The workspaces of the agents on each of a project's tickets and epics: one entry per entity that has any, in the project listing's tree order.
  */
 export type ProjectWorkWorkspaces = {
     workspaces: Array<WorkEntityWorkspaces>;
@@ -2129,7 +2088,7 @@ export type WorkCreate = {
      */
     inspiredBy?: string;
     /**
-     * The work's tags, on every archetype: RESERVED_FOR_HUMAN marks work an agent cannot complete — a person does it, and no agent is dispatched onto it. CONDITION marks a condition other work waits for, not work of its own; no agent is dispatched onto it.
+     * The work's tags, on every archetype: RESERVED_FOR_HUMAN marks work an agent cannot complete — a person does it, and no agent works on it. CONDITION marks a condition other work waits for, not work of its own; no agent works on it.
      */
     tags?: Array<WorkTag>;
     /**
@@ -2151,34 +2110,6 @@ export type WorkCreate = {
  */
 export type WorkDeleted = {
     success: boolean;
-};
-
-/**
- * The dispatch a press made.
- */
-export type WorkDispatchAnswer = {
-    dispatch: EntityDispatchDto;
-};
-
-/**
- * Which of the two dispatch actions to press.
- */
-export type WorkDispatchRequest = {
-    /**
-     * FLOW (every phase from here on) or PHASE (the next one only), in any case.
-     */
-    mode: 'FLOW' | 'PHASE';
-    /**
-     * The delivery desk's rule the press is made under (backlog-order, start-refined, resume-orphaned; the older backlog-newest-first is still accepted). Required for the desk; the service ignores it for anyone else.
-     */
-    rule?: string;
-};
-
-/**
- * What a press would start now.
- */
-export type WorkDispatchState = {
-    state: EntityDispatchStateDto;
 };
 
 /**
@@ -2297,7 +2228,7 @@ export type WorkDossierPageWrite = {
 };
 
 /**
- * The workspaces a dispatch stood on one ticket's or epic's branch.
+ * The workspaces of the agents on one ticket's or epic's branch.
  */
 export type WorkEntityWorkspaces = {
     /**
@@ -2384,6 +2315,10 @@ export type WorkQueue = {
      */
     workers: Array<WorkQueueWorker>;
     nextWorker: WorkQueueNextWorker;
+    /**
+     * How much of each usage limit of the harnesses' providers is used (qits-5720), with mode OFF too. Empty while it is not known.
+     */
+    quotas: Array<WorkQueueQuota>;
     /**
      * The items that can start, in the order they are given out, 50 at most.
      */
@@ -2516,9 +2451,25 @@ export type PlatformWorker = {
     startRefusal: string | null;
     lastActivityAt: string | null;
     /**
+     * It stopped at a usage limit of its harness's provider and goes on after the reset. Null when it did not.
+     */
+    waitsForQuota: WorkerQuotaWait | null;
+    /**
      * The epics and tickets it holds that are not VERIFIED, DONE or DROPPED. Its end leaves them to nobody, and they come first in the queue; after a request to end, they are those it had then.
      */
     openItems: Array<WorkQueueItem>;
+};
+
+export type WorkerQuotaWait = {
+    since: string;
+    /**
+     * The reset. Null while it is not known.
+     */
+    until: string | null;
+    /**
+     * FIVE_HOUR or WEEKLY. Null while it is not known.
+     */
+    window: string | null;
 };
 
 export type CreatePlatformWorker = {
@@ -2574,6 +2525,44 @@ export type WorkQueueNextWorker = {
      * Why it cannot come: no harness is usable, or it is due and something else holds it back, such as no room; also that a living worker has items to come, which takes the next ones first. Null when only itemsLeft or a lack of waiting items holds it back.
      */
     reason: string | null;
+};
+
+/**
+ * How long a usage limit counts until it begins anew.
+ */
+export type QuotaWindow = 'FIVE_HOUR' | 'WEEKLY';
+
+/**
+ * One usage limit of a harness's provider, as the status lines of its agents said last.
+ */
+export type WorkQueueQuota = {
+    harness: AgentHarness;
+    /**
+     * The group of models it is for: gemini or 3p for AGY. Null: all models.
+     */
+    group: string | null;
+    /**
+     * The workers use it. A limit of the other group of models holds nobody back.
+     */
+    counts: boolean;
+    window: QuotaWindow;
+    /**
+     * The used share when it was reported. Once resetsAt has passed, nothing was used since then.
+     */
+    usedPercent: number;
+    /**
+     * Null while the provider does not say it, as for a limit that nobody uses.
+     */
+    resetsAt: string | null;
+    reportedAt: string;
+    /**
+     * Until when this limit holds the harness back: no new worker runs it, and its workers get no new items. Null when it does not.
+     */
+    heldUntil: string | null;
+    /**
+     * Why it does.
+     */
+    heldBecause: string | null;
 };
 
 export type WorkQueuePassedOver = {
@@ -2681,7 +2670,7 @@ export type WorkPatch = {
      */
     priority?: number | null;
     /**
-     * The work's tags, on every archetype, the whole set: RESERVED_FOR_HUMAN marks work an agent cannot complete — a person does it and moves its status by hand, and no agent is dispatched onto it (say why in the description). CONDITION marks a condition other work waits for, not work of its own (say what closes it in the description); no agent is dispatched onto it. Editable at every status, outside every scope freeze; an empty array or null clears them. An unknown tag is a 400 naming the legal ones. A transition never changes them.
+     * The work's tags, on every archetype, the whole set: RESERVED_FOR_HUMAN marks work an agent cannot complete — a person does it and moves its status by hand, and no agent works on it (say why in the description). CONDITION marks a condition other work waits for, not work of its own (say what closes it in the description); no agent works on it. Editable at every status, outside every scope freeze; an empty array or null clears them. An unknown tag is a 400 naming the legal ones. A transition never changes them.
      */
     tags?: Array<WorkTag> | null;
     /**
@@ -2762,7 +2751,7 @@ export type WorkStatusMove = {
 export type WorkTag = 'RESERVED_FOR_HUMAN' | 'CONDITION';
 
 /**
- * The workspaces a dispatch stood on a work entity's branch.
+ * The workspaces of the agents on a work entity's branch.
  */
 export type WorkWorkspaces = {
     workspaces: Array<WorkspaceReferenceDto>;
@@ -7487,102 +7476,6 @@ export type EditWorkCommentResponses = {
 };
 
 export type EditWorkCommentResponse = EditWorkCommentResponses[keyof EditWorkCommentResponses];
-
-export type GetWorkDispatchData = {
-    body?: never;
-    path: {
-        /**
-         * The work item: its qualified id (qits-100) or its id.
-         */
-        qualifiedId: string;
-    };
-    query?: never;
-    url: '/projects/api/work/{qualifiedId}/dispatch';
-};
-
-export type GetWorkDispatchErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * An agent or desk reading another project's item
-     */
-    403: Refusal;
-    /**
-     * NO_SUCH_ENTITY: no entity with this id
-     */
-    404: Refusal;
-};
-
-export type GetWorkDispatchError = GetWorkDispatchErrors[keyof GetWorkDispatchErrors];
-
-export type GetWorkDispatchResponses = {
-    /**
-     * The dispatch state
-     */
-    200: WorkDispatchState;
-};
-
-export type GetWorkDispatchResponse = GetWorkDispatchResponses[keyof GetWorkDispatchResponses];
-
-export type DispatchWorkData = {
-    body: WorkDispatchRequest;
-    path: {
-        /**
-         * The work item: its qualified id (qits-100) or its id.
-         */
-        qualifiedId: string;
-    };
-    query?: never;
-    url: '/projects/api/work/{qualifiedId}/dispatch';
-};
-
-export type DispatchWorkErrors = {
-    /**
-     * A missing or unknown mode, or a delivery desk naming no rule
-     */
-    400: Refusal;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * A desk that is not the platform's reaching for another project's item, or a qits:desk-admin token without qits:desk
-     */
-    403: Refusal;
-    /**
-     * NO_SUCH_ENTITY: no entity with this id
-     */
-    404: Refusal;
-    /**
-     * A status that starts no phase, a feature or a task, a blocked entity, a refine press on an item with an open refinement room, a project with no wrapper; for the delivery desk also its loop off, an item of its project waiting for a workspace, or no target able to grant a workspace lease
-     */
-    409: Refusal;
-    /**
-     * The body is larger than 64 MiB
-     */
-    413: Refusal;
-    /**
-     * A service this one needs failed
-     */
-    502: Refusal;
-    /**
-     * A service this one needs is not there
-     */
-    503: Refusal;
-};
-
-export type DispatchWorkError = DispatchWorkErrors[keyof DispatchWorkErrors];
-
-export type DispatchWorkResponses = {
-    /**
-     * The dispatch made
-     */
-    200: WorkDispatchAnswer;
-};
-
-export type DispatchWorkResponse = DispatchWorkResponses[keyof DispatchWorkResponses];
 
 export type ListWorkDossierData = {
     body?: never;

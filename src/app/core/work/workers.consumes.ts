@@ -23,6 +23,15 @@ export const GET_WORK_QUEUE = [
   'nextWorker.reason',
   'nextWorker.passedOver[].harness',
   'nextWorker.passedOver[].reason',
+  'quotas[].harness',
+  'quotas[].group',
+  'quotas[].counts',
+  'quotas[].window',
+  'quotas[].usedPercent',
+  'quotas[].resetsAt',
+  'quotas[].reportedAt',
+  'quotas[].heldUntil',
+  'quotas[].heldBecause',
   'note',
   'items[].qualifiedId',
   'items[].title',
@@ -49,6 +58,9 @@ export const GET_WORK_QUEUE = [
 /** The queue, cut to what the page reads. */
 export type WorkQueueView = Consumed<GetWorkQueueResponses[200], typeof GET_WORK_QUEUE>;
 
+/** One usage limit of a harness's provider (qits-5705). */
+export type WorkerQuota = WorkQueueView['quotas'][number];
+
 /** What the queue knows of one worker: why it gets no more, and what it waits for. */
 export type QueuedWorker = WorkQueueView['workers'][number];
 
@@ -69,6 +81,7 @@ export const LIST_WORKERS = [
   'workers[].heldBecause',
   'workers[].startRefusal',
   'workers[].lastActivityAt',
+  'workers[].waitsForQuota',
   'workers[].openItems[].qualifiedId',
   'workers[].openItems[].title',
   'workers[].openItems[].status',

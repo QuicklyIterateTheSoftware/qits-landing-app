@@ -20,6 +20,7 @@ import {
   WORKER_LISTS,
   WORKERS_NOW,
   withoutHarnesses,
+  withoutQuotas,
   type WorkerListCase,
   type WorkQueueCase,
 } from '../../../../../../testing/workers';
@@ -555,6 +556,39 @@ describe('WorkWorkersPage', () => {
     expect(shown('[data-harness]', entry('worker-2'))).toBe('Antigravity');
   });
 
+  // qits-5726.
+  it('shows the quota of both providers, and that a worker waits for its reset', async () => {
+    await open('held', 'atLimit');
+    expect(
+      [...element().querySelectorAll('[data-quota] h3')].map((h) => h.textContent?.trim()),
+    ).toEqual([
+      'Claude Code',
+      'Antigravity, Gemini models',
+      expect.stringContaining('Antigravity, other models'),
+    ]);
+    expect(shown('[data-unused]')).toContain('does not count');
+    expect(element().querySelectorAll('[data-limit] ui-chip')).toHaveLength(2);
+    expect(shown('[data-held]')).toBeUndefined(); // "passed over" says it
+    expect(element().querySelectorAll('[data-passed-over]')).toHaveLength(2);
+    expect(entry('worker-1').textContent).toContain('waits for quota');
+    expect(shown('[data-waits]', entry('worker-1'))).toBe(
+      'Waiting since 2026-12-27 18:05 UTC for: the reset of the weekly limit at 2026-12-29 20:00 UTC',
+    );
+  });
+
+  it('shows the quota with the queue off, and what is not known', async () => {
+    await open('offWithQuota', 'atLimit');
+    expect(shown('[data-used]')).toBe(
+      '100% used, resets 2026-12-29 20:00 UTC, as of 2026-12-27 18:28 UTC',
+    );
+    expect(shown('[data-held]')).toContain('Held back: it has used 100% of its weekly limit');
+    expect(entry('worker-1').textContent).toContain('waits for quota');
+    await refresh(WORK_QUEUES.on);
+    expect(shown('[data-quotas]')).toContain('Not known yet.');
+    await refresh(withoutQuotas(WORK_QUEUES.on));
+    expect(shown('[data-quotas]')).toBeUndefined();
+  });
+
   it('works as before with a service that knows no harness, and hides them', async () => {
     await start();
     http.expectOne(QUEUE).flush(withoutHarnesses(WORK_QUEUES.on));
@@ -563,6 +597,7 @@ describe('WorkWorkersPage', () => {
     await redraw();
     expect(reportsRead).toBe(0);
     expect(shown('[data-next-worker]')).toBeUndefined();
+    expect(shown('[data-quotas]')).toBeUndefined();
     expect(shown('[data-harnesses]')).toBeUndefined();
     expect(shown('[data-harness]')).toBeUndefined();
     expect(entry('worker-1')).toBeTruthy();

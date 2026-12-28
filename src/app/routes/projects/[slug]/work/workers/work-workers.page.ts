@@ -41,6 +41,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { QueueItems } from '$patterns/work/queue-items/queue-items';
 import { QueueSettings } from '$patterns/work/queue-settings/queue-settings';
 import { WorkerEntry, type EndedWorker } from '$patterns/work/worker-entry/worker-entry';
+import { WorkerQuotas } from '$patterns/work/worker-quotas/worker-quotas';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
@@ -54,6 +55,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *
  * - **The next worker** (qits-5618), above all: its harness and after how many tickets it comes, or why
  *   none does, and which harnesses its turn went past. Hidden with a service that does not say it.
+ * - **The quota** (`app-worker-quotas`, qits-5726): how much of each provider's usage limits is used, and
+ *   what holds a harness back, also with the queue off. Hidden with a service that does not say it.
  * - **Settings** (`app-queue-settings`): off, trial or on, the numbers, and the harnesses of new workers.
  *   Beside each harness stands when nobody is signed in to it (`AGENT_CAPABILITIES`).
  * - **Workers** (`WORKER_LIST`, `app-worker-entry`): each with its open tickets, also with the queue
@@ -90,6 +93,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
     QueueSettings,
     Spinner,
     WorkerEntry,
+    WorkerQuotas,
   ],
   host: { class: 'block' },
   template: `
@@ -213,6 +217,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
               }
             </div>
           }
+          <app-worker-quotas [qitsEntityList]="queueRead" [queue]="shown" [now]="now()" />
         }
 
         <div class="flex flex-col gap-10">
@@ -529,8 +534,8 @@ export class WorkWorkersPage {
     return `${which} ${left === 1 ? 'stands' : 'stand'} with the workers above${rest ? ', the others here' : ''}.`;
   });
 
-  /** The time of the last read, against which the pass is judged. */
-  private readonly now = signal(Date.now());
+  /** The time of the last read, against which the pass and the resets are judged. */
+  protected readonly now = signal(Date.now());
   protected readonly old = computed(() => {
     const queue = this.queue();
     return !!queue && passIsOld(queue, this.now());
