@@ -195,20 +195,30 @@ describe('WorkWorkersPage', () => {
   // Criterion 3.
   it('shows what is in work and with whom, what comes next, and what is left alone and why', async () => {
     await open('on');
+    // The workers' own entries hold the other three.
     expect(listed('In work')).toEqual([
-      'shop-41 Export the invoices as CSV implementing with worker-1',
-      'shop-44 Round the totals verifying with worker-1',
-      'mail-7 Send each reminder only once implementing with worker-2',
+      'shop-46 Show the totals of a year implementing with the agent developer',
     ]);
+    expect(shown('[data-with-workers]')).toBe(
+      '3 of them stand with the workers above, the others here.',
+    );
+    expect(element().querySelectorAll('a[href$="/shop-41"]')).toHaveLength(1);
     expect(listed('Next')).toEqual([
-      'shop-39 The basket forgets its last line implementing given back',
+      'shop-39 The basket forgets its last line implementing given back ' +
+        'work on it has begun, and an agent held it last, so a worker goes on with it',
       'mail-12 Name the sender in the subject reported',
     ]);
     expect(listed('Left alone')).toEqual([
       'shop-50 Sort the invoices reported it has a refinement room',
     ]);
-    expect(textOf(element())).toContain('In work: 3 The next worker comes');
-    expect(shown('[data-queue-note]')).toBe(WORK_QUEUES.on.note);
+    expect(textOf(element())).toContain('In work: 4 The next worker comes');
+    // The page has one word for them.
+    expect(shown('[data-queue-note]')).toBe(
+      'The next worker comes when 5 tickets or fewer are in work and enough wait.',
+    );
+    expect(textOf(element())).toContain('Left alone, and why: 1');
+    expect(shown('[data-taken]')).toBe('The next worker takes all of them.');
+    expect(button('Show all: Next')).toBeUndefined();
     expect(shown('[data-actions-heading]')).toBe('What it did last');
     expect(listed('Actions')).toEqual([
       '2026-12-27 18:12 UTC mail-7 (Send each reminder only once) is assigned to worker-2.',
@@ -224,16 +234,88 @@ describe('WorkWorkersPage', () => {
     expect(shown('[data-actions-heading]')).toBe('What it would do now');
     expect(textOf(element())).toContain('This is the trial: nothing of it is done.');
     // A pass on trial counts what it would give out.
-    expect(textOf(element())).toContain('Would be in work: 3 ');
-    expect(listed('Would be in work')).toHaveLength(3);
+    expect(textOf(element())).toContain('Would be in work: 4 ');
+    expect(listed('Would be in work')).toHaveLength(1);
+    expect(shown('[data-taken]')).toBe('The next worker would take all of them.');
     expect(listed('In work')).toEqual([]);
-    expect(listed('Actions')).toHaveLength(2);
+    expect(listed('Actions')[1]).toContain('worker-4 is created: 4 tickets are in work');
   });
 
   it('says why the queue gives out no more, and that a list is cut', async () => {
     await open('more');
     expect(shown('[data-queue-note]')).toContain('No node has room');
-    expect(shown('[data-more]')).toBe('Only the first 2 are shown.');
+    expect(shown('[data-more]')).toBe('The list ends after the first 2.');
+    expect(shown('[data-taken]')).toBe('The next worker takes the first 10.');
+  });
+
+  it('shows of the next tickets what one worker takes, five of those left alone, and the rest on demand', async () => {
+    await start();
+    const many = (count: number, note: string | null) =>
+      Array.from({ length: count }, (_, n) => ({
+        ...WORK_QUEUES.on.next[1],
+        qualifiedId: `mail-${100 + n}`,
+        note,
+      }));
+    http.expectOne(QUEUE).flush({
+      ...WORK_QUEUES.on,
+      settings: { ...WORK_QUEUES.on.settings, perWorker: 3, newWorkerAt: 1 },
+      next: many(8, null),
+      waiting: 8,
+      heldUp: many(6, 'it has a refinement room'),
+    });
+    answerWorkers('several');
+    await redraw();
+    expect(shown('[data-taken]')).toBe('The next worker takes the first 3.');
+    expect(textOf(element())).toContain('Left alone, and why: 6');
+    for (const [label, first, all] of [
+      ['Next', 3, 8],
+      ['Left alone', 5, 6],
+    ] as const) {
+      expect(listed(label)).toHaveLength(first);
+      const more = button(`Show all: ${label}`)!;
+      expect([textOf(more), more.getAttribute('aria-expanded')]).toEqual(['Show all', 'false']);
+      expect(element().querySelector(`#${more.getAttribute('aria-controls')}`)).toBeTruthy();
+      await press(`Show all: ${label}`);
+      expect(listed(label)).toHaveLength(all);
+      await press(`Show fewer: ${label}`);
+      expect(listed(label)).toHaveLength(first);
+    }
+  });
+
+  it('lists every ticket in work while the workers are not known, and none that their entries show', async () => {
+    await start();
+    answerQueue('on');
+    await refuse(http.expectOne(WORKERS), 503);
+    expect(listed('In work')).toHaveLength(4);
+    expect(listed('In work')[0]).toBe(
+      'shop-41 Export the invoices as CSV implementing with worker-1',
+    );
+    expect(shown('[data-with-workers]')).toBeUndefined();
+    const held = { ...WORK_QUEUES.on, open: 2, items: WORK_QUEUES.on.items.slice(0, 2) };
+    await refresh(held);
+    expect(listed('In work')).toEqual([]);
+    expect(shown('[data-with-workers]')).toBe('All of them stand with the workers above.');
+    expect(textOf(element())).not.toContain('Nothing is in work.');
+  });
+
+  it('calls who has only the name of a token an agent', async () => {
+    const token = 'tok-workspace-admin-agent-01a2b2e8-jfAJVa';
+    await start();
+    http.expectOne(QUEUE).flush(setBy(token, 'ON'));
+    http.expectOne(WORKERS).flush({
+      enabled: true,
+      workers: [{ ...ENDING, createdBy: token, endingBy: token }],
+    });
+    await redraw();
+    expect(shown('[data-changed]')).toBe('Last changed by an agent, 2026-12-27 18:29 UTC.');
+    expect(shown('[data-ending]')).toContain('asked by an agent.');
+    expect(shown('[data-facts]')).toContain('Made by an agent,');
+    await choose('DRY');
+    await refresh(setBy(token, 'OFF'));
+    expect(shown('[data-meanwhile=mode]')).toBe(
+      'An agent changed this to Off meanwhile. Save sets it to Trial.',
+    );
+    expect(textOf(element())).not.toContain('tok-');
   });
 
   it('lists the workers with their tickets while the queue is off, and says that it plans nothing', async () => {
@@ -257,10 +339,12 @@ describe('WorkWorkersPage', () => {
     );
     expect(textOf(entry('worker-3'))).toContain('The harness is not signed in on atlas.');
     expect(shown('[data-waits]', entry('worker-1'))).toBe(
-      'It waits for the release of shop-41 since 2026-12-27 17:55 UTC.',
+      'Waiting since 2026-12-27 17:55 UTC for: the release of shop-41',
     );
     expect(shown('[data-waits]', entry('worker-2'))).toBeUndefined();
-    expect(shown('[data-note]', entry('worker-1'))).toBe('It gets no more tickets: it had its 10');
+    expect(shown('[data-note]', entry('worker-1'))).toBe(
+      'It gets no more tickets: it has had its 10 tickets.',
+    );
     expect(shown('[data-facts]', entry('worker-1'))).toBe(
       'Made by the queue, 2026-12-27 15:02 UTC · on atlas · last sign of life 2026-12-27 18:29 UTC',
     );
@@ -289,7 +373,7 @@ describe('WorkWorkersPage', () => {
     answerWorkers('busy');
     await redraw();
     expect(shown('[data-note]', entry('worker-1'))).toBe(
-      'In the trial it gets no more tickets: the queue would end it',
+      'In the trial it gets no more tickets: the queue would end it.',
     );
   });
 
@@ -417,7 +501,7 @@ describe('WorkWorkersPage', () => {
         each.matches(':disabled'),
       ),
     ).toBe(true);
-    expect(listed('In work')).toHaveLength(3);
+    expect(listed('In work')).toHaveLength(1);
     expect(entry('worker-1')).toBeTruthy();
   });
 
@@ -684,7 +768,7 @@ describe('WorkWorkersPage', () => {
     expect(alerts()[1]).toContain('What you see is from before.');
     // The shell's note of failed reads would say it a second time.
     expect(TestBed.inject(QitsStaleReads).all()).toEqual([]);
-    expect(listed('In work')).toHaveLength(3);
+    expect(listed('In work')).toHaveLength(1);
     expect(entry('worker-1')).toBeTruthy();
   });
 

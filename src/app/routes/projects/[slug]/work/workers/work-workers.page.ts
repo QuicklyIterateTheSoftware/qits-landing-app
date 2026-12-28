@@ -21,6 +21,7 @@ import { loadState } from '$core/resources/load-state';
 import { owedReload } from '$core/resources/owed-reload';
 import {
   changedSincePass,
+  inTickets,
   NEW_WORKER_REST_MS,
   passIsOld,
   WORKERS_EVENTS,
@@ -53,7 +54,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * - **The queue** (`WORK_QUEUE`): what its last pass saw: what is in work, what comes next, what it
  *   leaves alone and why, and what it did or, in the trial, would do. In the trial the lists are what
  *   would be, too: they can hold tickets of a "new worker" that nobody made. Off, there is no pass, and the
- *   page says that instead of showing empty lists.
+ *   page says that instead of showing empty lists. A ticket in a worker's entry is not listed here again;
+ *   of the next ones the list shows what one worker gets, of those left alone five, and the rest on demand.
  *
  * New worker rests for a second after an answer. Each press on it has a request key of its own, as an old key answers with the old worker,
  * also with one that has ended. **Try again**, offered while it is not known whether the worker was made,
@@ -286,17 +288,29 @@ import { Spinner } from '$ui/components/spinner/spinner';
                       class="mt-0 mb-1 text-sm text-fg-soft wrap-anywhere"
                       role="status"
                       [fieldOf]="shown"
-                      qitsField="note"
+                      [qitsField]="marks.note"
                       data-queue-note
                     >
-                      {{ shown.note }}
+                      {{ inTickets(shown.note) }}
                     </p>
                   }
                   @if (shown.items.length) {
-                    <app-queue-items
-                      [label]="shown.mode === 'DRY' ? 'Would be in work' : 'In work'"
-                      [items]="shown.items"
-                    />
+                    @if (withWorkers(); as told) {
+                      <p
+                        class="mt-0 mb-1 text-sm text-fg-soft"
+                        [fieldOf]="shown"
+                        [qitsField]="marks.items"
+                        data-with-workers
+                      >
+                        {{ told }}
+                      </p>
+                    }
+                    @if (elsewhere().length) {
+                      <app-queue-items
+                        [label]="shown.mode === 'DRY' ? 'Would be in work' : 'In work'"
+                        [items]="elsewhere()"
+                      />
+                    }
                   } @else {
                     <p uiEmptyText class="m-0 text-sm text-fg-muted">Nothing is in work.</p>
                   }
@@ -306,23 +320,44 @@ import { Spinner } from '$ui/components/spinner/spinner';
                     <span [fieldOf]="shown" qitsField="waiting">{{ shown.waiting }}</span>
                   </h3>
                   @if (shown.next.length) {
-                    <app-queue-items label="Next" [items]="shown.next" />
+                    <p
+                      class="mt-0 mb-1 text-sm text-fg-soft"
+                      [fieldOf]="shown"
+                      [qitsField]="marks.taken"
+                      data-taken
+                    >
+                      {{ taken(shown) }}
+                    </p>
+                    <app-queue-items
+                      label="Next"
+                      [items]="shown.next"
+                      [first]="shown.settings.perWorker"
+                    />
                     @if (shown.waiting > shown.next.length) {
                       <p class="mt-1 mb-0 text-xs text-fg-muted" data-more>
-                        Only the first
+                        The list ends after the first
                         <span [fieldOf]="shown" [qitsField]="marks.next">{{
                           shown.next.length
-                        }}</span>
-                        are shown.
+                        }}</span
+                        >.
                       </p>
                     }
                   } @else {
                     <p uiEmptyText class="m-0 text-sm text-fg-muted">Nothing waits.</p>
                   }
 
-                  <h3 class="mt-6 mb-1 text-sm font-semibold">Left alone, and why</h3>
+                  <h3 class="mt-6 mb-1 text-sm font-semibold">
+                    Left alone, and why:
+                    <span [fieldOf]="shown" [qitsField]="marks.heldUp">{{
+                      shown.heldUp.length
+                    }}</span>
+                  </h3>
                   @if (shown.heldUp.length) {
-                    <app-queue-items label="Left alone" [items]="shown.heldUp" />
+                    <app-queue-items
+                      label="Left alone"
+                      [items]="shown.heldUp"
+                      [first]="leftAloneFirst"
+                    />
                   } @else {
                     <p uiEmptyText class="m-0 text-sm text-fg-muted">Nothing is left alone.</p>
                   }
@@ -351,9 +386,12 @@ import { Spinner } from '$ui/components/spinner/spinner';
                               >{{ minute(action.at) }}</span
                             >
                           }
-                          <span class="min-w-0 wrap-anywhere" [fieldOf]="action" qitsField="text">{{
-                            action.text
-                          }}</span>
+                          <span
+                            class="min-w-0 wrap-anywhere"
+                            [fieldOf]="action"
+                            [qitsField]="marks.text"
+                            >{{ inTickets(action.text) }}</span
+                          >
                         </li>
                       }
                     </ul>
@@ -402,6 +440,25 @@ export class WorkWorkersPage {
     () => new Map((this.queue()?.workers ?? []).map((worker) => [worker.id, worker])),
   );
 
+  /** The tickets in work that no worker's entry on the page shows; all while the workers are not known. */
+  protected readonly elsewhere = computed(() => {
+    const shown = new Set(
+      (this.list()?.workers ?? []).flatMap(({ openItems }) =>
+        openItems.map(({ qualifiedId }) => qualifiedId),
+      ),
+    );
+    return (this.queue()?.items ?? []).filter(({ qualifiedId }) => !shown.has(qualifiedId));
+  });
+
+  /** Says how many tickets in work only the workers' entries show; empty for none. */
+  protected readonly withWorkers = computed(() => {
+    const rest = this.elsewhere().length;
+    const left = (this.queue()?.items.length ?? 0) - rest;
+    if (!left) return '';
+    const which = rest ? `${left} of them` : left === 1 ? 'It' : 'All of them';
+    return `${which} ${left === 1 ? 'stands' : 'stand'} with the workers above${rest ? ', the others here' : ''}.`;
+  });
+
   /** The time of the last read, against which the pass is judged. */
   private readonly now = signal(Date.now());
   protected readonly old = computed(() => {
@@ -419,7 +476,14 @@ export class WorkWorkersPage {
     next: { derived: ['next'] },
     open: { derived: ['open'] },
     at: { derived: ['at'] },
+    note: { derived: ['note'] },
+    items: { derived: ['items'] },
+    heldUp: { derived: ['heldUp'] },
+    taken: { derived: ['mode', 'waiting', 'settings.perWorker'] },
+    text: { derived: ['text'] },
   } as const;
+  protected readonly inTickets = inTickets;
+  protected readonly leftAloneFirst = 5;
   protected readonly minute = (instant: string) => utcMinute(instant);
   protected readonly readOnlyText = WORKERS_READ_ONLY;
 
@@ -464,6 +528,13 @@ export class WorkWorkersPage {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.restTimer));
     refreshOn({ names: WORKERS_EVENTS, refresh: () => this.reload() });
     pollWhile({ active: () => true, everyMs: WORKERS_POLL_MS, refresh: () => this.reload() });
+  }
+
+  /** How many of the next tickets one worker gets. */
+  protected taken({ mode, waiting, settings: { perWorker } }: WorkQueueView): string {
+    const takes = `The next worker ${mode === 'DRY' ? 'would take' : 'takes'}`;
+    if (waiting <= perWorker) return `${takes} ${waiting === 1 ? 'it' : 'all of them'}.`;
+    return `${takes} the first${perWorker === 1 ? '' : ` ${perWorker}`}.`;
   }
 
   protected reload(): void {

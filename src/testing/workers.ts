@@ -49,6 +49,12 @@ const MAIL = item('mail-7', 'Send each reminder only once', 'IMPLEMENTING', {
   holderId: ENDING_ID,
 });
 
+/** With an agent that is no worker, as from before there were any. */
+const TOTALS = item('shop-46', 'Show the totals of a year', 'IMPLEMENTING', {
+  holder: 'developer',
+  holderId: '00000000-0000-4000-8000-000000000021',
+});
+
 const worker = (over: Partial<PlatformWorker>): PlatformWorker => ({
   id: BUSY_ID,
   name: 'worker-1',
@@ -132,14 +138,14 @@ const on: WorkQueue = {
   ...off,
   mode: 'ON',
   passedAt: '2026-12-27T18:30:00Z',
-  open: 3,
+  open: 4,
   note: 'The next worker comes when 5 items or fewer are in work and enough wait.',
   settings: {
     ...off.settings,
     changedBy: 'dana.weber',
     changedAt: '2026-12-27T14:58:00Z',
   },
-  items: [EXPORT, ROUND, MAIL],
+  items: [EXPORT, ROUND, MAIL, TOTALS],
   workers: [
     {
       id: BUSY_ID,
@@ -147,7 +153,7 @@ const on: WorkQueue = {
       state: 'WORKING',
       open: 2,
       had: 10,
-      note: 'it had its 10',
+      note: 'it has had its 10 items',
       waitsFor: 'the release of shop-41',
       waitsSince: '2026-12-27T17:55:00Z',
     },
@@ -163,7 +169,10 @@ const on: WorkQueue = {
     },
   ],
   next: [
-    item('shop-39', 'The basket forgets its last line', 'IMPLEMENTING', { returned: true }),
+    item('shop-39', 'The basket forgets its last line', 'IMPLEMENTING', {
+      returned: true,
+      note: 'work on it has begun, and an agent held it last, so a worker goes on with it',
+    }),
     item('mail-12', 'Name the sender in the subject', 'REPORTED'),
   ],
   waiting: 2,

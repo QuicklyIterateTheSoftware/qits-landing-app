@@ -30,6 +30,7 @@ export const GET_WORK_QUEUE = [
   'next[].title',
   'next[].status',
   'next[].returned',
+  'next[].note',
   'waiting',
   'heldUp[].qualifiedId',
   'heldUp[].title',

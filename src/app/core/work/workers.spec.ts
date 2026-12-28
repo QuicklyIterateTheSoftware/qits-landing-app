@@ -4,6 +4,8 @@ import { WORK_QUEUE_SET } from './workers.operations';
 import {
   batchesInWords,
   changedSincePass,
+  holderInWords,
+  inTickets,
   mayForce,
   passIsOld,
   workersRefusal,
@@ -35,6 +37,36 @@ describe('batchesInWords', () => {
     [1, 0, 'When no ticket is in work, a new worker starts with the next one.'],
   ])('says %i per worker and the next at %i', (perWorker, newWorkerAt, sentence) => {
     expect(batchesInWords(perWorker, newWorkerAt)).toBe(sentence);
+  });
+});
+
+describe('the words of the services', () => {
+  it.each([
+    [
+      '1 item is in work. The next worker comes when none is.',
+      '1 ticket is in work. The next worker comes when none is.',
+    ],
+    [
+      'worker-4 is ended. It has had its 3 items, and none is open.',
+      'worker-4 is ended. It has had its 3 tickets, and none is open.',
+    ],
+    // A title, a path and a name are not the services' words.
+    [
+      'shop-41 (Sort the items) is assigned to worker-1.',
+      'shop-41 (Sort the items) is assigned to worker-1.',
+    ],
+    [
+      'uncommitted changes in /workspace/base/items',
+      'uncommitted changes in /workspace/base/items',
+    ],
+  ])('says tickets (%#)', (text, said) => {
+    expect(inTickets(text)).toBe(said);
+  });
+
+  it('says who has a ticket', () => {
+    expect(
+      ['worker-4', 'the new worker', 'developer', 'tok-workspace-agent-x'].map(holderInWords),
+    ).toEqual(['worker-4', 'the new worker', 'the agent developer', 'an agent']);
   });
 });
 

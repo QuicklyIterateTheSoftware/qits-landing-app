@@ -22,6 +22,9 @@ import {
   workerState,
   type QueueMode,
   type WorkersRefusal,
+  inTickets,
+  readableName,
+  sentence,
 } from '$core/work/workers';
 import type { END_WORKER, QueuedWorker, WorkerEntry as Worker } from '$core/work/workers.consumes';
 import { WORKER_END } from '$core/work/workers.operations';
@@ -297,9 +300,9 @@ export class WorkerEntry {
   protected readonly ending = computed(() => {
     const { endingAt, endingBy, heldBecause } = this.worker();
     const since = endingAt ? ` since ${utcMinute(endingAt)}` : '';
-    const by = endingBy ? `, asked by ${endingBy}` : '';
+    const by = endingBy ? `, asked by ${readableName(endingBy)}` : '';
     const holds = heldBecause
-      ? `What still holds it: ${heldBecause}`
+      ? `What still holds it: ${sentence(inTickets(heldBecause))}`
       : 'It hands over its tickets and then goes.';
     return `It is ending${since}${by}. ${holds}`;
   });
@@ -307,7 +310,7 @@ export class WorkerEntry {
   protected readonly facts = computed(() => {
     const { createdBy, createdAt, node, lastActivityAt } = this.worker();
     return [
-      `Made by ${createdBy ?? 'the queue'}, ${utcMinute(createdAt)}`,
+      `Made by ${createdBy ? readableName(createdBy) : 'the queue'}, ${utcMinute(createdAt)}`,
       node ? `on ${node}` : 'on no node yet',
       lastActivityAt ? `last sign of life ${utcMinute(lastActivityAt)}` : 'no sign of life yet',
     ].join(' · ');
@@ -338,11 +341,12 @@ export class WorkerEntry {
   }
 
   protected more({ note }: QueuedWorker): string {
-    return `${this.mode() === 'DRY' ? 'In the trial it gets' : 'It gets'} no more tickets: ${note}`;
+    return `${this.mode() === 'DRY' ? 'In the trial it gets' : 'It gets'} no more tickets: ${sentence(inTickets(note ?? ''))}`;
   }
 
   protected waits({ waitsFor, waitsSince }: QueuedWorker): string {
-    return `It waits for ${waitsFor}${waitsSince ? ` since ${utcMinute(waitsSince)}` : ''}.`;
+    // The label last: it is a text of its own, and may end with a time or a verb.
+    return `Waiting${waitsSince ? ` since ${utcMinute(waitsSince)}` : ''} for: ${waitsFor}`;
   }
 
   protected text(event: Event): string {
