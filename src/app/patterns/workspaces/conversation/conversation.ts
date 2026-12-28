@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, forwardRef, input } from '@angular/core';
-import { summarise, TOOL_RESULT_LIMIT, type ChatItem } from '$core/workspaces/chat-model';
+import { ChangeDetectionStrategy, Component, computed, forwardRef, input } from '@angular/core';
+import { keyed, summarise, TOOL_RESULT_LIMIT, type ChatItem } from '$core/workspaces/chat-model';
 import type { ValueMarks } from '$ui/dom/value-marks';
 
 /**
@@ -11,6 +11,10 @@ import type { ValueMarks } from '$ui/dom/value-marks';
  *
  * A side-chain's items are the same kinds, so the template renders itself; it ends, as
  * `buildConversation` never nests a side-chain in another.
+ *
+ * An item keeps its element while the conversation grows, also when one comes in above it (a chat's
+ * error line, a side-chain under its call; qits-5544): what a person opened, marked or scrolled to
+ * stays (`keyed`).
  */
 @Component({
   selector: 'app-conversation',
@@ -18,7 +22,8 @@ import type { ValueMarks } from '$ui/dom/value-marks';
   imports: [forwardRef(() => Conversation)],
   host: { class: 'flex flex-col gap-2' },
   template: `
-    @for (item of items(); track $index) {
+    @for (row of rows(); track row.key) {
+      @let item = row.item;
       @switch (item.kind) {
         @case ('user') {
           <article class="border-l-4 border-accent pl-3">
@@ -133,6 +138,8 @@ export class Conversation {
    * (`derived`), set on each value as is, never on the words around it.
    */
   readonly marks = input<ValueMarks | undefined>(undefined);
+
+  protected readonly rows = computed(() => keyed(this.items()));
 
   protected readonly limit = TOOL_RESULT_LIMIT;
 

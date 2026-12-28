@@ -712,6 +712,7 @@
       "response": {
         "body": {
           "content": {
+            "cursor": "00000000-0000-4000-8000-000000000101.TRANSCRIPT..4",
             "lines": [
               {
                 "content": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix the login\"}]}}",
@@ -729,7 +730,8 @@
                 "content": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix the login\"}]}}",
                 "sequence": 1099511627776
               }
-            ]
+            ],
+            "reset": true
           },
           "contentType": "application/json",
           "encoded": false
@@ -741,6 +743,14 @@
         },
         "matchingRules": {
           "body": {
+            "$.cursor": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.lines": {
               "combine": "AND",
               "matchers": [
@@ -780,6 +790,14 @@
                 {
                   "match": "type"
                 },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.reset": {
+              "combine": "AND",
+              "matchers": [
                 {
                   "match": "type"
                 }

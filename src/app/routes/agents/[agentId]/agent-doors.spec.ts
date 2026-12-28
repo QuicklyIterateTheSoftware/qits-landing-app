@@ -17,6 +17,7 @@ import {
   AGENT_STOP,
 } from '$core/workspaces/agent-actions.operations';
 import { AGENT_TRANSCRIPT, PROMPT_REFINEMENT } from '$core/workspaces/agent-chat.operations';
+import { HeldTranscript } from '$core/workspaces/held-transcript';
 import {
   WORKTREE_DETECTION,
   WORKTREE_FILE,
@@ -175,6 +176,7 @@ describe('the agent page’s doors', () => {
         AGENT_TRANSCRIPT.fetch({
           ...at('log'),
           query: { channel: 'TRANSCRIPT' },
+          held: new HeldTranscript(),
         }),
         PROMPT_REFINEMENT.fetch({ ...at('prompt-refinements'), body: { transcript: 'notes' } }),
         WORKTREE_FILES.fetch(at('files')),

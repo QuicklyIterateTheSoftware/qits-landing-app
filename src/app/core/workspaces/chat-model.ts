@@ -335,6 +335,39 @@ function parse(line: string): Record<string, unknown> | null {
   }
 }
 
+/** An item, and what it is tracked by. */
+export interface KeyedItem {
+  readonly key: string;
+  readonly item: ChatItem;
+}
+
+/**
+ * Each item with a key that is the same in every later conversation that still has the item: what it
+ * is and what tells it from others of its kind, then its number among those alike. Made of the
+ * content, as a conversation is built anew from its lines each time.
+ */
+export function keyed(items: readonly ChatItem[]): readonly KeyedItem[] {
+  const alike = new Map<string, number>();
+  return items.map((item) => {
+    const base = `${item.kind}:${mark(item)}`;
+    const nth = alike.get(base) ?? 0;
+    alike.set(base, nth + 1);
+    return { key: `${nth}:${base}`, item };
+  });
+}
+
+function mark(item: ChatItem): string {
+  switch (item.kind) {
+    case 'tool-call':
+    case 'tool-result':
+      return item.toolUseId;
+    case 'side-chain':
+      return `${item.agentType ?? ''}:${item.description ?? ''}`;
+    default:
+      return `${item.text.length}:${item.text.slice(0, 200)}`;
+  }
+}
+
 /** A short label for a tool call, for the collapsed row. */
 export function summarise(input: string, limit = 120): string {
   const oneLine = input.replace(/\s+/g, ' ').trim();

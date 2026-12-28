@@ -15,7 +15,7 @@ export type ClientOptions = {
  */
 export type Error = {
     /**
-     * `NO_SUCH_AGENT` or `AGENT_NOT_STARTED`; absent on every other answer.
+     * `NO_SUCH_AGENT`, `AGENT_NOT_STARTED`, `NO_SUCH_MEMORY_FILE` or `MEMORY_FILE_CHANGED`; absent on every other answer.
      */
     code?: string;
     message: string;
@@ -104,11 +104,11 @@ export type FrameworkMembership = {
  */
 export type FileLink = {
     path: string;
+    tests: Array<TestLink>;
     /**
      * The owning project's root; omitted when no project owns the file.
      */
     projectRoot?: string;
-    tests: Array<TestLink>;
 };
 
 export type TestLink = {
@@ -196,22 +196,16 @@ export type Command = {
     workspaceId: string;
     branch: string;
     actionName: string;
-    /**
-     * Omitted for a run with no declared action behind it.
-     */
-    actionId?: string;
     status: CommandStatus;
     interactive: boolean;
     kind: CommandKind;
     launchedAt: string;
     /**
-     * Omitted while running.
+     * The ordered session lineage this command drove; empty for a non-agent command. The
+     * **last** entry is the current session.
+     *
      */
-    finishedAt?: string;
-    /**
-     * Omitted while running, and for a command that never produced one.
-     */
-    exitCode?: number;
+    agentSessions: Array<AgentSessionRef>;
     /**
      * The checkout's HEAD at launch; omitted when unknown.
      */
@@ -220,6 +214,10 @@ export type Command = {
      * The first seven characters of `commitHash`; omitted with it.
      */
     shortCommitHash?: string;
+    /**
+     * Omitted for a run with no declared action behind it.
+     */
+    actionId?: string;
     /**
      * Where this session was started from, as the launch resolved it. **Omitted** for a
      * non-agent command, for the sign-in terminal, and for every agent command launched
@@ -240,11 +238,13 @@ export type Command = {
      */
     agentLaunchRecord?: AgentLaunchRecord;
     /**
-     * The ordered session lineage this command drove; empty for a non-agent command. The
-     * **last** entry is the current session.
-     *
+     * Omitted while running, and for a command that never produced one.
      */
-    agentSessions: Array<AgentSessionRef>;
+    exitCode?: number;
+    /**
+     * Omitted while running.
+     */
+    finishedAt?: string;
 };
 
 /**
@@ -330,6 +330,7 @@ export type AgentLaunchRecord = {
 export type AgentSessionRef = {
     sessionId: string;
     source: AgentSessionSource;
+    recordedAt: string;
     /**
      * Set on `FORKED` entries only; omitted otherwise.
      */
@@ -340,7 +341,6 @@ export type AgentSessionRef = {
      *
      */
     transcriptPath?: string;
-    recordedAt: string;
 };
 
 /**
@@ -354,11 +354,27 @@ export type AgentSessionSource = 'PINNED' | 'RESUMED' | 'FORKED' | 'SWITCHED' | 
 
 export type CommandLog = {
     lines: Array<CommandLogLine>;
+    /**
+     * Opaque. Send it with the next call of the same `channel` and `severity`, to get only what
+     * is new. Always there, but for a daemon from before it (qits-5544).
+     *
+     */
+    cursor?: string;
+    /**
+     * `true`: `lines` is all there is and takes the place of what the caller has, as after an import
+     * of the transcript or when lines the caller never got were dropped. `false`: `lines` is what
+     * came since the cursor; add it to what is there and put all in order by `sequence`, as a
+     * new line of a chat can have a lower one. Missing means `true`.
+     *
+     */
+    reset?: boolean;
 };
 
 export type CommandLogLine = {
     /**
-     * The monotonic per-command ordinal, assigned at capture. The stable sort key.
+     * The per-command ordinal, assigned at capture. The stable sort key. An import of the
+     * transcript gives its lines new ones from the start.
+     *
      */
     sequence: number;
     channel: LogChannel;
@@ -366,11 +382,11 @@ export type CommandLogLine = {
      * The raw line, which may contain ANSI escapes.
      */
     content: string;
+    timestamp: string;
     /**
      * Always omitted on this daemon — nothing classifies.
      */
     severity?: LogSeverity;
-    timestamp: string;
 };
 
 export type AgentType = 'CLAUDE' | 'KIMI' | 'AGY';
@@ -398,7 +414,7 @@ export type AgentLaunchMode = 'CHAT' | 'INTERACTIVE';
  * reached, and nothing downstream could tell them apart.
  *
  */
-export type AgentSurface = 'project.work' | 'epic.chat' | 'epic.agent' | 'workspace.chat' | 'workspace.agent' | 'epic.autonomous' | 'ticket.dispatch';
+export type AgentSurface = 'project.work' | 'epic.chat' | 'epic.agent' | 'workspace.chat' | 'workspace.agent' | 'epic.autonomous' | 'ticket.dispatch' | 'project.delivery' | 'project.ui-builder' | 'project.agent';
 
 /**
  * Optional whole. The usual caller is "the harness I was just refused for", which it knows
@@ -438,6 +454,15 @@ export type AgentTurnRequest = {
      *
      */
     messageId?: string | null;
+    /**
+     * The text is a goal (qits-5415). Together with a `messageId`, a running Claude Code or
+     * Antigravity terminal gets it as its `/goal` command, which replaces the session's goal.
+     * Any other harness, a chat, a harness that has to be started and a session whose person set
+     * a goal get it as an ordinary message. A goal that cannot be typed now is not kept
+     * (`dropped`). Anything but `true` is the same as leaving it out.
+     *
+     */
+    goal?: boolean;
 };
 
 /**
@@ -448,7 +473,7 @@ export type AgentTurnRequest = {
 export type AgentTurnResult = {
     /**
      * Whether the bytes were accepted for a live session. **Not** whether a prompt consumed
-     * them: text for a harness that is still starting is held until it has a prompt. With a
+     * them: text for a harness that is still starting is held (`held`) until its first hook. With a
      * `messageId` it is false exactly while `state` is `HELD`.
      *
      */
@@ -464,7 +489,15 @@ export type AgentTurnResult = {
      */
     commandId?: string;
     /**
-     * True when an ad-hoc agent's turn waits for an idle harness; else left out.
+     * Which arm carried it. `CHAT` read the text off stdin; `TERMINAL` had it typed into a
+     * prompt, and the two fail differently.
+     *
+     */
+    kind?: CommandKind;
+    /**
+     * True when an ad-hoc agent's turn waits for an idle harness, or a turn without a `messageId`
+     * for the harness to start; else left out.
+     *
      */
     held?: boolean;
     state?: AgentMessageState;
@@ -473,19 +506,25 @@ export type AgentTurnResult = {
      */
     takenAt?: string;
     /**
-     * Why the message is `HELD`: the harness is still starting; it shows a dialog that only a
+     * Why the message is `HELD`: no hook of the harness has come yet, so it is still starting or
+     * shows a sign-in or trust dialog of its start, however long that takes (Antigravity sends
+     * its first hook only with its first turn, so there its empty input line on the screen
+     * counts as one); it shows a dialog that only a
      * person can answer; a person has unsent text in the terminal; other text is being typed.
-     * Left out when an ad-hoc agent's message waits only for the harness to be idle or for the
-     * turns before it.
+     * `WORKING`: a tool call runs that may open a dialog unannounced, such as one of an MCP tool;
+     * an ad-hoc agent also while it works at all, on the turns before this one too.
+     * For an ad-hoc agent only: the person pressed a key at the prompt that may have opened a
+     * menu; something in the background may open a dialog unannounced, or the harness did not
+     * say what runs there.
      *
      */
-    reason?: 'STARTING' | 'DIALOG' | 'DRAFT' | 'LINE_BUSY';
+    reason?: 'STARTING' | 'DIALOG' | 'DRAFT' | 'LINE_BUSY' | 'WORKING' | 'MENU' | 'BACKGROUND_WORK';
     /**
-     * Which arm carried it. `CHAT` read the text off stdin; `TERMINAL` had it typed into a
-     * prompt, and the two fail differently.
+     * True for a goal that is `HELD`: it was not typed and never will be, unless it is sent again.
+     * Else left out.
      *
      */
-    kind?: CommandKind;
+    dropped?: boolean;
 };
 
 /**
@@ -560,6 +599,15 @@ export type AgentEntityResult = {
      *
      */
     renamed: number;
+};
+
+export type AgentSessionName = {
+    /**
+     * One line. Line breaks and controls become spaces, a longer name is cut to 200 characters,
+     * and a leading `-` or trailing `\` is dropped.
+     *
+     */
+    name: string;
 };
 
 /**
@@ -678,6 +726,102 @@ export type OffsetMismatch = {
     message: string;
 };
 
+export type MemoryFileList = {
+    /**
+     * A random id that lies on the volume, made with the first list. A new or emptied volume
+     * has another one, so what it lacks was not deleted there.
+     *
+     */
+    volumeId: string;
+    /**
+     * False when there are more than 1000 files, of which the first 1000 by path are looked at,
+     * or when a folder could not be read. A file absent from such a list may well exist.
+     *
+     */
+    complete: boolean;
+    /**
+     * Sorted by path.
+     */
+    files: Array<MemoryFile>;
+    /**
+     * Paths that exist but cannot be copied: over 1 MiB, not UTF-8, a symlink or anything else
+     * that is no regular file, or unreadable. They are not deleted. Sorted. A name that can be
+     * no `path` is in neither list.
+     *
+     */
+    skipped: Array<string>;
+};
+
+export type MemoryFile = {
+    path: string;
+    /**
+     * Lower-case hex over the text with every platform token masked, as `content` has it.
+     *
+     */
+    sha256: string;
+    /**
+     * In bytes.
+     */
+    size: number;
+    /**
+     * The file's modified time in UTC, cut to milliseconds.
+     */
+    modifiedAt: string;
+};
+
+export type MemoryFileContent = {
+    path: string;
+    /**
+     * Lower-case hex over the text with every platform token masked, as `content` has it.
+     *
+     */
+    sha256: string;
+    /**
+     * The file's modified time in UTC, cut to milliseconds.
+     */
+    modifiedAt: string;
+    /**
+     * The text, with every platform token masked at its own length.
+     */
+    content: string;
+};
+
+export type MemoryFileWrite = {
+    /**
+     * As the list has it.
+     */
+    path: string;
+    /**
+     * The whole text, at most 1 MiB. A platform token in it is masked.
+     */
+    content: string;
+    /**
+     * The modified time the file gets, cut to milliseconds.
+     */
+    modifiedAt: string;
+    /**
+     * The `sha256` the file must still have. Null or absent when there must be no such file.
+     */
+    expectedSha256?: string | null;
+};
+
+export type MemoryFileWritten = {
+    path: string;
+    /**
+     * Lower-case hex over the text with every platform token masked, as `content` has it.
+     *
+     */
+    sha256: string;
+    /**
+     * The file's modified time in UTC, cut to milliseconds.
+     */
+    modifiedAt: string;
+};
+
+export type MemoryFileDeleted = {
+    path: string;
+};
+
 export type AvailableAgents = {
     agents: Array<AgentType>;
     defaultAgent: AgentType;
@@ -762,9 +906,9 @@ export type AgentSessionTree = {
 export type AgentSessionNode = {
     sessionId: string;
     /**
-     * Omitted when nothing has dated the session yet.
+     * Empty when nothing has dated the session yet.
      */
-    firstRecordedAt?: string;
+    firstRecordedAt: string;
     /**
      * The fork edge; omitted on a root.
      */
@@ -778,7 +922,7 @@ export type AgentSessionNode = {
     /**
      * The most recent command that drove this session — the re-attach target.
      */
-    newestCommandId?: string;
+    newestCommandId: string;
     /**
      * The side-chains this session's `Task` calls spawned. Flat, one level deeper than
      * `children`, and populated **only after the exit sweep** — a live session shows its main
@@ -795,7 +939,6 @@ export type AgentSessionNode = {
 
 export type AgentSubagent = {
     agentId: string;
-    messageCount: number;
     /**
      * The sub-agent's declared type. Agent-produced free text, clamped to 255 characters;
      * omitted when the side-chain declared none.
@@ -806,6 +949,7 @@ export type AgentSubagent = {
      * Agent-produced free text, clamped to 1024 characters. Omitted when absent.
      */
     description?: string;
+    messageCount: number;
     firstTimestamp?: string;
 };
 
@@ -815,7 +959,7 @@ export type PluginList = {
 
 export type InstalledPlugin = {
     /**
-     * The marketplace-qualified id, as the volume records it.
+     * The marketplace-qualified id, as the volume records it. Antigravity records the bare id.
      */
     pluginId: string;
     /**
@@ -850,13 +994,24 @@ export type AgentWorktreeStart = {
      */
     agentId: string;
     /**
-     * True for a standing project-scoped agent (qits-4213): runs in `/workspace/base`,
+     * True for a standing project-scoped agent (qits-4213): runs in the workspace's own
+     * checkout, or in that of `project`,
      * defaults `surface` to `project.agent`, sets `QITS_WORKTREE_CHECKOUT` and
      * `QITS_WORKTREE_WRAPPER`, and allows omitting `workId` and `wrapperBranch`.
      * Omit for false.
      *
      */
     standing?: boolean;
+    /**
+     * The slug of the project in whose checkout a `standing` agent starts, instead of the
+     * workspace's own (qits-5430): a refinement session of another project's item. Only the
+     * platform project's read-only workspace has such checkouts. Without one, or with a value that is
+     * no slug, the agent starts in the workspace's own, with a warning. So does a Kimi agent, which
+     * could not resume its session elsewhere, and one sent without `harness`, both without a warning.
+     * Any other agent ignores it.
+     *
+     */
+    project?: string;
     /**
      * True for an agent a person leads in its terminal (qits-4756). It has a worktree and a
      * branch of its own, as a work agent has, but `workId` may be left out, and given by a
@@ -942,6 +1097,18 @@ export type AgentWorktreeStart = {
      */
     blockSource?: string;
     /**
+     * What an ad-hoc agent's session is called, as on `POST …/session-name`. A launch uses it; a
+     * running session gets it as that route says. Left out, the agent keeps the name it has.
+     *
+     */
+    sessionName?: string;
+    /**
+     * Slugs of the projects besides the workspace's own in which the agent needs a worktree
+     * (qits-5430). Left out, it gets none, and keeps those it has.
+     *
+     */
+    projects?: Array<string>;
+    /**
      * The agent's `qits-agent-config` repository (qits-1382): checked out beside the worktree
      * on `wrapperBranch` and handed to a Claude harness as its config directory. Kept in
      * memory only, like `env`. Omit for none; a checkout that cannot be made launches without
@@ -982,10 +1149,10 @@ export type AgentWorktreeStarted = {
     resumed: boolean;
     /**
      * The session the harness runs: the resumed one, or a new one. Null for a fresh Kimi
-     * session until its first hook reports it.
+     * or Antigravity session until its first hook or init event reports it.
      *
      */
-    sessionId?: string | null;
+    sessionId: string | null;
     /**
      * Only when the request had an `instructionId`. `TYPED`: the launch prompt has it. `HELD`: a
      * harness was already running (`launched: false`), so say it with `POST …/turn` and the
@@ -997,26 +1164,33 @@ export type AgentWorktreeStarted = {
 
 export type AgentWorktree = {
     agentId: string;
-    workId?: string | null;
-    wrapperBranch?: string | null;
     /**
-     * The agent's wrapper worktree.
+     * The top-level work item the agent works on, as a person names it (`qits-123`): the
+     * `entityId` its start gave, or the start's `workId` when that is one already. Null for an agent
+     * without a work item, and when the start named the item by its UUID alone.
+     *
+     */
+    workQualifiedId: string | null;
+    wrapperBranch: string | null;
+    /**
+     * The agent's wrapper worktree, or the checkout that an agent without one works in.
      */
     path: string;
     harnessRunning: boolean;
     /**
      * The harness's last command, while this process knows it.
      */
-    commandId?: string | null;
+    commandId: string | null;
     /**
      * The agent's current session — kept current from the harness's hooks, so a Kimi session
      * or an in-session `/resume` is reflected.
      *
      */
-    sessionId?: string | null;
+    sessionId: string | null;
     /**
      * One entry per repository whose worktree is on a branch: the wrapper first, then each
-     * submodule the agent branched in. A detached submodule is not listed.
+     * submodule the agent branched in; then the same for each other project in which it has a
+     * worktree. A detached submodule is not listed.
      *
      */
     branches: Array<AgentBranch>;
@@ -1051,6 +1225,12 @@ export type AgentBranch = {
      * The git host's branch is at `head`.
      */
     pushed: boolean;
+    /**
+     * The project of the repository; left out for the workspace's own. Two projects can have a
+     * repository of one name.
+     *
+     */
+    projectSlug?: string;
 };
 
 export type CleanupCheck = {
@@ -1063,9 +1243,13 @@ export type CleanupCheck = {
      * cleanup waits for it. A daemon before qits-1688 omits it.
      *
      */
-    delivered?: boolean;
+    delivered: boolean;
     /**
-     * The repositories with uncommitted changes, by name.
+     * The repositories with uncommitted changes, by name, in the base clones by path, and those
+     * that could not be read, by path, with the reason and what to do about it. For a repository
+     * of another project than the workspace's own, in an agent's worktree, the text begins with
+     * that project's slug and a colon.
+     *
      */
     dirty: Array<string>;
     unpushed: Array<UnpushedWork>;
@@ -1074,7 +1258,7 @@ export type CleanupCheck = {
      * in a release that has not finalized. Not leftover work.
      *
      */
-    inRelease?: Array<UnpushedWork>;
+    inRelease: Array<UnpushedWork>;
     /**
      * The agent's running harness has work in flight by its hooks — a turn, or a background
      * task left running after a `Stop`. Independent of `clean`; a removal without `force` is
@@ -1082,18 +1266,52 @@ export type CleanupCheck = {
      *
      */
     busy: boolean;
+    /**
+     * True when the check is for all of the workspace, as `whole=true` asks, left out otherwise. An entry
+     * of another agent ends in `(agent <id>)`.
+     *
+     */
+    whole?: boolean;
 };
 
 export type UnpushedWork = {
     repository: string;
     /**
-     * Null for a commit on a detached HEAD, which is never pushed.
+     * Null for a commit on a detached HEAD, which is never pushed. In a clone the agent made
+     * itself it can also be `stash`, `tag` and the tag's name, or a remote's name and branch.
+     * `reflog` is for commits on a detached HEAD that a checkout moved away from.
+     *
      */
     branch: string | null;
     /**
-     * Commits on HEAD in this state.
+     * Commits on HEAD in this state; in a clone the agent made itself those on any ref, in a
+     * base clone those on its branches and in its stash. A stash is two or three commits.
+     *
      */
     commits: number;
+    /**
+     * The project of the repository; left out for the workspace's own.
+     */
+    projectSlug?: string;
+};
+
+export type AgentProjects = {
+    /**
+     * The slugs of the projects. The agent keeps its worktrees in others.
+     */
+    projects: Array<string>;
+};
+
+export type AgentProjectWorktrees = {
+    worktrees: Array<AgentProjectWorktree>;
+};
+
+export type AgentProjectWorktree = {
+    projectSlug: string;
+    /**
+     * The worktree of the project's wrapper.
+     */
+    directory: string;
 };
 
 export type AgentImage = {
@@ -1113,12 +1331,18 @@ export type AgentYielded = {
 
 export type AgentRemoved = {
     agentId: string;
-    removed: true;
+    /**
+     * Always true.
+     */
+    removed: boolean;
 };
 
 export type AgentInterrupted = {
     agentId: string;
-    interrupted: true;
+    /**
+     * Always true.
+     */
+    interrupted: boolean;
 };
 
 /**
@@ -1144,6 +1368,13 @@ export type AgentConfigAgentId = string;
  *
  */
 export type RelativePath = string;
+
+/**
+ * `<folder>/<file>`, each of `[A-Za-z0-9._-]` and at most 255 bytes. The file ends in `.md` and
+ * does not start with a dot.
+ *
+ */
+export type MemoryPath = string;
 
 /**
  * The daemon-generated command id.
@@ -1280,6 +1511,14 @@ export type GetCommandLogData = {
          *
          */
         channel?: LogChannel;
+        /**
+         * The `cursor` of the answer the caller has (qits-5544): only the lines after it are sent, with
+         * `reset: false`. A cursor that fits the pattern but is not one of this log as it is now gets
+         * all lines, with `reset: true`; anything else is a `400`. A daemon from before this parameter
+         * ignores it and answers all lines, without `cursor` and `reset`.
+         *
+         */
+        cursor?: string;
     };
     url: '/workspaces/container/{workspaceId}/commands/{commandId}/log';
 };
@@ -1516,6 +1755,10 @@ export type ListPluginsData = {
 
 export type ListPluginsErrors = {
     /**
+     * Only Claude Code and Antigravity have plugins, and the workspace's harness is another.
+     */
+    400: Error;
+    /**
      * No bearer, or the wrong one. The body is identical whatever the path, so this port is never
      * a path-existence oracle.
      *
@@ -1572,7 +1815,7 @@ export type InstallPluginData = {
 
 export type InstallPluginErrors = {
     /**
-     * An id that fails the pattern, a non-Claude harness, or a failed install.
+     * An id that fails the pattern, a harness without plugins, or a failed install.
      */
     400: Error;
     /**
@@ -1704,7 +1947,7 @@ export type StartAgentWorktreeErrors = {
      * A missing `agentId`, `workId` or `wrapperBranch`; `adhoc` with `standing`; an `agentId` that is not a safe
      * directory name; a `wrapperBranch` that is not a valid branch, starts with `-`, or is the
      * default branch; an unknown `harness`, `mode` or `surface`; an `env` that is not an
-     * object of strings.
+     * object of strings; `projects` that is not a list of strings.
      *
      */
     400: Error;
@@ -1714,6 +1957,10 @@ export type StartAgentWorktreeErrors = {
      *
      */
     401: Error;
+    /**
+     * The harness of the agent is gone
+     */
+    404: Error;
     /**
      * Either git would not make the wrapper worktree — its branch is checked out in another
      * agent's worktree, say — and the `message` says why, or nobody has signed the harness in,
@@ -1759,6 +2006,14 @@ export type RemoveAgentWorktreeData = {
          * Remove even when the cleanup check finds work.
          */
         force?: boolean;
+        /**
+         * What the caller knows of the workspace (qits-5499). `true`: all of it is deleted, so the check
+         * is also for the base clones and for every other agent directory, whatever agents are there.
+         * `false`: it stays, so the base clones are left out. Without it the last agent, by the agent
+         * directories, answers for the base clones. A daemon from before that ignores it.
+         *
+         */
+        whole?: boolean;
     };
     url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}';
 };
@@ -1774,7 +2029,7 @@ export type RemoveAgentWorktreeErrors = {
      * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
      * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
      * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
-     * entity, blocked, yield, interrupt, session files and images), its worktrees may be here all the same.
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
      *
      */
     404: Error;
@@ -1829,7 +2084,7 @@ export type GetAgentWorktreeErrors = {
      * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
      * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
      * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
-     * entity, blocked, yield, interrupt, session files and images), its worktrees may be here all the same.
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
      *
      */
     404: Error;
@@ -1880,7 +2135,7 @@ export type YieldAgentErrors = {
      * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
      * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
      * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
-     * entity, blocked, yield, interrupt, session files and images), its worktrees may be here all the same.
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
      *
      */
     404: Error;
@@ -1935,7 +2190,7 @@ export type InterruptAgentErrors = {
      * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
      * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
      * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
-     * entity, blocked, yield, interrupt, session files and images), its worktrees may be here all the same.
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
      *
      */
     404: Error;
@@ -1998,7 +2253,7 @@ export type DeliverAgentTurnErrors = {
      * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
      * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
      * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
-     * entity, blocked, yield, interrupt, session files and images), its worktrees may be here all the same.
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
      *
      */
     404: Error;
@@ -2063,7 +2318,7 @@ export type SetAgentEntityErrors = {
      * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
      * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
      * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
-     * entity, blocked, yield, interrupt, session files and images), its worktrees may be here all the same.
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
      *
      */
     404: Error;
@@ -2122,7 +2377,7 @@ export type SetAgentBlockedErrors = {
      * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
      * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
      * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
-     * entity, blocked, yield, interrupt, session files and images), its worktrees may be here all the same.
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
      *
      */
     404: Error;
@@ -2148,6 +2403,128 @@ export type SetAgentBlockedResponses = {
 
 export type SetAgentBlockedResponse = SetAgentBlockedResponses[keyof SetAgentBlockedResponses];
 
+export type SetAgentSessionNameData = {
+    body: AgentSessionName;
+    path: {
+        /**
+         * The workspace row id qits-workspaces keys the container on.
+         */
+        workspaceId: string;
+        /**
+         * The agent worktree's id, as the host assigned it (a UUID). It names a directory, so any
+         * other shape is refused.
+         *
+         */
+        agentId: string;
+    };
+    query?: never;
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/session-name';
+};
+
+export type SetAgentSessionNameErrors = {
+    /**
+     * A missing, blank or non-string `name`, or an unparseable body.
+     */
+    400: Error;
+    /**
+     * No bearer, or the wrong one. The body is identical whatever the path, so this port is never
+     * a path-existence oracle.
+     *
+     */
+    401: Error;
+    /**
+     * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
+     * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
+     * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
+     *
+     */
+    404: Error;
+    /**
+     * The route exists but not for this method.
+     */
+    405: Error;
+    /**
+     * The agent is not an ad-hoc agent.
+     */
+    409: Error;
+    /**
+     * Coding agents are not wired yet — the base clone is still being made, say. Retryable.
+     *
+     */
+    503: Error;
+};
+
+export type SetAgentSessionNameError = SetAgentSessionNameErrors[keyof SetAgentSessionNameErrors];
+
+export type SetAgentSessionNameResponses = {
+    /**
+     * The name as it is used. The session may get it later.
+     */
+    200: AgentSessionName;
+};
+
+export type SetAgentSessionNameResponse = SetAgentSessionNameResponses[keyof SetAgentSessionNameResponses];
+
+export type SetAgentProjectsData = {
+    body: AgentProjects;
+    path: {
+        /**
+         * The workspace row id qits-workspaces keys the container on.
+         */
+        workspaceId: string;
+        /**
+         * The agent worktree's id, as the host assigned it (a UUID). It names a directory, so any
+         * other shape is refused.
+         *
+         */
+        agentId: string;
+    };
+    query?: never;
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/projects';
+};
+
+export type SetAgentProjectsErrors = {
+    /**
+     * A missing `projects`, one that is not a list of strings, or an unparseable body.
+     */
+    400: Error;
+    /**
+     * No bearer, or the wrong one. The body is identical whatever the path, so this port is never
+     * a path-existence oracle.
+     *
+     */
+    401: Error;
+    /**
+     * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
+     * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
+     * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
+     *
+     */
+    404: Error;
+    /**
+     * The route exists but not for this method.
+     */
+    405: Error;
+    /**
+     * Coding agents are not wired yet — the base clone is still being made, say. Retryable.
+     *
+     */
+    503: Error;
+};
+
+export type SetAgentProjectsError = SetAgentProjectsErrors[keyof SetAgentProjectsErrors];
+
+export type SetAgentProjectsResponses = {
+    /**
+     * The worktrees that are there.
+     */
+    200: AgentProjectWorktrees;
+};
+
+export type SetAgentProjectsResponse = SetAgentProjectsResponses[keyof SetAgentProjectsResponses];
+
 export type AgentCleanupCheckData = {
     body?: never;
     path: {
@@ -2162,7 +2539,16 @@ export type AgentCleanupCheckData = {
          */
         agentId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * What the caller knows of the workspace (qits-5499). `true`: all of it is deleted, so the check
+         * is also for the base clones and for every other agent directory, whatever agents are there.
+         * `false`: it stays, so the base clones are left out. Without it the last agent, by the agent
+         * directories, answers for the base clones. A daemon from before that ignores it.
+         *
+         */
+        whole?: boolean;
+    };
     url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/cleanup-check';
 };
 
@@ -2177,7 +2563,7 @@ export type AgentCleanupCheckErrors = {
      * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
      * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
      * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
-     * entity, blocked, yield, interrupt, session files and images), its worktrees may be here all the same.
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
      *
      */
     404: Error;
@@ -2238,7 +2624,7 @@ export type RestoreAgentSessionFileErrors = {
      * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
      * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
      * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
-     * entity, blocked, yield, interrupt, session files and images), its worktrees may be here all the same.
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
      *
      */
     404: Error;
@@ -2304,7 +2690,7 @@ export type UploadAgentImageErrors = {
      * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
      * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
      * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
-     * entity, blocked, yield, interrupt, session files and images), its worktrees may be here all the same.
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
      *
      */
     404: Error;
@@ -2380,6 +2766,10 @@ export type ListFilesErrors = {
      */
     405: Error;
     /**
+     * The files could not be read
+     */
+    500: Error;
+    /**
      * Coding agents are not wired yet — the base clone is still being made, say. Retryable.
      *
      */
@@ -2441,6 +2831,10 @@ export type ReadFileErrors = {
      */
     405: Error;
     /**
+     * The files could not be read
+     */
+    500: Error;
+    /**
      * Coding agents are not wired yet — the base clone is still being made, say. Retryable.
      *
      */
@@ -2487,7 +2881,7 @@ export type DetectErrors = {
      * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
      * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
      * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
-     * entity, blocked, yield, interrupt, session files and images), its worktrees may be here all the same.
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
      *
      */
     404: Error;
@@ -2495,6 +2889,10 @@ export type DetectErrors = {
      * The route exists but not for this method.
      */
     405: Error;
+    /**
+     * The files could not be read
+     */
+    500: Error;
     /**
      * Coding agents are not wired yet — the base clone is still being made, say. Retryable.
      *
@@ -2542,7 +2940,7 @@ export type ComponentMapErrors = {
      * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
      * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
      * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
-     * entity, blocked, yield, interrupt, session files and images), its worktrees may be here all the same.
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
      *
      */
     404: Error;
@@ -2568,797 +2966,225 @@ export type ComponentMapResponses = {
 
 export type ComponentMapResponse = ComponentMapResponses[keyof ComponentMapResponses];
 
-export type ProjectListCommandsData = {
+export type ListMemoryFilesData = {
     body?: never;
     path: {
-        projectId: string;
-    };
-    query?: {
-        status?: 'RUNNING' | 'EXITED' | 'TERMINATED' | 'INTERRUPTED';
-    };
-    url: '/projects/container/{projectId}/commands';
-};
-
-export type ProjectListCommandsErrors = {
-    /**
-     * Invalid status
-     */
-    400: {
-        [key: string]: unknown;
-    };
-    /**
-     * Internal error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-    /**
-     * Commands are not available yet
-     */
-    503: {
-        [key: string]: unknown;
-    };
-};
-
-export type ProjectListCommandsError = ProjectListCommandsErrors[keyof ProjectListCommandsErrors];
-
-export type ProjectListCommandsResponses = {
-    /**
-     * The commands, newest launched first
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type ProjectListCommandsResponse = ProjectListCommandsResponses[keyof ProjectListCommandsResponses];
-
-export type LaunchCommandData = {
-    body: {
-        actionId: string;
-        [key: string]: unknown;
-    };
-    path: {
-        projectId: string;
+        /**
+         * The workspace row id qits-workspaces keys the container on.
+         */
+        workspaceId: string;
     };
     query?: never;
-    url: '/projects/container/{projectId}/commands';
+    url: '/workspaces/container/{workspaceId}/memory-files';
 };
 
-export type LaunchCommandErrors = {
+export type ListMemoryFilesErrors = {
     /**
-     * actionId is missing or names no declared action
+     * No bearer, or the wrong one. The body is identical whatever the path, so this port is never
+     * a path-existence oracle.
+     *
      */
-    400: {
-        [key: string]: unknown;
-    };
+    401: Error;
     /**
-     * Internal error
+     * The route exists but not for this method.
      */
-    500: {
-        [key: string]: unknown;
-    };
+    405: Error;
     /**
-     * Commands are not available yet, or the checkout is unavailable
+     * This container has no credential volume, or the volume's id can be neither made nor read.
+     *
      */
-    503: {
-        [key: string]: unknown;
-    };
+    503: Error;
 };
 
-export type LaunchCommandError = LaunchCommandErrors[keyof LaunchCommandErrors];
+export type ListMemoryFilesError = ListMemoryFilesErrors[keyof ListMemoryFilesErrors];
 
-export type LaunchCommandResponses = {
+export type ListMemoryFilesResponses = {
     /**
-     * The launched command
+     * The files, and what is left out.
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: MemoryFileList;
 };
 
-export type LaunchCommandResponse = LaunchCommandResponses[keyof LaunchCommandResponses];
+export type ListMemoryFilesResponse = ListMemoryFilesResponses[keyof ListMemoryFilesResponses];
 
-export type ListCommandActionsData = {
+export type DeleteMemoryFileData = {
     body?: never;
     path: {
-        projectId: string;
+        /**
+         * The workspace row id qits-workspaces keys the container on.
+         */
+        workspaceId: string;
     };
-    query?: never;
-    url: '/projects/container/{projectId}/commands/actions';
+    query: {
+        /**
+         * `<folder>/<file>`, each of `[A-Za-z0-9._-]` and at most 255 bytes. The file ends in `.md` and
+         * does not start with a dot.
+         *
+         */
+        path: string;
+        /**
+         * The `sha256` the file must still have.
+         */
+        expectedSha256: string;
+    };
+    url: '/workspaces/container/{workspaceId}/memory-files/content';
 };
 
-export type ListCommandActionsErrors = {
+export type DeleteMemoryFileErrors = {
     /**
-     * Internal error
+     * A path that names no memory file, a field missing or mistyped, or a text of more than 1 MiB.
+     *
      */
-    500: {
-        [key: string]: unknown;
-    };
+    400: Error;
     /**
-     * Commands are not available yet
+     * No bearer, or the wrong one. The body is identical whatever the path, so this port is never
+     * a path-existence oracle.
+     *
      */
-    503: {
-        [key: string]: unknown;
-    };
+    401: Error;
+    /**
+     * The file does not exist. The `code` is `NO_SUCH_MEMORY_FILE`.
+     */
+    404: Error;
+    /**
+     * The route exists but not for this method.
+     */
+    405: Error;
+    /**
+     * The file is not at the expected `sha256`, exists where none was expected, or is one of those
+     * the list has under `skipped`. Nothing was changed. The `code` is `MEMORY_FILE_CHANGED`.
+     *
+     */
+    409: Error;
+    /**
+     * This container has no credential volume, or the volume's id can be neither made nor read.
+     *
+     */
+    503: Error;
 };
 
-export type ListCommandActionsError = ListCommandActionsErrors[keyof ListCommandActionsErrors];
+export type DeleteMemoryFileError = DeleteMemoryFileErrors[keyof DeleteMemoryFileErrors];
 
-export type ListCommandActionsResponses = {
+export type DeleteMemoryFileResponses = {
     /**
-     * The declared actions
+     * The file is gone.
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: MemoryFileDeleted;
 };
 
-export type ListCommandActionsResponse = ListCommandActionsResponses[keyof ListCommandActionsResponses];
+export type DeleteMemoryFileResponse = DeleteMemoryFileResponses[keyof DeleteMemoryFileResponses];
 
-export type ProjectGetCommandData = {
+export type ReadMemoryFileData = {
     body?: never;
     path: {
-        projectId: string;
-        commandId: string;
+        /**
+         * The workspace row id qits-workspaces keys the container on.
+         */
+        workspaceId: string;
+    };
+    query: {
+        /**
+         * `<folder>/<file>`, each of `[A-Za-z0-9._-]` and at most 255 bytes. The file ends in `.md` and
+         * does not start with a dot.
+         *
+         */
+        path: string;
+    };
+    url: '/workspaces/container/{workspaceId}/memory-files/content';
+};
+
+export type ReadMemoryFileErrors = {
+    /**
+     * A path that names no memory file, a field missing or mistyped, or a text of more than 1 MiB.
+     *
+     */
+    400: Error;
+    /**
+     * No bearer, or the wrong one. The body is identical whatever the path, so this port is never
+     * a path-existence oracle.
+     *
+     */
+    401: Error;
+    /**
+     * The file does not exist. The `code` is `NO_SUCH_MEMORY_FILE`.
+     */
+    404: Error;
+    /**
+     * The route exists but not for this method.
+     */
+    405: Error;
+    /**
+     * The file is not at the expected `sha256`, exists where none was expected, or is one of those
+     * the list has under `skipped`. Nothing was changed. The `code` is `MEMORY_FILE_CHANGED`.
+     *
+     */
+    409: Error;
+    /**
+     * This container has no credential volume, or the volume's id can be neither made nor read.
+     *
+     */
+    503: Error;
+};
+
+export type ReadMemoryFileError = ReadMemoryFileErrors[keyof ReadMemoryFileErrors];
+
+export type ReadMemoryFileResponses = {
+    /**
+     * The file.
+     */
+    200: MemoryFileContent;
+};
+
+export type ReadMemoryFileResponse = ReadMemoryFileResponses[keyof ReadMemoryFileResponses];
+
+export type WriteMemoryFileData = {
+    body: MemoryFileWrite;
+    path: {
+        /**
+         * The workspace row id qits-workspaces keys the container on.
+         */
+        workspaceId: string;
     };
     query?: never;
-    url: '/projects/container/{projectId}/commands/{commandId}';
+    url: '/workspaces/container/{workspaceId}/memory-files/content';
 };
 
-export type ProjectGetCommandErrors = {
+export type WriteMemoryFileErrors = {
     /**
-     * Command not found
+     * A path that names no memory file, a field missing or mistyped, or a text of more than 1 MiB.
+     *
      */
-    404: {
-        [key: string]: unknown;
-    };
+    400: Error;
     /**
-     * Internal error
+     * No bearer, or the wrong one. The body is identical whatever the path, so this port is never
+     * a path-existence oracle.
+     *
      */
-    500: {
-        [key: string]: unknown;
-    };
+    401: Error;
     /**
-     * Commands are not available yet
+     * The route exists but not for this method.
      */
-    503: {
-        [key: string]: unknown;
-    };
+    405: Error;
+    /**
+     * The file is not at the expected `sha256`, exists where none was expected, or is one of those
+     * the list has under `skipped`. Nothing was changed. The `code` is `MEMORY_FILE_CHANGED`.
+     *
+     */
+    409: Error;
+    /**
+     * This container has no credential volume, or the volume's id can be neither made nor read.
+     *
+     */
+    503: Error;
 };
 
-export type ProjectGetCommandError = ProjectGetCommandErrors[keyof ProjectGetCommandErrors];
+export type WriteMemoryFileError = WriteMemoryFileErrors[keyof WriteMemoryFileErrors];
 
-export type ProjectGetCommandResponses = {
+export type WriteMemoryFileResponses = {
     /**
-     * The command
+     * The file is in place.
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: MemoryFileWritten;
 };
 
-export type ProjectGetCommandResponse = ProjectGetCommandResponses[keyof ProjectGetCommandResponses];
-
-export type ProjectGetCommandLogData = {
-    body?: never;
-    path: {
-        projectId: string;
-        commandId: string;
-    };
-    query?: {
-        severity?: 'INFO' | 'WARNING' | 'ERROR';
-        channel?: 'STDIN' | 'OUTPUT' | 'STDERR' | 'TRANSCRIPT';
-    };
-    url: '/projects/container/{projectId}/commands/{commandId}/log';
-};
-
-export type ProjectGetCommandLogErrors = {
-    /**
-     * Invalid severity or channel
-     */
-    400: {
-        [key: string]: unknown;
-    };
-    /**
-     * Command not found
-     */
-    404: {
-        [key: string]: unknown;
-    };
-    /**
-     * Internal error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-    /**
-     * Commands are not available yet
-     */
-    503: {
-        [key: string]: unknown;
-    };
-};
-
-export type ProjectGetCommandLogError = ProjectGetCommandLogErrors[keyof ProjectGetCommandLogErrors];
-
-export type ProjectGetCommandLogResponses = {
-    /**
-     * The captured log lines
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type ProjectGetCommandLogResponse = ProjectGetCommandLogResponses[keyof ProjectGetCommandLogResponses];
-
-export type ProjectTerminateCommandData = {
-    body?: {
-        [key: string]: unknown;
-    };
-    path: {
-        projectId: string;
-        commandId: string;
-    };
-    query?: never;
-    url: '/projects/container/{projectId}/commands/{commandId}/terminate';
-};
-
-export type ProjectTerminateCommandErrors = {
-    /**
-     * Command not found
-     */
-    404: {
-        [key: string]: unknown;
-    };
-    /**
-     * Internal error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-    /**
-     * Commands are not available yet
-     */
-    503: {
-        [key: string]: unknown;
-    };
-};
-
-export type ProjectTerminateCommandError = ProjectTerminateCommandErrors[keyof ProjectTerminateCommandErrors];
-
-export type ProjectTerminateCommandResponses = {
-    /**
-     * The terminated command
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type ProjectTerminateCommandResponse = ProjectTerminateCommandResponses[keyof ProjectTerminateCommandResponses];
-
-export type ListAvailableAgentsData = {
-    body?: never;
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/container/{projectId}/agents/available';
-};
-
-export type ListAvailableAgentsErrors = {
-    /**
-     * Internal error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-    /**
-     * Coding agents are not available yet
-     */
-    503: {
-        [key: string]: unknown;
-    };
-};
-
-export type ListAvailableAgentsError = ListAvailableAgentsErrors[keyof ListAvailableAgentsErrors];
-
-export type ListAvailableAgentsResponses = {
-    /**
-     * The available harnesses and the boot-time capability report
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type ListAvailableAgentsResponse = ListAvailableAgentsResponses[keyof ListAvailableAgentsResponses];
-
-export type LaunchAgentData = {
-    body?: {
-        scope?: string;
-        surface?: string;
-        [key: string]: unknown;
-    };
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/container/{projectId}/agents';
-};
-
-export type LaunchAgentErrors = {
-    /**
-     * The request names no scope or no surface, or is otherwise invalid
-     */
-    400: {
-        [key: string]: unknown;
-    };
-    /**
-     * The harness is not signed in
-     */
-    409: {
-        [key: string]: unknown;
-    };
-    /**
-     * Internal error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-    /**
-     * Coding agents are not available yet, or qits has not yet sent session credentials
-     */
-    503: {
-        [key: string]: unknown;
-    };
-};
-
-export type LaunchAgentError = LaunchAgentErrors[keyof LaunchAgentErrors];
-
-export type LaunchAgentResponses = {
-    /**
-     * The launched agent command
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type LaunchAgentResponse = LaunchAgentResponses[keyof LaunchAgentResponses];
-
-export type OpenAgentSignInData = {
-    body?: {
-        agentType?: string;
-        [key: string]: unknown;
-    };
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/container/{projectId}/agents/sign-in';
-};
-
-export type OpenAgentSignInErrors = {
-    /**
-     * Invalid agentType
-     */
-    400: {
-        [key: string]: unknown;
-    };
-    /**
-     * Internal error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-    /**
-     * Coding agents are not available yet
-     */
-    503: {
-        [key: string]: unknown;
-    };
-};
-
-export type OpenAgentSignInError = OpenAgentSignInErrors[keyof OpenAgentSignInErrors];
-
-export type OpenAgentSignInResponses = {
-    /**
-     * The sign-in terminal command
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type OpenAgentSignInResponse = OpenAgentSignInResponses[keyof OpenAgentSignInResponses];
-
-export type ListAgentSessionsData = {
-    body?: never;
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/container/{projectId}/agent-sessions';
-};
-
-export type ListAgentSessionsErrors = {
-    /**
-     * Internal error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-    /**
-     * Coding agents are not available yet
-     */
-    503: {
-        [key: string]: unknown;
-    };
-};
-
-export type ListAgentSessionsError = ListAgentSessionsErrors[keyof ListAgentSessionsErrors];
-
-export type ListAgentSessionsResponses = {
-    /**
-     * The session lineage tree
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type ListAgentSessionsResponse = ListAgentSessionsResponses[keyof ListAgentSessionsResponses];
-
-export type PromptFrontDeskData = {
-    body: {
-        text: string;
-        [key: string]: unknown;
-    };
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/container/{projectId}/front-desk/prompt';
-};
-
-export type PromptFrontDeskErrors = {
-    /**
-     * text is missing or blank
-     */
-    400: {
-        [key: string]: unknown;
-    };
-    /**
-     * The front desk is not running
-     */
-    409: {
-        [key: string]: unknown;
-    };
-    /**
-     * The front desk inbox is full
-     */
-    429: {
-        [key: string]: unknown;
-    };
-    /**
-     * Internal error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-    /**
-     * The front desk is not available yet
-     */
-    503: {
-        [key: string]: unknown;
-    };
-};
-
-export type PromptFrontDeskError = PromptFrontDeskErrors[keyof PromptFrontDeskErrors];
-
-export type PromptFrontDeskResponses = {
-    /**
-     * Delivered at once, or queued
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type PromptFrontDeskResponse = PromptFrontDeskResponses[keyof PromptFrontDeskResponses];
-
-export type GetFrontDeskLastAnswerData = {
-    body?: never;
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/container/{projectId}/front-desk/last-answer';
-};
-
-export type GetFrontDeskLastAnswerErrors = {
-    /**
-     * No front desk is kept
-     */
-    404: {
-        [key: string]: unknown;
-    };
-    /**
-     * Internal error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-    /**
-     * The front desk is not available yet
-     */
-    503: {
-        [key: string]: unknown;
-    };
-};
-
-export type GetFrontDeskLastAnswerError = GetFrontDeskLastAnswerErrors[keyof GetFrontDeskLastAnswerErrors];
-
-export type GetFrontDeskLastAnswerResponses = {
-    /**
-     * The latest answer
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type GetFrontDeskLastAnswerResponse = GetFrontDeskLastAnswerResponses[keyof GetFrontDeskLastAnswerResponses];
-
-export type GetFrontDeskTurnData = {
-    body: {
-        marker: string;
-        commandId?: string;
-        [key: string]: unknown;
-    };
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/container/{projectId}/front-desk/turn';
-};
-
-export type GetFrontDeskTurnErrors = {
-    /**
-     * marker is missing or blank
-     */
-    400: {
-        [key: string]: unknown;
-    };
-    /**
-     * No command named and no front desk is kept
-     */
-    404: {
-        [key: string]: unknown;
-    };
-    /**
-     * Internal error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-    /**
-     * The front desk is not available yet
-     */
-    503: {
-        [key: string]: unknown;
-    };
-};
-
-export type GetFrontDeskTurnError = GetFrontDeskTurnErrors[keyof GetFrontDeskTurnErrors];
-
-export type GetFrontDeskTurnResponses = {
-    /**
-     * When the turn was taken, if it was, and the kept command's latest prompt
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type GetFrontDeskTurnResponse = GetFrontDeskTurnResponses[keyof GetFrontDeskTurnResponses];
-
-export type SubmitFrontDeskData = {
-    body?: {
-        [key: string]: unknown;
-    };
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/container/{projectId}/front-desk/submit';
-};
-
-export type SubmitFrontDeskErrors = {
-    /**
-     * The front desk is not running
-     */
-    409: {
-        [key: string]: unknown;
-    };
-    /**
-     * Internal error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-    /**
-     * The front desk is not available yet
-     */
-    503: {
-        [key: string]: unknown;
-    };
-};
-
-export type SubmitFrontDeskError = SubmitFrontDeskErrors[keyof SubmitFrontDeskErrors];
-
-export type SubmitFrontDeskResponses = {
-    /**
-     * The Enter was written, or the session would not take it
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type SubmitFrontDeskResponse = SubmitFrontDeskResponses[keyof SubmitFrontDeskResponses];
-
-export type ListNamedAgentsData = {
-    body?: never;
-    path: {
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/container/{projectId}/named-agents';
-};
-
-export type ListNamedAgentsErrors = {
-    /**
-     * Internal error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-    /**
-     * Named agents are not available yet
-     */
-    503: {
-        [key: string]: unknown;
-    };
-};
-
-export type ListNamedAgentsError = ListNamedAgentsErrors[keyof ListNamedAgentsErrors];
-
-export type ListNamedAgentsResponses = {
-    /**
-     * The named agents, in the frame's order
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type ListNamedAgentsResponse = ListNamedAgentsResponses[keyof ListNamedAgentsResponses];
-
-export type PromptNamedAgentData = {
-    body: {
-        text: string;
-        [key: string]: unknown;
-    };
-    path: {
-        projectId: string;
-        name: string;
-    };
-    query?: never;
-    url: '/projects/container/{projectId}/named-agents/{name}/prompt';
-};
-
-export type PromptNamedAgentErrors = {
-    /**
-     * text is missing or blank, or the name is not a named agent's name
-     */
-    400: {
-        [key: string]: unknown;
-    };
-    /**
-     * The sessions frame names no such agent
-     */
-    404: {
-        [key: string]: unknown;
-    };
-    /**
-     * The named agent is not running
-     */
-    409: {
-        [key: string]: unknown;
-    };
-    /**
-     * The named agent's inbox is full
-     */
-    429: {
-        [key: string]: unknown;
-    };
-    /**
-     * Internal error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-    /**
-     * Named agents are not available yet
-     */
-    503: {
-        [key: string]: unknown;
-    };
-};
-
-export type PromptNamedAgentError = PromptNamedAgentErrors[keyof PromptNamedAgentErrors];
-
-export type PromptNamedAgentResponses = {
-    /**
-     * Delivered at once, or queued (also while the agent launches)
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type PromptNamedAgentResponse = PromptNamedAgentResponses[keyof PromptNamedAgentResponses];
-
-export type GetNamedAgentLastAnswerData = {
-    body?: never;
-    path: {
-        projectId: string;
-        name: string;
-    };
-    query?: never;
-    url: '/projects/container/{projectId}/named-agents/{name}/last-answer';
-};
-
-export type GetNamedAgentLastAnswerErrors = {
-    /**
-     * The name is not a named agent's name
-     */
-    400: {
-        [key: string]: unknown;
-    };
-    /**
-     * The sessions frame names no such agent
-     */
-    404: {
-        [key: string]: unknown;
-    };
-    /**
-     * Internal error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-    /**
-     * Named agents are not available yet
-     */
-    503: {
-        [key: string]: unknown;
-    };
-};
-
-export type GetNamedAgentLastAnswerError = GetNamedAgentLastAnswerErrors[keyof GetNamedAgentLastAnswerErrors];
-
-export type GetNamedAgentLastAnswerResponses = {
-    /**
-     * The latest answer
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type GetNamedAgentLastAnswerResponse = GetNamedAgentLastAnswerResponses[keyof GetNamedAgentLastAnswerResponses];
+export type WriteMemoryFileResponse = WriteMemoryFileResponses[keyof WriteMemoryFileResponses];

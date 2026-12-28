@@ -1,6 +1,7 @@
 import { qitsOperation } from '@qits/angular';
 import { getCommandLog, refinePrompt } from '../../api/workspace-daemon';
 import { GET_TRANSCRIPT, REFINE_PROMPT } from './agent-chat.consumes';
+import type { HeldTranscript } from './held-transcript';
 
 /**
  * An agent's conversation on the daemon of the slot it is placed in, through qits-workspaces' agent
@@ -11,17 +12,46 @@ import { GET_TRANSCRIPT, REFINE_PROMPT } from './agent-chat.consumes';
  * daemon's. `agent-chat.operations.pact.spec.ts` binds each.
  */
 
-/**
- * The agent's harness transcript (`GET …/log?channel=TRANSCRIPT`, which the service maps to the
- * daemon's `getCommandLog` of the agent's command, the last one of a stopped agent too).
- */
-export const AGENT_TRANSCRIPT = qitsOperation({
+/** The daemon's own read: with a `cursor` only what is new since that answer, else every line. */
+const TRANSCRIPT_LOG = qitsOperation({
   provider: 'qits-workspace-daemon',
   operationId: 'getCommandLog',
   method: 'GET',
   call: getCommandLog,
   consumes: GET_TRANSCRIPT,
 });
+
+/** The params of a read of the transcript: the generated call's, and what the reader has already. */
+export type TranscriptRead = Parameters<typeof TRANSCRIPT_LOG.fetch>[0] & {
+  readonly held: HeldTranscript;
+};
+
+/**
+ * Reads what is new since the holder's last answer and gives all lines there are now. The cursor is
+ * the holder's when the call is made, not when the params were: `reload()` uses the same params. A
+ * failed read changes nothing, so the next one sends the same cursor; only a refused cursor (400) is
+ * dropped, and everything read at once.
+ */
+async function readTranscript({ held, ...read }: TranscriptRead) {
+  const ask = held.ask();
+  const answer = await TRANSCRIPT_LOG.fetch(
+    ask.cursor === undefined ? read : { ...read, query: { ...read.query, cursor: ask.cursor } },
+  );
+  if (answer.data) return { ...answer, data: held.answer(ask, answer.data) };
+  if (ask.cursor === undefined || answer.response?.status !== 400) return answer;
+  held.forgetCursor();
+  const again = held.ask();
+  const all = await TRANSCRIPT_LOG.fetch(read);
+  return all.data ? { ...all, data: held.answer(again, all.data) } : all;
+}
+
+/**
+ * The agent's harness transcript (`GET …/log?channel=TRANSCRIPT`, which the service maps to the
+ * daemon's `getCommandLog` of the agent's command, the last one of a stopped agent too). The params
+ * carry a `HeldTranscript`, one for each agent and slot: the first read gets every line, each later
+ * one only what is new, and the value is always all of them (qits-5544).
+ */
+export const AGENT_TRANSCRIPT = Object.freeze({ ...TRANSCRIPT_LOG, fetch: readTranscript });
 
 /**
  * Rewrite rough notes into a task prompt (`POST …/prompt-refinements`, the daemon's

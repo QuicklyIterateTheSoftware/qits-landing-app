@@ -10,9 +10,11 @@ import type { GetCommandLogResponses, RefinePromptResponses } from '../../api/wo
 
 /**
  * `AGENT_TRANSCRIPT`: the agent's command's transcript (`getCommandLog`,
- * `channel=TRANSCRIPT`), the harness's own JSON lines, put in order by `sequence`.
+ * `channel=TRANSCRIPT`), the harness's own JSON lines, put in order by `sequence`;
+ * `cursor` and `reset` say what a read adds to the ones before it (qits-5544, `HeldTranscript`). A
+ * daemon from before them sends neither.
  */
-export const GET_TRANSCRIPT = ['lines[].sequence', 'lines[].content'] as const;
+export const GET_TRANSCRIPT = ['lines[].sequence', 'lines[].content', 'cursor', 'reset'] as const;
 
 /** The transcript, cut to what the page reads. */
 export type CommandTranscript = Consumed<GetCommandLogResponses[200], typeof GET_TRANSCRIPT>;

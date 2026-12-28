@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { PLATFORM_ID, signal } from '@angular/core';
+import { PLATFORM_ID, signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -32,6 +32,10 @@ const AGENT = workspacesGoldenMaster('an agent whose workspace is starting', 'li
   .agents[0];
 const agentId: string = AGENT.agentId;
 const LOG = `${ORIGIN}/workspaces/agent/${agentId}/log?channel=TRANSCRIPT`;
+/** The recorded answer's cursor, as the next read sends it. */
+const NEXT = `${LOG}&cursor=${workspaceDaemonGoldenMaster(TURNS, 'getCommandLog').cursor}`;
+/** Another agent, which the tab is turned to while it is open. */
+const OTHER = '00000000-0000-4000-8000-0000000000a2';
 const DRAFT = `/workspaces/api/agents/${agentId}/prompt-draft`;
 
 describe('AgentChatPage', () => {
@@ -41,12 +45,14 @@ describe('AgentChatPage', () => {
   let loads: string[];
   let harness: RouterTestingHarness;
   let agent: typeof AGENT;
+  let shownAgentId: WritableSignal<string>;
 
   beforeEach(async () => {
     streams = [];
     sockets = [];
     loads = [];
     agent = AGENT;
+    shownAgentId = signal(agentId);
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: 'browser' },
@@ -68,7 +74,7 @@ describe('AgentChatPage', () => {
         {
           provide: OPEN_AGENT,
           useFactory: (): OpenAgentRead => ({
-            agentId: signal(agentId),
+            agentId: shownAgentId,
             agent: signal(agent),
             reload: () => void loads.push(agentId),
           }),
@@ -141,8 +147,119 @@ describe('AgentChatPage', () => {
     await answerDraft();
     vi.advanceTimersByTime(TRANSCRIPT_POLL_MS);
     await settle();
-    http.expectOne(LOG).flush(workspaceDaemonGoldenMaster(TURNS, 'getCommandLog'));
+    http.expectOne(NEXT).flush(workspaceDaemonGoldenMaster(TURNS, 'getCommandLog'));
     await settle();
+  });
+
+  /** Lets the poll read once more and answers it; the page is drawn after it. */
+  async function poll(url: string, answer: object | null, status = 200) {
+    vi.advanceTimersByTime(TRANSCRIPT_POLL_MS);
+    await settle();
+    http.expectOne(url).flush(answer, { status, statusText: 'Answered' });
+    await settle();
+    harness.detectChanges();
+  }
+
+  /** Opens the tab with the recorded turns on it, only the poll's interval faked. */
+  async function openWithTurns() {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    await open();
+    http.expectOne(LOG).flush(workspaceDaemonGoldenMaster(TURNS, 'getCommandLog'));
+    await answerDraft();
+  }
+
+  const items = () => [...element().querySelector('app-conversation')!.children];
+  const says = (sequence: number, line: object) => ({
+    sequence,
+    channel: 'TRANSCRIPT',
+    content: JSON.stringify(line),
+    timestamp: '2026-01-01T00:00:00Z',
+  });
+  const cursorUrl = (cursor: string) => `${LOG}&cursor=${cursor}`;
+
+  it('fetches only what is new, and draws only that (qits-5544)', async () => {
+    await openWithTurns();
+    const before = items();
+    const result = element().querySelectorAll('app-conversation details')[1] as HTMLDetailsElement;
+    result.open = true;
+    await poll(NEXT, {
+      lines: [says(1099511627780, { type: 'user', text: 'Thanks' })],
+      cursor: 'c2',
+      reset: false,
+    });
+    expect(items().slice(0, -1)).toEqual(before);
+    expect(items().at(-1)?.textContent).toContain('Thanks');
+    expect(result.isConnected && result.open).toBe(true);
+    // Nothing new: nothing in the page is touched.
+    const touched: MutationRecord[] = [];
+    const watch = new MutationObserver((records) => touched.push(...records));
+    watch.observe(element().querySelector('app-conversation')!, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+    });
+    await poll(cursorUrl('c2'), { lines: [], cursor: 'c2', reset: false });
+    expect(touched).toEqual([]);
+    watch.disconnect();
+    // A failed read keeps the lines and the cursor.
+    await poll(cursorUrl('c2'), null, 503);
+    expect(text()).toContain('Thanks');
+    // An error line with a lower sequence stands where a full read has it.
+    await poll(cursorUrl('c2'), {
+      lines: [says(3, { type: 'result', is_error: true, result: 'It broke.' })],
+      cursor: 'c3',
+      reset: false,
+    });
+    expect(items()[0].textContent).toContain('It broke.');
+    expect(result.isConnected && result.open).toBe(true);
+    // A new session: its lines take the place of all.
+    await poll(cursorUrl('c3'), {
+      lines: [says(1, { type: 'user', text: 'A new start' })],
+      cursor: 'd1',
+      reset: true,
+    });
+    expect(items().map((item) => item.textContent?.trim())).toEqual(['YouA new start']);
+  });
+
+  it('replaces the lines with an old daemon’s, which knows no cursor', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    await open();
+    const { lines } = workspaceDaemonGoldenMaster(TURNS, 'getCommandLog');
+    http.expectOne(LOG).flush({ lines });
+    await answerDraft();
+    const before = items();
+    const more = [...lines, says(1099511627780, { type: 'user', text: 'Thanks' })];
+    await poll(LOG, { lines: more });
+    expect(items().slice(0, -1)).toEqual(before);
+    expect(items()).toHaveLength(before.length + 1);
+  });
+
+  it('starts another agent’s transcript anew, and drops a late answer to the first', async () => {
+    await openWithTurns();
+    vi.advanceTimersByTime(TRANSCRIPT_POLL_MS);
+    await settle();
+    const late = http.expectOne(NEXT);
+    shownAgentId.set(OTHER);
+    harness.detectChanges();
+    await settle();
+    http
+      .expectOne(`${ORIGIN}/workspaces/agent/${OTHER}/log?channel=TRANSCRIPT`)
+      .flush({ lines: [says(1, { type: 'user', text: 'Other work' })], cursor: 'o1', reset: true });
+    late.flush({
+      lines: [says(1099511627780, { type: 'user', text: 'Too late' })],
+      cursor: 'c2',
+      reset: false,
+    });
+    await settle();
+    harness.detectChanges();
+    expect(items().map((item) => item.textContent?.trim())).toEqual(['YouOther work']);
+    await poll(`${ORIGIN}/workspaces/agent/${OTHER}/log?channel=TRANSCRIPT&cursor=o1`, {
+      lines: [],
+      cursor: 'o1',
+      reset: false,
+    });
+    expect(text()).not.toContain('Too late');
   });
 
   it('reads a stopped agent’s transcript once, and says how it starts again', async () => {

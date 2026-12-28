@@ -17,6 +17,7 @@ import { adhocAsleep, adhocStanding, restoreCommand } from '$core/workspaces/adh
 import { AGENT_TRANSCRIPT } from '$core/workspaces/agent-chat.operations';
 import type { AgentDelivery } from '$core/workspaces/agent-prompt.consumes';
 import { agentRoute } from '$core/workspaces/agent-proxy';
+import { HeldTranscript } from '$core/workspaces/held-transcript';
 import { OPEN_AGENT } from '$core/workspaces/open-agent';
 import {
   concerns,
@@ -43,7 +44,8 @@ export const TRANSCRIPT_POLL_MS = 3000;
  * transcript through qits-workspaces' agent proxy, the tab's own `qitsResource` over
  * `AGENT_TRANSCRIPT` (qits-2146; `GET /workspaces/agent/<agent id>/log?channel=TRANSCRIPT`), read
  * again (`reload()`) every {@link TRANSCRIPT_POLL_MS} while the agent is RUNNING and once more when
- * it stops. The transcript's section names that read as its source (`qitsEntityList`, qits-2141).
+ * it stops. Each read again asks only for what is new and adds it to the lines on screen (qits-5544,
+ * `HeldTranscript`). The transcript's section names that read as its source (`qitsEntityList`, qits-2141).
  * Its live screen is the Terminal tab; Interrupt and Stop are the agent page's verbs. Below the
  * transcript, the prompt composer (`PromptComposer`), whose draft lives on the service and whose
  * prompt the agent's prompt door hands to it, with the line ranges picked in the Files tab; a
@@ -181,7 +183,8 @@ export class AgentChatPage {
 
   /**
    * The agent's transcript, once it has a slot, in the browser only; again after a harness event
-   * naming the agent or its slot, and on the poll.
+   * naming the agent or its slot, and on the poll. What it holds of the transcript is part of the
+   * params, so another agent or slot starts anew and a `reload()` goes on from the last answer.
    */
   protected readonly log = qitsResource(
     AGENT_TRANSCRIPT,
@@ -191,6 +194,7 @@ export class AgentChatPage {
       return {
         ...agentRoute(this.origins.api('workspaces'), agentId, 'log'),
         query: { channel: 'TRANSCRIPT' as const },
+        held: new HeldTranscript(),
       };
     },
     {
@@ -219,11 +223,10 @@ export class AgentChatPage {
   /** The transcript's read: a read again that fails keeps the lines on screen. */
   protected readonly transcriptState = computed(() => loadState(this.log));
 
+  /** The conversation of the lines, in order. A read that brings nothing new gives the same value. */
   protected readonly transcript = computed(() => {
     const lines = this.log.hasValue()
-      ? [...(this.log.value()?.lines ?? [])]
-          .sort((a, b) => a.sequence - b.sequence)
-          .map((line) => line.content)
+      ? (this.log.value()?.lines ?? []).map((line) => line.content)
       : [];
     return lines.length === 0 ? EMPTY_CONVERSATION : buildConversation(lines);
   });

@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AgentCleanupCheckData, AgentCleanupCheckResponse, AgentSessionsData, AgentSessionsResponse, AvailableAgentsData, AvailableAgentsResponse, ComponentMapData, ComponentMapResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectData, DetectResponse, GetAgentWorktreeData, GetAgentWorktreeResponse, GetCommandData, GetCommandLogData, GetCommandLogResponse, GetCommandResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetFrontDeskTurnData, GetFrontDeskTurnResponse, GetNamedAgentLastAnswerData, GetNamedAgentLastAnswerResponse, InstallPluginData, InstallPluginResponse, InterruptAgentData, InterruptAgentResponse, LaunchAgentData, LaunchAgentResponse, LaunchCommandData, LaunchCommandResponse, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentWorktreesData, ListAgentWorktreesResponse, ListAvailableAgentsData, ListAvailableAgentsResponse, ListCommandActionsData, ListCommandActionsResponse, ListCommandsData, ListCommandsResponse, ListFilesData, ListFilesResponse, ListNamedAgentsData, ListNamedAgentsResponse, ListPluginsData, ListPluginsResponse, OpenAgentSignInData, OpenAgentSignInResponse, OpenSignInTerminalData, OpenSignInTerminalResponse, ProjectGetCommandData, ProjectGetCommandLogData, ProjectGetCommandLogResponse, ProjectGetCommandResponse, ProjectListCommandsData, ProjectListCommandsResponse, ProjectTerminateCommandData, ProjectTerminateCommandResponse, PromptFrontDeskData, PromptFrontDeskResponse, PromptNamedAgentData, PromptNamedAgentResponse, ReadFileData, ReadFileResponse, RefinePromptData, RefinePromptResponse, RemoveAgentWorktreeData, RemoveAgentWorktreeResponse, RestoreAgentSessionFileData, RestoreAgentSessionFileResponse, SetAgentBlockedData, SetAgentBlockedResponse, SetAgentEntityData, SetAgentEntityResponse, StartAgentWorktreeData, StartAgentWorktreeResponse, SubmitFrontDeskData, SubmitFrontDeskResponse, TerminateCommandData, TerminateCommandResponse, UploadAgentImageData, UploadAgentImageResponse, YieldAgentData, YieldAgentResponse } from '../types.gen';
+import type { AgentCleanupCheckData, AgentCleanupCheckResponse, AgentSessionsData, AgentSessionsResponse, AvailableAgentsData, AvailableAgentsResponse, ComponentMapData, ComponentMapResponse, DeleteMemoryFileData, DeleteMemoryFileResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectData, DetectResponse, GetAgentWorktreeData, GetAgentWorktreeResponse, GetCommandData, GetCommandLogData, GetCommandLogResponse, GetCommandResponse, InstallPluginData, InstallPluginResponse, InterruptAgentData, InterruptAgentResponse, ListAgentWorktreesData, ListAgentWorktreesResponse, ListCommandsData, ListCommandsResponse, ListFilesData, ListFilesResponse, ListMemoryFilesData, ListMemoryFilesResponse, ListPluginsData, ListPluginsResponse, OpenSignInTerminalData, OpenSignInTerminalResponse, ReadFileData, ReadFileResponse, ReadMemoryFileData, ReadMemoryFileResponse, RefinePromptData, RefinePromptResponse, RemoveAgentWorktreeData, RemoveAgentWorktreeResponse, RestoreAgentSessionFileData, RestoreAgentSessionFileResponse, SetAgentBlockedData, SetAgentBlockedResponse, SetAgentEntityData, SetAgentEntityResponse, SetAgentProjectsData, SetAgentProjectsResponse, SetAgentSessionNameData, SetAgentSessionNameResponse, StartAgentWorktreeData, StartAgentWorktreeResponse, TerminateCommandData, TerminateCommandResponse, UploadAgentImageData, UploadAgentImageResponse, WriteMemoryFileData, WriteMemoryFileResponse, YieldAgentData, YieldAgentResponse } from '../types.gen';
 
 /**
  * The commands this container has run, newest first.
@@ -143,8 +143,9 @@ export const agentSessionsRequest = <ThrowOnError extends boolean = false>(optio
 /**
  * The plugins present on the shared credential volume.
  *
- * Read from the volume's `settings.json` rather than by shelling the CLI. A volume with
- * nothing ever installed answers `installed: []`, not an error.
+ * Those of the workspace's harness: Claude Code's from the volume's `settings.json`,
+ * Antigravity's from `agy plugin list`. A volume with nothing ever installed answers
+ * `installed: []`, not an error.
  *
  * With `agentId`, read from that agent's `qits-agent-config` checkout instead (qits-1382).
  *
@@ -159,13 +160,14 @@ export const listPluginsRequest = <ThrowOnError extends boolean = false>(options
 /**
  * Install a plugin from the marketplace.
  *
- * Shells `claude plugin install <pluginId>@claude-plugins-official` — the only supported way
- * to do it. Idempotent: the CLI no-ops an already-installed plugin.
+ * Shells `claude plugin install <pluginId>@claude-plugins-official`, or for Antigravity
+ * `agy plugin install <pluginId>@antigravity-plugins-official` — the only supported way to do
+ * it. Installing one again is no error with Claude Code.
  *
  * Answers the **refreshed installed set**, the same envelope the listing uses, so a client
  * needs no follow-up read to see the result of what it just did.
  *
- * Claude Code only; asking for one under another harness is a `400`.
+ * Claude Code and Antigravity only; asking for one under another harness is a `400`.
  *
  * With `agentId`, the plugin is installed into the shared cache and enabled in that agent's
  * `qits-agent-config` checkout only, which is then committed and pushed (qits-1382).
@@ -199,7 +201,7 @@ export const refinePromptRequest = <ThrowOnError extends boolean = false>(option
  * **A JSON array**, the one top-level array on this API. It lists every agent whose worktree
  * is on the workspace volume, whether or not this process has started it since it came up:
  * after a container restart an agent is listed with `harnessRunning: false`, and its
- * `workId`, `wrapperBranch` and `sessionId` come from the `agent.json` the daemon keeps
+ * `workQualifiedId`, `wrapperBranch` and `sessionId` come from the `agent.json` the daemon keeps
  * beside the worktree (no credential is ever written there).
  *
  * Each repository's state is read from git on every call, so this is not a cheap poll.
@@ -242,6 +244,10 @@ export const listAgentWorktreesRequest = <ThrowOnError extends boolean = false>(
  * agent's branches as the agent. After a restart it is not known until this is called again,
  * and until then the agent's branches wait rather than being pushed as the workspace.
  *
+ * **Other projects** (qits-5430). `projects` names those besides the workspace's own in which the
+ * agent needs a worktree, as `PUT …/projects` does. One that cannot be made is a warning in the
+ * daemon's log and never fails the start, which waits up to 10 seconds for all of them.
+ *
  * `instruction` is the opening turn, on a fresh or a resumed session alike. With an
  * `instructionId` the answer tells its `instructionState`; `503` when the agent is being
  * started with it at this moment.
@@ -263,7 +269,8 @@ export const startAgentWorktreeRequest = <ThrowOnError extends boolean = false>(
  * after the harness's `Stop`; removing the agent would kill it mid-way. The `409` carries the
  * cleanup check, so the caller can hand the leftovers back to the agent, or try again once
  * the harness is done. `force=true` removes it anyway — for a person's explicit discard, never
- * for the cleanup sweep.
+ * for the cleanup sweep. Only while worktrees in other projects are being made is that refused
+ * too, with `busy: true`, after 10 seconds.
  *
  */
 export const removeAgentWorktreeRequest = <ThrowOnError extends boolean = false>(options: Options<RemoveAgentWorktreeData, ThrowOnError>): HttpRequest<RemoveAgentWorktreeResponse> => (options?.client ?? client).requestOptions<RemoveAgentWorktreeResponse, ThrowOnError>({
@@ -337,9 +344,13 @@ export const interruptAgentRequest = <ThrowOnError extends boolean = false>(opti
  *
  * **A terminal gets one text at a time.** The text waits while another one, such as a rename,
  * has the input line. After 20 s nothing is typed and the answer is a `503`; send it again.
- * While the harness is still starting, the text is held in memory until its `SessionStart`.
+ * While the harness is still starting, the text is held in memory until its first hook
+ * (`held: true`), and never typed before: the terminal may show a sign-in or trust dialog. For
+ * Antigravity its empty input line on the screen counts as that hook. A
+ * harness without a hook after 60 s gets no more such texts: the answer is a `503`.
  * Without a `messageId`, `delivered` means that the text was accepted for a live session,
- * never that a prompt consumed it.
+ * never that a prompt consumed it. Beside an open dialog nothing is typed, and the answer is
+ * a `503` at once.
  *
  * **With a `messageId` the call can be repeated** (qits-4749): the same id never types again
  * a message that the session took, it answers what became of it. Repeat the call until `state`
@@ -348,7 +359,7 @@ export const interruptAgentRequest = <ThrowOnError extends boolean = false>(opti
  *
  * | `state` | meaning |
  * |---|---|
- * | `HELD` | not typed yet, see `reason`; the next call tries again. A busy harness does not hold it. |
+ * | `HELD` | not typed yet, see `reason`; the next call tries again. A busy harness does not hold it, an open dialog does. |
  * | `TYPED` | given to the harness, as keystrokes or as its opening turn; nothing shows yet that the session took it |
  * | `TAKEN` | a `UserPromptSubmit` hook or the session file has the whole text; a text that arrived cut does not count |
  *
@@ -359,8 +370,8 @@ export const interruptAgentRequest = <ThrowOnError extends boolean = false>(opti
  * `HELD` with `LINE_BUSY`, not a `503`.
  *
  * **An ad-hoc agent's terminal has a person at it.** The text waits (`held: true`) until the
- * hooks say that the harness is idle at its prompt, and the person has pressed no key since
- * and has no unsent text. Waiting turns are then typed without another call: the oldest one
+ * hooks say that the harness is idle at its prompt with no dialog open, and the person has
+ * opened no menu since and has no unsent text. Background work alone does not hold it. Waiting turns are then typed without another call: the oldest one
  * each time the harness is idle. Without a hook they wait on. A stopped harness's waiting
  * turns go to the agent's next session; they are kept in memory only.
  *
@@ -408,12 +419,51 @@ export const setAgentBlockedRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * Set what an ad-hoc agent's session is called (qits-5063).
+ *
+ * A running Claude Code session gets the name as a typed `/rename`, as soon as it is idle at an
+ * empty prompt without an open dialog and no turn waits. Only the newest name waits. Nothing is
+ * typed when the session has the name already. A name starts no harness, is no message, and is
+ * used by the agent's next launch too. The daemon does not keep it over its own restart: say it
+ * again after a reconnect. A Kimi session and a chat keep the name they have.
+ *
+ */
+export const setAgentSessionNameRequest = <ThrowOnError extends boolean = false>(options: Options<SetAgentSessionNameData, ThrowOnError>): HttpRequest<SetAgentSessionNameResponse> => (options?.client ?? client).requestOptions<SetAgentSessionNameResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/session-name',
+    ...options
+});
+
+/**
+ * Give an agent worktrees in other projects too (qits-5430).
+ *
+ * **Idempotent, and it never removes one.** Each project's worktree is made like the own one: the
+ * wrapper on the agent's `wrapperBranch`, each submodule detached at its `origin/main`. The
+ * agent need not run, and a running one is left alone. The call waits up to 20 seconds; what is
+ * not made by then is made after the answer, and another call tells it.
+ *
+ * The answer lists those of the asked projects in which the agent has a whole worktree now. Left
+ * out, with a warning in the daemon's log: a name that is no slug, a project that this workspace
+ * has no checkout of, a worktree that git would not make, and one that is still being made. An
+ * agent without a worktree (`standing`) gets none.
+ *
+ */
+export const setAgentProjectsRequest = <ThrowOnError extends boolean = false>(options: Options<SetAgentProjectsData, ThrowOnError>): HttpRequest<SetAgentProjectsResponse> => (options?.client ?? client).requestOptions<SetAgentProjectsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/projects',
+    ...options
+});
+
+/**
  * What removing the agent would lose.
  *
  * Uncommitted changes and commits the git host does not hold, per repository. A commit on a
  * detached HEAD is unpushed work too, reported with no `branch`. In the wrapper a moved
  * gitlink does not count: it is the trace of submodule work, and each submodule is checked on
- * its own. `clean` is true when both lists are empty.
+ * its own. `clean` is true when both lists are empty. The agent's worktrees in other projects are
+ * checked like those in the workspace's own.
  *
  * Each commit has one of three outcomes (qits-1688). On the default branch: delivered. On
  * another branch or in a tag of the git host, but not on the default branch: `inRelease`.
@@ -421,9 +471,14 @@ export const setAgentBlockedRequest = <ThrowOnError extends boolean = false>(opt
  * release reaches the default branch. Anything else: `unpushed`. Before it counts, the check
  * fetches the default branch, the tags and the agent's branch, best effort.
  *
+ * The last agent of the workspace also answers for the base clones of all projects, as they are
+ * deleted with it (qits-5499): an entry from there has the path as its `repository`. A standing
+ * agent answers for nothing else. While the agent is busy, they are not looked at.
+ *
  * `busy` is the harness, not git: its hooks say a turn is running, or that its last `Stop`
  * left a background task going: a subagent, a monitor or a session cron until a later hook
- * says otherwise, or background shells alone until their grace expires. It does not change
+ * says otherwise, or background shells alone until their grace expires. It is true too while
+ * worktrees in other projects are being made. It does not change
  * `clean`, but a `DELETE` without `force` is refused while it is true.
  *
  */
@@ -564,172 +619,63 @@ export const componentMapRequest = <ThrowOnError extends boolean = false>(option
 });
 
 /**
- * The command list
+ * The memory files on this workspace's sessions volume (qits-5408).
+ *
+ * A memory file is `<credential volume>/.claude/projects/<folder>/memory/<file>`, and its
+ * `path` is `<folder>/<file>`. It is a regular `.md` file of at most 1 MiB of valid UTF-8.
+ * No symlink is followed below `.claude/projects`. Every workspace of the project on this
+ * machine has the same volume, so the files change at any time and at more than one hand.
+ *
+ * qits-workspaces copies them to the project's other machines. It needs no agent here, and
+ * asks before the first one starts. The control socket's `workspaceChanged` with the topic
+ * `memory` says that the list has changed and then stayed as it was for 2 seconds.
+ *
+ * A daemon from before this operation answers `404` with the message `No such endpoint` and no
+ * `code`.
+ *
  */
-export const projectListCommandsRequest = <ThrowOnError extends boolean = false>(options: Options<ProjectListCommandsData, ThrowOnError>): HttpRequest<ProjectListCommandsResponse> => (options?.client ?? client).requestOptions<ProjectListCommandsResponse, ThrowOnError>({
+export const listMemoryFilesRequest = <ThrowOnError extends boolean = false>(options: Options<ListMemoryFilesData, ThrowOnError>): HttpRequest<ListMemoryFilesResponse> => (options?.client ?? client).requestOptions<ListMemoryFilesResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/projects/container/{projectId}/commands',
+    url: '/workspaces/container/{workspaceId}/memory-files',
     ...options
 });
 
 /**
- * Launch a declared action by id
+ * Delete one memory file, if it is still as the caller knows it.
  */
-export const launchCommandRequest = <ThrowOnError extends boolean = false>(options: Options<LaunchCommandData, ThrowOnError>): HttpRequest<LaunchCommandResponse> => (options?.client ?? client).requestOptions<LaunchCommandResponse, ThrowOnError>({
+export const deleteMemoryFileRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteMemoryFileData, ThrowOnError>): HttpRequest<DeleteMemoryFileResponse> => (options?.client ?? client).requestOptions<DeleteMemoryFileResponse, ThrowOnError>({
     responseStyle: 'data',
-    method: 'POST',
-    url: '/projects/container/{projectId}/commands',
+    method: 'DELETE',
+    url: '/workspaces/container/{workspaceId}/memory-files/content',
     ...options
 });
 
 /**
- * What this container declares
+ * One memory file's text.
  */
-export const listCommandActionsRequest = <ThrowOnError extends boolean = false>(options: Options<ListCommandActionsData, ThrowOnError>): HttpRequest<ListCommandActionsResponse> => (options?.client ?? client).requestOptions<ListCommandActionsResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/projects/container/{projectId}/commands/actions',
-    ...options
-});
-
-/**
- * One command
- */
-export const projectGetCommandRequest = <ThrowOnError extends boolean = false>(options: Options<ProjectGetCommandData, ThrowOnError>): HttpRequest<ProjectGetCommandResponse> => (options?.client ?? client).requestOptions<ProjectGetCommandResponse, ThrowOnError>({
+export const readMemoryFileRequest = <ThrowOnError extends boolean = false>(options: Options<ReadMemoryFileData, ThrowOnError>): HttpRequest<ReadMemoryFileResponse> => (options?.client ?? client).requestOptions<ReadMemoryFileResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
-    url: '/projects/container/{projectId}/commands/{commandId}',
+    url: '/workspaces/container/{workspaceId}/memory-files/content',
     ...options
 });
 
 /**
- * Its captured output
+ * Write one memory file, if it is still as the caller knows it.
+ *
+ * The text is staged beside the file and moved into place by a rename, so a reader sees the
+ * old file or the new one. `<folder>/memory` is made when it is missing. A new file has the
+ * mode `0600`; one that is replaced keeps its mode.
+ *
+ * The daemon looks at the file again right before the rename. An agent that writes in the
+ * moment between the two is not seen.
+ *
  */
-export const projectGetCommandLogRequest = <ThrowOnError extends boolean = false>(options: Options<ProjectGetCommandLogData, ThrowOnError>): HttpRequest<ProjectGetCommandLogResponse> => (options?.client ?? client).requestOptions<ProjectGetCommandLogResponse, ThrowOnError>({
+export const writeMemoryFileRequest = <ThrowOnError extends boolean = false>(options: Options<WriteMemoryFileData, ThrowOnError>): HttpRequest<WriteMemoryFileResponse> => (options?.client ?? client).requestOptions<WriteMemoryFileResponse, ThrowOnError>({
     responseStyle: 'data',
-    method: 'GET',
-    url: '/projects/container/{projectId}/commands/{commandId}/log',
-    ...options
-});
-
-/**
- * End it
- */
-export const projectTerminateCommandRequest = <ThrowOnError extends boolean = false>(options: Options<ProjectTerminateCommandData, ThrowOnError>): HttpRequest<ProjectTerminateCommandResponse> => (options?.client ?? client).requestOptions<ProjectTerminateCommandResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/projects/container/{projectId}/commands/{commandId}/terminate',
-    ...options
-});
-
-/**
- * The harnesses, and the default
- */
-export const listAvailableAgentsRequest = <ThrowOnError extends boolean = false>(options: Options<ListAvailableAgentsData, ThrowOnError>): HttpRequest<ListAvailableAgentsResponse> => (options?.client ?? client).requestOptions<ListAvailableAgentsResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/projects/container/{projectId}/agents/available',
-    ...options
-});
-
-/**
- * Launch a coding agent
- */
-export const launchAgentRequest = <ThrowOnError extends boolean = false>(options: Options<LaunchAgentData, ThrowOnError>): HttpRequest<LaunchAgentResponse> => (options?.client ?? client).requestOptions<LaunchAgentResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/projects/container/{projectId}/agents',
-    ...options
-});
-
-/**
- * Open a harness's sign-in terminal
- */
-export const openAgentSignInRequest = <ThrowOnError extends boolean = false>(options: Options<OpenAgentSignInData, ThrowOnError>): HttpRequest<OpenAgentSignInResponse> => (options?.client ?? client).requestOptions<OpenAgentSignInResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/projects/container/{projectId}/agents/sign-in',
-    ...options
-});
-
-/**
- * The session lineage tree
- */
-export const listAgentSessionsRequest = <ThrowOnError extends boolean = false>(options: Options<ListAgentSessionsData, ThrowOnError>): HttpRequest<ListAgentSessionsResponse> => (options?.client ?? client).requestOptions<ListAgentSessionsResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/projects/container/{projectId}/agent-sessions',
-    ...options
-});
-
-/**
- * Type a turn into the kept front desk, or queue it
- */
-export const promptFrontDeskRequest = <ThrowOnError extends boolean = false>(options: Options<PromptFrontDeskData, ThrowOnError>): HttpRequest<PromptFrontDeskResponse> => (options?.client ?? client).requestOptions<PromptFrontDeskResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/projects/container/{projectId}/front-desk/prompt',
-    ...options
-});
-
-/**
- * What the kept front desk answered last
- */
-export const getFrontDeskLastAnswerRequest = <ThrowOnError extends boolean = false>(options: Options<GetFrontDeskLastAnswerData, ThrowOnError>): HttpRequest<GetFrontDeskLastAnswerResponse> => (options?.client ?? client).requestOptions<GetFrontDeskLastAnswerResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/projects/container/{projectId}/front-desk/last-answer',
-    ...options
-});
-
-/**
- * Whether a turn carrying a marker reached the desk's transcript
- */
-export const getFrontDeskTurnRequest = <ThrowOnError extends boolean = false>(options: Options<GetFrontDeskTurnData, ThrowOnError>): HttpRequest<GetFrontDeskTurnResponse> => (options?.client ?? client).requestOptions<GetFrontDeskTurnResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/projects/container/{projectId}/front-desk/turn',
-    ...options
-});
-
-/**
- * Write one lone Enter into the kept front desk
- */
-export const submitFrontDeskRequest = <ThrowOnError extends boolean = false>(options: Options<SubmitFrontDeskData, ThrowOnError>): HttpRequest<SubmitFrontDeskResponse> => (options?.client ?? client).requestOptions<SubmitFrontDeskResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/projects/container/{projectId}/front-desk/submit',
-    ...options
-});
-
-/**
- * The named agents the sessions frame names, with their reported state
- */
-export const listNamedAgentsRequest = <ThrowOnError extends boolean = false>(options: Options<ListNamedAgentsData, ThrowOnError>): HttpRequest<ListNamedAgentsResponse> => (options?.client ?? client).requestOptions<ListNamedAgentsResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/projects/container/{projectId}/named-agents',
-    ...options
-});
-
-/**
- * Type a turn into a named agent, or queue it
- */
-export const promptNamedAgentRequest = <ThrowOnError extends boolean = false>(options: Options<PromptNamedAgentData, ThrowOnError>): HttpRequest<PromptNamedAgentResponse> => (options?.client ?? client).requestOptions<PromptNamedAgentResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/projects/container/{projectId}/named-agents/{name}/prompt',
-    ...options
-});
-
-/**
- * What a named agent answered last
- */
-export const getNamedAgentLastAnswerRequest = <ThrowOnError extends boolean = false>(options: Options<GetNamedAgentLastAnswerData, ThrowOnError>): HttpRequest<GetNamedAgentLastAnswerResponse> => (options?.client ?? client).requestOptions<GetNamedAgentLastAnswerResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/projects/container/{projectId}/named-agents/{name}/last-answer',
+    method: 'PUT',
+    url: '/workspaces/container/{workspaceId}/memory-files/content',
     ...options
 });
 
@@ -856,8 +802,9 @@ export const agentSessionsResource = <ThrowOnError extends boolean = false>(opti
 /**
  * The plugins present on the shared credential volume.
  *
- * Read from the volume's `settings.json` rather than by shelling the CLI. A volume with
- * nothing ever installed answers `installed: []`, not an error.
+ * Those of the workspace's harness: Claude Code's from the volume's `settings.json`,
+ * Antigravity's from `agy plugin list`. A volume with nothing ever installed answers
+ * `installed: []`, not an error.
  *
  * With `agentId`, read from that agent's `qits-agent-config` checkout instead (qits-1382).
  *
@@ -870,13 +817,14 @@ export const listPluginsResource = <ThrowOnError extends boolean = false>(option
 /**
  * Install a plugin from the marketplace.
  *
- * Shells `claude plugin install <pluginId>@claude-plugins-official` — the only supported way
- * to do it. Idempotent: the CLI no-ops an already-installed plugin.
+ * Shells `claude plugin install <pluginId>@claude-plugins-official`, or for Antigravity
+ * `agy plugin install <pluginId>@antigravity-plugins-official` — the only supported way to do
+ * it. Installing one again is no error with Claude Code.
  *
  * Answers the **refreshed installed set**, the same envelope the listing uses, so a client
  * needs no follow-up read to see the result of what it just did.
  *
- * Claude Code only; asking for one under another harness is a `400`.
+ * Claude Code and Antigravity only; asking for one under another harness is a `400`.
  *
  * With `agentId`, the plugin is installed into the shared cache and enabled in that agent's
  * `qits-agent-config` checkout only, which is then committed and pushed (qits-1382).
@@ -906,7 +854,7 @@ export const refinePromptResource = <ThrowOnError extends boolean = false>(optio
  * **A JSON array**, the one top-level array on this API. It lists every agent whose worktree
  * is on the workspace volume, whether or not this process has started it since it came up:
  * after a container restart an agent is listed with `harnessRunning: false`, and its
- * `workId`, `wrapperBranch` and `sessionId` come from the `agent.json` the daemon keeps
+ * `workQualifiedId`, `wrapperBranch` and `sessionId` come from the `agent.json` the daemon keeps
  * beside the worktree (no credential is ever written there).
  *
  * Each repository's state is read from git on every call, so this is not a cheap poll.
@@ -947,6 +895,10 @@ export const listAgentWorktreesResource = <ThrowOnError extends boolean = false>
  * agent's branches as the agent. After a restart it is not known until this is called again,
  * and until then the agent's branches wait rather than being pushed as the workspace.
  *
+ * **Other projects** (qits-5430). `projects` names those besides the workspace's own in which the
+ * agent needs a worktree, as `PUT …/projects` does. One that cannot be made is a warning in the
+ * daemon's log and never fails the start, which waits up to 10 seconds for all of them.
+ *
  * `instruction` is the opening turn, on a fresh or a resumed session alike. With an
  * `instructionId` the answer tells its `instructionState`; `503` when the agent is being
  * started with it at this moment.
@@ -966,7 +918,8 @@ export const startAgentWorktreeResource = <ThrowOnError extends boolean = false>
  * after the harness's `Stop`; removing the agent would kill it mid-way. The `409` carries the
  * cleanup check, so the caller can hand the leftovers back to the agent, or try again once
  * the harness is done. `force=true` removes it anyway — for a person's explicit discard, never
- * for the cleanup sweep.
+ * for the cleanup sweep. Only while worktrees in other projects are being made is that refused
+ * too, with `busy: true`, after 10 seconds.
  *
  */
 export const removeAgentWorktreeResource = <ThrowOnError extends boolean = false>(options: () => Options<RemoveAgentWorktreeData, ThrowOnError> | undefined) => httpResource<RemoveAgentWorktreeResponse>(() => {
@@ -1032,9 +985,13 @@ export const interruptAgentResource = <ThrowOnError extends boolean = false>(opt
  *
  * **A terminal gets one text at a time.** The text waits while another one, such as a rename,
  * has the input line. After 20 s nothing is typed and the answer is a `503`; send it again.
- * While the harness is still starting, the text is held in memory until its `SessionStart`.
+ * While the harness is still starting, the text is held in memory until its first hook
+ * (`held: true`), and never typed before: the terminal may show a sign-in or trust dialog. For
+ * Antigravity its empty input line on the screen counts as that hook. A
+ * harness without a hook after 60 s gets no more such texts: the answer is a `503`.
  * Without a `messageId`, `delivered` means that the text was accepted for a live session,
- * never that a prompt consumed it.
+ * never that a prompt consumed it. Beside an open dialog nothing is typed, and the answer is
+ * a `503` at once.
  *
  * **With a `messageId` the call can be repeated** (qits-4749): the same id never types again
  * a message that the session took, it answers what became of it. Repeat the call until `state`
@@ -1043,7 +1000,7 @@ export const interruptAgentResource = <ThrowOnError extends boolean = false>(opt
  *
  * | `state` | meaning |
  * |---|---|
- * | `HELD` | not typed yet, see `reason`; the next call tries again. A busy harness does not hold it. |
+ * | `HELD` | not typed yet, see `reason`; the next call tries again. A busy harness does not hold it, an open dialog does. |
  * | `TYPED` | given to the harness, as keystrokes or as its opening turn; nothing shows yet that the session took it |
  * | `TAKEN` | a `UserPromptSubmit` hook or the session file has the whole text; a text that arrived cut does not count |
  *
@@ -1054,8 +1011,8 @@ export const interruptAgentResource = <ThrowOnError extends boolean = false>(opt
  * `HELD` with `LINE_BUSY`, not a `503`.
  *
  * **An ad-hoc agent's terminal has a person at it.** The text waits (`held: true`) until the
- * hooks say that the harness is idle at its prompt, and the person has pressed no key since
- * and has no unsent text. Waiting turns are then typed without another call: the oldest one
+ * hooks say that the harness is idle at its prompt with no dialog open, and the person has
+ * opened no menu since and has no unsent text. Background work alone does not hold it. Waiting turns are then typed without another call: the oldest one
  * each time the harness is idle. Without a hook they wait on. A stopped harness's waiting
  * turns go to the agent's next session; they are kept in memory only.
  *
@@ -1097,12 +1054,47 @@ export const setAgentBlockedResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
+ * Set what an ad-hoc agent's session is called (qits-5063).
+ *
+ * A running Claude Code session gets the name as a typed `/rename`, as soon as it is idle at an
+ * empty prompt without an open dialog and no turn waits. Only the newest name waits. Nothing is
+ * typed when the session has the name already. A name starts no harness, is no message, and is
+ * used by the agent's next launch too. The daemon does not keep it over its own restart: say it
+ * again after a reconnect. A Kimi session and a chat keep the name they have.
+ *
+ */
+export const setAgentSessionNameResource = <ThrowOnError extends boolean = false>(options: () => Options<SetAgentSessionNameData, ThrowOnError> | undefined) => httpResource<SetAgentSessionNameResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? setAgentSessionNameRequest(opts) : undefined;
+});
+
+/**
+ * Give an agent worktrees in other projects too (qits-5430).
+ *
+ * **Idempotent, and it never removes one.** Each project's worktree is made like the own one: the
+ * wrapper on the agent's `wrapperBranch`, each submodule detached at its `origin/main`. The
+ * agent need not run, and a running one is left alone. The call waits up to 20 seconds; what is
+ * not made by then is made after the answer, and another call tells it.
+ *
+ * The answer lists those of the asked projects in which the agent has a whole worktree now. Left
+ * out, with a warning in the daemon's log: a name that is no slug, a project that this workspace
+ * has no checkout of, a worktree that git would not make, and one that is still being made. An
+ * agent without a worktree (`standing`) gets none.
+ *
+ */
+export const setAgentProjectsResource = <ThrowOnError extends boolean = false>(options: () => Options<SetAgentProjectsData, ThrowOnError> | undefined) => httpResource<SetAgentProjectsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? setAgentProjectsRequest(opts) : undefined;
+});
+
+/**
  * What removing the agent would lose.
  *
  * Uncommitted changes and commits the git host does not hold, per repository. A commit on a
  * detached HEAD is unpushed work too, reported with no `branch`. In the wrapper a moved
  * gitlink does not count: it is the trace of submodule work, and each submodule is checked on
- * its own. `clean` is true when both lists are empty.
+ * its own. `clean` is true when both lists are empty. The agent's worktrees in other projects are
+ * checked like those in the workspace's own.
  *
  * Each commit has one of three outcomes (qits-1688). On the default branch: delivered. On
  * another branch or in a tag of the git host, but not on the default branch: `inRelease`.
@@ -1110,9 +1102,14 @@ export const setAgentBlockedResource = <ThrowOnError extends boolean = false>(op
  * release reaches the default branch. Anything else: `unpushed`. Before it counts, the check
  * fetches the default branch, the tags and the agent's branch, best effort.
  *
+ * The last agent of the workspace also answers for the base clones of all projects, as they are
+ * deleted with it (qits-5499): an entry from there has the path as its `repository`. A standing
+ * agent answers for nothing else. While the agent is busy, they are not looked at.
+ *
  * `busy` is the harness, not git: its hooks say a turn is running, or that its last `Stop`
  * left a background task going: a subagent, a monitor or a session cron until a later hook
- * says otherwise, or background shells alone until their grace expires. It does not change
+ * says otherwise, or background shells alone until their grace expires. It is true too while
+ * worktrees in other projects are being made. It does not change
  * `clean`, but a `DELETE` without `force` is refused while it is true.
  *
  */
@@ -1239,137 +1236,54 @@ export const componentMapResource = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * The command list
+ * The memory files on this workspace's sessions volume (qits-5408).
+ *
+ * A memory file is `<credential volume>/.claude/projects/<folder>/memory/<file>`, and its
+ * `path` is `<folder>/<file>`. It is a regular `.md` file of at most 1 MiB of valid UTF-8.
+ * No symlink is followed below `.claude/projects`. Every workspace of the project on this
+ * machine has the same volume, so the files change at any time and at more than one hand.
+ *
+ * qits-workspaces copies them to the project's other machines. It needs no agent here, and
+ * asks before the first one starts. The control socket's `workspaceChanged` with the topic
+ * `memory` says that the list has changed and then stayed as it was for 2 seconds.
+ *
+ * A daemon from before this operation answers `404` with the message `No such endpoint` and no
+ * `code`.
+ *
  */
-export const projectListCommandsResource = <ThrowOnError extends boolean = false>(options: () => Options<ProjectListCommandsData, ThrowOnError> | undefined) => httpResource<ProjectListCommandsResponse>(() => {
+export const listMemoryFilesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListMemoryFilesData, ThrowOnError> | undefined) => httpResource<ListMemoryFilesResponse>(() => {
     const opts = options ? options() : undefined;
-    return opts ? projectListCommandsRequest(opts) : undefined;
+    return opts ? listMemoryFilesRequest(opts) : undefined;
 });
 
 /**
- * Launch a declared action by id
+ * Delete one memory file, if it is still as the caller knows it.
  */
-export const launchCommandResource = <ThrowOnError extends boolean = false>(options: () => Options<LaunchCommandData, ThrowOnError> | undefined) => httpResource<LaunchCommandResponse>(() => {
+export const deleteMemoryFileResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteMemoryFileData, ThrowOnError> | undefined) => httpResource<DeleteMemoryFileResponse>(() => {
     const opts = options ? options() : undefined;
-    return opts ? launchCommandRequest(opts) : undefined;
+    return opts ? deleteMemoryFileRequest(opts) : undefined;
 });
 
 /**
- * What this container declares
+ * One memory file's text.
  */
-export const listCommandActionsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListCommandActionsData, ThrowOnError> | undefined) => httpResource<ListCommandActionsResponse>(() => {
+export const readMemoryFileResource = <ThrowOnError extends boolean = false>(options: () => Options<ReadMemoryFileData, ThrowOnError> | undefined) => httpResource<ReadMemoryFileResponse>(() => {
     const opts = options ? options() : undefined;
-    return opts ? listCommandActionsRequest(opts) : undefined;
+    return opts ? readMemoryFileRequest(opts) : undefined;
 });
 
 /**
- * One command
+ * Write one memory file, if it is still as the caller knows it.
+ *
+ * The text is staged beside the file and moved into place by a rename, so a reader sees the
+ * old file or the new one. `<folder>/memory` is made when it is missing. A new file has the
+ * mode `0600`; one that is replaced keeps its mode.
+ *
+ * The daemon looks at the file again right before the rename. An agent that writes in the
+ * moment between the two is not seen.
+ *
  */
-export const projectGetCommandResource = <ThrowOnError extends boolean = false>(options: () => Options<ProjectGetCommandData, ThrowOnError> | undefined) => httpResource<ProjectGetCommandResponse>(() => {
+export const writeMemoryFileResource = <ThrowOnError extends boolean = false>(options: () => Options<WriteMemoryFileData, ThrowOnError> | undefined) => httpResource<WriteMemoryFileResponse>(() => {
     const opts = options ? options() : undefined;
-    return opts ? projectGetCommandRequest(opts) : undefined;
-});
-
-/**
- * Its captured output
- */
-export const projectGetCommandLogResource = <ThrowOnError extends boolean = false>(options: () => Options<ProjectGetCommandLogData, ThrowOnError> | undefined) => httpResource<ProjectGetCommandLogResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? projectGetCommandLogRequest(opts) : undefined;
-});
-
-/**
- * End it
- */
-export const projectTerminateCommandResource = <ThrowOnError extends boolean = false>(options: () => Options<ProjectTerminateCommandData, ThrowOnError> | undefined) => httpResource<ProjectTerminateCommandResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? projectTerminateCommandRequest(opts) : undefined;
-});
-
-/**
- * The harnesses, and the default
- */
-export const listAvailableAgentsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListAvailableAgentsData, ThrowOnError> | undefined) => httpResource<ListAvailableAgentsResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? listAvailableAgentsRequest(opts) : undefined;
-});
-
-/**
- * Launch a coding agent
- */
-export const launchAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<LaunchAgentData, ThrowOnError> | undefined) => httpResource<LaunchAgentResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? launchAgentRequest(opts) : undefined;
-});
-
-/**
- * Open a harness's sign-in terminal
- */
-export const openAgentSignInResource = <ThrowOnError extends boolean = false>(options: () => Options<OpenAgentSignInData, ThrowOnError> | undefined) => httpResource<OpenAgentSignInResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? openAgentSignInRequest(opts) : undefined;
-});
-
-/**
- * The session lineage tree
- */
-export const listAgentSessionsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListAgentSessionsData, ThrowOnError> | undefined) => httpResource<ListAgentSessionsResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? listAgentSessionsRequest(opts) : undefined;
-});
-
-/**
- * Type a turn into the kept front desk, or queue it
- */
-export const promptFrontDeskResource = <ThrowOnError extends boolean = false>(options: () => Options<PromptFrontDeskData, ThrowOnError> | undefined) => httpResource<PromptFrontDeskResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? promptFrontDeskRequest(opts) : undefined;
-});
-
-/**
- * What the kept front desk answered last
- */
-export const getFrontDeskLastAnswerResource = <ThrowOnError extends boolean = false>(options: () => Options<GetFrontDeskLastAnswerData, ThrowOnError> | undefined) => httpResource<GetFrontDeskLastAnswerResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? getFrontDeskLastAnswerRequest(opts) : undefined;
-});
-
-/**
- * Whether a turn carrying a marker reached the desk's transcript
- */
-export const getFrontDeskTurnResource = <ThrowOnError extends boolean = false>(options: () => Options<GetFrontDeskTurnData, ThrowOnError> | undefined) => httpResource<GetFrontDeskTurnResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? getFrontDeskTurnRequest(opts) : undefined;
-});
-
-/**
- * Write one lone Enter into the kept front desk
- */
-export const submitFrontDeskResource = <ThrowOnError extends boolean = false>(options: () => Options<SubmitFrontDeskData, ThrowOnError> | undefined) => httpResource<SubmitFrontDeskResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? submitFrontDeskRequest(opts) : undefined;
-});
-
-/**
- * The named agents the sessions frame names, with their reported state
- */
-export const listNamedAgentsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListNamedAgentsData, ThrowOnError> | undefined) => httpResource<ListNamedAgentsResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? listNamedAgentsRequest(opts) : undefined;
-});
-
-/**
- * Type a turn into a named agent, or queue it
- */
-export const promptNamedAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<PromptNamedAgentData, ThrowOnError> | undefined) => httpResource<PromptNamedAgentResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? promptNamedAgentRequest(opts) : undefined;
-});
-
-/**
- * What a named agent answered last
- */
-export const getNamedAgentLastAnswerResource = <ThrowOnError extends boolean = false>(options: () => Options<GetNamedAgentLastAnswerData, ThrowOnError> | undefined) => httpResource<GetNamedAgentLastAnswerResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? getNamedAgentLastAnswerRequest(opts) : undefined;
+    return opts ? writeMemoryFileRequest(opts) : undefined;
 });
