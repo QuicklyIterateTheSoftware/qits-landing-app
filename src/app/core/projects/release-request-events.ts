@@ -27,8 +27,8 @@ export const RELEASE_REQUEST_EVENTS = [
 
 /**
  * A comment written on, or a resolve of, one of a request's review threads (qits-3668). They name
- * the request's uuid in `requestId`, not `releaseRequestId`, and its qualified id as every other
- * event does. Only the request's page follows them: no list
+ * the request by its qualified id, as every other event does, and carry no uuid of it any more
+ * (once `requestId`). Only the request's page follows them: no list
  * shows threads, so they are not in {@link RELEASE_REQUEST_EVENTS}.
  */
 export const RELEASE_THREAD_EVENTS = [
@@ -117,7 +117,7 @@ export function releaseRequestOf(event: WithPayload): string | undefined {
 
 /**
  * Whether `event` is, or may be, about the request `qualifiedId`. An event that names a request by
- * its uuid alone (`releaseRequestId`, a review thread's `requestId`; qits-release leaves the
+ * its uuid alone (`releaseRequestId`, an old review thread event's `requestId`; qits-release leaves the
  * qualified id out of a step's event when it could not read it) may be about any, so it counts:
  * one read too many, never a page that stops following.
  */

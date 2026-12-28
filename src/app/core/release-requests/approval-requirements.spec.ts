@@ -47,7 +47,7 @@ const loaded = (eligibleRequirementIds: string[]) =>
 describe('approval requirements', () => {
   describe('roleName', () => {
     it('reads the role forms', () => {
-      expect(roleName('person')).toBe('a person');
+      expect(roleName('person')).toBe('a person or an admin agent');
       expect(roleName('agent')).toBe('an agent of this project');
       expect(roleName('agent@shop')).toBe('an agent of shop');
       expect(roleName('desk')).toBe('the delivery desk');
@@ -71,13 +71,13 @@ describe('approval requirements', () => {
       expect(open).toEqual({
         id: 'manual-review',
         reason: OPEN.reason,
-        admits: 'a person',
+        admits: 'a person or an admin agent',
         excludesAuthors: false,
         detail: [],
         satisfied: false,
         satisfiedBy: null,
       });
-      expect(satisfied.admits).toBe('an agent of this project or a person');
+      expect(satisfied.admits).toBe('an agent of this project, a person or an admin agent');
       expect(satisfied.detail).toEqual(['src/app/__screenshots__/home.png']);
       expect(satisfied.satisfiedBy).toEqual({
         approver: 'agent-7',
@@ -167,7 +167,9 @@ describe('approval requirements', () => {
       const [line] = approvalLines(
         request([{ ...OPEN, admits: ['person', 'agent', 'agent@shop'], excludesAuthors: true }]),
       )!;
-      expect(line.admits).toBe('a person, an agent of this project or an agent of shop');
+      expect(line.admits).toBe(
+        'a person, an admin agent, an agent of this project or an agent of shop',
+      );
       expect(line.excludesAuthors).toBe(true);
     });
   });

@@ -152,7 +152,7 @@ with the commit and ticket that introduced it; `parity: null` says the fold has 
 repository's Feature parity page (`components/<repo>/parity`, `RepositoryParityPage`, the
 repository sidebar's Feature parity, `PROJECT_PARITY`, `getProjectParity`), whose unmatched entries
 offer Add and Remove (`FILE_PARITY_TICKET_WRITE`, a linked ticket, 200 with the same ticket on a
-repeat) and Ignore with a reason (`IGNORE_PARITY_ENTRY_WRITE`, qits:admin only: the app knows no
+repeat) and Ignore with a reason (`IGNORE_PARITY_ENTRY_WRITE`, admins only, a person or an admin agent: the app knows no
 roles, so a 403 says so and takes Ignore off every row; the answer names the maintenance branch and
 the release request shipping the exclusion); and the Components tiles' `<n> unmatched` badge
 (`ComponentFacts`, the same read; bottom left, only when n > 0, opening the Feature parity page;
@@ -186,7 +186,7 @@ nobody, qits-idp's users (`USER_SUBJECTS`, read once the field is used, `list-as
 the open project's live agents and, below them, those of the other projects with their project
 (qits-5428; all from the shell's `ActiveAgents`, qits-5418), an agent called by its name, else its
 item's qualified id. A name typed whole that several have is a user's or an agent's of the open project
-before one of another project's; if it still fits several, none is chosen. A list that cannot be read (403 for all but qits:admin) says so in its group. The
+before one of another project's; if it still fits several, none is chosen. A list that cannot be read (403 for all but admins and the desk) says so in its group. The
 present holder stays in the list when no group has it: a name from before the ids, a gone agent.
 `core/work/assignees.ts` builds what is sent: `assigneeType` with `assigneeId`. A write that can change a holder also says who held the item when the form was opened
 (`expectedAssignee`, qits-5133), so a change made meanwhile is a 409, shown next to the field. Only
@@ -463,7 +463,7 @@ An ad-hoc agent (qits-4758, epic qits-4753; `core/workspaces/adhoc.ts`) is led b
 terminal, in a workspace on their own machine. Every agent row, the agent page, the agents menu and
 the workspaces mark it with who leads it and on which machine (`patterns/workspaces/adhoc-lead/`
 over `ui/components/adhoc-mark/`): "you", the leader's username where qits-idp lists it
-(`listUserSubjects`, qits:admin only; read once, by `AdhocLeaders`), else "another person", never
+(`listUserSubjects`, admins and the desk only; read once, by `AdhocLeaders`), else "another person", never
 the subject. qits-workspaces refuses the agent's verbs, Discard and the container's verbs for one. Its
 leader gets `patterns/workspaces/adhoc-actions/` instead (qits-5586, `core/workspaces/adhoc-actions.operations.ts`):
 Stop and Discard, on the agent's page for it and on the workspace's for all its agents, with which the
@@ -1389,8 +1389,8 @@ whole stored fingerprint as `confirm` (`SIGNING_KEY_EXPORT`, `exportSigningKey`)
 `qits-android-signing.password` (the password and a newline, as the CLI writes it) as Blobs through
 `saveFile` (`export-signing-key` saved / refused; a refusal stays in the dialog). A refusal is said
 in the page's words (`signingKeyRefusal`): 503 `sealing-key-missing` (no `QITS_RELEASE_SEALING_KEY`),
-409 `signing-key-exists` (the key read again), 400 `confirm-mismatch`, 403 (a person's admin sign-in
-only: qits-release refuses `qits:admin-agent`, the desk and agents). Staleness: `refreshOn`
+409 `signing-key-exists` (the key read again), 400 `confirm-mismatch`, 403 (admins only: a
+person's admin sign-in or an admin agent; qits-release refuses the desk and ordinary agents). Staleness: `refreshOn`
 `SigningKeyCreated` (a key generated or imported by the CLI or the bootstrap) → the key; Refresh. The
 pact (`signing-key.operations.pact.spec.ts`, its part of the qits-release-service file) reads the key
 in "a generated android signing key" and "no signing key" (404, status only), generates in "no
@@ -1859,7 +1859,7 @@ the page makes that read only while Comments or Changes is open, and once for bo
 `app-release-request-view`). The tab's count comes from the request instead: the `detail` of its open
 `threads-resolved` requirement. A write answers the thread or the comment; the answer goes into the
 read, and the request is read again. `ReleaseRequestThreadCommented` and
-`ReleaseRequestThreadResolved` name the request's uuid in `requestId`, not `releaseRequestId`; the page
+`ReleaseRequestThreadResolved` name the request by its qualified id alone; the page
 compares `releaseRequestQualifiedId`, as for every event (`mayNameRequest`); only the page
 follows them (`RELEASE_THREAD_EVENTS`), no list does. An anchor's lines belong to its own `sha`:
 never place a thread by them on another fold (`threadsOnFile`).

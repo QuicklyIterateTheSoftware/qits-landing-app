@@ -11,7 +11,7 @@ export const ANOTHER_PERSON = 'another person';
  * Who leads an ad-hoc agent or workspace (qits-4758), for the pages and menus that show one. The
  * service names the leader by qits-idp subject, a UUID, which is never shown: it is "you" for the
  * signed-in person (`QitsTokens.user()`), the person's username where qits-idp lists it
- * (`USER_SUBJECTS`, for qits:admin only), else "another person".
+ * (`USER_SUBJECTS`, for admins and the delivery desk), else "another person".
  *
  * The usernames are read once, in the browser, when something that shows another person's agent
  * asks (`want`); a refused or failed read leaves the neutral words. Not read again: no event says

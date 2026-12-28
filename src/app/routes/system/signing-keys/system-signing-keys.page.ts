@@ -85,7 +85,7 @@ const COMMIT =
  *   refusal is said in the dialog, which stays open. The page says every export is recorded too.
  * - A refused Generate is said under the key: a missing sealing key (503 `sealing-key-missing`,
  *   which also refuses Export), a key stored already (409, the key read again), a role that may not
- *   (403: a person's admin sign-in only).
+ *   (403: admins only, a person or an admin agent).
  *
  * States: loading; no key; a 403 says the read roles; any other failure says the key could not be
  * read, with Retry.

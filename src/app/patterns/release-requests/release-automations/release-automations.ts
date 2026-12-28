@@ -48,7 +48,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
  * qits-1178): QA fails when its output is stale, and Re-run is how it is regenerated.
  *
  * Below the rows, "Waive for this fold" asks for a reason and waives the automations gate for the
- * fold on show (`qits:admin` only). A 403 hides it for the rest of the visit. A 409 that names
+ * fold on show (admins and the desk only). A 403 hides it for the rest of the visit. A 409 that names
  * another fold says the fold moved.
  *
  * Re-run answers 202 and no request: the rows are read again, as after a waiver, and the row says
@@ -186,7 +186,7 @@ export class ReleaseAutomations {
   protected readonly setAside = automationSetAside;
   protected readonly failed = failureLine;
 
-  /** Shown until a waiver is refused 403: this viewer is not an admin. */
+  /** Shown until a waiver is refused 403: this viewer may not waive. */
   protected readonly admin = signal(true);
 
   /** The automation whose re-run is in flight. */

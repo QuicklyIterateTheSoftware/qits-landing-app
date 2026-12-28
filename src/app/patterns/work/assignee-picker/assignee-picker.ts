@@ -49,7 +49,7 @@ const NOBODY = 'Nobody';
  * the ids, or an agent that is gone.
  *
  * The users are read when the field is first focused, in the browser only, and again on opening after
- * a failed read; only qits:admin may list them. The agents are read again on each opening. A list
+ * a failed read; only admins and the delivery desk may list them. The agents are read again on each opening. A list
  * that cannot be read says so in its group; the others are still offered.
  *
  * Staleness (qits-1270): the agents as `ActiveAgents` follows them; no event tells of an account.

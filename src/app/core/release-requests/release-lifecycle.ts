@@ -306,7 +306,7 @@ function approvalStep(request: LifecycleRequest, gate: Step | undefined): Step {
       ? note
         ? `— “${note}”`
         : null
-      : (gate?.detail ?? 'Waiting for a person.');
+      : (gate?.detail ?? 'Waiting for approval.');
   return {
     key: gate?.key ?? 'approval',
     label: gate?.label ?? 'Approval',
@@ -370,7 +370,7 @@ const settled = (state: StepState) => state === 'passed' || state === 'skipped';
 
 /**
  * How `rows` count, one state each, and whether the gate they answer decides instead of them: it
- * passed although a row failed (a person waived the automations for the fold; the failed rows then
+ * passed although a row failed (an admin or the desk waived the automations for the fold; the failed rows then
  * count as skipped), or it did not pass although every row is done.
  */
 function standing(
@@ -603,7 +603,7 @@ export interface SummaryPoint {
 
 /**
  * How a group of gates looks as a shield: `passed` (all passed or skipped), `failed` (one failed:
- * somebody must look), `waiting` (an approval waits for a person), `pending` (not reached, or
+ * somebody must look), `waiting` (an approval is awaited), `pending` (not reached, or
  * running without needing anyone).
  */
 export type ShieldState = 'passed' | 'failed' | 'waiting' | 'pending';

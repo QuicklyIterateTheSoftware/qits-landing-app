@@ -81,10 +81,10 @@ describe('signing key (qits-4182)', () => {
 
   it('says a role that may not write, a mismatch, and anything else with the service’s message', () => {
     expect(signingKeyRefusal('export', new QitsApiError(403, null, SIGNING_KEY_EXPORT))).toBe(
-      'Exporting the signing key needs a person’s admin sign-in (qits:admin).',
+      'Exporting the signing key needs an admin: a person’s sign-in (qits:admin) or an admin agent.',
     );
     expect(signingKeyRefusal('generate', new QitsApiError(403, null, SIGNING_KEY_GENERATE))).toBe(
-      'Generating the signing key needs a person’s admin sign-in (qits:admin).',
+      'Generating the signing key needs an admin: a person’s sign-in (qits:admin) or an admin agent.',
     );
     expect(
       signingKeyRefusal(

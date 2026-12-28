@@ -780,16 +780,16 @@ describe('ReleaseRequestPage', () => {
       ]);
       const [manual, screenshots, contract] = lines.map((line) => line.textContent ?? '');
       expect(manual).toContain('The repository asks a person to review every release');
-      expect(manual).toContain('May be approved by a person');
+      expect(manual).toContain('May be approved by a person or an admin agent');
       expect(manual).toContain('Open');
       expect(manual).not.toContain('authors');
-      expect(screenshots).toContain('an agent of this project or a person');
+      expect(screenshots).toContain('an agent of this project, a person or an admin agent');
       // The changed pictures are a link to them, not a list of paths (qits-5227).
       expect(screenshots).not.toContain('src/app/__screenshots__/home.png');
       expect(lines[1].querySelector('a')?.textContent).toContain('Look at the changed screenshots');
       expect(screenshots).toContain('Satisfied by agent-7');
       expect(screenshots).toContain('(agent)');
-      expect(contract).toContain('a person or an agent of shop');
+      expect(contract).toContain('a person, an admin agent or an agent of shop');
       expect(contract).toContain('not the request’s authors');
     });
 

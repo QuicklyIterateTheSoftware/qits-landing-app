@@ -64,7 +64,7 @@ function carriedFrom(given: string | null | undefined, current: string | null | 
 export interface ApprovalLine {
   readonly id: string;
   readonly reason: string;
-  /** The admitted roles as a person reads them: `a person or an agent of this project`. */
+  /** Who may approve, as a person reads it: `a person, an admin agent or the delivery desk`. */
   readonly admits: string;
   readonly excludesAuthors: boolean;
   /** What the requirement is about, one entry per line (the paths it names); empty when nothing. */
@@ -73,9 +73,12 @@ export interface ApprovalLine {
   readonly satisfiedBy: SatisfiedBy | null;
 }
 
+/** A requirement that admits `person` admits an admin agent too, unnamed in `admits` (qits-5558). */
+const PERSON = ['a person', 'an admin agent'];
+
 /** One approval role (`person`, `agent`, `desk`, `agent@<slug>`, `desk@<slug>`) as a person reads it. */
 export function roleName(role: string): string {
-  if (role === 'person') return 'a person';
+  if (role === 'person') return either(PERSON);
   if (role === 'agent') return 'an agent of this project';
   if (role === 'desk') return 'the delivery desk';
   const scoped = /^(agent|desk)@(.+)$/.exec(role);
@@ -123,7 +126,9 @@ export function approvalLines(
   return requirements.map((requirement, index) => {
     const by = requirement.satisfiedBy;
     const admits: readonly string[] = requirement.admits ?? [];
-    const admitted = admits.filter((role) => !!role).map(roleName);
+    const admitted = admits
+      .filter((role) => !!role)
+      .flatMap((role) => (role === 'person' ? PERSON : [roleName(role)]));
     return {
       id: requirement.id || `requirement-${index}`,
       reason: reasonOf(requirement) || requirement.id || 'An approval is required',

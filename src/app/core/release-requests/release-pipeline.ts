@@ -272,7 +272,7 @@ export function gateSentence(
           : '— a build of this fold went red. That is content: a push onto a ' +
             'participating branch re-folds the request and asks again.';
     case 'APPROVAL':
-      return '— waiting for a person';
+      return '— waiting for approval';
     case 'AUTOMATIONS': {
       const sentence = automationsSentence(automations, tone);
       if (sentence) return sentence;

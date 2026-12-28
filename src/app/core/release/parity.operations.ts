@@ -63,8 +63,8 @@ export const FILE_PARITY_TICKET_WRITE = qitsOperation({
 /**
  * Ignore (`ignoreParityEntry`, `POST /release/api/projects/{projectId}/parity/ignores`, body
  * `{provider, operationId, madeBy, reason}`): commits the exclusion into the lacking app's
- * `release.yml` on a maintenance branch and puts it on that app's release request. qits:admin only
- * (403, no body, for anybody else); 409 when the lacking app already ignores it.
+ * `release.yml` on a maintenance branch and puts it on that app's release request. Admins only
+ * (`qits:admin` or `qits:admin-agent`; 403, no body, for anybody else); 409 when the lacking app already ignores it.
  */
 export const IGNORE_PARITY_ENTRY_WRITE = qitsOperation({
   provider: 'qits-release-service',

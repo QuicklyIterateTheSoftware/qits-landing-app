@@ -83,8 +83,8 @@ interface Row {
  * - Remove (`file-parity-ticket`): files a ticket to stop making it in this app.
  * - Ignore (`ask-ignore-parity-entry`, then `ignore-parity-entry`): asks for a reason, then commits
  *   the exclusion into the lacking app's `release.yml` on a maintenance branch and names the
- *   release request shipping it. qits:admin only: the app knows no roles, so a 403 says so and takes
- *   Ignore off every row.
+ *   release request shipping it. Admins only (a person or an admin agent): the app knows no roles,
+ *   so a 403 says so and takes Ignore off every row.
  *
  * A filed ticket shows in place of its button: the read's `actions.add.ticket`, or what the write
  * answered (`done`), a repeat answering the ticket filed before. An ignore reads ignored only once

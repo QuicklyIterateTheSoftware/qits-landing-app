@@ -99,9 +99,9 @@ export function actionTitle(entry: ParityEntry, action: TicketKind | 'ignore'): 
   }
 }
 
-/** Ignoring needs a person's admin sign-in: what a 403 says. */
+/** Ignoring needs an admin, a person or an admin agent: what a 403 says. */
 export const IGNORE_FORBIDDEN =
-  'Ignoring a parity entry needs a person’s admin sign-in (qits:admin).';
+  'Ignoring a parity entry needs an admin: a person’s sign-in (qits:admin) or an admin agent.';
 
 /** Whether a write was refused for the viewer's roles. */
 export function isForbidden(error: unknown): boolean {

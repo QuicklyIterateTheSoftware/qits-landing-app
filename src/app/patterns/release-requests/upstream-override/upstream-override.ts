@@ -24,8 +24,8 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 export const NO_LONGER_BUILDING = 'The upstream is no longer building';
 
 /**
- * Override on one PENDING check of the `upstream-in-flight` gate (epic qits-897, gate 3): a person
- * lets the request start QA although the upstream request `upstream` (the check's name, its
+ * Override on one PENDING check of the `upstream-in-flight` gate (epic qits-897, gate 3): the
+ * viewer lets the request start QA although the upstream request `upstream` (the check's name, its
  * qualified id) is still building. Built like `app-release-approval`: an optional note, then a
  * button that asks once ("Confirm override?") and acts on the second press, through
  * `qitsMutation(OVERRIDE_UPSTREAM)` (qits-2146).
@@ -34,7 +34,7 @@ export const NO_LONGER_BUILDING = 'The upstream is no longer building';
  * the upstream's name first, so the page can say why it left (qits-5166). What the gate then shows
  * depends on what else holds it: while another upstream still holds, the gate stays PENDING and only
  * lists those, so this check is simply gone; only once nothing holds does the gate turn PASSED and
- * name the overridden upstreams with who overrode them. A 403 (only a person may) shows the
+ * name the overridden upstreams with who overrode them. A 403 (not an admin or the desk) shows the
  * service's sentence. A 409 (the
  * override is moot) emits `moot`, and the page reads the request again: the check is likely gone by then, and this
  * component with it, so the row that holds the gate says the upstream is no longer building.

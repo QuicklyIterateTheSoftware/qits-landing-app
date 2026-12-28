@@ -79,7 +79,7 @@ export const SEALING_KEY_MISSING =
 /**
  * A refused write in the page's words: a missing sealing key (503 `sealing-key-missing`), a key
  * stored already (409), a fingerprint that does not match (400), no key (404), a role that may not
- * write it (403, a person's admin sign-in only), or anything else with the service's message.
+ * write it (403, admins only: a person or an admin agent), or anything else with the service's message.
  */
 export function signingKeyRefusal(write: SigningKeyWrite, error: unknown): string {
   const refused = error instanceof QitsApiError ? error : undefined;
@@ -92,8 +92,8 @@ export function signingKeyRefusal(write: SigningKeyWrite, error: unknown): strin
   if (code === 'no-signing-key') return 'No signing key is stored.';
   if (refused?.status === 403) {
     return write === 'generate'
-      ? 'Generating the signing key needs a person’s admin sign-in (qits:admin).'
-      : 'Exporting the signing key needs a person’s admin sign-in (qits:admin).';
+      ? 'Generating the signing key needs an admin: a person’s sign-in (qits:admin) or an admin agent.'
+      : 'Exporting the signing key needs an admin: a person’s sign-in (qits:admin) or an admin agent.';
   }
   const what =
     write === 'generate'

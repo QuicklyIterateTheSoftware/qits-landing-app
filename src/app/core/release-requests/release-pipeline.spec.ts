@@ -167,7 +167,7 @@ describe('release pipeline', () => {
       const [qa] = drawPipeline(pipelined(), NOW);
       expect(qa.gates.map((g) => [g.name, g.sentence])).toEqual([
         ['CI', '— waiting on a build of this fold'],
-        ['Approval', '— waiting for a person'],
+        ['Approval', '— waiting for approval'],
       ]);
     });
 

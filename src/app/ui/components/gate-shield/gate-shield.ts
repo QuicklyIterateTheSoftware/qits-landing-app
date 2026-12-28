@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 /**
  * How a group of gates stands, as its shield shows it: `passed`, `failed` (somebody must look),
- * `waiting` (waits for a person, an approval), `pending` (not reached, or running on its own).
+ * `waiting` (waits for an approval), `pending` (not reached, or running on its own).
  */
 export type GateShieldState = 'passed' | 'failed' | 'waiting' | 'pending';
 

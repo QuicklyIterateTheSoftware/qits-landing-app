@@ -8,7 +8,7 @@ const THREAD = '00000000-0000-4000-8000-000000000031';
 const line = (more: Partial<ApprovalLine>): ApprovalLine => ({
   id: 'manual-review',
   reason: 'Review',
-  admits: 'a person',
+  admits: 'a person or an admin agent',
   excludesAuthors: false,
   detail: [],
   satisfied: false,
@@ -19,7 +19,7 @@ const line = (more: Partial<ApprovalLine>): ApprovalLine => ({
 const THREADS = line({
   id: 'threads-resolved',
   reason: '2 unresolved review threads',
-  admits: 'a person or the delivery desk',
+  admits: 'a person, an admin agent or the delivery desk',
   detail: [`thread ${THREAD} at src/app.go:3-4: Why?`, 'something else'],
 });
 
@@ -41,11 +41,11 @@ describe('ApprovalRequirements', () => {
     const threads = text('threads-resolved');
     expect(threads).toContain('2 unresolved review threads');
     expect(threads).toContain(
-      'May be resolved by a person or the delivery desk, or by whoever started the thread',
+      'May be resolved by a person, an admin agent or the delivery desk, or by whoever started the thread',
     );
     expect(threads).toContain('Open: resolve these threads.');
     expect(threads).not.toContain('approved');
-    expect(text('manual-review')).toContain('May be approved by a person');
+    expect(text('manual-review')).toContain('May be approved by a person or an admin agent');
     expect(text('manual-review')).toContain('Open: nobody has approved it yet.');
   });
 

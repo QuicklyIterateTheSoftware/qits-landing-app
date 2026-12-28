@@ -13,9 +13,9 @@ import {
  * `qitsResource` and writes through `qitsMutation`; `signing-key.operations.pact.spec.ts` binds
  * each with the same provider, operationId and `consumes`.
  *
- * The read answers the usual read roles; generate and export answer a person's admin sign-in only
- * (`qits:admin`): `qits:admin-agent`, the desk and agents get a 403, as an agent must never hold
- * the key. Without `QITS_RELEASE_SEALING_KEY` qits-release answers both writes 503
+ * The read answers the usual read roles; generate and export answer admins only: a person's admin
+ * sign-in (`qits:admin`) or an admin agent (`qits:admin-agent`, qits-5558). The desk and ordinary
+ * agents get a 403. Without `QITS_RELEASE_SEALING_KEY` qits-release answers both writes 503
  * `sealing-key-missing`; the read answers without it.
  */
 

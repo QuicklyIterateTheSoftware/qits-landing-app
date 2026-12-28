@@ -59,7 +59,7 @@ type ThreadWrite = 'reply' | 'save' | 'resolve';
  *
  * Edit shows on the signed-in person's own comments (`QitsTokens.subject()` is the author), since
  * the service lets nobody else edit one. Resolve or Reopen always shows: whoever may not (the
- * service lets a person, the desk and the thread's starter) reads its refusal. A request
+ * service lets a person, an admin agent, the desk and the thread's starter) reads its refusal. A request
  * that takes no new comments (`takesComments`) has no reply box; Edit and Resolve still work.
  *
  * Reply and Save stay disabled while their box is blank or a write is in flight. An answer goes into

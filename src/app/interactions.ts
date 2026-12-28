@@ -1590,7 +1590,7 @@ export const INTERACTIONS = {
   /**
    * `adhoc-lead.ts` and `agents-menu.ts` via `AdhocLeaders` (`USER_SUBJECTS`, qits-4758): an ad-hoc
    * agent or workspace is marked with who leads it, by username. Read only while one led by
-   * somebody else shows; refused (403) for all but qits:admin, who then see "another person".
+   * somebody else shows; refused (403) for all but admins and the desk, who then see "another person".
    */
   'show-adhoc-leader':
     'An ad-hoc agent or workspace of somebody else names the person who leads it',
@@ -1844,7 +1844,7 @@ export const INTERACTIONS = {
   'create-work-item': 'Create on the work form files an epic or a ticket',
   /**
    * `assignee-picker.ts` via `USER_SUBJECTS` (qits-5034): the Assignee field of the work form and of
-   * a work item's Edit lists the users once it is used. Refused (403) for all but qits:admin: the
+   * a work item's Edit lists the users once it is used. Refused (403) for all but admins and the desk: the
    * picker says so and still offers the live agents (`agents-menu`).
    */
   'list-assignable-users': 'The Assignee field lists the users an item can be given to',
