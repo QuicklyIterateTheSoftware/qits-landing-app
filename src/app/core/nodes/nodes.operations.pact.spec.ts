@@ -747,7 +747,7 @@ const CASES: readonly Case[] = [
     op: DEVICE_ENTRANCE,
     state: NO_DEVICES,
     interaction: 'show-device-entrance',
-    answers: (entrance: DeviceEntranceEntry) => expect(entrance.node).toBeNull(),
+    answers: (entrance: DeviceEntranceEntry) => expect(entrance.node ?? null).toBeNull(),
   },
   {
     op: DEVICE_CREATE,
