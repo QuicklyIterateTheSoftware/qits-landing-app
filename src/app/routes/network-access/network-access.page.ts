@@ -1209,6 +1209,22 @@ export class NetworkAccessPage {
   protected async add(): Promise<void> {
     const name = this.name();
     if (!this.browser || this.adding() || this.addBlocked() !== null || !isDeviceName(name)) return;
+    // The new network does not look at the old VPN, where a phone of this name could then never move.
+    const namesake = this.devices().find(
+      (device) =>
+        device.name === name &&
+        device.network === 'old' &&
+        !device.removed &&
+        !device.moved &&
+        this.people.isMe(device.owner),
+    );
+    if (namesake) {
+      this.addFailure.set(
+        `You have a device named ${name} on the old VPN already, at ${namesake.address}. ` +
+          'Remove it in the list below first, or choose another name.',
+      );
+      return;
+    }
     this.addFailure.set(null);
     this.adding.set(true);
     try {

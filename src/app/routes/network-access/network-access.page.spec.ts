@@ -695,6 +695,42 @@ describe('NetworkAccessPage', () => {
       await redraw();
     });
 
+    it('takes no name that the person has on the old VPN', async () => {
+      const [recorded] = networkAccessGoldenMaster<object[]>(DEVICE, 'getPeers');
+      const mine = { ...recorded, ownerUserId: ME };
+      await render('recorded', {
+        entrance: 'open',
+        peers: [
+          { ...mine, id: 'a', name: 'pixel' },
+          { ...mine, id: 'b', name: 'gone', status: 'REVOKED' },
+          { ...recorded, id: 'c', name: 'theirs' },
+        ],
+      });
+      const add = async (name: string) => {
+        const input = element().querySelector('input[name="device-name"]') as HTMLInputElement;
+        input.value = name;
+        input.dispatchEvent(new Event('input'));
+        await redraw();
+        button('Add')?.click();
+        await redraw();
+      };
+      await add('pixel');
+      http.expectNone({ method: 'POST', url: DEVICES });
+      expect(text(element().querySelector('[data-add-refusal]'))).toBe(
+        'You have a device named pixel on the old VPN already, at 100.96.0.10. ' +
+          'Remove it in the list below first, or choose another name.',
+      );
+      // A removed one has no name any more, and somebody else's does not count.
+      for (const name of ['gone', 'theirs']) {
+        await add(name);
+        http
+          .expectOne({ method: 'POST', url: DEVICES })
+          .flush({ message: 'refused here' }, { status: 409, statusText: 'Conflict' });
+        await redraw();
+        expect(text(element().querySelector('[data-add-refusal]'))).toBe('refused here');
+      }
+    });
+
     it('says why the new network refused an add, in its words', async () => {
       await render('recorded', { entrance: 'open' });
       const input = element().querySelector('input[name="device-name"]') as HTMLInputElement;
