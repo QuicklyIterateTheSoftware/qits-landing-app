@@ -27,6 +27,13 @@ export type AddTargetMaintenanceScheduleRequest = {
     reason?: string | null;
 };
 
+export type BeginLeaseImageBuildRequest = {
+    /**
+     * The image the build makes. Not blank
+     */
+    image: string;
+};
+
 export type ConfigDetail = {
     id: string | null;
     name: string | null;
@@ -102,7 +109,7 @@ export type ContainerSummary = {
 
 export type CreateLeaseRequest = {
     /**
-     * WORKSPACE, RELEASE, IMAGE_BUILD or ADHOC; must be the caller's
+     * WORKSPACE, RELEASE or IMAGE_BUILD; must be the caller's
      */
     slotType: string;
     /**
@@ -119,7 +126,7 @@ export type CreateLeaseRequest = {
      */
     priority?: number;
     /**
-     * LeaseSpec{image, env, user, limits, mountPolicy, project}. mountPolicy (qits-3510) is GIT_READ_ONLY or absent, and only a RELEASE request's own lease takes it: its git store, <workKey>/git, is mounted read-only at /workspace/git and /work/<workKey>/git. Only a runner that reports releaseIsolation is sent one; the lease waits QUEUED until its target's does. When the target its work volume or pin names is known already and its runner does not, the create answers 409 RELEASE_ISOLATION_UNSUPPORTED. project (qits-4739) is the id of the project a WORKSPACE lease is for, required there (400 PROJECT_REQUIRED) and refused on a RELEASE or IMAGE_BUILD one: a letter or digit, then up to 63 letters, digits, '_' or '-'. The container gets that project's session volume, so it does not see other projects' session files. Only a runner that reports projectSessions is sent one; while no connected target does, the lease waits QUEUED with the detail "waits for a target with projectSessions (connected: <name>=no, ...)". When the target its work volume or pin names is known already and its runner does not, the create answers 409 PROJECT_SESSIONS_UNSUPPORTED. An ADHOC lease's spec (qits-4754) takes only image, env, user and limits {memory, memorySwap, pidsLimit, cpus, oomScoreAdj}, any other key is refused, and its image must name this platform's own registry
+     * LeaseSpec{image, env, user, limits, mountPolicy, project}. mountPolicy (qits-3510) is GIT_READ_ONLY or absent, and only a RELEASE request's own lease takes it: its git store, <workKey>/git, is mounted read-only at /workspace/git and /work/<workKey>/git. Only a runner that reports releaseIsolation is sent one; the lease waits QUEUED until its target's does. When the target its work volume or pin names is known already and its runner does not, the create answers 409 RELEASE_ISOLATION_UNSUPPORTED. project (qits-4739) is the id of the project a WORKSPACE lease is for, required there (400 PROJECT_REQUIRED) and refused on a RELEASE or IMAGE_BUILD one: a letter or digit, then up to 63 letters, digits, '_' or '-'. The container gets that project's session volume, so it does not see other projects' session files. Only a runner that reports projectSessions is sent one; while no connected target does, the lease waits QUEUED with the detail "waits for a target with projectSessions (connected: <name>=no, ...)". When the target its work volume or pin names is known already and its runner does not, the create answers 409 PROJECT_SESSIONS_UNSUPPORTED.
      */
     spec: JsonNode;
     /**
@@ -137,7 +144,7 @@ export type CreateLeaseRequest = {
      */
     avoidTargetId?: Uuid | null;
     /**
-     * The MB of release memory a RELEASE lease takes (qits-3371); required on one, refused on any other type. Its container's memory limit becomes this many MB. 0 is idle: it runs under the small qits.system.targets.release.idle-memory limit (128m) and holds that much of the target's release memory (qits-3950: a lease holds the larger of its MB and its limit); its owner grows it for each command. On an IMAGE_BUILD lease (qits-3886) it is what the build takes of the target's shared builder as well: absent or 0 is qits.system.targets.release.image-build-memory (4000), and the lease waits while the builder's image builds would exceed its memory
+     * The MB of release memory a RELEASE lease takes (qits-3371); required on one, refused on any other type. Its container's memory limit becomes this many MB. 0 is idle: it runs under the small qits.system.targets.release.idle-memory limit (128m) and holds that much of the target's release memory (qits-3950: a lease holds the larger of its MB and its limit); its owner grows it for each step. On an IMAGE_BUILD lease (qits-3886) it is what the build takes of the target's shared builder as well: absent or 0 is qits.system.targets.release.image-build-memory (4000), and the lease waits while the builder's image builds would exceed its memory
      */
     releaseMemory?: number | null;
     /**
@@ -148,10 +155,6 @@ export type CreateLeaseRequest = {
      * Structured build specification of an IMAGE_BUILD lease (qits-3379): {worktree, context, dockerfileDir, dockerfile, target, image, push, outputDir, buildArgs, tags, cacheFrom, cacheInline}. Required on IMAGE_BUILD, refused on every other type
      */
     imageBuild?: JsonNode;
-    /**
-     * The person an ADHOC lease is for (qits-4754): the sub of their token, which only they may claim the lease with. Required on an ADHOC lease, refused on any other type. An ADHOC lease takes no releaseMemory, repository, imageBuild, pinTargetId, avoidTargetId, adopt or requires
-     */
-    holder?: string | null;
     /**
      * Asks for the capacity a target reserves apart from its other workspaces (qits-4851), its desk slots, which no other WORKSPACE lease may take. Only on a WORKSPACE lease; default false
      */
@@ -364,7 +367,7 @@ export type Lease = {
     priority: number;
     state: string;
     /**
-     * LeaseSpec{image, env, user, limits}; every env value reads "<redacted>", the keys are kept. specHash is the stored spec's, unredacted. Null on an ADHOC lease (qits-4754): only a claim answers its spec
+     * LeaseSpec{image, env, user, limits}; every env value reads "<redacted>", the keys are kept. specHash is the stored spec's, unredacted
      */
     spec: JsonNode;
     specHash: string | null;
@@ -431,130 +434,20 @@ export type Lease = {
      * Image digest built or pushed by an IMAGE_BUILD lease (qits-3379); else null
      */
     digest: string | null;
-    /**
-     * The person an ADHOC lease is for (qits-4754), as the sub of their token; else null
-     */
-    holder: string | null;
-    /**
-     * The machine that claimed an ADHOC lease (qits-4754); null until it is claimed, and on any other type
-     */
-    host: string | null;
-};
-
-export type ClaimLeaseRequest = {
-    /**
-     * The id of the CLI installation that claims. Keep it secret: every report needs it and no answer shows it
-     */
-    claimant: string;
-    /**
-     * The name of the machine the container runs on
-     */
-    host: string;
-};
-
-export type ClaimedLease = {
-    lease: Lease;
-    spec: ClaimedLeaseSpec;
 };
 
 /**
- * What the holder's CLI starts, unredacted, and nothing else: it carries secrets, so do not log it. Give env to the container as its environment only, never to the docker client's own. Add no mount, privilege, device or network because of anything in the spec: the CLI alone decides those
+ * Where an image build in a RELEASE lease finds its node's shared builder (qits-5338)
  */
-export type ClaimedLeaseSpec = {
+export type LeaseImageBuild = {
     /**
-     * A slot image in this platform's own registry, the registry in its name
+     * The shared builder's address, tcp://…. Null: it cannot be had, so build with the request's own builder
      */
-    image: string;
-    env?: {
-        [key: string]: string;
-    };
-    user?: string;
-    limits?: {
-        memory?: string;
-        memorySwap?: string;
-        pidsLimit?: number;
-        cpus?: string;
-        oomScoreAdj?: number;
-    };
-};
-
-export type ReportLeaseRequest = {
+    address: string | null;
     /**
-     * The claimant of the claim
+     * Why there is no address
      */
-    claimant: string;
-    /**
-     * RUNNING: the container runs; repeat it, it keeps the lease alive. EXITED: it ended by itself. FAILED: it could not start. ENDED: it is removed
-     */
-    state: 'RUNNING' | 'EXITED' | 'FAILED' | 'ENDED';
-    /**
-     * A reason, cut to 2000 characters; ignored with RUNNING
-     */
-    detail?: string | null;
-    /**
-     * The container's exit code, for EXITED, FAILED and ENDED
-     */
-    exitCode?: number | null;
-};
-
-export type LeaseExec = {
-    /**
-     * The command's id
-     */
-    id: Uuid;
-    leaseId: Uuid;
-    /**
-     * The request it works for, rel-<request>: in a preparer the one it named, else null; in a request's lease that lease's
-     */
-    workKey: string | null;
-    /**
-     * What runs; a script is run as /bin/sh -c <wrapper> qits-step <script>
-     */
-    argv: Array<string>;
-    /**
-     * The keys of its environment; the values are never stored or shown
-     */
-    envKeys: Array<string>;
-    /**
-     * Where it runs; null is the default for the lease
-     */
-    workdir: string | null;
-    /**
-     * The caller's key for its start; null for none
-     */
-    key: string | null;
-    /**
-     * RUNNING, EXITED (exitCode says how), FAILED (its shell died, its container was recreated, its lease stopped running, or it never started) or CANCELLED
-     */
-    state: 'RUNNING' | 'EXITED' | 'FAILED' | 'CANCELLED';
-    exitCode: number | null;
-    /**
-     * The kernel's OOM killer ended it: exit 137 while the lease's OOM kill count rose. Null while it runs
-     */
-    oomKilled: boolean | null;
     detail: string | null;
-    createdAt: Instant;
-    /**
-     * When its runner started it; null while it is being started
-     */
-    startedAt: string | null;
-    endedAt: string | null;
-};
-
-export type LeaseExecLogPage = {
-    execId: Uuid;
-    /**
-     * The page: at most 256 KiB, whole lines while more follows, stdout and stderr joined. Every secret value of the command's and the lease's environment reads ***
-     */
-    text: string;
-    /**
-     * The byte offset after this page: pass it back as `cursor`
-     */
-    cursor: number;
-    /**
-     * More of the log is there now. False: the page reaches its end so far; a running command may write more
-     */
-    truncated: boolean;
 };
 
 export type LeaseLogPage = {
@@ -736,7 +629,7 @@ export type PatchTargetRequest = {
 
 export type PutReleasePreparerRequest = {
     /**
-     * LeaseSpec{image, env, user, limits} as a RELEASE lease's; its memory limit is replaced by qits.system.targets.release.idle-memory (128m), and its owner grows it for each command with PUT /leases/{id}/memory (qits-3950). Without QITS_RELEASE_STEP the preparer is held open for commands
+     * LeaseSpec{image, env, user, limits} as a RELEASE lease's; its memory limit is replaced by qits.system.targets.release.idle-memory (128m), and its owner grows it for each step with PUT /leases/{id}/memory (qits-3950). Without QITS_RELEASE_STEP the preparer is held open
      */
     spec: JsonNode;
 };
@@ -877,44 +770,7 @@ export type SlotCounts = {
     desk: number | null;
 };
 
-export type SlotType = 'WORKSPACE' | 'RELEASE' | 'IMAGE_BUILD' | 'ADHOC';
-
-export type StartExecRequest = {
-    /**
-     * The command, as an argv; not with script
-     */
-    argv?: Array<string>;
-    /**
-     * The command, as a shell script: run by bash where the image has it, else sh; not with argv
-     */
-    script?: string;
-    /**
-     * The environment of this command alone. Never stored, logged or shown: reads answer its keys. A secret variable's value is redacted from the log
-     */
-    env?: {
-        [key: string]: string;
-    };
-    /**
-     * Where it runs; default /work/<workKey>, the same directory in a request's lease and in a preparer (a request's lease sees it at /workspace too); /tmp in a preparer for no request
-     */
-    workdir?: string | null;
-    /**
-     * In a preparer: the request it works for, rel-<request>; it runs in /work/<workKey> by default, one at a time for each request. Absent: a command for no request, in /tmp. In a request's lease: absent or that lease's own
-     */
-    workKey?: string | null;
-    /**
-     * The caller's key for this start, 1 to 128 of [A-Za-z0-9._-], unique in the lease. A start with a key a command holds already starts nothing and answers that command (200), whatever it asks; one that never reached its runner (FAILED, no startedAt) gives the key up. Absent: always a new command
-     */
-    key?: string | null;
-    /**
-     * The env holds secrets, so the command's log is withheld.
-     */
-    secretEnv?: boolean;
-    /**
-     * qits-3510: the variables the runner names secret (QITS_TOKEN and the like) reach the command as files, never in its environment: each is written to /dev/shm/qits-exec.<execId>/<KEY> (0400) and the command gets <KEY>_FILE naming it. Only a runner that reports releaseIsolation is sent one. Absent or false: every variable in the environment
-     */
-    secretFiles?: boolean;
-};
+export type SlotType = 'WORKSPACE' | 'RELEASE' | 'IMAGE_BUILD';
 
 /**
  * The runner and node mirror image tags the registry gc must keep (qits-4786, qits-5049)
@@ -929,7 +785,7 @@ export type RunnerImagePins = {
 
 export type RunnerImagePin = {
     /**
-     * <repo>/<image> without the registry host, e.g. qits/qits-system-runner-go, or a node mirror's: qits/qits-mirror-node or qits/qits-mirror-node-go
+     * <repo>/<image> without the registry host, e.g. qits/qits-system-runner-go, or the node mirror's, qits/qits-mirror-node-go
      */
     image: string;
     /**
@@ -957,6 +813,74 @@ export type RunnerImagePinTarget = {
     reason: 'PINNED' | 'RUNNING';
 };
 
+/**
+ * The images of the platform's own registry that containers on the targets use (qits-5448). It is complete: a target whose list is missing makes the call answer 503
+ */
+export type ImagesInUse = {
+    generatedAt: string;
+    /**
+     * One entry per image and tag, by image then version
+     */
+    pins: Array<ImageInUse>;
+    /**
+     * The same images by digest, by image then digest: what a container was started from by digest, and what a tag named when the target pulled it. The registry may hold no manifest of some. A runner from before the digests names none
+     */
+    digests: Array<ImageDigestInUse>;
+    /**
+     * Every target and where its list comes from, by name
+     */
+    targets: Array<ImagesInUseTarget>;
+};
+
+export type ImageInUse = {
+    /**
+     * <repo>/<image> without the registry host, e.g. qits/workspace
+     */
+    image: string;
+    /**
+     * The tag
+     */
+    version: string;
+    /**
+     * The names of the targets with a container of it, running or stopped
+     */
+    targets: Array<string>;
+};
+
+export type ImageDigestInUse = {
+    /**
+     * <repo>/<image> without the registry host, e.g. qits/build-images/release-tools
+     */
+    image: string;
+    /**
+     * The digest of a manifest or an index, sha256:<64 hex>
+     */
+    digest: string;
+    /**
+     * The names of the targets with a container of it, running or stopped
+     */
+    targets: Array<string>;
+};
+
+export type ImagesInUseTarget = {
+    /**
+     * The target's name
+     */
+    name: string;
+    /**
+     * NOW: its runner answered this call. LAST_KNOWN: it is not connected, and the list is the last one it gave, however old. NEVER: it is not connected and never gave one, so nothing of it is listed
+     */
+    reading: 'NOW' | 'LAST_KNOWN' | 'NEVER';
+    /**
+     * When the list was read; absent for NEVER
+     */
+    readAt?: string;
+    /**
+     * How many images its containers use that have neither a tag nor a digest of a registry on the target, or whose digest its runner is too old to name. No pin can name one, so the registry does not keep it for this target
+     */
+    unnamed: number;
+};
+
 export type SetTargetRunnerImageRequest = {
     /**
      * A full image reference of the Go runner's repository, <registry>/qits/qits-system-runner-go:<tag>, e.g. registry.qits.<domain>/qits/qits-system-runner-go:2026.1222.33227. A digest, another registry or another repository is refused, the archived Java runner's (qits-4294) included
@@ -966,7 +890,7 @@ export type SetTargetRunnerImageRequest = {
 
 export type SetTargetMirrorImageRequest = {
     /**
-     * A full image reference of a node mirror's repository, <registry>/qits/qits-mirror-node:<tag> (the Java mirror) or <registry>/qits/qits-mirror-node-go:<tag> (the Go one). A digest, another registry or another repository is refused
+     * A full image reference of the Go node mirror's repository, <registry>/qits/qits-mirror-node-go:<tag>. A digest, another registry or another repository is refused, the Java mirror's included
      */
     nodeMirrorImage: string | null;
 };
@@ -1066,7 +990,7 @@ export type Target = {
      */
     runnerPin: TargetRunnerPin;
     /**
-     * The target's own node mirror image (qits-5049), a tag of <registry>/qits/qits-mirror-node or <registry>/qits/qits-mirror-node-go; null when it has none and follows the service pin. Set by PUT and cleared by DELETE /system/api/targets/{id}/mirror-image
+     * The target's own node mirror image (qits-5049), a tag of <registry>/qits/qits-mirror-node-go; null when it has none and follows the service pin. Set by PUT and cleared by DELETE /system/api/targets/{id}/mirror-image
      */
     nodeMirrorImage: string | null;
     /**
@@ -1194,9 +1118,13 @@ export type TargetBuildCacheGcRequest = {
      */
     keepStorageBytes?: number | null;
     /**
-     * What each builder's cache is pruned down to, at least 0; absent or null is the runner's default
+     * What each buildx builder's cache is pruned down to, at least 0; absent or null is the runner's default. The runner's own builder is cleaned by keepImages instead
      */
     builderKeepStorageBytes?: number | null;
+    /**
+     * The images in use, as name:tag. The runner's own builder keeps their layers, those of its open and its latest builds, and the newest release of each image, and deletes the rest. Absent, null or empty: the ones it was given last, and nothing goes while it has none
+     */
+    keepImages?: Array<string> | null;
 };
 
 export type TargetCapacity = {
@@ -1482,6 +1410,14 @@ export type TargetMirrorReset = {
      * When the latest reset was asked; null while never
      */
     requestedAt: string | null;
+    /**
+     * The generation the runner has applied, by its last health check (qits-5511); lower than generation while a reset is not done. Absent while no health check said it
+     */
+    applied?: number;
+    /**
+     * Why the reset is not done yet, by the runner's last health check (qits-5511): the containers it waits for or interrupts. Absent when it waits for nothing
+     */
+    waits?: string;
 };
 
 export type TargetRunnerPin = {
@@ -1525,11 +1461,11 @@ export type TargetRegistered = {
 export type TargetRegistration = {
     target: Target;
     /**
-     * The runner's one-use registration token. Returned once
+     * The runner's one-use registration token, good for 24 hours. Returned once
      */
     registrationToken: string;
     /**
-     * The one line that installs the target's runner, with no tunnel needed (qits-4232): it pipes qits-onboarding's public one-line script (QITS_ONBOARDING_PUBLIC_BASE, default https://public.qits.<domain>/onboarding) into sudo env QITS_ONBOARDING_TOKEN=<single-use TARGET token, 7 days> plus the runner's URL, ID, REGISTRATION_TOKEN and SLOTS ... sh, which redeems the token for the node's tunnel and then runs install.sh. Returned once
+     * The one line that installs the target's runner (qits-5481): curl loads /system/api/targets/install.sh of this service with the registration token and pipes it into sudo env with the runner's URL, ID, REGISTRATION_TOKEN and SLOTS ... sh. This service is private, so the machine has to reach the private network first; one outside joins as a node and has its use of the shared network on. The script then joins it to the old VPN. Good for 24 hours; a registration token rotation answers a new one. Returned once
      */
     installLine: string;
 };
@@ -1675,6 +1611,32 @@ export type TargetUsage = {
     sampledAt: string | null;
 };
 
+export type TargetDiskHistory = {
+    /**
+     * The target's name
+     */
+    name: string;
+    /**
+     * One for every five minutes in which the target sent its figures, oldest first
+     */
+    points: Array<TargetDiskPoint>;
+};
+
+export type TargetDiskPoint = {
+    /**
+     * When the five minutes start
+     */
+    at: string;
+    /**
+     * The fewest bytes free in them on the disk docker keeps its data on. The newest point may still say up to 1 GiB too much
+     */
+    lowestFreeBytes: number;
+    /**
+     * Bytes that disk has in all
+     */
+    totalBytes: number;
+};
+
 export type TargetUsageBytes = {
     /**
      * Bytes in use; null when unknown
@@ -1737,6 +1699,42 @@ export type TargetVolumeGcReport = {
      * The scope the runner applied
      */
     scope?: HostCleanup;
+};
+
+export type TargetTunnelPause = {
+    /**
+     * The owners' references of the leases, workspaces for example, that run on without the tunnel meanwhile
+     */
+    cutOff: Array<string>;
+    /**
+     * When the machine brings the tunnel back
+     */
+    backAt: string;
+};
+
+export type TargetTunnelPauseRequest = {
+    /**
+     * How long the tunnel is away
+     */
+    minutes: number;
+    /**
+     * Why, in one line, for the audit
+     */
+    reason: string;
+};
+
+export type TargetUseOff = {
+    /**
+     * What the agent said
+     */
+    said: string;
+};
+
+export type TargetUseOffRequest = {
+    /**
+     * Why, in one line, for the audit
+     */
+    reason: string;
 };
 
 export type TargetVolumeGcRequest = {
@@ -1909,7 +1907,7 @@ export type CreateLeaseData = {
 
 export type CreateLeaseErrors = {
     /**
-     * A malformed request, IMAGE_NOT_ALLOWED, NOT_A_RELEASE_WORK_KEY: a RELEASE lease's work key does not start with rel-, or MOUNT_POLICY_NOT_ALLOWED: a mountPolicy on a lease that is not a RELEASE request's; UNKNOWN_CAPABILITY: requires names a capability other than kvm, or one twice (qits-4171). PROJECT_REQUIRED: a WORKSPACE lease whose spec.project is absent or null, because its container would see every project's session files (qits-4739). A spec.project that is no project id, or on a RELEASE or IMAGE_BUILD lease. Also a holder on any type but ADHOC, and an ADHOC lease without one
+     * A malformed request, IMAGE_NOT_ALLOWED, NOT_A_RELEASE_WORK_KEY: a RELEASE lease's work key does not start with rel-, or MOUNT_POLICY_NOT_ALLOWED: a mountPolicy on a lease that is not a RELEASE request's; UNKNOWN_CAPABILITY: requires names a capability other than kvm, or one twice (qits-4171). PROJECT_REQUIRED: a WORKSPACE lease whose spec.project is absent or null, because its container would see every project's session files (qits-4739). A spec.project that is no project id, or on a RELEASE or IMAGE_BUILD lease
      */
     400: ErrorBody;
     /**
@@ -1981,7 +1979,7 @@ export type EndLeaseError = EndLeaseErrors[keyof EndLeaseErrors];
 
 export type EndLeaseResponses = {
     /**
-     * The lease, ENDING or ENDED. A claimed ADHOC lease is ENDING until its holder reports it or the grace time runs out (qits-4754)
+     * The lease, ENDING or ENDED
      */
     200: Lease;
 };
@@ -2026,70 +2024,22 @@ export type GetLeaseResponses = {
 
 export type GetLeaseResponse = GetLeaseResponses[keyof GetLeaseResponses];
 
-export type ListLeaseExecsData = {
+export type EndLeaseImageBuildData = {
     body?: never;
     path: {
-        id: string;
-    };
-    query?: {
         /**
-         * A start's key (qits-3545): answers only the command that holds it, at most one. A preparer runs thousands of commands, and a caller that looks for one must not read them all
+         * The caller's own id of the build, 1 to 128 of [A-Za-z0-9._-], not . or ..
          */
-        key?: string;
-    };
-    url: '/system/api/leases/{id}/execs';
-};
-
-export type ListLeaseExecsErrors = {
-    /**
-     * A key that is not a short token
-     */
-    400: ErrorBody;
-    /**
-     * Not Authorized
-     */
-    401: ErrorBody;
-    /**
-     * Not Allowed
-     */
-    403: ErrorBody;
-    /**
-     * NO_SUCH_LEASE: no such lease, or not the caller's
-     */
-    404: ErrorBody;
-    /**
-     * LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754)
-     */
-    409: ErrorBody;
-    /**
-     * The runner did not answer in time
-     */
-    504: ErrorBody;
-};
-
-export type ListLeaseExecsError = ListLeaseExecsErrors[keyof ListLeaseExecsErrors];
-
-export type ListLeaseExecsResponses = {
-    /**
-     * The commands: with `key`, the one that holds it, or none
-     */
-    200: Array<LeaseExec>;
-};
-
-export type ListLeaseExecsResponse = ListLeaseExecsResponses[keyof ListLeaseExecsResponses];
-
-export type StartLeaseExecData = {
-    body: StartExecRequest;
-    path: {
+        buildId: string;
         id: string;
     };
     query?: never;
-    url: '/system/api/leases/{id}/execs';
+    url: '/system/api/leases/{id}/image-builds/{buildId}';
 };
 
-export type StartLeaseExecErrors = {
+export type EndLeaseImageBuildErrors = {
     /**
-     * Neither or both of argv and script, a bad environment key or value, a relative workdir, a workKey that is not rel-…, or a key that is not a short token
+     * A malformed buildId
      */
     400: ErrorBody;
     /**
@@ -2097,7 +2047,7 @@ export type StartLeaseExecErrors = {
      */
     401: ErrorBody;
     /**
-     * NOT_YOUR_LEASE: a qits:system caller's command in another's lease
+     * NOT_YOUR_LEASE: a qits:system caller's build in another's lease
      */
     403: ErrorBody;
     /**
@@ -2105,144 +2055,46 @@ export type StartLeaseExecErrors = {
      */
     404: ErrorBody;
     /**
-     * NOT_A_RELEASE_LEASE; LEASE_NOT_RUNNING; LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754); EXEC_LIMIT: 4 run already (a preparer: release.preparer-concurrency); EXEC_BUSY: in a preparer, one for the same request runs; EXEC_REFUSED: the runner refused it; TARGET_UNAVAILABLE: the runner is not connected; RELEASE_ISOLATION_UNSUPPORTED: secretFiles, and the lease's runner does not report releaseIsolation
+     * NOT_A_RELEASE_LEASE; SHARED_BUILDER_UNSUPPORTED: the lease's runner does not report sharedBuilder; TARGET_UNAVAILABLE: the runner is not connected, ask again
      */
     409: ErrorBody;
     /**
-     * DOCKER_FAILED: the runner could not start it
+     * DOCKER_FAILED: the runner could not end it, ask again
      */
     502: ErrorBody;
     /**
-     * DOCKER_TIMEOUT: the runner did not answer; the command may run, read the list
+     * RUNNER_TIMEOUT: the runner did not answer, ask again
      */
     504: ErrorBody;
 };
 
-export type StartLeaseExecError = StartLeaseExecErrors[keyof StartLeaseExecErrors];
+export type EndLeaseImageBuildError = EndLeaseImageBuildErrors[keyof EndLeaseImageBuildErrors];
 
-export type StartLeaseExecResponses = {
+export type EndLeaseImageBuildResponses = {
     /**
-     * The command a start with the same key made already, in its current state
+     * The build is over
      */
-    200: LeaseExec;
-    /**
-     * The command, RUNNING
-     */
-    201: LeaseExec;
+    204: void;
 };
 
-export type StartLeaseExecResponse = StartLeaseExecResponses[keyof StartLeaseExecResponses];
+export type EndLeaseImageBuildResponse = EndLeaseImageBuildResponses[keyof EndLeaseImageBuildResponses];
 
-export type GetLeaseExecData = {
-    body?: never;
+export type BeginLeaseImageBuildData = {
+    body: BeginLeaseImageBuildRequest;
     path: {
-        execId: string;
-        id: string;
-    };
-    query?: never;
-    url: '/system/api/leases/{id}/execs/{execId}';
-};
-
-export type GetLeaseExecErrors = {
-    /**
-     * Not Authorized
-     */
-    401: ErrorBody;
-    /**
-     * Not Allowed
-     */
-    403: ErrorBody;
-    /**
-     * NO_SUCH_EXEC, or NO_SUCH_LEASE: no such lease of the caller's
-     */
-    404: ErrorBody;
-    /**
-     * LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754)
-     */
-    409: ErrorBody;
-    /**
-     * The runner did not answer in time
-     */
-    504: ErrorBody;
-};
-
-export type GetLeaseExecError = GetLeaseExecErrors[keyof GetLeaseExecErrors];
-
-export type GetLeaseExecResponses = {
-    /**
-     * The command
-     */
-    200: LeaseExec;
-};
-
-export type GetLeaseExecResponse = GetLeaseExecResponses[keyof GetLeaseExecResponses];
-
-export type CancelLeaseExecData = {
-    body?: never;
-    path: {
-        execId: string;
-        id: string;
-    };
-    query?: never;
-    url: '/system/api/leases/{id}/execs/{execId}/cancel';
-};
-
-export type CancelLeaseExecErrors = {
-    /**
-     * Not Authorized
-     */
-    401: ErrorBody;
-    /**
-     * NOT_YOUR_LEASE: a qits:system caller's cancel in another's lease
-     */
-    403: ErrorBody;
-    /**
-     * NO_SUCH_EXEC, or NO_SUCH_LEASE: no such lease
-     */
-    404: ErrorBody;
-    /**
-     * TARGET_UNAVAILABLE; LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754)
-     */
-    409: ErrorBody;
-    /**
-     * DOCKER_FAILED
-     */
-    502: ErrorBody;
-    /**
-     * DOCKER_TIMEOUT
-     */
-    504: ErrorBody;
-};
-
-export type CancelLeaseExecError = CancelLeaseExecErrors[keyof CancelLeaseExecErrors];
-
-export type CancelLeaseExecResponses = {
-    /**
-     * The command
-     */
-    200: LeaseExec;
-};
-
-export type CancelLeaseExecResponse = CancelLeaseExecResponses[keyof CancelLeaseExecResponses];
-
-export type LeaseExecLogPageData = {
-    body?: never;
-    path: {
-        execId: string;
-        id: string;
-    };
-    query?: {
         /**
-         * The `cursor` of the page before; absent reads from the start
+         * The caller's own id of the build, 1 to 128 of [A-Za-z0-9._-], not . or ..
          */
-        cursor?: string;
+        buildId: string;
+        id: string;
     };
-    url: '/system/api/leases/{id}/execs/{execId}/log-page';
+    query?: never;
+    url: '/system/api/leases/{id}/image-builds/{buildId}';
 };
 
-export type LeaseExecLogPageErrors = {
+export type BeginLeaseImageBuildErrors = {
     /**
-     * cursor is not a byte offset
+     * A malformed buildId or a blank image
      */
     400: ErrorBody;
     /**
@@ -2250,37 +2102,37 @@ export type LeaseExecLogPageErrors = {
      */
     401: ErrorBody;
     /**
-     * NOT_YOUR_LEASE: a qits:system caller reads only its own lease's
+     * NOT_YOUR_LEASE: a qits:system caller's build in another's lease
      */
     403: ErrorBody;
     /**
-     * NO_SUCH_EXEC: no such command in the lease, or no such lease of the caller's. Never for a command the lease ran, ended or not
+     * NO_SUCH_LEASE: no such lease
      */
     404: ErrorBody;
     /**
-     * LEASE_NOT_RUNNING: the log went with the container; LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754); EXEC_LOG_WITHHELD: started with a secret its runner no longer holds (it restarted), so it cannot be redacted; EXEC_LOG_GONE: its runner holds no log for it, its container was recreated; TARGET_UNAVAILABLE: the runner is not connected, or does not hold the lease running now
+     * NOT_A_RELEASE_LEASE; LEASE_NOT_RUNNING; IMAGE_BUILD_REFUSED: the runner cannot take the build now, wait and ask again; SHARED_BUILDER_UNSUPPORTED: the lease's runner does not report sharedBuilder; TARGET_UNAVAILABLE: the runner is not connected
      */
     409: ErrorBody;
     /**
-     * DOCKER_FAILED
+     * DOCKER_FAILED: the runner could not begin it
      */
     502: ErrorBody;
     /**
-     * DOCKER_TIMEOUT
+     * RUNNER_TIMEOUT: the runner did not answer; the build may have begun, ask again with the same buildId
      */
     504: ErrorBody;
 };
 
-export type LeaseExecLogPageError = LeaseExecLogPageErrors[keyof LeaseExecLogPageErrors];
+export type BeginLeaseImageBuildError = BeginLeaseImageBuildErrors[keyof BeginLeaseImageBuildErrors];
 
-export type LeaseExecLogPageResponses = {
+export type BeginLeaseImageBuildResponses = {
     /**
-     * The page
+     * The shared builder's address, or none and why
      */
-    200: LeaseExecLogPage;
+    200: LeaseImageBuild;
 };
 
-export type LeaseExecLogPageResponse = LeaseExecLogPageResponses[keyof LeaseExecLogPageResponses];
+export type BeginLeaseImageBuildResponse = BeginLeaseImageBuildResponses[keyof BeginLeaseImageBuildResponses];
 
 export type LeaseLogPageData = {
     body?: never;
@@ -2318,7 +2170,7 @@ export type LeaseLogPageErrors = {
      */
     404: ErrorBody;
     /**
-     * NOT_A_RELEASE_LEASE: the lease is not RELEASE; LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754); TARGET_UNAVAILABLE: its target's runner is not connected
+     * NOT_A_RELEASE_LEASE: the lease is not RELEASE; TARGET_UNAVAILABLE: its target's runner is not connected
      */
     409: ErrorBody;
     /**
@@ -2372,7 +2224,7 @@ export type LeaseLogsErrors = {
      */
     404: ErrorBody;
     /**
-     * TARGET_UNAVAILABLE: its target is not connected; LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754)
+     * TARGET_UNAVAILABLE: its target is not connected
      */
     409: ErrorBody;
     /**
@@ -2507,7 +2359,7 @@ export type RefreshLeaseErrors = {
      */
     404: ErrorBody;
     /**
-     * LEASE_NOT_RUNNING: the lease is not RUNNING; LEASE_IS_ADHOC: its holder's machine runs it, not a target (qits-4754); PROJECT_SESSIONS_UNSUPPORTED: its spec names a project, and its target's runner no longer reports projectSessions (qits-4739)
+     * LEASE_NOT_RUNNING: the lease is not RUNNING; PROJECT_SESSIONS_UNSUPPORTED: its spec names a project, and its target's runner no longer reports projectSessions (qits-4739)
      */
     409: ErrorBody;
 };
@@ -2523,100 +2375,6 @@ export type RefreshLeaseResponses = {
 
 export type RefreshLeaseResponse = RefreshLeaseResponses[keyof RefreshLeaseResponses];
 
-export type ClaimLeaseData = {
-    body: ClaimLeaseRequest;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/system/api/leases/{id}/claim';
-};
-
-export type ClaimLeaseErrors = {
-    /**
-     * No claimant or no host
-     */
-    400: ErrorBody;
-    /**
-     * Not Authorized
-     */
-    401: ErrorBody;
-    /**
-     * NOT_YOUR_LEASE: the caller is not the lease's holder with their own sign-in token
-     */
-    403: ErrorBody;
-    /**
-     * NO_SUCH_LEASE: no such lease
-     */
-    404: ErrorBody;
-    /**
-     * LEASE_CLAIMED: another installation claimed it; LEASE_ENDING: its end was asked for, so stop the container and report ENDED; LEASE_NOT_RUNNING: its container EXITED or FAILED and is not started again; NOT_AN_ADHOC_LEASE: a target runs it
-     */
-    409: ErrorBody;
-    /**
-     * LEASE_ENDED: it is over; ask for a new lease
-     */
-    410: ErrorBody;
-};
-
-export type ClaimLeaseError = ClaimLeaseErrors[keyof ClaimLeaseErrors];
-
-export type ClaimLeaseResponses = {
-    /**
-     * The lease and its spec
-     */
-    200: ClaimedLease;
-};
-
-export type ClaimLeaseResponse = ClaimLeaseResponses[keyof ClaimLeaseResponses];
-
-export type ReportLeaseData = {
-    body: ReportLeaseRequest;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/system/api/leases/{id}/report';
-};
-
-export type ReportLeaseErrors = {
-    /**
-     * No claimant, an unknown state, or an exitCode out of range
-     */
-    400: ErrorBody;
-    /**
-     * Not Authorized
-     */
-    401: ErrorBody;
-    /**
-     * NOT_YOUR_LEASE: the caller is not the lease's holder with their own sign-in token
-     */
-    403: ErrorBody;
-    /**
-     * NO_SUCH_LEASE: no such lease
-     */
-    404: ErrorBody;
-    /**
-     * LEASE_NOT_CLAIMED: claim it first; LEASE_CLAIMED: another installation claimed it; NOT_AN_ADHOC_LEASE: a target runs it
-     */
-    409: ErrorBody;
-    /**
-     * LEASE_ENDED: it is over, by its owner, an operator or the grace time; stop the container
-     */
-    410: ErrorBody;
-};
-
-export type ReportLeaseError = ReportLeaseErrors[keyof ReportLeaseErrors];
-
-export type ReportLeaseResponses = {
-    /**
-     * The lease after the report. GRANTED and RUNNING become what was reported, and ENDED becomes EXITED until the owner ends the lease. ENDING stays with RUNNING and becomes ENDED with any other state. EXITED and FAILED stay
-     */
-    200: Lease;
-};
-
-export type ReportLeaseResponse = ReportLeaseResponses[keyof ReportLeaseResponses];
-
 export type ReplaceLeaseSpecData = {
     body: ReplaceLeaseSpecRequest;
     path: {
@@ -2628,7 +2386,7 @@ export type ReplaceLeaseSpecData = {
 
 export type ReplaceLeaseSpecErrors = {
     /**
-     * A malformed spec, IMAGE_NOT_ALLOWED, or MOUNT_POLICY_NOT_ALLOWED; PROJECT_REQUIRED: a WORKSPACE lease's new spec whose project is absent or null, also when the lease has none yet (qits-4739); a spec.project that is no project id, or on a RELEASE or IMAGE_BUILD lease; on an ADHOC lease also an unknown key or an image outside this platform's registry
+     * A malformed spec, IMAGE_NOT_ALLOWED, or MOUNT_POLICY_NOT_ALLOWED; PROJECT_REQUIRED: a WORKSPACE lease's new spec whose project is absent or null, also when the lease has none yet (qits-4739); a spec.project that is no project id, or on a RELEASE or IMAGE_BUILD lease
      */
     400: ErrorBody;
     /**
@@ -2644,7 +2402,7 @@ export type ReplaceLeaseSpecErrors = {
      */
     404: ErrorBody;
     /**
-     * LEASE_ENDING: it is ending or ended; LEASE_CLAIMED: an ADHOC lease whose holder claimed it (qits-4754); LEASE_IS_PREPARER; RELEASE_ISOLATION_UNSUPPORTED: a mountPolicy on a lease whose target's runner does not report releaseIsolation; PROJECT_SESSIONS_UNSUPPORTED: a spec.project on a lease whose target's runner does not report projectSessions (qits-4739)
+     * LEASE_ENDING: it is ending or ended; LEASE_IS_PREPARER; RELEASE_ISOLATION_UNSUPPORTED: a mountPolicy on a lease whose target's runner does not report releaseIsolation; PROJECT_SESSIONS_UNSUPPORTED: a spec.project on a lease whose target's runner does not report projectSessions (qits-4739)
      */
     409: ErrorBody;
 };
@@ -2659,6 +2417,60 @@ export type ReplaceLeaseSpecResponses = {
 };
 
 export type ReplaceLeaseSpecResponse = ReplaceLeaseSpecResponses[keyof ReplaceLeaseSpecResponses];
+
+export type StreamLiveData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only the leases of this slot type.
+         */
+        slotType?: SlotType;
+        /**
+         * Only the leases on this target, by its name.
+         */
+        targetId?: string;
+        /**
+         * Only the leases of this service. A service sees its own whatever it asks for.
+         */
+        ownerApp?: string;
+    };
+    url: '/system/api/live';
+};
+
+export type StreamLiveErrors = {
+    /**
+     * An unknown slotType
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: ErrorBody;
+    /**
+     * Not Allowed
+     */
+    403: ErrorBody;
+    /**
+     * No target of that name
+     */
+    404: ErrorBody;
+    /**
+     * Too many streams are open, or the service is shutting down. Try again later
+     */
+    503: ErrorBody;
+};
+
+export type StreamLiveError = StreamLiveErrors[keyof StreamLiveErrors];
+
+export type StreamLiveResponses = {
+    /**
+     * The stream. It stays open.
+     */
+    200: string;
+};
+
+export type StreamLiveResponse = StreamLiveResponses[keyof StreamLiveResponses];
 
 export type ListNodeContainersData = {
     body?: never;
@@ -3425,6 +3237,43 @@ export type ListRunnerImagePinsResponses = {
 
 export type ListRunnerImagePinsResponse = ListRunnerImagePinsResponses[keyof ListRunnerImagePinsResponses];
 
+export type ListImagesInUseData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/system/api/pins/images-in-use';
+};
+
+export type ListImagesInUseErrors = {
+    /**
+     * A malformed request
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: ErrorBody;
+    /**
+     * Not Allowed
+     */
+    403: ErrorBody;
+    /**
+     * IMAGES_IN_USE_UNREADABLE: a connected target did not say, or one that was seen within the last day never did. The list would lack its images, so there is none
+     */
+    503: ErrorBody;
+};
+
+export type ListImagesInUseError = ListImagesInUseErrors[keyof ListImagesInUseErrors];
+
+export type ListImagesInUseResponses = {
+    /**
+     * The tags and digests to keep
+     */
+    200: ImagesInUse;
+};
+
+export type ListImagesInUseResponse = ListImagesInUseResponses[keyof ListImagesInUseResponses];
+
 export type ListTargetsData = {
     body?: never;
     path?: never;
@@ -3487,7 +3336,7 @@ export type CreateTargetErrors = {
      */
     502: ErrorBody;
     /**
-     * Commissioning is off, RUNNER_PLANE_UNCONFIGURED, or no runner version is pinned; or ONBOARDING_UNAVAILABLE (error onboarding-unavailable): qits-onboarding could not mint the line's token, the target stays declared and a rotation gives a line
+     * Commissioning is off, RUNNER_PLANE_UNCONFIGURED, or no runner version is pinned
      */
     503: ErrorBody;
 };
@@ -3514,7 +3363,7 @@ export type GetTargetCapacityData = {
 
 export type GetTargetCapacityErrors = {
     /**
-     * No slotType, an unknown one, or ADHOC, which no target runs
+     * No slotType, or an unknown one
      */
     400: ErrorBody;
     /**
@@ -4549,6 +4398,53 @@ export type GreenlightTargetResponses = {
 
 export type GreenlightTargetResponse = GreenlightTargetResponses[keyof GreenlightTargetResponses];
 
+export type GetTargetDiskHistoryData = {
+    body?: never;
+    path: {
+        /**
+         * The target's name.
+         */
+        id: string;
+    };
+    query?: {
+        /**
+         * How many hours back, 1 to 240. Default 24.
+         */
+        hours?: number;
+    };
+    url: '/system/api/targets/{id}/disk-history';
+};
+
+export type GetTargetDiskHistoryErrors = {
+    /**
+     * hours is no whole number from 1 to 240
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: ErrorBody;
+    /**
+     * Not Allowed
+     */
+    403: ErrorBody;
+    /**
+     * No such target
+     */
+    404: ErrorBody;
+};
+
+export type GetTargetDiskHistoryError = GetTargetDiskHistoryErrors[keyof GetTargetDiskHistoryErrors];
+
+export type GetTargetDiskHistoryResponses = {
+    /**
+     * The target's points, oldest first; none when it sent nothing in that time
+     */
+    200: TargetDiskHistory;
+};
+
+export type GetTargetDiskHistoryResponse = GetTargetDiskHistoryResponses[keyof GetTargetDiskHistoryResponses];
+
 export type GetTargetHealthData = {
     body?: never;
     path: {
@@ -4626,6 +4522,114 @@ export type RequestTargetHealthCheckResponses = {
 };
 
 export type RequestTargetHealthCheckResponse = RequestTargetHealthCheckResponses[keyof RequestTargetHealthCheckResponses];
+
+export type PauseTargetTunnelData = {
+    body: TargetTunnelPauseRequest;
+    path: {
+        /**
+         * The target's name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/tunnel-pause';
+};
+
+export type PauseTargetTunnelErrors = {
+    /**
+     * A reason that is not one line of 1 to 200 characters, or minutes that are not 1 to 15
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: ErrorBody;
+    /**
+     * Not Allowed
+     */
+    403: ErrorBody;
+    /**
+     * No such target
+     */
+    404: ErrorBody;
+    /**
+     * NOT_IN_MAINTENANCE, TARGET_BUSY, NODE_REFUSED, RUNNER_TOO_OLD or TARGET_OFFLINE
+     */
+    409: ErrorBody;
+    /**
+     * DOCKER_FAILED: the machine did not do it, with what it said
+     */
+    502: ErrorBody;
+    /**
+     * DOCKER_TIMEOUT: no answer within 135 s. The machine may have done it; it begins no pause later than a minute after it was asked
+     */
+    504: ErrorBody;
+};
+
+export type PauseTargetTunnelError = PauseTargetTunnelErrors[keyof PauseTargetTunnelErrors];
+
+export type PauseTargetTunnelResponses = {
+    /**
+     * The tunnel goes in 5 seconds, and the way back is set
+     */
+    200: TargetTunnelPause;
+};
+
+export type PauseTargetTunnelResponse = PauseTargetTunnelResponses[keyof PauseTargetTunnelResponses];
+
+export type TakeTargetUsesAwayData = {
+    body: TargetUseOffRequest;
+    path: {
+        /**
+         * The target's name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/system/api/targets/{id}/use-off';
+};
+
+export type TakeTargetUsesAwayErrors = {
+    /**
+     * A reason that is not one line of 1 to 200 characters
+     */
+    400: ErrorBody;
+    /**
+     * Not Authorized
+     */
+    401: ErrorBody;
+    /**
+     * Not Allowed
+     */
+    403: ErrorBody;
+    /**
+     * No such target
+     */
+    404: ErrorBody;
+    /**
+     * NODE_REFUSED, RUNNER_TOO_OLD or TARGET_OFFLINE
+     */
+    409: ErrorBody;
+    /**
+     * DOCKER_FAILED: the machine did not do it, with what it said
+     */
+    502: ErrorBody;
+    /**
+     * DOCKER_TIMEOUT: no answer within 135 s. The machine may have done it
+     */
+    504: ErrorBody;
+};
+
+export type TakeTargetUsesAwayError = TakeTargetUsesAwayErrors[keyof TakeTargetUsesAwayErrors];
+
+export type TakeTargetUsesAwayResponses = {
+    /**
+     * The routes are gone
+     */
+    200: TargetUseOff;
+};
+
+export type TakeTargetUsesAwayResponse = TakeTargetUsesAwayResponses[keyof TakeTargetUsesAwayResponses];
 
 export type RequestTargetLoginCheckData = {
     body?: never;
@@ -5053,7 +5057,7 @@ export type RotateTargetRegistrationTokenErrors = {
      */
     502: ErrorBody;
     /**
-     * Commissioning is off, or RUNNER_PLANE_UNCONFIGURED; or ONBOARDING_UNAVAILABLE (error onboarding-unavailable): qits-onboarding could not revoke the previous line's token or mint the new one, and the target keeps its registration token
+     * Commissioning is off, or RUNNER_PLANE_UNCONFIGURED
      */
     503: ErrorBody;
 };
@@ -5217,7 +5221,7 @@ export type SetTargetMirrorImageData = {
 
 export type SetTargetMirrorImageErrors = {
     /**
-     * No nodeMirrorImage, or one that is not a tag of <registry>/qits/qits-mirror-node or <registry>/qits/qits-mirror-node-go
+     * No nodeMirrorImage, or one that is not a tag of <registry>/qits/qits-mirror-node-go
      */
     400: ErrorBody;
     /**

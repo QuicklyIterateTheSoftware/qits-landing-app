@@ -84,7 +84,9 @@ type Asking = 'end' | 'force' | null;
           [label]="shown().label"
           [tone]="shown().tone"
           [fieldOf]="worker()"
-          [qitsField]="{ derived: ['state', 'runState', 'activity', 'startRefusal'] }"
+          [qitsField]="{
+            derived: ['state', 'runState', 'activity', 'startRefusal', 'waitsForQuota'],
+          }"
         />
         @if (!readOnly()) {
           <div class="ml-auto flex flex-wrap gap-2">

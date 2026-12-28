@@ -1,5 +1,5 @@
 import { QitsApiError } from '@qits/angular';
-import { BUSY, ENDING, REFUSED, WORK_QUEUES } from '../../../testing/workers';
+import { AT_LIMIT, BUSY, ENDING, REFUSED, WORK_QUEUES } from '../../../testing/workers';
 import { WORK_QUEUE_SET } from './workers.operations';
 import {
   batchesInWords,
@@ -18,6 +18,9 @@ describe('workerState', () => {
   it.each([
     [BUSY, 'working'],
     [{ ...BUSY, activity: 'WAITING' }, 'waiting'],
+    [AT_LIMIT, 'waits for quota'],
+    [{ ...AT_LIMIT, state: 'ENDING' }, 'ending'],
+    [{ ...AT_LIMIT, runState: 'STOPPED' }, 'stopped'],
     [{ ...BUSY, activity: 'IDLE' }, 'idle'],
     [{ ...BUSY, activity: 'ENDED' }, 'session ended'],
     [{ ...BUSY, activity: null }, 'running'],

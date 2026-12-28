@@ -214,6 +214,9 @@ tells of a pass or of what holds an ending worker, so the page also polls both r
 that nobody made. New workers get the chosen harnesses in turn (qits-5618): `nextWorkerInWords` says
 above the settings which worker comes next and when, or why none does. A harness that nobody is signed
 in to can be chosen, and says so (`AGENT_CAPABILITIES`; the sign-in of one never probed is not known).
+Below that, `app-worker-quotas` (qits-5726, words in `core/work/quotas.ts`) shows how much of each provider's
+usage limits is used, and which one holds its harness back; a reason that "passed over" gives is not said again.
+A worker with `waitsForQuota` "waits for quota". An answer without `quotas` shows none of it.
 A qits-projects from before answers no `settings.harnesses` and no `nextWorker`, though the types say
 it does: the page hides all of it then. The plain specs answer from `src/testing/workers.ts`, typed by the contract; the
 screenshots and the pact use qits-projects' recordings.

@@ -32,6 +32,7 @@ const OPERATIONS = ['getWorkQueue', 'setWorkQueue', 'listWorkers', 'createWorker
 const STATE = 'a queue with an item in work';
 const ENDING = 'a queue with a worker that is ending';
 const SEVERAL = 'a queue with several harnesses';
+const LOW = 'a queue whose quota runs low';
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-workers-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -88,6 +89,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
     ['a queue on trial', 'DRY', 'the new worker'],
     [ENDING, 'ON', 'worker-1'],
     [SEVERAL, 'ON', 'worker-1'],
+    [LOW, 'ON', 'worker-1'],
   ])('show-work-queue: %s', (state, mode, holder) =>
     addGoldenInteraction(pact, masters, {
       provider: PROVIDER,
@@ -156,6 +158,18 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
     }).executeTest(async (server) => {
       const { data } = await at(server.url, () => WORKER_LIST.fetch({}));
       expect(data?.workers[0].heldBecause).toBeTruthy();
+    }));
+
+  it('show-workers: a worker that waits for quota says so', () =>
+    addGoldenInteraction(pact, masters, {
+      provider: PROVIDER,
+      state: LOW,
+      operationId: WORKER_LIST.operationId,
+      trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-workers' },
+      consumes: WORKER_LIST.consumes,
+    }).executeTest(async (server) => {
+      const { data } = await at(server.url, () => WORKER_LIST.fetch({}));
+      expect(data?.workers[0].waitsForQuota?.since).toBeTruthy();
     }));
 
   it('create-worker: New worker makes one', () =>

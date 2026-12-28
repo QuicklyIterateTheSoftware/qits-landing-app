@@ -62,7 +62,13 @@ export function nextWorkerInWords(
   if (!next) return '';
   if (queue.mode === 'OFF') return 'Next worker: none by itself, because the queue is off.';
   const why = next.reason ? sentence(inTickets(next.reason)) : '';
-  if (!next.harness) return why && `Next worker: none. ${why}`;
+  if (!next.harness) {
+    // The service repeats why each harness is passed over, and the page has those lines already.
+    const said =
+      next.passedOver?.length &&
+      next.passedOver.every(({ reason }) => next.reason?.includes(reason));
+    return why && `Next worker: none. ${said ? 'No chosen harness can be used now.' : why}`;
+  }
   const name = `Next worker: ${harnessName(next.harness)}`;
   if (why) return `${name}, but not yet. ${why}`;
   const left = next.itemsLeft;
@@ -111,12 +117,14 @@ export function changedSincePass(queue: Pick<WorkQueueView, 'passedAt' | 'settin
 
 /** What a worker is doing, in a word or two, and how that looks. */
 export function workerState(
-  worker: Pick<WorkerEntry, 'state' | 'runState' | 'activity' | 'startRefusal'>,
+  worker: Pick<WorkerEntry, 'state' | 'runState' | 'activity' | 'startRefusal'> &
+    Partial<Pick<WorkerEntry, 'waitsForQuota'>>,
 ): { readonly label: string; readonly tone: ChipTone } {
   if (worker.state === 'ENDED') return { label: 'ended', tone: 'neutral' };
   if (worker.state === 'ENDING') return { label: 'ending', tone: 'waiting' };
   if (worker.startRefusal) return { label: 'does not start', tone: 'failed' };
   if (worker.runState === 'STOPPED') return { label: 'stopped', tone: 'failed' };
+  if (worker.waitsForQuota) return { label: 'waits for quota', tone: 'waiting' };
   if (worker.runState === 'QUEUED' || worker.state === 'STARTED') {
     return { label: 'starting', tone: 'waiting' };
   }
@@ -209,7 +217,7 @@ const NAMED: Readonly<Record<string, string>> = {
   WORKERS_OFF: 'Workers are switched off on this platform.',
   NO_SPACE_AVAILABLE: 'No node has room for another workspace.',
   WORKER_NOT_FILLED: 'No node could put the files into its workspace.',
-  NO_HARNESS_USABLE: 'None of the harnesses chosen in the settings is signed in.',
+  NO_HARNESS_USABLE: 'None of the harnesses chosen in the settings can be used now.',
   CAPACITY_UNKNOWN: 'It is not known now whether a node has room. Try again in a moment.',
 };
 

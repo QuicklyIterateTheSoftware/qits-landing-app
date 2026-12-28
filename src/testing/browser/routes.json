@@ -5604,6 +5604,18 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a queue whose quota runs low",
+      "operationId": "getWorkQueue",
+      "route": "projects/:slug/work/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue whose quota runs low",
+      "operationId": "listWorkers",
+      "route": "projects/:slug/work/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a queue with a worker that is ending",
       "operationId": "getWorkQueue",
       "route": "projects/:slug/work/workers"

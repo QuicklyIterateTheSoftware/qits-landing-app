@@ -4,6 +4,7 @@ import type {
   PlatformWorkers,
   WorkQueue,
   WorkQueueItem,
+  WorkQueueQuota,
 } from '../app/api/projects';
 
 /**
@@ -72,12 +73,23 @@ const worker = (over: Partial<PlatformWorker>): PlatformWorker => ({
   leftOver: null,
   startRefusal: null,
   lastActivityAt: '2026-12-27T18:29:00Z',
+  waitsForQuota: null,
   openItems: [],
   ...over,
 });
 
 export const BUSY = worker({ openItems: [EXPORT, ROUND] });
 export const IDLE = worker({ activity: 'IDLE' });
+/** Stopped at the weekly limit of its provider (qits-5726). */
+export const AT_LIMIT = worker({
+  activity: 'IDLE',
+  waitsForQuota: {
+    since: '2026-12-27T18:05:00Z',
+    until: '2026-12-29T20:00:00Z',
+    window: 'WEEKLY',
+  },
+  openItems: [EXPORT, ROUND],
+});
 export const ENDING = worker({
   id: ENDING_ID,
   name: 'worker-2',
@@ -109,12 +121,55 @@ export const REFUSED = worker({
 export const WORKER_LISTS = {
   several: { enabled: true, workers: [BUSY, ENDING, REFUSED] },
   busy: { enabled: true, workers: [BUSY] },
+  atLimit: { enabled: true, workers: [AT_LIMIT] },
   none: { enabled: true, workers: [] },
   /** No worker can be made on this platform. */
   switchedOff: { enabled: false, workers: [] },
 } satisfies Record<string, PlatformWorkers>;
 
 export type WorkerListCase = keyof typeof WORKER_LISTS;
+
+const limit = (over: Partial<WorkQueueQuota>): WorkQueueQuota => ({
+  harness: 'CLAUDE',
+  group: null,
+  counts: true,
+  window: 'WEEKLY',
+  usedPercent: 44.9,
+  resetsAt: '2026-12-29T20:00:00Z',
+  reportedAt: '2026-12-27T18:28:00Z',
+  heldUntil: null,
+  heldBecause: null,
+  ...over,
+});
+
+/** Why Claude Code gets nothing: its weekly limit is used up. */
+export const WEEKLY_USED =
+  'it has used 100% of its weekly limit, so it gets no new work until 2026-12-29T20:00:00Z';
+const FIVE_HOURS_USED =
+  'it has used 62% of its 5-hour limit, so it gets no new work until 2026-12-27T19:16:00Z';
+
+/** The limits by name (qits-5726). */
+export const QUOTAS = {
+  used: limit({}),
+  usedUp: limit({
+    usedPercent: 100,
+    heldUntil: '2026-12-29T20:00:00Z',
+    heldBecause: WEEKLY_USED,
+  }),
+  /** Its reset was ten seconds ago. */
+  passed: limit({ window: 'FIVE_HOUR', usedPercent: 80, resetsAt: '2026-12-27T18:30:00Z' }),
+  gemini: limit({
+    harness: 'AGY',
+    group: 'gemini',
+    window: 'FIVE_HOUR',
+    usedPercent: 62,
+    resetsAt: '2026-12-27T21:10:00Z',
+    heldUntil: '2026-12-27T19:16:00Z',
+    heldBecause: FIVE_HOURS_USED,
+  }),
+  /** Of the models that Antigravity's workers do not use. */
+  others: limit({ harness: 'AGY', group: '3p', counts: false, usedPercent: 100, resetsAt: null }),
+} satisfies Record<string, WorkQueueQuota>;
 
 const off: WorkQueue = {
   mode: 'OFF',
@@ -133,6 +188,7 @@ const off: WorkQueue = {
   items: [],
   workers: [],
   nextWorker: { harness: null, itemsLeft: 0, passedOver: [], reason: null },
+  quotas: [],
   next: [],
   waiting: 0,
   heldUp: [],
@@ -222,6 +278,31 @@ export const WORK_QUEUES = {
       reason: null,
     },
   },
+  /** Both providers' limits hold their harness back. */
+  held: {
+    ...on,
+    settings: { ...on.settings, harnesses: ['CLAUDE', 'AGY'] },
+    workers: [
+      {
+        ...on.workers[0],
+        note: null,
+        waitsFor: 'the reset of the weekly limit at 2026-12-29 20:00 UTC',
+        waitsSince: '2026-12-27T18:05:00Z',
+      },
+    ],
+    nextWorker: {
+      harness: null,
+      itemsLeft: 0,
+      passedOver: [
+        { harness: 'CLAUDE', reason: WEEKLY_USED },
+        { harness: 'AGY', reason: FIVE_HOURS_USED },
+      ],
+      reason: `None of the harnesses chosen for workers can be used. Claude Code: ${WEEKLY_USED}; Antigravity: ${FIVE_HOURS_USED}`,
+    },
+    quotas: [QUOTAS.usedUp, QUOTAS.passed, QUOTAS.gemini, QUOTAS.others],
+  },
+  /** Off, with one limit that is known. */
+  offWithQuota: { ...off, quotas: [QUOTAS.usedUp] },
   /** Just turned on: no pass yet. */
   noPass: { ...off, mode: 'ON', settings: on.settings },
   /** On, and there is nothing to do; more wait than one answer lists in `more`. */
@@ -235,11 +316,17 @@ export const WORK_QUEUES = {
 
 export type WorkQueueCase = keyof typeof WORK_QUEUES;
 
-/** The queue as qits-projects answered it before qits-5618, without anything about a harness. */
+/** The queue as qits-projects answered it before qits-5618, without anything about a harness or a quota. */
 export function withoutHarnesses(queue: WorkQueue): WorkQueue {
-  const { nextWorker: _next, settings, ...rest } = queue;
+  const { nextWorker: _next, quotas: _quotas, settings, ...rest } = queue;
   const { harnesses: _harnesses, ...numbers } = settings;
   return { ...rest, settings: numbers } as unknown as WorkQueue;
+}
+
+/** The queue as qits-projects answered it before qits-5720, without the quotas. */
+export function withoutQuotas(queue: WorkQueue): WorkQueue {
+  const { quotas: _quotas, ...rest } = queue;
+  return rest as WorkQueue;
 }
 
 /** What the harnesses last reported: Kimi Code is signed out, and nobody probed Antigravity. */

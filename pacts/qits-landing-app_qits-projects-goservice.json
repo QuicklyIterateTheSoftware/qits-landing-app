@@ -7601,6 +7601,7 @@
             "note": null,
             "open": 0,
             "passedAt": null,
+            "quotas": [],
             "settings": {
               "changedAt": "2026-01-01T00:00:00Z",
               "changedBy": "dev",
@@ -7832,6 +7833,7 @@
             "note": "1 item is in work. The next worker comes when none is.",
             "open": 1,
             "passedAt": "2026-01-01T00:00:00Z",
+            "quotas": [],
             "settings": {
               "changedAt": "2026-01-01T00:00:00Z",
               "changedBy": "dev",
@@ -32228,6 +32230,7 @@
             "note": null,
             "open": 2,
             "passedAt": "2026-01-01T00:00:00Z",
+            "quotas": [],
             "settings": {
               "changedAt": "2026-01-01T00:00:00Z",
               "changedBy": "dana.weber",
@@ -32592,6 +32595,7 @@
             "note": null,
             "open": 0,
             "passedAt": null,
+            "quotas": [],
             "settings": {
               "changedAt": null,
               "changedBy": null,
@@ -32733,6 +32737,812 @@
       "pending": false,
       "providerStates": [
         {
+          "name": "a queue whose quota runs low",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "workerId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/projects/api/work/queue"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "actions": [
+              {
+                "at": "2026-01-01T00:00:00Z",
+                "text": "contract-00000001-1 (Export the invoices as CSV) is assigned to worker-1."
+              },
+              {
+                "at": "2026-01-01T00:00:00Z",
+                "text": "contract-00000001-1 (Export the invoices as CSV) is assigned to worker-1."
+              }
+            ],
+            "heldUp": [
+              {
+                "note": "it has a refinement room",
+                "qualifiedId": "contract-00000001-3",
+                "status": "REPORTED",
+                "title": "Sort the invoices"
+              }
+            ],
+            "items": [
+              {
+                "holder": "worker-1",
+                "qualifiedId": "contract-00000001-1",
+                "status": "REPORTED",
+                "title": "Export the invoices as CSV"
+              }
+            ],
+            "mode": "ON",
+            "next": [
+              {
+                "note": null,
+                "qualifiedId": "contract-00000001-2",
+                "returned": false,
+                "status": "REPORTED",
+                "title": "Round the totals"
+              }
+            ],
+            "nextWorker": {
+              "harness": null,
+              "itemsLeft": 0,
+              "passedOver": [
+                {
+                  "harness": "AGY",
+                  "reason": "it has used 95% of its 5-hour limit, so it gets no new work until 2026-01-01T00:00:00Z"
+                },
+                {
+                  "harness": "AGY",
+                  "reason": "it has used 95% of its 5-hour limit, so it gets no new work until 2026-01-01T00:00:00Z"
+                }
+              ],
+              "reason": "None of the harnesses chosen for workers can be used. Antigravity: it has used 95% of its 5-hour limit, so it gets no new work until 2026-01-01T00:00:00Z; Claude Code: it has used 100% of its weekly limit, so it gets no new work until 2026-01-01T00:00:00Z"
+            },
+            "note": "None of the harnesses chosen for workers can be used. Antigravity: it has used 95% of its 5-hour limit, so it gets no new work until 2026-01-01T00:00:00Z; Claude Code: it has used 100% of its weekly limit, so it gets no new work until 2026-01-01T00:00:00Z. So no further worker is created",
+            "open": 1,
+            "passedAt": "2026-01-01T00:00:00Z",
+            "quotas": [
+              {
+                "counts": false,
+                "group": "3p",
+                "harness": "AGY",
+                "heldBecause": null,
+                "heldUntil": null,
+                "reportedAt": "2026-01-01T00:00:00Z",
+                "resetsAt": null,
+                "usedPercent": 40,
+                "window": "WEEKLY"
+              },
+              {
+                "counts": true,
+                "group": "gemini",
+                "harness": "AGY",
+                "heldBecause": "it has used 95% of its 5-hour limit, so it gets no new work until 2026-01-01T00:00:00Z",
+                "heldUntil": "2026-01-01T00:00:00Z",
+                "reportedAt": "2026-01-01T00:00:00Z",
+                "resetsAt": "2026-01-01T00:00:00Z",
+                "usedPercent": 95,
+                "window": "FIVE_HOUR"
+              },
+              {
+                "counts": true,
+                "group": null,
+                "harness": "CLAUDE",
+                "heldBecause": null,
+                "heldUntil": null,
+                "reportedAt": "2026-01-01T00:00:00Z",
+                "resetsAt": "2026-01-01T00:00:00Z",
+                "usedPercent": 31.5,
+                "window": "FIVE_HOUR"
+              },
+              {
+                "counts": true,
+                "group": null,
+                "harness": "CLAUDE",
+                "heldBecause": "it has used 100% of its weekly limit, so it gets no new work until 2026-01-01T00:00:00Z",
+                "heldUntil": "2026-01-01T00:00:00Z",
+                "reportedAt": "2026-01-01T00:00:00Z",
+                "resetsAt": "2026-01-01T00:00:00Z",
+                "usedPercent": 100,
+                "window": "WEEKLY"
+              }
+            ],
+            "settings": {
+              "changedAt": "2026-01-01T00:00:00Z",
+              "changedBy": "dana.weber",
+              "harnesses": [
+                "CLAUDE",
+                "CLAUDE"
+              ],
+              "newWorkerAt": 0,
+              "perWorker": 1,
+              "workersPerWorkspace": 1
+            },
+            "waiting": 1,
+            "workers": [
+              {
+                "id": "00000000-0000-4000-8000-000000000002",
+                "note": "it has had its 1 item",
+                "waitsFor": "the reset of the weekly limit at 2099-01-03 20:00 UTC",
+                "waitsSince": "2026-01-01T00:00:00Z"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.actions": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.actions[*].at": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.actions[*].text": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.heldUp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.heldUp[*].note": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.heldUp[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.heldUp[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.heldUp[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.items": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.items[*].holder": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.items[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.items[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.items[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.mode": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.next": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.nextWorker.itemsLeft": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.nextWorker.passedOver": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.nextWorker.passedOver[*].harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.nextWorker.passedOver[*].reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.nextWorker.reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.next[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.next[*].returned": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.next[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.next[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.note": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.open": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.passedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.quotas": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.counts": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.group": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.harness": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.reportedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.usedPercent": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.window": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.counts": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.group": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.harness": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.heldBecause": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.heldUntil": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.reportedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.resetsAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.usedPercent": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.window": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.counts": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.harness": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.reportedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.resetsAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.usedPercent": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.window": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 3,
+                      "rules": {
+                        "$.counts": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.harness": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.heldBecause": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.heldUntil": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.reportedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.resetsAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.usedPercent": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.window": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "$.settings.changedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.settings.changedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.harnesses": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.settings.harnesses[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.newWorkerAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.perWorker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.workersPerWorkspace": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.waiting": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.workers[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].note": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].waitsFor": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].waitsSince": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "getWorkQueue"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-work-queue",
+            "kind": "ui",
+            "route": "projects/:slug/work/workers"
+          }
+        }
+      },
+      "description": "show-work-queue: getWorkQueue",
+      "pending": false,
+      "providerStates": [
+        {
           "name": "a queue with a worker that is ending",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
@@ -32792,6 +33602,7 @@
             "note": "1 item is in work. The next worker comes when none is.",
             "open": 1,
             "passedAt": "2026-01-01T00:00:00Z",
+            "quotas": [],
             "settings": {
               "changedAt": "2026-01-01T00:00:00Z",
               "changedBy": "dana.weber",
@@ -33219,6 +34030,7 @@
             "note": "1 item is in work. The next worker comes when none is.",
             "open": 1,
             "passedAt": "2026-01-01T00:00:00Z",
+            "quotas": [],
             "settings": {
               "changedAt": "2026-01-01T00:00:00Z",
               "changedBy": "dana.weber",
@@ -33668,6 +34480,7 @@
             "note": "1 item is in work. The next worker comes when none is.",
             "open": 1,
             "passedAt": "2026-01-01T00:00:00Z",
+            "quotas": [],
             "settings": {
               "changedAt": "2026-01-01T00:00:00Z",
               "changedBy": "dana.weber",
@@ -34087,6 +34900,243 @@
       "pending": false,
       "providerStates": [
         {
+          "name": "a queue whose quota runs low",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "workerId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/projects/api/workers"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "enabled": true,
+            "workers": [
+              {
+                "activity": "WAITING",
+                "createdAt": "2026-01-01T00:00:00Z",
+                "createdBy": null,
+                "endingAt": null,
+                "endingBy": null,
+                "harness": "CLAUDE",
+                "heldBecause": null,
+                "id": "00000000-0000-4000-8000-000000000002",
+                "lastActivityAt": "2026-01-01T00:00:00Z",
+                "name": "worker-1",
+                "node": null,
+                "openItems": [
+                  {
+                    "qualifiedId": "contract-00000001-1",
+                    "status": "REPORTED",
+                    "title": "Export the invoices as CSV"
+                  }
+                ],
+                "runState": "RUNNING",
+                "startRefusal": null,
+                "state": "WORKING",
+                "waitsForQuota": {
+                  "since": "2026-01-01T00:00:00Z",
+                  "until": "2026-01-01T00:00:00Z",
+                  "window": "WEEKLY"
+                }
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.enabled": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.workers[*].activity": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.workers[*].harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.workers[*].lastActivityAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.workers[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].openItems": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.workers[*].openItems[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].openItems[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].openItems[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].runState": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].waitsForQuota.since": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.workers[*].waitsForQuota.until": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.workers[*].waitsForQuota.window": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "listWorkers"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-workers",
+            "kind": "ui",
+            "route": "projects/:slug/work/workers"
+          }
+        }
+      },
+      "description": "show-workers: listWorkers",
+      "pending": false,
+      "providerStates": [
+        {
           "name": "a queue with a worker that is ending",
           "params": {
             "projectId": "00000000-0000-4000-8000-000000000001",
@@ -34124,7 +35174,8 @@
                 ],
                 "runState": "RUNNING",
                 "startRefusal": null,
-                "state": "ENDING"
+                "state": "ENDING",
+                "waitsForQuota": null
               }
             ]
           },
@@ -34355,7 +35406,8 @@
                 ],
                 "runState": "RUNNING",
                 "startRefusal": null,
-                "state": "WORKING"
+                "state": "WORKING",
+                "waitsForQuota": null
               }
             ]
           },
