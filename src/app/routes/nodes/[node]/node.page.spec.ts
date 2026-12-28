@@ -139,6 +139,10 @@ describe('NodePage', () => {
     expect(text('[data-container-memory]')).toBe(
       '3.00 GiB free of 5.76 GiB; container limits 0 B, everything else 2.76 GiB',
     );
+    expect(text('[data-load]')).toBe('23.7 on 12 CPUs, of the host of its container');
+    expect(text('[data-busy]')).toContain('17.3% in the last 30 s');
+    expect(text('[data-disk-wait]')).toContain('93.4% of the last 30 s');
+    expect(text('[data-cpu-wait]')).toContain('1.2% of the last 30 s');
     expect(text('[data-file-system="/"]')).toBe('/ 42% 92.0 GiB 129 GiB 233 GiB');
     expect(text('[data-file-system="/boot/efi"]')).toBe('/boot/efi 2% 6.12 MiB 505 MiB 511 MiB');
     expect(text('[data-unmeasurable="/home"]')).toBe(

@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AcceptSuggestionData, AcceptSuggestionResponse, AskAgentUpdateData, AskAgentUpdateResponse, CreateDeviceData, CreateDeviceResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, DeleteDeviceEntranceData, DeleteDeviceEntranceResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DeleteShareData, DeleteShareResponse, DeleteUsableMemoryData, DeleteUsableMemoryResponse, DismissSuggestionData, DismissSuggestionResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetDeviceConnectionData, GetDeviceConnectionResponse, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceResponse, GetDeviceResponse, GetJoinScriptData, GetNodeCleanupData, GetNodeCleanupResponse, GetNodeData, GetNodeResponse, GetServiceData, GetServiceResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListCleanupsData, ListCleanupsResponse, ListContainersData, ListContainersResponse, ListDevicesData, ListDevicesResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListNamesData, ListNamesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSharesData, ListSharesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDeviceEntranceData, PutDeviceEntranceResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutProxyData, PutProxyResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutShareData, PutShareResponse, PutShareUploadLimitData, PutShareUploadLimitResponse, PutShareUseData, PutShareUseResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, PutUsableMemoryData, PutUsableMemoryResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveDeviceData, RemoveDeviceResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionResponse, AskAgentUpdateData, AskAgentUpdateResponse, CreateDeviceData, CreateDeviceResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, DeleteDeviceEntranceData, DeleteDeviceEntranceResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DeleteShareData, DeleteShareResponse, DeleteUsableMemoryData, DeleteUsableMemoryResponse, DismissSuggestionData, DismissSuggestionResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetDeviceConnectionData, GetDeviceConnectionResponse, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceResponse, GetDeviceResponse, GetJoinScriptData, GetNodeCleanupData, GetNodeCleanupResponse, GetNodeData, GetNodeMirrorData, GetNodeMirrorResponse, GetNodeResponse, GetServiceData, GetServiceResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListCleanupsData, ListCleanupsResponse, ListContainersData, ListContainersResponse, ListDevicesData, ListDevicesResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListImagePinsData, ListImagePinsResponse, ListMirrorsData, ListMirrorsResponse, ListNamesData, ListNamesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSharesData, ListSharesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDeviceEntranceData, PutDeviceEntranceResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutNodeMirrorData, PutNodeMirrorResponse, PutProxyData, PutProxyResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutShareData, PutShareResponse, PutShareUploadLimitData, PutShareUploadLimitResponse, PutShareUseData, PutShareUseResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, PutUsableMemoryData, PutUsableMemoryResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveDeviceData, RemoveDeviceResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, ResetNodeMirrorData, ResetNodeMirrorResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, StreamLiveData, StreamLiveResponse, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
 
 /**
  * The agent that was built with this service, for a machine that joins
@@ -63,7 +63,7 @@ export const listNodesRequest = <ThrowOnError extends boolean = false>(options?:
 /**
  * What the agent of each node last measured of its machine
  *
- * Memory, processors and file systems, as the agents send them every 15 seconds. They do not count as a change: no NodesChanged tells of them.
+ * Memory, processors, load and file systems, as the agents send them every 15 seconds. They do not count as a change: no NodesChanged tells of them.
  */
 export const listNodeResourcesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListNodeResourcesData, ThrowOnError>): HttpRequest<ListNodeResourcesResponse> => (options?.client ?? client).requestOptions<ListNodeResourcesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -81,6 +81,18 @@ export const listAgentPinsRequest = <ThrowOnError extends boolean = false>(optio
     responseStyle: 'data',
     method: 'GET',
     url: '/nodes/api/pins',
+    ...options
+});
+
+/**
+ * The images that the agents run
+ *
+ * For the clean-up of the registry, which must keep them: the images of the mirrors, containers and services that the agents run or are to run, also while a node is away. The runners of qits-system have others, in GET /system/api/pins.
+ */
+export const listImagePinsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListImagePinsData, ThrowOnError>): HttpRequest<ListImagePinsResponse> => (options?.client ?? client).requestOptions<ListImagePinsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/pins/images',
     ...options
 });
 
@@ -393,6 +405,52 @@ export const getNodeCleanupRequest = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * The mirrors of all nodes
+ *
+ * For each node who runs its mirror, at which addresses containers there reach it, and whether it serves. docs/contract.md, section 23.
+ */
+export const listMirrorsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListMirrorsData, ThrowOnError>): HttpRequest<ListMirrorsResponse> => (options?.client ?? client).requestOptions<ListMirrorsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/mirrors',
+    ...options
+});
+
+/**
+ * The mirror of a node
+ */
+export const getNodeMirrorRequest = <ThrowOnError extends boolean = false>(options: Options<GetNodeMirrorData, ThrowOnError>): HttpRequest<GetNodeMirrorResponse> => (options?.client ?? client).requestOptions<GetNodeMirrorResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/nodes/{node}/mirror',
+    ...options
+});
+
+/**
+ * Say who runs the mirror of a node
+ *
+ * The mirror changes hands once no step of a release runs on the node, and its data stays. docs/contract.md, section 23, has the steps of a switch and of the way back.
+ */
+export const putNodeMirrorRequest = <ThrowOnError extends boolean = false>(options: Options<PutNodeMirrorData, ThrowOnError>): HttpRequest<PutNodeMirrorResponse> => (options?.client ?? client).requestOptions<PutNodeMirrorResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/nodes/{node}/mirror',
+    ...options
+});
+
+/**
+ * Empty a part of the mirror of a node
+ *
+ * The mirror fills it again from the platform. Containers that mount the repositories go on with those that they have, so git waits for their end.
+ */
+export const resetNodeMirrorRequest = <ThrowOnError extends boolean = false>(options: Options<ResetNodeMirrorData, ThrowOnError>): HttpRequest<ResetNodeMirrorResponse> => (options?.client ?? client).requestOptions<ResetNodeMirrorResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/nodes/api/nodes/{node}/mirror/resets',
+    ...options
+});
+
+/**
  * Say which subnet a swarm of this node is to have
  *
  * createNodeSwarm uses it, and until then it changes nothing on the node. Any node can have one, joined or not, as long as it is in no swarm. One that conflicts is stored too: settingConflicts of the answer has the conflicts.
@@ -505,6 +563,26 @@ export const dismissSuggestionRequest = <ThrowOnError extends boolean = false>(o
     responseStyle: 'data',
     method: 'POST',
     url: '/nodes/api/suggestions/{suggestion}/dismiss',
+    ...options
+});
+
+/**
+ * Every change of a container, and of the free memory of a node, as it happens (Server-Sent Events)
+ *
+ * First the present state, then a frame "ready", then each change after its commit. The data of a
+ * frame is one JSON object: {"kind":"container","id":"...","row":{...}} with a LiveContainer,
+ * {"kind":"container","id":"...","gone":true} for one that was given up and is gone,
+ * {"kind":"node","id":"...","row":{...}} with a LiveNode, {"kind":"ready"}, and {"kind":"ping"}
+ * every 25 seconds. A service gets the containers that it requested itself, by the subject of its
+ * token, and everybody else gets all. States in between can be left out, the last one never. There
+ * is no replay: after a reconnect the whole state comes again, and a container that is not in it is
+ * gone. The stream ends when the caller's token expires. Ignore a kind that you do not know. The Go
+ * module qits.wohlben.eu/nodes-control-golib reads it.
+ */
+export const streamLiveRequest = <ThrowOnError extends boolean = false>(options?: Options<StreamLiveData, ThrowOnError>): HttpRequest<StreamLiveResponse> => (options?.client ?? client).requestOptions<StreamLiveResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/live',
     ...options
 });
 
@@ -905,7 +983,7 @@ export const listNodesResource = <ThrowOnError extends boolean = false>(options?
 /**
  * What the agent of each node last measured of its machine
  *
- * Memory, processors and file systems, as the agents send them every 15 seconds. They do not count as a change: no NodesChanged tells of them.
+ * Memory, processors, load and file systems, as the agents send them every 15 seconds. They do not count as a change: no NodesChanged tells of them.
  */
 export const listNodeResourcesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListNodeResourcesData, ThrowOnError> | undefined) => httpResource<ListNodeResourcesResponse>(() => {
     const opts = options ? options() : undefined;
@@ -920,6 +998,16 @@ export const listNodeResourcesResource = <ThrowOnError extends boolean = false>(
 export const listAgentPinsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListAgentPinsData, ThrowOnError> | undefined) => httpResource<ListAgentPinsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listAgentPinsRequest(opts) : undefined;
+});
+
+/**
+ * The images that the agents run
+ *
+ * For the clean-up of the registry, which must keep them: the images of the mirrors, containers and services that the agents run or are to run, also while a node is away. The runners of qits-system have others, in GET /system/api/pins.
+ */
+export const listImagePinsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListImagePinsData, ThrowOnError> | undefined) => httpResource<ListImagePinsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listImagePinsRequest(opts) : undefined;
 });
 
 /**
@@ -1175,6 +1263,44 @@ export const getNodeCleanupResource = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * The mirrors of all nodes
+ *
+ * For each node who runs its mirror, at which addresses containers there reach it, and whether it serves. docs/contract.md, section 23.
+ */
+export const listMirrorsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListMirrorsData, ThrowOnError> | undefined) => httpResource<ListMirrorsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listMirrorsRequest(opts) : undefined;
+});
+
+/**
+ * The mirror of a node
+ */
+export const getNodeMirrorResource = <ThrowOnError extends boolean = false>(options: () => Options<GetNodeMirrorData, ThrowOnError> | undefined) => httpResource<GetNodeMirrorResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getNodeMirrorRequest(opts) : undefined;
+});
+
+/**
+ * Say who runs the mirror of a node
+ *
+ * The mirror changes hands once no step of a release runs on the node, and its data stays. docs/contract.md, section 23, has the steps of a switch and of the way back.
+ */
+export const putNodeMirrorResource = <ThrowOnError extends boolean = false>(options: () => Options<PutNodeMirrorData, ThrowOnError> | undefined) => httpResource<PutNodeMirrorResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putNodeMirrorRequest(opts) : undefined;
+});
+
+/**
+ * Empty a part of the mirror of a node
+ *
+ * The mirror fills it again from the platform. Containers that mount the repositories go on with those that they have, so git waits for their end.
+ */
+export const resetNodeMirrorResource = <ThrowOnError extends boolean = false>(options: () => Options<ResetNodeMirrorData, ThrowOnError> | undefined) => httpResource<ResetNodeMirrorResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? resetNodeMirrorRequest(opts) : undefined;
+});
+
+/**
  * Say which subnet a swarm of this node is to have
  *
  * createNodeSwarm uses it, and until then it changes nothing on the node. Any node can have one, joined or not, as long as it is in no swarm. One that conflicts is stored too: settingConflicts of the answer has the conflicts.
@@ -1268,6 +1394,24 @@ export const acceptSuggestionResource = <ThrowOnError extends boolean = false>(o
 export const dismissSuggestionResource = <ThrowOnError extends boolean = false>(options: () => Options<DismissSuggestionData, ThrowOnError> | undefined) => httpResource<DismissSuggestionResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? dismissSuggestionRequest(opts) : undefined;
+});
+
+/**
+ * Every change of a container, and of the free memory of a node, as it happens (Server-Sent Events)
+ *
+ * First the present state, then a frame "ready", then each change after its commit. The data of a
+ * frame is one JSON object: {"kind":"container","id":"...","row":{...}} with a LiveContainer,
+ * {"kind":"container","id":"...","gone":true} for one that was given up and is gone,
+ * {"kind":"node","id":"...","row":{...}} with a LiveNode, {"kind":"ready"}, and {"kind":"ping"}
+ * every 25 seconds. A service gets the containers that it requested itself, by the subject of its
+ * token, and everybody else gets all. States in between can be left out, the last one never. There
+ * is no replay: after a reconnect the whole state comes again, and a container that is not in it is
+ * gone. The stream ends when the caller's token expires. Ignore a kind that you do not know. The Go
+ * module qits.wohlben.eu/nodes-control-golib reads it.
+ */
+export const streamLiveResource = <ThrowOnError extends boolean = false>(options?: () => Options<StreamLiveData, ThrowOnError> | undefined) => httpResource<StreamLiveResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? streamLiveRequest(opts) : undefined;
 });
 
 /**

@@ -99,7 +99,7 @@ export const LIST_PATHS = [
 export type NodePathEntry = Consumed<ListNodePathsResponses[200], typeof LIST_PATHS>[number];
 
 /**
- * `NODE_RESOURCES`: the memory, CPU and storage of every target, with how old the values were when the
+ * `NODE_RESOURCES`: the memory, CPU, load and storage of every target, with how old the values were when the
  * service answered. One that has not joined, or has sent none, has none.
  */
 export const LIST_RESOURCES = [
@@ -116,6 +116,16 @@ export const LIST_RESOURCES = [
   '[].containerMemory.freeBytes',
   '[].cpu.cores',
   '[].cpu.busyPercent',
+  '[].load.seconds',
+  '[].load.average.oneMinute',
+  '[].load.average.cpus',
+  '[].load.average.of',
+  '[].load.busy.percent',
+  '[].load.busy.of',
+  '[].load.waiting.cpuPercent',
+  '[].load.waiting.ioPercent',
+  '[].load.waiting.allIoPercent',
+  '[].load.waiting.of',
   '[].fileSystems[].mountPoint',
   '[].fileSystems[].sizeBytes',
   '[].fileSystems[].usedBytes',
