@@ -156,11 +156,11 @@ importers:
         specifier: 2026.1227.42021
         version: 2026.1227.42021
       '@qits/projects-goservice-golden-masters':
-        specifier: 2026.1228.3619
-        version: 2026.1228.3619
+        specifier: 2026.1228.12938
+        version: 2026.1228.12938
       '@qits/release-golden-masters':
-        specifier: 2026.1228.2031
-        version: 2026.1228.2031
+        specifier: 2026.1228.11632
+        version: 2026.1228.11632
       '@qits/system-golden-masters':
         specifier: 2026.1227.232901
         version: 2026.1227.232901
@@ -1664,11 +1664,11 @@ packages:
   '@qits/orchestrator-golden-masters@2026.1227.42021':
     resolution: {integrity: sha512-VFdk0UMwHWcgfwqxT2PPziHJkh3jp80oQWDQCna3XNTO5/UJNAw9c63bfeZkD6d92DhKz1rz8zK2cj577bHOeA==}
 
-  '@qits/projects-goservice-golden-masters@2026.1228.3619':
-    resolution: {integrity: sha512-MDYK99idxJy+wwGMYW9DuMjb+OBkfIN5NYbPxNDwnIIH9DPZnxf6dc91Rjbrr/koTVFSY86nPkZtKSSVkCVAPA==}
+  '@qits/projects-goservice-golden-masters@2026.1228.12938':
+    resolution: {integrity: sha512-cb+Dcrsp0QLGdnUVT3QSPWiNVZ13dhUx8rlBP48XZ0o9iQJmMcRM/HLE+K2S4t6dJ4V6izcMv6ww3i7/SCxnsQ==}
 
-  '@qits/release-golden-masters@2026.1228.2031':
-    resolution: {integrity: sha512-9SsClJEUhb1EUDDRkbv8gr4qrPtI+h6G9Jqr0tCHbOadqJunCbyodq8lk3+pck6LKkG3oCGHM2fHoqaQ1AQkQg==}
+  '@qits/release-golden-masters@2026.1228.11632':
+    resolution: {integrity: sha512-XEs8ZZJbWMiki6MNtl5Q3R0v2PE9ooDqqwwYBlkkUCfmAR2i+9xnz7A22kyVT9tnIUXn3yNYMMWcR9Rz7lhEGA==}
 
   '@qits/system-golden-masters@2026.1227.232901':
     resolution: {integrity: sha512-EebvgygVm50mRDHdwoXC5bAOtvd1Qf1XdPcPPmC2q4UG9QBAsVRTnPtqAO36fyy3B2Uxd2QIkJ7rQB21bqvfyw==}
@@ -5635,9 +5635,9 @@ snapshots:
 
   '@qits/orchestrator-golden-masters@2026.1227.42021': {}
 
-  '@qits/projects-goservice-golden-masters@2026.1228.3619': {}
+  '@qits/projects-goservice-golden-masters@2026.1228.12938': {}
 
-  '@qits/release-golden-masters@2026.1228.2031': {}
+  '@qits/release-golden-masters@2026.1228.11632': {}
 
   '@qits/system-golden-masters@2026.1227.232901': {}
 
