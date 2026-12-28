@@ -209,6 +209,12 @@ describe('AgentLayout', () => {
     expect(element.querySelector('[data-leader-only]')).toBeNull();
   });
 
+  it('is titled by the agent’s session, with its own name below (qits-5785)', async () => {
+    const { element } = await openAdhoc({ sessionName: '1/2 qits-12 Fix the login' });
+    expect(element.querySelector('h1')?.textContent).toContain('Agent 1/2 qits-12 Fix the login');
+    expect(element.querySelector('[data-own-name]')?.textContent?.trim()).toBe('fox');
+  });
+
   it('gives anybody else the Overview alone, neither tabs nor verbs, and says why', async () => {
     const { harness, element, text } = await openAdhoc({ leader: SOMEBODY });
     http

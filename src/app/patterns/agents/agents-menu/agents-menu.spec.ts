@@ -24,6 +24,7 @@ import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { SelectedProject } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
 import { ActiveAgents } from '$core/workspaces/active-agents';
+import { SESSION_NAME_DELAY_MS } from '$core/workspaces/session-names';
 import { activityChip, AgentsMenu, clockTime } from './agents-menu';
 
 /**
@@ -585,6 +586,29 @@ describe('AgentsMenu', () => {
     }
     await settle();
     http.expectOne(agentsUrl).flush({ agents: [] });
+  });
+
+  it('titles an agent by its session, its own name below, and follows a change (qits-5785)', async () => {
+    const titled = (sessionName: string) => adhocAgent({ sessionName });
+    const { panel, fixture } = await render([titled('0/2 fox')]);
+    const row = () => panel.querySelector('li')?.textContent?.replace(/\s+/g, ' ').trim();
+    expect(row()).toMatch(/^0\/2 fox /);
+    expect(row()?.match(/fox/g)).toHaveLength(1);
+    vi.useFakeTimers();
+    try {
+      events.next({ name: 'EntityTransitioned', payload: '{}' } as DomainEvent);
+      await vi.advanceTimersByTimeAsync(SESSION_NAME_DELAY_MS - 1000);
+      http.expectNone(agentsUrl);
+      await vi.advanceTimersByTimeAsync(1500);
+    } finally {
+      vi.useRealTimers();
+    }
+    await settle();
+    http.expectOne(agentsUrl).flush({ agents: [titled('1/2 qits-12 Fix the login')] });
+    await settle();
+    fixture.detectChanges();
+    expect(row()).toMatch(/^1\/2 qits-12 Fix the login .*fox/);
+    expect(panel.querySelector('li a')?.getAttribute('title')).toBe('1/2 qits-12 Fix the login');
   });
 
   it('shows an ad-hoc agent by its name, with who leads it and where (qits-4758)', async () => {

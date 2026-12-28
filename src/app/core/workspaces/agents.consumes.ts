@@ -28,6 +28,8 @@ import type { Consumed } from '@qits/angular';
  */
 export const LEFT_OUT_FIELDS: ReadonlySet<string> = new Set([
   'name',
+  // Of an ad-hoc agent or a worker only, and not from a qits-workspaces before qits-5785.
+  'sessionName',
   // Also left out for an agent of a work item: the item's id names the project.
   'projectSlug',
   'adhoc',
@@ -121,6 +123,7 @@ export const LIST_SLOT_AGENTS = [
   'agents[].wrapperBranch',
   'agents[].phase',
   'agents[].name',
+  'agents[].sessionName',
   'agents[].adhoc',
   'agents[].leader',
   'agents[].host',
@@ -195,6 +198,7 @@ export const GET_AGENT = [
   'wrapperBranch',
   'phase',
   'name',
+  'sessionName',
   'kind',
   'adhoc',
   'leader',
@@ -267,6 +271,7 @@ export const LIST_ALL_ACTIVE_AGENTS = [
   'agents[].harness',
   'agents[].wrapperBranch',
   'agents[].name',
+  'agents[].sessionName',
   'agents[].adhoc',
   'agents[].leader',
   'agents[].host',

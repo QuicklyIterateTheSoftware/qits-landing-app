@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AdoptProjectRepositoryData, AdoptProjectRepositoryResponse, ArchiveRepositoryData, ArchiveRepositoryResponse, BackupResetRepositoryData, BackupResetRepositoryResponse, BackupSyncProjectRepositoriesData, BackupSyncProjectRepositoriesResponse, BackupSyncRepositoryData, BackupSyncRepositoryResponse, CollectTagsData, CollectTagsResponse, CommitFilesData, CommitFilesResponse, ContainsCommitData, ContainsCommitResponse, CreateProjectRepositoryData, CreateProjectRepositoryResponse, CreateProjectWrapperRepositoryData, CreateProjectWrapperRepositoryResponse, CreateRepositoryData, CreateRepositoryResponse, CreateTagData, CreateTagResponse, DeleteBranchData, DeleteBranchResponse, DeleteProjectRepositoriesData, DeleteProjectRepositoriesResponse, DeleteProjectRepositoryData, DeleteProjectRepositoryResponse, DeleteRepositoryBranchData, DeleteRepositoryBranchResponse, DeleteRepositoryData, DeleteRepositoryRecordData, DeleteRepositoryRecordResponse, DeleteRepositoryResponse, DescribeRepositoryData, DescribeRepositoryResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, FindIntroductionsData, FindIntroductionsResponse, GetBlobByIdData, GetBlobByIdResponse, GetBlobData, GetBlobResponse, GetBranchData, GetBranchResponse, GetCommitFileDiffData, GetCommitFileDiffResponse, GetLocData, GetLocResponse, GetRawData, GetRepositoryData, GetRepositoryFileData, GetRepositoryFileResponse, GetRepositoryNamesData, GetRepositoryNamesResponse, GetRepositoryRecordData, GetRepositoryRecordResponse, GetRepositoryResponse, GetRepositorySyncStatusData, GetRepositorySyncStatusResponse, GetRepositoryTreeData, GetRepositoryTreeResponse, GetRootTreeByIdData, GetRootTreeByIdResponse, GetRootTreeData, GetRootTreeResponse, GetSubmoduleChangesData, GetSubmoduleChangesResponse, GetSubmoduleFileDiffData, GetSubmoduleFileDiffResponse, GetTreeByIdData, GetTreeByIdResponse, GetTreeData, GetTreeResponse, ListBranchCommitsData, ListBranchCommitsResponse, ListCommitChangesData, ListCommitChangesResponse, ListGitRepositoriesData, ListGitRepositoriesResponse, ListLocData, ListLocResponse, ListProjectRepositoryRecordsData, ListProjectRepositoryRecordsResponse, ListRepositoriesData, ListRepositoriesResponse, ListRepositoryBackupResetsData, ListRepositoryBackupResetsResponse, ListRepositoryBranchesData, ListRepositoryBranchesResponse, ListRepositoryRecordsData, ListRepositoryRecordsResponse, ListTagsData, ListTagsResponse, MeasureCommitSubjectsData, MeasureCommitSubjectsResponse, MergeBranchesData, MergeBranchesResponse, PutRepositoryNamesData, PutRepositoryNamesResponse, PutRepositoryRecordData, PutRepositoryRecordResponse, ReconcileProjectRepositoriesData, ReconcileProjectRepositoriesResponse, RenameProjectRepositoryData, RenameProjectRepositoryResponse, RepositoryExistsData, ResolveRepositoryRecordNameData, ResolveRepositoryRecordNameResponse, RestoreProjectRepositoryData, RestoreProjectRepositoryResponse, SetProjectRepositoryMainBranchData, SetProjectRepositoryMainBranchResponse, SetRepositoryShortSlugData, SetRepositoryShortSlugResponse, UnarchiveRepositoryData, UnarchiveRepositoryResponse } from '../types.gen';
+import type { AdoptProjectRepositoryData, AdoptProjectRepositoryResponse, ArchiveRepositoryData, ArchiveRepositoryResponse, BackupResetRepositoryData, BackupResetRepositoryResponse, BackupSyncProjectRepositoriesData, BackupSyncProjectRepositoriesResponse, BackupSyncRepositoryData, BackupSyncRepositoryResponse, CollectTagsData, CollectTagsResponse, CommitFilesData, CommitFilesResponse, ContainsCommitData, ContainsCommitResponse, CreateProjectRepositoryData, CreateProjectRepositoryResponse, CreateProjectWrapperRepositoryData, CreateProjectWrapperRepositoryResponse, CreateRepositoryData, CreateRepositoryResponse, CreateTagData, CreateTagResponse, DeleteBranchData, DeleteBranchResponse, DeleteProjectRepositoriesData, DeleteProjectRepositoriesResponse, DeleteProjectRepositoryData, DeleteProjectRepositoryResponse, DeleteRepositoryBranchData, DeleteRepositoryBranchResponse, DeleteRepositoryData, DeleteRepositoryRecordData, DeleteRepositoryRecordResponse, DeleteRepositoryResponse, DescribeRepositoryData, DescribeRepositoryResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, FindIntroductionsData, FindIntroductionsResponse, GetBlobByIdData, GetBlobByIdResponse, GetBlobData, GetBlobResponse, GetBranchData, GetBranchResponse, GetCommitFileDiffData, GetCommitFileDiffResponse, GetLocData, GetLocResponse, GetProjectBackupAddressData, GetProjectBackupAddressResponse, GetRawData, GetRepositoryData, GetRepositoryFileData, GetRepositoryFileResponse, GetRepositoryNamesData, GetRepositoryNamesResponse, GetRepositoryRecordData, GetRepositoryRecordResponse, GetRepositoryResponse, GetRepositorySyncStatusData, GetRepositorySyncStatusResponse, GetRepositoryTreeData, GetRepositoryTreeResponse, GetRootTreeByIdData, GetRootTreeByIdResponse, GetRootTreeData, GetRootTreeResponse, GetSubmoduleChangesData, GetSubmoduleChangesResponse, GetSubmoduleFileDiffData, GetSubmoduleFileDiffResponse, GetTreeByIdData, GetTreeByIdResponse, GetTreeData, GetTreeResponse, ListBaselinePinsData, ListBaselinePinsResponse, ListBranchCommitsData, ListBranchCommitsResponse, ListCommitChangesData, ListCommitChangesResponse, ListGitRepositoriesData, ListGitRepositoriesResponse, ListLocData, ListLocResponse, ListProjectRepositoryRecordsData, ListProjectRepositoryRecordsResponse, ListRepositoriesData, ListRepositoriesResponse, ListRepositoryBackupResetsData, ListRepositoryBackupResetsResponse, ListRepositoryBranchesData, ListRepositoryBranchesResponse, ListRepositoryRecordsData, ListRepositoryRecordsResponse, ListTagsData, ListTagsResponse, MeasureCommitSubjectsData, MeasureCommitSubjectsResponse, MergeBranchesData, MergeBranchesResponse, PutRepositoryNamesData, PutRepositoryNamesResponse, PutRepositoryRecordData, PutRepositoryRecordResponse, ReconcileProjectRepositoriesData, ReconcileProjectRepositoriesResponse, RemoveProjectBackupAddressData, RemoveProjectBackupAddressResponse, RenameProjectRepositoryData, RenameProjectRepositoryResponse, RepositoryExistsData, ResolveRepositoryRecordNameData, ResolveRepositoryRecordNameResponse, RestoreProjectRepositoryData, RestoreProjectRepositoryResponse, SetProjectBackupAddressData, SetProjectBackupAddressResponse, SetProjectRepositoryMainBranchData, SetProjectRepositoryMainBranchResponse, SetRepositoryShortSlugData, SetRepositoryShortSlugResponse, UnarchiveRepositoryData, UnarchiveRepositoryResponse } from '../types.gen';
 
 /**
  * Every repository this host serves, by storage id, sorted
@@ -151,7 +151,7 @@ export const listLocRequest = <ThrowOnError extends boolean = false>(options?: O
 /**
  * Delete every repository of a project
  *
- * What a project's delete does to its repositories (qits-projects' project delete, deleteInternal on each): every bare, name and row of the project, the wrapper last. confirm must be the project's slug. Refused, with nothing deleted, while a remote sign-in terminal is open on one of them or another project's wrapper .gitmodules points at one (its url folded against that wrapper's clone url is /git/<slug>/<name> or /git/<id> on a qits git host). No other project's repository is touched.
+ * What a project's delete does to its repositories (qits-projects' project delete, deleteInternal on each): every bare, name and row of the project, the wrapper last. confirm must be the project's slug. Refused, with nothing deleted, while a remote sign-in terminal is open on one of them or another project's wrapper .gitmodules points at one (its url folded against that wrapper's clone url is /git/<slug>/<name> or /git/<id> on a qits git host). No other project's repository is touched. RepositoryDeleted is published for each one.
  */
 export const deleteProjectRepositoriesRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteProjectRepositoriesData, ThrowOnError>): HttpRequest<DeleteProjectRepositoriesResponse> => (options?.client ?? client).requestOptions<DeleteProjectRepositoriesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -243,6 +243,42 @@ export const reconcileProjectRepositoriesRequest = <ThrowOnError extends boolean
 });
 
 /**
+ * End the copies of the project's repositories
+ *
+ * Without confirm nothing is changed and the answer says which copies would stop. With it every repository of the project loses its backup address, archived ones too, with who decided it and why recorded for each. Nothing is deleted on the forge. A backup that runs already ends.
+ */
+export const removeProjectBackupAddressRequest = <ThrowOnError extends boolean = false>(options: Options<RemoveProjectBackupAddressData, ThrowOnError>): HttpRequest<RemoveProjectBackupAddressResponse> => (options?.client ?? client).requestOptions<RemoveProjectBackupAddressResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/githost/api/projects/{project}/backup-address',
+    ...options
+});
+
+/**
+ * Where the project's wrapper is backed up
+ *
+ * The address of the wrapper's copy, the sign-in the project's copies use, and who set or removed the address.
+ */
+export const getProjectBackupAddressRequest = <ThrowOnError extends boolean = false>(options: Options<GetProjectBackupAddressData, ThrowOnError>): HttpRequest<GetProjectBackupAddressResponse> => (options?.client ?? client).requestOptions<GetProjectBackupAddressResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/githost/api/projects/{project}/backup-address',
+    ...options
+});
+
+/**
+ * Set where the project's wrapper is backed up, and with it the project's other repositories
+ *
+ * Without confirm nothing is changed and the answer says what would be copied. The address is checked as a repository's is (a plain https url, no credentials, query or dot segments) and has to be on the forge of the wrapper's present address, or without one on the forge the platform is configured for. The copy has to be reachable, empty or of our history, and take a push. With confirm the address is stored with who decided it and why, each repository the wrapper declares gets its own next to it when its copy passes the same check, and a first backup of each is queued.
+ */
+export const setProjectBackupAddressRequest = <ThrowOnError extends boolean = false>(options: Options<SetProjectBackupAddressData, ThrowOnError>): HttpRequest<SetProjectBackupAddressResponse> => (options?.client ?? client).requestOptions<SetProjectBackupAddressResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/githost/api/projects/{project}/backup-address',
+    ...options
+});
+
+/**
  * The repository row a project-scoped name addresses
  *
  * repository.name is the name the row has; the asked one can be another of its names.
@@ -289,7 +325,7 @@ export const getRepositoryRequest = <ThrowOnError extends boolean = false>(optio
 /**
  * Rename a repository
  *
- * The repository answers to the new name alone; its wrapper entry and gitlink move to components/<component>/<new name> in one commit, and RepositoryRenamed is published. The wrapper repository itself is refused.
+ * The repository answers to the new name alone; its wrapper entry and gitlink move to components/<component>/<new name> in one commit, and RepositoryRenamed is published. The wrapper repository itself is refused, and so is a new name while a release request of the repository is open. Its own name again changes nothing and asks nobody.
  */
 export const renameProjectRepositoryRequest = <ThrowOnError extends boolean = false>(options: Options<RenameProjectRepositoryData, ThrowOnError>): HttpRequest<RenameProjectRepositoryResponse> => (options?.client ?? client).requestOptions<RenameProjectRepositoryResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -324,6 +360,8 @@ export const listRepositoryBranchesRequest = <ThrowOnError extends boolean = fal
 
 /**
  * Delete a branch
+ *
+ * Deletes the branch and announces it as SCMDeleteBranch, with the commit it was at. With keep=true the commit is kept in the same step as refs/qits/given-up/<branch>/<commit>: no garbage collection takes it, no branch list shows it, no push can move it. To take the branch back, fetch that ref and push it as the branch. Asked again with the same expectedSha, after the branch is gone and its commit is kept, the answer is 204 again, with no second event.
  */
 export const deleteBranchRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteBranchData, ThrowOnError>): HttpRequest<DeleteBranchResponse> => (options?.client ?? client).requestOptions<DeleteBranchResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -557,7 +595,7 @@ export const backupSyncProjectRepositoriesRequest = <ThrowOnError extends boolea
 /**
  * Reset this repository's backup twin whose main the backup cannot push to
  *
- * Reads the twin's main and pushes ours onto it, atomically and under the repository's backup lock. A twin with no main, at ours or behind ours is fast-forwarded (FAST_FORWARD, no force). A twin whose main shares no commit with ours has its main force-updated under a lease on the sha read, tags without force (UNRELATED_RESET). A twin ahead of ours or diverged from a common base is refused and nothing is pushed. Only a person (a person's qits CLI token holding qits:admin or qits:admin-agent), the platform's delivery desk (recorded under its subject) or qits:system. Other bearers answer 403.
+ * Reads the twin's main and pushes ours onto it, atomically and under the repository's backup lock. A twin with no main, at ours or behind ours is fast-forwarded (FAST_FORWARD, no force). A twin whose main shares no commit with ours has its main force-updated under a lease on the sha read, tags without force (UNRELATED_RESET). A twin ahead of ours or diverged from a common base is refused and nothing is pushed. Only a person (a person's qits CLI token holding qits:admin or qits:admin-agent), an admin agent (its own token, recorded as agent:<its id>), the platform's delivery desk (recorded under its subject) or qits:system. Other bearers answer 403.
  */
 export const backupResetRepositoryRequest = <ThrowOnError extends boolean = false>(options: Options<BackupResetRepositoryData, ThrowOnError>): HttpRequest<BackupResetRepositoryResponse> => (options?.client ?? client).requestOptions<BackupResetRepositoryResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -623,6 +661,18 @@ export const collectTagsRequest = <ThrowOnError extends boolean = false>(options
     responseStyle: 'data',
     method: 'POST',
     url: '/githost/api/gc/tags',
+    ...options
+});
+
+/**
+ * List the test baselines a kept release or a branch names
+ *
+ * The SHA-256 of every baseline that a .baselines***.ref file names in the tree of a kept ref: every branch, every tag that is no release tag, and every release tag that collectTags keeps for a reason other than its age or a pin on its pacts (<consumer>-pacts-<provider>). qits-artifacts keeps these and collects the rest. The body's pins are those of collectTags. It changes nothing. A repository, ref, tree or .ref file that cannot be read is an error, never a shorter list.
+ */
+export const listBaselinePinsRequest = <ThrowOnError extends boolean = false>(options: Options<ListBaselinePinsData, ThrowOnError>): HttpRequest<ListBaselinePinsResponse> => (options?.client ?? client).requestOptions<ListBaselinePinsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/githost/api/gc/baseline-pins',
     ...options
 });
 
@@ -801,7 +851,7 @@ export const listLocResource = <ThrowOnError extends boolean = false>(options?: 
 /**
  * Delete every repository of a project
  *
- * What a project's delete does to its repositories (qits-projects' project delete, deleteInternal on each): every bare, name and row of the project, the wrapper last. confirm must be the project's slug. Refused, with nothing deleted, while a remote sign-in terminal is open on one of them or another project's wrapper .gitmodules points at one (its url folded against that wrapper's clone url is /git/<slug>/<name> or /git/<id> on a qits git host). No other project's repository is touched.
+ * What a project's delete does to its repositories (qits-projects' project delete, deleteInternal on each): every bare, name and row of the project, the wrapper last. confirm must be the project's slug. Refused, with nothing deleted, while a remote sign-in terminal is open on one of them or another project's wrapper .gitmodules points at one (its url folded against that wrapper's clone url is /git/<slug>/<name> or /git/<id> on a qits git host). No other project's repository is touched. RepositoryDeleted is published for each one.
  */
 export const deleteProjectRepositoriesResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteProjectRepositoriesData, ThrowOnError> | undefined) => httpResource<DeleteProjectRepositoriesResponse>(() => {
     const opts = options ? options() : undefined;
@@ -877,6 +927,36 @@ export const reconcileProjectRepositoriesResource = <ThrowOnError extends boolea
 });
 
 /**
+ * End the copies of the project's repositories
+ *
+ * Without confirm nothing is changed and the answer says which copies would stop. With it every repository of the project loses its backup address, archived ones too, with who decided it and why recorded for each. Nothing is deleted on the forge. A backup that runs already ends.
+ */
+export const removeProjectBackupAddressResource = <ThrowOnError extends boolean = false>(options: () => Options<RemoveProjectBackupAddressData, ThrowOnError> | undefined) => httpResource<RemoveProjectBackupAddressResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? removeProjectBackupAddressRequest(opts) : undefined;
+});
+
+/**
+ * Where the project's wrapper is backed up
+ *
+ * The address of the wrapper's copy, the sign-in the project's copies use, and who set or removed the address.
+ */
+export const getProjectBackupAddressResource = <ThrowOnError extends boolean = false>(options: () => Options<GetProjectBackupAddressData, ThrowOnError> | undefined) => httpResource<GetProjectBackupAddressResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getProjectBackupAddressRequest(opts) : undefined;
+});
+
+/**
+ * Set where the project's wrapper is backed up, and with it the project's other repositories
+ *
+ * Without confirm nothing is changed and the answer says what would be copied. The address is checked as a repository's is (a plain https url, no credentials, query or dot segments) and has to be on the forge of the wrapper's present address, or without one on the forge the platform is configured for. The copy has to be reachable, empty or of our history, and take a push. With confirm the address is stored with who decided it and why, each repository the wrapper declares gets its own next to it when its copy passes the same check, and a first backup of each is queued.
+ */
+export const setProjectBackupAddressResource = <ThrowOnError extends boolean = false>(options: () => Options<SetProjectBackupAddressData, ThrowOnError> | undefined) => httpResource<SetProjectBackupAddressResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? setProjectBackupAddressRequest(opts) : undefined;
+});
+
+/**
  * The repository row a project-scoped name addresses
  *
  * repository.name is the name the row has; the asked one can be another of its names.
@@ -915,7 +995,7 @@ export const getRepositoryResource = <ThrowOnError extends boolean = false>(opti
 /**
  * Rename a repository
  *
- * The repository answers to the new name alone; its wrapper entry and gitlink move to components/<component>/<new name> in one commit, and RepositoryRenamed is published. The wrapper repository itself is refused.
+ * The repository answers to the new name alone; its wrapper entry and gitlink move to components/<component>/<new name> in one commit, and RepositoryRenamed is published. The wrapper repository itself is refused, and so is a new name while a release request of the repository is open. Its own name again changes nothing and asks nobody.
  */
 export const renameProjectRepositoryResource = <ThrowOnError extends boolean = false>(options: () => Options<RenameProjectRepositoryData, ThrowOnError> | undefined) => httpResource<RenameProjectRepositoryResponse>(() => {
     const opts = options ? options() : undefined;
@@ -944,6 +1024,8 @@ export const listRepositoryBranchesResource = <ThrowOnError extends boolean = fa
 
 /**
  * Delete a branch
+ *
+ * Deletes the branch and announces it as SCMDeleteBranch, with the commit it was at. With keep=true the commit is kept in the same step as refs/qits/given-up/<branch>/<commit>: no garbage collection takes it, no branch list shows it, no push can move it. To take the branch back, fetch that ref and push it as the branch. Asked again with the same expectedSha, after the branch is gone and its commit is kept, the answer is 204 again, with no second event.
  */
 export const deleteBranchResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteBranchData, ThrowOnError> | undefined) => httpResource<DeleteBranchResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1135,7 +1217,7 @@ export const backupSyncProjectRepositoriesResource = <ThrowOnError extends boole
 /**
  * Reset this repository's backup twin whose main the backup cannot push to
  *
- * Reads the twin's main and pushes ours onto it, atomically and under the repository's backup lock. A twin with no main, at ours or behind ours is fast-forwarded (FAST_FORWARD, no force). A twin whose main shares no commit with ours has its main force-updated under a lease on the sha read, tags without force (UNRELATED_RESET). A twin ahead of ours or diverged from a common base is refused and nothing is pushed. Only a person (a person's qits CLI token holding qits:admin or qits:admin-agent), the platform's delivery desk (recorded under its subject) or qits:system. Other bearers answer 403.
+ * Reads the twin's main and pushes ours onto it, atomically and under the repository's backup lock. A twin with no main, at ours or behind ours is fast-forwarded (FAST_FORWARD, no force). A twin whose main shares no commit with ours has its main force-updated under a lease on the sha read, tags without force (UNRELATED_RESET). A twin ahead of ours or diverged from a common base is refused and nothing is pushed. Only a person (a person's qits CLI token holding qits:admin or qits:admin-agent), an admin agent (its own token, recorded as agent:<its id>), the platform's delivery desk (recorded under its subject) or qits:system. Other bearers answer 403.
  */
 export const backupResetRepositoryResource = <ThrowOnError extends boolean = false>(options: () => Options<BackupResetRepositoryData, ThrowOnError> | undefined) => httpResource<BackupResetRepositoryResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1190,6 +1272,16 @@ export const unarchiveRepositoryResource = <ThrowOnError extends boolean = false
 export const collectTagsResource = <ThrowOnError extends boolean = false>(options: () => Options<CollectTagsData, ThrowOnError> | undefined) => httpResource<CollectTagsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? collectTagsRequest(opts) : undefined;
+});
+
+/**
+ * List the test baselines a kept release or a branch names
+ *
+ * The SHA-256 of every baseline that a .baselines***.ref file names in the tree of a kept ref: every branch, every tag that is no release tag, and every release tag that collectTags keeps for a reason other than its age or a pin on its pacts (<consumer>-pacts-<provider>). qits-artifacts keeps these and collects the rest. The body's pins are those of collectTags. It changes nothing. A repository, ref, tree or .ref file that cannot be read is an error, never a shorter list.
+ */
+export const listBaselinePinsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListBaselinePinsData, ThrowOnError> | undefined) => httpResource<ListBaselinePinsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listBaselinePinsRequest(opts) : undefined;
 });
 
 /**

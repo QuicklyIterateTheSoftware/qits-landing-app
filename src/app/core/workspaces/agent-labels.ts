@@ -197,6 +197,23 @@ export function agentName(agent: {
   return agent.entityId?.trim() || agent.name?.trim() || agent.agentId || '';
 }
 
+/** The fields an agent's title is read from. */
+type Titled = Parameters<typeof agentName>[0] & { readonly sessionName?: string | null };
+
+/**
+ * An agent's title (qits-5785): what its session is called, as qits-workspaces says it, for an ad-hoc
+ * agent and a worker (`1/2 qits-12 Fix the login`, `1/3 adhoc-red-fox`); {@link agentName} for any other.
+ */
+export function agentTitle(agent: Titled): string {
+  return agent.sessionName?.trim() || agentName(agent);
+}
+
+/** The agent's own name, which commands and mentions need, where its title does not have it. */
+export function nameBesideTitle(agent: Titled): string | undefined {
+  const name = agent.name?.trim();
+  return agent.sessionName?.trim() && name && !agentTitle(agent).includes(name) ? name : undefined;
+}
+
 /** The agent fields what it waits on is read from: its item, and what it does. */
 export interface NeedsAgent {
   readonly entityId?: string | null;

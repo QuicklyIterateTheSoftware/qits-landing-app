@@ -74,6 +74,12 @@ describe('ProjectSetupPage', () => {
       .expectOne(`/projects/api/projects/${project.slug}`)
       .flush(goldenMaster('a project exists', 'getProject'));
     await refresh();
+    http
+      .expectOne(`/githost/api/projects/${project.slug}/backup-address`)
+      .flush(
+        githostGoldenMaster('a project whose wrapper can get a copy', 'getProjectBackupAddress'),
+      );
+    await refresh();
     const element = harness.routeNativeElement as HTMLElement;
     const button = (label: string) =>
       Array.from(element.querySelectorAll('button')).find(

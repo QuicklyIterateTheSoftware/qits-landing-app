@@ -129,7 +129,9 @@ again after an event naming an issue of any project (`mayNameIssue`); a project 
 REFINED work (`status=REFINED`). The work
 item page its own data when the event names the item (`entities[].qualifiedId`), and again after
 `EntityCommented` naming it (`qualifiedId`; qits-1660). `WorkspaceActivity` (the work
-pages' open workspaces and ACTIVE agents) follows qits-workspaces' agent events (`ACTIVE_AGENT_EVENTS`), not `EntityTransitioned`. The
+pages' open workspaces and ACTIVE agents) follows qits-workspaces' agent events (`ACTIVE_AGENT_EVENTS`), not `EntityTransitioned`. No event
+says that an agent's title changed (`sessionName`, qits-5785): `followSessionNames` reads the agents again
+15 s after `EntityAssigned` and `EntityTransitioned`. The
 Orchestrator process page follows qits-orchestrator's `PROCESS_RUN_EVENTS`
 (`core/orchestrator/process-events.ts`): its runs by `kind`, the shown run by `runId`
 (`ofProcess`, `ofRun`; qits-2472); the steps of a running run by the clock above. The refinement room

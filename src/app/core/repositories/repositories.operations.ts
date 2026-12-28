@@ -3,12 +3,18 @@ import {
   backupSyncProjectRepositories,
   createProjectRepository,
   deleteProjectRepository,
+  getProjectBackupAddress,
   reconcileProjectRepositories,
+  removeProjectBackupAddress,
+  setProjectBackupAddress,
 } from '../../api/githost';
 import {
+  BACKUP_ADDRESS_REFUSAL,
   BACKUP_SYNC_PROJECT,
+  CHANGE_BACKUP_ADDRESS,
   CREATE_PROJECT_REPOSITORY,
   CREATE_REPOSITORY_REFUSAL,
+  GET_BACKUP_ADDRESS,
   RECONCILE_PROJECT_REPOSITORIES,
 } from './repositories.consumes';
 
@@ -74,4 +80,40 @@ export const RECONCILE_REPOSITORIES = qitsOperation({
   method: 'POST',
   call: reconcileProjectRepositories,
   consumes: RECONCILE_PROJECT_REPOSITORIES,
+});
+
+/** Where the project's wrapper is backed up (`getProjectBackupAddress`, qits-5776). */
+export const BACKUP_ADDRESS = qitsOperation({
+  provider: 'qits-githost-goservice',
+  operationId: 'getProjectBackupAddress',
+  method: 'GET',
+  call: getProjectBackupAddress,
+  consumes: GET_BACKUP_ADDRESS,
+});
+
+/**
+ * Sets where the project's wrapper is backed up, and so its other repositories
+ * (`setProjectBackupAddress`, qits-5776). Without `confirm` it changes nothing and answers what
+ * would be copied. A refusal carries the service's sentence as `detail`.
+ */
+export const SET_BACKUP_ADDRESS = qitsOperation({
+  provider: 'qits-githost-goservice',
+  operationId: 'setProjectBackupAddress',
+  method: 'PUT',
+  call: setProjectBackupAddress,
+  consumes: CHANGE_BACKUP_ADDRESS,
+  errorConsumes: BACKUP_ADDRESS_REFUSAL,
+});
+
+/**
+ * Ends the project's copies (`removeProjectBackupAddress`, qits-5776); what is on the forge stays.
+ * Without `confirm` it changes nothing and answers which would end.
+ */
+export const REMOVE_BACKUP_ADDRESS = qitsOperation({
+  provider: 'qits-githost-goservice',
+  operationId: 'removeProjectBackupAddress',
+  method: 'DELETE',
+  call: removeProjectBackupAddress,
+  consumes: CHANGE_BACKUP_ADDRESS,
+  errorConsumes: BACKUP_ADDRESS_REFUSAL,
 });

@@ -663,6 +663,386 @@
         "references": {
           "qits-call": {
             "app": "qits-githost-goservice",
+            "operationId": "setProjectBackupAddress"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "preview-backup-address",
+            "kind": "ui",
+            "route": "projects/:slug/setup"
+          }
+        }
+      },
+      "description": "preview-backup-address: setProjectBackupAddress",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project whose wrapper can get a copy",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "projectSlug": "contract",
+            "refusedRepoName": "qits-release-service",
+            "repoName": "qits-ci-service",
+            "wrapperRepoName": "contract-contract"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "backupUrl": "https://forge.example.test/contract/contract-contract.git",
+            "reason": "a copy outside of the platform"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/githost/api/projects/${projectSlug}/backup-address",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/githost/api/projects/contract/backup-address$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/githost/api/projects/contract/backup-address"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "backupUrl": "https://forge.example.test/contract/contract-contract.git",
+            "preview": true,
+            "repositories": [
+              {
+                "backupUrl": "https://forge.example.test/contract/contract-contract.git",
+                "detail": null,
+                "outcome": "COPIED",
+                "previousBackupUrl": null,
+                "repository": "contract-contract"
+              },
+              {
+                "backupUrl": null,
+                "detail": "https://forge.example.test/contract/qits-release-service.git has a main that shares no history with ours, so it is another repository or was created with a first commit. Take an empty one.",
+                "outcome": "NOT_COPIED",
+                "previousBackupUrl": null,
+                "repository": "qits-release-service"
+              }
+            ],
+            "signIn": {
+              "detail": "The copies use the project's own token, by the route 'backup-git' of the wrapper's .config/qits/egress.yml. The token is the setting QITS_EGRESS_SECRET_PROJECT_CONTRACT_GITHUB_BACKUP of qits-egress-goservice, which reads it when it starts. It has to be allowed to write to every repository that is copied."
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.backupUrl": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.preview": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositories": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.backupUrl": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.outcome": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.detail": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.outcome": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "$.signIn.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-githost-goservice",
+            "operationId": "removeProjectBackupAddress"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "preview-backup-removal",
+            "kind": "ui",
+            "route": "projects/:slug/setup"
+          }
+        }
+      },
+      "description": "preview-backup-removal: removeProjectBackupAddress",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project whose wrapper has a copy",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "projectSlug": "contract",
+            "refusedRepoName": "qits-release-service",
+            "repoName": "qits-ci-service",
+            "wrapperRepoName": "contract-contract"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "reason": "the organisation closes"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/githost/api/projects/${projectSlug}/backup-address",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/githost/api/projects/contract/backup-address$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/githost/api/projects/contract/backup-address"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "backupUrl": null,
+            "preview": true,
+            "repositories": [
+              {
+                "backupUrl": null,
+                "detail": null,
+                "outcome": "STOPPED",
+                "previousBackupUrl": "https://forge.example.test/contract/contract-contract.git",
+                "repository": "contract-contract"
+              },
+              {
+                "backupUrl": null,
+                "detail": null,
+                "outcome": "STOPPED",
+                "previousBackupUrl": "https://forge.example.test/contract/contract-contract.git",
+                "repository": "contract-contract"
+              }
+            ],
+            "signIn": {
+              "detail": "The copies use the project's own token, by the route 'backup-git' of the wrapper's .config/qits/egress.yml. The token is the setting QITS_EGRESS_SECRET_PROJECT_CONTRACT_GITHUB_BACKUP of qits-egress-goservice, which reads it when it starts. It has to be allowed to write to every repository that is copied."
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.preview": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositories": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.repositories[*].outcome": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositories[*].previousBackupUrl": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositories[*].repository": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.signIn.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-githost-goservice",
             "operationId": "reconcileProjectRepositories"
           },
           "qits-trigger": {
@@ -865,6 +1245,180 @@
         "references": {
           "qits-call": {
             "app": "qits-githost-goservice",
+            "operationId": "removeProjectBackupAddress"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "remove-backup-address",
+            "kind": "ui",
+            "route": "projects/:slug/setup"
+          }
+        }
+      },
+      "description": "remove-backup-address: removeProjectBackupAddress",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project whose wrapper loses its copy",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "projectSlug": "contract",
+            "refusedRepoName": "qits-release-service",
+            "repoName": "qits-ci-service",
+            "wrapperRepoName": "contract-contract"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "confirm": true,
+            "reason": "the organisation closes"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/githost/api/projects/${projectSlug}/backup-address",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/githost/api/projects/contract/backup-address$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/githost/api/projects/contract/backup-address"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "backupUrl": null,
+            "preview": false,
+            "repositories": [
+              {
+                "backupUrl": null,
+                "detail": null,
+                "outcome": "STOPPED",
+                "previousBackupUrl": "https://forge.example.test/contract/contract-contract.git",
+                "repository": "contract-contract"
+              },
+              {
+                "backupUrl": null,
+                "detail": null,
+                "outcome": "STOPPED",
+                "previousBackupUrl": "https://forge.example.test/contract/contract-contract.git",
+                "repository": "contract-contract"
+              }
+            ],
+            "signIn": {
+              "detail": "The copies use the project's own token, by the route 'backup-git' of the wrapper's .config/qits/egress.yml. The token is the setting QITS_EGRESS_SECRET_PROJECT_CONTRACT_GITHUB_BACKUP of qits-egress-goservice, which reads it when it starts. It has to be allowed to write to every repository that is copied."
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.preview": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositories": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.repositories[*].outcome": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositories[*].previousBackupUrl": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositories[*].repository": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.signIn.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-githost-goservice",
             "operationId": "listProjectRepositoryRecords"
           },
           "qits-trigger": {
@@ -1023,6 +1577,487 @@
               ]
             },
             "$.wrapper.repositoryName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-githost-goservice",
+            "operationId": "setProjectBackupAddress"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "set-backup-address",
+            "kind": "ui",
+            "route": "projects/:slug/setup"
+          }
+        }
+      },
+      "description": "set-backup-address: setProjectBackupAddress",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project whose wrapper gets its copy",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "projectSlug": "contract",
+            "refusedRepoName": "qits-release-service",
+            "repoName": "qits-ci-service",
+            "wrapperRepoName": "contract-contract"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "backupUrl": "https://forge.example.test/contract/contract-contract.git",
+            "confirm": true,
+            "reason": "a copy outside of the platform"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/githost/api/projects/${projectSlug}/backup-address",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/githost/api/projects/contract/backup-address$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/githost/api/projects/contract/backup-address"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "backupUrl": "https://forge.example.test/contract/contract-contract.git",
+            "preview": false,
+            "repositories": [
+              {
+                "backupUrl": "https://forge.example.test/contract/contract-contract.git",
+                "detail": null,
+                "outcome": "COPIED",
+                "previousBackupUrl": null,
+                "repository": "contract-contract"
+              },
+              {
+                "backupUrl": null,
+                "detail": "https://forge.example.test/contract/qits-release-service.git has a main that shares no history with ours, so it is another repository or was created with a first commit. Take an empty one.",
+                "outcome": "NOT_COPIED",
+                "previousBackupUrl": null,
+                "repository": "qits-release-service"
+              }
+            ],
+            "signIn": {
+              "detail": "The copies use the project's own token, by the route 'backup-git' of the wrapper's .config/qits/egress.yml. The token is the setting QITS_EGRESS_SECRET_PROJECT_CONTRACT_GITHUB_BACKUP of qits-egress-goservice, which reads it when it starts. It has to be allowed to write to every repository that is copied."
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.backupUrl": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.preview": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositories": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.backupUrl": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.outcome": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.detail": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.outcome": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "$.signIn.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-githost-goservice",
+            "operationId": "getProjectBackupAddress"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-backup-address",
+            "kind": "ui",
+            "route": "projects/:slug/setup"
+          }
+        }
+      },
+      "description": "show-backup-address: getProjectBackupAddress",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project whose wrapper can get a copy",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "projectSlug": "contract",
+            "refusedRepoName": "qits-release-service",
+            "repoName": "qits-ci-service",
+            "wrapperRepoName": "contract-contract"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/githost/api/projects/${projectSlug}/backup-address",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/githost/api/projects/contract/backup-address$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/githost/api/projects/contract/backup-address"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "backupUrl": null,
+            "changes": [],
+            "signIn": {
+              "detail": "The copies use the project's own token, by the route 'backup-git' of the wrapper's .config/qits/egress.yml. The token is the setting QITS_EGRESS_SECRET_PROJECT_CONTRACT_GITHUB_BACKUP of qits-egress-goservice, which reads it when it starts. It has to be allowed to write to every repository that is copied."
+            },
+            "wrapper": "contract-contract"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.signIn.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.wrapper": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-githost-goservice",
+            "operationId": "getProjectBackupAddress"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-backup-address",
+            "kind": "ui",
+            "route": "projects/:slug/setup"
+          }
+        }
+      },
+      "description": "show-backup-address: getProjectBackupAddress",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project whose wrapper has a copy",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "projectSlug": "contract",
+            "refusedRepoName": "qits-release-service",
+            "repoName": "qits-ci-service",
+            "wrapperRepoName": "contract-contract"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/githost/api/projects/${projectSlug}/backup-address",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/githost/api/projects/contract/backup-address$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/githost/api/projects/contract/backup-address"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "backupUrl": "https://forge.example.test/contract/contract-contract.git",
+            "changes": [
+              {
+                "backupUrl": "https://forge.example.test/contract/contract-contract.git",
+                "decidedAt": "2026-01-01T00:00:00Z",
+                "decidedBy": "ada",
+                "previousBackupUrl": null,
+                "reason": "a copy outside of the platform",
+                "repository": "contract-contract"
+              }
+            ],
+            "signIn": {
+              "detail": "The copies use the project's own token, by the route 'backup-git' of the wrapper's .config/qits/egress.yml. The token is the setting QITS_EGRESS_SECRET_PROJECT_CONTRACT_GITHUB_BACKUP of qits-egress-goservice, which reads it when it starts. It has to be allowed to write to every repository that is copied."
+            },
+            "wrapper": "contract-contract"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.backupUrl": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.changes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.changes[*].backupUrl": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.changes[*].decidedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.changes[*].decidedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.changes[*].reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.changes[*].repository": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.signIn.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.wrapper": {
               "combine": "AND",
               "matchers": [
                 {
