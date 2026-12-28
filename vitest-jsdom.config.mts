@@ -27,7 +27,7 @@ export default defineConfig({
 /**
  * Waits until the memory of the Angular compiler is given back (qits-5647). The builder ends the
  * compiler before it loads this file, but the process keeps its memory for 8 more seconds (measured
- * with Node 24), and the test workers would start on top of it: that sum was the peak of the run.
+ * with Node 24), and the test workers would start on top of it: with 24 spec files that was the peak.
  * Only after a large build, so a run of a few spec files starts at once; and never longer than 12 s.
  */
 async function compilerMemoryReleased(): Promise<void> {
