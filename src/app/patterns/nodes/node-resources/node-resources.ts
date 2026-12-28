@@ -1,7 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { QitsEntity, QitsField } from '@qits/angular';
 import { formatBytes } from '$core/artifacts/artifact-listings';
-import { ageLabel, cpuLine, memoryLine, staleLabel, usedShare } from '$core/nodes/node-resources';
+import {
+  ageLabel,
+  containerMemoryLine,
+  cpuLine,
+  memoryLine,
+  staleLabel,
+  usedShare,
+} from '$core/nodes/node-resources';
 import { NodeResourcesRead } from '$core/nodes/node-resources-read';
 import type { NodeResourcesEntry } from '$core/nodes/nodes.consumes';
 import { formatInstant } from '$core/release-requests/release-request-model';
@@ -55,6 +62,15 @@ import { formatInstant } from '$core/release-requests/release-request-model';
               @if (shown.memory; as memory) {
                 <span class="text-fg-muted">· {{ bytes(memory.availableBytes) }} available</span>
               }
+            </dd>
+            <dt class="text-fg-muted">Memory for containers</dt>
+            <dd
+              class="m-0"
+              [fieldOf]="shown"
+              [qitsField]="{ derived: ['containerMemory'] }"
+              data-container-memory
+            >
+              {{ containerMemory(shown) }}
             </dd>
           </dl>
 
@@ -170,6 +186,7 @@ export class NodeResources {
 
   protected readonly cpu = cpuLine;
   protected readonly memory = memoryLine;
+  protected readonly containerMemory = containerMemoryLine;
   protected readonly share = usedShare;
   protected readonly bytes = formatBytes;
   protected readonly instant = formatInstant;

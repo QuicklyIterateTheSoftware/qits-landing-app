@@ -4,10 +4,10 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AcceptSuggestionData, AcceptSuggestionResponse, AskAgentUpdateData, AskAgentUpdateResponse, CreateDeviceData, CreateDeviceResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, DeleteDeviceEntranceData, DeleteDeviceEntranceResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DeleteShareData, DeleteShareResponse, DismissSuggestionData, DismissSuggestionResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetDeviceConnectionData, GetDeviceConnectionResponse, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceResponse, GetDeviceResponse, GetJoinScriptData, GetNodeCleanupData, GetNodeCleanupResponse, GetNodeData, GetNodeResponse, GetServiceData, GetServiceResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListCleanupsData, ListCleanupsResponse, ListContainersData, ListContainersResponse, ListDevicesData, ListDevicesResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListNamesData, ListNamesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSharesData, ListSharesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDeviceEntranceData, PutDeviceEntranceResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutShareData, PutShareResponse, PutShareUseData, PutShareUseResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveDeviceData, RemoveDeviceResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionResponse, AskAgentUpdateData, AskAgentUpdateResponse, CreateDeviceData, CreateDeviceResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, DeleteDeviceEntranceData, DeleteDeviceEntranceResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DeleteShareData, DeleteShareResponse, DeleteUsableMemoryData, DeleteUsableMemoryResponse, DismissSuggestionData, DismissSuggestionResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetDeviceConnectionData, GetDeviceConnectionResponse, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceResponse, GetDeviceResponse, GetJoinScriptData, GetNodeCleanupData, GetNodeCleanupResponse, GetNodeData, GetNodeResponse, GetServiceData, GetServiceResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListCleanupsData, ListCleanupsResponse, ListContainersData, ListContainersResponse, ListDevicesData, ListDevicesResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListNamesData, ListNamesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSharesData, ListSharesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDeviceEntranceData, PutDeviceEntranceResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutProxyData, PutProxyResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutShareData, PutShareResponse, PutShareUploadLimitData, PutShareUploadLimitResponse, PutShareUseData, PutShareUseResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, PutUsableMemoryData, PutUsableMemoryResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveDeviceData, RemoveDeviceResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
 
 /**
- * The newest release of the agent, for a machine that joins
+ * The agent that was built with this service, for a machine that joins
  */
 export const getAgentProgramRequest = <ThrowOnError extends boolean = false>(options: Options<GetAgentProgramData, ThrowOnError>): HttpRequest<GetAgentProgramResponse> => (options?.client ?? client).requestOptions<GetAgentProgramResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -139,7 +139,7 @@ export const putAllowedPortsRequest = <ThrowOnError extends boolean = false>(opt
 /**
  * What the runner of a node is to do about the agent there
  *
- * The runner of qits-system on the machine asks every 5 minutes. The nodes update one after the other, gateways after the rest and the platform host last. A node that was told to install holds up all others until its agent has reported from the new build: so a failure stops it for all, until a release has another build.
+ * The runner of qits-system on the machine asks every 5 minutes. The nodes update one after the other, gateways after the rest and the platform host last. A node that was told to install holds up all others until its agent has reported from the new build: so a failure stops it for all, until the service of a release with another build runs. A node with the agent of a later release than this service keeps it, and is told to wait.
  */
 export const askAgentUpdateRequest = <ThrowOnError extends boolean = false>(options: Options<AskAgentUpdateData, ThrowOnError>): HttpRequest<AskAgentUpdateResponse> => (options?.client ?? client).requestOptions<AskAgentUpdateResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -177,6 +177,38 @@ export const putMemoryLimitRequest = <ThrowOnError extends boolean = false>(opti
     responseStyle: 'data',
     method: 'PUT',
     url: '/nodes/api/nodes/{node}/memory-limit',
+    ...options
+});
+
+/**
+ * Take back the setting for the usable memory of a node
+ */
+export const deleteUsableMemoryRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteUsableMemoryData, ThrowOnError>): HttpRequest<DeleteUsableMemoryResponse> => (options?.client ?? client).requestOptions<DeleteUsableMemoryResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/nodes/api/nodes/{node}/usable-memory',
+    ...options
+});
+
+/**
+ * Say how much memory of a node containers may use
+ *
+ * It counts from now on for every container that is placed, started or gets more memory. Nothing that runs is stopped. A value above what the machine has is taken and has no effect.
+ */
+export const putUsableMemoryRequest = <ThrowOnError extends boolean = false>(options: Options<PutUsableMemoryData, ThrowOnError>): HttpRequest<PutUsableMemoryResponse> => (options?.client ?? client).requestOptions<PutUsableMemoryResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/nodes/{node}/usable-memory',
+    ...options
+});
+
+/**
+ * Switch the proxy for the programs of a machine
+ */
+export const putProxyRequest = <ThrowOnError extends boolean = false>(options: Options<PutProxyData, ThrowOnError>): HttpRequest<PutProxyResponse> => (options?.client ?? client).requestOptions<PutProxyResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/nodes/{node}/proxy',
     ...options
 });
 
@@ -223,6 +255,16 @@ export const putShareRequest = <ThrowOnError extends boolean = false>(options: O
     responseStyle: 'data',
     method: 'PUT',
     url: '/nodes/api/nodes/{node}/share',
+    ...options
+});
+
+/**
+ * Limit what the nodes behind one internet address send together into the shared network of a node
+ */
+export const putShareUploadLimitRequest = <ThrowOnError extends boolean = false>(options: Options<PutShareUploadLimitData, ThrowOnError>): HttpRequest<PutShareUploadLimitResponse> => (options?.client ?? client).requestOptions<PutShareUploadLimitResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/nodes/{node}/share/upload-limit',
     ...options
 });
 
@@ -817,7 +859,7 @@ export const putAgentContainerLogsRequest = <ThrowOnError extends boolean = fals
 });
 
 /**
- * The newest release of the agent, for a machine that joins
+ * The agent that was built with this service, for a machine that joins
  */
 export const getAgentProgramResource = <ThrowOnError extends boolean = false>(options: () => Options<GetAgentProgramData, ThrowOnError> | undefined) => httpResource<GetAgentProgramResponse>(() => {
     const opts = options ? options() : undefined;
@@ -925,7 +967,7 @@ export const putAllowedPortsResource = <ThrowOnError extends boolean = false>(op
 /**
  * What the runner of a node is to do about the agent there
  *
- * The runner of qits-system on the machine asks every 5 minutes. The nodes update one after the other, gateways after the rest and the platform host last. A node that was told to install holds up all others until its agent has reported from the new build: so a failure stops it for all, until a release has another build.
+ * The runner of qits-system on the machine asks every 5 minutes. The nodes update one after the other, gateways after the rest and the platform host last. A node that was told to install holds up all others until its agent has reported from the new build: so a failure stops it for all, until the service of a release with another build runs. A node with the agent of a later release than this service keeps it, and is told to wait.
  */
 export const askAgentUpdateResource = <ThrowOnError extends boolean = false>(options: () => Options<AskAgentUpdateData, ThrowOnError> | undefined) => httpResource<AskAgentUpdateResponse>(() => {
     const opts = options ? options() : undefined;
@@ -956,6 +998,32 @@ export const retryAgentRolloutResource = <ThrowOnError extends boolean = false>(
 export const putMemoryLimitResource = <ThrowOnError extends boolean = false>(options: () => Options<PutMemoryLimitData, ThrowOnError> | undefined) => httpResource<PutMemoryLimitResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? putMemoryLimitRequest(opts) : undefined;
+});
+
+/**
+ * Take back the setting for the usable memory of a node
+ */
+export const deleteUsableMemoryResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteUsableMemoryData, ThrowOnError> | undefined) => httpResource<DeleteUsableMemoryResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? deleteUsableMemoryRequest(opts) : undefined;
+});
+
+/**
+ * Say how much memory of a node containers may use
+ *
+ * It counts from now on for every container that is placed, started or gets more memory. Nothing that runs is stopped. A value above what the machine has is taken and has no effect.
+ */
+export const putUsableMemoryResource = <ThrowOnError extends boolean = false>(options: () => Options<PutUsableMemoryData, ThrowOnError> | undefined) => httpResource<PutUsableMemoryResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putUsableMemoryRequest(opts) : undefined;
+});
+
+/**
+ * Switch the proxy for the programs of a machine
+ */
+export const putProxyResource = <ThrowOnError extends boolean = false>(options: () => Options<PutProxyData, ThrowOnError> | undefined) => httpResource<PutProxyResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putProxyRequest(opts) : undefined;
 });
 
 /**
@@ -994,6 +1062,14 @@ export const deleteShareResource = <ThrowOnError extends boolean = false>(option
 export const putShareResource = <ThrowOnError extends boolean = false>(options: () => Options<PutShareData, ThrowOnError> | undefined) => httpResource<PutShareResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? putShareRequest(opts) : undefined;
+});
+
+/**
+ * Limit what the nodes behind one internet address send together into the shared network of a node
+ */
+export const putShareUploadLimitResource = <ThrowOnError extends boolean = false>(options: () => Options<PutShareUploadLimitData, ThrowOnError> | undefined) => httpResource<PutShareUploadLimitResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putShareUploadLimitRequest(opts) : undefined;
 });
 
 /**

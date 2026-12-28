@@ -2255,6 +2255,10 @@ export const INTERACTIONS = {
    */
   'edit-node-memory-limit': 'Changing the memory limit of a node’s agent',
   /**
+   * `node.page.ts` via `USABLE_MEMORY_PUT` and `USABLE_MEMORY_DELETE` (nodes-64).
+   */
+  'edit-node-usable-memory': 'Changing how much memory of a node containers may use',
+  /**
    * `node.page.ts` via `NODE_REMOVE` (qits-5015): asked in words first.
    */
   'remove-node': 'Removing a node from the network',

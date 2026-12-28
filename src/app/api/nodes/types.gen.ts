@@ -43,6 +43,10 @@ export type AgentContainerReport = {
      */
     volumes: Array<ReportedVolume>;
     /**
+     * Null or left out: not measured yet, or an agent from before nodes-64. The service then works it out of the last values of putAgentResources and of the containers.
+     */
+    memory?: ReportedMemory | null;
+    /**
      * The agent can mount directories. Left out by an agent from before nodes-32, which gets no container with directories.
      */
     directories?: boolean;
@@ -134,7 +138,7 @@ export type AgentUpdate = {
      */
     confirmed: boolean;
     /**
-     * With wait: for whom, for people.
+     * With wait: for whom or why, for people.
      */
     reason: string | null;
 };
@@ -169,7 +173,7 @@ export type AgentUpdateFailure = {
 export type AgentRollout = {
     state: AgentRolloutState;
     /**
-     * The newest release of the agent.
+     * The release of the agent that this service offers: the newest one with the agent that was built with it.
      */
     version: string | null;
     /**
@@ -204,7 +208,7 @@ export type AgentRolloutNode = {
 };
 
 /**
- * current: it has the newest build. waiting: its turn comes. installing: it was told to install it. skipped: so it was, and an admin let the others go on; it comes after them. unknown: its runner has not asked in the last 15 minutes, so nobody waits for it.
+ * current: it has the build that this service offers, or that of a later release, which it keeps when the service was put back. waiting: its turn comes. installing: it was told to install it. skipped: so it was, and an admin let the others go on; it comes after them. unknown: its runner has not asked in the last 15 minutes, so nobody waits for it.
  */
 export type AgentRolloutNodeState = 'current' | 'waiting' | 'installing' | 'skipped' | 'unknown';
 
@@ -216,7 +220,7 @@ export type AgentRolloutRetry = {
 };
 
 /**
- * current: every node whose runner asks has the newest build, except skipped ones. running: they update, one after the other. stopped: one has failed, and all others wait. unavailable: no release has been read, or the newest names no build.
+ * current: no node whose runner asks is to be updated, except skipped ones. running: they update, one after the other. stopped: one has failed, and all others wait. unavailable: the service has not found the agent that was built with it, so it offers none.
  */
 export type AgentRolloutState = 'current' | 'running' | 'stopped' | 'unavailable';
 
@@ -293,6 +297,10 @@ export type AgentReport = {
      * When the entrance last heard of each device. One that is not known, and those of a node that is not the entrance, are ignored.
      */
     devices?: Array<ReportedDevice>;
+    /**
+     * How the proxy for the programs of its machine does. Left out while that is off.
+     */
+    proxy?: ReportedProxy;
 };
 
 /**
@@ -1247,6 +1255,28 @@ export type LogQuestion = {
     limit: number;
 };
 
+/**
+ * free = usable - limits - others, and never below 0. A new container gets free memory only (docs/contract.md, section 14.3).
+ */
+export type MemoryForContainers = {
+    /**
+     * What containers may use: the setting of the node, or without one what was measured less 2 GiB.
+     */
+    usableBytes: number;
+    /**
+     * The limits of the containers that run there or are on their way, whatever they use.
+     */
+    limitsBytes: number;
+    /**
+     * What everything else on the machine uses, without the files that Linux only keeps in memory.
+     */
+    othersBytes: number;
+    /**
+     * The largest limit that a new container can have there, if the node can take one at all.
+     */
+    freeBytes: number;
+};
+
 export type MemoryLimit = {
     /**
      * The memory in MiB that the node's agent may use.
@@ -1348,6 +1378,14 @@ export type Node = {
      * The memory in MiB that the node's agent may use.
      */
     memoryLimitMb: number;
+    /**
+     * The memory of the machine in MiB that containers may use, as an admin set it. Null: no setting. listNodeResources has what that comes to.
+     */
+    usableMemoryMb: number | null;
+    /**
+     * The proxy for the programs of this machine is switched on (docs/contract.md, section 22).
+     */
+    proxy: boolean;
     /**
      * Null until its agent has reported.
      */
@@ -1524,6 +1562,10 @@ export type NodeReport = {
      */
     wsl2Nat: boolean;
     addresses: Array<ReportedAddress>;
+    /**
+     * How its proxy does. Null: it has none, or its agent is too old to say.
+     */
+    proxy: ReportedProxy | null;
 };
 
 /**
@@ -1548,6 +1590,10 @@ export type NodeResources = {
      */
     ageSeconds: number | null;
     memory: MemoryUsage | null;
+    /**
+     * How the memory is given to containers. Null while missing.
+     */
+    containerMemory: MemoryForContainers | null;
     cpu: CpuUsage | null;
     /**
      * Empty while missing.
@@ -1730,6 +1776,10 @@ export type PeerSelf = {
      */
     memoryLimitMb: number;
     /**
+     * The agent is to serve the proxy for the programs of its machine. Left out: it is not.
+     */
+    proxy?: boolean;
+    /**
      * The networks that this node shares. Left out: none.
      */
     shares?: Array<OwnShare>;
@@ -1791,6 +1841,15 @@ export type Problem = {
 };
 
 export type Protocol = 'tcp' | 'udp';
+
+export type ProxySwitch = {
+    state: ProxyState;
+};
+
+/**
+ * on, or off.
+ */
+export type ProxyState = 'on' | 'off';
 
 /**
  * Where a node can be dialled from the internet, with UDP.
@@ -1892,6 +1951,20 @@ export type ReportedFailedTask = {
      * The end of its output. The service keeps the last 6 KiB. Null when there is none.
      */
     log: string | null;
+};
+
+/**
+ * Both at one moment, and without the files that Linux only keeps in memory.
+ */
+export type ReportedMemory = {
+    /**
+     * What is in use on the machine: MemTotal less MemAvailable.
+     */
+    usedBytes: number;
+    /**
+     * What the containers of the wanted list use of it.
+     */
+    ownBytes: number;
 };
 
 export type ReportedPath = {
@@ -2140,6 +2213,13 @@ export type ReportedTest = {
      */
     roundTripMicros?: number;
     testedAt: string;
+};
+
+export type ReportedProxy = {
+    /**
+     * Why it does not serve, for people: something else has its port, for example. The agent tries again. Null: it serves.
+     */
+    problem: string | null;
 };
 
 export type ReportedUse = {
@@ -2854,6 +2934,10 @@ export type Share = {
     setAt: string;
     setBy: string;
     /**
+     * What the nodes behind one internet address may send into it together. Null: there is no limit now.
+     */
+    uploadLimit: UploadLimit | null;
+    /**
      * What the agent of the node last said. Null: nothing yet.
      */
     state: ShareState | null;
@@ -2921,6 +3005,28 @@ export type ShareUse = {
     state: ShareUseState | null;
     problem: string | null;
     stateSince: string | null;
+};
+
+export type UploadLimit = {
+    /**
+     * In Mbit/s.
+     */
+    mbit: number;
+    /**
+     * When it ends by itself. Null: it stays.
+     */
+    until: string | null;
+};
+
+export type UploadLimitRequest = {
+    /**
+     * The limit in Mbit/s, 10 to 10000. 0 is no limit.
+     */
+    mbit: number;
+    /**
+     * How long it is there, for example for a measurement. Left out: it stays.
+     */
+    seconds?: number;
 };
 
 export type ShareUseRequest = {
@@ -3168,6 +3274,13 @@ export type WantedContainer = {
     sealedFor: string | null;
 };
 
+export type UsableMemory = {
+    /**
+     * The memory of the machine in MiB that containers may use.
+     */
+    usableMemoryMb: number;
+};
+
 /**
  * What the node's Docker is to run. Whatever is not in it is left alone, except for what cleanup says: else only wanted ended and removals remove something.
  */
@@ -3338,6 +3451,10 @@ export type OwnShare = {
      * The addresses of the nodes that are to use it. The agent lets no other node in.
      */
     users: Array<string>;
+    /**
+     * What the nodes behind one internet address may send into it together. Left out: there is no limit.
+     */
+    uploadLimit?: UploadLimit;
 };
 
 export type WantedUse = {
@@ -3398,7 +3515,7 @@ export type GetAgentProgramErrors = {
      */
     429: Problem;
     /**
-     * unavailable: no release has been read yet
+     * unavailable: the service has not found the agent that was built with it
      */
     503: Problem;
 };
@@ -3423,7 +3540,7 @@ export type GetJoinScriptData = {
 
 export type GetJoinScriptErrors = {
     /**
-     * unavailable: no release has been read yet
+     * unavailable: the service has not found the agent that was built with it
      */
     503: Problem;
 };
@@ -3829,7 +3946,7 @@ export type AskAgentUpdateErrors = {
      */
     404: Problem;
     /**
-     * unavailable: no release has been read yet, or the newest names no build
+     * unavailable: the service has not found the agent that was built with it
      */
     503: Problem;
 };
@@ -3950,6 +4067,128 @@ export type PutMemoryLimitResponses = {
 };
 
 export type PutMemoryLimitResponse = PutMemoryLimitResponses[keyof PutMemoryLimitResponses];
+
+export type DeleteUsableMemoryData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/usable-memory';
+};
+
+export type DeleteUsableMemoryErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type DeleteUsableMemoryError = DeleteUsableMemoryErrors[keyof DeleteUsableMemoryErrors];
+
+export type DeleteUsableMemoryResponses = {
+    /**
+     * The node, without a setting
+     */
+    200: Node;
+};
+
+export type DeleteUsableMemoryResponse = DeleteUsableMemoryResponses[keyof DeleteUsableMemoryResponses];
+
+export type PutUsableMemoryData = {
+    body: UsableMemory;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/usable-memory';
+};
+
+export type PutUsableMemoryErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type PutUsableMemoryError = PutUsableMemoryErrors[keyof PutUsableMemoryErrors];
+
+export type PutUsableMemoryResponses = {
+    /**
+     * The node with its new setting
+     */
+    200: Node;
+};
+
+export type PutUsableMemoryResponse = PutUsableMemoryResponses[keyof PutUsableMemoryResponses];
+
+export type PutProxyData = {
+    body: ProxySwitch;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/proxy';
+};
+
+export type PutProxyErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type PutProxyError = PutProxyErrors[keyof PutProxyErrors];
+
+export type PutProxyResponses = {
+    /**
+     * The node with its new setting
+     */
+    200: Node;
+};
+
+export type PutProxyResponse = PutProxyResponses[keyof PutProxyResponses];
 
 export type ListSubnetsData = {
     body?: never;
@@ -4093,6 +4332,48 @@ export type PutShareResponses = {
 
 export type PutShareResponse = PutShareResponses[keyof PutShareResponses];
 
+export type PutShareUploadLimitData = {
+    body: UploadLimitRequest;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/share/upload-limit';
+};
+
+export type PutShareUploadLimitErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known; no-share: the node shares no network
+     */
+    404: Problem;
+};
+
+export type PutShareUploadLimitError = PutShareUploadLimitErrors[keyof PutShareUploadLimitErrors];
+
+export type PutShareUploadLimitResponses = {
+    /**
+     * The shared network with its limit
+     */
+    200: Share;
+};
+
+export type PutShareUploadLimitResponse = PutShareUploadLimitResponses[keyof PutShareUploadLimitResponses];
+
 export type PutShareUseData = {
     body: ShareUseRequest;
     path: {
@@ -4202,7 +4483,7 @@ export type CreateDeviceErrors = {
      */
     401: unknown;
     /**
-     * people-only: the caller is neither a person nor an admin; owner-refused: only an admin may add a device for somebody else
+     * people-only: the caller is neither a person nor an admin; owner-refused: only an admin may add a device for somebody else; other-device: the token is that of a phone (claim peer_id), which adds itself by its id and no other device
      */
     403: Problem;
     /**

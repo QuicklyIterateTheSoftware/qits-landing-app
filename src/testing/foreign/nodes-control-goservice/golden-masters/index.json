@@ -220,6 +220,41 @@
           }
         },
         {
+          "operationId": "putUsableMemory",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/usable-memory",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "usableMemoryMb": 6144
+          },
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/putUsableMemory.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "deleteUsableMemory",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/usable-memory",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/deleteUsableMemory.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
           "operationId": "listNodePaths",
           "method": "GET",
           "path": "/nodes/api/nodes/{node}/paths",
@@ -453,6 +488,69 @@
               }
             }
           ]
+        },
+        {
+          "operationId": "putUsableMemory",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/usable-memory",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "usableMemoryMb": 6144
+          },
+          "status": 200,
+          "file": "nodes-asked-by-an-admin/putUsableMemory.json",
+          "frozen": {
+            "ids": [
+              "$.id"
+            ],
+            "instants": [
+              "$.joinedAt",
+              "$.lastContactAt",
+              "$.report.reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "nodes-asked-by-an-admin/putUsableMemory.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
+        },
+        {
+          "operationId": "deleteUsableMemory",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/usable-memory",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "nodes-asked-by-an-admin/deleteUsableMemory.json",
+          "frozen": {
+            "ids": [
+              "$.id"
+            ],
+            "instants": [
+              "$.joinedAt",
+              "$.lastContactAt",
+              "$.report.reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
         },
         {
           "operationId": "putPublicAddresses",
@@ -1062,6 +1160,41 @@
           }
         },
         {
+          "operationId": "putUsableMemory",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/usable-memory",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "usableMemoryMb": 6144
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "deleteUsableMemory",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/usable-memory",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
           "operationId": "createJoinToken",
           "method": "POST",
           "path": "/nodes/api/join-tokens",
@@ -1250,6 +1383,41 @@
           },
           "body": {
             "memoryLimitMb": 256
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putUsableMemory",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/usable-memory",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "usableMemoryMb": 6144
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "deleteUsableMemory",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/usable-memory",
+          "headers": {
+            "Authorization": "{authorization}"
           },
           "status": 403,
           "file": null,
@@ -1510,6 +1678,25 @@
           },
           "status": 400,
           "file": "nodes-asked-by-an-admin-with-wrong-values/putMemoryLimit.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putUsableMemory",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/usable-memory",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "usableMemoryMb": 0
+          },
+          "status": 400,
+          "file": "nodes-asked-by-an-admin-with-wrong-values/putUsableMemory.json",
           "frozen": {
             "ids": [],
             "instants": [],

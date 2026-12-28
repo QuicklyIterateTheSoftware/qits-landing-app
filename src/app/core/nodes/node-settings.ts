@@ -9,6 +9,12 @@ import { endpoint } from './node-links';
 /** The memory limit of a node's agent, in MB. */
 export const MEMORY = { min: 64, max: 4096, standard: 128 } as const;
 
+/**
+ * How much memory of a node containers may use, in MiB (nodes-64). Without the setting, the machine
+ * keeps `kept` for itself.
+ */
+export const USABLE_MEMORY = { min: 1, max: 16_777_216, kept: 2048 } as const;
+
 /** A join token's lifetimes; the service takes 5 minutes to a day. */
 export const LIFETIMES: readonly { readonly minutes: number; readonly label: string }[] = [
   { minutes: 15, label: '15 minutes' },
@@ -21,12 +27,14 @@ export const LIFETIME = 60;
 /** The whole number `text` holds when it is within `min` and `max`, else null. */
 export function wholeNumber(text: string, min: number, max: number): number | null {
   const digits = text.trim();
-  if (!/^\d{1,6}$/.test(digits)) return null;
+  if (!/^\d{1,8}$/.test(digits)) return null;
   const value = Number(digits);
   return value >= min && value <= max ? value : null;
 }
 
 export const memoryOf = (text: string) => wholeNumber(text, MEMORY.min, MEMORY.max);
+export const usableMemoryOf = (text: string) =>
+  wholeNumber(text, USABLE_MEMORY.min, USABLE_MEMORY.max);
 export const portOf = (text: string) => wholeNumber(text, 1, 65535);
 
 /** What a typed list holds, or why it cannot be read. */

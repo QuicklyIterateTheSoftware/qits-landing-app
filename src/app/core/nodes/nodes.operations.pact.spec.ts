@@ -50,6 +50,8 @@ import {
   SUGGESTION_DISMISS,
   SUGGESTION_LIST,
   SWARM_SUBNET_PUT,
+  USABLE_MEMORY_DELETE,
+  USABLE_MEMORY_PUT,
 } from './nodes.operations';
 
 /**
@@ -392,6 +394,7 @@ const CASES: readonly Case[] = [
       [ALLOWED_PORTS_PUT, 'edit-node-ports'],
       [PUBLIC_ADDRESSES_PUT, 'edit-node-public-addresses'],
       [MEMORY_LIMIT_PUT, 'edit-node-memory-limit'],
+      [USABLE_MEMORY_PUT, 'edit-node-usable-memory'],
     ] as const
   ).flatMap(([op, interaction]): Case[] => [
     {
@@ -404,6 +407,24 @@ const CASES: readonly Case[] = [
     { op, state: UNKNOWN, interaction, refused: [404, 'unknown-node'] },
     { op, state: AGENT, interaction, refused: [403, null] },
   ]),
+  {
+    op: USABLE_MEMORY_DELETE,
+    state: NODES,
+    interaction: 'edit-node-usable-memory',
+    answers: (node: { target: string }) => expect(node.target).toBe('laptop'),
+  },
+  {
+    op: USABLE_MEMORY_DELETE,
+    state: UNKNOWN,
+    interaction: 'edit-node-usable-memory',
+    refused: [404, 'unknown-node'],
+  },
+  {
+    op: USABLE_MEMORY_DELETE,
+    state: AGENT,
+    interaction: 'edit-node-usable-memory',
+    refused: [403, null],
+  },
   {
     op: PUBLIC_ADDRESSES_PUT,
     state: GATEWAYS,
