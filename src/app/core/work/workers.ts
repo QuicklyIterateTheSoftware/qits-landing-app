@@ -64,7 +64,7 @@ export function nextWorkerInWords(
   const why = next.reason ? sentence(inTickets(next.reason)) : '';
   if (!next.harness) return why && `Next worker: none. ${why}`;
   const name = `Next worker: ${harnessName(next.harness)}`;
-  if (why) return `${name}, but it cannot come now. ${why}`;
+  if (why) return `${name}, but not yet. ${why}`;
   const left = next.itemsLeft;
   if (left > 0) {
     return `${name}, after ${left} more ${left === 1 ? 'ticket is' : 'tickets are'} finished.`;

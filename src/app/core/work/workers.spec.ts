@@ -60,7 +60,14 @@ describe('nextWorkerInWords', () => {
     [next({}), 'Next worker: Antigravity, within half a minute.'],
     [
       next({ reason: 'No node has room for 10 items' }),
-      'Next worker: Antigravity, but it cannot come now. No node has room for 10 tickets.',
+      'Next worker: Antigravity, but not yet. No node has room for 10 tickets.',
+    ],
+    // A living worker comes first.
+    [
+      next({
+        reason: 'worker-1 has 4 of its 10 items to come, so it takes the next ones first.',
+      }),
+      'Next worker: Antigravity, but not yet. worker-1 has 4 of its 10 tickets to come, so it takes the next ones first.',
     ],
     [
       next({ harness: null, reason: 'None of the chosen harnesses is signed in.' }),

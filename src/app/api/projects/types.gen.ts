@@ -2571,7 +2571,7 @@ export type WorkQueueNextWorker = {
      */
     passedOver: Array<WorkQueuePassedOver>;
     /**
-     * Why it cannot come: no harness is usable, or it is due and something else holds it back, such as no room. Null when only itemsLeft or a lack of waiting items holds it back.
+     * Why it cannot come: no harness is usable, or it is due and something else holds it back, such as no room; also that a living worker has items to come, which takes the next ones first. Null when only itemsLeft or a lack of waiting items holds it back.
      */
     reason: string | null;
 };
