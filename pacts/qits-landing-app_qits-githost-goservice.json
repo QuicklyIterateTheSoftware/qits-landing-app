@@ -668,7 +668,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "preview-backup-address",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/setup"
           }
         }
       },
@@ -874,7 +875,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "preview-backup-removal",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/setup"
           }
         }
       },
@@ -1248,7 +1250,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "remove-backup-address",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/setup"
           }
         }
       },
@@ -1608,7 +1611,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "set-backup-address",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/setup"
           }
         }
       },
@@ -1815,7 +1819,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-backup-address",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/setup"
           }
         }
       },
@@ -1917,7 +1922,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-backup-address",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/setup"
           }
         }
       },
