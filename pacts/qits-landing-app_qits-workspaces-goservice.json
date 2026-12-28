@@ -3169,191 +3169,6 @@
         "references": {
           "qits-call": {
             "app": "qits-workspaces-goservice",
-            "operationId": "removeAdhocAgent"
-          },
-          "qits-trigger": {
-            "app": "qits-landing-app",
-            "interaction": "remove-adhoc-agent",
-            "kind": "ui"
-          }
-        }
-      },
-      "description": "remove-adhoc-agent: removeAdhocAgent",
-      "pending": false,
-      "providerStates": [
-        {
-          "name": "a running adhoc agent",
-          "params": {
-            "agentId": "00000000-0000-4000-8000-0000000000a1"
-          }
-        }
-      ],
-      "request": {
-        "generators": {
-          "path": {
-            "expression": "/workspaces/api/adhoc/agents/${agentId}",
-            "type": "ProviderState"
-          }
-        },
-        "matchingRules": {
-          "path": {
-            "combine": "AND",
-            "matchers": [
-              {
-                "match": "regex",
-                "regex": "^/workspaces/api/adhoc/agents/00000000-0000-4000-8000-0000000000a1$"
-              }
-            ]
-          }
-        },
-        "method": "DELETE",
-        "path": "/workspaces/api/adhoc/agents/00000000-0000-4000-8000-0000000000a1"
-      },
-      "response": {
-        "body": {
-          "content": {
-            "code": "AGENT_HAS_LEFTOVER_WORK",
-            "message": "The agent's worktrees hold work that never reached the git host: uncommitted changes in qits-ci-service; 1 unpushed commit(s) in wrapper on ticket/contract-00000001-9. Discard with force to throw it away."
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
-          ]
-        },
-        "matchingRules": {
-          "body": {
-            "$.code": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.message": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            }
-          },
-          "header": {
-            "Content-Type": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "application/json.*"
-                }
-              ]
-            }
-          }
-        },
-        "status": 409
-      },
-      "type": "Synchronous/HTTP"
-    },
-    {
-      "comments": {
-        "references": {
-          "qits-call": {
-            "app": "qits-workspaces-goservice",
-            "operationId": "removeAdhocAgent"
-          },
-          "qits-trigger": {
-            "app": "qits-landing-app",
-            "interaction": "remove-adhoc-agent",
-            "kind": "ui"
-          }
-        }
-      },
-      "description": "remove-adhoc-agent: removeAdhocAgent",
-      "pending": false,
-      "providerStates": [
-        {
-          "name": "an adhoc agent whose lease waits for its claim",
-          "params": {
-            "agentId": "00000000-0000-4000-8000-0000000000a1"
-          }
-        }
-      ],
-      "request": {
-        "generators": {
-          "path": {
-            "expression": "/workspaces/api/adhoc/agents/${agentId}",
-            "type": "ProviderState"
-          }
-        },
-        "matchingRules": {
-          "path": {
-            "combine": "AND",
-            "matchers": [
-              {
-                "match": "regex",
-                "regex": "^/workspaces/api/adhoc/agents/00000000-0000-4000-8000-0000000000a1$"
-              }
-            ]
-          }
-        },
-        "method": "DELETE",
-        "path": "/workspaces/api/adhoc/agents/00000000-0000-4000-8000-0000000000a1",
-        "query": {
-          "force": [
-            "true"
-          ]
-        }
-      },
-      "response": {
-        "body": {
-          "content": {
-            "agentId": "00000000-0000-4000-8000-0000000000a1"
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
-          ]
-        },
-        "matchingRules": {
-          "body": {
-            "$.agentId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            }
-          },
-          "header": {
-            "Content-Type": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "application/json.*"
-                }
-              ]
-            }
-          }
-        },
-        "status": 200
-      },
-      "type": "Synchronous/HTTP"
-    },
-    {
-      "comments": {
-        "references": {
-          "qits-call": {
-            "app": "qits-workspaces-goservice",
             "operationId": "discardAgent"
           },
           "qits-trigger": {
@@ -4206,6 +4021,191 @@
           }
         },
         "status": 400
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-workspaces-goservice",
+            "operationId": "removeAdhocAgent"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "remove-adhoc-agent",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "remove-adhoc-agent: removeAdhocAgent",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a running adhoc agent",
+          "params": {
+            "agentId": "00000000-0000-4000-8000-0000000000a1"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/workspaces/api/adhoc/agents/${agentId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/workspaces/api/adhoc/agents/00000000-0000-4000-8000-0000000000a1$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/workspaces/api/adhoc/agents/00000000-0000-4000-8000-0000000000a1"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "AGENT_HAS_LEFTOVER_WORK",
+            "message": "The agent's worktrees hold work that never reached the git host: uncommitted changes in qits-ci-service; 1 unpushed commit(s) in wrapper on ticket/contract-00000001-9. Discard with force to throw it away."
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-workspaces-goservice",
+            "operationId": "removeAdhocAgent"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "remove-adhoc-agent",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "remove-adhoc-agent: removeAdhocAgent",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "an adhoc agent whose lease waits for its claim",
+          "params": {
+            "agentId": "00000000-0000-4000-8000-0000000000a1"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/workspaces/api/adhoc/agents/${agentId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/workspaces/api/adhoc/agents/00000000-0000-4000-8000-0000000000a1$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/workspaces/api/adhoc/agents/00000000-0000-4000-8000-0000000000a1",
+        "query": {
+          "force": [
+            "true"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "agentId": "00000000-0000-4000-8000-0000000000a1"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.agentId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
       },
       "type": "Synchronous/HTTP"
     },
