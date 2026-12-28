@@ -5,9 +5,10 @@ import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';
 import { agentItemNeeds } from '$core/workspaces/agent-item-needs';
 import {
   activityLabel,
-  agentName,
+  agentTitle,
   agentWaitLabel,
   awaitedLabel,
+  nameBesideTitle,
   runStateLabel,
 } from '$core/workspaces/agent-labels';
 import { projectOfAgent } from '$core/workspaces/agent-lists';
@@ -35,7 +36,8 @@ const STATE_TONES: Readonly<Record<string, ChipTone>> = { ACTIVE: 'ok', OBSOLETE
  * declared no wait and its item has no need left unmet: a wait on a release request, a CI run or a
  * work item is not a person's, and an unmet need (qits-2494) shows as what it waits on instead
  * (`app-agent-needs`, from the row's own read of the item, `agentItemNeeds`).
- * An ad-hoc agent (qits-4758) goes by its name and is marked with who leads it and on which machine
+ * An ad-hoc agent (qits-4758) or a worker goes by what its session is called (`agentTitle`, qits-5785), with
+ * its own name beside it where that lacks it. An ad-hoc agent is marked with who leads it and on which machine
  * (`app-adhoc-lead`). `wrapperBranch` and `harness` show when given. Projected content (the Agents page's waits and
  * attention, `app-agent-status`) goes last.
  *
@@ -61,21 +63,29 @@ const STATE_TONES: Readonly<Record<string, ChipTone>> = { ACTIVE: 'ok', OBSOLETE
             [qitsExit]="opening.open"
             [exitParams]="params"
             [fieldOf]="agent()"
-            [qitsField]="{ derived: ['entityId', 'name', 'agentId'] }"
-            >{{ name() }}</a
+            [qitsField]="{ derived: ['sessionName', 'entityId', 'name', 'agentId'] }"
+            >{{ title() }}</a
           >
         } @else {
           <span
             class="font-semibold text-fg"
             [fieldOf]="agent()"
-            [qitsField]="{ derived: ['entityId', 'name', 'agentId'] }"
-            >{{ name() }}</span
+            [qitsField]="{ derived: ['sessionName', 'entityId', 'name', 'agentId'] }"
+            >{{ title() }}</span
           >
         }
         @if (agent().entityTitle; as title) {
           <span class="min-w-0 text-fg" [fieldOf]="agent()" qitsField="entityTitle">{{
             title
           }}</span>
+        }
+        @if (ownName(); as name) {
+          <span
+            class="text-fg-soft"
+            [fieldOf]="agent()"
+            [qitsField]="{ derived: ['sessionName', 'name'] }"
+            >{{ name }}</span
+          >
         }
         @if (project(); as project) {
           <span
@@ -147,7 +157,9 @@ const STATE_TONES: Readonly<Record<string, ChipTone>> = { ACTIVE: 'ok', OBSOLETE
 export class AgentRow {
   readonly agent = input.required<AgentRowAgent>();
 
-  protected readonly name = computed(() => agentName(this.agent()));
+  protected readonly title = computed(() => agentTitle(this.agent()));
+  /** Its own name, where the title lacks it. */
+  protected readonly ownName = computed(() => nameBesideTitle(this.agent()));
   protected readonly state = computed(() => (this.agent().state ?? 'unknown').toLowerCase());
   protected readonly stateTone = computed(
     (): ChipTone => STATE_TONES[this.agent().state ?? ''] ?? 'neutral',

@@ -119,6 +119,18 @@ describe('AgentRow', () => {
     expect(render(dispatched).textContent).toContain('billing');
   });
 
+  it('titles an agent by its session, with its own name beside it once (qits-5785)', () => {
+    const link = (element: HTMLElement) => element.querySelector('a')?.textContent?.trim();
+    const agent = { agentId: 'a1', name: 'worker-5', projectSlug: 'qits' };
+    const one = render({ ...agent, sessionName: '1/2 qits-12 Fix the login' });
+    expect(link(one)).toBe('1/2 qits-12 Fix the login');
+    expect(one.textContent?.match(/worker-5/g)).toHaveLength(1);
+    TestBed.resetTestingModule();
+    const several = render({ ...agent, sessionName: '1/3 worker-5' });
+    expect(link(several)).toBe('1/3 worker-5');
+    expect(several.textContent?.match(/worker-5/g)).toHaveLength(1);
+  });
+
   it('has no link without the agent’s id', () => {
     expect(render({ entityId: 'qits-617' }).querySelector('a')).toBeNull();
   });
