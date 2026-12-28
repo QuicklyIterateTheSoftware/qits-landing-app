@@ -4416,6 +4416,12 @@
   "src/app/routes/projects/[slug]/setup/create-repository/create-repository.page.browser.spec.ts": [
     {
       "provider": "qits-githost-goservice",
+      "state": "a project whose wrapper can get a copy",
+      "operationId": "getProjectBackupAddress",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-githost-goservice",
       "state": "a project with a wrapper repository",
       "operationId": "createProjectRepository",
       "route": "projects/:slug/setup/create-repository"
