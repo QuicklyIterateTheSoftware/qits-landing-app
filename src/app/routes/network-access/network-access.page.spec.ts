@@ -5,14 +5,18 @@ import {
   type TestRequest,
 } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
+import { filter, Subject } from 'rxjs';
 import { client as networkAccessClient } from '../../api/network-access/client.gen';
 import { provideHeyApiClient } from '../../api/network-access/client/client.gen';
+import { client as nodesClient } from '../../api/nodes/client.gen';
 import { client as idpClient } from '../../api/idp/client.gen';
 import { qrDrawing } from '$ui/components/qr-code/qr-code';
 import { ANDROID_APP_FETCH } from '$core/network-access/android-app';
 import { DomainPlatformOrigins, PlatformOrigins } from '$core/platform/platform-origins';
 import { WIREGUARD_KEYS, type WireGuardKeyMaker } from '$core/network-access/wireguard-keys';
-import { networkAccessGoldenMaster } from '../../../testing/golden-masters';
+import { ME, provideSignedInAs, SUBJECTS_URL } from '../../../testing/adhoc';
+import { networkAccessGoldenMaster, nodesGoldenMaster } from '../../../testing/golden-masters';
 import {
   FIXED_WIREGUARD_KEYS,
   fixedWireGuardKeys,
@@ -30,6 +34,23 @@ const EDGE = 'an announced private edge';
 const PEERS = '/network-access/api/peers';
 const NODES = '/network-access/api/nodes';
 const PRIVATE_EDGE = '/network-access/api/private-edge';
+const DEVICES = '/nodes/api/devices';
+const ENTRANCE = '/nodes/api/device-entrance';
+
+/** nodes-control's recorded states: the entrance on, and off as it is until it is opened. */
+const OPEN = 'an entrance for devices, asked by the person';
+const CLOSED = 'a person without devices, asked by the person';
+const REMOVED = 'a device that was removed, asked by the person';
+
+/** The recorded device's id, the same in both networks' recordings. */
+const ID = '00000000-0000-4000-8000-000000000001';
+
+/** The new network's recorded device, in use. */
+const entry = (extra: object = {}) => ({
+  ...nodesGoldenMaster<object>(OPEN, 'removeDevice'),
+  removedAt: null,
+  ...extra,
+});
 
 /**
  * The peers list as recorded (one ACTIVE device), with the recorded node's own peer appended, as
@@ -51,6 +72,7 @@ describe('NetworkAccessPage', () => {
   let fixture: ComponentFixture<NetworkAccessPage>;
   /** Every request the page made, as sent: Add device's checks look for the private key in them. */
   let sent: HttpRequest<unknown>[];
+  let events: Subject<QitsDomainEvent>;
   /** What `WIREGUARD_KEYS` makes: the fixed pair, unless a test says otherwise. */
   let makeKeys: WireGuardKeyMaker;
   /** What qits-artifacts' `latest.json` answers; the 404 of a store with no APK yet. */
@@ -61,6 +83,7 @@ describe('NetworkAccessPage', () => {
 
   beforeEach(() => {
     sent = [];
+    events = new Subject();
     makeKeys = fixedWireGuardKeys;
     latest = () => new Response('not found', { status: 404 });
     latestRequests = [];
@@ -78,6 +101,15 @@ describe('NetworkAccessPage', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(networkAccessClient),
         provideHeyApiClient(idpClient),
+        provideHeyApiClient(nodesClient),
+        ...provideSignedInAs(),
+        {
+          provide: QITS_DOMAIN_EVENTS,
+          useValue: {
+            on: (names: readonly string[]) =>
+              events.pipe(filter((event) => names.includes(event.name))),
+          },
+        },
         { provide: WIREGUARD_KEYS, useValue: () => makeKeys() },
         { provide: PlatformOrigins, useValue: new DomainPlatformOrigins('qits.example.test') },
         {
@@ -107,20 +139,61 @@ describe('NetworkAccessPage', () => {
   const button = (label: string, within: ParentNode = element()) =>
     Array.from(within.querySelectorAll('button')).find((b) => b.textContent?.trim() === label);
   const rows = () => Array.from(element().querySelectorAll('tbody tr'));
-  /** The rows of one list (qits-3503): PLATFORM, CLIENT or MANUAL. */
-  const rowsOf = (management: string) =>
-    Array.from(element().querySelectorAll(`[data-peer-list="${management}"] tbody tr`));
+  const devices = () => Array.from(element().querySelectorAll('[data-device]'));
+  /** An element's text with single spaces. */
+  const text = (within: Element | null | undefined) =>
+    (within?.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const chips = (within: Element) => Array.from(within.querySelectorAll('ui-chip')).map(text);
 
-  async function render(edge: 'recorded' | 404 = 'recorded') {
+  interface Answers {
+    readonly entrance?: 'open' | 'closed' | 'failed' | object;
+    /** The new network's devices; null when it does not answer. */
+    readonly entries?: readonly object[] | null;
+    /** The old VPN's peers instead of the recorded two; a number refuses with that status. */
+    readonly peers?: readonly object[] | number;
+  }
+
+  /** Answers the reads of both networks' devices, as after a change too. */
+  function answerDevices({ entries = [] }: Answers = {}) {
+    const request = http.expectOne(`${DEVICES}?removed=true`);
+    if (entries) request.flush({ devices: entries });
+    else request.flush(null, { status: 502, statusText: 'Bad Gateway' });
+  }
+
+  async function render(edge: 'recorded' | 404 = 'recorded', answers: Answers = {}) {
     fixture = TestBed.createComponent(NetworkAccessPage);
     fixture.detectChanges();
     await settle();
     const { peers, nodes } = deviceAndNode();
-    http.expectOne(PEERS).flush(peers);
+    const list = http.expectOne(PEERS);
+    if (typeof answers.peers === 'number') {
+      list.flush(null, { status: answers.peers, statusText: 'Refused' });
+    } else list.flush(answers.peers ?? peers);
+    answerDevices(answers);
+    const { entrance = 'closed' } = answers;
+    const read = http.expectOne(ENTRANCE);
+    if (entrance === 'failed') read.flush(null, { status: 502, statusText: 'Bad Gateway' });
+    else if (typeof entrance === 'object') read.flush(entrance);
+    else {
+      read.flush(nodesGoldenMaster(entrance === 'open' ? OPEN : CLOSED, 'getDeviceEntrance'));
+    }
     http.expectOne(NODES).flush(nodes);
     const request = http.expectOne(PRIVATE_EDGE);
     if (edge === 404) request.flush(null, { status: 404, statusText: 'Not Found' });
     else request.flush(networkAccessGoldenMaster(EDGE, 'getPrivateEdge'));
+    await redraw();
+    // The usernames, once a device of somebody else shows.
+    for (const names of http.match(SUBJECTS_URL)) {
+      names.flush([{ subject: 'operator', username: 'alex' }]);
+    }
+    await redraw();
+  }
+
+  /** Presses Remove and then Remove it on the first device. */
+  async function remove() {
+    button('Remove', devices()[0])?.click();
+    await redraw();
+    button('Remove it', devices()[0])?.click();
     await redraw();
   }
 
@@ -130,74 +203,295 @@ describe('NetworkAccessPage', () => {
     expect(element().querySelector('a[href*="onboarding"]')).toBeNull();
   });
 
-  it('lists the peers in three lists, with tunnel IP, owner, status, config and created', async () => {
+  it('lists the devices, and the machines of the platform by themselves', async () => {
     await render();
-    expect(rows()).toHaveLength(2);
-    const [node] = rowsOf('PLATFORM');
-    const [device] = rowsOf('MANUAL');
-    expect(rowsOf('PLATFORM')).toHaveLength(1);
-    expect(rowsOf('CLIENT')).toHaveLength(0);
-    expect(rowsOf('MANUAL')).toHaveLength(1);
-    expect(element().querySelector('[data-peer-list="CLIENT"]')?.textContent).toContain(
-      'No peers match this filter.',
-    );
-    expect(device.textContent).toContain('laptop');
-    expect(device.textContent).toContain('100.96.0.10');
-    expect(device.textContent).toContain('operator');
-    expect(device.querySelector('ui-chip')?.textContent?.trim()).toBe('active');
-    expect(device.querySelector('[data-config-state]')?.textContent).toContain('current');
-    expect(device.textContent).toContain('2026-01-01 00:00 UTC');
-    expect(node.textContent).toContain('node-a');
-    // A row managed by hand downloads its config; a node row does not.
-    expect(button('Download WireGuard config', device)).toBeTruthy();
-    expect(button('Download WireGuard config', node)).toBeUndefined();
-    expect(button('Revoke', device)).toBeTruthy();
+    expect(devices()).toHaveLength(1);
+    expect(text(devices()[0])).toContain('laptop');
+    expect(text(devices()[0])).toContain('Owner: alex');
+    expect(text(devices()[0])).toContain('Address: 100.96.0.10');
+    expect(text(devices()[0])).toContain('Added: 2026-01-01 00:00 UTC');
+    expect(button('Download WireGuard config', devices()[0])).toBeTruthy();
+    expect(button('Remove', devices()[0])).toBeTruthy();
+    const [node] = rows();
+    expect(rows()).toHaveLength(1);
+    expect(text(node)).toContain('node-a');
     expect(button('Revoke', node)).toBeTruthy();
+    expect(button('Remove', node)).toBeUndefined();
   });
 
-  it('asks for a download again only on a row managed by hand (qits-3503)', async () => {
-    fixture = TestBed.createComponent(NetworkAccessPage);
-    fixture.detectChanges();
-    await settle();
+  it('asks for a download again only for a config a person made (qits-3503)', async () => {
     const [recorded] = networkAccessGoldenMaster<Record<string, unknown>[]>(DEVICE, 'getPeers');
     const stale = { ...recorded, configCurrent: false };
-    http.expectOne(PEERS).flush([
-      { ...stale, id: '00000000-0000-4000-8000-00000000000a', name: 'phone', management: 'MANUAL' },
-      { ...stale, id: '00000000-0000-4000-8000-00000000000b', name: 'desk', management: 'CLI' },
-      { ...stale, id: '00000000-0000-4000-8000-00000000000d', name: 'pixel', management: 'CLIENT' },
-      {
-        ...stale,
-        id: '00000000-0000-4000-8000-00000000000c',
-        name: 'node-b',
-        kind: 'NODE',
-        management: 'PLATFORM',
-      },
+    await render('recorded', {
+      peers: [
+        { ...stale, id: 'a', name: 'phone', management: 'MANUAL' },
+        { ...stale, id: 'b', name: 'desk', management: 'CLI' },
+        { ...stale, id: 'd', name: 'pixel', management: 'CLIENT' },
+      ],
+    });
+    const hints = devices().map((device) => text(device.querySelector('[data-device-hint]')));
+    const client =
+      'Its config is not current. The qits client on that device brings it up to date.';
+    expect(hints).toEqual([
+      'Its config is not current. Download the config again.',
+      client,
+      client,
     ]);
-    http.expectOne(NODES).flush([]);
-    http.expectOne(PRIVATE_EDGE).flush(networkAccessGoldenMaster(EDGE, 'getPrivateEdge'));
-    await redraw();
+    // Only a config a person made is offered: the CLI and the app fetch their own.
+    expect(devices().map((device) => !!button('Download WireGuard config', device))).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
 
-    const hint = (row: Element) => row.querySelector('[data-config-hint]')?.textContent?.trim();
-    const [manual] = rowsOf('MANUAL');
-    const [cli, pixel] = rowsOf('CLIENT');
-    const [node] = rowsOf('PLATFORM');
-    expect(manual.querySelector('[data-config-state] ui-chip')?.textContent?.trim()).toBe(
-      'not current',
-    );
-    expect(hint(manual)).toBe('Download the config again.');
-    // A peer answered as CLI (an older service) and one answered as CLIENT share the one list.
-    expect(rowsOf('CLIENT')).toHaveLength(2);
-    expect(hint(cli)).toBe('The qits client on that device brings it up to date.');
-    expect(hint(pixel)).toBe('The qits client on that device brings it up to date.');
-    expect(hint(node)).toBe('Its runner brings it up to date.');
-    expect(
-      element().textContent?.match(/download it again|Download the config again/gi),
-    ).toHaveLength(2);
-    // Only the row managed by hand offers its config: the CLI and the runners fetch their own.
-    expect(button('Download WireGuard config', manual)).toBeTruthy();
-    expect(button('Download WireGuard config', cli)).toBeUndefined();
-    expect(button('Download WireGuard config', pixel)).toBeUndefined();
-    expect(button('Download WireGuard config', node)).toBeUndefined();
+  describe('while the new network takes no devices (qits-5348)', () => {
+    it('names no network, and offers nothing of the new one', async () => {
+      await render();
+      expect(element().textContent).not.toMatch(/new network|old VPN|Last seen|own DNS/);
+      expect(chips(devices()[0])).toEqual([]);
+    });
+
+    it('works as before when nobody can say whether it does', async () => {
+      await render('recorded', { entrance: 'failed', entries: null });
+      expect(text(element())).toContain('The devices of the new network could not be read.');
+      expect(devices()).toHaveLength(1);
+      expect(chips(devices()[0])).toEqual([]);
+      const input = element().querySelector('input[name="device-name"]') as HTMLInputElement;
+      expect(input.disabled).toBe(false);
+      button('Retry')?.click();
+      await redraw();
+      answerDevices();
+      http.expectOne(ENTRANCE).flush(nodesGoldenMaster(CLOSED, 'getDeviceEntrance'));
+      await redraw();
+      expect(text(element())).not.toContain('could not be read');
+    });
+
+    it('says that devices there cannot connect, and why', async () => {
+      const problem = 'the node of the entrance was removed';
+      await render('recorded', {
+        entrance: { ...nodesGoldenMaster<object>(CLOSED, 'getDeviceEntrance'), problem },
+        entries: [entry()],
+      });
+      expect(text(element().querySelector('[data-entrance-closed]'))).toBe(
+        `The new network is closed, so its devices cannot connect. Why: ${problem}`,
+      );
+    });
+
+    it('removes a device from the old VPN alone', async () => {
+      await render();
+      await remove();
+      http.expectNone(`${DEVICES}/${ID}`);
+      http
+        .expectOne(`${PEERS}/${ID}/revoke`)
+        .flush(networkAccessGoldenMaster(DEVICE, 'revokePeer'));
+      await redraw();
+      http.expectOne(PEERS).flush([networkAccessGoldenMaster(DEVICE, 'revokePeer')]);
+      http.expectOne(NODES).flush([]);
+      await redraw();
+      expect(devices()).toHaveLength(0);
+      expect(element().querySelector('[data-refusal]')).toBeNull();
+    });
+  });
+
+  describe('while the new network takes devices (qits-5348)', () => {
+    it('shows devices of both networks in one list, and who is still on the old VPN', async () => {
+      await render('recorded', {
+        entrance: 'open',
+        entries: [
+          entry({ id: 'x', name: 'tablet', owner: ME, lastSeenAt: '2026-01-02T03:04:00Z' }),
+          entry({ id: 'y', name: 'pixel' }),
+        ],
+      });
+      expect(
+        devices().map((device) => [text(device.querySelector('strong')), chips(device)]),
+      ).toEqual([
+        ['tablet', ['new network']],
+        ['pixel', ['new network']],
+        ['laptop', ['still on the old VPN']],
+      ]);
+      const [tablet, pixel, laptop] = devices();
+      expect(text(tablet)).toContain('Owner: you');
+      expect(text(tablet)).toContain('Last seen: 2026-01-02 03:04 UTC');
+      expect(text(tablet)).toContain('Address: 100.99.0.1');
+      expect(text(pixel)).toContain('Owner: another person');
+      expect(text(pixel)).toContain('Last seen: never');
+      expect(text(laptop)).toContain('Last seen: the old VPN does not tell');
+      expect(text(laptop)).toContain('To move it, add it again above');
+      expect(element().querySelector('[data-entrance-closed]')).toBeNull();
+    });
+
+    it('shows a phone that moved once, not as removed with its old entry', async () => {
+      const [recorded] = networkAccessGoldenMaster<object[]>(DEVICE, 'getPeers');
+      await render('recorded', {
+        entrance: 'open',
+        entries: [entry()],
+        peers: [{ ...recorded, status: 'REVOKED' }],
+      });
+      expect(devices().map(chips)).toEqual([['new network']]);
+      button('Removed')?.click();
+      await redraw();
+      expect(devices()).toHaveLength(0);
+    });
+
+    it('claims no network while the new one’s list is not read', async () => {
+      await render('recorded', { entrance: 'open', entries: null });
+      expect(chips(devices()[0])).toEqual([]);
+    });
+
+    it('shows a person without a role their new devices, and says why no others', async () => {
+      await render('recorded', { entrance: 'open', entries: [entry()], peers: 403 });
+      expect(devices()).toHaveLength(1);
+      expect(text(element())).toContain('Only an administrator sees the devices of the old VPN.');
+    });
+
+    it('takes a device out of both networks, and says what happens first', async () => {
+      await render('recorded', { entrance: 'open', entries: [entry()] });
+      expect(text(devices()[0])).toContain('It can still use the old VPN too.');
+      button('Remove', devices()[0])?.click();
+      await redraw();
+      expect(text(devices()[0].querySelector('[data-removal]'))).toBe(
+        'phone goes offline within seconds, its key never gets in again, and the phone is signed out.',
+      );
+      http.expectNone(`${PEERS}/${ID}/revoke`);
+      button('Remove it', devices()[0])?.click();
+      await redraw();
+      http
+        .expectOne(`${PEERS}/${ID}/revoke`)
+        .flush(networkAccessGoldenMaster(DEVICE, 'revokePeer'));
+      http
+        .expectOne({ method: 'DELETE', url: `${DEVICES}/${ID}` })
+        .flush(nodesGoldenMaster(OPEN, 'removeDevice'));
+      await redraw();
+      http.expectOne(PEERS).flush([networkAccessGoldenMaster(DEVICE, 'revokePeer')]);
+      http.expectOne(NODES).flush([]);
+      answerDevices({
+        entries: nodesGoldenMaster<{ devices: object[] }>(REMOVED, 'listDevices').devices,
+      });
+      await redraw();
+      expect(devices()).toHaveLength(0);
+      button('Removed')?.click();
+      await redraw();
+      expect(devices().map(chips)).toEqual([['removed']]);
+      expect(button('Remove', devices()[0])).toBeUndefined();
+    });
+
+    it('asks the new network too for a device it may have since, and takes its 404 as gone', async () => {
+      await render('recorded', { entrance: 'open' });
+      await remove();
+      http
+        .expectOne({ method: 'DELETE', url: `${DEVICES}/${ID}` })
+        .flush(nodesGoldenMaster(CLOSED, 'removeDevice'), { status: 404, statusText: 'Not Found' });
+      http
+        .expectOne(`${PEERS}/${ID}/revoke`)
+        .flush(networkAccessGoldenMaster(DEVICE, 'revokePeer'));
+      await redraw();
+      http.expectOne(PEERS).flush([networkAccessGoldenMaster(DEVICE, 'revokePeer')]);
+      http.expectOne(NODES).flush([]);
+      await redraw();
+      expect(element().querySelector('[data-refusal]')).toBeNull();
+    });
+
+    it('asks the old VPN too while its list cannot be read', async () => {
+      await render('recorded', { entrance: 'open', entries: [entry()], peers: 502 });
+      await remove();
+      http.expectOne(`${PEERS}/${ID}/revoke`).flush(null, { status: 404, statusText: 'Not Found' });
+      http
+        .expectOne({ method: 'DELETE', url: `${DEVICES}/${ID}` })
+        .flush(nodesGoldenMaster(OPEN, 'removeDevice'));
+      await redraw();
+      answerDevices();
+      await redraw();
+      expect(element().querySelector('[data-refusal]')).toBeNull();
+    });
+
+    it('says when a device is out of one network only', async () => {
+      await render('recorded', { entrance: 'open', entries: [entry()] });
+      await remove();
+      http.expectOne(`${PEERS}/${ID}/revoke`).flush(null, { status: 403, statusText: 'Forbidden' });
+      http
+        .expectOne({ method: 'DELETE', url: `${DEVICES}/${ID}` })
+        .flush(nodesGoldenMaster(OPEN, 'removeDevice'));
+      await redraw();
+      answerDevices({ entries: [nodesGoldenMaster(OPEN, 'removeDevice')] });
+      await redraw();
+      expect(text(element().querySelector('[data-refusal]'))).toBe(
+        'phone is not removed everywhere. The old VPN still lets it in: Only an administrator may ' +
+          'remove it there. Remove it again.',
+      );
+      // It is still in the list, with what still lets it in.
+      expect(devices().map(chips)).toEqual([['still on the old VPN']]);
+    });
+
+    it('adds a device to the new network, and shows its config once', async () => {
+      // Without a private edge: the new network needs none.
+      await render(404, { entrance: 'open' });
+      const section = element().querySelector('[data-add-device]') as HTMLElement;
+      const input = section.querySelector('input') as HTMLInputElement;
+      input.value = 'tablet';
+      input.dispatchEvent(new Event('input'));
+      await redraw();
+      button('Add', section)?.click();
+      await redraw();
+      http.expectNone({ method: 'POST', url: PEERS });
+      const add = http.expectOne({ method: 'POST', url: DEVICES });
+      expect(add.request.body).toEqual({
+        name: 'tablet',
+        publicKey: FIXED_WIREGUARD_KEYS.publicKey,
+      });
+      const created = nodesGoldenMaster<{ id: string }>(OPEN, 'createDevice');
+      add.flush(created, { status: 201, statusText: 'Created' });
+      await redraw();
+      answerDevices();
+      http
+        .expectOne(`${DEVICES}/${created.id}/connection`)
+        .flush(nodesGoldenMaster(OPEN, 'getDeviceConnection'));
+      await redraw();
+      expect(text(section)).toContain('tablet is added at 100.99.0.2');
+      const config = () =>
+        section.querySelector(
+          '[data-device-config] code + code, [data-device-config] app-copy-text code',
+        )?.textContent ?? '';
+      expect(config()).toContain(`PrivateKey = ${FIXED_WIREGUARD_KEYS.privateKey}`);
+      expect(config()).toContain('Endpoint = public.laptop.nodes.example.org:27812');
+      expect(config()).toContain('DNS = 10.231.64.1');
+      const drawn = () => section.querySelector('ui-qr-code svg path')?.getAttribute('d');
+      const before = drawn();
+      (section.querySelector('[data-without-dns] input') as HTMLInputElement).click();
+      await redraw();
+      expect(config()).not.toContain('DNS');
+      expect(config()).toContain(`PrivateKey = ${FIXED_WIREGUARD_KEYS.privateKey}`);
+      expect(drawn()).not.toBe(before);
+      // The private key was in no request.
+      expect(
+        sent.some(({ body, urlWithParams }) =>
+          (JSON.stringify(body ?? '') + urlWithParams).includes(FIXED_WIREGUARD_KEYS.privateKey),
+        ),
+      ).toBe(false);
+    });
+
+    it('says why the new network refused an add, in its words', async () => {
+      await render('recorded', { entrance: 'open' });
+      const input = element().querySelector('input[name="device-name"]') as HTMLInputElement;
+      input.value = 'tablet';
+      input.dispatchEvent(new Event('input'));
+      await redraw();
+      button('Add')?.click();
+      await redraw();
+      http
+        .expectOne({ method: 'POST', url: DEVICES })
+        .flush(
+          nodesGoldenMaster(
+            'as many devices as one person can have, asked by the person',
+            'createDevice',
+          ),
+          { status: 409, statusText: 'Conflict' },
+        );
+      await redraw();
+      expect(text(element().querySelector('[data-add-refusal]'))).toBe(
+        'the owner has 20 devices, which is the limit: remove one first',
+      );
+    });
   });
 
   it('shows the private edge, or says none announced itself', async () => {
@@ -237,58 +531,69 @@ describe('NetworkAccessPage', () => {
     expect(element().textContent).toContain('automatic proxy configuration URL');
   });
 
-  it('narrows the lists by filter, and reads Mine with owner=me', async () => {
-    await render();
-    button('Revoked')?.click();
-    await redraw();
-    expect(rows()).toHaveLength(0);
-    expect(element().querySelectorAll('[data-no-peers]')).toHaveLength(3);
-    button('All')?.click();
-    await redraw();
-    expect(rows()).toHaveLength(2);
-
+  it('narrows the list to the visitor’s own devices, or to the removed ones', async () => {
+    const [recorded] = networkAccessGoldenMaster<object[]>(DEVICE, 'getPeers');
+    await render('recorded', {
+      peers: [
+        recorded,
+        { ...recorded, id: 'm', name: 'mine', ownerUserId: ME },
+        { ...recorded, id: 'r', name: 'gone', status: 'REVOKED' },
+      ],
+    });
+    const names = () => devices().map((device) => text(device.querySelector('strong')));
+    expect(names()).toEqual(['laptop', 'mine']);
     button('Mine')?.click();
     await redraw();
-    http.expectOne(`${PEERS}?owner=me`).flush(networkAccessGoldenMaster(DEVICE, 'getPeers'));
-    await redraw();
-    expect(rows()).toHaveLength(1);
-    expect(rowsOf('MANUAL')).toHaveLength(1);
+    expect(names()).toEqual(['mine']);
     expect(button('Mine')?.getAttribute('aria-pressed')).toBe('true');
+    button('Removed')?.click();
+    await redraw();
+    expect(names()).toEqual(['gone']);
   });
 
-  it('revokes an ACTIVE peer after a confirmation, then reads the lists again', async () => {
+  it.each(['NodesChanged', 'DeviceRemoved', 'PeerRevoked'])(
+    'reads the devices of both networks again after %s, and keeps them when that fails',
+    async (name) => {
+      await render();
+      vi.useFakeTimers();
+      events.next({ name } as QitsDomainEvent);
+      await vi.advanceTimersByTimeAsync(5_000);
+      vi.useRealTimers();
+      await redraw();
+      http.expectOne(PEERS).flush(null, { status: 502, statusText: 'Bad Gateway' });
+      answerDevices({ entries: [entry({ id: 'x', name: 'tablet' })] });
+      http.expectOne(ENTRANCE).flush(nodesGoldenMaster(OPEN, 'getDeviceEntrance'));
+      await redraw();
+      expect(devices().map((device) => text(device.querySelector('strong')))).toEqual([
+        'tablet',
+        'laptop',
+      ]);
+      expect(text(element())).toContain('The devices of the old VPN could not be read.');
+    },
+  );
+
+  it('says when a filter has no device', async () => {
     await render();
-    const [device] = rowsOf('MANUAL');
-    button('Revoke', device)?.click();
+    button('Mine')?.click();
     await redraw();
-    expect(button('Confirm revoke?', rowsOf('MANUAL')[0])).toBeTruthy();
-    http.expectNone(`${PEERS}/00000000-0000-4000-8000-000000000001/revoke`);
-    button('Confirm revoke?', rowsOf('MANUAL')[0])?.click();
+    expect(text(element().querySelector('[data-no-devices]'))).toBe('You have no device here.');
+    expect(rows()).toHaveLength(0);
+    button('Removed')?.click();
     await redraw();
-    http
-      .expectOne(`${PEERS}/00000000-0000-4000-8000-000000000001/revoke`)
-      .flush(networkAccessGoldenMaster(DEVICE, 'revokePeer'));
-    await redraw();
-    // The device's row as revoked, in the recorded list (the revoke's recorded answer).
-    http.expectOne(PEERS).flush([networkAccessGoldenMaster(DEVICE, 'revokePeer')]);
-    http.expectOne(NODES).flush(networkAccessGoldenMaster(NODE, 'getNodes'));
-    await redraw();
-    expect(rows()).toHaveLength(1);
-    expect(rowsOf('MANUAL')[0].querySelector('ui-chip')?.textContent?.trim()).toBe('revoked');
-    expect(button('Revoke', rowsOf('MANUAL')[0])).toBeUndefined();
+    expect(text(element().querySelector('[data-no-devices]'))).toBe('No device was removed.');
   });
 
-  it('says the credential may not revoke peers on a 403', async () => {
+  it('revokes a machine after a confirmation, and says a refusal', async () => {
     await render();
-    button('Revoke', rowsOf('MANUAL')[0])?.click();
+    const revoke = `${PEERS}/00000000-0000-4000-8000-000000000003/revoke`;
+    button('Revoke', rows()[0])?.click();
     await redraw();
-    button('Confirm revoke?', rowsOf('MANUAL')[0])?.click();
+    http.expectNone(revoke);
+    button('Confirm revoke?', rows()[0])?.click();
     await redraw();
-    http
-      .expectOne(`${PEERS}/00000000-0000-4000-8000-000000000001/revoke`)
-      .flush(null, { status: 403, statusText: 'Forbidden' });
+    http.expectOne(revoke).flush(null, { status: 403, statusText: 'Forbidden' });
     await redraw();
-    expect(element().querySelector('[data-refusal]')?.textContent?.trim()).toBe(
+    expect(text(element().querySelector('[data-refusal]'))).toBe(
       'Your credential may not revoke peers.',
     );
   });
@@ -302,7 +607,7 @@ describe('NetworkAccessPage', () => {
       clicks.push(this);
     });
     try {
-      button('Download WireGuard config', rowsOf('MANUAL')[0])?.click();
+      button('Download WireGuard config', devices()[0])?.click();
       await redraw();
       http
         .expectOne(`${PEERS}/00000000-0000-4000-8000-000000000001/config`)
@@ -388,7 +693,7 @@ describe('NetworkAccessPage', () => {
       const shown = section().querySelector('[data-device-config]') as HTMLElement;
       expect(shown.textContent).toContain('laptop is added at 100.96.0.10');
       expect(shown.textContent).toContain('It is shown once and stored nowhere');
-      expect(shown.textContent).toContain('revoke this device and add it again');
+      expect(shown.textContent).toContain('remove this device and add it again');
       const config = shown.querySelector('app-copy-text code')?.textContent ?? '';
       expect(config).toContain(`PrivateKey = ${FIXED_WIREGUARD_KEYS.privateKey}`);
       expect(config).not.toContain('<PRIVATE_KEY>');
@@ -487,14 +792,14 @@ describe('NetworkAccessPage', () => {
       );
     });
 
-    it('says to revoke and add again when the config cannot be read after the add', async () => {
+    it('says to remove and add again when the config cannot be read after the add', async () => {
       await render();
       await addAnswered('laptop', created);
       (await afterAdd()).flush(null, { status: 409, statusText: 'Conflict' });
       await redraw();
       expect(section().querySelector('[data-add-refusal]')?.textContent?.trim()).toBe(
         'laptop was added, but its config could not be read, and its private key is gone with ' +
-          'it. Revoke it and add it again.',
+          'it. Remove it and add it again.',
       );
       expect(section().querySelector('[data-device-config]')).toBeNull();
       expect(element().textContent).not.toContain(FIXED_WIREGUARD_KEYS.privateKey);

@@ -4,9 +4,7 @@ import {
   addDeviceRefusal,
   asCreatedPeer,
   configState,
-  filterPeers,
   managementOf,
-  peersOf,
   isDeviceName,
   networkAccessRefusal,
   REVOKE_FORBIDDEN,
@@ -15,29 +13,6 @@ import type { PeerEntry } from './peers.consumes';
 
 const DEVICE = 'a device peer behind an announced private edge';
 const NODE = 'a joined node';
-
-describe('filterPeers', () => {
-  // The recorded device, and the recorded node's peer, each as recorded; the revoked one is the
-  // revoke's recorded answer.
-  const device = networkAccessGoldenMaster<PeerEntry>(DEVICE, 'getPeer');
-  const node = networkAccessGoldenMaster<{ peer: PeerEntry }>(NODE, 'getNode').peer;
-  const revoked = networkAccessGoldenMaster<PeerEntry>(DEVICE, 'revokePeer');
-  const peers = [device, node, revoked];
-
-  it('narrows by status', () => {
-    expect(filterPeers(peers, 'all')).toEqual(peers);
-    expect(filterPeers(peers, 'revoked')).toEqual([revoked]);
-  });
-
-  it('splits into the three lists by management (qits-3503)', () => {
-    expect(peersOf(peers, 'PLATFORM')).toEqual([node]);
-    expect(peersOf(peers, 'MANUAL')).toEqual([device, revoked]);
-    // The service answered CLI before qits-2749 and answers CLIENT now: one list.
-    expect(peersOf([{ ...device, management: 'CLI' }], 'CLIENT')).toHaveLength(1);
-    expect(peersOf([{ ...device, management: 'CLIENT' }], 'CLIENT')).toHaveLength(1);
-    expect(peersOf([{ ...device, management: 'CLIENT' }], 'MANUAL')).toHaveLength(0);
-  });
-});
 
 describe('managementOf', () => {
   it('reads management, else a NODE is the platform’s and any other peer a person’s', () => {

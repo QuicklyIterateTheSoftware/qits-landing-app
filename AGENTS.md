@@ -1553,17 +1553,25 @@ this app answers. The sidebar's Network access entry below the global sections (
 open only, phones included: it is no project's concern, qits-2485; `open-sidebar-network-access`,
 qits-2262) is its exit, marked current on the page. The page reads through `qitsResource` and
 writes through `qitsMutation` (qits-2146), over `core/network-access/peers.operations.ts`:
-qits-network-access' peers (`getPeers`), nodes (`getNodes`, naming a NODE peer's target) and
-private edge (`getPrivateEdge`; its 404 is "No private edge has announced itself yet."). The
-peers show as three lists, never one (qits-3503, `PEER_LISTS` in `core/network-access/peers.ts`):
-platform managed (nodes), CLI connections and managed by hand, by each peer's `management` (an
-older service's answer without it: a NODE is the platform's, anything else a person's). Each row
-shows its config state (`configCurrent`) and who brings it up to date; only a row managed by hand
-asks a person to download the config again. The filters All and Revoked narrow every list; Mine
-reads `getPeers?owner=me`, which no recording holds, so it has no pact interaction yet. Revoke on an
-ACTIVE row is confirmed, then `revokePeer` (a 403 reads "Your credential may not revoke peers."),
-then the lists are read again. An ACTIVE row managed by hand has Download WireGuard config, which
-reads `getPeerConfig` as text and saves it as
+qits-network-access' peers (`getPeers`), nodes (`getNodes`, naming a machine's node) and
+private edge (`getPrivateEdge`; its 404 is "No private edge has announced itself yet.").
+
+Its Devices are one list over two networks (qits-5348, `devicesOf` in
+`core/network-access/devices.ts`): the old VPN (qits-network-access, every peer but the platform's
+machines, which have a table of their own) and the new network (nodes-control's `listDevices` with
+`removed=true`, `DEVICE_LIST` in `core/nodes/nodes.operations.ts`). A phone that moves keeps its id, so
+it is one device, shown as in the new network; its old entry may have ended with the move, which is no
+removal. Each network's service decides what the visitor sees: nodes-control answers an admin
+everybody's devices and a person their own, qits-network-access answers only those with a role. Owners
+are named by `People` (`core/idp/people.ts`), never by subject. While the entrance is off
+(`getDeviceEntrance` without a `node`) or cannot be read, the page names no network and works with the
+old VPN alone, as before; while it is on, it marks who is "still on the old VPN" and Add device adds to
+the new network. Remove is confirmed, with one sentence on what happens, then calls `revokePeer` AND
+`removeDevice`: a phone that lost only its new entry would go back to the old VPN, and a 404 is "not
+there". Never offer or call qits-network-access' `/moved` for a removal: it keeps a lost phone signed
+in. A machine has Revoke (`revokePeer`; a 403 reads "Your credential may not revoke peers."). A device
+of the old VPN managed by hand has Download WireGuard config, which reads `getPeerConfig` as text and
+saves it as
 `qits.conf` through an `application/octet-stream` `data:` link, `<PRIVATE_KEY>` kept. "Connect
 this machine" shows the copyable `qits network-access up` and the companion's PAC URL, and points a
 phone or a laptop without the CLI at Add device (qits-2262), whose heading carries a note that
@@ -1573,7 +1581,8 @@ browser makes an X25519 keypair (`WIREGUARD_KEYS`, `core/network-access/wireguar
 WebCrypto, a 32-byte `raw` public key and the JWK's `d`; a browser without X25519 sends nothing),
 `createPeer` (`PEER_CREATE`, through `qitsMutation`, the lists read again) gets the name and the
 public key only, and `getPeerAppConfig` (`PEER_APP_CONFIG`, as text) gets the new peer's config for
-the WireGuard apps, whose `<PRIVATE_KEY>` the page fills in memory. It is shown once: a QR code
+the WireGuard apps, whose `<PRIVATE_KEY>` the page fills in memory (in the new network `createDevice`
+and `getDeviceConnection`, whose config is offered without its `DNS` line too). It is shown once: a QR code
 drawn in the page (`ui-qr-code`, over `qrcode-generator`, nothing external), Download .conf, Copy
 and the text; Done or leaving the page drops it. The private key is in no request, no storage, no
 log and no data mark. A refused add shows the service's `message` (`addDeviceRefusal`; a 409 there
@@ -1589,8 +1598,8 @@ still listed there and can be revoked. `createPeer`'s 201 has no schema in the s
 the client types it `unknown` and `asCreatedPeer` checks it. Specs fix the keypair
 (`src/testing/wireguard-keys.ts`), so the QR code is the same each run; `WIREGUARD_KEYS` is allowed
 in a browser spec's providers for that. The recorded configs are JSON strings read as text: a
-browser spec answers them with `goldenMasterString`. qits-network-access sends no domain event, so
-nothing follows live.
+browser spec answers them with `goldenMasterString`. `DEVICE_EVENTS` (`NodesChanged`,
+`DeviceRemoved`, `PeerRevoked`) read the devices and the entrance again.
 
 The top bar's menus, and the sidebar's agents menu, are built on `ui/components/dropdown/`
 (`ui-dropdown`): the trigger and the panel are projected, `opened` fires on each opening. The top

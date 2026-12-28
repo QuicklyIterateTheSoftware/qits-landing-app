@@ -62,6 +62,10 @@ export type AgentContainerReport = {
      * Taken over also while docker is null. Left out by an agent from before nodes-12, whose node can not be switched to a swarm, and no other node beside it.
      */
     subnets?: ReportedSubnets | null;
+    /**
+     * Taken over also while docker is null. Left out by an agent from before nodes-16, which removes nothing.
+     */
+    cleanup?: ReportedCleanup | null;
 };
 
 export type AgentContainerReportAnswer = {
@@ -277,6 +281,18 @@ export type AgentReport = {
      * The last result of every test it was asked for (docs/contract.md). One that is not asked for is ignored.
      */
     tests?: Array<ReportedTest>;
+    /**
+     * How the networks that this node shares do. One that it does not share is ignored.
+     */
+    shares?: Array<ReportedShare>;
+    /**
+     * How its use of the shared networks of others does. One with another id than the wanted one is ignored.
+     */
+    uses?: Array<ReportedUse>;
+    /**
+     * When the entrance last heard of each device. One that is not known, and those of a node that is not the entrance, are ignored.
+     */
+    devices?: Array<ReportedDevice>;
 };
 
 /**
@@ -308,6 +324,105 @@ export type AllowedPorts = {
      * The whole list. Empty is ping only.
      */
     ports: Array<AllowedPort>;
+};
+
+export type CleanupKind = 'image' | 'container';
+
+/**
+ * The images of the machine that the agent never removes. Only numbers: the name of such an image never leaves the machine.
+ */
+export type CleanupOthers = {
+    /**
+     * Those that came through the registry of this platform and are not its own: every name of theirs begins with registryPrefix.
+     */
+    mirrored: CleanupTotal;
+    /**
+     * All the rest.
+     */
+    foreign: CleanupTotal;
+};
+
+export type CleanupOverview = {
+    /**
+     * Whether the agents remove what is due. Else they only report it. It is a setting of the service.
+     */
+    remove: boolean;
+    /**
+     * How long something has to be unused before it is due. The newest image of a repository: seven times as long.
+     */
+    unusedForSeconds: number;
+    /**
+     * Every node, in the order and with the nodes of listNodes.
+     */
+    nodes: Array<NodeCleanup>;
+};
+
+/**
+ * Something that the agent has removed, or could not remove.
+ */
+export type CleanupRemoval = {
+    /**
+     * A UUID that the agent makes, one for each removal. A thing that cannot be removed keeps it for all tries.
+     */
+    id: string;
+    kind: CleanupKind;
+    /**
+     * The first name of the image, or its Docker id when it had none. The name of the container.
+     */
+    name: string;
+    /**
+     * When it was removed, or when the last try failed, by the clock of the machine.
+     */
+    at: string;
+    /**
+     * How much space that freed. Null: not known, and of a failure.
+     */
+    freedBytes: number | null;
+    /**
+     * Why it could not be removed. The agent tries again with each look. Null: it is removed.
+     */
+    problem: string | null;
+};
+
+/**
+ * in-use: a container or a service has it. previous: it stays for a way back, however long nothing uses it: of a repository of which a service uses an image here, the newest unused one and the newest unused version below the running one, or the one that a service had before. newest: the newest image of its repository, by the version in its tag, or without one by when it came to the machine; it stays seven times as long. There can be several. waiting: unused, and not for long enough yet. due: unused for long enough. Only what is due is removed.
+ */
+export type CleanupState = 'in-use' | 'previous' | 'newest' | 'waiting' | 'due';
+
+/**
+ * An image of this platform, or a stopped container with a label of this network that is in no list.
+ */
+export type CleanupThing = {
+    kind: CleanupKind;
+    /**
+     * Docker's.
+     */
+    id: string;
+    /**
+     * The first name of the image, or its Docker id when it has none. The name of the container.
+     */
+    name: string;
+    /**
+     * Of an image with the layers that it shares with others. Null: not known.
+     */
+    sizeBytes: number | null;
+    /**
+     * What a removal would free: without the shared layers. Of a container the same as sizeBytes. Null: not known.
+     */
+    ownBytes: number | null;
+    state: CleanupState;
+    /**
+     * How long the agent has watched it unused. Time that it did not watch does not count. 0 for in-use.
+     */
+    unusedForSeconds: number;
+};
+
+export type CleanupTotal = {
+    count: number;
+    /**
+     * The sum of their sizes. Layers that several share count for each.
+     */
+    sizeBytes: number;
 };
 
 /**
@@ -804,6 +919,142 @@ export type DefinedVolume = {
 };
 
 /**
+ * A phone or a WireGuard client. It is no node: no list of nodes has it, and nothing is placed on one.
+ */
+export type Device = {
+    id: string;
+    /**
+     * Whose it is: the subject of a person at the idp, or of an agent with admin rights.
+     */
+    owner: string;
+    name: string;
+    /**
+     * Its WireGuard public key. The private one never comes here.
+     */
+    publicKey: string;
+    /**
+     * In 100.99.0.0/24. Of a removed device the one it had, which another one can have now.
+     */
+    address: string;
+    /**
+     * It keeps its config current itself, as the qits app does.
+     */
+    managed: boolean;
+    createdAt: string;
+    createdBy: string;
+    /**
+     * When it last answered the entrance. Null: never.
+     */
+    lastSeenAt: string | null;
+    /**
+     * Null: it was not removed.
+     */
+    removedAt: string | null;
+    removedBy: string | null;
+    /**
+     * Null: it was not removed.
+     */
+    removedReason: DeviceRemovalReason | null;
+};
+
+/**
+ * How a device reaches the platform through the entrance.
+ */
+export type DeviceConnection = {
+    device: string;
+    /**
+     * Its own, without a prefix length: it is a /32.
+     */
+    address: string;
+    /**
+     * That of all devices.
+     */
+    addressRange: string;
+    /**
+     * The resolver, for all names. Its address is in allowedIps.
+     */
+    dns: string;
+    /**
+     * The platform's domain.
+     */
+    domain: string;
+    mtu: number;
+    /**
+     * The key of the entrance.
+     */
+    publicKey: string;
+    /**
+     * Where the device calls, UDP, as <name>:<port>.
+     */
+    endpoint: string;
+    allowedIps: Array<string>;
+    /**
+     * The same as the text of a WireGuard config. The device puts its own private key in the place of <PRIVATE_KEY>.
+     */
+    config: string;
+};
+
+/**
+ * The one node that devices call.
+ */
+export type DeviceEntrance = {
+    /**
+     * Null: the entrance is off, and no device can connect.
+     */
+    node: NodeRef | null;
+    /**
+     * Where devices call it, UDP. Null while it is off or cannot be called.
+     */
+    endpoint: string | null;
+    publicKey: string | null;
+    setAt: string | null;
+    setBy: string | null;
+    /**
+     * Why no config can be made now, although it is on: what it needs is gone since. While it is off: why the service switched it off itself, as its node was removed or has new keys. Null: nothing.
+     */
+    problem: string | null;
+};
+
+export type DeviceEntranceRequest = {
+    /**
+     * The node's target, by its name in qits-system or its id.
+     */
+    node: string;
+};
+
+export type DeviceList = {
+    devices: Array<Device>;
+};
+
+/**
+ * removed: somebody removed it. user-deleted: its owner was deleted.
+ */
+export type DeviceRemovalReason = 'removed' | 'user-deleted';
+
+export type DeviceRequest = {
+    /**
+     * Lower-case letters, digits and inner hyphens. Each owner has a name once.
+     */
+    name: string;
+    /**
+     * Its WireGuard public key, base64. The device makes the pair and keeps the private one.
+     */
+    publicKey: string;
+    /**
+     * Whose it is, the subject at the idp. Left out: the caller's. Only an admin may name another one, and a service has to.
+     */
+    owner?: string;
+    /**
+     * For a device that has an id already, from the network before this one. Left out: a new one.
+     */
+    id?: string;
+    /**
+     * It keeps its config current itself. Left out: false.
+     */
+    managed?: boolean;
+};
+
+/**
  * The caller dials the callee there. Once it is up, traffic flows both ways. It opens no port.
  */
 export type DirectConnection = {
@@ -1136,6 +1387,99 @@ export type NodeCapabilities = {
     architecture: string;
 };
 
+export type NodeCleanup = {
+    node: NodeRef;
+    /**
+     * When the agent last looked through everything, by the clock of the machine. Null: it has reported no look since its last join, or it is from before nodes-16.
+     */
+    lookedAt: string | null;
+    /**
+     * How many of the found things are due.
+     */
+    dueCount: number;
+    /**
+     * What removing those would free, as far as it is known.
+     */
+    dueBytes: number;
+    /**
+     * The same of the other found things.
+     */
+    keptBytes: number;
+    /**
+     * The images that are never removed. Null: none were reported.
+     */
+    others: CleanupOthers | null;
+    /**
+     * How many things were removed in the last 30 days.
+     */
+    removed: number;
+    /**
+     * How much space that freed, as far as it is known.
+     */
+    freedBytes: number;
+    /**
+     * How many things of the last 30 days could not be removed, and still were not at the last try.
+     */
+    failed: number;
+    /**
+     * When something was last removed. Null: nothing in the last 30 days.
+     */
+    lastRemovedAt: string | null;
+};
+
+/**
+ * NodeCleanup with the things themselves, and with remove and unusedForSeconds of CleanupOverview.
+ */
+export type NodeCleanupDetails = {
+    remove: boolean;
+    unusedForSeconds: number;
+    node: NodeRef;
+    /**
+     * When the agent last looked through everything, by the clock of the machine. Null: it has reported no look since its last join, or it is from before nodes-16.
+     */
+    lookedAt: string | null;
+    /**
+     * How many of the found things are due.
+     */
+    dueCount: number;
+    /**
+     * What removing those would free, as far as it is known.
+     */
+    dueBytes: number;
+    /**
+     * The same of the other found things.
+     */
+    keptBytes: number;
+    /**
+     * The images that are never removed. Null: none were reported.
+     */
+    others: CleanupOthers | null;
+    /**
+     * How many things were removed in the last 30 days.
+     */
+    removed: number;
+    /**
+     * How much space that freed, as far as it is known.
+     */
+    freedBytes: number;
+    /**
+     * How many things of the last 30 days could not be removed, and still were not at the last try.
+     */
+    failed: number;
+    /**
+     * When something was last removed. Null: nothing in the last 30 days.
+     */
+    lastRemovedAt: string | null;
+    /**
+     * What the last report has, in its order: by state, name and id. At most 1000, those that take most space.
+     */
+    found: Array<CleanupThing>;
+    /**
+     * Those of the last 30 days, the newest first.
+     */
+    removals: Array<CleanupRemoval>;
+};
+
 /**
  * How a node's packets reach a peer, as its agent reported it.
  */
@@ -1308,7 +1652,7 @@ export type Orphan = {
      */
     since: string;
     /**
-     * When it is removed by itself. Null: never, because nobody is known to have given it up.
+     * When it is removed by itself. Null: a volume or a service never, because nobody is known to have given it up. A container that is stopped can go with the cleanup of its node, see getNodeCleanup.
      */
     deleteAt: string | null;
     state: OrphanState;
@@ -1338,6 +1682,10 @@ export type Peer = {
     endpoints: Array<Endpoint>;
     direct?: DirectPeer;
     test?: PeerTest;
+    /**
+     * The networks that this peer shares. Left out: none.
+     */
+    shares?: Array<PeerShare>;
     /**
      * The revision at which this entry last changed.
      */
@@ -1381,6 +1729,35 @@ export type PeerSelf = {
      * The memory in MiB that the node's agent may use.
      */
     memoryLimitMb: number;
+    /**
+     * The networks that this node shares. Left out: none.
+     */
+    shares?: Array<OwnShare>;
+    /**
+     * The shared networks that this node is to use. Left out: none.
+     */
+    uses?: Array<WantedUse>;
+    /**
+     * Only of the node that is the entrance: the devices that it lets in. Left out: none, or this node is not the entrance.
+     */
+    devices?: Array<PeerDevice>;
+};
+
+export type PeerDevice = {
+    id: string;
+    /**
+     * The only one that it may send from.
+     */
+    address: string;
+    publicKey: string;
+};
+
+export type PeerShare = {
+    subnet: string;
+    /**
+     * The address and port of a service in it, to test the way. Null: none is known.
+     */
+    check: string | null;
 };
 
 /**
@@ -1446,6 +1823,28 @@ export type ReportedAddress = {
      */
     interface: string;
     kind: AddressKind;
+};
+
+/**
+ * What the agent finds unused on the machine, and what it has removed. It changes with a look, every 10 minutes, and with a removal.
+ */
+export type ReportedCleanup = {
+    /**
+     * When it last looked through everything. Null: not yet.
+     */
+    lookedAt: string | null;
+    /**
+     * By state, name and id, each thing once. Of more than 1000, those with the largest ownBytes.
+     */
+    found: Array<CleanupThing>;
+    /**
+     * Null: not known yet.
+     */
+    others: CleanupOthers | null;
+    /**
+     * The newest first, each id once, from the notes of the agent. One that is older than 30 days, or more than 5 minutes ahead of the clock of the service, is not taken over.
+     */
+    removals: Array<CleanupRemoval>;
 };
 
 export type ReportedContainer = {
@@ -1602,6 +2001,25 @@ export type ReportedServiceResult = {
  */
 export type ReportedServiceState = 'pulling' | 'updating' | 'rolling-back' | 'running' | 'degraded' | 'stopped' | 'gone';
 
+export type ReportedDevice = {
+    id: string;
+    /**
+     * Its last handshake, by the clock of the node.
+     */
+    seenAt: string;
+};
+
+export type ReportedShare = {
+    subnet: string;
+    state: ShareState;
+    services: number;
+    /**
+     * A service that was reached just now. Null: none, and the last one stays.
+     */
+    check: string | null;
+    problem: string | null;
+};
+
 /**
  * The subnets that a machine and its Docker use.
  */
@@ -1722,6 +2140,13 @@ export type ReportedTest = {
      */
     roundTripMicros?: number;
     testedAt: string;
+};
+
+export type ReportedUse = {
+    subnet: string;
+    id: string;
+    state: ShareUseState;
+    problem: string | null;
 };
 
 export type ReportedVolume = {
@@ -2415,6 +2840,112 @@ export type ServiceVolume = {
 export type ServiceWanted = 'running' | 'ended' | 'released';
 
 /**
+ * A Docker network whose services other nodes can reach through the network of the nodes.
+ */
+export type Share = {
+    node: NodeRef;
+    network: string;
+    subnet: string;
+    /**
+     * TCP.
+     */
+    ports: Array<number>;
+    dns: string | null;
+    setAt: string;
+    setBy: string;
+    /**
+     * What the agent of the node last said. Null: nothing yet.
+     */
+    state: ShareState | null;
+    /**
+     * How many services can be reached.
+     */
+    services: number | null;
+    /**
+     * The address and port of a service that the agent has reached. The users test their way with it.
+     */
+    check: string | null;
+    problem: string | null;
+    reportedAt: string | null;
+    /**
+     * The nodes that are to use it, by target.
+     */
+    uses: Array<ShareUse>;
+    /**
+     * Networks of other nodes that overlap with it now, by the last known values. first is this one.
+     */
+    conflicts: Array<SubnetConflict>;
+};
+
+export type ShareList = {
+    shares: Array<Share>;
+};
+
+export type ShareRequest = {
+    /**
+     * The name of a network of the swarm that the node manages.
+     */
+    network: string;
+    /**
+     * The subnet of that network, to confirm it: private, and from /16 to /28.
+     */
+    subnet: string;
+    /**
+     * The TCP ports of the services that can be reached. Left out: 443.
+     */
+    ports?: Array<number>;
+    /**
+     * The service in the network that answers DNS, with its port, such as dns:53. It answers at port 53 of the first address of the subnet.
+     */
+    dns?: string | null;
+};
+
+/**
+ * waiting: it is not ready yet. working: other nodes can reach the services. failed: see problem.
+ */
+export type ShareState = 'waiting' | 'working' | 'failed';
+
+export type ShareUse = {
+    node: NodeRef;
+    setting: ShareUseSetting;
+    /**
+     * The id of the last trial, also once it is on.
+     */
+    trial: string;
+    seconds: number;
+    requestedAt: string;
+    requestedBy: string;
+    /**
+     * What the agent of the node says of this trial. Null: nothing yet.
+     */
+    state: ShareUseState | null;
+    problem: string | null;
+    stateSince: string | null;
+};
+
+export type ShareUseRequest = {
+    state: ShareUseSetting;
+    /**
+     * How long a trial takes. Left out: 600.
+     */
+    seconds?: number;
+    /**
+     * With on: the trial that has passed, so that on is refused when somebody has begun another one meanwhile. Left out: the present one.
+     */
+    id?: string;
+};
+
+/**
+ * off: the node does not use the network. trial: it does until the time is over, unless on comes before. on: it uses the network.
+ */
+export type ShareUseSetting = 'off' | 'trial' | 'on';
+
+/**
+ * waiting: there is no way to the other node yet, and no route. testing: the routes are there. passed: a service was reached, and on is waited for. on: it is used. withdrawn: it is on, but the way does not work now and another one is used. failed and expired: the trial is over and the routes are gone. stopped: somebody at the machine ended it.
+ */
+export type ShareUseState = 'waiting' | 'testing' | 'passed' | 'on' | 'withdrawn' | 'failed' | 'expired' | 'stopped';
+
+/**
  * Two ranges that overlap and must not. first is that of a swarm, of a switch, or a setting.
  */
 export type SubnetConflict = {
@@ -2423,9 +2954,9 @@ export type SubnetConflict = {
 };
 
 /**
- * swarm: the range of a swarm. new-swarm: that of a switch that has not ended. setting: that of putSwarmSubnet, only in settingConflicts and in the refusal of a switch. network: a Docker network. local-network: one that a machine is in. vpn: the network of this project, or the one before it.
+ * swarm: the range of a swarm. new-swarm: that of a switch that has not ended. setting: that of putSwarmSubnet, only in settingConflicts and in the refusal of a switch. network: a Docker network. local-network: one that a machine is in. vpn: the network of this project, or the one before it. share: the shared network of a node, only in the conflicts of shared networks.
  */
-export type SubnetKind = 'swarm' | 'new-swarm' | 'setting' | 'network' | 'local-network' | 'vpn';
+export type SubnetKind = 'swarm' | 'new-swarm' | 'setting' | 'network' | 'local-network' | 'vpn' | 'share';
 
 export type SubnetOverview = {
     /**
@@ -2638,7 +3169,7 @@ export type WantedContainer = {
 };
 
 /**
- * What the node's Docker is to run. Whatever is not in it is left alone: only wanted ended and removals remove something.
+ * What the node's Docker is to run. Whatever is not in it is left alone, except for what cleanup says: else only wanted ended and removals remove something.
  */
 export type WantedList = {
     version: number;
@@ -2658,6 +3189,30 @@ export type WantedList = {
      * A switch that has not ended. Null: none.
      */
     newSwarm: NewSwarm | null;
+    /**
+     * The networks of its swarm that this node shares. Left out: none.
+     */
+    shares?: Array<WantedShare>;
+    /**
+     * What the agent looks for by itself. Left out by a control service from before nodes-16: the agent removes nothing then.
+     */
+    cleanup: WantedCleanup;
+};
+
+export type WantedCleanup = {
+    /**
+     * The agent removes what is due. Else it only looks and reports.
+     */
+    remove: boolean;
+    unusedForSeconds: number;
+    /**
+     * An image is one of this platform when all its names begin with one of these.
+     */
+    imagePrefixes: Array<string>;
+    /**
+     * How the names of all images begin that came through the registry of this platform.
+     */
+    registryPrefix: string;
 };
 
 export type WantedDirectory = {
@@ -2759,6 +3314,43 @@ export type WantedService = {
      * The sealingKey that it is sealed with.
      */
     sealedFor: string | null;
+};
+
+export type WantedShare = {
+    network: string;
+    subnet: string;
+    /**
+     * TCP.
+     */
+    ports: Array<number>;
+    dns: string | null;
+};
+
+export type OwnShare = {
+    network: string;
+    subnet: string;
+    /**
+     * TCP.
+     */
+    ports: Array<number>;
+    dns: string | null;
+    /**
+     * The addresses of the nodes that are to use it. The agent lets no other node in.
+     */
+    users: Array<string>;
+};
+
+export type WantedUse = {
+    subnet: string;
+    state: ShareUseSetting;
+    /**
+     * Of the trial. It stays the same with on, which counts only for a trial that has passed at this node.
+     */
+    id: string;
+    /**
+     * How long the trial takes, from when the agent begins it.
+     */
+    seconds: number;
 };
 
 /**
@@ -3385,6 +3977,536 @@ export type ListSubnetsResponses = {
 };
 
 export type ListSubnetsResponse = ListSubnetsResponses[keyof ListSubnetsResponses];
+
+export type ListSharesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/shares';
+};
+
+export type ListSharesErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+};
+
+export type ListSharesResponses = {
+    /**
+     * The shared networks, by the target of their node
+     */
+    200: ShareList;
+};
+
+export type ListSharesResponse = ListSharesResponses[keyof ListSharesResponses];
+
+export type DeleteShareData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/share';
+};
+
+export type DeleteShareErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known; no-share: the node shares no network
+     */
+    404: Problem;
+    /**
+     * share-in-use: a node or the devices use it
+     */
+    409: Problem;
+};
+
+export type DeleteShareError = DeleteShareErrors[keyof DeleteShareErrors];
+
+export type DeleteShareResponses = {
+    /**
+     * It is not shared any more
+     */
+    204: void;
+};
+
+export type DeleteShareResponse = DeleteShareResponses[keyof DeleteShareResponses];
+
+export type PutShareData = {
+    body: ShareRequest;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/share';
+};
+
+export type PutShareErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+    /**
+     * no-manager: the node manages no swarm; no-such-network: its swarm has no such network with this subnet; subnet-conflict: another node uses a part of the subnet; share-in-use: a node or the devices use the present one. Its network and subnet cannot change then, and no port and no dns can be taken away
+     */
+    409: Problem;
+};
+
+export type PutShareError = PutShareErrors[keyof PutShareErrors];
+
+export type PutShareResponses = {
+    /**
+     * The shared network
+     */
+    200: Share;
+};
+
+export type PutShareResponse = PutShareResponses[keyof PutShareResponses];
+
+export type PutShareUseData = {
+    body: ShareUseRequest;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+        /**
+         * The target of the node that shares, by its name in qits-system or its id.
+         */
+        other: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/shares/{other}';
+};
+
+export type PutShareUseErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known; no-share: the other node shares no network
+     */
+    404: Problem;
+    /**
+     * not-joined: one of the two is not in the network; subnet-conflict: the node uses a part of the subnet itself; already-on: it is on, and has to be switched off before another trial; no-passed-trial: no trial of the node has passed and still runs
+     */
+    409: Problem;
+};
+
+export type PutShareUseError = PutShareUseErrors[keyof PutShareUseErrors];
+
+export type PutShareUseResponses = {
+    /**
+     * The shared network with its users
+     */
+    200: Share;
+};
+
+export type PutShareUseResponse = PutShareUseResponses[keyof PutShareUseResponses];
+
+export type ListDevicesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only those of this owner: me, or a subject at the idp. Nobody but an admin sees those of others.
+         */
+        owner?: string;
+        /**
+         * Also those that were removed.
+         */
+        removed?: boolean;
+    };
+    url: '/nodes/api/devices';
+};
+
+export type ListDevicesErrors = {
+    /**
+     * invalid-request: removed is neither true nor false
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * people-only: the caller is neither a person nor an admin
+     */
+    403: Problem;
+};
+
+export type ListDevicesError = ListDevicesErrors[keyof ListDevicesErrors];
+
+export type ListDevicesResponses = {
+    /**
+     * The devices, by owner and name
+     */
+    200: DeviceList;
+};
+
+export type ListDevicesResponse = ListDevicesResponses[keyof ListDevicesResponses];
+
+export type CreateDeviceData = {
+    body: DeviceRequest;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/devices';
+};
+
+export type CreateDeviceErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * people-only: the caller is neither a person nor an admin; owner-refused: only an admin may add a device for somebody else
+     */
+    403: Problem;
+    /**
+     * key-removed: a device with this key was removed; key-in-use: a node, a device of another owner or one with another id has this key; id-in-use: another device or a node has or had this id; name-taken: the owner has a device of this name; too-many-devices: the owner has 20 devices, which is the limit; owner-deleted: the owner was deleted
+     */
+    409: Problem;
+    /**
+     * too-many-additions: 40 devices were added for the owner within an hour, which is the limit
+     */
+    429: Problem;
+    /**
+     * network-full: there is no free address
+     */
+    503: Problem;
+};
+
+export type CreateDeviceError = CreateDeviceErrors[keyof CreateDeviceErrors];
+
+export type CreateDeviceResponses = {
+    /**
+     * The device that the owner has with this key already
+     */
+    200: Device;
+    /**
+     * The new device
+     */
+    201: Device;
+};
+
+export type CreateDeviceResponse = CreateDeviceResponses[keyof CreateDeviceResponses];
+
+export type RemoveDeviceData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        device: string;
+    };
+    query?: never;
+    url: '/nodes/api/devices/{device}';
+};
+
+export type RemoveDeviceErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * people-only: the caller is neither a person nor an admin
+     */
+    403: Problem;
+    /**
+     * unknown-device: there is none with this id, or it is somebody else's
+     */
+    404: Problem;
+};
+
+export type RemoveDeviceError = RemoveDeviceErrors[keyof RemoveDeviceErrors];
+
+export type RemoveDeviceResponses = {
+    /**
+     * The removed device
+     */
+    200: Device;
+};
+
+export type RemoveDeviceResponse = RemoveDeviceResponses[keyof RemoveDeviceResponses];
+
+export type GetDeviceData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        device: string;
+    };
+    query?: never;
+    url: '/nodes/api/devices/{device}';
+};
+
+export type GetDeviceErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * people-only: the caller is neither a person nor an admin
+     */
+    403: Problem;
+    /**
+     * unknown-device: there is none with this id, or it is somebody else's
+     */
+    404: Problem;
+};
+
+export type GetDeviceError = GetDeviceErrors[keyof GetDeviceErrors];
+
+export type GetDeviceResponses = {
+    /**
+     * The device
+     */
+    200: Device;
+};
+
+export type GetDeviceResponse = GetDeviceResponses[keyof GetDeviceResponses];
+
+export type GetDeviceConnectionData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        device: string;
+    };
+    query?: never;
+    url: '/nodes/api/devices/{device}/connection';
+};
+
+export type GetDeviceConnectionErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * people-only: the caller is neither a person nor an admin
+     */
+    403: Problem;
+    /**
+     * unknown-device: there is none with this id, or it is somebody else's
+     */
+    404: Problem;
+    /**
+     * no-entrance: the entrance is off, or cannot be called now; device-removed: the device was removed
+     */
+    409: Problem;
+};
+
+export type GetDeviceConnectionError = GetDeviceConnectionErrors[keyof GetDeviceConnectionErrors];
+
+export type GetDeviceConnectionResponses = {
+    /**
+     * The connection
+     */
+    200: DeviceConnection;
+};
+
+export type GetDeviceConnectionResponse = GetDeviceConnectionResponses[keyof GetDeviceConnectionResponses];
+
+export type DeleteDeviceEntranceData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/device-entrance';
+};
+
+export type DeleteDeviceEntranceErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+};
+
+export type DeleteDeviceEntranceResponses = {
+    /**
+     * The entrance is off
+     */
+    204: void;
+};
+
+export type DeleteDeviceEntranceResponse = DeleteDeviceEntranceResponses[keyof DeleteDeviceEntranceResponses];
+
+export type GetDeviceEntranceData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/device-entrance';
+};
+
+export type GetDeviceEntranceErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+};
+
+export type GetDeviceEntranceResponses = {
+    /**
+     * The entrance
+     */
+    200: DeviceEntrance;
+};
+
+export type GetDeviceEntranceResponse = GetDeviceEntranceResponses[keyof GetDeviceEntranceResponses];
+
+export type PutDeviceEntranceData = {
+    body: DeviceEntranceRequest;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/device-entrance';
+};
+
+export type PutDeviceEntranceErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+    /**
+     * not-joined: the node is not in the network; no-public-address: nobody can call it from the internet by a name; no-shared-dns: it shares no network with DNS inside 10.231.0.0/16; entrance-elsewhere: another node is the entrance
+     */
+    409: Problem;
+};
+
+export type PutDeviceEntranceError = PutDeviceEntranceErrors[keyof PutDeviceEntranceErrors];
+
+export type PutDeviceEntranceResponses = {
+    /**
+     * The entrance
+     */
+    200: DeviceEntrance;
+};
+
+export type PutDeviceEntranceResponse = PutDeviceEntranceResponses[keyof PutDeviceEntranceResponses];
+
+export type ListCleanupsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/cleanups';
+};
+
+export type ListCleanupsErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+};
+
+export type ListCleanupsResponses = {
+    /**
+     * Every node with its sums
+     */
+    200: CleanupOverview;
+};
+
+export type ListCleanupsResponse = ListCleanupsResponses[keyof ListCleanupsResponses];
+
+export type GetNodeCleanupData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/cleanup';
+};
+
+export type GetNodeCleanupErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no such target
+     */
+    404: Problem;
+};
+
+export type GetNodeCleanupError = GetNodeCleanupErrors[keyof GetNodeCleanupErrors];
+
+export type GetNodeCleanupResponses = {
+    /**
+     * The node with its things
+     */
+    200: NodeCleanupDetails;
+};
+
+export type GetNodeCleanupResponse = GetNodeCleanupResponses[keyof GetNodeCleanupResponses];
 
 export type PutSwarmSubnetData = {
     body: SwarmSubnetRequest;
