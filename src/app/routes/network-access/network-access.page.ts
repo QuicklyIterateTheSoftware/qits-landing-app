@@ -22,7 +22,6 @@ import {
 import {
   addDeviceRefusal,
   AS_TEXT,
-  asCreatedPeer,
   CONFIG_FORBIDDEN,
   configState,
   DEVICE_NAME_RULE,
@@ -50,9 +49,7 @@ import {
 } from '$core/network-access/android-app';
 import {
   NODE_LIST,
-  PEER_APP_CONFIG,
   PEER_CONFIG,
-  PEER_CREATE,
   PEER_LIST,
   PEER_REVOKE,
   PRIVATE_EDGE,
@@ -108,8 +105,6 @@ interface AddedDevice {
   readonly name: string;
   readonly address: string;
   readonly config: string;
-  /** Whether it is in the new network, whose config is offered without DNS too. */
-  readonly inNew: boolean;
 }
 
 /**
@@ -168,19 +163,19 @@ type PrivateEdgeRead =
  *   `qits.conf`, the `<PRIVATE_KEY>` placeholder kept: an existing device's key is not the pane's.
  * - Add device's heading carries a standing note (`data-keepalive-note`, qits-2398) that configs no
  *   longer set a keepalive, and how to drop it from a device added before the cutover.
- * - Add device (qits-2262), for a phone or a laptop without the CLI, while a private edge is
- *   announced: a name the service takes (`isDeviceName`, its DNS-label rule, checked as typed),
- *   then the browser makes an X25519 keypair (`WIREGUARD_KEYS`, WebCrypto), `adding`
- *   (`PEER_CREATE`) sends the name and the public key and reads the lists again, and
- *   `PEER_APP_CONFIG`'s `fetch` reads the new peer's config for the WireGuard apps, whose
- *   `<PRIVATE_KEY>` the page fills in memory. The config is shown once (`added`): a QR code drawn in
- *   the page (`ui-qr-code`), Download .conf, Copy and the text, with the warning that it is gone once
- *   closed. The private key is never sent, stored or marked; Done and leaving the page drop it. A
- *   refused add shows the service's own words (`addDeviceRefusal`); a browser without X25519 sends
- *   nothing; a config that cannot be read after the add says to revoke the device and add it again.
- * - While the new network takes devices (qits-5348), Add device adds to it instead (`DEVICE_CREATE`,
- *   then `DEVICE_CONNECTION`), needs no private edge, and offers the config without DNS too. While it
- *   does not, or nobody can say, it adds to the old VPN as before.
+ * - Add device (qits-2262), for a phone or a laptop without the CLI: a name the service takes
+ *   (`isDeviceName`, its DNS-label rule, checked as typed), then the browser makes an X25519 keypair
+ *   (`WIREGUARD_KEYS`, WebCrypto), `registering` (`DEVICE_CREATE`) sends the name and the public key
+ *   and reads the list again, and `DEVICE_CONNECTION`'s `fetch` reads the new device's config, whose
+ *   `<PRIVATE_KEY>` the page fills in memory. The config is shown once (`added`), with or without its
+ *   DNS: a QR code drawn in the page (`ui-qr-code`), Download .conf, Copy and the text, with the
+ *   warning that it is gone once closed. The private key is never sent, stored or marked; Done and
+ *   leaving the page drop it. A refused add shows the service's own words (`addDeviceRefusal`); a
+ *   browser without X25519 sends nothing; a config that cannot be read after the add says to remove
+ *   the device and add it again.
+ * - New devices go to the new network only (qits-5348). While its entrance is closed, or its node is
+ *   not fit, Add device says so (`shut`) and the form is off; it is off too while the entrance cannot
+ *   be read.
  * - Add device's other way (qits-5480), for a phone with the qits app or any device without a
  *   tunnel: Show a link asks the idp for a token of the visitor's own (`linking`, `DEVICE_LINK`,
  *   one hour) and shows its link once (`link`): a QR code and the text with Copy. The link connects
@@ -308,6 +303,23 @@ type PrivateEdgeRead =
           data-add-device
         >
           <h2 id="add-heading" class="m-0 mb-1 text-base font-semibold text-fg">Add device</h2>
+          @if (shut(); as entry) {
+            <p
+              class="mt-0 mb-2 text-sm text-danger"
+              role="alert"
+              data-add-shut
+              [qitsEntity]="entry"
+              entityKey="problem"
+              [entitySource]="entrance"
+            >
+              No new device can connect now: the entrance for devices is closed.
+              @if (entry.problem) {
+                Why: <span [fieldOf]="entry" qitsField="problem">{{ entry.problem }}</span
+                >.
+              }
+              An admin opens it with <code>qits devices entrance set</code>.
+            </p>
+          }
 
           <h3 class="mt-2 mb-1 text-sm font-semibold text-fg">With the qits app</h3>
           <div class="mb-4" data-device-link>
@@ -377,20 +389,18 @@ type PrivateEdgeRead =
                 This config holds the device’s private key. It is shown once and stored nowhere:
                 once you close it, it is gone. If it is lost, remove this device and add it again.
               </p>
-              @if (device.inNew) {
-                <label class="mb-3 flex items-start gap-2 text-sm text-fg-soft" data-without-dns>
-                  <input
-                    type="checkbox"
-                    class="mt-1"
-                    [checked]="ownDns()"
-                    (change)="ownDns.set(checked($event))"
-                  />
-                  <span>
-                    Keep the device’s own DNS. Without this, it asks the platform for every name,
-                    also those of other sites. With it, some routers hide the platform’s addresses.
-                  </span>
-                </label>
-              }
+              <label class="mb-3 flex items-start gap-2 text-sm text-fg-soft" data-without-dns>
+                <input
+                  type="checkbox"
+                  class="mt-1"
+                  [checked]="ownDns()"
+                  (change)="ownDns.set(checked($event))"
+                />
+                <span>
+                  Keep the device’s own DNS. Without this, it asks the platform for every name, also
+                  those of other sites. With it, some routers hide the platform’s addresses.
+                </span>
+              </label>
               <div class="grid gap-4 md:grid-cols-[16rem_minmax(0,1fr)]">
                 <ui-qr-code
                   class="w-64 max-w-full"
@@ -794,6 +804,20 @@ export class NetworkAccessPage {
     { refreshOn: { names: DEVICE_EVENTS } },
   );
 
+  /**
+   * The entrance while no new device can connect, neither with a link nor with a config; null while
+   * one can, and while nobody can say. One that is added all the same would have a name and no connection.
+   */
+  protected readonly shut = computed(() => {
+    const entrance = this.entrance.hasValue() ? this.entrance.value() : undefined;
+    return entrance && (!entrance.node || entrance.problem) ? entrance : null;
+  });
+
+  /** Whether nothing says that a new device cannot connect. */
+  private mayAdd(): boolean {
+    return this.shut() === null;
+  }
+
   /** The new network takes devices; false while it does not, or nobody can say. */
   protected open(): boolean {
     return this.entrance.hasValue() && !!this.entrance.value()?.node;
@@ -833,9 +857,6 @@ export class NetworkAccessPage {
     this.browser ? { ...IN_TIME } : undefined,
   );
 
-  /** Adds a device to the old VPN, then reads its list again, so its row shows. */
-  private readonly creating = qitsMutation(PEER_CREATE, { affects: () => [this.peers] });
-
   /** Adds a device to the new network, then reads its list again. */
   private readonly registering = qitsMutation(DEVICE_CREATE, { affects: () => [this.entries] });
 
@@ -861,22 +882,15 @@ export class NetworkAccessPage {
   });
 
   /**
-   * Why Add device cannot add now, or null: a peer behind no private edge has no config to
-   * connect with, so it waits for one. The new network needs none.
+   * Why the form cannot add now, or null. Never the old VPN instead: new devices go to the new
+   * network only. On a platform that has none, the idp still connects a device with a link.
    */
   protected readonly addBlocked = computed((): string | null => {
-    if (this.open()) return null;
     if (this.entrance.status() === 'loading') return 'Reading where a new device connects…';
-    switch (this.edge().status) {
-      case 'loaded':
-        return null;
-      case 'none':
-        return 'No private edge has announced itself yet, so a new device would have nothing to connect to.';
-      case 'error':
-        return 'The private edge could not be read, so no device can be added now.';
-      default:
-        return 'Reading the private edge…';
+    if (!this.entrance.hasValue()) {
+      return 'The new network could not be read, so no device can be added here now. A link, above, may still work.';
     }
+    return this.mayAdd() ? null : 'It works again once the entrance is open.';
   });
 
   /** Whether the typed name is one the service refuses (an empty field is not refused yet). */
@@ -1199,18 +1213,15 @@ export class NetworkAccessPage {
         return;
       }
       let device;
-      const inNew = this.open();
       try {
-        device = inNew
-          ? await this.register(name, keys.publicKey)
-          : await this.enroll(name, keys.publicKey);
+        device = await this.register(name, keys.publicKey);
       } catch (error) {
         const answered = error instanceof QitsApiError && !!error.status;
         const why = answered
           ? addDeviceRefusal(error.error, error.status)
           : addDeviceRefusal(undefined, undefined);
         this.addFailure.set(answered ? why : `${why} ${MAYBE_ADDED}`);
-        if (!answered) (inNew ? this.entries : this.peers).reload();
+        if (!answered) this.entries.reload();
         return;
       }
       if (device.config === undefined) {
@@ -1226,7 +1237,6 @@ export class NetworkAccessPage {
         name: device.name,
         address: device.address,
         config: withPrivateKey(device.config, keys.privateKey),
-        inNew,
       });
     } finally {
       this.adding.set(false);
@@ -1241,22 +1251,6 @@ export class NetworkAccessPage {
       ...IN_TIME,
     }).catch(() => undefined);
     return { name: made?.name || name, address: made?.address ?? '', config: read?.data?.config };
-  }
-
-  /** Adds a device to the old VPN and reads its config; none when that read fails. */
-  private async enroll(name: string, publicKey: string) {
-    const peer = asCreatedPeer(await this.creating.run({ body: { name, publicKey }, ...IN_TIME }));
-    const read = peer?.id
-      ? await PEER_APP_CONFIG.fetch({ path: { peerId: peer.id }, ...AS_TEXT, ...IN_TIME }).catch(
-          () => undefined,
-        )
-      : undefined;
-    const text = read?.data as unknown;
-    return {
-      name: peer?.name || name,
-      address: peer?.tunnelIp ?? '',
-      config: read && read.error === undefined && typeof text === 'string' ? text : undefined,
-    };
   }
 
   /** Marks a row as busy and drops what was said of it, and of others but a removal to try again. */

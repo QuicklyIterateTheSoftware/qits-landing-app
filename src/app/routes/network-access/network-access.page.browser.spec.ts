@@ -221,6 +221,8 @@ describe('NetworkAccessPage (screenshots)', () => {
     const opened = await render('none');
     const view = page.elementLocator(opened.page);
     await expect.element(view).toMatchTextContent('No private edge has announced itself yet.');
+    // The entrance is off too, as recorded.
+    await expect.element(view).toMatchTextContent('No new device can connect now');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('no-private-edge', { kind: 'NO_DATA' });
@@ -267,11 +269,11 @@ describe('NetworkAccessPage (screenshots)', () => {
     await userEvent.fill(view.getByRole('textbox', { name: 'Device name' }), name);
     await userEvent.click(view.getByRole('button', { name: 'Add', exact: true }));
     await opened.settled();
-    return http.expectOne({ method: 'POST', url: '/network-access/api/peers' });
+    return http.expectOne({ method: 'POST', url: '/nodes/api/devices' });
   }
 
   it('offers Add device with a name typed', async () => {
-    const opened = await render('announced');
+    const opened = await render('announced', { entrance: OPEN });
     const view = page.elementLocator(opened.page);
     await userEvent.fill(view.getByRole('textbox', { name: 'Device name' }), 'phone');
     await expect.element(view.getByRole('button', { name: 'Add', exact: true })).toBeEnabled();
@@ -280,47 +282,6 @@ describe('NetworkAccessPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('add-device', { kind: 'DATA' });
-  });
-
-  it('shows a new device’s config once, as a QR code, a file and its text', async () => {
-    const opened = await render('announced');
-    const view = page.elementLocator(opened.page);
-    (await add(opened, 'laptop')).flush(
-      await goldenMaster('an announced private edge', 'createPeer', 'qits-network-access'),
-      { status: 201, statusText: 'Created' },
-    );
-    await opened.settled();
-    // The add reads the list again, so the new row shows.
-    http
-      .expectOne('/network-access/api/peers')
-      .flush(
-        await goldenMaster(
-          'a device peer behind an announced private edge',
-          'getPeers',
-          'qits-network-access',
-        ),
-      );
-    await opened.settled();
-    http
-      .expectOne('/network-access/api/peers/00000000-0000-4000-8000-000000000001/app-config')
-      .flush(
-        await goldenMasterString(
-          'a device peer behind an announced private edge',
-          'getPeerAppConfig',
-          'qits-network-access',
-        ),
-      );
-    await opened.settled();
-    await expect
-      .element(view.getByRole('img', { name: 'WireGuard config of laptop' }))
-      .toBeVisible();
-    await expect.element(view).toMatchTextContent('It is shown once and stored nowhere');
-    await expect.element(view.getByRole('button', { name: 'Download .conf' })).toBeVisible();
-    await expect.element(view.getByRole('button', { name: 'Done' })).toBeVisible();
-    await fitWholePage(opened);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('device-config', { kind: 'DATA' });
   });
 
   it('shows the config of a device added to the new network once (qits-5348)', async () => {
@@ -384,16 +345,16 @@ describe('NetworkAccessPage (screenshots)', () => {
   });
 
   it('shows the service’s words when it refuses a device', async () => {
-    const opened = await render('announced');
+    const opened = await render('announced', { entrance: OPEN });
     const view = page.elementLocator(opened.page);
     (await add(opened, 'laptop')).flush(
-      { message: 'you already have an active peer of this name' },
+      { message: 'the owner has a device of this name already' },
       { status: 409, statusText: 'Conflict' },
     );
     await opened.settled();
     await expect
       .element(view.getByRole('alert'))
-      .toHaveTextContent('you already have an active peer of this name');
+      .toHaveTextContent('the owner has a device of this name already');
     await fitWholePage(opened);
     await expect
       .element(page.elementLocator(opened.frame))

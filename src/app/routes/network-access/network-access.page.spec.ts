@@ -261,19 +261,54 @@ describe('NetworkAccessPage', () => {
   });
 
   describe('while the new network takes no devices (qits-5348)', () => {
-    it('names no network, and offers nothing of the new one', async () => {
+    it('marks no device with a network', async () => {
       await render();
-      expect(element().textContent).not.toMatch(/new network|old VPN|Last seen|own DNS/);
+      expect(element().textContent).not.toMatch(/old VPN|Last seen|own DNS/);
       expect(chips(devices()[0])).toEqual([]);
     });
 
-    it('works as before when nobody can say whether it does', async () => {
+    it.each([
+      ['off', {}, ''],
+      ['off, as its node went', { problem: 'box was removed' }, 'Why: box was removed. '],
+      [
+        'on a node that is not fit',
+        { node: { target: 'box' }, problem: 'box has no public address' },
+        'Why: box has no public address. ',
+      ],
+    ])(
+      'adds no device while the entrance is %s, not to the old VPN either',
+      async (_, extra, why) => {
+        await render('recorded', {
+          entrance: { ...nodesGoldenMaster<object>(CLOSED, 'getDeviceEntrance'), ...extra },
+        });
+        expect(text(element().querySelector('[data-add-shut]'))).toBe(
+          `No new device can connect now: the entrance for devices is closed. ${why}` +
+            'An admin opens it with qits devices entrance set.',
+        );
+        const input = element().querySelector('input[name="device-name"]') as HTMLInputElement;
+        input.value = 'tablet';
+        input.dispatchEvent(new Event('input'));
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        await redraw();
+        expect(input.disabled).toBe(true);
+        expect(button('Add')?.disabled).toBe(true);
+        expect(sent.some(({ method }) => method === 'POST')).toBe(false);
+      },
+    );
+
+    it('adds nothing while nobody can say whether it does (qits-5348)', async () => {
       await render('recorded', { entrance: 'failed', entries: null });
       expect(text(element())).toContain('The devices of the new network could not be read.');
       expect(devices()).toHaveLength(1);
       expect(chips(devices()[0])).toEqual([]);
       const input = element().querySelector('input[name="device-name"]') as HTMLInputElement;
-      expect(input.disabled).toBe(false);
+      expect(input.disabled).toBe(true);
+      expect(text(element().querySelector('[data-add-blocked]'))).toBe(
+        'The new network could not be read, so no device can be added here now. A link, above, may still work.',
+      );
+      // The idp may know more: a link is offered all the same.
+      expect(element().querySelector('[data-add-shut]')).toBeNull();
+      expect(button('Show a link')?.disabled).toBe(false);
       button('Retry')?.click();
       await redraw();
       answerDevices();
@@ -299,15 +334,13 @@ describe('NetworkAccessPage', () => {
       expect(busy()).toBe(false);
       expect(text(element())).toContain('The devices of the new network could not be read.');
       const input = element().querySelector('input[name="device-name"]') as HTMLInputElement;
-      expect(input.disabled).toBe(false);
-      expect(element().querySelector('[data-add-blocked]')).toBeNull();
+      expect(input.disabled).toBe(true);
 
       // Reading it again covers nothing either.
       button('Retry')?.click();
       await redraw();
       expect(busy()).toBe(false);
       expect(text(element())).toContain('The devices of the new network could not be read.');
-      expect(input.disabled).toBe(false);
       answerDevices();
       http.expectOne(ENTRANCE).flush(nodesGoldenMaster(CLOSED, 'getDeviceEntrance'));
       await redraw();
@@ -616,31 +649,25 @@ describe('NetworkAccessPage', () => {
       ).toBe(false);
     });
 
-    it.each([
-      ['the new network', 'open', DEVICES, `${DEVICES}?removed=true`],
-      ['the old VPN', 'closed', PEERS, PEERS],
-    ] as const)(
-      'reads the list again when an add to %s gets no answer',
-      async (_, entrance, url, list) => {
-        hangs = true;
-        await render('recorded', { entrance });
-        const input = element().querySelector('input[name="device-name"]') as HTMLInputElement;
-        input.value = 'tablet';
-        input.dispatchEvent(new Event('input'));
-        await redraw();
-        button('Add')?.click();
-        await redraw();
-        const hanging = http.expectOne({ method: 'POST', url });
-        await vi.waitFor(() => expect(hanging.cancelled).toBe(true));
-        await redraw();
-        expect(text(element().querySelector('[data-add-refusal]'))).toBe(
-          'The service is unreachable. It may have been added: if it is in the list, remove it ' +
-            'and add it again.',
-        );
-        http.expectOne({ method: 'GET', url: list }).flush(list === PEERS ? [] : { devices: [] });
-        await redraw();
-      },
-    );
+    it('reads the list again when an add gets no answer', async () => {
+      hangs = true;
+      await render('recorded', { entrance: 'open' });
+      const input = element().querySelector('input[name="device-name"]') as HTMLInputElement;
+      input.value = 'tablet';
+      input.dispatchEvent(new Event('input'));
+      await redraw();
+      button('Add')?.click();
+      await redraw();
+      const hanging = http.expectOne({ method: 'POST', url: DEVICES });
+      await vi.waitFor(() => expect(hanging.cancelled).toBe(true));
+      await redraw();
+      expect(text(element().querySelector('[data-add-refusal]'))).toBe(
+        'The service is unreachable. It may have been added: if it is in the list, remove it ' +
+          'and add it again.',
+      );
+      answerDevices();
+      await redraw();
+    });
 
     it('says why the new network refused an add, in its words', async () => {
       await render('recorded', { entrance: 'open' });
@@ -798,8 +825,11 @@ describe('NetworkAccessPage', () => {
   });
 
   describe('Add device', () => {
-    const CREATED = 'an announced private edge';
-    const DEVICE_ID = '00000000-0000-4000-8000-000000000001';
+    const { id: DEVICE_ID, address: ADDRESS } = nodesGoldenMaster<{ id: string; address: string }>(
+      OPEN,
+      'createDevice',
+    );
+    const open = () => render('recorded', { entrance: 'open' });
     const section = () => element().querySelector('[data-add-device]') as HTMLElement;
     const input = () => section().querySelector('input') as HTMLInputElement;
 
@@ -814,19 +844,18 @@ describe('NetworkAccessPage', () => {
       await type(name);
       button('Add', section())?.click();
       await redraw();
-      answer(http.expectOne({ method: 'POST', url: PEERS }));
+      answer(http.expectOne({ method: 'POST', url: DEVICES }));
       await redraw();
     }
 
     /** Answers the lists the add reads again, and gives the config read. */
     async function afterAdd() {
-      http.expectOne(PEERS).flush(networkAccessGoldenMaster(DEVICE, 'getPeers'));
-      await redraw();
-      return http.expectOne(`${PEERS}/${DEVICE_ID}/app-config`);
+      answerDevices();
+      return http.expectOne(`${DEVICES}/${DEVICE_ID}/connection`);
     }
 
     const created = (request: TestRequest) =>
-      request.flush(networkAccessGoldenMaster(CREATED, 'createPeer'), {
+      request.flush(nodesGoldenMaster(OPEN, 'createDevice'), {
         status: 201,
         statusText: 'Created',
       });
@@ -842,7 +871,7 @@ describe('NetworkAccessPage', () => {
       );
 
     it('notes that configs no longer keep a keepalive, and how to drop it from an older device (qits-2398)', async () => {
-      await render();
+      await open();
       const note = section().querySelector('[data-keepalive-note]');
       expect(note?.textContent).toContain('no longer keep the tunnel awake with a keepalive');
       expect(note?.textContent).toContain('clear Persistent keepalive');
@@ -850,7 +879,7 @@ describe('NetworkAccessPage', () => {
     });
 
     it('sends the name and the public key, then shows the config once with the private key', async () => {
-      await render();
+      await open();
       expect(button('Add', section())?.disabled).toBe(true);
       await addAnswered('laptop', (request) => {
         expect(request.request.body).toEqual({
@@ -859,11 +888,11 @@ describe('NetworkAccessPage', () => {
         });
         created(request);
       });
-      (await afterAdd()).flush(networkAccessGoldenMaster<string>(DEVICE, 'getPeerAppConfig'));
+      (await afterAdd()).flush(nodesGoldenMaster<object>(OPEN, 'getDeviceConnection'));
       await redraw();
 
       const shown = section().querySelector('[data-device-config]') as HTMLElement;
-      expect(shown.textContent).toContain('laptop is added at 100.96.0.10');
+      expect(shown.textContent).toContain(`tablet is added at ${ADDRESS}`);
       expect(shown.textContent).toContain('It is shown once and stored nowhere');
       expect(shown.textContent).toContain('remove this device and add it again');
       const config = shown.querySelector('app-copy-text code')?.textContent ?? '';
@@ -904,9 +933,9 @@ describe('NetworkAccessPage', () => {
     });
 
     it('drops a config still shown when the page goes', async () => {
-      await render();
+      await open();
       await addAnswered('laptop', created);
-      (await afterAdd()).flush(networkAccessGoldenMaster<string>(DEVICE, 'getPeerAppConfig'));
+      (await afterAdd()).flush(nodesGoldenMaster<object>(OPEN, 'getDeviceConnection'));
       await redraw();
       const page = fixture.componentInstance as unknown as { added(): unknown };
       expect(page.added()).not.toBeNull();
@@ -914,28 +943,18 @@ describe('NetworkAccessPage', () => {
       expect(page.added()).toBeNull();
     });
 
-    it('waits for a private edge: nothing can be added without one', async () => {
-      await render(404);
-      await type('laptop');
-      expect(input().disabled).toBe(true);
-      expect(button('Add', section())?.disabled).toBe(true);
-      expect(section().querySelector('[data-add-blocked]')?.textContent).toContain(
-        'No private edge has announced itself yet',
-      );
-    });
-
     it('checks the name as the service does, before anything is sent', async () => {
-      await render();
+      await open();
       await type('My_Phone');
       expect(section().querySelector('[data-name-rule]')?.textContent?.trim()).toBe(
         'name must be a DNS label: lower-case letters, digits and inner dashes, at most 63',
       );
       expect(button('Add', section())?.disabled).toBe(true);
-      http.expectNone({ method: 'POST', url: PEERS });
+      http.expectNone({ method: 'POST', url: DEVICES });
     });
 
     it('shows a 400’s or a 409’s own words, and reads no config', async () => {
-      await render();
+      await open();
       const refusals = [
         { status: 400, statusText: 'Bad Request', message: 'publicKey must decode to 32 bytes' },
         {
@@ -950,12 +969,12 @@ describe('NetworkAccessPage', () => {
         );
         expect(section().querySelector('[data-add-refusal]')?.textContent?.trim()).toBe(message);
       }
-      http.expectNone(`${PEERS}/${DEVICE_ID}/app-config`);
+      http.expectNone(`${DEVICES}/${DEVICE_ID}/connection`);
       expect(section().querySelector('[data-device-config]')).toBeNull();
     });
 
     it('says the credential may not add devices on a 403', async () => {
-      await render();
+      await open();
       await addAnswered('laptop', (request) =>
         request.flush(null, { status: 403, statusText: 'Forbidden' }),
       );
@@ -965,12 +984,12 @@ describe('NetworkAccessPage', () => {
     });
 
     it('says to remove and add again when the config cannot be read after the add', async () => {
-      await render();
+      await open();
       await addAnswered('laptop', created);
       (await afterAdd()).flush(null, { status: 409, statusText: 'Conflict' });
       await redraw();
       expect(section().querySelector('[data-add-refusal]')?.textContent?.trim()).toBe(
-        'laptop was added, but its config could not be read, and its private key is gone with ' +
+        'tablet was added, but its config could not be read, and its private key is gone with ' +
           'it. Remove it and add it again.',
       );
       expect(section().querySelector('[data-device-config]')).toBeNull();
@@ -979,11 +998,11 @@ describe('NetworkAccessPage', () => {
 
     it('sends nothing where the browser cannot make X25519 keys', async () => {
       makeKeys = noX25519;
-      await render();
+      await open();
       await type('laptop');
       button('Add', section())?.click();
       await redraw();
-      http.expectNone({ method: 'POST', url: PEERS });
+      http.expectNone({ method: 'POST', url: DEVICES });
       expect(section().querySelector('[data-add-refusal]')?.textContent?.trim()).toBe(NO_X25519);
     });
   });
