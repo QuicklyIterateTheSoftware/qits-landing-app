@@ -9,6 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { QitsEntity, QitsField, qitsMutation } from '@qits/angular';
+import { harnessName } from '$core/agent-configuration/harness-names';
 import { utcMinute } from '$core/projects/release-requests';
 import {
   batchesInWords,
@@ -16,7 +17,10 @@ import {
   PER_WORKER_RANGE,
   PER_WORKSPACE_RANGE,
   QUEUE_MODES,
+  turnsInWords,
+  WORKER_HARNESSES,
   workersRefusal,
+  type Harness,
   type QueueMode,
   type WorkersRefusal,
   readableName,
@@ -26,11 +30,11 @@ import { WORK_QUEUE_SET } from '$core/work/workers.operations';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 
-type Setting = 'mode' | 'perWorker' | 'newWorkerAt' | 'workersPerWorkspace';
+type Setting = 'mode' | 'perWorker' | 'newWorkerAt' | 'workersPerWorkspace' | 'harnesses';
 
 /** What a person has changed and not saved: only this is sent. */
 interface Typed {
-  /** The mode, or the number as it is typed. */
+  /** The mode, the number as it is typed, or the harnesses in their order, with commas. */
   readonly text: string;
   /** What was set when they changed it. */
   readonly was: string;
@@ -46,6 +50,7 @@ interface Change {
   readonly perWorker?: number;
   readonly newWorkerAt?: number;
   readonly workersPerWorkspace?: number;
+  readonly harnesses?: Harness[];
 }
 
 /** What is set, as text. */
@@ -54,6 +59,9 @@ const SET: Readonly<Record<Setting, (queue: WorkQueueView) => string>> = {
   perWorker: (queue) => String(queue.settings.perWorker),
   newWorkerAt: (queue) => String(queue.settings.newWorkerAt),
   workersPerWorkspace: (queue) => String(queue.settings.workersPerWorkspace),
+  // A service from before qits-5618 names none.
+  harnesses: (queue) =>
+    ((queue.settings.harnesses as readonly Harness[] | undefined) ?? []).join(','),
 };
 const SETTINGS = Object.keys(SET) as readonly Setting[];
 
@@ -65,7 +73,10 @@ const same = (a: string, b: string) =>
 const capital = (who: string) =>
   /^(an agent|somebody)$/.test(who) ? who[0].toUpperCase() + who.slice(1) : who;
 
-const wordOf = (text: string) => QUEUE_MODES.find((each) => each.mode === text)?.label ?? text;
+const wordOf = (setting: Setting, text: string) =>
+  setting === 'harnesses'
+    ? text.split(',').map(harnessName).join(', then ')
+    : (QUEUE_MODES.find((each) => each.mode === text)?.label ?? text);
 
 const FIELD =
   'h-9 w-20 rounded-md border border-line-strong bg-surface px-2 text-sm text-fg disabled:opacity-60 aria-invalid:border-danger';
@@ -79,7 +90,8 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
 /**
  * The settings of the queue that gives work to the workers (qits-5552), once for the platform: off,
  * trial or on, how many tickets a worker gets, at how many tickets left the next worker comes, and how
- * many workers share one workspace. A sentence says both numbers of the tickets in one, as typed. Save sends only what was changed here (`WORK_QUEUE_SET`), so a change that somebody else
+ * many workers share one workspace, and which harnesses new workers get (qits-5618), in the order they
+ * were chosen; one stays chosen, and the choice is hidden where the service has none. A sentence says both numbers of the tickets in one, as typed. Save sends only what was changed here (`WORK_QUEUE_SET`), so a change that somebody else
  * made meanwhile to another setting stays. What is typed stays when the queue is read again; once it is
  * what is set anyway, it is no change any more. Where somebody else changed the same setting meanwhile, the
  * page says so beside it, before Save overwrites that.
@@ -254,6 +266,61 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
         }
       </div>
 
+      @if (harnesses().length) {
+        <fieldset class="m-0 border-0 p-0" [disabled]="locked()" data-harnesses>
+          <legend class="p-0 text-sm font-semibold">Harnesses for new workers</legend>
+          <p class="mt-0 mb-1 text-xs text-fg-soft">
+            One or more. Several take turns in the order you choose them. Workers that run keep
+            theirs.
+          </p>
+          <div
+            class="flex flex-col gap-1"
+            [fieldOf]="queue()"
+            [qitsField]="{ derived: ['settings.harnesses'] }"
+          >
+            @for (harness of offered(); track harness) {
+              <label class="flex cursor-pointer items-baseline gap-2 py-0.5 text-sm">
+                <input
+                  type="checkbox"
+                  class="m-0 translate-y-0.5"
+                  [value]="harness"
+                  [checked]="harnesses().includes(harness)"
+                  [disabled]="harnesses().length === 1 && harnesses()[0] === harness"
+                  (change)="toggle(harness)"
+                />
+                <span
+                  ><span class="font-medium">{{ harnessName(harness) }}</span>
+                  @if (signedOut().has(harness)) {
+                    <span class="text-warning-strong">
+                      – not signed in, so its turn is passed over</span
+                    >
+                  }
+                </span>
+              </label>
+            }
+          </div>
+          <p
+            class="mt-1 mb-0 text-sm text-fg"
+            [fieldOf]="queue()"
+            [qitsField]="{ derived: ['settings.harnesses'] }"
+            data-turns
+          >
+            {{ turns() }}
+          </p>
+          @if (meanwhile().harnesses; as said) {
+            <p
+              class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
+              role="status"
+              [fieldOf]="queue()"
+              [qitsField]="setNow"
+              data-meanwhile="harnesses"
+            >
+              {{ said }}
+            </p>
+          }
+        </fieldset>
+      }
+
       <div class="flex flex-col gap-2 md:col-span-2">
         @if (invalid()) {
           <p
@@ -292,6 +359,7 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
                   'settings.perWorker',
                   'settings.newWorkerAt',
                   'settings.workersPerWorkspace',
+                  'settings.harnesses',
                 ],
               }"
             />
@@ -319,6 +387,9 @@ export class QueueSettings {
   /** The caller may not change it. */
   readonly readOnly = input(false);
 
+  /** The harnesses that nobody is signed in to. */
+  readonly signedOut = input<ReadonlySet<string>>(new Set());
+
   /** Saved: the queue as the service answered it. */
   readonly changedTo = output<WorkQueueView>();
 
@@ -334,6 +405,7 @@ export class QueueSettings {
       'settings.perWorker',
       'settings.newWorkerAt',
       'settings.workersPerWorkspace',
+      'settings.harnesses',
       'settings.changedBy',
     ],
   } as const;
@@ -392,14 +464,28 @@ export class QueueSettings {
     numberIn(this.perWorkspaceText(), PER_WORKSPACE_RANGE),
   );
 
+  /** The harnesses chosen, in their order; none where the service has no such setting. */
+  protected readonly harnesses = computed(() => {
+    const text = this.draft().harnesses?.text ?? SET.harnesses(this.queue());
+    return text ? (text.split(',') as Harness[]) : [];
+  });
+
+  /** One that the service has and this app does not know stands there, too. */
+  protected readonly offered = computed(() => [
+    ...new Set([...WORKER_HARNESSES, ...this.harnesses()]),
+  ]);
+  protected readonly harnessName = harnessName;
+  protected readonly turns = computed(() => turnsInWords(this.harnesses()));
+
   /** What was changed; undefined for nothing. */
   private readonly body = computed((): Change | undefined => {
-    const { mode, perWorker, newWorkerAt, workersPerWorkspace } = this.draft();
+    const { mode, perWorker, newWorkerAt, workersPerWorkspace, harnesses } = this.draft();
     const body: Change = {
       ...(mode ? { mode: mode.text as QueueMode } : {}),
       ...(perWorker ? { perWorker: this.perWorker() } : {}),
       ...(newWorkerAt ? { newWorkerAt: this.newWorkerAt() } : {}),
       ...(workersPerWorkspace ? { workersPerWorkspace: this.perWorkspace() } : {}),
+      ...(harnesses ? { harnesses: this.harnesses() } : {}),
     };
     return Object.keys(body).length ? body : undefined;
   });
@@ -412,14 +498,15 @@ export class QueueSettings {
       perWorker: this.perWorker() !== undefined,
       newWorkerAt: this.newWorkerAt() !== undefined,
       workersPerWorkspace: this.perWorkspace() !== undefined,
+      harnesses: true,
     };
     const said: Partial<Record<Setting, string>> = {};
     for (const setting of SETTINGS) {
       const typed = this.draft()[setting];
       if (typed?.changedBy === undefined) continue;
       said[setting] =
-        `${capital(typed.changedBy ? readableName(typed.changedBy) : 'somebody')} changed this to ${wordOf(SET[setting](queue))} meanwhile.` +
-        (valid[setting] ? ` Save sets it to ${wordOf(typed.text.trim())}.` : '');
+        `${capital(typed.changedBy ? readableName(typed.changedBy) : 'somebody')} changed this to ${wordOf(setting, SET[setting](queue))} meanwhile.` +
+        (valid[setting] ? ` Save sets it to ${wordOf(setting, typed.text.trim())}.` : '');
     }
     return said;
   });
@@ -509,6 +596,16 @@ export class QueueSettings {
     // Back to what is set is no change, or Save would undo what somebody else sets meanwhile.
     this.draft.set(
       same(text, set) ? others : { ...others, [setting]: { was: set, ...typed, text } },
+    );
+  }
+
+  /** Chosen now, it comes last in the turn. */
+  protected toggle(harness: Harness): void {
+    const chosen = this.harnesses();
+    const left = chosen.filter((each) => each !== harness);
+    this.change(
+      'harnesses',
+      (left.length === chosen.length ? [...chosen, harness] : left).join(','),
     );
   }
 

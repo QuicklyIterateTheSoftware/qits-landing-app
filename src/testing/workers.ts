@@ -1,4 +1,5 @@
 import type {
+  AgentCapabilityCatalogueDto,
   PlatformWorker,
   PlatformWorkers,
   WorkQueue,
@@ -58,6 +59,7 @@ const TOTALS = item('shop-46', 'Show the totals of a year', 'IMPLEMENTING', {
 const worker = (over: Partial<PlatformWorker>): PlatformWorker => ({
   id: BUSY_ID,
   name: 'worker-1',
+  harness: 'CLAUDE',
   state: 'WORKING',
   runState: 'RUNNING',
   activity: 'BUSY',
@@ -79,6 +81,7 @@ export const IDLE = worker({ activity: 'IDLE' });
 export const ENDING = worker({
   id: ENDING_ID,
   name: 'worker-2',
+  harness: 'AGY',
   state: 'ENDING',
   activity: 'IDLE',
   createdBy: 'dana.weber',
@@ -124,10 +127,12 @@ const off: WorkQueue = {
     perWorker: 10,
     newWorkerAt: 5,
     startAt: 'REPORTED',
+    harnesses: ['CLAUDE'],
   },
   note: null,
   items: [],
   workers: [],
+  nextWorker: { harness: null, itemsLeft: 0, passedOver: [], reason: null },
   next: [],
   waiting: 0,
   heldUp: [],
@@ -150,6 +155,7 @@ const on: WorkQueue = {
     {
       id: BUSY_ID,
       name: 'worker-1',
+      harness: 'CLAUDE',
       state: 'WORKING',
       open: 2,
       had: 10,
@@ -160,6 +166,7 @@ const on: WorkQueue = {
     {
       id: ENDING_ID,
       name: 'worker-2',
+      harness: 'AGY',
       state: 'ENDING',
       open: 1,
       had: 4,
@@ -168,6 +175,7 @@ const on: WorkQueue = {
       waitsSince: null,
     },
   ],
+  nextWorker: { harness: 'CLAUDE', itemsLeft: 0, passedOver: [], reason: null },
   next: [
     item('shop-39', 'The basket forgets its last line', 'IMPLEMENTING', {
       returned: true,
@@ -203,6 +211,17 @@ export const WORK_QUEUES = {
       },
     ],
   },
+  /** Several harnesses take turns, and one of them is not signed in (qits-5618). */
+  turns: {
+    ...on,
+    settings: { ...on.settings, newWorkerAt: 1, harnesses: ['CLAUDE', 'KIMI', 'AGY'] },
+    nextWorker: {
+      harness: 'AGY',
+      itemsLeft: 3,
+      passedOver: [{ harness: 'KIMI', reason: 'nobody is signed in' }],
+      reason: null,
+    },
+  },
   /** Just turned on: no pass yet. */
   noPass: { ...off, mode: 'ON', settings: on.settings },
   /** On, and there is nothing to do; more wait than one answer lists in `more`. */
@@ -215,3 +234,38 @@ export const WORK_QUEUES = {
 } satisfies Record<string, WorkQueue>;
 
 export type WorkQueueCase = keyof typeof WORK_QUEUES;
+
+/** The queue as qits-projects answered it before qits-5618, without anything about a harness. */
+export function withoutHarnesses(queue: WorkQueue): WorkQueue {
+  const { nextWorker: _next, settings, ...rest } = queue;
+  const { harnesses: _harnesses, ...numbers } = settings;
+  return { ...rest, settings: numbers } as unknown as WorkQueue;
+}
+
+/** What the harnesses last reported: Kimi Code is signed out, and nobody probed Antigravity. */
+export const HARNESS_REPORTS: AgentCapabilityCatalogueDto = {
+  harnesses: (
+    [
+      ['CLAUDE', 'Claude Code', true, false],
+      ['KIMI', 'Kimi Code', false, false],
+      ['AGY', 'Antigravity', false, true],
+    ] as const
+  ).map(([harness, displayName, authenticated, shipped]) => ({
+    harness,
+    displayName,
+    authenticated,
+    shipped,
+    imageVersion: '',
+    harnessVersion: '',
+    models: [],
+    modelsEnumerated: false,
+    effortSupported: false,
+    effortLevels: [],
+    authDetail: '',
+    probeFailed: false,
+    probeDetail: '',
+    reportedBy: '',
+    reportedAt: null,
+    otherImageVersions: [],
+  })),
+};

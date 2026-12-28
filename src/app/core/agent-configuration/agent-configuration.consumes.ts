@@ -53,7 +53,7 @@ export const UPDATE_AGENT_SURFACE = [] as const;
 
 /**
  * `getAgentCapabilities`: what each harness reported it can be configured with, for the surface
- * page's model and effort controls.
+ * page's model and effort controls, and whether somebody is signed in to it, for the Workers page.
  */
 export const GET_AGENT_CAPABILITIES = [
   'harnesses[].harness',
@@ -64,6 +64,7 @@ export const GET_AGENT_CAPABILITIES = [
   'harnesses[].modelsEnumerated',
   'harnesses[].effortSupported',
   'harnesses[].effortLevels',
+  'harnesses[].authenticated',
   'harnesses[].probeFailed',
   'harnesses[].probeDetail',
   'harnesses[].shipped',

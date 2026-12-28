@@ -1,4 +1,5 @@
 import { QitsApiError, QitsOfflineError } from '@qits/angular';
+import { HARNESS_NAMES, harnessName } from '$core/agent-configuration/harness-names';
 import type { ChipTone } from '$ui/components/chip/chip';
 import type { WorkerEntry, WorkQueueView } from './workers.consumes';
 
@@ -34,6 +35,43 @@ export function batchesInWords(perWorker: number, newWorkerAt: number): string {
         ? 'When 1 ticket or none is in work'
         : `When ${newWorkerAt} tickets or fewer are in work`;
   return `${when}, a new worker starts with the next ${perWorker === 1 ? 'one' : perWorker}.`;
+}
+
+/** A harness a worker can run. */
+export type Harness = NonNullable<WorkQueueView['nextWorker']['harness']>;
+
+/** The harnesses for new workers as the page offers them. */
+export const WORKER_HARNESSES = Object.keys(HARNESS_NAMES) as readonly Harness[];
+
+/** Which harness the new workers get (qits-5618): the chosen ones take turns in their order. */
+export function turnsInWords(harnesses: readonly string[]): string {
+  const [first, ...others] = harnesses.map((harness) => harnessName(harness));
+  return others.length
+    ? `New workers take turns: ${[first, ...others].join(', then ')}, and then from the start.`
+    : `Every new worker is ${first}.`;
+}
+
+/**
+ * Which worker comes next and when, or why none does (qits-5618); empty where that is not known: a
+ * service from before says nothing of it, nor does the queue before its first pass.
+ */
+export function nextWorkerInWords(
+  queue: Pick<WorkQueueView, 'mode' | 'waiting' | 'nextWorker'>,
+): string {
+  const next = queue.nextWorker as WorkQueueView['nextWorker'] | undefined;
+  if (!next) return '';
+  if (queue.mode === 'OFF') return 'Next worker: none by itself, because the queue is off.';
+  const why = next.reason ? sentence(inTickets(next.reason)) : '';
+  if (!next.harness) return why && `Next worker: none. ${why}`;
+  const name = `Next worker: ${harnessName(next.harness)}`;
+  if (why) return `${name}, but it cannot come now. ${why}`;
+  const left = next.itemsLeft;
+  if (left > 0) {
+    return `${name}, after ${left} more ${left === 1 ? 'ticket is' : 'tickets are'} finished.`;
+  }
+  return queue.waiting > 0
+    ? `${name}, within half a minute.`
+    : `${name}, as soon as there is a ticket.`;
 }
 
 /**
@@ -171,6 +209,7 @@ const NAMED: Readonly<Record<string, string>> = {
   WORKERS_OFF: 'Workers are switched off on this platform.',
   NO_SPACE_AVAILABLE: 'No node has room for another workspace.',
   WORKER_NOT_FILLED: 'No node could put the files into its workspace.',
+  NO_HARNESS_USABLE: 'None of the harnesses chosen in the settings is signed in.',
   CAPACITY_UNKNOWN: 'It is not known now whether a node has room. Try again in a moment.',
 };
 
