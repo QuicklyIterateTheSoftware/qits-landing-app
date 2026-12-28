@@ -16,8 +16,14 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
  * from the wrapper reports what "a project with one repository" recorded, or fails (qits-3054).
  * Below it, the repositories the wrapper does not name: none in "a project with 3 repositories"
  * (no recording holds one, so the list and its Delete are the plain spec's); under Backups, Sync
- * backups says how many backups "a project with repositories in components" scheduled (qits-3087).
+ * backups says how many backups "a project with repositories in components" scheduled (qits-3087),
+ * and the panel of the copy outside of the platform lists what an address would copy, sets it, and
+ * ends the copies the same way (qits-5776).
  */
+
+/** The states of the git host in which a project's wrapper has no copy, and has one (qits-5776). */
+const CAN_GET_A_COPY = 'a project whose wrapper can get a copy';
+const HAS_A_COPY = 'a project whose wrapper has a copy';
 
 describe('ProjectSetupPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -49,9 +55,16 @@ describe('ProjectSetupPage (screenshots)', () => {
 
   /**
    * Answers the page's read of the project's repositories (qits-3087), for the ones its wrapper
-   * does not name: "a project with 3 repositories", every one named.
+   * does not name: "a project with 3 repositories", every one named. Then the read of where the
+   * project is copied to (qits-5776), nowhere unless `copy` names another state.
    */
-  async function repositoriesAnswered(opened: Awaited<ReturnType<typeof render>>['opened']) {
+  async function repositoriesAnswered(
+    opened: Awaited<ReturnType<typeof render>>['opened'],
+    copy = CAN_GET_A_COPY,
+  ) {
+    http
+      .expectOne(`/githost/api/projects/${opened.project.slug}/backup-address`)
+      .flush(await goldenMaster(copy, 'getProjectBackupAddress', 'qits-githost'));
     http
       .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
       .flush(
@@ -283,5 +296,82 @@ describe('ProjectSetupPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('backups-scheduled', { kind: 'DATA' });
     await page.viewport(800, 600);
+  });
+
+  /** The page with the project read, in the state `copy` of its wrapper's copy, and the reason given. */
+  async function atTheCopy(copy: string) {
+    await page.viewport(1140, 1700);
+    const { opened, recorded, answer } = await render();
+    await answer(recorded);
+    http
+      .expectOne(`/projects/api/projects/${opened.project.slug}`)
+      .flush(await goldenMaster('a project exists', 'getProject'));
+    await opened.settled();
+    await repositoriesAnswered(opened, copy);
+    const element = page.elementLocator(opened.page);
+    await element.getByRole('textbox', { name: 'Reason' }).fill('a copy outside of the platform');
+    /** Presses `button` and answers its call with `state`'s recording of `operationId`. */
+    const press = async (button: string, state: string, operationId: string) => {
+      await element.getByRole('button', { name: button }).click();
+      await opened.idle();
+      const method = operationId === 'setProjectBackupAddress' ? 'PUT' : 'DELETE';
+      http
+        .expectOne({ method, url: `/githost/api/projects/${opened.project.slug}/backup-address` })
+        .flush(await goldenMaster(state, operationId, 'qits-githost'));
+      await opened.settled();
+    };
+    const shoot = async (name: string) => {
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot(name, { kind: 'DATA' });
+      await page.viewport(800, 600);
+    };
+    return { opened, element, press, shoot };
+  }
+
+  it.each(['listed', 'set'])('sets a backup address once it was listed (%s)', async (picture) => {
+    const { opened, element, press, shoot } = await atTheCopy(CAN_GET_A_COPY);
+    await element
+      .getByRole('textbox', { name: 'Address of the wrapper’s copy' })
+      .fill('https://forge.example.test/contract/contract-contract.git');
+    await press('Check what would be copied', CAN_GET_A_COPY, 'setProjectBackupAddress');
+    await expect
+      .element(element.getByRole('list', { name: 'What happens to each repository' }))
+      .toMatchTextContent('qits-release-service');
+    if (picture === 'listed') {
+      await shoot('backup-address-listed');
+      return;
+    }
+    await press(
+      'Set it and copy 2 repositories',
+      'a project whose wrapper gets its copy',
+      'setProjectBackupAddress',
+    );
+    http
+      .expectOne(`/githost/api/projects/${opened.project.slug}/backup-address`)
+      .flush(await goldenMaster(HAS_A_COPY, 'getProjectBackupAddress', 'qits-githost'));
+    await opened.settled();
+    await expect.element(element.getByRole('status')).toMatchTextContent('The address is set');
+    await shoot('backup-address-set');
+  });
+
+  it.each(['listed', 'ended'])('ends the copies once they were listed (%s)', async (picture) => {
+    const { opened, element, press, shoot } = await atTheCopy(HAS_A_COPY);
+    await press('Stop the copies', HAS_A_COPY, 'removeProjectBackupAddress');
+    if (picture === 'listed') {
+      await shoot('backup-removal-listed');
+      return;
+    }
+    await press(
+      'Confirm: stop the copies',
+      'a project whose wrapper loses its copy',
+      'removeProjectBackupAddress',
+    );
+    http
+      .expectOne(`/githost/api/projects/${opened.project.slug}/backup-address`)
+      .flush(await goldenMaster(CAN_GET_A_COPY, 'getProjectBackupAddress', 'qits-githost'));
+    await opened.settled();
+    await expect.element(element.getByRole('status')).toMatchTextContent('ended');
+    await shoot('backup-removal-ended');
   });
 });
