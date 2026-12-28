@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AcceptSuggestionData, AcceptSuggestionResponse, AskAgentUpdateData, AskAgentUpdateResponse, CreateDeviceData, CreateDeviceResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, DeleteDeviceEntranceData, DeleteDeviceEntranceResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DeleteShareData, DeleteShareResponse, DeleteUsableMemoryData, DeleteUsableMemoryResponse, DismissSuggestionData, DismissSuggestionResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetDeviceConnectionData, GetDeviceConnectionResponse, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceResponse, GetDeviceResponse, GetJoinScriptData, GetNodeCleanupData, GetNodeCleanupResponse, GetNodeData, GetNodeResponse, GetServiceData, GetServiceResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListCleanupsData, ListCleanupsResponse, ListContainersData, ListContainersResponse, ListDevicesData, ListDevicesResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListNamesData, ListNamesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSharesData, ListSharesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDeviceEntranceData, PutDeviceEntranceResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutProxyData, PutProxyResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutShareData, PutShareResponse, PutShareUploadLimitData, PutShareUploadLimitResponse, PutShareUseData, PutShareUseResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, PutUsableMemoryData, PutUsableMemoryResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveDeviceData, RemoveDeviceResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionResponse, AskAgentUpdateData, AskAgentUpdateResponse, CompareServiceData, CompareServiceResponse, CreateDeviceData, CreateDeviceResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, DeleteAllotmentData, DeleteAllotmentResponse, DeleteDeviceEntranceData, DeleteDeviceEntranceResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DeleteShareData, DeleteShareResponse, DeleteUsableMemoryData, DeleteUsableMemoryResponse, DismissSuggestionData, DismissSuggestionResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetDeviceConnectionData, GetDeviceConnectionResponse, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceResponse, GetDeviceResponse, GetJoinScriptData, GetNodeCleanupData, GetNodeCleanupResponse, GetNodeData, GetNodeMirrorData, GetNodeMirrorResponse, GetNodeResponse, GetServiceData, GetServiceResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListAllotmentsData, ListAllotmentsResponse, ListCleanupsData, ListCleanupsResponse, ListContainersData, ListContainersResponse, ListDevicesData, ListDevicesResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListImagePinsData, ListImagePinsResponse, ListMirrorsData, ListMirrorsResponse, ListNamesData, ListNamesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSharesData, ListSharesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceComparisonData, PutAgentServiceComparisonResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAllotmentData, PutAllotmentResponse, PutAllotmentsStateData, PutAllotmentsStateResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDeviceEntranceData, PutDeviceEntranceResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutNodeMirrorData, PutNodeMirrorResponse, PutProxyData, PutProxyResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutShareData, PutShareResponse, PutShareUploadLimitData, PutShareUploadLimitResponse, PutShareUseData, PutShareUseResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, PutUsableMemoryData, PutUsableMemoryResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveDeviceData, RemoveDeviceResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, ResetNodeMirrorData, ResetNodeMirrorResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, RollBackServiceData, RollBackServiceResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, StreamLiveData, StreamLiveResponse, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
 
 /**
  * The agent that was built with this service, for a machine that joins
@@ -81,6 +81,18 @@ export const listAgentPinsRequest = <ThrowOnError extends boolean = false>(optio
     responseStyle: 'data',
     method: 'GET',
     url: '/nodes/api/pins',
+    ...options
+});
+
+/**
+ * The images that the agents run
+ *
+ * For the clean-up of the registry, which must keep them: the images of the mirrors, containers and services that the agents run or are to run, also while a node is away. The runners of qits-system have others, in GET /system/api/pins.
+ */
+export const listImagePinsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListImagePinsData, ThrowOnError>): HttpRequest<ListImagePinsResponse> => (options?.client ?? client).requestOptions<ListImagePinsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/pins/images',
     ...options
 });
 
@@ -199,6 +211,54 @@ export const putUsableMemoryRequest = <ThrowOnError extends boolean = false>(opt
     responseStyle: 'data',
     method: 'PUT',
     url: '/nodes/api/nodes/{node}/usable-memory',
+    ...options
+});
+
+/**
+ * How much memory of each node each service may use, and what it has
+ *
+ * A row for each node and each service that has an allotment or a container there. On a node whose allotments apply, a service without a row gets nothing. A service finds in its own rows what it can get on each node now; the live stream has the same rows with each node.
+ */
+export const listAllotmentsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListAllotmentsData, ThrowOnError>): HttpRequest<ListAllotmentsResponse> => (options?.client ?? client).requestOptions<ListAllotmentsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/allotments',
+    ...options
+});
+
+/**
+ * Say whether the allotments of a node decide what services get there
+ *
+ * From on, a service gets on the node what its allotment allows, and one without an allotment nothing. Nothing that runs is stopped, and a job that runs can still get more memory. A person's own containers count for no service. A target that is new while the allotments of any node apply has them on from the start.
+ */
+export const putAllotmentsStateRequest = <ThrowOnError extends boolean = false>(options: Options<PutAllotmentsStateData, ThrowOnError>): HttpRequest<PutAllotmentsStateResponse> => (options?.client ?? client).requestOptions<PutAllotmentsStateResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/nodes/{node}/allotments',
+    ...options
+});
+
+/**
+ * Take the allotment of a service on a node back
+ *
+ * Once the allotments of the node are on, the service gets no new memory there then. Nothing that runs is stopped. Without an allotment it changes nothing.
+ */
+export const deleteAllotmentRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteAllotmentData, ThrowOnError>): HttpRequest<DeleteAllotmentResponse> => (options?.client ?? client).requestOptions<DeleteAllotmentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/nodes/api/nodes/{node}/allotments/{service}',
+    ...options
+});
+
+/**
+ * Say how much memory of a node a service may use
+ *
+ * It is a maximum and guarantees nothing, and the percentages of a node may add up to more than 100. It counts from now on for new memory. Nothing that runs is stopped.
+ */
+export const putAllotmentRequest = <ThrowOnError extends boolean = false>(options: Options<PutAllotmentData, ThrowOnError>): HttpRequest<PutAllotmentResponse> => (options?.client ?? client).requestOptions<PutAllotmentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/nodes/{node}/allotments/{service}',
     ...options
 });
 
@@ -393,6 +453,52 @@ export const getNodeCleanupRequest = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * The mirrors of all nodes
+ *
+ * For each node who runs its mirror, at which addresses containers there reach it, and whether it serves. docs/contract.md, section 23.
+ */
+export const listMirrorsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListMirrorsData, ThrowOnError>): HttpRequest<ListMirrorsResponse> => (options?.client ?? client).requestOptions<ListMirrorsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/mirrors',
+    ...options
+});
+
+/**
+ * The mirror of a node
+ */
+export const getNodeMirrorRequest = <ThrowOnError extends boolean = false>(options: Options<GetNodeMirrorData, ThrowOnError>): HttpRequest<GetNodeMirrorResponse> => (options?.client ?? client).requestOptions<GetNodeMirrorResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/nodes/{node}/mirror',
+    ...options
+});
+
+/**
+ * Say who runs the mirror of a node
+ *
+ * The mirror changes hands once no step of a release runs on the node, and its data stays. docs/contract.md, section 23, has the steps of a switch and of the way back.
+ */
+export const putNodeMirrorRequest = <ThrowOnError extends boolean = false>(options: Options<PutNodeMirrorData, ThrowOnError>): HttpRequest<PutNodeMirrorResponse> => (options?.client ?? client).requestOptions<PutNodeMirrorResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/nodes/{node}/mirror',
+    ...options
+});
+
+/**
+ * Empty a part of the mirror of a node
+ *
+ * The mirror fills it again from the platform. Containers that mount the repositories go on with those that they have, so git waits for their end.
+ */
+export const resetNodeMirrorRequest = <ThrowOnError extends boolean = false>(options: Options<ResetNodeMirrorData, ThrowOnError>): HttpRequest<ResetNodeMirrorResponse> => (options?.client ?? client).requestOptions<ResetNodeMirrorResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/nodes/api/nodes/{node}/mirror/resets',
+    ...options
+});
+
+/**
  * Say which subnet a swarm of this node is to have
  *
  * createNodeSwarm uses it, and until then it changes nothing on the node. Any node can have one, joined or not, as long as it is in no swarm. One that conflicts is stored too: settingConflicts of the answer has the conflicts.
@@ -505,6 +611,26 @@ export const dismissSuggestionRequest = <ThrowOnError extends boolean = false>(o
     responseStyle: 'data',
     method: 'POST',
     url: '/nodes/api/suggestions/{suggestion}/dismiss',
+    ...options
+});
+
+/**
+ * Every change of a container, and of the free memory of a node, as it happens (Server-Sent Events)
+ *
+ * First the present state, then a frame "ready", then each change after its commit. The data of a
+ * frame is one JSON object: {"kind":"container","id":"...","row":{...}} with a LiveContainer,
+ * {"kind":"container","id":"...","gone":true} for one that was given up and is gone,
+ * {"kind":"node","id":"...","row":{...}} with a LiveNode, {"kind":"ready"}, and {"kind":"ping"}
+ * every 25 seconds. A service gets the containers that it requested itself, by the subject of its
+ * token, and everybody else gets all. States in between can be left out, the last one never. There
+ * is no replay: after a reconnect the whole state comes again, and a container that is not in it is
+ * gone. The stream ends when the caller's token expires. Ignore a kind that you do not know. The Go
+ * module qits.wohlben.eu/nodes-control-golib reads it.
+ */
+export const streamLiveRequest = <ThrowOnError extends boolean = false>(options?: Options<StreamLiveData, ThrowOnError>): HttpRequest<StreamLiveResponse> => (options?.client ?? client).requestOptions<StreamLiveResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/live',
     ...options
 });
 
@@ -651,6 +777,18 @@ export const listServicesRequest = <ThrowOnError extends boolean = false>(option
 });
 
 /**
+ * What a definition would change
+ *
+ * It takes the request that putService would get, and changes nothing. The acting manager compares it with the service of this name that Docker has: one that was requested or taken over here, and also one that nobody has taken over yet. Nothing is pulled and nothing is made. It takes up to 20 seconds.
+ */
+export const compareServiceRequest = <ThrowOnError extends boolean = false>(options: Options<CompareServiceData, ThrowOnError>): HttpRequest<CompareServiceResponse> => (options?.client ?? client).requestOptions<CompareServiceResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/nodes/api/services/comparison',
+    ...options
+});
+
+/**
  * Remove a service
  *
  * It works while the swarm is away too: it is removed when a manager is back. Its volumes and networks stay.
@@ -705,6 +843,18 @@ export const restartServiceRequest = <ThrowOnError extends boolean = false>(opti
     responseStyle: 'data',
     method: 'POST',
     url: '/nodes/api/services/{service}/restart',
+    ...options
+});
+
+/**
+ * Put the version before back
+ *
+ * The last definition that was healthy before the present one is requested again, with its secrets, which nobody has to send. It is a new generation with a result of its own. A call after it was healthy does not go further back: there is no version before then, until the next definition. A service that was only taken over has none.
+ */
+export const rollBackServiceRequest = <ThrowOnError extends boolean = false>(options: Options<RollBackServiceData, ThrowOnError>): HttpRequest<RollBackServiceResponse> => (options?.client ?? client).requestOptions<RollBackServiceResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/nodes/api/services/{service}/rollback',
     ...options
 });
 
@@ -847,6 +997,18 @@ export const putAgentServiceInspectRequest = <ThrowOnError extends boolean = fal
 });
 
 /**
+ * The answer to a question about a definition
+ *
+ * At most 1 MiB.
+ */
+export const putAgentServiceComparisonRequest = <ThrowOnError extends boolean = false>(options: Options<PutAgentServiceComparisonData, ThrowOnError>): HttpRequest<PutAgentServiceComparisonResponse> => (options?.client ?? client).requestOptions<PutAgentServiceComparisonResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/agent/service-comparisons/{question}',
+    ...options
+});
+
+/**
  * The answer to a question about logs
  *
  * At most 1 MiB.
@@ -920,6 +1082,16 @@ export const listNodeResourcesResource = <ThrowOnError extends boolean = false>(
 export const listAgentPinsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListAgentPinsData, ThrowOnError> | undefined) => httpResource<ListAgentPinsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listAgentPinsRequest(opts) : undefined;
+});
+
+/**
+ * The images that the agents run
+ *
+ * For the clean-up of the registry, which must keep them: the images of the mirrors, containers and services that the agents run or are to run, also while a node is away. The runners of qits-system have others, in GET /system/api/pins.
+ */
+export const listImagePinsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListImagePinsData, ThrowOnError> | undefined) => httpResource<ListImagePinsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listImagePinsRequest(opts) : undefined;
 });
 
 /**
@@ -1016,6 +1188,46 @@ export const deleteUsableMemoryResource = <ThrowOnError extends boolean = false>
 export const putUsableMemoryResource = <ThrowOnError extends boolean = false>(options: () => Options<PutUsableMemoryData, ThrowOnError> | undefined) => httpResource<PutUsableMemoryResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? putUsableMemoryRequest(opts) : undefined;
+});
+
+/**
+ * How much memory of each node each service may use, and what it has
+ *
+ * A row for each node and each service that has an allotment or a container there. On a node whose allotments apply, a service without a row gets nothing. A service finds in its own rows what it can get on each node now; the live stream has the same rows with each node.
+ */
+export const listAllotmentsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListAllotmentsData, ThrowOnError> | undefined) => httpResource<ListAllotmentsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listAllotmentsRequest(opts) : undefined;
+});
+
+/**
+ * Say whether the allotments of a node decide what services get there
+ *
+ * From on, a service gets on the node what its allotment allows, and one without an allotment nothing. Nothing that runs is stopped, and a job that runs can still get more memory. A person's own containers count for no service. A target that is new while the allotments of any node apply has them on from the start.
+ */
+export const putAllotmentsStateResource = <ThrowOnError extends boolean = false>(options: () => Options<PutAllotmentsStateData, ThrowOnError> | undefined) => httpResource<PutAllotmentsStateResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putAllotmentsStateRequest(opts) : undefined;
+});
+
+/**
+ * Take the allotment of a service on a node back
+ *
+ * Once the allotments of the node are on, the service gets no new memory there then. Nothing that runs is stopped. Without an allotment it changes nothing.
+ */
+export const deleteAllotmentResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteAllotmentData, ThrowOnError> | undefined) => httpResource<DeleteAllotmentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? deleteAllotmentRequest(opts) : undefined;
+});
+
+/**
+ * Say how much memory of a node a service may use
+ *
+ * It is a maximum and guarantees nothing, and the percentages of a node may add up to more than 100. It counts from now on for new memory. Nothing that runs is stopped.
+ */
+export const putAllotmentResource = <ThrowOnError extends boolean = false>(options: () => Options<PutAllotmentData, ThrowOnError> | undefined) => httpResource<PutAllotmentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putAllotmentRequest(opts) : undefined;
 });
 
 /**
@@ -1175,6 +1387,44 @@ export const getNodeCleanupResource = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * The mirrors of all nodes
+ *
+ * For each node who runs its mirror, at which addresses containers there reach it, and whether it serves. docs/contract.md, section 23.
+ */
+export const listMirrorsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListMirrorsData, ThrowOnError> | undefined) => httpResource<ListMirrorsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listMirrorsRequest(opts) : undefined;
+});
+
+/**
+ * The mirror of a node
+ */
+export const getNodeMirrorResource = <ThrowOnError extends boolean = false>(options: () => Options<GetNodeMirrorData, ThrowOnError> | undefined) => httpResource<GetNodeMirrorResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getNodeMirrorRequest(opts) : undefined;
+});
+
+/**
+ * Say who runs the mirror of a node
+ *
+ * The mirror changes hands once no step of a release runs on the node, and its data stays. docs/contract.md, section 23, has the steps of a switch and of the way back.
+ */
+export const putNodeMirrorResource = <ThrowOnError extends boolean = false>(options: () => Options<PutNodeMirrorData, ThrowOnError> | undefined) => httpResource<PutNodeMirrorResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putNodeMirrorRequest(opts) : undefined;
+});
+
+/**
+ * Empty a part of the mirror of a node
+ *
+ * The mirror fills it again from the platform. Containers that mount the repositories go on with those that they have, so git waits for their end.
+ */
+export const resetNodeMirrorResource = <ThrowOnError extends boolean = false>(options: () => Options<ResetNodeMirrorData, ThrowOnError> | undefined) => httpResource<ResetNodeMirrorResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? resetNodeMirrorRequest(opts) : undefined;
+});
+
+/**
  * Say which subnet a swarm of this node is to have
  *
  * createNodeSwarm uses it, and until then it changes nothing on the node. Any node can have one, joined or not, as long as it is in no swarm. One that conflicts is stored too: settingConflicts of the answer has the conflicts.
@@ -1268,6 +1518,24 @@ export const acceptSuggestionResource = <ThrowOnError extends boolean = false>(o
 export const dismissSuggestionResource = <ThrowOnError extends boolean = false>(options: () => Options<DismissSuggestionData, ThrowOnError> | undefined) => httpResource<DismissSuggestionResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? dismissSuggestionRequest(opts) : undefined;
+});
+
+/**
+ * Every change of a container, and of the free memory of a node, as it happens (Server-Sent Events)
+ *
+ * First the present state, then a frame "ready", then each change after its commit. The data of a
+ * frame is one JSON object: {"kind":"container","id":"...","row":{...}} with a LiveContainer,
+ * {"kind":"container","id":"...","gone":true} for one that was given up and is gone,
+ * {"kind":"node","id":"...","row":{...}} with a LiveNode, {"kind":"ready"}, and {"kind":"ping"}
+ * every 25 seconds. A service gets the containers that it requested itself, by the subject of its
+ * token, and everybody else gets all. States in between can be left out, the last one never. There
+ * is no replay: after a reconnect the whole state comes again, and a container that is not in it is
+ * gone. The stream ends when the caller's token expires. Ignore a kind that you do not know. The Go
+ * module qits.wohlben.eu/nodes-control-golib reads it.
+ */
+export const streamLiveResource = <ThrowOnError extends boolean = false>(options?: () => Options<StreamLiveData, ThrowOnError> | undefined) => httpResource<StreamLiveResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? streamLiveRequest(opts) : undefined;
 });
 
 /**
@@ -1389,6 +1657,16 @@ export const listServicesResource = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
+ * What a definition would change
+ *
+ * It takes the request that putService would get, and changes nothing. The acting manager compares it with the service of this name that Docker has: one that was requested or taken over here, and also one that nobody has taken over yet. Nothing is pulled and nothing is made. It takes up to 20 seconds.
+ */
+export const compareServiceResource = <ThrowOnError extends boolean = false>(options: () => Options<CompareServiceData, ThrowOnError> | undefined) => httpResource<CompareServiceResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? compareServiceRequest(opts) : undefined;
+});
+
+/**
  * Remove a service
  *
  * It works while the swarm is away too: it is removed when a manager is back. Its volumes and networks stay.
@@ -1434,6 +1712,16 @@ export const listServiceResultsResource = <ThrowOnError extends boolean = false>
 export const restartServiceResource = <ThrowOnError extends boolean = false>(options: () => Options<RestartServiceData, ThrowOnError> | undefined) => httpResource<RestartServiceResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? restartServiceRequest(opts) : undefined;
+});
+
+/**
+ * Put the version before back
+ *
+ * The last definition that was healthy before the present one is requested again, with its secrets, which nobody has to send. It is a new generation with a result of its own. A call after it was healthy does not go further back: there is no version before then, until the next definition. A service that was only taken over has none.
+ */
+export const rollBackServiceResource = <ThrowOnError extends boolean = false>(options: () => Options<RollBackServiceData, ThrowOnError> | undefined) => httpResource<RollBackServiceResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? rollBackServiceRequest(opts) : undefined;
 });
 
 /**
@@ -1548,6 +1836,16 @@ export const putAgentContainerInspectResource = <ThrowOnError extends boolean = 
 export const putAgentServiceInspectResource = <ThrowOnError extends boolean = false>(options: () => Options<PutAgentServiceInspectData, ThrowOnError> | undefined) => httpResource<PutAgentServiceInspectResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? putAgentServiceInspectRequest(opts) : undefined;
+});
+
+/**
+ * The answer to a question about a definition
+ *
+ * At most 1 MiB.
+ */
+export const putAgentServiceComparisonResource = <ThrowOnError extends boolean = false>(options: () => Options<PutAgentServiceComparisonData, ThrowOnError> | undefined) => httpResource<PutAgentServiceComparisonResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putAgentServiceComparisonRequest(opts) : undefined;
 });
 
 /**

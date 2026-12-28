@@ -6,6 +6,7 @@ import type {
   GetContainerResponses,
   GetDeviceEntranceResponses,
   GetNodeResponses,
+  ListAllotmentsResponses,
   ListContainersResponses,
   ListDevicesResponses,
   ListDirectConnectionsResponses,
@@ -64,6 +65,7 @@ export const READ_NODE = [
   'allowedPorts[].port',
   'memoryLimitMb',
   'usableMemoryMb',
+  'allotmentsApply',
   'report.reportedAt',
   'report.agentVersion',
   'report.port',
@@ -131,6 +133,23 @@ export type NodeResourcesEntry = Consumed<
 
 /** One file system of a node. */
 export type FileSystemEntry = NodeResourcesEntry['fileSystems'][number];
+
+/** `ALLOTMENT_LIST` (nodes-65): what each service may use of one node's memory, and what it uses. */
+export const LIST_ALLOTMENTS = [
+  '[].service',
+  '[].percent',
+  '[].allottedMb',
+  '[].usedMb',
+  '[].newPermanentMb',
+  '[].newJobMb',
+  '[].waits',
+] as const;
+
+/** One service on one node. */
+export type AllotmentEntry = Consumed<ListAllotmentsResponses[200], typeof LIST_ALLOTMENTS>[number];
+
+/** The answer of setting a service's allotment. */
+export const SET_ALLOTMENT = ['service'] as const;
 
 /** `DIRECT_LIST`: the defined direct connections, at most one for each pair. */
 export const LIST_DIRECT = [

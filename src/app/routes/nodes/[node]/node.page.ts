@@ -52,6 +52,7 @@ import { isMissing } from '$core/resources/resource-family';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { ConnectDialog, type ConnectRequest } from '$patterns/nodes/connect-dialog/connect-dialog';
 import { EditLine } from '$patterns/nodes/edit-line/edit-line';
+import { NodeAllotments } from '$patterns/nodes/node-allotments/node-allotments';
 import { NodeContainers } from '$patterns/nodes/node-containers/node-containers';
 import { NodeLinks } from '$patterns/nodes/node-links/node-links';
 import { NodeResources } from '$patterns/nodes/node-resources/node-resources';
@@ -86,6 +87,9 @@ const KINDS: Readonly<Record<string, string>> = {
  * control service places a container only where Docker answers, so before that there is none to
  * read.
  *
+ * With Docker, it also shows how much of its memory each service may use (`app-node-allotments`,
+ * nodes-65), which reads and polls itself.
+ *
  * Its Docker subnets, their conflicts, the subnet for a new swarm and the switch to one are
  * `app-node-subnets`'s (qits-5336), over `NodeSubnetsRead`.
  *
@@ -103,6 +107,7 @@ const KINDS: Readonly<Record<string, string>> = {
     EditLine,
     EmptyText,
     LoadFailure,
+    NodeAllotments,
     NodeContainers,
     NodeLinks,
     NodeResources,
@@ -241,6 +246,12 @@ const KINDS: Readonly<Record<string, string>> = {
                   />
 
                   @if (shown.capabilities.dockerReportedAt) {
+                    <app-node-allotments
+                      [node]="name()"
+                      [applies]="shown.allotmentsApply"
+                      (switched)="reload()"
+                    />
+
                     <app-node-containers [node]="name()" />
                   } @else {
                     <section aria-labelledby="no-containers-heading">
@@ -518,6 +529,7 @@ export class NodePage {
     return capabilityList(shown.capabilities);
   }
 
+  private readonly allotments = viewChild(NodeAllotments);
   private readonly containers = viewChild(NodeContainers);
   protected readonly memory = MEMORY;
   protected readonly usableMemory = USABLE_MEMORY;
@@ -571,6 +583,7 @@ export class NodePage {
     this.network.reload();
     this.resources.reload();
     this.subnets.reload();
+    this.allotments()?.reload();
     this.containers()?.reload();
   }
 

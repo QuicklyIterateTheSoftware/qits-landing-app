@@ -4,6 +4,7 @@ import {
   createDevice,
   createJoinToken,
   createNodeSwarm,
+  deleteAllotment,
   deleteDirectConnection,
   deleteUsableMemory,
   dismissSuggestion,
@@ -12,6 +13,7 @@ import {
   getDeviceEntrance,
   getNode,
   giveUpContainer,
+  listAllotments,
   listContainers,
   listDevices,
   listDirectConnections,
@@ -21,6 +23,8 @@ import {
   listOrphans,
   listSubnets,
   listSuggestions,
+  putAllotment,
+  putAllotmentsState,
   putAllowedPorts,
   putDirectConnection,
   putMemoryLimit,
@@ -41,6 +45,7 @@ import {
   DECIDED_SUGGESTION,
   DEFINED_DIRECT,
   EDITED_NODE,
+  LIST_ALLOTMENTS,
   LIST_CONTAINERS,
   LIST_DEVICES,
   LIST_DIRECT,
@@ -59,6 +64,7 @@ import {
   REMOVED_DEVICE,
   REMOVED_ORPHAN,
   REQUESTED_SWITCH,
+  SET_ALLOTMENT,
   SET_SUBNET,
   SWITCH_REFUSAL,
 } from './nodes.consumes';
@@ -232,6 +238,49 @@ export const USABLE_MEMORY_DELETE = qitsOperation({
   operationId: 'deleteUsableMemory',
   method: 'DELETE',
   call: deleteUsableMemory,
+  consumes: EDITED_NODE,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * What each service may use of a node's memory, and uses (nodes-65, contract §14.11): the services
+ * with an allotment there, and those with containers. No event announces that a container takes or
+ * frees memory.
+ */
+export const ALLOTMENT_LIST = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listAllotments',
+  method: 'GET',
+  call: listAllotments,
+  consumes: LIST_ALLOTMENTS,
+});
+
+/** Sets a service's percentage of a node's usable memory (nodes-65); 400 `invalid-request`. */
+export const ALLOTMENT_PUT = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'putAllotment',
+  method: 'PUT',
+  call: putAllotment,
+  consumes: SET_ALLOTMENT,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/** Takes it back: the service gets no new container there. */
+export const ALLOTMENT_DELETE = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'deleteAllotment',
+  method: 'DELETE',
+  call: deleteAllotment,
+  consumes: STATUS_ONLY,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/** Switches the allotments of a node on or off (nodes-65): off, they are only shown. */
+export const ALLOTMENTS_SWITCH = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'putAllotmentsState',
+  method: 'PUT',
+  call: putAllotmentsState,
   consumes: EDITED_NODE,
   errorConsumes: NODES_REFUSAL,
 });

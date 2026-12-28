@@ -23,6 +23,7 @@ const DOCKER = 'a node with Docker, asked by an admin';
  * answers the same rows here.
  */
 const RUNNING = 'a running container, asked by an admin';
+const ALLOTTED = 'a node with allotments, asked by an admin';
 const NO_SWARM = 'a node without a subnet for a swarm, asked by an admin';
 const WITH_SUBNET = 'a node with a subnet for a swarm, asked by an admin';
 const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
@@ -83,8 +84,17 @@ describe('NodePage', () => {
       .expectOne(`${API}/subnets`)
       .flush(used, used ? undefined : { status: 503, statusText: 'Service Unavailable' });
     await redraw();
+    allotments();
     containers();
     await redraw();
+  }
+
+  /** Answers the open read of the node's allotments, if there is one. */
+  function allotments(rows: object = nodesGoldenMaster(ALLOTTED, 'listAllotments')) {
+    for (const read of http.match((request) => request.url.includes(`${API}/allotments`))) {
+      expect(read.request.urlWithParams).toContain(`node=${node}`);
+      read.flush(rows);
+    }
   }
 
   /** Answers every open read of the node's containers with the recorded running one. */

@@ -18,6 +18,10 @@ import type { DeviceEntranceEntry, DeviceEntry } from './nodes.consumes';
 import type { SetSubnetAnswer, SubnetsAnswer } from './nodes.consumes';
 import * as operations from './nodes.operations';
 import {
+  ALLOTMENT_DELETE,
+  ALLOTMENT_LIST,
+  ALLOTMENT_PUT,
+  ALLOTMENTS_SWITCH,
   ALLOWED_PORTS_PUT,
   CONTAINER_GIVE_UP,
   CONTAINER_LIST,
@@ -101,6 +105,7 @@ const SUGGESTED = 'a suggested direct connection, asked by an admin';
 const DECIDED = 'a suggestion that was accepted, asked by an admin';
 const NO_SUGGESTION = 'no such suggestion, asked by an admin';
 const DOCKER = 'a node with Docker, asked by an admin';
+const ALLOTTED = 'a node with allotments, asked by an admin';
 const RUNNING = 'a running container, asked by an admin';
 const STOPPED = 'a stopped container, asked by an admin';
 const FULL = 'a stopped container on a node without free memory, asked by an admin';
@@ -165,7 +170,7 @@ const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel:
 /** The params of `op`'s call, as `state` recorded them. */
 function paramsOf(op: AnyOperation, state: string) {
   const recorded = masters.operation(state, op.operationId);
-  const { node, other, suggestion, container, orphan, device } = recorded.params;
+  const { node, other, service, suggestion, container, orphan, device } = recorded.params;
   const pair = op === DIRECT_PUT || op === DIRECT_DELETE;
   // An orphan's kind is written into the recorded path: `/orphans/{node}/volume/{orphan}`.
   const kind = /\/orphans\/\{node\}\/([a-z]+)\//.exec(recorded.path)?.[1];
@@ -175,15 +180,17 @@ function paramsOf(op: AnyOperation, state: string) {
   if (op === DEVICE_CREATE) return { body: recorded.body };
   if (op === DEVICE_REMOVE || op === DEVICE_CONNECTION) return { path: { device } };
   const path =
-    op === CONTAINER_LIST || op === ORPHAN_LIST || op === SUBNET_LIST
+    op === ALLOTMENT_LIST || op === CONTAINER_LIST || op === ORPHAN_LIST || op === SUBNET_LIST
       ? undefined
       : op === ORPHAN_REMOVE
         ? { node, kind, id: orphan ?? container }
         : op.operationId.endsWith('Container')
           ? { container }
-          : pair
-            ? { caller: node, callee: other }
-            : { node, suggestion };
+          : op === ALLOTMENT_PUT || op === ALLOTMENT_DELETE
+            ? { node, service }
+            : pair
+              ? { caller: node, callee: other }
+              : { node, suggestion };
   const query = Object.keys(recorded.query).length ? { query: { node } } : {};
   return {
     ...(path ? { path } : {}),
@@ -425,6 +432,42 @@ const CASES: readonly Case[] = [
     interaction: 'edit-node-usable-memory',
     refused: [403, null],
   },
+  {
+    op: ALLOTMENT_LIST,
+    state: ALLOTTED,
+    interaction: 'show-node-allotments',
+    answers: (rows: { service: string; percent: number }[]) =>
+      expect(rows.map(({ service, percent }) => [service, percent])).toEqual([
+        ['dev-qits-release', 40],
+        ['qits-workspaces', 55],
+      ]),
+  },
+  {
+    op: ALLOTMENT_LIST,
+    state: UNKNOWN,
+    interaction: 'show-node-allotments',
+    refused: [404, 'unknown-node'],
+  },
+  {
+    op: ALLOTMENT_LIST,
+    state: STRANGER,
+    interaction: 'show-node-allotments',
+    refused: [403, null],
+  },
+  ...(
+    [
+      [ALLOTMENT_PUT, 'edit-node-allotment'],
+      [ALLOTMENT_DELETE, 'edit-node-allotment'],
+      [ALLOTMENTS_SWITCH, 'switch-node-allotments'],
+    ] as const
+  ).flatMap(([op, interaction]): Case[] => [
+    { op, state: ALLOTTED, interaction },
+    ...(op === ALLOTMENT_DELETE
+      ? []
+      : [{ op, state: WRONG, interaction, refused: [400, 'invalid-request'] } as const]),
+    { op, state: UNKNOWN, interaction, refused: [404, 'unknown-node'] },
+    { op, state: AGENT, interaction, refused: [403, null] },
+  ]),
   {
     op: PUBLIC_ADDRESSES_PUT,
     state: GATEWAYS,
