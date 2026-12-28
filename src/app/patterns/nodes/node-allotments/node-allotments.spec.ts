@@ -1,6 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
+import { Subject } from 'rxjs';
 import { client as nodesClient } from '../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../testing/golden-masters';
@@ -54,6 +56,7 @@ describe('NodeAllotments', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(nodesClient),
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => new Subject<QitsDomainEvent>() } },
       ],
     });
     http = TestBed.inject(HttpTestingController);

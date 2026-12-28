@@ -1578,7 +1578,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "nowhere",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -1847,7 +1848,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -1975,7 +1977,8 @@
             "address": "192.168.7.7",
             "authorization": "Bearer contract-qits-agent",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -2103,6 +2106,7 @@
             "authorization": "Bearer contract-no-role",
             "node": "laptop",
             "other": "platform",
+            "service": "dev-qits-release",
             "suggestion": "00000000-0000-4000-8000-0000000000ff"
           }
         }
@@ -2817,6 +2821,733 @@
         "references": {
           "qits-call": {
             "app": "nodes-control-goservice",
+            "operationId": "deleteAllotment"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-allotment",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-allotment: deleteAllotment",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a node with allotments, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "container": "00000000-0000-4000-8000-000000000001",
+            "node": "laptop",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/allotments/dev-qits-release",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/allotments/dev-qits-release$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop/allotments/dev-qits-release"
+      },
+      "response": {
+        "status": 204
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "deleteAllotment"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-allotment",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-allotment: deleteAllotment",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/allotments/dev-qits-release",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/allotments/dev-qits-release$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/nowhere/allotments/dev-qits-release"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "deleteAllotment"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-allotment",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-allotment: deleteAllotment",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/allotments/dev-qits-release",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/allotments/dev-qits-release$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop/allotments/dev-qits-release"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putAllotment"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-allotment",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-allotment: putAllotment",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a node with allotments, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "container": "00000000-0000-4000-8000-000000000001",
+            "node": "laptop",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "percent": 45
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/allotments/dev-qits-release",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/allotments/dev-qits-release$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/allotments/dev-qits-release"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "service": "dev-qits-release"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.service": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putAllotment"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-allotment",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-allotment: putAllotment",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "percent": 45
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/allotments/dev-qits-release",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/allotments/dev-qits-release$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/nowhere/allotments/dev-qits-release"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putAllotment"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-allotment",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-allotment: putAllotment",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin with wrong values",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "percent": 101
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/allotments/dev-qits-release",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/allotments/dev-qits-release$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/allotments/dev-qits-release"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "invalid-request",
+            "message": "percent is 101, not 0 to 100"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 400
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putAllotment"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "edit-node-allotment",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "edit-node-allotment: putAllotment",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "percent": 45
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/allotments/dev-qits-release",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/allotments/dev-qits-release$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/allotments/dev-qits-release"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
             "operationId": "putMemoryLimit"
           },
           "qits-trigger": {
@@ -2834,7 +3565,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "nowhere",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -3080,7 +3812,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -3208,7 +3941,8 @@
             "address": "192.168.7.7",
             "authorization": "Bearer contract-qits-agent",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -3291,7 +4025,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "nowhere",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -3551,7 +4286,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -3684,7 +4420,8 @@
             "address": "192.168.7.7",
             "authorization": "Bearer contract-qits-agent",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -3903,7 +4640,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "nowhere",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -4159,7 +4897,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -4292,7 +5031,8 @@
             "address": "192.168.7.7",
             "authorization": "Bearer contract-qits-agent",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -5064,7 +5804,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "nowhere",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -5192,7 +5933,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -5320,7 +6062,8 @@
             "address": "192.168.7.7",
             "authorization": "Bearer contract-qits-agent",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -5405,6 +6148,7 @@
             "authorization": "Bearer contract-no-role",
             "node": "laptop",
             "other": "platform",
+            "service": "dev-qits-release",
             "suggestion": "00000000-0000-4000-8000-0000000000ff"
           }
         }
@@ -5617,7 +6361,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "nowhere",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -5844,7 +6589,8 @@
             "address": "192.168.7.7",
             "authorization": "Bearer contract-qits-agent",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -5917,7 +6663,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "nowhere",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -6163,7 +6910,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -6291,7 +7039,8 @@
             "address": "192.168.7.7",
             "authorization": "Bearer contract-qits-agent",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -7701,7 +8450,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "nowhere",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -7815,7 +8565,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -7931,7 +8682,8 @@
             "address": "192.168.7.7",
             "authorization": "Bearer contract-qits-agent",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -8644,7 +9396,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "nowhere",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -8871,7 +9624,8 @@
             "address": "192.168.7.7",
             "authorization": "Bearer contract-qits-agent",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -10118,6 +10872,409 @@
         "references": {
           "qits-call": {
             "app": "nodes-control-goservice",
+            "operationId": "listAllotments"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-allotments",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node-allotments: listAllotments",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a node with allotments, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "container": "00000000-0000-4000-8000-000000000001",
+            "node": "laptop",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "query": {
+            "node": {
+              "expression": "${node}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "query": {
+            "node": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^laptop$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/allotments",
+        "query": {
+          "node": [
+            "laptop"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "allottedMb": 3276,
+              "newJobMb": 6144,
+              "newPermanentMb": 3276,
+              "percent": 40,
+              "service": "dev-qits-release",
+              "usedMb": 0,
+              "waits": false
+            },
+            {
+              "allottedMb": 3276,
+              "newJobMb": 6144,
+              "newPermanentMb": 3276,
+              "percent": 40,
+              "service": "dev-qits-release",
+              "usedMb": 0,
+              "waits": false
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$[*].allottedMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].newJobMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].newPermanentMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].percent": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].service": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].usedMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].waits": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "listAllotments"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-allotments",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node-allotments: listAllotments",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "query": {
+            "node": {
+              "expression": "${node}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "query": {
+            "node": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^nowhere$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/allotments",
+        "query": {
+          "node": [
+            "nowhere"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "listAllotments"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-allotments",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node-allotments: listAllotments",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by somebody without a role",
+          "params": {
+            "authorization": "Bearer contract-no-role",
+            "node": "laptop",
+            "other": "platform",
+            "service": "dev-qits-release",
+            "suggestion": "00000000-0000-4000-8000-0000000000ff"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-no-role"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/allotments"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
             "operationId": "listContainers"
           },
           "qits-trigger": {
@@ -10830,7 +11987,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "nowhere",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -15836,6 +16994,7 @@
             "authorization": "Bearer contract-no-role",
             "node": "laptop",
             "other": "platform",
+            "service": "dev-qits-release",
             "suggestion": "00000000-0000-4000-8000-0000000000ff"
           }
         }
@@ -17046,6 +18205,7 @@
         "body": {
           "content": {
             "address": "100.97.0.2",
+            "allotmentsApply": false,
             "allowedPorts": [
               {
                 "port": 22,
@@ -17093,6 +18253,14 @@
         "matchingRules": {
           "body": {
             "$.address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.allotmentsApply": {
               "combine": "AND",
               "matchers": [
                 {
@@ -17364,6 +18532,7 @@
         "body": {
           "content": {
             "address": null,
+            "allotmentsApply": false,
             "allowedPorts": [],
             "capabilities": {
               "architecture": "",
@@ -17393,6 +18562,14 @@
         },
         "matchingRules": {
           "body": {
+            "$.allotmentsApply": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.capabilities.architecture": {
               "combine": "AND",
               "matchers": [
@@ -17488,7 +18665,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "nowhere",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -17657,6 +18835,7 @@
         "body": {
           "content": {
             "address": "100.97.0.2",
+            "allotmentsApply": false,
             "allowedPorts": [
               {
                 "port": 22,
@@ -17704,6 +18883,14 @@
         "matchingRules": {
           "body": {
             "$.address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.allotmentsApply": {
               "combine": "AND",
               "matchers": [
                 {
@@ -17918,6 +19105,7 @@
             "authorization": "Bearer contract-no-role",
             "node": "laptop",
             "other": "platform",
+            "service": "dev-qits-release",
             "suggestion": "00000000-0000-4000-8000-0000000000ff"
           }
         }
@@ -18444,6 +19632,7 @@
             "authorization": "Bearer contract-no-role",
             "node": "laptop",
             "other": "platform",
+            "service": "dev-qits-release",
             "suggestion": "00000000-0000-4000-8000-0000000000ff"
           }
         }
@@ -19429,6 +20618,466 @@
         },
         "method": "POST",
         "path": "/nodes/api/containers/00000000-0000-4000-8000-000000000001/stop"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putAllotmentsState"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "switch-node-allotments",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "switch-node-allotments: putAllotmentsState",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a node with allotments, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "container": "00000000-0000-4000-8000-000000000001",
+            "node": "laptop",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "state": "off"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/allotments",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/allotments$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/allotments"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "target": "laptop"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putAllotmentsState"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "switch-node-allotments",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "switch-node-allotments: putAllotmentsState",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "state": "on"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/allotments",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/allotments$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/nowhere/allotments"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putAllotmentsState"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "switch-node-allotments",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "switch-node-allotments: putAllotmentsState",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin with wrong values",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "state": "maybe"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/allotments",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/allotments$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/allotments"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "invalid-request",
+            "message": "\"maybe\" is no AllotmentsState"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 400
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putAllotmentsState"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "switch-node-allotments",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "switch-node-allotments: putAllotmentsState",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "state": "on"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/allotments",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/allotments$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/allotments"
       },
       "response": {
         "status": 403
@@ -20542,7 +22191,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "nowhere",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -20660,7 +22310,8 @@
             "address": "192.168.7.7",
             "authorization": "Bearer contract-qits-agent",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -20734,6 +22385,7 @@
             "authorization": "Bearer contract-no-role",
             "node": "laptop",
             "other": "platform",
+            "service": "dev-qits-release",
             "suggestion": "00000000-0000-4000-8000-0000000000ff"
           }
         }
@@ -21041,7 +22693,8 @@
           "params": {
             "authorization": "Bearer contract-qits-admin",
             "node": "nowhere",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],
@@ -21268,7 +22921,8 @@
             "address": "192.168.7.7",
             "authorization": "Bearer contract-qits-agent",
             "node": "laptop",
-            "other": "platform"
+            "other": "platform",
+            "service": "dev-qits-release"
           }
         }
       ],

@@ -253,6 +253,7 @@ export const ALLOTMENT_LIST = qitsOperation({
   method: 'GET',
   call: listAllotments,
   consumes: LIST_ALLOTMENTS,
+  errorConsumes: NODES_REFUSAL,
 });
 
 /** Sets a service's percentage of a node's usable memory (nodes-65); 400 `invalid-request`. */
