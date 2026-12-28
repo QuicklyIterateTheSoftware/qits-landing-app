@@ -9,6 +9,9 @@ repository, and `src/testing/golden-masters.ts` reads them by path.
 | -------------------------- | ---------------------------------------------- | ------------------ |
 | `nodes-control-goservice/` | `@qits/nodes-control-golden-masters` (`nodes`) | `2026.1228.201452` |
 
+The copy holds the recordings of nodes-65 from its branch, before a release has them: refresh it from
+that release before this is released.
+
 They are copies of what the provider recorded, never edited by hand, and hold only the states and
 operations this app names. The contract is still checked by the provider: `contracts.pacts` in
 `.config/qits/release.yml` publishes this app's pact, and the provider verifies it in its releases.
