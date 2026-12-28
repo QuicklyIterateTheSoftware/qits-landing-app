@@ -150,8 +150,8 @@ importers:
         specifier: 2026.1225.61424
         version: 2026.1225.61424
       '@qits/orchestrator-golden-masters':
-        specifier: 2026.1227.42021
-        version: 2026.1227.42021
+        specifier: 2026.1228.222506
+        version: 2026.1228.222506
       '@qits/projects-goservice-golden-masters':
         specifier: 2026.1228.194315
         version: 2026.1228.194315
@@ -168,8 +168,8 @@ importers:
         specifier: ^2026.1228.210253
         version: 2026.1228.210253
       '@qits/workspaces-golden-masters':
-        specifier: 2026.1228.211322
-        version: 2026.1228.211322
+        specifier: 2026.1228.222227
+        version: 2026.1228.222227
       '@tailwindcss/postcss':
         specifier: ^4.3.3
         version: 4.3.3
@@ -1655,8 +1655,8 @@ packages:
   '@qits/observability-golden-masters@2026.1225.61424':
     resolution: {integrity: sha512-CtOsY68TJvNGbXKSxwS1tYVfkE9dwL6LVJnwdSnEuXkuPfdNoKstATrTH6m7axexwGcVkq9LoVpxQnCPViyvAg==}
 
-  '@qits/orchestrator-golden-masters@2026.1227.42021':
-    resolution: {integrity: sha512-VFdk0UMwHWcgfwqxT2PPziHJkh3jp80oQWDQCna3XNTO5/UJNAw9c63bfeZkD6d92DhKz1rz8zK2cj577bHOeA==}
+  '@qits/orchestrator-golden-masters@2026.1228.222506':
+    resolution: {integrity: sha512-dhJ2F6XMtdLJ3mh3y+b9HfGEpKdp+mwWzyCLgMTsHC7KfPJq2qJKtdeyjfjHFq0cQYz3BXG6c6UYyXQtI80/kA==}
 
   '@qits/projects-goservice-golden-masters@2026.1228.194315':
     resolution: {integrity: sha512-VYpFS2UUGfs9uAAFtwWOQOcjVP4X2NnGAhdXFrkBufUATspcoMTS4Pu75wHEwEN9ZyrGJxMqEY8tT1K8fSezBA==}
@@ -1673,8 +1673,8 @@ packages:
   '@qits/workspace-daemon-golden-masters@2026.1228.210253':
     resolution: {integrity: sha512-B+q8cmEYzx531feLgdVfO5xOq721xhqxd371mKpfWR/1B8ra4u6v0GhShuhyw4FJYLJTPlA9gPsPGY1ufgLgeA==}
 
-  '@qits/workspaces-golden-masters@2026.1228.211322':
-    resolution: {integrity: sha512-txRVS6+EyW8ZQ4X7zk9V9vmL3d2q8NtEC1tQDiZaIMU+PeBYLNmhlNwp1tp+AxD4NA9NexZJT0VNqZtHb/bEXA==}
+  '@qits/workspaces-golden-masters@2026.1228.222227':
+    resolution: {integrity: sha512-s+hH0/Dkipw6Wnq25gA/9AMUlVfuKTL38gfd2xTLW4I14lShIspusWM6+Y+suxlIdTAlppH0zO7TrdYiMP0OYQ==}
 
   '@rolldown/binding-android-arm-eabi@1.2.8':
     resolution: {integrity: sha512-tN5aztYkKCte4i5SIrrz5yK/HMjEuCqCSCJa418jOV8tZ1cBY3YF2otxB1ktPxzsLA1BeTqwapK0bfjxNvHJVw==}
@@ -5625,7 +5625,7 @@ snapshots:
 
   '@qits/observability-golden-masters@2026.1225.61424': {}
 
-  '@qits/orchestrator-golden-masters@2026.1227.42021': {}
+  '@qits/orchestrator-golden-masters@2026.1228.222506': {}
 
   '@qits/projects-goservice-golden-masters@2026.1228.194315': {}
 
@@ -5637,7 +5637,7 @@ snapshots:
 
   '@qits/workspace-daemon-golden-masters@2026.1228.210253': {}
 
-  '@qits/workspaces-golden-masters@2026.1228.211322': {}
+  '@qits/workspaces-golden-masters@2026.1228.222227': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.8':
     optional: true
