@@ -4051,8 +4051,7 @@
           },
           "body": {
             "name": "tablet",
-            "publicKey": "dGFibGV0ICAgICAgICAgICAgICAgICAgICAgICAgICA=",
-            "owner": "{owner}"
+            "publicKey": "dGFibGV0ICAgICAgICAgICAgICAgICAgICAgICAgICA="
           },
           "status": 201,
           "file": "a-device-of-a-person-asked-by-an-admin/createDevice.json",

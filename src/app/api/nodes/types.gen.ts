@@ -1049,7 +1049,7 @@ export type DeviceRequest = {
      */
     publicKey: string;
     /**
-     * Whose it is, the subject at the idp. Left out: the caller's. Only an admin may name another one, and a service has to.
+     * Whose it is, the subject at the idp. Left out: the caller's. Only qits-idp may name somebody else, and has to.
      */
     owner?: string;
     /**
@@ -4483,7 +4483,7 @@ export type CreateDeviceErrors = {
      */
     401: unknown;
     /**
-     * people-only: the caller is neither a person nor an admin; owner-refused: only an admin may add a device for somebody else; other-device: the token is that of a phone (claim peer_id), which adds itself by its id and no other device
+     * people-only: the caller is neither a person nor an admin; owner-refused: only qits-idp may add a device for somebody else; other-device: the token is that of a phone (claim peer_id), which adds itself by its id and no other device
      */
     403: Problem;
     /**

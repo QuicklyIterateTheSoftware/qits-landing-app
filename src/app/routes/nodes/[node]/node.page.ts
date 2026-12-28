@@ -387,8 +387,9 @@ const KINDS: Readonly<Record<string, string>> = {
                       <p class="mt-0 mb-1 max-w-[45rem] text-xs text-fg-muted">
                         How much of the machine’s memory is given out, for a machine that reports
                         more than it has or has to keep some for itself. What else runs there comes
-                        out of it too. Empty: all but {{ usableMemory.kept }} MiB. It stops nothing
-                        that runs. A value above what the machine has does nothing.
+                        out of it too, so what is set aside is room for that to grow. Empty: all but
+                        {{ usableMemory.kept }} MiB. It stops nothing that runs. A value above what
+                        the machine has does nothing.
                       </p>
                       <app-edit-line
                         label="Usable memory"
