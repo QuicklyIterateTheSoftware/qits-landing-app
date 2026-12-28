@@ -11,7 +11,7 @@ import type { WorkStatusMove } from '../../api/projects';
  * - `WONT_DO`: decided not to do it (also scratch/probe items).
  *
  * Not in the generated client yet: qits-projects-service has not released the field, so
- * `openapi-ts` has nothing to generate it from (`npm run generate:api` reads the sibling's
+ * `openapi-ts` has nothing to generate it from (`pnpm run generate:api` reads the sibling's
  * `docs/openapi.yml`, and that document does not carry it). Extended here by hand, as a plain
  * string union rather than edited into `types.gen.ts`: that file is regenerated wholesale and a
  * hand edit would be silently lost on the next `generate:api`. Drop this file's definitions once

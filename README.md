@@ -30,7 +30,7 @@ Three things make that true and each is easy to undo:
   session — the project list — loads in the browser: the server render holds no token to send,
   so it renders the heading and a loading state.
 - every backend call goes through a client generated from that service's `docs/openapi.yml`, so a
-  wrong path, parameter or field is a compile error. `npm run generate:api` regenerates
+  wrong path, parameter or field is a compile error. `pnpm run generate:api` regenerates
   `src/app/api/<service>/` from the sibling checkouts in the wrapper; `openapi-ts.config.ts` lists
   the services. Commit the result: CI builds this repository without its siblings. nodes-control is
   another project's repository, so its client is regenerated only when `QITS_NODES_CONTROL` names a
@@ -42,10 +42,10 @@ Three things make that true and each is easy to undo:
 
 ```
 pnpm install --frozen-lockfile
-npm run lint          # prettier --check .
-npm test              # vitest, jsdom target (vitest-jsdom.config.mts: at most 4 workers)
-npm run build
-QITS_INGRESS_AUTH_ENABLED=false npm run serve:ssr   # node dist/qits-landing-app/server/server.mjs, on :8080
+pnpm run lint          # prettier --check .
+pnpm test              # vitest, jsdom target (vitest-jsdom.config.mts: at most 4 workers)
+pnpm run build
+QITS_INGRESS_AUTH_ENABLED=false pnpm run serve:ssr   # node dist/qits-landing-app/server/server.mjs, on :8080
 ```
 
 The server checks every caller itself (see "Reached directly" below). Without
@@ -58,7 +58,7 @@ version is `packageManager` in `package.json`.
 
 **Node 22.22.3 or newer** (or 24.15+): Angular 22 refuses older versions.
 
-`npm start` runs `ng serve` on :4200, with server rendering. See "Signing in" below.
+`pnpm start` runs `ng serve` on :4200, with server rendering. See "Signing in" below.
 
 **Where the backends are called.** Every backend is called at its own application's origin
 (`https://projects.<domain>/projects/api/…`). The edge routes an application's paths on its own

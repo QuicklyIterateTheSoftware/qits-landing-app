@@ -2173,7 +2173,7 @@ token>, ...protocols])`, with the token from `DevTokens.accessToken()` (refreshe
 
 The environment file is the ONLY importer of this code, so the deployed bundle holds none of it.
 Keep it that way: never import `dev-bearer.ts`, `dev-tokens.ts`, `dev-web-socket.ts` or `fetch-event-source.ts`
-from anywhere else. `npm run build` then `grep -r qits-landing-dev dist/qits-landing-app/browser` and
+from anywhere else. `pnpm run build` then `grep -r qits-landing-dev dist/qits-landing-app/browser` and
 `grep -r qits.bearer dist/qits-landing-app/browser` must find nothing.
 
 ## Telemetry
@@ -2797,8 +2797,8 @@ the diff as it was. The pact binds state `a release request carrying a dependenc
   `@qits/projects-goservice-golden-masters`.
 - **ESLint enforces the layout**: `eslint.config.mjs` turns on `@qits/angular/eslint`'s
   `recommended` rules (generated clients only in stores, every client call wrapped in `consume`,
-  a pact spec beside every store, pact names are repository names). `npm run lint` runs prettier
-  and ESLint, and the release check runs `npm run lint`.
+  a pact spec beside every store, pact names are repository names). `pnpm run lint` runs prettier
+  and ESLint, and the release check runs `pnpm run lint`.
 - **Matchers come from the index's `frozen` lists**, never from a value's shape: `frozen.ids` a uuid
   regex, `frozen.instants` an ISO-8601 regex, every other leaf a type match, a recorded `null` exact
   `null`. `frozen.listFilteredTo` is "at least the recorded count"; every other array is "exactly
@@ -2819,9 +2819,9 @@ would keep an interaction no test makes anymore). `afterAll` compares the result
 file, ignoring `metadata` (library versions) and interaction order, and fails on any other
 difference. If the change is intended, regenerate the file in the same change:
 
-    QITS_GOLDEN_UPDATE=true npm test
+    QITS_GOLDEN_UPDATE=true pnpm test
 
-The QA step runs `npm test`, so a stale committed pact fails the release request. `pacts/` is in
+The QA step runs `pnpm test`, so a stale committed pact fails the release request. `pacts/` is in
 `.prettierignore` because pact-js owns its layout.
 
 The lockfile holds the pact native core for glibc (workstations) and musl (the `node:24-alpine` CI
@@ -2838,7 +2838,7 @@ the `goldenMasterRoutes` command after each spec file, which rewrites the spec's
 `src/testing/golden-masters.ts` hands the ledger to `addGoldenInteraction` (`useRouteLookup`). `npm
 run test:browser` rewrites the ledger, and so does the screenshot-baselines automation, which
 commits it beside the baseline references (`.baselines/`). The ledger itself stays committed. A changed page spec or route changes the ledger, and a changed
-ledger changes the pacts: regenerate them in the branch (`QITS_GOLDEN_UPDATE=true npm test`),
+ledger changes the pacts: regenerate them in the branch (`QITS_GOLDEN_UPDATE=true pnpm test`),
 because golden-recordings re-runs only when a golden-master pin moves. A run filtered to some tests
 (`-t`, `.only`) replaces a spec's section with what those tests showed, so run whole spec files
 before keeping a ledger change.
@@ -2847,7 +2847,7 @@ A page that answers no backend request has no section. Never edit
 the ledger by hand: QA re-runs the browser suite and fails a ledger that differs from what it writes
 as stale `screenshot-baselines`, and the pact specs fail a pact whose routes differ from the ledger.
 Either is fixed by running the generator, not by editing its output: `qits release-request
-regenerate --kind screenshot-baselines` for the ledger, `QITS_GOLDEN_UPDATE=true npm test` for the
+regenerate --kind screenshot-baselines` for the ledger, `QITS_GOLDEN_UPDATE=true pnpm test` for the
 pacts.
 
 The screenshot freezes `src/testing/browser/freezes/` are written by the same browser run (ticket
@@ -2857,7 +2857,7 @@ screenshot as an HTML file (the element, its CSS, the route and the recorded ans
 showed) under the spec's path, and `manifest.json` names the route tree, every freeze and the
 freezes of each route (page specs only, as in the ledger). It may store repeated `records`,
 `triggers` and `dataMarks` lists once, in a top-level `shared` that a freeze indexes (qits-5383).
-They are gitignored working-tree files since qits-3013: `npm run test:browser` rewrites them, and
+They are gitignored working-tree files since qits-3013: `pnpm run test:browser` rewrites them, and
 the screenshot-baselines automation uploads them and commits their references under `.baselines/`.
 A changed page, component or style changes its freezes: QA
 fails a freeze that differs from what the run writes as stale `screenshot-baselines`. Never edit a
@@ -3042,8 +3042,8 @@ repository-side gate, jar builder or PUT sequence left to maintain: `.config/qit
 ## Screenshot tests (`*.browser.spec.ts`)
 
 Components are also tested in a real browser (Chromium, through Playwright and Vitest browser mode),
-and each test compares a screenshot with a committed reference. `npm run test:browser` runs them;
-`npm test` (jsdom) leaves them out. The release check runs `npm run --if-present test:browser` in a
+and each test compares a screenshot with a committed reference. `pnpm run test:browser` runs them;
+`pnpm test` (jsdom) leaves them out. The release check runs `pnpm run --if-present test:browser` in a
 step image that has Chromium, so a changed pixel fails the release request.
 
 - **The backend answers are the providers' golden masters, and nothing else**, in every
@@ -3150,7 +3150,7 @@ shell-menus.ts`) once, which shoots the page with each shell menu (the top bar's
   `vitest-browser.config.ts`) records every reference each spec asks for during the run, and
   `qits-angular screenshots --check` fails on a reference no test uses after the run in
   `test:browser` (judged by name, for every spec whose tests all passed; in an update run it only
-  lists them). The fix is never a hand deletion: the baselines job runs `npm run screenshots:prune`
+  lists them). The fix is never a hand deletion: the baselines job runs `pnpm run screenshots:prune`
   after its update run, so QA reports an orphan as stale and its regeneration deletes it. Trigger it
   as for a changed screenshot.
 
@@ -3162,12 +3162,12 @@ blobs sit in qits-artifacts' `ci-baselines` repository. The GC keeps those that 
 release names and deletes the rest (qits-5380). Git holds a mirrored
 tree, `.baselines/<path of the baseline>.ref`, one line `sha256:<hex> <bytes>` each, and that is what
 a review sees. Only the `screenshot-baselines` automation writes it (it runs
-`UPDATE_SNAPSHOT=all npm run test:browser`, prunes, pushes and commits the changed references); never
+`UPDATE_SNAPSHOT=all pnpm run test:browser`, prunes, pushes and commits the changed references); never
 by hand. CI downloads no baseline (qits-3418): `screenshotReferences({ refs: '.baselines' })` matches
 a screenshot whose file is missing by the hash in its reference, a passing full run writes every
 freeze and the manifest itself, `screenshots:prune` judges the references (`--refs .baselines`), and
 the push uploads only files whose hash changed and keeps the reference of a screenshot the run did
-not render (a test that skipped itself). `npm run baselines:pull` downloads the files for your checkout, and a compare-mode `npm run
+not render (a test that skipped itself). `pnpm run baselines:pull` downloads the files for your checkout, and a compare-mode `pnpm run
 test:browser` pulls first (`scripts/pull-baselines.mjs`; `QITS_BASELINES_PULL=0` skips it offline; it
 needs a `qits` CLI with `artifacts baselines`, so `qits update`). A tag's baselines are retrievable by
 checking it out and pulling only while that release is still pinned: the GC deletes the baselines

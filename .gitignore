@@ -42,7 +42,7 @@ testem.log
 
 # The screenshot baselines (qits-3013): the reference PNGs in __screenshots__/ and the HTML freezes
 # with their manifest.json and fonts are working-tree files only. What git holds is one small
-# reference per baseline under .baselines/ (see .baselines/README.md); `npm run baselines:pull`
+# reference per baseline under .baselines/ (see .baselines/README.md); `pnpm run baselines:pull`
 # downloads the files. Both patterns are anchored under /src/ on purpose: .baselines/ mirrors those
 # paths (.baselines/src/app/x/__screenshots__/y.png.ref), and git cannot re-include a file whose
 # parent directory is excluded, so a bare `__screenshots__/` would hide the references too.
