@@ -196,8 +196,13 @@ describe('NetworkAccessPage (screenshots)', () => {
   it('says that the new network is closed for its devices (qits-5348)', async () => {
     const opened = await render('announced', { devices: MOVED });
     await expect
-      .element(page.elementLocator(opened.page).getByRole('alert'))
-      .toHaveTextContent('The new network is closed, so its devices cannot connect.');
+      .element(
+        page
+          .elementLocator(opened.page)
+          .getByRole('alert')
+          .filter({ hasText: 'The new network is closed, so its devices cannot connect.' }),
+      )
+      .toBeVisible();
     await fitWholePage(opened);
     await expect
       .element(page.elementLocator(opened.frame))
