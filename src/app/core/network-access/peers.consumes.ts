@@ -15,8 +15,8 @@ import type {
 
 /**
  * `PEER_LIST`: the peers, newest first, for the Network access pane's three lists (qits-3503: by
- * `management`, else by `kind`) and their rows (name, tunnel IP, owner, status, config state,
- * created). `id` keys the row's Revoke and Download WireGuard config.
+ * `management`, else by `kind`) and their rows (name, tunnel IP, owner, status, why it
+ * ended, config state, created). `id` keys the row's Revoke and Download WireGuard config.
  */
 export const LIST_PEERS = [
   '[].id',
@@ -27,6 +27,7 @@ export const LIST_PEERS = [
   '[].tunnelIp',
   '[].ownerUserId',
   '[].status',
+  '[].revokeReason',
   '[].createdAt',
 ] as const;
 

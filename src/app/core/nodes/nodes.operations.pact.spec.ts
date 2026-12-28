@@ -14,6 +14,7 @@ import { heldBy, nodesGoldenMasters as masters } from '../../../testing/golden-m
 import { signInAs, stateBearer } from '../../../testing/state-bearer';
 import type { ContainerInspect, NodeDetails, OrphanEntry } from './nodes.consumes';
 import type { NodeResourcesEntry } from './nodes.consumes';
+import type { DeviceEntranceEntry, DeviceEntry } from './nodes.consumes';
 import type { SetSubnetAnswer, SubnetsAnswer } from './nodes.consumes';
 import * as operations from './nodes.operations';
 import {
@@ -23,6 +24,11 @@ import {
   CONTAINER_READ,
   CONTAINER_START,
   CONTAINER_STOP,
+  DEVICE_CONNECTION,
+  DEVICE_CREATE,
+  DEVICE_ENTRANCE,
+  DEVICE_LIST,
+  DEVICE_REMOVE,
   DIRECT_DELETE,
   DIRECT_LIST,
   DIRECT_PUT,
@@ -63,6 +69,9 @@ import {
  *
  * The subnets and the switch to a swarm of qits-5336 (contract §18): every refusal that nodes-control
  * recorded for the two writes, those of `subnet-conflict` with their conflicts.
+ *
+ * The devices of qits-5348 (contract §21), for the Network access page: the list with the removed ones,
+ * the entrance on and off, and every refusal of an add that the page says in the service's words.
  *
  * Each interaction comes from the operation itself, its request and answer from nodes-control's
  * golden masters, and each test runs the operation's own `fetch` against the mock server.
@@ -111,6 +120,25 @@ const NO_DOCKER = 'a node without Docker, with a subnet for a swarm, asked by an
 const PLATFORM_HOST = 'the machine of the platform, with a subnet for a swarm, asked by an admin';
 const UNREPORTED = 'a node beside one whose agent does not report its subnets, asked by an admin';
 const SUBNET_AWAY = 'a node that is away, with a subnet for a swarm, asked by an admin';
+const ENTRANCE = 'an entrance for devices, asked by the person';
+const NO_DEVICES = 'a person without devices, asked by the person';
+const DEVICE = 'a device of a person, asked by the person';
+const ADMINS_DEVICES = 'a device of a person, asked by an admin';
+const REMOVED = 'a device that was removed, asked by the person';
+const ANOTHERS = 'a device of another person, asked by a person';
+const NAME_TAKEN = 'a device of a person, asked by the person who adds another one of its name';
+const TOO_MANY = 'as many devices as one person can have, asked by the person';
+const TOO_FAST = 'as many devices added within an hour as can be, asked by the person';
+const NETWORK_FULL = 'as many devices as there can be, asked by a person';
+const WRONG_DEVICE = 'devices, asked by an admin with wrong values';
+const PEOPLE_ONLY = 'devices, asked by an agent of the platform';
+
+/** Whose answers lack what a node or a person does not have; those fields are bound in another state. */
+const PARTLY_RECORDED = new Set(
+  [SUBNET_LIST, SWARM_SUBNET_PUT, DEVICE_LIST, DEVICE_ENTRANCE].map(
+    ({ operationId }) => operationId,
+  ),
+);
 
 type AnyOperation = QitsOperationIdentity & {
   readonly consumes: readonly string[];
@@ -135,10 +163,15 @@ const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel:
 /** The params of `op`'s call, as `state` recorded them. */
 function paramsOf(op: AnyOperation, state: string) {
   const recorded = masters.operation(state, op.operationId);
-  const { node, other, suggestion, container, orphan } = recorded.params;
+  const { node, other, suggestion, container, orphan, device } = recorded.params;
   const pair = op === DIRECT_PUT || op === DIRECT_DELETE;
   // An orphan's kind is written into the recorded path: `/orphans/{node}/volume/{orphan}`.
   const kind = /\/orphans\/\{node\}\/([a-z]+)\//.exec(recorded.path)?.[1];
+  // The page always asks for the removed ones too, which one state recorded.
+  if (op === DEVICE_LIST) return recorded.query['removed'] ? { query: { removed: true } } : {};
+  if (op === DEVICE_ENTRANCE) return {};
+  if (op === DEVICE_CREATE) return { body: recorded.body };
+  if (op === DEVICE_REMOVE || op === DEVICE_CONNECTION) return { path: { device } };
   const path =
     op === CONTAINER_LIST || op === ORPHAN_LIST || op === SUBNET_LIST
       ? undefined
@@ -677,6 +710,93 @@ const CASES: readonly Case[] = [
     interaction: 'switch-node-to-swarm',
     refused: [status, code],
   })),
+  {
+    op: DEVICE_LIST,
+    state: REMOVED,
+    interaction: 'show-devices',
+    answers: ({ devices }: { devices: DeviceEntry[] }) => {
+      expect(devices[0].name).toBe('phone');
+      expect(devices[0].removedAt).not.toBeNull();
+    },
+  },
+  {
+    op: DEVICE_LIST,
+    state: ADMINS_DEVICES,
+    interaction: 'show-devices',
+    answers: ({ devices }: { devices: DeviceEntry[] }) => expect(devices[0].removedAt).toBeNull(),
+  },
+  {
+    op: DEVICE_LIST,
+    state: NO_DEVICES,
+    interaction: 'show-devices',
+    answers: ({ devices }: { devices: DeviceEntry[] }) => expect(devices).toEqual([]),
+  },
+  {
+    op: DEVICE_LIST,
+    state: PEOPLE_ONLY,
+    interaction: 'show-devices',
+    refused: [403, 'people-only'],
+  },
+  {
+    op: DEVICE_ENTRANCE,
+    state: ENTRANCE,
+    interaction: 'show-device-entrance',
+    answers: (entrance: DeviceEntranceEntry) => expect(entrance.node?.target).toBe('laptop'),
+  },
+  {
+    op: DEVICE_ENTRANCE,
+    state: NO_DEVICES,
+    interaction: 'show-device-entrance',
+    answers: (entrance: DeviceEntranceEntry) => expect(entrance.node ?? null).toBeNull(),
+  },
+  {
+    op: DEVICE_CREATE,
+    state: ENTRANCE,
+    interaction: 'add-device',
+    answers: (device: { name: string }) => expect(device.name).toBe('tablet'),
+  },
+  ...(
+    [
+      [WRONG_DEVICE, 400, 'invalid-request'],
+      [NAME_TAKEN, 409, 'name-taken'],
+      [REMOVED, 409, 'key-removed'],
+      [ANOTHERS, 409, 'key-in-use'],
+      [TOO_MANY, 409, 'too-many-devices'],
+      [TOO_FAST, 429, 'too-many-additions'],
+      [NETWORK_FULL, 503, 'network-full'],
+      [PEOPLE_ONLY, 403, 'people-only'],
+    ] as const
+  ).map(([state, status, code]): Case => ({
+    op: DEVICE_CREATE,
+    state,
+    interaction: 'add-device',
+    refused: [status, code],
+  })),
+  {
+    op: DEVICE_CONNECTION,
+    state: ENTRANCE,
+    interaction: 'show-device-config',
+    answers: ({ config }: { config: string }) =>
+      expect(config).toContain('PrivateKey = <PRIVATE_KEY>'),
+  },
+  {
+    op: DEVICE_CONNECTION,
+    state: DEVICE,
+    interaction: 'show-device-config',
+    refused: [409, 'no-entrance'],
+  },
+  ...[DEVICE, REMOVED].map((state): Case => ({
+    op: DEVICE_REMOVE,
+    state,
+    interaction: 'remove-device',
+    answers: ({ removedAt }: { removedAt: string }) => expect(removedAt).toBeTruthy(),
+  })),
+  {
+    op: DEVICE_REMOVE,
+    state: NO_DEVICES,
+    interaction: 'remove-device',
+    refused: [404, 'unknown-device'],
+  },
 ];
 
 describe('qits-landing-app → nodes-control-goservice pact: the Nodes pages’ operations', () => {
@@ -706,8 +826,9 @@ describe('qits-landing-app → nodes-control-goservice pact: the Nodes pages’ 
     const read =
       state === NOT_JOINED && op === NODE_READ
         ? [...heldBy(masters, state, op.operationId, op.consumes), 'report']
-        : !refused && (op === SUBNET_LIST || op === SWARM_SUBNET_PUT)
-          ? // Without a swarm, a setting or a switch, their fields are bound in another state.
+        : !refused && PARTLY_RECORDED.has(op.operationId)
+          ? // Without a swarm, a setting, a switch, a device or an entrance, their fields are bound in
+            // another state.
             heldBy(masters, state, op.operationId, op.consumes)
           : op.consumes;
     return addGoldenInteraction(pact, masters, {

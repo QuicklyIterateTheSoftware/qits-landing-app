@@ -7,13 +7,23 @@ import { goldenMaster, goldenMasterString } from '../../../testing/browser/golde
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../testing/browser/shell-menus';
+import { signedInAs, signOut } from '../../../testing/browser/signed-in-as';
 import { fixedWireGuardKeys } from '../../../testing/wireguard-keys';
+
+/** nodes-control's recorded states (qits-5348): the entrance for devices on, and off. */
+const OPEN = 'an entrance for devices, asked by the person';
+const CLOSED = 'a person without devices, asked by the person';
+/** A device in use, with the same recorded id as the old VPN's: a phone that moved. */
+const MOVED = 'a device of a person, asked by an admin';
+
+const NODES_CONTROL = 'nodes-control';
 
 /**
  * Screenshots of the Network access pane inside the shell (`openRoute`), with no project open.
  * Every answer is qits-network-access' golden master: the recorded device peer, the recorded node
  * and the announced private edge; the edge's 404 (none announced yet, as live today) is a status
- * only.
+ * only. The new network's devices and entrance (qits-5348) are nodes-control's: off and without a
+ * device, as today, unless a test says otherwise.
  *
  * Add device (qits-2262) makes its keys with a fixed pair (`WIREGUARD_KEYS`, the recorded
  * `createPeer`'s public key), so its QR code is the same every run. Its add answers with the
@@ -27,10 +37,12 @@ describe('NetworkAccessPage (screenshots)', () => {
   /** qits-artifacts' `latest.json`: a 404 (no version shown, the link still is), unless a test says so. */
   let latest: () => Response;
 
-  beforeEach(() => {
+  /** Sets the page up, for `subject` if a test needs somebody signed in. */
+  function setUp(subject?: string) {
     latest = () => new Response('not found', { status: 404 });
     TestBed.configureTestingModule({
       providers: [
+        ...(subject ? signedInAs(subject) : []),
         provideAppRoute(),
         { provide: WIREGUARD_KEYS, useValue: fixedWireGuardKeys },
         { provide: ANDROID_APP_FETCH, useValue: async () => latest() },
@@ -47,14 +59,33 @@ describe('NetworkAccessPage (screenshots)', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
-  });
+  }
+
+  beforeEach(() => setUp());
 
   afterEach(async () => {
     http.verify();
+    signOut();
     await page.viewport(800, 600);
   });
 
-  async function render(edge: 'announced' | 'none') {
+  interface NewNetwork {
+    readonly entrance?: string;
+    /** The state whose devices are listed; null when the list cannot be read. */
+    readonly devices?: string | null;
+  }
+
+  /** Answers the reads of the new network. */
+  async function answerNew({ entrance = CLOSED, devices = CLOSED }: NewNetwork = {}) {
+    const list = http.expectOne('/nodes/api/devices?removed=true');
+    if (devices === null) list.flush(null, { status: 502, statusText: 'Bad Gateway' });
+    else list.flush(await goldenMaster(devices, 'listDevices', NODES_CONTROL));
+    http
+      .expectOne('/nodes/api/device-entrance')
+      .flush(await goldenMaster(entrance, 'getDeviceEntrance', NODES_CONTROL));
+  }
+
+  async function render(edge: 'announced' | 'none', now: NewNetwork = {}) {
     await page.viewport(1140, 900);
     const opened = await openRoute('/network-access');
     http
@@ -69,6 +100,7 @@ describe('NetworkAccessPage (screenshots)', () => {
     http
       .expectOne('/network-access/api/nodes')
       .flush(await goldenMaster('a joined node', 'getNodes', 'qits-network-access'));
+    await answerNew(now);
     const request = http.expectOne('/network-access/api/private-edge');
     if (edge === 'none') request.flush(null, { status: 404, statusText: 'Not Found' });
     else {
@@ -77,16 +109,23 @@ describe('NetworkAccessPage (screenshots)', () => {
       );
     }
     await opened.settled();
+    // The people's names, while a device of somebody else shows.
+    for (const names of http.match('/idp/api/user-subjects')) {
+      names.flush(
+        await goldenMaster('an admin signed in to the CLI', 'listUserSubjects', 'qits-idp'),
+      );
+    }
+    await opened.settled();
     return opened;
   }
 
   it.each(['loaded', 'shell menus'])(
-    'lists the peers, the private edge and the connect line (%s)',
+    'lists the devices, the private edge and the connect line (%s)',
     async (picture) => {
       const opened = await render('announced');
       const view = page.elementLocator(opened.page);
       await expect
-        .element(view.getByRole('table', { name: 'Managed by hand' }))
+        .element(view.getByRole('list', { name: 'Devices' }))
         .toMatchTextContent('laptop');
       await expect.element(view).toMatchTextContent('46.224.171.33:47812');
       await expect.element(view).toMatchTextContent('qits network-access up');
@@ -104,38 +143,78 @@ describe('NetworkAccessPage (screenshots)', () => {
     },
   );
 
-  it('lists only the visitor’s own peers when Mine is chosen', async () => {
+  it('lists only the visitor’s own devices when Mine is chosen', async () => {
+    TestBed.resetTestingModule();
+    setUp('operator');
     const opened = await render('announced');
     const view = page.elementLocator(opened.page);
     await view.getByRole('button', { name: 'Mine' }).click();
     await commands.parkPointer();
-    await opened.idle();
-    http
-      .expectOne('/network-access/api/peers?owner=me')
-      .flush(
-        await goldenMaster(
-          'a device peer behind an announced private edge',
-          'getPeers',
-          'qits-network-access',
-        ),
-      );
     await opened.settled();
-    await expect.element(view).toMatchTextContent('laptop');
+    await expect.element(view).toMatchTextContent('Owner: you');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('mine', { kind: 'DATA' });
   });
 
-  it('lists only revoked peers when Revoked is chosen', async () => {
+  it('lists only removed devices when Removed is chosen', async () => {
     const opened = await render('announced');
     const view = page.elementLocator(opened.page);
-    await view.getByRole('button', { name: 'Revoked' }).click();
+    await view.getByRole('button', { name: 'Removed' }).click();
     await commands.parkPointer();
     await opened.settled();
-    await expect.element(view.getByRole('cell', { name: 'laptop' })).not.toBeInTheDocument();
+    await expect.element(view).toMatchTextContent('No device was removed.');
     await expect
       .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('revoked', { kind: 'NO_DATA' });
+      .toMatchScreenshot('removed', { kind: 'NO_DATA' });
+  });
+
+  it('shows who is still on the old VPN, and what Remove does (qits-5348)', async () => {
+    const opened = await render('announced', { entrance: OPEN });
+    const view = page.elementLocator(opened.page);
+    await userEvent.click(view.getByRole('button', { name: 'Remove', exact: true }));
+    await commands.parkPointer();
+    await expect.element(view).toMatchTextContent('still on the old VPN');
+    await expect.element(view).toMatchTextContent('laptop goes offline within seconds');
+    await fitWholePage(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('remove-device', { kind: 'DATA' });
+  });
+
+  it('shows a phone that moved to the new network once (qits-5348)', async () => {
+    const opened = await render('announced', { entrance: OPEN, devices: MOVED });
+    const view = page.elementLocator(opened.page);
+    await expect.element(view).toMatchTextContent('new network');
+    await expect.element(view).toMatchTextContent('It can still use the old VPN too.');
+    await fitWholePage(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('new-network', { kind: 'DATA' });
+  });
+
+  it('says that the new network is closed for its devices (qits-5348)', async () => {
+    const opened = await render('announced', { devices: MOVED });
+    await expect
+      .element(page.elementLocator(opened.page).getByRole('alert'))
+      .toHaveTextContent('The new network is closed, so its devices cannot connect.');
+    await fitWholePage(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('new-network-closed', { kind: 'DATA' });
+  });
+
+  it('shows the old VPN’s devices when the new network’s cannot be read (qits-5348)', async () => {
+    const opened = await render('announced', { devices: null });
+    const view = page.elementLocator(opened.page);
+    await expect
+      .element(view)
+      .toMatchTextContent('The devices of the new network could not be read.');
+    await expect.element(view).toMatchTextContent('laptop');
+    await fitWholePage(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('devices-not-read', { kind: 'ERROR' });
   });
 
   it('says no private edge has announced itself', async () => {
@@ -242,6 +321,38 @@ describe('NetworkAccessPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('device-config', { kind: 'DATA' });
+  });
+
+  it('shows the config of a device added to the new network once (qits-5348)', async () => {
+    const opened = await render('announced', { entrance: OPEN });
+    const view = page.elementLocator(opened.page);
+    await userEvent.fill(view.getByRole('textbox', { name: 'Device name' }), 'tablet');
+    await userEvent.click(view.getByRole('button', { name: 'Add', exact: true }));
+    await opened.settled();
+    http
+      .expectOne({ method: 'POST', url: '/nodes/api/devices' })
+      .flush(await goldenMaster(OPEN, 'createDevice', NODES_CONTROL), {
+        status: 201,
+        statusText: 'Created',
+      });
+    await opened.settled();
+    http
+      .expectOne('/nodes/api/devices?removed=true')
+      .flush(await goldenMaster(CLOSED, 'listDevices', NODES_CONTROL));
+    http
+      .expectOne((request) => request.url.endsWith('/connection'))
+      .flush(await goldenMaster(OPEN, 'getDeviceConnection', NODES_CONTROL));
+    await opened.settled();
+    await expect
+      .element(view.getByRole('img', { name: 'WireGuard config of tablet' }))
+      .toBeVisible();
+    await userEvent.click(view.getByRole('checkbox'));
+    await commands.parkPointer();
+    await expect.element(view).not.toMatchTextContent('DNS = ');
+    await fitWholePage(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('new-network-config', { kind: 'DATA' });
   });
 
   it('shows a link that connects a device, as a QR code and its text (qits-5480)', async () => {

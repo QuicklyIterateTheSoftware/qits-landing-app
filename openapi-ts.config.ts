@@ -2,7 +2,7 @@ import { defineConfig } from '@hey-api/openapi-ts';
 
 /**
  * One generated Angular client per backend, from the service's own `docs/openapi.yml` in the
- * sibling checkout of the wrapper. `npm run generate:api` regenerates them; commit the result,
+ * sibling checkout of the wrapper. `pnpm run generate:api` regenerates them; commit the result,
  * because CI builds this repository without its siblings.
  *
  * Each client runs on Angular's `HttpClient` and gives every operation a typed function and a

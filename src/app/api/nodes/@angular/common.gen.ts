@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AcceptSuggestionData, AcceptSuggestionResponse, AskAgentUpdateData, AskAgentUpdateResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DismissSuggestionData, DismissSuggestionResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetJoinScriptData, GetNodeData, GetNodeResponse, GetServiceData, GetServiceResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListContainersData, ListContainersResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListNamesData, ListNamesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionResponse, AskAgentUpdateData, AskAgentUpdateResponse, CreateDeviceData, CreateDeviceResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, DeleteDeviceEntranceData, DeleteDeviceEntranceResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DeleteShareData, DeleteShareResponse, DismissSuggestionData, DismissSuggestionResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetDeviceConnectionData, GetDeviceConnectionResponse, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceResponse, GetDeviceResponse, GetJoinScriptData, GetNodeCleanupData, GetNodeCleanupResponse, GetNodeData, GetNodeResponse, GetServiceData, GetServiceResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListCleanupsData, ListCleanupsResponse, ListContainersData, ListContainersResponse, ListDevicesData, ListDevicesResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListNamesData, ListNamesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSharesData, ListSharesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDeviceEntranceData, PutDeviceEntranceResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutShareData, PutShareResponse, PutShareUseData, PutShareUseResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveDeviceData, RemoveDeviceResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
 
 /**
  * The newest release of the agent, for a machine that joins
@@ -189,6 +189,164 @@ export const listSubnetsRequest = <ThrowOnError extends boolean = false>(options
     responseStyle: 'data',
     method: 'GET',
     url: '/nodes/api/subnets',
+    ...options
+});
+
+/**
+ * The networks that nodes share, and which nodes use them
+ *
+ * docs/contract.md, section 19, says what a shared network is.
+ */
+export const listSharesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListSharesData, ThrowOnError>): HttpRequest<ListSharesResponse> => (options?.client ?? client).requestOptions<ListSharesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/shares',
+    ...options
+});
+
+/**
+ * Share the network of a node no longer
+ */
+export const deleteShareRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteShareData, ThrowOnError>): HttpRequest<DeleteShareResponse> => (options?.client ?? client).requestOptions<DeleteShareResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/nodes/api/nodes/{node}/share',
+    ...options
+});
+
+/**
+ * Share a Docker network of a node
+ *
+ * The services in that network can then be reached from the nodes that are switched to use it, each by putShareUse, and from no other. It changes nothing on any other node. A node shares one network.
+ */
+export const putShareRequest = <ThrowOnError extends boolean = false>(options: Options<PutShareData, ThrowOnError>): HttpRequest<PutShareResponse> => (options?.client ?? client).requestOptions<PutShareResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/nodes/{node}/share',
+    ...options
+});
+
+/**
+ * Say whether a node uses a shared network
+ *
+ * off, then trial, then on. A trial undoes itself at its end, and on is only accepted while a trial of this node that has passed still runs.
+ */
+export const putShareUseRequest = <ThrowOnError extends boolean = false>(options: Options<PutShareUseData, ThrowOnError>): HttpRequest<PutShareUseResponse> => (options?.client ?? client).requestOptions<PutShareUseResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/nodes/{node}/shares/{other}',
+    ...options
+});
+
+/**
+ * The devices of the caller, or of everybody for an admin
+ *
+ * docs/contract.md, section 21, says what a device is.
+ */
+export const listDevicesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListDevicesData, ThrowOnError>): HttpRequest<ListDevicesResponse> => (options?.client ?? client).requestOptions<ListDevicesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/devices',
+    ...options
+});
+
+/**
+ * Add a device
+ *
+ * It can connect once the entrance is on. The same owner and key again get the device that is there already, whatever name is asked for. A key of a removed device is refused for ever.
+ */
+export const createDeviceRequest = <ThrowOnError extends boolean = false>(options: Options<CreateDeviceData, ThrowOnError>): HttpRequest<CreateDeviceResponse> => (options?.client ?? client).requestOptions<CreateDeviceResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/nodes/api/devices',
+    ...options
+});
+
+/**
+ * Remove a device for good
+ *
+ * The connection ends at once, and its key never gets in again. Removing it again changes nothing.
+ */
+export const removeDeviceRequest = <ThrowOnError extends boolean = false>(options: Options<RemoveDeviceData, ThrowOnError>): HttpRequest<RemoveDeviceResponse> => (options?.client ?? client).requestOptions<RemoveDeviceResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/nodes/api/devices/{device}',
+    ...options
+});
+
+/**
+ * One device
+ */
+export const getDeviceRequest = <ThrowOnError extends boolean = false>(options: Options<GetDeviceData, ThrowOnError>): HttpRequest<GetDeviceResponse> => (options?.client ?? client).requestOptions<GetDeviceResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/devices/{device}',
+    ...options
+});
+
+/**
+ * How a device connects, also as a WireGuard config
+ */
+export const getDeviceConnectionRequest = <ThrowOnError extends boolean = false>(options: Options<GetDeviceConnectionData, ThrowOnError>): HttpRequest<GetDeviceConnectionResponse> => (options?.client ?? client).requestOptions<GetDeviceConnectionResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/devices/{device}/connection',
+    ...options
+});
+
+/**
+ * Let no device in any more
+ */
+export const deleteDeviceEntranceRequest = <ThrowOnError extends boolean = false>(options?: Options<DeleteDeviceEntranceData, ThrowOnError>): HttpRequest<DeleteDeviceEntranceResponse> => (options?.client ?? client).requestOptions<DeleteDeviceEntranceResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/nodes/api/device-entrance',
+    ...options
+});
+
+/**
+ * The node that devices call
+ */
+export const getDeviceEntranceRequest = <ThrowOnError extends boolean = false>(options?: Options<GetDeviceEntranceData, ThrowOnError>): HttpRequest<GetDeviceEntranceResponse> => (options?.client ?? client).requestOptions<GetDeviceEntranceResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/device-entrance',
+    ...options
+});
+
+/**
+ * Let devices in at a node
+ *
+ * The node has to have joined, with a public address, and to share a network with DNS. Devices then reach the services in that network, and nothing else.
+ */
+export const putDeviceEntranceRequest = <ThrowOnError extends boolean = false>(options: Options<PutDeviceEntranceData, ThrowOnError>): HttpRequest<PutDeviceEntranceResponse> => (options?.client ?? client).requestOptions<PutDeviceEntranceResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/device-entrance',
+    ...options
+});
+
+/**
+ * What is unused on all nodes, and what the agents have removed
+ *
+ * Images of this platform, and stopped containers with a label of this network that nobody knows. docs/contract.md, section 20, says what is due and what never goes.
+ */
+export const listCleanupsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListCleanupsData, ThrowOnError>): HttpRequest<ListCleanupsResponse> => (options?.client ?? client).requestOptions<ListCleanupsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/cleanups',
+    ...options
+});
+
+/**
+ * What is unused on a node, and what its agent has removed
+ *
+ * found is what the last report has. removals are those of the last 30 days, also of a machine that was the node before.
+ */
+export const getNodeCleanupRequest = <ThrowOnError extends boolean = false>(options: Options<GetNodeCleanupData, ThrowOnError>): HttpRequest<GetNodeCleanupResponse> => (options?.client ?? client).requestOptions<GetNodeCleanupResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/nodes/{node}/cleanup',
     ...options
 });
 
@@ -417,7 +575,7 @@ export const getContainerLogsRequest = <ThrowOnError extends boolean = false>(op
 /**
  * Containers, volumes and services that nobody has a place for
  *
- * Only what has a label of this network. Volumes of a container that was given up are removed after a week, at deleteAt. Nothing else is ever removed by itself.
+ * Only what has a label of this network. Volumes of a container that was given up are removed after a week, at deleteAt. Where the agents remove what is unused (listCleanups), a container that is stopped goes too. Any other volume, a service and a running container are never removed by themselves.
  */
 export const listOrphansRequest = <ThrowOnError extends boolean = false>(options?: Options<ListOrphansData, ThrowOnError>): HttpRequest<ListOrphansResponse> => (options?.client ?? client).requestOptions<ListOrphansResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -811,6 +969,136 @@ export const listSubnetsResource = <ThrowOnError extends boolean = false>(option
 });
 
 /**
+ * The networks that nodes share, and which nodes use them
+ *
+ * docs/contract.md, section 19, says what a shared network is.
+ */
+export const listSharesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListSharesData, ThrowOnError> | undefined) => httpResource<ListSharesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listSharesRequest(opts) : undefined;
+});
+
+/**
+ * Share the network of a node no longer
+ */
+export const deleteShareResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteShareData, ThrowOnError> | undefined) => httpResource<DeleteShareResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? deleteShareRequest(opts) : undefined;
+});
+
+/**
+ * Share a Docker network of a node
+ *
+ * The services in that network can then be reached from the nodes that are switched to use it, each by putShareUse, and from no other. It changes nothing on any other node. A node shares one network.
+ */
+export const putShareResource = <ThrowOnError extends boolean = false>(options: () => Options<PutShareData, ThrowOnError> | undefined) => httpResource<PutShareResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putShareRequest(opts) : undefined;
+});
+
+/**
+ * Say whether a node uses a shared network
+ *
+ * off, then trial, then on. A trial undoes itself at its end, and on is only accepted while a trial of this node that has passed still runs.
+ */
+export const putShareUseResource = <ThrowOnError extends boolean = false>(options: () => Options<PutShareUseData, ThrowOnError> | undefined) => httpResource<PutShareUseResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putShareUseRequest(opts) : undefined;
+});
+
+/**
+ * The devices of the caller, or of everybody for an admin
+ *
+ * docs/contract.md, section 21, says what a device is.
+ */
+export const listDevicesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListDevicesData, ThrowOnError> | undefined) => httpResource<ListDevicesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listDevicesRequest(opts) : undefined;
+});
+
+/**
+ * Add a device
+ *
+ * It can connect once the entrance is on. The same owner and key again get the device that is there already, whatever name is asked for. A key of a removed device is refused for ever.
+ */
+export const createDeviceResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateDeviceData, ThrowOnError> | undefined) => httpResource<CreateDeviceResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? createDeviceRequest(opts) : undefined;
+});
+
+/**
+ * Remove a device for good
+ *
+ * The connection ends at once, and its key never gets in again. Removing it again changes nothing.
+ */
+export const removeDeviceResource = <ThrowOnError extends boolean = false>(options: () => Options<RemoveDeviceData, ThrowOnError> | undefined) => httpResource<RemoveDeviceResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? removeDeviceRequest(opts) : undefined;
+});
+
+/**
+ * One device
+ */
+export const getDeviceResource = <ThrowOnError extends boolean = false>(options: () => Options<GetDeviceData, ThrowOnError> | undefined) => httpResource<GetDeviceResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getDeviceRequest(opts) : undefined;
+});
+
+/**
+ * How a device connects, also as a WireGuard config
+ */
+export const getDeviceConnectionResource = <ThrowOnError extends boolean = false>(options: () => Options<GetDeviceConnectionData, ThrowOnError> | undefined) => httpResource<GetDeviceConnectionResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getDeviceConnectionRequest(opts) : undefined;
+});
+
+/**
+ * Let no device in any more
+ */
+export const deleteDeviceEntranceResource = <ThrowOnError extends boolean = false>(options?: () => Options<DeleteDeviceEntranceData, ThrowOnError> | undefined) => httpResource<DeleteDeviceEntranceResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? deleteDeviceEntranceRequest(opts) : undefined;
+});
+
+/**
+ * The node that devices call
+ */
+export const getDeviceEntranceResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetDeviceEntranceData, ThrowOnError> | undefined) => httpResource<GetDeviceEntranceResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getDeviceEntranceRequest(opts) : undefined;
+});
+
+/**
+ * Let devices in at a node
+ *
+ * The node has to have joined, with a public address, and to share a network with DNS. Devices then reach the services in that network, and nothing else.
+ */
+export const putDeviceEntranceResource = <ThrowOnError extends boolean = false>(options: () => Options<PutDeviceEntranceData, ThrowOnError> | undefined) => httpResource<PutDeviceEntranceResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putDeviceEntranceRequest(opts) : undefined;
+});
+
+/**
+ * What is unused on all nodes, and what the agents have removed
+ *
+ * Images of this platform, and stopped containers with a label of this network that nobody knows. docs/contract.md, section 20, says what is due and what never goes.
+ */
+export const listCleanupsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListCleanupsData, ThrowOnError> | undefined) => httpResource<ListCleanupsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listCleanupsRequest(opts) : undefined;
+});
+
+/**
+ * What is unused on a node, and what its agent has removed
+ *
+ * found is what the last report has. removals are those of the last 30 days, also of a machine that was the node before.
+ */
+export const getNodeCleanupResource = <ThrowOnError extends boolean = false>(options: () => Options<GetNodeCleanupData, ThrowOnError> | undefined) => httpResource<GetNodeCleanupResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getNodeCleanupRequest(opts) : undefined;
+});
+
+/**
  * Say which subnet a swarm of this node is to have
  *
  * createNodeSwarm uses it, and until then it changes nothing on the node. Any node can have one, joined or not, as long as it is in no swarm. One that conflicts is stored too: settingConflicts of the answer has the conflicts.
@@ -997,7 +1285,7 @@ export const getContainerLogsResource = <ThrowOnError extends boolean = false>(o
 /**
  * Containers, volumes and services that nobody has a place for
  *
- * Only what has a label of this network. Volumes of a container that was given up are removed after a week, at deleteAt. Nothing else is ever removed by itself.
+ * Only what has a label of this network. Volumes of a container that was given up are removed after a week, at deleteAt. Where the agents remove what is unused (listCleanups), a container that is stopped goes too. Any other volume, a service and a running container are never removed by themselves.
  */
 export const listOrphansResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListOrphansData, ThrowOnError> | undefined) => httpResource<ListOrphansResponse>(() => {
     const opts = options ? options() : undefined;

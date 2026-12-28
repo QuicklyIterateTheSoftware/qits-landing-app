@@ -1,10 +1,13 @@
 import type { Consumed } from '@qits/angular';
 import type {
+  CreateDeviceResponses,
   CreateJoinTokenResponses,
   CreateNodeSwarmResponses,
   GetContainerResponses,
+  GetDeviceEntranceResponses,
   GetNodeResponses,
   ListContainersResponses,
+  ListDevicesResponses,
   ListDirectConnectionsResponses,
   ListNodePathsResponses,
   ListNodeResourcesResponses,
@@ -335,3 +338,45 @@ export const SWITCH_REFUSAL = [
   'conflicts[].second.name',
   'conflicts[].second.nodes[].target',
 ] as const;
+
+/**
+ * `DEVICE_LIST` (qits-5348): the devices of the new network, removed ones too, for the Network
+ * access page's one list of devices.
+ */
+export const LIST_DEVICES = [
+  'devices[].id',
+  'devices[].owner',
+  'devices[].name',
+  'devices[].address',
+  'devices[].managed',
+  'devices[].createdAt',
+  'devices[].lastSeenAt',
+  'devices[].removedAt',
+] as const;
+
+/** One device of the new network, cut to what the page reads. */
+export type DeviceEntry = Consumed<
+  ListDevicesResponses[200],
+  typeof LIST_DEVICES
+>['devices'][number];
+
+/** `DEVICE_ENTRANCE` (qits-5348): whether devices can come in, by its node; `problem` is why not. */
+export const READ_DEVICE_ENTRANCE = ['node.target', 'problem'] as const;
+
+/** The entrance, cut to what the page reads. */
+export type DeviceEntranceEntry = Consumed<
+  GetDeviceEntranceResponses[200],
+  typeof READ_DEVICE_ENTRANCE
+>;
+
+/** `DEVICE_CREATE` (qits-5348): the new device, whose config is read by its `id`. */
+export const CREATED_DEVICE = ['id', 'name', 'address'] as const;
+
+/** The new device. */
+export type CreatedDeviceEntry = Consumed<CreateDeviceResponses[201], typeof CREATED_DEVICE>;
+
+/** `DEVICE_CONNECTION` (qits-5348): the WireGuard text, a placeholder where the private key goes. */
+export const READ_DEVICE_CONNECTION = ['config'] as const;
+
+/** `DEVICE_REMOVE` (qits-5348): the device, with when it was removed. */
+export const REMOVED_DEVICE = ['removedAt'] as const;

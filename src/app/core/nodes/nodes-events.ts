@@ -13,3 +13,10 @@ export const NODES_EVENTS = [
   'TargetRenamed',
   'TargetDeleted',
 ] as const;
+
+/**
+ * The events after which the Network access page reads its devices again (qits-5348): a removal in
+ * the new network (`DeviceRemoved`) or the old one (`PeerRevoked`, qits-network-access'), and
+ * `NodesChanged` for the entrance and for a device just seen.
+ */
+export const DEVICE_EVENTS = ['NodesChanged', 'DeviceRemoved', 'PeerRevoked'] as const;

@@ -1958,6 +1958,7 @@
         {
           "name": "a repository with counted lines",
           "params": {
+            "projectSlug": "contract",
             "repositoryId": "00000000-0000-4000-8000-000000000002"
           }
         }
@@ -3479,6 +3480,7 @@
         {
           "name": "a repository with counted lines",
           "params": {
+            "projectSlug": "contract",
             "repositoryId": "00000000-0000-4000-8000-000000000002"
           }
         }

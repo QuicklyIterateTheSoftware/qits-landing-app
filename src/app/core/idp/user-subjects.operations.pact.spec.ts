@@ -24,7 +24,8 @@ import { USER_SUBJECTS } from './user-subjects.operations';
  *   the editor answers by offering typing alone.
  *
  * The same two answers name who leads an ad-hoc agent (`show-adhoc-leader`, `AdhocLeaders`,
- * qits-4758).
+ * qits-4758), and whom a device on the Network access page belongs to (`show-device-owners`,
+ * qits-5348).
  *
  * Both are recorded from `@qits/idp-golden-masters` 2026.1127.x on (qits-idp-service's qits-2725
  * release). On an older pin the whole spec skips itself, and no pact file is written, until
@@ -128,6 +129,21 @@ describe('qits-landing-app → qits-idp-service pact: the user subjects', () => 
           expect(response?.status).toBe(403);
         },
       ));
+
+    it('show-device-owners: each owner’s username, by their subject (qits-5348)', () =>
+      given(pact, ADMIN, 'show-device-owners', USER_SUBJECTS.consumes).executeTest(
+        async (server) => {
+          const { data } = await at(server.url, () => USER_SUBJECTS.fetch({}));
+          expect(data?.[0]?.subject).toBeTruthy();
+          expect(data?.[0]?.username).toBeTruthy();
+        },
+      ));
+
+    it('show-device-owners: a person without qits:admin is refused (403)', () =>
+      given(pact, NOT_AN_ADMIN, 'show-device-owners', IDP_REFUSAL).executeTest(async (server) => {
+        const { response } = await at(server.url, () => USER_SUBJECTS.fetch({}));
+        expect(response?.status).toBe(403);
+      }));
 
     it('list-assignable-users: each user’s subject and username (qits-5034)', () =>
       given(pact, ADMIN, 'list-assignable-users', USER_SUBJECTS.consumes).executeTest(
