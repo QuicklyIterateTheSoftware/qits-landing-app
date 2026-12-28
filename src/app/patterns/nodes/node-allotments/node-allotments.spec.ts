@@ -103,6 +103,20 @@ describe('NodeAllotments', () => {
     expect(text('[data-allotment="another"]')).toContain('waits for memory');
   });
 
+  it('says what the percentages would leave while they are off', async () => {
+    const [, workspaces] = recorded();
+    const free = { newJobMb: 6144, newPermanentMb: 6144 };
+    await open(
+      [
+        { ...workspaces, ...free },
+        { ...workspaces, ...free, service: 'another', percent: null, allottedMb: null },
+      ],
+      false,
+    );
+    expect(text('[data-allotment="qits-workspaces"]')).toContain('2048 MiB 6144 MiB 2457 MiB');
+    expect(text('[data-allotment="another"]')).toContain('2048 MiB 0 MiB 0 MiB');
+  });
+
   it('sets a percentage, and takes it back when its line is empty', async () => {
     await open();
     const label = `Edit percentage of ${RELEASE}`;

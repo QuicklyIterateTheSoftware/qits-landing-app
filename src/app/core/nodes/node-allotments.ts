@@ -34,3 +34,24 @@ export const mib = (value: number | null): string => (value === null ? '–' : `
 /** The services with containers on the node that have no allotment: switched on, they get nothing new. */
 export const withoutAllotment = (rows: readonly AllotmentEntry[]): readonly AllotmentEntry[] =>
   rows.filter((row) => row.percent === null);
+
+/** The largest new job, and the largest other container, that a service can get on a node. */
+export interface Largest {
+  readonly job: number | null;
+  readonly other: number | null;
+}
+
+/**
+ * What `row`'s service can get under the percentages of the node. While they are switched off,
+ * nodes-control answers with what is free alone, so what they would leave of it is worked out here:
+ * nothing without a percentage, else all of it for a job, and what its containers leave of the
+ * percentage for another container. Nobody waits for memory while they are off.
+ */
+export function largest(row: AllotmentEntry, applies: boolean): Largest {
+  const { newJobMb, newPermanentMb, allottedMb, usedMb } = row;
+  if (applies || newJobMb === null || newPermanentMb === null) {
+    return { job: newJobMb, other: newPermanentMb };
+  }
+  if (allottedMb === null) return { job: 0, other: 0 };
+  return { job: newJobMb, other: Math.min(newPermanentMb, Math.max(0, allottedMb - usedMb)) };
+}

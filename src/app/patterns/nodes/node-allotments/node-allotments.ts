@@ -18,6 +18,7 @@ import {
   allotmentOf,
   allottedServiceOf,
   keptPercent,
+  largest,
   mib,
   withoutAllotment,
 } from '$core/nodes/node-allotments';
@@ -161,14 +162,14 @@ import { Spinner } from '$ui/components/spinner/spinner';
                         {{ mib(row.usedMb) }}
                       </td>
                       <td class="py-1.5 pr-3 text-right" [fieldOf]="row" [qitsField]="marks.job">
-                        {{ mib(row.newJobMb) }}
+                        {{ mib(most(row).job) }}
                       </td>
                       <td
                         class="py-1.5 pr-3 text-right"
                         [fieldOf]="row"
                         [qitsField]="marks.permanent"
                       >
-                        {{ mib(row.newPermanentMb) }}
+                        {{ mib(most(row).other) }}
                       </td>
                       <td
                         class="py-1.5 text-right"
@@ -296,8 +297,8 @@ export class NodeAllotments {
   protected readonly marks = {
     allotted: { derived: ['percent', 'allottedMb'] },
     used: { derived: ['usedMb'] },
-    job: { derived: ['newJobMb'] },
-    permanent: { derived: ['newPermanentMb'] },
+    job: { derived: ['newJobMb', 'percent'] },
+    permanent: { derived: ['newPermanentMb', 'allottedMb', 'usedMb'] },
     kept: { derived: ['percent'] },
     waits: { derived: ['waits'] },
   } as const;
@@ -348,6 +349,10 @@ export class NodeAllotments {
 
   reload(): void {
     this.list.reload();
+  }
+
+  protected most(row: AllotmentEntry) {
+    return largest(row, this.applies());
   }
 
   protected kept(row: AllotmentEntry): string {

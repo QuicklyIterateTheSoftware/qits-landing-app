@@ -789,7 +789,8 @@ change. Never switch a real node for a test: the recordings prove it.
 Memory for each service (nodes-65, nodes-control's contract §14.11): once a node's agent has reported
 Docker, its page shows `app-node-allotments`: for each service its percentage of the usable memory, what its
 containers have, the largest new job and the largest other container it can get now, and what is left for it
-when the others use all of theirs (`keptPercent`, the only number calculated here). An administrator sets
+when the others use all of theirs (`keptPercent`). While the percentages are off, `largest` works out what
+they would leave, as nodes-control then answers with the free memory alone. An administrator sets
 a percentage, takes it back with an empty line, and switches the percentages of the node on and off
 (`ALLOTMENT_PUT`, `ALLOTMENT_DELETE`, `ALLOTMENTS_SWITCH`). Off, nodes-control only shows them. Switching on
 is asked first and names the services that have containers there and no percentage: they get nothing new
