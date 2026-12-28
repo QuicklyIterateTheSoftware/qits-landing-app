@@ -79,7 +79,7 @@ import { projectOfItem } from '$core/work/work-ids';
  *
  * An ad-hoc agent (qits-4758) goes by what its session is called (`agentTitle`, qits-5785), with its own
  * name below where that lacks it, and is marked with who leads it and on which machine
- * (`app-adhoc-lead`). Its leader stops and discards it here (`app-adhoc-actions`, qits-5586); only the
+ * (`app-adhoc-lead`). Its leader stops and removes it here (`app-adhoc-actions`, qits-5586); only the
  * `qits` CLI starts one, so a stopped one names the command. Anyone but its leader gets no verbs,
  * neither the tabs nor the start's log, and a line says why (qits-workspaces refuses them).
  *

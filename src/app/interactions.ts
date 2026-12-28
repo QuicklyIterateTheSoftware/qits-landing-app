@@ -1733,10 +1733,10 @@ export const INTERACTIONS = {
    */
   'stop-adhoc-agent': 'Stop on an ad-hoc agent stops it until its leader restores it',
   /**
-   * `adhoc-actions.ts` via `ADHOC_REMOVE` (qits-5586): Discard, confirmed, on an ad-hoc agent, or on
-   * each agent of an ad-hoc workspace; "Discard anyway" sends a refused one again with `force`.
+   * `adhoc-actions.ts` via `ADHOC_REMOVE` (qits-5586): Remove, confirmed, on an ad-hoc agent, or on
+   * each agent of an ad-hoc workspace; "Remove anyway" sends a refused one again with `force`.
    */
-  'discard-adhoc-agent': 'Discarding an ad-hoc agent removes it, or says why the service refused',
+  'remove-adhoc-agent': 'Remove on an ad-hoc agent removes it, or says why the service refused',
   /** `container-actions.ts` via `CONTAINER_ENSURE`: Start on a slot's container. */
   'start-workspace-container': 'Start on a workspace slot brings its container up',
   /**

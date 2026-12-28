@@ -93,44 +93,46 @@ describe('AdhocActions', () => {
 
   it('offers no Stop for a stopped agent, and can be called off', async () => {
     const { labels, press } = render([owl]);
-    expect(labels()).toEqual(['Discard']);
-    await press('Discard');
+    expect(labels()).toEqual(['Remove']);
+    await press('Remove');
     await press('Cancel');
-    expect(labels()).toEqual(['Discard']);
+    expect(labels()).toEqual(['Remove']);
   });
 
-  it('says that the files stay on the machine, and discards without force', async () => {
+  it('says when the files on the machine go, and removes without force', async () => {
     const { press, answer, text, changed } = render([fox]);
-    await press('Discard');
-    expect(text()).toContain('stay on contract-laptop');
-    await press('Confirm discard?');
+    await press('Remove');
+    expect(text()).toContain('its container and files on contract-laptop are deleted');
+    expect(text()).toContain('else when a qits agents adhoc command next runs there');
+    expect(text()).toContain('An older qits leaves them there.');
+    await press('Confirm remove?');
     await answer('DELETE', at('a1', '?force=false'), REMOVED());
     expect(changed()).toBe(1);
   });
 
-  it('says what would be lost, and discards with force on a second word', async () => {
+  it('says what would be lost, and removes with force on a second word', async () => {
     const { press, answer, text, labels } = render([fox]);
-    await press('Discard');
-    await press('Confirm discard?');
+    await press('Remove');
+    await press('Confirm remove?');
     await answer('DELETE', at('a1', '?force=false'), LEFTOVER(), conflict);
     expect(text()).toContain('work that never reached the git host');
-    await press('Discard anyway');
+    await press('Remove anyway');
     await answer('DELETE', at('a1', '?force=true'), REMOVED());
-    expect(labels()).not.toContain('Discard anyway');
+    expect(labels()).not.toContain('Remove anyway');
   });
 
   it('offers no force for a failure that force does not mend', async () => {
     const { press, answer, text, labels } = render([fox]);
-    await press('Discard');
-    await press('Confirm discard?');
+    await press('Remove');
+    await press('Confirm remove?');
     await answer(
       'DELETE',
       at('a1', '?force=false'),
       { message: 'Another person leads this agent.' },
       { status: 403, statusText: 'Forbidden' },
     );
-    expect(text()).toContain('fox was not discarded — 403 Another person leads this agent.');
-    expect(labels()).not.toContain('Discard anyway');
+    expect(text()).toContain('fox was not removed — 403 Another person leads this agent.');
+    expect(labels()).not.toContain('Remove anyway');
   });
 
   it('takes a double click for a question, not for its answer', async () => {
@@ -152,16 +154,16 @@ describe('AdhocActions', () => {
     const { press, list, answer, labels, text } = render([fox, owl], true);
     await press('Stop');
     list([{ ...fox, runState: 'STOPPED' }, owl]);
-    expect(labels()).toEqual(['Discard']);
+    expect(labels()).toEqual(['Remove']);
     expect(text()).not.toContain('Stops');
     list([fox, owl]);
-    expect(labels()).toEqual(['Stop', 'Discard']);
-    await press('Discard');
-    await press('Confirm discard?');
+    expect(labels()).toEqual(['Stop', 'Remove']);
+    await press('Remove');
+    await press('Confirm remove?');
     await answer('DELETE', at('a1', '?force=false'), LEFTOVER(), conflict);
     await answer('DELETE', at('a2', '?force=false'), REMOVED());
     list([owl]);
-    expect(labels()).toEqual(['Discard']);
+    expect(labels()).toEqual(['Remove']);
   });
 
   it('stops only the running agents of a workspace', async () => {
@@ -172,16 +174,16 @@ describe('AdhocActions', () => {
     await answer('POST', at('a1', '/stop'), STOPPED());
   });
 
-  it('discards every agent of a workspace, and asks again only for the refused one', async () => {
+  it('removes every agent of a workspace, and asks again only for the refused one', async () => {
     const { press, answer, text, changed } = render([fox, owl], true);
-    await press('Discard');
+    await press('Remove');
     expect(text()).toContain('Removes fox, owl for good, and the workspace');
-    await press('Confirm discard?');
+    await press('Confirm remove?');
     await answer('DELETE', at('a1', '?force=false'), LEFTOVER(), conflict);
     await answer('DELETE', at('a2', '?force=false'), REMOVED());
     expect(text()).toContain('fox: The agent');
     expect(changed()).toBe(1);
-    await press('Discard anyway');
+    await press('Remove anyway');
     await answer('DELETE', at('a1', '?force=true'), REMOVED());
     expect(changed()).toBe(2);
   });
