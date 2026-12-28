@@ -218,7 +218,7 @@ export const WORK_QUEUES = {
     nextWorker: {
       harness: 'AGY',
       itemsLeft: 3,
-      passedOver: [{ harness: 'KIMI', reason: 'nobody is signed in' }],
+      passedOver: [{ harness: 'KIMI', reason: 'it is not signed in' }],
       reason: null,
     },
   },

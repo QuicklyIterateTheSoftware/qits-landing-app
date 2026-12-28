@@ -31,6 +31,7 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS = ['getWorkQueue', 'setWorkQueue', 'listWorkers', 'createWorker', 'endWorker'];
 const STATE = 'a queue with an item in work';
 const ENDING = 'a queue with a worker that is ending';
+const SEVERAL = 'a queue with several harnesses';
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-workers-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });
@@ -86,6 +87,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
     ['a queue that is off', 'OFF', undefined],
     ['a queue on trial', 'DRY', 'the new worker'],
     [ENDING, 'ON', 'worker-1'],
+    [SEVERAL, 'ON', 'worker-1'],
   ])('show-work-queue: %s', (state, mode, holder) =>
     addGoldenInteraction(pact, masters, {
       provider: PROVIDER,
@@ -114,6 +116,21 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
         }),
       );
       expect(data?.settings.perWorker).toBe(12);
+    }));
+
+  it('set-work-queue: Save sets the harnesses of new workers', () =>
+    addGoldenInteraction(pact, masters, {
+      provider: PROVIDER,
+      state: SEVERAL,
+      operationId: WORK_QUEUE_SET.operationId,
+      trigger: { kind: 'ui', app: CONSUMER, interaction: 'set-work-queue' },
+      consumes: WORK_QUEUE_SET.consumes,
+    }).executeTest(async (server) => {
+      const { data } = await at(server.url, () =>
+        WORK_QUEUE_SET.fetch({ body: { harnesses: ['AGY', 'CLAUDE'] } }),
+      );
+      expect(data?.settings.harnesses).toEqual(['AGY', 'CLAUDE']);
+      expect(data?.nextWorker.harness).toBe('AGY');
     }));
 
   it('show-workers: the Workers tab lists the workers and what they hold', () =>

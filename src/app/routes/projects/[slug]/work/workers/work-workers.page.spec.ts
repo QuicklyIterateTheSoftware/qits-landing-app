@@ -42,11 +42,14 @@ describe('WorkWorkersPage', () => {
   let polls: (() => void)[];
   /** What ends the rest of New worker after an answer, called by hand as well. */
   let rests: (() => void)[];
+  /** How often the page asked what the harnesses reported. */
+  let reportsRead: number;
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: WORKERS_NOW });
     polls = [];
     rests = [];
+    reportsRead = 0;
     const later = globalThis.setTimeout;
     vi.spyOn(globalThis, 'setTimeout').mockImplementation(((run: () => void, after?: number) => {
       if (after !== NEW_WORKER_REST_MS) return later(run, after);
@@ -104,6 +107,7 @@ describe('WorkWorkersPage', () => {
     await draw();
     // Read once, as soon as the queue is known to have harnesses.
     const reports = http.match(CAPABILITIES);
+    reportsRead += reports.length;
     reports.forEach((request) => request.flush(HARNESS_REPORTS));
     if (reports.length) await draw();
   };
@@ -509,6 +513,12 @@ describe('WorkWorkersPage', () => {
     expect(button('Save')!.disabled).toBe(true);
   });
 
+  it('asks once what the harnesses reported', async () => {
+    await open('on');
+    await refresh(WORK_QUEUES.on);
+    expect(reportsRead).toBe(1);
+  });
+
   it('says in names who changed the harnesses meanwhile', async () => {
     await open('on');
     await toggle('AGY');
@@ -537,18 +547,12 @@ describe('WorkWorkersPage', () => {
     expect(shown('[data-next-worker] p')).toBe(
       'Next worker: Antigravity, after 3 more tickets are finished.',
     );
-    expect(shown('[data-passed-over]')).toBe('Kimi Code is passed over: nobody is signed in.');
+    expect(shown('[data-passed-over]')).toBe('Kimi Code is passed over: it is not signed in.');
     const box = element().querySelector('[data-next-worker]')!;
     const settings = element().querySelector('#settings-heading')!;
     expect(box.compareDocumentPosition(settings)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(shown('[data-harness]', entry('worker-1'))).toBe('Claude Code');
     expect(shown('[data-harness]', entry('worker-2'))).toBe('Antigravity');
-    // The settings changed after the pass that says it.
-    await refresh({
-      ...WORK_QUEUES.turns,
-      settings: { ...WORK_QUEUES.turns.settings, changedAt: '2026-12-27T18:30:05Z' },
-    });
-    expect(shown('[data-next-before]')).toContain('from before the settings changed');
   });
 
   it('works as before with a service that knows no harness, and hides them', async () => {
@@ -556,8 +560,8 @@ describe('WorkWorkersPage', () => {
     http.expectOne(QUEUE).flush(withoutHarnesses(WORK_QUEUES.on));
     const { harness: _harness, ...before } = BUSY;
     http.expectOne(WORKERS).flush({ enabled: true, workers: [before] });
-    await draw();
-    http.expectNone(CAPABILITIES);
+    await redraw();
+    expect(reportsRead).toBe(0);
     expect(shown('[data-next-worker]')).toBeUndefined();
     expect(shown('[data-harnesses]')).toBeUndefined();
     expect(shown('[data-harness]')).toBeUndefined();

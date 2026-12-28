@@ -211,12 +211,6 @@ import { Spinner } from '$ui/components/spinner/spinner';
                   In the trial it is not made.
                 </p>
               }
-              @if (waitsForPass()) {
-                <p class="mt-1 mb-0 text-sm text-fg-soft" data-next-before>
-                  This is from before the settings changed. The queue looks again within half a
-                  minute.
-                </p>
-              }
             </div>
           }
         }

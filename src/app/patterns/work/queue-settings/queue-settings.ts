@@ -112,42 +112,98 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
       entityKey="mode"
       (submit)="$event.preventDefault(); save()"
     >
-      <fieldset class="m-0 border-0 p-0 md:row-span-2" [disabled]="locked()">
-        <legend class="p-0 text-sm font-semibold">The queue</legend>
-        <div
-          class="mt-1 flex flex-col gap-1"
-          [fieldOf]="queue()"
-          [qitsField]="{ derived: ['mode'] }"
-        >
-          @for (choice of modes; track choice.mode) {
-            <label class="flex cursor-pointer items-baseline gap-2 py-0.5 text-sm">
-              <input
-                type="radio"
-                name="queue-mode"
-                class="m-0 translate-y-0.5"
-                [value]="choice.mode"
-                [checked]="mode() === choice.mode"
-                (change)="change('mode', choice.mode)"
-              />
-              <span
-                ><span class="font-medium">{{ choice.label }}</span
-                ><span class="text-fg-soft"> – {{ choice.means }}</span></span
-              >
-            </label>
-          }
-        </div>
-        @if (meanwhile().mode; as said) {
-          <p
-            class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
-            role="status"
+      <div class="flex flex-col gap-5 md:row-span-2">
+        <fieldset class="m-0 border-0 p-0" [disabled]="locked()">
+          <legend class="p-0 text-sm font-semibold">The queue</legend>
+          <div
+            class="mt-1 flex flex-col gap-1"
             [fieldOf]="queue()"
-            [qitsField]="setNow"
-            data-meanwhile="mode"
+            [qitsField]="{ derived: ['mode'] }"
           >
-            {{ said }}
-          </p>
+            @for (choice of modes; track choice.mode) {
+              <label class="flex cursor-pointer items-baseline gap-2 py-0.5 text-sm">
+                <input
+                  type="radio"
+                  name="queue-mode"
+                  class="m-0 translate-y-0.5"
+                  [value]="choice.mode"
+                  [checked]="mode() === choice.mode"
+                  (change)="change('mode', choice.mode)"
+                />
+                <span
+                  ><span class="font-medium">{{ choice.label }}</span
+                  ><span class="text-fg-soft"> – {{ choice.means }}</span></span
+                >
+              </label>
+            }
+          </div>
+          @if (meanwhile().mode; as said) {
+            <p
+              class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
+              role="status"
+              [fieldOf]="queue()"
+              [qitsField]="setNow"
+              data-meanwhile="mode"
+            >
+              {{ said }}
+            </p>
+          }
+        </fieldset>
+        @if (harnesses().length) {
+          <fieldset class="m-0 border-0 p-0" [disabled]="locked()" data-harnesses>
+            <legend class="p-0 text-sm font-semibold">Harnesses for new workers</legend>
+            <p class="mt-0 mb-1 text-xs text-fg-soft">
+              One or more. Several take turns in the order you choose them. Workers that run keep
+              theirs.
+            </p>
+            <div
+              class="flex flex-col gap-1"
+              [fieldOf]="queue()"
+              [qitsField]="{ derived: ['settings.harnesses'] }"
+            >
+              @for (harness of offered(); track harness) {
+                <label class="flex cursor-pointer items-baseline gap-2 py-0.5 text-sm">
+                  <input
+                    type="checkbox"
+                    class="m-0 translate-y-0.5"
+                    [value]="harness"
+                    [checked]="harnesses().includes(harness)"
+                    [disabled]="harnesses().length === 1 && harnesses()[0] === harness"
+                    (change)="toggle(harness)"
+                  />
+                  <span
+                    ><span class="font-medium">{{ harnessName(harness) }}</span>
+                    @if (signedOut().has(harness)) {
+                      <span class="text-warning-strong">
+                        – not signed in, so its turn is passed over</span
+                      >
+                    }
+                  </span>
+                </label>
+              }
+            </div>
+            <p
+              class="mt-1 mb-0 text-sm text-fg"
+              [fieldOf]="queue()"
+              [qitsField]="{ derived: ['settings.harnesses'] }"
+              data-turns
+            >
+              {{ turns() }}
+            </p>
+            @if (meanwhile().harnesses; as said) {
+              <p
+                class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
+                role="status"
+                [fieldOf]="queue()"
+                [qitsField]="setNow"
+                data-meanwhile="harnesses"
+              >
+                {{ said }}
+              </p>
+            }
+          </fieldset>
         }
-      </fieldset>
+      </div>
 
       <div class="flex flex-col gap-3">
         <div>
@@ -265,61 +321,6 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
           </p>
         }
       </div>
-
-      @if (harnesses().length) {
-        <fieldset class="m-0 border-0 p-0" [disabled]="locked()" data-harnesses>
-          <legend class="p-0 text-sm font-semibold">Harnesses for new workers</legend>
-          <p class="mt-0 mb-1 text-xs text-fg-soft">
-            One or more. Several take turns in the order you choose them. Workers that run keep
-            theirs.
-          </p>
-          <div
-            class="flex flex-col gap-1"
-            [fieldOf]="queue()"
-            [qitsField]="{ derived: ['settings.harnesses'] }"
-          >
-            @for (harness of offered(); track harness) {
-              <label class="flex cursor-pointer items-baseline gap-2 py-0.5 text-sm">
-                <input
-                  type="checkbox"
-                  class="m-0 translate-y-0.5"
-                  [value]="harness"
-                  [checked]="harnesses().includes(harness)"
-                  [disabled]="harnesses().length === 1 && harnesses()[0] === harness"
-                  (change)="toggle(harness)"
-                />
-                <span
-                  ><span class="font-medium">{{ harnessName(harness) }}</span>
-                  @if (signedOut().has(harness)) {
-                    <span class="text-warning-strong">
-                      – not signed in, so its turn is passed over</span
-                    >
-                  }
-                </span>
-              </label>
-            }
-          </div>
-          <p
-            class="mt-1 mb-0 text-sm text-fg"
-            [fieldOf]="queue()"
-            [qitsField]="{ derived: ['settings.harnesses'] }"
-            data-turns
-          >
-            {{ turns() }}
-          </p>
-          @if (meanwhile().harnesses; as said) {
-            <p
-              class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
-              role="status"
-              [fieldOf]="queue()"
-              [qitsField]="setNow"
-              data-meanwhile="harnesses"
-            >
-              {{ said }}
-            </p>
-          }
-        </fieldset>
-      }
 
       <div class="flex flex-col gap-2 md:col-span-2">
         @if (invalid()) {
