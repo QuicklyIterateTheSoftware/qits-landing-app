@@ -54,6 +54,18 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
+/** What the page reads of the recording: with no request in it, that there is none. */
+const held = (
+  state: string,
+  {
+    operationId,
+    consumes,
+  }: typeof DESK_CONVERSATION | typeof DESK_CONVERSATION_KEEP | typeof DESK_HARNESS_CHOOSE,
+) => [
+  ...heldBy(masters, state, operationId, consumes),
+  ...(masters.body<{ request: unknown }>(state, operationId).request === null ? ['request'] : []),
+];
+
 const pathOf = (state: string, operationId: string) => ({
   projectId: masters.operation(state, operationId).params['projectId'],
 });
@@ -95,7 +107,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the desk', () => {
       state,
       operationId: DESK_CONVERSATION.operationId,
       trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-desk-conversation' },
-      consumes: heldBy(masters, state, DESK_CONVERSATION.operationId, DESK_CONVERSATION.consumes),
+      consumes: held(state, DESK_CONVERSATION),
     }).executeTest(async (server) => {
       const path = pathOf(state, DESK_CONVERSATION.operationId);
       const { data } = await at(server.url, () => DESK_CONVERSATION.fetch({ path }));
@@ -146,12 +158,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the desk', () => {
       state: WAITS,
       operationId: DESK_CONVERSATION_KEEP.operationId,
       trigger: { kind: 'ui', app: CONSUMER, interaction: 'keep-desk' },
-      consumes: heldBy(
-        masters,
-        WAITS,
-        DESK_CONVERSATION_KEEP.operationId,
-        DESK_CONVERSATION_KEEP.consumes,
-      ),
+      consumes: held(WAITS, DESK_CONVERSATION_KEEP),
     }).executeTest(async (server) => {
       const path = pathOf(WAITS, DESK_CONVERSATION_KEEP.operationId);
       const { data } = await at(server.url, () => DESK_CONVERSATION_KEEP.fetch({ path }));
@@ -164,12 +171,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the desk', () => {
       state: RUNS,
       operationId: DESK_HARNESS_CHOOSE.operationId,
       trigger: { kind: 'ui', app: CONSUMER, interaction: 'choose-desk-harness' },
-      consumes: heldBy(
-        masters,
-        RUNS,
-        DESK_HARNESS_CHOOSE.operationId,
-        DESK_HARNESS_CHOOSE.consumes,
-      ),
+      consumes: held(RUNS, DESK_HARNESS_CHOOSE),
     }).executeTest(async (server) => {
       const path = pathOf(RUNS, DESK_HARNESS_CHOOSE.operationId);
       const { data } = await at(server.url, () =>

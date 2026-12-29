@@ -144,6 +144,17 @@ describe('DeskConversation', () => {
     expect(shown('[data-start-refusal]')).toBeUndefined();
     expect(shown('[data-request]')).toBeUndefined();
     expect(labels()).toEqual(['New desk', 'New desk now']);
+    // What the second one cuts off is said before it is pressed.
+    expect(shown('[data-buttons-hint]')).toBe(
+      '“New desk” waits until nothing is interrupted. “New desk now” cuts off everything: the running turn, subagents and background commands, and a half-typed prompt of a person.',
+    );
+    expect(shown('[data-way-back]')).toBeUndefined();
+  });
+
+  it('names the way back only for a desk on Antigravity that does not get going', async () => {
+    await open({ ...DESK_DEAD, harness: 'CLAUDE' });
+    expect(shown('[data-start-refusal]')).toBeDefined();
+    expect(shown('[data-way-back]')).toBeUndefined();
   });
 
   it.each([
@@ -224,6 +235,7 @@ describe('DeskConversation', () => {
     );
     expect(shown('[data-asked]')).toBe('Asked for by kim.lee, 2026-12-29 10:15 UTC.');
     expect(labels()).toEqual(['Keep this desk', 'New desk now']);
+    expect(shown('[data-buttons-hint]')).toMatch(/^“New desk now” cuts off everything/);
     expect(document.activeElement?.hasAttribute('data-request')).toBe(true);
     await press('Keep this desk');
     await answer(http.expectOne({ method: 'DELETE', url: CONVERSATION }), DESK_RUNS);
@@ -278,6 +290,9 @@ describe('DeskConversation', () => {
       'It does not start: Antigravity has begun no turn within 3 minutes.',
     );
     expect(shown('[data-conversation]')).toBe('It has no conversation yet.');
+    expect(shown('[data-way-back]')).toBe(
+      'The way back: choose Claude Code, then press “New desk now”.',
+    );
     // A change that waits needs a conversation: qits-projects refuses it without.
     expect(labels()).toEqual(['New desk now']);
     await choose('CLAUDE');

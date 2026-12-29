@@ -72,6 +72,15 @@ export function nextRunsInWords(desk: DeskConversationView): string {
     : 'The new desk begins with an empty conversation.';
 }
 
+/** What "New desk now" does, said beside the button. */
+export const NOW_CUTS_OFF =
+  '“New desk now” cuts off everything: the running turn, subagents and background commands, and a half-typed prompt of a person.';
+
+/** A desk on Antigravity that does not get going: the page names the way back to Claude Code. */
+export function neverBegan({ harness, state, startRefusal }: DeskConversationView): boolean {
+  return harness === 'AGY' && (state === 'FAILED' || !!startRefusal);
+}
+
 /** Said instead of the controls to somebody without the right. */
 export const DESK_READ_ONLY =
   'You can see the desk but not change it. That takes the role qits:admin, qits:admin-agent or qits:desk-admin.';

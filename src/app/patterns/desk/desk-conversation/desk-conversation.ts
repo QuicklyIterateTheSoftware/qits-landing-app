@@ -25,6 +25,8 @@ import {
   deskRefusal,
   knowsHarnesses,
   nextRunsInWords,
+  neverBegan,
+  NOW_CUTS_OFF,
   requestInWords,
   whyNotUsable,
   type DeskWrite,
@@ -73,6 +75,9 @@ const DESK = { projectId: DELIVERY_DESK_PROJECT } as const;
  *   under it, else it could end a new desk.
  * - **While a change waits**, the page says for what, and by whom and when it was asked for. **Keep
  *   this desk** takes it back, until the old conversation has ended.
+ *
+ * What New desk now cuts off stands beside the button already, before anybody presses it. For a desk
+ * on Antigravity that does not get going, the page names the way back.
  *
  * Nothing here asks the desk itself: qits-projects answers, also when the desk or qits-workspaces
  * does not (`state` is null then).
@@ -157,6 +162,11 @@ const DESK = { projectId: DELIVERY_DESK_PROJECT } as const;
                   data-start-refusal
                 >
                   It does not start: {{ sentence(why) }}
+                </p>
+              }
+              @if (neverBegan(shown)) {
+                <p class="m-0" [fieldOf]="shown" [qitsField]="marks.wayBack" data-way-back>
+                  The way back: choose Claude Code, then press “New desk now”.
                 </p>
               }
             </div>
@@ -270,7 +280,7 @@ const DESK = { projectId: DELIVERY_DESK_PROJECT } as const;
                   }
                 </div>
                 <p
-                  class="mt-1 mb-0 text-xs text-fg-soft"
+                  class="mt-2 mb-0 text-fg-soft"
                   [fieldOf]="shown"
                   [qitsField]="marks.hint"
                   data-buttons-hint
@@ -403,12 +413,14 @@ export class DeskConversation {
     harnesses: { derived: ['harnesses', 'nextHarness'] },
     nextHarness: { derived: ['nextHarness', 'nextHarnessChosen'] },
     nextHarnessRefusal: { derived: ['nextHarnessRefusal'] },
+    wayBack: { derived: ['harness', 'state', 'startRefusal'] },
     hint: { derived: ['sessionId', 'request', 'harnesses'] },
     choice: { derived: ['newConversationEvery', 'nextDueAt', 'request'] },
   } as const;
   protected readonly harnessName = harnessName;
   protected readonly sentence = sentence;
   protected readonly conversationInWords = conversationInWords;
+  protected readonly neverBegan = neverBegan;
   protected readonly requestInWords = requestInWords;
   protected readonly askedInWords = askedInWords;
   protected readonly nextRunsInWords = nextRunsInWords;
@@ -452,14 +464,14 @@ export class DeskConversation {
 
   protected readonly hint = computed(() => {
     const desk = this.desk();
-    const now = this.known() ? 'New desk now starts one at once and asks you first.' : '';
+    const now = this.known() ? NOW_CUTS_OFF : '';
     if (desk?.request) return now;
     if (!desk?.sessionId) {
       return this.known()
         ? `There is no conversation to replace. ${now}`
         : 'There is no conversation to replace.';
     }
-    return `New desk waits until nothing is interrupted. ${now}`.trim();
+    return `“New desk” waits until nothing is interrupted. ${now}`.trim();
   });
 
   protected readonly fresh = computed((): Action => ({
