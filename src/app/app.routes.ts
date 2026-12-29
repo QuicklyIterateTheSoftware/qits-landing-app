@@ -59,8 +59,8 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  *
  * The Releases section (qits-2482), of the same projects: `releases` is a parent with no component, its
  * pages its children: Requests, Builds and Flaky tests. `/releases` opens `requests` by a relative
- * `redirectTo`. The old addresses (`release-requests/…`, `ci/…`) redirect to theirs below
- * `releases/`, one redirect per page (`movedTo`), so the child path and the query are kept.
+ * `redirectTo`. The old addresses below a project (`projects/<slug>/work/…`, `…/releases/…`) redirect
+ * nowhere (qits-5892): `ProjectNotFoundPage` says that they do not exist.
  *
  * A project's release requests are at `releases/requests` (`ReleaseRequestsPage`),
  * one request at `releases/requests/<requestId>` (`ReleaseRequestPage`).
