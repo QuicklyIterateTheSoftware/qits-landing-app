@@ -14,6 +14,7 @@ import {
   DEPLOYMENTS,
   isPending,
   isWithoutDefinition,
+  memoryLimitLabel,
   NOTHING,
   runningLabel,
   serviceName,
@@ -240,7 +241,7 @@ const marks = {
                     </dd>
                     <dt class="text-fg-muted">Memory limit</dt>
                     <dd class="m-0" [fieldOf]="shown" [qitsField]="marks.value" data-memory>
-                      {{ shown.memoryMb === null ? nothing : shown.memoryMb + ' MiB' }}
+                      {{ memory(shown) }}
                     </dd>
                     <dt class="text-fg-muted">Requested</dt>
                     <dd
@@ -555,6 +556,7 @@ export class NodeServicePage {
   protected readonly name = serviceName;
   protected readonly stateLabel = serviceStateLabel;
   protected readonly tone = serviceTone;
+  protected readonly memory = memoryLimitLabel;
   protected readonly running = runningLabel;
   protected readonly swarmName = swarmTitle;
   protected readonly taskTone = taskTone;

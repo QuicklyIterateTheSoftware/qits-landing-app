@@ -56,9 +56,20 @@ export function serviceName(service: Pick<ServiceEntry, 'name' | 'application' |
   return service.name ?? service.application ?? service.id;
 }
 
-/** `1 of 2`: how many tasks run, of those that are wanted. */
+/**
+ * `1 of 2`: how many tasks run, of those that are wanted. `– of 2` after a change, until the manager
+ * reports how many run: that is not known then, and not 0.
+ */
 export function runningLabel(service: Pick<ServiceEntry, 'running' | 'replicas'>): string {
-  return service.replicas === null ? NOTHING : `${service.running ?? 0} of ${service.replicas}`;
+  return service.replicas === null
+    ? NOTHING
+    : `${service.running ?? NOTHING} of ${service.replicas}`;
+}
+
+/** The memory each task may use. A null one is no limit, once the definition (its image) is known. */
+export function memoryLimitLabel(service: Pick<ServiceDetails, 'memoryMb' | 'image'>): string {
+  if (service.memoryMb !== null) return `${service.memoryMb} MiB`;
+  return service.image === null ? NOTHING : 'no limit';
 }
 
 const OPERATIONS: Readonly<Record<string, string>> = {

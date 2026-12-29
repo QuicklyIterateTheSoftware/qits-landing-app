@@ -69,7 +69,9 @@ describe('the words of the swarm services', () => {
 
   it('counts the running tasks of the wanted ones', () => {
     expect(runningLabel({ running: 1, replicas: 2 })).toBe('1 of 2');
-    expect(runningLabel({ running: null, replicas: 1 })).toBe('0 of 1');
+    expect(runningLabel({ running: 0, replicas: 3 })).toBe('0 of 3');
+    // Not known until the manager reports the change (qits-5893).
+    expect(runningLabel({ running: null, replicas: 3 })).toBe('– of 3');
     expect(runningLabel({ running: null, replicas: null })).toBe('–');
   });
 
