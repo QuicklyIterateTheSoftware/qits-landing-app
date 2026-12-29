@@ -11,8 +11,8 @@ import { addGoldenInteraction } from '@qits/angular/testing';
 import type { InteractionSlug } from '../../interactions';
 import { workspacesGoldenMasters as masters } from '../../../testing/golden-masters';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
-import { REMOVE_ADHOC_AGENT, STOP_ADHOC_AGENT } from './adhoc-actions.consumes';
-import { ADHOC_REMOVE, ADHOC_STOP } from './adhoc-actions.operations';
+import { KEEP_ADHOC_AGENT, REMOVE_ADHOC_AGENT, STOP_ADHOC_AGENT } from './adhoc-actions.consumes';
+import { ADHOC_KEEP, ADHOC_REMOVE, ADHOC_RESOLVE, ADHOC_STOP } from './adhoc-actions.operations';
 import { REFUSAL } from './agent-actions.consumes';
 import { refusalOf } from './refusals';
 
@@ -20,7 +20,9 @@ import { refusalOf } from './refusals';
  * qits-landing-app's pact with qits-workspaces-goservice, the part a leader's writes on their ad-hoc
  * agents make through `adhoc-actions.operations.ts` (qits-5586): "an adhoc agent whose lease waits
  * for its claim" is stopped, and is removed with force; "a running adhoc agent" with work that was not pushed is
- * refused (409 `AGENT_HAS_LEFTOVER_WORK`), with the reason the page shows before it offers force.
+ * refused (409 `AGENT_HAS_LEFTOVER_WORK`), with the reason the page shows before it offers force. The
+ * same agent is told to resolve that work instead, and with nothing left it is removed; one that
+ * resolves its work is kept (qits-5852).
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-workspaces-goservice';
@@ -28,9 +30,15 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 
 const WAITING = 'an adhoc agent whose lease waits for its claim';
 const RUNNING = 'a running adhoc agent';
+const RESOLVING = 'an adhoc agent that resolves its work before its removal';
 
 /** What this spec owns in the shared pact file. */
-const OPERATIONS: readonly OwnedOperation[] = ['stopAdhocAgent', 'removeAdhocAgent'];
+const OPERATIONS: readonly OwnedOperation[] = [
+  'stopAdhocAgent',
+  'removeAdhocAgent',
+  'resolveAdhocRemoval',
+  'keepAdhocAgent',
+];
 
 const given = (
   state: string,
@@ -117,6 +125,33 @@ describe('qits-landing-app → qits-workspaces-service pact: a leader’s writes
         const id = params(RUNNING, 'removeAdhocAgent')['agentId'];
         const outcome = await at(server.url, () => ADHOC_REMOVE.fetch(agent(id)));
         expect(outcome).toMatchObject({ ok: false, status: 409, code: 'AGENT_HAS_LEFTOVER_WORK' });
+      },
+    ));
+
+  it('resolve-adhoc-agent: the agent resolves its work', () =>
+    given(RUNNING, 'resolveAdhocRemoval', 'resolve-adhoc-agent', ['agent.agentId']).executeTest(
+      async (server) => {
+        const id = params(RUNNING, 'resolveAdhocRemoval')['agentId'];
+        const outcome = await at(server.url, () => ADHOC_RESOLVE.fetch(agent(id)));
+        expect(outcome.ok && outcome.value.agent?.agentId).toBeTruthy();
+      },
+    ));
+
+  it('resolve-adhoc-agent: nothing is left, so the agent is removed', () =>
+    given(WAITING, 'resolveAdhocRemoval', 'resolve-adhoc-agent', ['removed.agentId']).executeTest(
+      async (server) => {
+        const id = params(WAITING, 'resolveAdhocRemoval')['agentId'];
+        const outcome = await at(server.url, () => ADHOC_RESOLVE.fetch(agent(id)));
+        expect(outcome.ok && outcome.value.removed?.agentId).toBeTruthy();
+      },
+    ));
+
+  it('keep-adhoc-agent: the removal is called off', () =>
+    given(RESOLVING, 'keepAdhocAgent', 'keep-adhoc-agent', KEEP_ADHOC_AGENT).executeTest(
+      async (server) => {
+        const id = params(RESOLVING, 'keepAdhocAgent')['agentId'];
+        const outcome = await at(server.url, () => ADHOC_KEEP.fetch(agent(id)));
+        expect(outcome.ok && outcome.value.agentId).toBeTruthy();
       },
     ));
 });

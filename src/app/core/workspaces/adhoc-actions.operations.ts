@@ -1,11 +1,21 @@
 import { qitsOperation } from '@qits/angular';
-import { removeAdhocAgent, stopAdhocAgent } from '../../api/workspaces';
-import { REMOVE_ADHOC_AGENT, STOP_ADHOC_AGENT } from './adhoc-actions.consumes';
+import {
+  keepAdhocAgent,
+  removeAdhocAgent,
+  resolveAdhocRemoval,
+  stopAdhocAgent,
+} from '../../api/workspaces';
+import {
+  KEEP_ADHOC_AGENT,
+  REMOVE_ADHOC_AGENT,
+  RESOLVE_ADHOC_REMOVAL,
+  STOP_ADHOC_AGENT,
+} from './adhoc-actions.consumes';
 import { REFUSAL } from './agent-actions.consumes';
 
 /**
  * A leader's writes on their own ad-hoc agents (qits-5586), which have an API of their own:
- * qits-workspaces refuses the verbs of `agent-actions.operations.ts` for them. It takes these two
+ * qits-workspaces refuses the verbs of `agent-actions.operations.ts` for them. It takes these
  * from the leader's browser session; creating, starting and updating one needs the leader's machine,
  * so the `qits` CLI alone does it. `adhoc-actions.operations.pact.spec.ts` binds each.
  */
@@ -30,5 +40,29 @@ export const ADHOC_REMOVE = qitsOperation({
   method: 'DELETE',
   call: removeAdhocAgent,
   consumes: REMOVE_ADHOC_AGENT,
+  errorConsumes: REFUSAL,
+});
+
+/**
+ * Remove, after the agent has resolved what it has that is not pushed (qits-5852): it is told what
+ * was found, and qits-workspaces removes it once it is idle and nothing is left. With nothing left
+ * it is removed at once. One that cannot be told is refused (409).
+ */
+export const ADHOC_RESOLVE = qitsOperation({
+  provider: 'qits-workspaces-goservice',
+  operationId: 'resolveAdhocRemoval',
+  method: 'POST',
+  call: resolveAdhocRemoval,
+  consumes: RESOLVE_ADHOC_REMOVAL,
+  errorConsumes: REFUSAL,
+});
+
+/** Calls that removal off: the agent stays. */
+export const ADHOC_KEEP = qitsOperation({
+  provider: 'qits-workspaces-goservice',
+  operationId: 'keepAdhocAgent',
+  method: 'DELETE',
+  call: keepAdhocAgent,
+  consumes: KEEP_ADHOC_AGENT,
   errorConsumes: REFUSAL,
 });

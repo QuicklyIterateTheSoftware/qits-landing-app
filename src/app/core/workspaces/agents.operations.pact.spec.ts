@@ -98,14 +98,16 @@ const AGENT = 'an agent with a saved prompt draft';
 const BOUND = 'a project with agents bound to work items';
 const NO_AGENT = 'no agent with that id';
 const STANDING = 'a running standing agent';
+/** Ad-hoc agents whose removal their leader asked for (qits-5852). */
+const RESOLVING = 'an adhoc agent that resolves its work before its removal';
+const STAYED = 'an adhoc agent that stayed with its leftover work';
 
 /**
  * `paths` without the fields qits-workspaces leaves out of an answer they do not apply to
  * (`LEFT_OUT_FIELDS`: a named agent's `name`, who leads an ad-hoc agent or workspace, qits-4758, why
  * a workspace runs without the agent configuration, qits-5154).
- * `name` is bound in "a running standing agent". No state records an ad-hoc agent or workspace in
- * an operation this app calls (only the CLI's own `/adhoc/agents`), so `adhoc`, `leader` and `host`
- * are bound nowhere yet; nor is `agentConfigurationError`, which no state records. Nor are a
+ * `name` is bound in "a running standing agent", `adhoc` and `removal` in the two states of an
+ * ad-hoc agent whose removal was asked for (qits-5852). `leader` and `host` are bound nowhere yet; nor is `agentConfigurationError`, which no state records. Nor are a
  * workspace's `home` and `node` (qits-5341): the pinned `@qits/workspaces-golden-masters` has
  * neither, and no recording of qits-workspaces' branch holds a workspace placed on a node.
  */
@@ -363,6 +365,21 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
       expect(data?.kind).toBe('STANDING');
       expect(data?.entityId).toBeNull();
     }));
+
+  for (const [state, says] of [
+    [RESOLVING, ['removal.askedAt']],
+    [STAYED, ['removal.askedAt', 'removal.keptBecause']],
+  ] as const) {
+    it(`show-agent: how the removal stands of "${state}"`, () =>
+      given(AGENT_DETAIL, state, 'show-agent', ['agentId', 'name', 'adhoc', ...says]).executeTest(
+        async (server) => {
+          const id = param(state, 'getAgent', 'agentId');
+          const { data } = await at(server.url, () => AGENT_DETAIL.fetch({ path: { id } }));
+          expect(data?.removal?.askedAt).toBeTruthy();
+          expect(!!data?.removal?.keptBecause).toBe(state === STAYED);
+        },
+      ));
+  }
 
   it('show-agent: an agent the service does not know', () =>
     given(AGENT_DETAIL, NO_AGENT, 'show-agent', []).executeTest(async (server) => {

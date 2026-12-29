@@ -8,7 +8,12 @@ import {
   signal,
 } from '@angular/core';
 import { qitsMutation } from '@qits/angular';
-import { ADHOC_REMOVE, ADHOC_STOP } from '$core/workspaces/adhoc-actions.operations';
+import {
+  ADHOC_KEEP,
+  ADHOC_REMOVE,
+  ADHOC_RESOLVE,
+  ADHOC_STOP,
+} from '$core/workspaces/adhoc-actions.operations';
 import { identifierOf } from '$core/workspaces/agent-labels';
 import { describeRefusal, outcomeOf, sentence, type Refusal } from '$core/workspaces/refusals';
 import type { Action } from '$ui/components/action-button/action';
@@ -20,9 +25,22 @@ export interface AdhocTarget {
   readonly name?: string | null;
   readonly displayName?: string | null;
   readonly runState?: string | null;
+  /** The removal its leader asked for, with the agent resolving its work first (qits-5852). */
+  readonly removal?: { readonly askedAt?: string; readonly keptBecause?: string } | null;
 }
 
-type Verb = 'stop' | 'remove';
+type Verb = 'stop' | 'remove' | 'resolve' | 'keep';
+
+/** What the service did not do for a verb that it refused. */
+const NOT_DONE: Record<Verb, string> = {
+  stop: 'was not stopped',
+  remove: 'was not removed',
+  resolve: 'was not told to resolve its work',
+  keep: 'is still to be removed',
+};
+
+/** The refusals of a removal that the agent itself can mend: work not pushed, or a turn or background work. */
+const RESOLVABLE = ['AGENT_HAS_LEFTOVER_WORK', 'AGENT_BUSY'];
 
 /** An agent whose verb was refused, and why. */
 interface Refused {
@@ -50,7 +68,10 @@ const fullNameOf = (agent: AdhocTarget) => {
  * - **Stop**, while one runs, confirmed; a double click only asks.
  * - **Remove**, confirmed, first without force; the CLI calls it the same. What the service refuses
  *   with a 409 (work that was not pushed, a busy agent, a daemon that does not answer) is said in its
- *   words, and "Remove anyway" sends the refused ones again with `force`. The files of a removed
+ *   words, and "Remove anyway" sends the refused ones again with `force`. Before it, "The agent
+ *   resolves it" has a running agent push or discard what is left; the service removes it after that,
+ *   and says in `removal` that this goes on, or why the agent stayed. "Keep it" calls it off
+ *   (qits-5852). The files of a removed
  *   workspace are deleted by the leader's CLI, which asks the service (qits-5784).
  *
  * The agents are asked one after the other, and one that is refused does not keep the others.
@@ -73,7 +94,15 @@ const fullNameOf = (agent: AdhocTarget) => {
         @for (one of kept(); track one.agent.agentId) {
           <p class="m-0 text-danger-strong">{{ why(one) }}</p>
         }
+        @if (resolvable().length) {
+          <p class="m-0 text-fg-soft">
+            The agent can push or discard it, and is removed once nothing is left.
+          </p>
+        }
         <div class="flex flex-wrap gap-2">
+          @if (resolvable().length) {
+            <ui-action-button [action]="resolve()" />
+          }
           <ui-action-button [action]="force()" />
           <ui-action-button [action]="cancel()" />
         </div>
@@ -89,6 +118,20 @@ const fullNameOf = (agent: AdhocTarget) => {
         }
       </div>
     }
+    @for (one of leaving(); track one.agentId) {
+      <p class="m-0 mt-1 text-fg-soft" role="status" data-removal>
+        {{ full(one) }} resolves what is not pushed, and is removed once nothing is left. A message
+        to it calls that off.
+      </p>
+    }
+    @if (leaving().length) {
+      <ui-action-button class="mt-1" [action]="keep()" />
+    }
+    @for (one of stayed(); track one.agentId) {
+      <p class="m-0 mt-1 max-w-[48rem] text-danger" role="status" data-stayed>
+        {{ full(one) }} was not removed: {{ one.removal?.keptBecause }}.
+      </p>
+    }
     @if (confirming(); as verb) {
       <p class="m-0 mt-1 max-w-[48rem] text-fg-soft" role="status" data-confirm>
         {{ verb === 'stop' ? stopSays() : removeSays() }}
@@ -102,6 +145,8 @@ const fullNameOf = (agent: AdhocTarget) => {
 export class AdhocActions {
   private readonly stopping = qitsMutation(ADHOC_STOP);
   private readonly removing = qitsMutation(ADHOC_REMOVE);
+  private readonly resolving = qitsMutation(ADHOC_RESOLVE);
+  private readonly keeping = qitsMutation(ADHOC_KEEP);
 
   /** The agents the verbs are for. */
   readonly agents = input.required<readonly AdhocTarget[]>();
@@ -129,6 +174,24 @@ export class AdhocActions {
   );
   protected readonly problem = signal<string | null>(null);
 
+  /** The refused agents that can resolve what refused their removal. */
+  protected readonly resolvable = computed(() =>
+    this.kept()
+      .filter(({ agent, refusal }) => {
+        const now = this.agents().find(({ agentId }) => agentId === agent.agentId);
+        return now?.runState !== 'STOPPED' && RESOLVABLE.includes(refusal.code ?? '');
+      })
+      .map(({ agent }) => agent),
+  );
+  /** The agents that resolve their work and are removed then. */
+  protected readonly leaving = computed(() =>
+    this.agents().filter(({ removal }) => removal?.askedAt && !removal.keptBecause),
+  );
+  /** Those that stayed after all. */
+  protected readonly stayed = computed(() =>
+    this.agents().filter(({ removal }) => removal?.keptBecause),
+  );
+
   protected readonly running = computed(() =>
     this.agents().filter((agent) => agent.runState !== 'STOPPED'),
   );
@@ -153,7 +216,7 @@ export class AdhocActions {
   protected readonly remove = computed(() => this.asked('remove', 'Remove', 'Removing…'));
 
   protected readonly force = computed((): Action => ({
-    label: this.pending() ? 'Removing…' : 'Remove anyway',
+    label: this.pending() === 'remove' ? 'Removing…' : 'Remove anyway',
     variant: 'danger',
     disabled: this.pending() !== null,
     callback: () =>
@@ -162,6 +225,20 @@ export class AdhocActions {
         this.kept().map(({ agent }) => agent),
         true,
       ),
+  }));
+
+  protected readonly resolve = computed((): Action => ({
+    label: this.pending() === 'resolve' ? 'Telling it…' : 'The agent resolves it',
+    variant: 'success',
+    disabled: this.pending() !== null,
+    callback: () => void this.run('resolve', this.resolvable(), false),
+  }));
+
+  protected readonly keep = computed((): Action => ({
+    label: this.pending() === 'keep' ? 'Keeping it…' : 'Keep it',
+    variant: 'muted',
+    disabled: this.pending() !== null,
+    callback: () => void this.run('keep', this.leaving(), false),
   }));
 
   protected readonly cancel = computed((): Action => ({
@@ -185,7 +262,11 @@ export class AdhocActions {
     return `${fullNameOf(agent)}: ${refusal.message ?? describeRefusal(refusal)}`;
   }
 
-  private asked(verb: Verb, label: string, busy: string): Action {
+  protected full(agent: AdhocTarget): string {
+    return fullNameOf(agent);
+  }
+
+  private asked(verb: 'stop' | 'remove', label: string, busy: string): Action {
     const confirming = this.confirming() === verb;
     return {
       label: this.pending() === verb ? busy : confirming ? `Confirm ${verb}?` : label,
@@ -212,22 +293,29 @@ export class AdhocActions {
     for (const agent of agents) {
       const path = { id: agent.agentId ?? '' };
       const outcome =
-        verb === 'stop'
-          ? await outcomeOf(this.stopping, { path })
-          : await outcomeOf(this.removing, { path, query: { force } });
+        verb === 'remove'
+          ? await outcomeOf(this.removing, { path, query: { force } })
+          : verb === 'stop'
+            ? await outcomeOf(this.stopping, { path })
+            : verb === 'resolve'
+              ? await outcomeOf(this.resolving, { path })
+              : await outcomeOf(this.keeping, { path });
       if (!outcome.ok) refused.push({ agent, refusal: outcome });
     }
     this.pending.set(null);
-    const forcible = verb === 'remove' && !force;
-    this.refused.set(forcible ? refused.filter(({ refusal }) => refusal.status === 409) : []);
+    const forcible = (verb === 'remove' && !force) || verb === 'resolve';
+    const told = verb === 'resolve' ? agents.map(({ agentId }) => agentId) : [];
+    this.refused.update((before) => [
+      // Those that could not resolve anything still need an answer.
+      ...(verb === 'resolve' ? before.filter(({ agent }) => !told.includes(agent.agentId)) : []),
+      ...(forcible ? refused.filter(({ refusal }) => refusal.status === 409) : []),
+    ]);
     const failed = refused.filter(({ refusal }) => !forcible || refusal.status !== 409);
     if (failed.length) {
       this.problem.set(
         failed
           .map(({ agent, refusal }) =>
-            sentence(
-              `${nameOf(agent)} was not ${verb === 'stop' ? 'stopped' : 'removed'} — ${describeRefusal(refusal)}`,
-            ),
+            sentence(`${nameOf(agent)} ${NOT_DONE[verb]} — ${describeRefusal(refusal)}`),
           )
           .join(' '),
       );

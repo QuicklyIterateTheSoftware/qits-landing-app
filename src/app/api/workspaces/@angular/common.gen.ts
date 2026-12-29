@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CancelWaitData, CancelWaitResponse, CaptureWorkData, CaptureWorkResponse, ClaimAdhocLeaseData, ClaimAdhocLeaseResponse, CleanupBranchData, CleanupBranchResponse, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentData, CreateAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, CreateWaitData, CreateWaitResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, DispatchAgentData, DispatchAgentResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetMeData, GetMeResponse, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceCapacityData, GetWorkspaceCapacityResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListPlacementNodesData, ListPlacementNodesResponse, ListProjectAgentsData, ListProjectAgentsResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListWaitsData, ListWaitsResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, PutPlacementNodesData, PutPlacementNodesResponse, PutProjectAgentsData, PutProjectAgentsResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ReplaceAdhocAgentData, ReplaceAdhocAgentResponse, ReportAdhocLeaseData, ReportAdhocLeaseResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, StartAdhocAgentData, StartAdhocAgentResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SweepBranchesData, SweepBranchesResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse, UploadAgentImageData, UploadAgentImageResponse } from '../types.gen';
+import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CancelWaitData, CancelWaitResponse, CaptureWorkData, CaptureWorkResponse, ClaimAdhocLeaseData, ClaimAdhocLeaseResponse, CleanupBranchData, CleanupBranchResponse, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, CreateWaitData, CreateWaitResponse, CreateWorkerData, CreateWorkerResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, EndWorkerData, EndWorkerResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetAgentUsageData, GetAgentUsageResponse, GetMeData, GetMeResponse, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceCapacityData, GetWorkspaceCapacityResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, KeepAdhocAgentData, KeepAdhocAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListPlacementNodesData, ListPlacementNodesResponse, ListProjectAgentsData, ListProjectAgentsResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListQuotaHistoryData, ListQuotaHistoryResponse, ListQuotasData, ListQuotasResponse, ListRemovedAdhocLeasesData, ListRemovedAdhocLeasesResponse, ListWaitsData, ListWaitsResponse, ListWorkersData, ListWorkersResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, PutPlacementNodesData, PutPlacementNodesResponse, PutProjectAgentsData, PutProjectAgentsResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ReplaceAdhocAgentData, ReplaceAdhocAgentResponse, ReportAdhocLeaseData, ReportAdhocLeaseResponse, ReportQuotaData, ReportQuotaResponse, ResolveAdhocRemovalData, ResolveAdhocRemovalResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, StartAdhocAgentData, StartAdhocAgentResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamLiveData, StreamLiveResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SweepBranchesData, SweepBranchesResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse, UploadAgentImageData, UploadAgentImageResponse } from '../types.gen';
 
 /**
  * List your ad-hoc agents
@@ -33,7 +33,7 @@ export const createAdhocAgentRequest = <ThrowOnError extends boolean = false>(op
 /**
  * Remove an ad-hoc agent
  *
- * Removes the agent and its worktree; the workspace goes with its last agent. Without force it is refused while work would be lost, or while that cannot be checked. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * Removes the agent and its worktree; the workspace goes with its last agent. Without force it is refused while work would be lost, or while that cannot be checked. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
  */
 export const removeAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<RemoveAdhocAgentData, ThrowOnError>): HttpRequest<RemoveAdhocAgentResponse> => (options?.client ?? client).requestOptions<RemoveAdhocAgentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -55,6 +55,30 @@ export const getAdhocAgentRequest = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
+ * Call off the removal of an ad-hoc agent
+ *
+ * Ends what resolveAdhocRemoval began: the agent stays, and is told so when it has heard of the removal. It also clears why an earlier one ended. Without a removal nothing changes. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
+ */
+export const keepAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<KeepAdhocAgentData, ThrowOnError>): HttpRequest<KeepAdhocAgentResponse> => (options?.client ?? client).requestOptions<KeepAdhocAgentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/workspaces/api/adhoc/agents/{id}/removal',
+    ...options
+});
+
+/**
+ * Remove an ad-hoc agent once it has resolved its leftover work
+ *
+ * Removes the agent at once when nothing of it would be lost. Else the agent is told what was found, and to push or discard it; once it is idle and nothing is left, it is removed without another question, as removeAdhocAgent does. If something is still left after its turn, or it cannot be asked, it stays, and its removal.keptBecause says why. Asked again while it goes on, nothing changes. A message of its leader, or keepAdhocAgent, calls it off. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
+ */
+export const resolveAdhocRemovalRequest = <ThrowOnError extends boolean = false>(options: Options<ResolveAdhocRemovalData, ThrowOnError>): HttpRequest<ResolveAdhocRemovalResponse> => (options?.client ?? client).requestOptions<ResolveAdhocRemovalResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/adhoc/agents/{id}/removal',
+    ...options
+});
+
+/**
  * Start an ad-hoc agent again
  *
  * Brings a stopped agent back on its session, and makes sure its workspace has a lease to claim. An agent that runs is left alone. Only a person signed in with the qits CLI, and only for the agents they lead.
@@ -69,7 +93,7 @@ export const startAdhocAgentRequest = <ThrowOnError extends boolean = false>(opt
 /**
  * Stop an ad-hoc agent
  *
- * Stops the agent's harness; its worktree and session stay. The workspace's lease ends with its last running agent. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * Stops the agent's harness; its worktree and session stay. The workspace's lease ends with its last running agent. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
  */
 export const stopAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<StopAdhocAgentData, ThrowOnError>): HttpRequest<StopAdhocAgentResponse> => (options?.client ?? client).requestOptions<StopAdhocAgentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -87,6 +111,18 @@ export const replaceAdhocAgentRequest = <ThrowOnError extends boolean = false>(o
     responseStyle: 'data',
     method: 'POST',
     url: '/workspaces/api/adhoc/agents/{id}/replace',
+    ...options
+});
+
+/**
+ * Which of these leases are of ad-hoc workspaces that their leader removed
+ *
+ * It changes nothing. The leader's CLI asks before it deletes a workspace's files on their machine, and deletes only what the answer names: a workspace whose leader removed its last agent, in the app or with the CLI. A lease that is missing in the answer is no reason to delete anything: its workspace is still there, ended in another way, was removed before this service kept it, is another person's, or had another installation too. Only a person's own CLI sign-in may ask.
+ */
+export const listRemovedAdhocLeasesRequest = <ThrowOnError extends boolean = false>(options: Options<ListRemovedAdhocLeasesData, ThrowOnError>): HttpRequest<ListRemovedAdhocLeasesResponse> => (options?.client ?? client).requestOptions<ListRemovedAdhocLeasesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/adhoc/leases/removed',
     ...options
 });
 
@@ -111,16 +147,6 @@ export const reportAdhocLeaseRequest = <ThrowOnError extends boolean = false>(op
     responseStyle: 'data',
     method: 'POST',
     url: '/workspaces/api/adhoc/leases/{leaseId}/report',
-    ...options
-});
-
-/**
- * Dispatch
- */
-export const dispatchAgentRequest = <ThrowOnError extends boolean = false>(options: Options<DispatchAgentData, ThrowOnError>): HttpRequest<DispatchAgentResponse> => (options?.client ?? client).requestOptions<DispatchAgentResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/workspaces/api/agent-dispatches',
     ...options
 });
 
@@ -177,22 +203,24 @@ export const listAgentsRequest = <ThrowOnError extends boolean = false>(options?
 });
 
 /**
- * Create
- */
-export const createAgentRequest = <ThrowOnError extends boolean = false>(options: Options<CreateAgentData, ThrowOnError>): HttpRequest<CreateAgentResponse> => (options?.client ?? client).requestOptions<CreateAgentResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/workspaces/api/agents',
-    ...options
-});
-
-/**
  * Look up the calling agent by its token subject
  */
 export const getMeRequest = <ThrowOnError extends boolean = false>(options?: Options<GetMeData, ThrowOnError>): HttpRequest<GetMeResponse> => (options?.client ?? client).requestOptions<GetMeResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/workspaces/api/agents/me',
+    ...options
+});
+
+/**
+ * Report the usage limits of the calling agent's provider
+ *
+ * The status line of an agent's harness reports what it was told of its provider's limits (qits-5705). The token names the agent, and the agent its harness. An old or late report never replaces a newer value: within one window only the session that reported the present value may lower it.
+ */
+export const reportQuotaRequest = <ThrowOnError extends boolean = false>(options: Options<ReportQuotaData, ThrowOnError>): HttpRequest<ReportQuotaResponse> => (options?.client ?? client).requestOptions<ReportQuotaResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/agents/me/quota',
     ...options
 });
 
@@ -385,6 +413,16 @@ export const renewAgentTokenRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * The tokens the agent used
+ */
+export const getAgentUsageRequest = <ThrowOnError extends boolean = false>(options: Options<GetAgentUsageData, ThrowOnError>): HttpRequest<GetAgentUsageResponse> => (options?.client ?? client).requestOptions<GetAgentUsageResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/agents/{id}/usage',
+    ...options
+});
+
+/**
  * The agent's harness sessions
  */
 export const listAgentSessionsRequest = <ThrowOnError extends boolean = false>(options: Options<ListAgentSessionsData, ThrowOnError>): HttpRequest<ListAgentSessionsResponse> => (options?.client ?? client).requestOptions<ListAgentSessionsResponse, ThrowOnError>({
@@ -395,7 +433,9 @@ export const listAgentSessionsRequest = <ThrowOnError extends boolean = false>(o
 });
 
 /**
- * One of the agent's sessions, raw
+ * One of the agent's sessions, raw, in parts from the end
+ *
+ * Without `before`, the newest part. Go on with `older` as `before` until it is null: each line comes once, also while the session grows. No answer holds a whole long session. A call with none of the four parameters is from a client that does not know of parts: when older lines are left out, its first line is a `result` line that says so.
  */
 export const getAgentTranscriptRequest = <ThrowOnError extends boolean = false>(options: Options<GetAgentTranscriptData, ThrowOnError>): HttpRequest<GetAgentTranscriptResponse> => (options?.client ?? client).requestOptions<GetAgentTranscriptResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -489,6 +529,23 @@ export const cancelDeskWaitRequest = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * Which agents changed, as it happens (Server-Sent Events)
+ *
+ * First {"kind":"ready"}, then {"kind":"agents","ids":[...]} at most once a second, with the ids
+ * of the agents that changed: themselves, a wait of theirs or their workspace. It does not say
+ * what changed: listAgents and getAgent answer the agents. {"kind":"ping"} comes every 25
+ * seconds. There is no replay: read everything after each ready. The stream ends when the
+ * caller's token expires and with a deployment of the service; dial again then. Ignore a kind
+ * you do not know.
+ */
+export const streamLiveRequest = <ThrowOnError extends boolean = false>(options?: Options<StreamLiveData, ThrowOnError>): HttpRequest<StreamLiveResponse> => (options?.client ?? client).requestOptions<StreamLiveResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/live',
+    ...options
+});
+
+/**
  * Hints of every workspace (Server-Sent Events)
  */
 export const streamEventsRequest = <ThrowOnError extends boolean = false>(options?: Options<StreamEventsData, ThrowOnError>): HttpRequest<StreamEventsResponse> => (options?.client ?? client).requestOptions<StreamEventsResponse, ThrowOnError>({
@@ -550,6 +607,8 @@ export const listWorkspaceAgentSessionsRequest = <ThrowOnError extends boolean =
 
 /**
  * Agent Transcript
+ *
+ * Without `before`, the newest part. Go on with `older` as `before` until it is null: each line comes once, also while the session grows. No answer holds a whole long session. A call with none of the four parameters is from a client that does not know of parts: when older lines are left out, its first line is a `result` line that says so.
  */
 export const getWorkspaceAgentTranscriptRequest = <ThrowOnError extends boolean = false>(options: Options<GetWorkspaceAgentTranscriptData, ThrowOnError>): HttpRequest<GetWorkspaceAgentTranscriptResponse> => (options?.client ?? client).requestOptions<GetWorkspaceAgentTranscriptResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -619,7 +678,7 @@ export const listProjectAgentsRequest = <ThrowOnError extends boolean = false>(o
 /**
  * State every project agent a project wants
  *
- * Makes the project's agents the ones of the body (qits-4851): new ones are queued for the workspace they share, one left out is removed and its token deleted, and one whose token kind, context or work item changed starts again on a new token. An empty list stops the workspace.
+ * Makes the project's agents the ones of the body (qits-4851): new ones are queued for the workspace they share, one left out is removed and its token deleted, and one whose token kind, context or work item changed starts again on a new token. An empty list stops the workspace. The work item of a refinement session may be of any project, which its token then names. An agent of the body that cannot be applied (a wrong name, state or token, a name given twice, a work item that is not there or cannot be looked up now) is skipped and logged, and the others are applied: a known agent of that name stays exactly as it is, and a new one is missing from the answer. With `endSession` an agent gets a new, empty conversation; it stays the same agent, with its token, its waits, its memory and what it still has to hear (qits-5513).
  */
 export const putProjectAgentsRequest = <ThrowOnError extends boolean = false>(options: Options<PutProjectAgentsData, ThrowOnError>): HttpRequest<PutProjectAgentsResponse> => (options?.client ?? client).requestOptions<PutProjectAgentsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -944,6 +1003,66 @@ export const refineWorkspacePromptRequest = <ThrowOnError extends boolean = fals
 });
 
 /**
+ * How much of each provider's usage limits is used
+ *
+ * What the agents of the platform reported last (qits-5705). Nobody asks a provider for it, so a value only moves while an agent of that provider runs.
+ */
+export const listQuotasRequest = <ThrowOnError extends boolean = false>(options?: Options<ListQuotasData, ThrowOnError>): HttpRequest<ListQuotasResponse> => (options?.client ?? client).requestOptions<ListQuotasResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/quotas',
+    ...options
+});
+
+/**
+ * How the usage limits of a harness's provider moved
+ *
+ * One entry when a used share had moved by a whole point or the window had changed, oldest first, for 90 days.
+ */
+export const listQuotaHistoryRequest = <ThrowOnError extends boolean = false>(options: Options<ListQuotaHistoryData, ThrowOnError>): HttpRequest<ListQuotaHistoryResponse> => (options?.client ?? client).requestOptions<ListQuotaHistoryResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/quotas/history',
+    ...options
+});
+
+/**
+ * The platform's workers
+ *
+ * The agents that are bound to no project and no item (qits-5421), newest first, without the ended ones.
+ */
+export const listWorkersRequest = <ThrowOnError extends boolean = false>(options?: Options<ListWorkersData, ThrowOnError>): HttpRequest<ListWorkersResponse> => (options?.client ?? client).requestOptions<ListWorkersResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/workers',
+    ...options
+});
+
+/**
+ * Create a worker
+ *
+ * Creates an agent bound to no project and no item, in a workspace of its own, or in that of other workers when several may share one (qits-5421, qits-5553). It works on what is assigned to its id, in any project, until it is ended. It answers at once; the workspace and the harness start after that.
+ */
+export const createWorkerRequest = <ThrowOnError extends boolean = false>(options: Options<CreateWorkerData, ThrowOnError>): HttpRequest<CreateWorkerResponse> => (options?.client ?? client).requestOptions<CreateWorkerResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/workers',
+    ...options
+});
+
+/**
+ * End a worker
+ *
+ * Asks for the end of a worker (qits-5421), and answers at once. It is told to push and to write the state of its items on them, and once it is done and its worktrees hold nothing that never reached the git host, its agent is discarded, as AgentRemoved tells, and its workspace too, unless other workers go on in it. Until then heldBecause says what it waits for. With force its harness is stopped and it is discarded, which takes up to 40 s, and leftOver says what it left; its directory stays on the node for a week. An ending worker can still be ended by force; an ended one is answered as it is.
+ */
+export const endWorkerRequest = <ThrowOnError extends boolean = false>(options: Options<EndWorkerData, ThrowOnError>): HttpRequest<EndWorkerResponse> => (options?.client ?? client).requestOptions<EndWorkerResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/workers/{id}/end',
+    ...options
+});
+
+/**
  * List your ad-hoc agents
  *
  * The live agents the caller leads, newest first, each with its workspace, session and open work items. Only a person signed in with the qits CLI, and only for the agents they lead.
@@ -966,7 +1085,7 @@ export const createAdhocAgentResource = <ThrowOnError extends boolean = false>(o
 /**
  * Remove an ad-hoc agent
  *
- * Removes the agent and its worktree; the workspace goes with its last agent. Without force it is refused while work would be lost, or while that cannot be checked. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * Removes the agent and its worktree; the workspace goes with its last agent. Without force it is refused while work would be lost, or while that cannot be checked. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
  */
 export const removeAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<RemoveAdhocAgentData, ThrowOnError> | undefined) => httpResource<RemoveAdhocAgentResponse>(() => {
     const opts = options ? options() : undefined;
@@ -984,6 +1103,26 @@ export const getAdhocAgentResource = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * Call off the removal of an ad-hoc agent
+ *
+ * Ends what resolveAdhocRemoval began: the agent stays, and is told so when it has heard of the removal. It also clears why an earlier one ended. Without a removal nothing changes. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
+ */
+export const keepAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<KeepAdhocAgentData, ThrowOnError> | undefined) => httpResource<KeepAdhocAgentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? keepAdhocAgentRequest(opts) : undefined;
+});
+
+/**
+ * Remove an ad-hoc agent once it has resolved its leftover work
+ *
+ * Removes the agent at once when nothing of it would be lost. Else the agent is told what was found, and to push or discard it; once it is idle and nothing is left, it is removed without another question, as removeAdhocAgent does. If something is still left after its turn, or it cannot be asked, it stays, and its removal.keptBecause says why. Asked again while it goes on, nothing changes. A message of its leader, or keepAdhocAgent, calls it off. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
+ */
+export const resolveAdhocRemovalResource = <ThrowOnError extends boolean = false>(options: () => Options<ResolveAdhocRemovalData, ThrowOnError> | undefined) => httpResource<ResolveAdhocRemovalResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? resolveAdhocRemovalRequest(opts) : undefined;
+});
+
+/**
  * Start an ad-hoc agent again
  *
  * Brings a stopped agent back on its session, and makes sure its workspace has a lease to claim. An agent that runs is left alone. Only a person signed in with the qits CLI, and only for the agents they lead.
@@ -996,7 +1135,7 @@ export const startAdhocAgentResource = <ThrowOnError extends boolean = false>(op
 /**
  * Stop an ad-hoc agent
  *
- * Stops the agent's harness; its worktree and session stay. The workspace's lease ends with its last running agent. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * Stops the agent's harness; its worktree and session stay. The workspace's lease ends with its last running agent. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
  */
 export const stopAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<StopAdhocAgentData, ThrowOnError> | undefined) => httpResource<StopAdhocAgentResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1011,6 +1150,16 @@ export const stopAdhocAgentResource = <ThrowOnError extends boolean = false>(opt
 export const replaceAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<ReplaceAdhocAgentData, ThrowOnError> | undefined) => httpResource<ReplaceAdhocAgentResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? replaceAdhocAgentRequest(opts) : undefined;
+});
+
+/**
+ * Which of these leases are of ad-hoc workspaces that their leader removed
+ *
+ * It changes nothing. The leader's CLI asks before it deletes a workspace's files on their machine, and deletes only what the answer names: a workspace whose leader removed its last agent, in the app or with the CLI. A lease that is missing in the answer is no reason to delete anything: its workspace is still there, ended in another way, was removed before this service kept it, is another person's, or had another installation too. Only a person's own CLI sign-in may ask.
+ */
+export const listRemovedAdhocLeasesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListRemovedAdhocLeasesData, ThrowOnError> | undefined) => httpResource<ListRemovedAdhocLeasesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listRemovedAdhocLeasesRequest(opts) : undefined;
 });
 
 /**
@@ -1031,14 +1180,6 @@ export const claimAdhocLeaseResource = <ThrowOnError extends boolean = false>(op
 export const reportAdhocLeaseResource = <ThrowOnError extends boolean = false>(options: () => Options<ReportAdhocLeaseData, ThrowOnError> | undefined) => httpResource<ReportAdhocLeaseResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? reportAdhocLeaseRequest(opts) : undefined;
-});
-
-/**
- * Dispatch
- */
-export const dispatchAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<DispatchAgentData, ThrowOnError> | undefined) => httpResource<DispatchAgentResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? dispatchAgentRequest(opts) : undefined;
 });
 
 /**
@@ -1084,19 +1225,21 @@ export const listAgentsResource = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Create
- */
-export const createAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateAgentData, ThrowOnError> | undefined) => httpResource<CreateAgentResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? createAgentRequest(opts) : undefined;
-});
-
-/**
  * Look up the calling agent by its token subject
  */
 export const getMeResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetMeData, ThrowOnError> | undefined) => httpResource<GetMeResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getMeRequest(opts) : undefined;
+});
+
+/**
+ * Report the usage limits of the calling agent's provider
+ *
+ * The status line of an agent's harness reports what it was told of its provider's limits (qits-5705). The token names the agent, and the agent its harness. An old or late report never replaces a newer value: within one window only the session that reported the present value may lower it.
+ */
+export const reportQuotaResource = <ThrowOnError extends boolean = false>(options: () => Options<ReportQuotaData, ThrowOnError> | undefined) => httpResource<ReportQuotaResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? reportQuotaRequest(opts) : undefined;
 });
 
 /**
@@ -1252,6 +1395,14 @@ export const renewAgentTokenResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
+ * The tokens the agent used
+ */
+export const getAgentUsageResource = <ThrowOnError extends boolean = false>(options: () => Options<GetAgentUsageData, ThrowOnError> | undefined) => httpResource<GetAgentUsageResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getAgentUsageRequest(opts) : undefined;
+});
+
+/**
  * The agent's harness sessions
  */
 export const listAgentSessionsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListAgentSessionsData, ThrowOnError> | undefined) => httpResource<ListAgentSessionsResponse>(() => {
@@ -1260,7 +1411,9 @@ export const listAgentSessionsResource = <ThrowOnError extends boolean = false>(
 });
 
 /**
- * One of the agent's sessions, raw
+ * One of the agent's sessions, raw, in parts from the end
+ *
+ * Without `before`, the newest part. Go on with `older` as `before` until it is null: each line comes once, also while the session grows. No answer holds a whole long session. A call with none of the four parameters is from a client that does not know of parts: when older lines are left out, its first line is a `result` line that says so.
  */
 export const getAgentTranscriptResource = <ThrowOnError extends boolean = false>(options: () => Options<GetAgentTranscriptData, ThrowOnError> | undefined) => httpResource<GetAgentTranscriptResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1336,6 +1489,21 @@ export const cancelDeskWaitResource = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * Which agents changed, as it happens (Server-Sent Events)
+ *
+ * First {"kind":"ready"}, then {"kind":"agents","ids":[...]} at most once a second, with the ids
+ * of the agents that changed: themselves, a wait of theirs or their workspace. It does not say
+ * what changed: listAgents and getAgent answer the agents. {"kind":"ping"} comes every 25
+ * seconds. There is no replay: read everything after each ready. The stream ends when the
+ * caller's token expires and with a deployment of the service; dial again then. Ignore a kind
+ * you do not know.
+ */
+export const streamLiveResource = <ThrowOnError extends boolean = false>(options?: () => Options<StreamLiveData, ThrowOnError> | undefined) => httpResource<StreamLiveResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? streamLiveRequest(opts) : undefined;
+});
+
+/**
  * Hints of every workspace (Server-Sent Events)
  */
 export const streamEventsResource = <ThrowOnError extends boolean = false>(options?: () => Options<StreamEventsData, ThrowOnError> | undefined) => httpResource<StreamEventsResponse>(() => {
@@ -1385,6 +1553,8 @@ export const listWorkspaceAgentSessionsResource = <ThrowOnError extends boolean 
 
 /**
  * Agent Transcript
+ *
+ * Without `before`, the newest part. Go on with `older` as `before` until it is null: each line comes once, also while the session grows. No answer holds a whole long session. A call with none of the four parameters is from a client that does not know of parts: when older lines are left out, its first line is a `result` line that says so.
  */
 export const getWorkspaceAgentTranscriptResource = <ThrowOnError extends boolean = false>(options: () => Options<GetWorkspaceAgentTranscriptData, ThrowOnError> | undefined) => httpResource<GetWorkspaceAgentTranscriptResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1442,7 +1612,7 @@ export const listProjectAgentsResource = <ThrowOnError extends boolean = false>(
 /**
  * State every project agent a project wants
  *
- * Makes the project's agents the ones of the body (qits-4851): new ones are queued for the workspace they share, one left out is removed and its token deleted, and one whose token kind, context or work item changed starts again on a new token. An empty list stops the workspace.
+ * Makes the project's agents the ones of the body (qits-4851): new ones are queued for the workspace they share, one left out is removed and its token deleted, and one whose token kind, context or work item changed starts again on a new token. An empty list stops the workspace. The work item of a refinement session may be of any project, which its token then names. An agent of the body that cannot be applied (a wrong name, state or token, a name given twice, a work item that is not there or cannot be looked up now) is skipped and logged, and the others are applied: a known agent of that name stays exactly as it is, and a new one is missing from the answer. With `endSession` an agent gets a new, empty conversation; it stays the same agent, with its token, its waits, its memory and what it still has to hear (qits-5513).
  */
 export const putProjectAgentsResource = <ThrowOnError extends boolean = false>(options: () => Options<PutProjectAgentsData, ThrowOnError> | undefined) => httpResource<PutProjectAgentsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1706,4 +1876,54 @@ export const listWorkspaceHarnessesResource = <ThrowOnError extends boolean = fa
 export const refineWorkspacePromptResource = <ThrowOnError extends boolean = false>(options: () => Options<RefineWorkspacePromptData, ThrowOnError> | undefined) => httpResource<RefineWorkspacePromptResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? refineWorkspacePromptRequest(opts) : undefined;
+});
+
+/**
+ * How much of each provider's usage limits is used
+ *
+ * What the agents of the platform reported last (qits-5705). Nobody asks a provider for it, so a value only moves while an agent of that provider runs.
+ */
+export const listQuotasResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListQuotasData, ThrowOnError> | undefined) => httpResource<ListQuotasResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listQuotasRequest(opts) : undefined;
+});
+
+/**
+ * How the usage limits of a harness's provider moved
+ *
+ * One entry when a used share had moved by a whole point or the window had changed, oldest first, for 90 days.
+ */
+export const listQuotaHistoryResource = <ThrowOnError extends boolean = false>(options: () => Options<ListQuotaHistoryData, ThrowOnError> | undefined) => httpResource<ListQuotaHistoryResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listQuotaHistoryRequest(opts) : undefined;
+});
+
+/**
+ * The platform's workers
+ *
+ * The agents that are bound to no project and no item (qits-5421), newest first, without the ended ones.
+ */
+export const listWorkersResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListWorkersData, ThrowOnError> | undefined) => httpResource<ListWorkersResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listWorkersRequest(opts) : undefined;
+});
+
+/**
+ * Create a worker
+ *
+ * Creates an agent bound to no project and no item, in a workspace of its own, or in that of other workers when several may share one (qits-5421, qits-5553). It works on what is assigned to its id, in any project, until it is ended. It answers at once; the workspace and the harness start after that.
+ */
+export const createWorkerResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateWorkerData, ThrowOnError> | undefined) => httpResource<CreateWorkerResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? createWorkerRequest(opts) : undefined;
+});
+
+/**
+ * End a worker
+ *
+ * Asks for the end of a worker (qits-5421), and answers at once. It is told to push and to write the state of its items on them, and once it is done and its worktrees hold nothing that never reached the git host, its agent is discarded, as AgentRemoved tells, and its workspace too, unless other workers go on in it. Until then heldBecause says what it waits for. With force its harness is stopped and it is discarded, which takes up to 40 s, and leftOver says what it left; its directory stays on the node for a week. An ending worker can still be ended by force; an ended one is answered as it is.
+ */
+export const endWorkerResource = <ThrowOnError extends boolean = false>(options: () => Options<EndWorkerData, ThrowOnError> | undefined) => httpResource<EndWorkerResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? endWorkerRequest(opts) : undefined;
 });

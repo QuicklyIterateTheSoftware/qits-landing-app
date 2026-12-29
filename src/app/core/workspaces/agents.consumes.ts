@@ -46,6 +46,8 @@ export const LEFT_OUT_FIELDS: ReadonlySet<string> = new Set([
   // nodes-control has its container on one.
   'home',
   'node',
+  'askedAt',
+  'keptBecause',
 ]);
 
 /**
@@ -130,6 +132,8 @@ export const LIST_SLOT_AGENTS = [
   'agents[].adhoc',
   'agents[].leader',
   'agents[].host',
+  'agents[].removal.askedAt',
+  'agents[].removal.keptBecause',
 ] as const;
 
 /** The agents a slot hosts, as `SLOT_AGENTS` answers them. */
@@ -207,6 +211,8 @@ export const GET_AGENT = [
   'adhoc',
   'leader',
   'host',
+  'removal.askedAt',
+  'removal.keptBecause',
   'agentConfigurationError',
 ] as const;
 

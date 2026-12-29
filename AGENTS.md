@@ -478,11 +478,13 @@ over `ui/components/adhoc-mark/`): "you", the leader's username where qits-idp l
 the subject. qits-workspaces refuses the agent's verbs, Discard and the container's verbs for one. Its
 leader gets `patterns/workspaces/adhoc-actions/` instead (qits-5586, `core/workspaces/adhoc-actions.operations.ts`):
 Stop and Remove, on the agent's page for it and on the workspace's for all its agents, with which the
-workspace ends. Only the `qits` CLI creates or starts one, so a stopped one names the command. For anybody but the leader these, the tabs, Prompt agent, the start's
+workspace ends. A refused Remove offers "The agent resolves it" first (qits-5852): the agent pushes or
+discards what is left, qits-workspaces removes it then, and the agent's `removal` says that this goes on
+("Keep it" calls it off) or why the agent stayed. Only the `qits` CLI creates or starts one, so a stopped one names the command. For anybody but the leader these, the tabs, Prompt agent, the start's
 log and the harness setup are not either, and a line says why. It uses no slot. An agent of no item
-goes by its `name`. qits-workspaces' golden masters hold no ad-hoc agent or workspace in the
-operations this app reads, so these pages have no screenshot of one and no pact binds `adhoc`,
-`leader` and `host` (`LEFT_OUT_FIELDS`); plain specs use `src/testing/adhoc.ts`.
+goes by its `name`. qits-workspaces records an ad-hoc agent for `getAgent` alone, with a removal its
+leader asked for, so the pact binds `adhoc` and `removal` there; no pact binds `leader` and `host`
+(`LEFT_OUT_FIELDS`), and these pages have no screenshot of one. Plain specs use `src/testing/adhoc.ts`.
 An admin agent (`admin`, qits-5065) holds the role `qits:admin-agent`, which gives admin work and no
 Docker access; only the `qits` CLI starts one. Every agent row, the agent page, the agents menu and
 the workspaces made for admin agents show `ui/components/admin-mark/`. No golden master holds one, so

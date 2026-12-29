@@ -17,6 +17,12 @@ const STOPPED = () => workspacesGoldenMaster(WAITING, 'stopAdhocAgent');
 const REMOVED = () => workspacesGoldenMaster(WAITING, 'removeAdhocAgent');
 /** 409, work that was not pushed. */
 const LEFTOVER = () => workspacesGoldenMaster('a running adhoc agent', 'removeAdhocAgent');
+const RESOLVING = () => workspacesGoldenMaster('a running adhoc agent', 'resolveAdhocRemoval');
+const KEPT = () =>
+  workspacesGoldenMaster(
+    'an adhoc agent that resolves its work before its removal',
+    'keepAdhocAgent',
+  );
 const conflict = { status: 409, statusText: 'Conflict' };
 
 describe('AdhocActions', () => {
@@ -208,5 +214,62 @@ describe('AdhocActions', () => {
     await press('Remove anyway');
     await answer('DELETE', at('a1', '?force=true'), REMOVED());
     expect(changed()).toBe(2);
+  });
+
+  it('has the agent resolve its work instead of losing it (qits-5852)', async () => {
+    const { press, answer, text, labels, list, changed } = render([fox]);
+    await press('Remove');
+    await press('Confirm remove?');
+    await answer('DELETE', at('a1', '?force=false'), LEFTOVER(), conflict);
+    expect(labels()).toEqual(['The agent resolves it', 'Remove anyway', 'Cancel']);
+    await press('The agent resolves it');
+    await answer('POST', at('a1', '/removal'), RESOLVING());
+    expect(labels()).not.toContain('Remove anyway');
+    expect(changed()).toBe(2);
+    list([{ ...fox, removal: { askedAt: '2026-12-29T10:00:00Z' } }]);
+    expect(text()).toContain(
+      'fox resolves what is not pushed, and is removed once nothing is left',
+    );
+  });
+
+  it('calls that removal off (qits-5852)', async () => {
+    const { press, answer, changed } = render([
+      { ...fox, removal: { askedAt: '2026-12-29T10:00:00Z' } },
+      owl,
+    ]);
+    await press('Keep it');
+    await answer('DELETE', at('a1', '/removal'), KEPT());
+    expect(changed()).toBe(1);
+  });
+
+  it('says why an agent stayed after all (qits-5852)', () => {
+    const { text, labels } = render([
+      { ...fox, removal: { askedAt: '2026-12-29T10:00:00Z', keptBecause: 'it was stopped' } },
+    ]);
+    expect(text()).toContain('fox was not removed: it was stopped.');
+    expect(labels()).not.toContain('Keep it');
+  });
+
+  it('offers only what is possible to an agent that can resolve nothing (qits-5852)', async () => {
+    const { press, answer, labels, text } = render([owl, fox]);
+    await press('Remove');
+    await press('Confirm remove?');
+    await answer('DELETE', at('a2', '?force=false'), LEFTOVER(), conflict); // it is stopped
+    const away = { code: 'AGENT_DAEMON_UNREACHABLE', message: 'Its daemon does not answer.' };
+    await answer('DELETE', at('a1', '?force=false'), away, conflict);
+    expect(labels()).toEqual(['Remove anyway', 'Cancel']);
+    expect(text()).toContain('Its daemon does not answer.');
+  });
+
+  it('says why the agent could not be told, and still offers the rest (qits-5852)', async () => {
+    const { press, answer, labels, text } = render([fox]);
+    await press('Remove');
+    await press('Confirm remove?');
+    await answer('DELETE', at('a1', '?force=false'), LEFTOVER(), conflict);
+    await press('The agent resolves it');
+    const limit = { code: 'ADHOC_CANNOT_RESOLVE', message: 'It waits for the weekly limit.' };
+    await answer('POST', at('a1', '/removal'), limit, conflict);
+    expect(text()).toContain('It waits for the weekly limit.');
+    expect(labels()).toEqual(['Remove anyway', 'Cancel']);
   });
 });

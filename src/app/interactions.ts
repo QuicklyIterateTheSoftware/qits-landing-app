@@ -1751,6 +1751,13 @@ export const INTERACTIONS = {
    * each agent of an ad-hoc workspace; "Remove anyway" sends a refused one again with `force`.
    */
   'remove-adhoc-agent': 'Remove on an ad-hoc agent removes it, or says why the service refused',
+  /**
+   * `adhoc-actions.ts` via `ADHOC_RESOLVE` (qits-5852): "The agent resolves it" on a refused removal
+   * has the agent push or discard what is left; qits-workspaces removes it after that.
+   */
+  'resolve-adhoc-agent': 'An ad-hoc agent resolves its leftover work before its removal',
+  /** `adhoc-actions.ts` via `ADHOC_KEEP` (qits-5852): "Keep it" calls that removal off. */
+  'keep-adhoc-agent': 'Keep it calls off the removal of an ad-hoc agent',
   /** `container-actions.ts` via `CONTAINER_ENSURE`: Start on a slot's container. */
   'start-workspace-container': 'Start on a workspace slot brings its container up',
   /**

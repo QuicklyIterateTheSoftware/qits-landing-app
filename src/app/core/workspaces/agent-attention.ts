@@ -17,7 +17,8 @@ export type AttentionCode =
   | 'IDLE_NO_WAIT'
   | 'WAIT_OVERDUE'
   | 'TARGET_LOGIN_ABSENT'
-  | 'MESSAGE_UNHEARD';
+  | 'MESSAGE_UNHEARD'
+  | 'DIALOG_OPEN';
 
 /**
  * What a wait waits on. A `BRANCH` wait (qits-1721) and a `TIMER` (qits-2309) read as their label,

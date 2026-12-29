@@ -50,13 +50,19 @@ export type AgentDto = {
     waitingOn: string | null;
     waitingOnSince: string | null;
     /**
-     * True while a message for the agent was not heard yet, also while it works or is stopped; `waitingOn` names the message only once the agent waits. Left out otherwise.
+     * True while a message for the agent was not heard yet, also while it works or is stopped; `waitingOn` names the message only once the agent waits, or for an ad-hoc agent once it was typed and not heard for a while. Left out otherwise.
      */
     messageUnheard?: boolean;
     /**
      * Why its daemon holds that message, as it last answered: STARTING, DIALOG, DRAFT, LINE_BUSY, WORKING, MENU or BACKGROUND_WORK; a newer daemon may answer others. Left out when the message is not held or no reason is known.
      */
     messageHeldReason?: string;
+    /**
+     * Since when a goal is due for an agent that leads its own items: the platform's message that asks it to bring its items to VERIFIED. It is sent once the agent has been idle for a while, if an item can go on then. Left out when none is due, and until the time for the next one after a goal.
+     */
+    goalDueSince?: string;
+    waitsForQuota?: WaitsForQuota;
+    removal?: AgentRemoval;
     lastActivityAt: string | null;
     createdAt: Instant;
     obsoleteAt: string | null;
@@ -231,6 +237,29 @@ export type ClaimedLeaseSpec = {
     };
 };
 
+export type RemovedAdhocLease = {
+    leaseId: string;
+    /**
+     * The label of the workspace that was removed, such as ws-18.
+     */
+    workspaceId: string;
+};
+
+export type RemovedAdhocLeases = {
+    removed: Array<RemovedAdhocLease>;
+};
+
+export type RemovedAdhocLeasesRequest = {
+    /**
+     * The claimant of the claims.
+     */
+    claimant: string;
+    /**
+     * At most 100. One that is no lease's id is left out of the answer.
+     */
+    leaseIds: Array<string>;
+};
+
 export type ReportAdhocLeaseRequest = {
     /**
      * The claimant of the claim.
@@ -248,6 +277,25 @@ export type ReportAdhocLeaseRequest = {
      * The container's exit code, for EXITED, FAILED and ENDED.
      */
     exitCode?: number | null;
+};
+
+/**
+ * The removal that an ad-hoc agent's leader asked for, with the agent resolving first what it has that is not pushed. Left out when none is asked for.
+ */
+export type AgentRemoval = {
+    askedAt: Instant;
+    /**
+     * Why the agent stayed, in words: the removal is over. Left out while it goes on.
+     */
+    keptBecause?: string;
+};
+
+/**
+ * One of the two: the agent is removed, or it was told to resolve what it has and is removed after that.
+ */
+export type AskedAdhocRemoval = {
+    removed?: AdhocRemoval;
+    agent?: AdhocAgentDto;
 };
 
 export type AdhocRemoval = {
@@ -326,7 +374,7 @@ export type DeclareWaitRequest = {
      */
     statuses?: Array<string>;
     /**
-     * The agent whose waits these are: the work item it works on (qits-123), or its own id. Not with `desk`. Default: the holder the caller's token belongs to.
+     * The agent whose waits these are: a work item (qits-123) that it was dispatched on or holds, or its own id. Not with `desk`. Default: the holder the caller's token belongs to.
      */
     agent?: string;
     /**
@@ -392,7 +440,7 @@ export type ProjectAgentToken = {
      */
     context: string;
     /**
-     * The work item of a refinement session, which must name one; no other agent may
+     * The work item of a refinement session, which must name one, of any project; no other agent may
      */
     entity?: string;
 };
@@ -407,10 +455,30 @@ export type ProjectAgent = {
     state: 'RUNNING' | 'STOPPED';
     token: ProjectAgentToken;
     /**
-     * The session a new agent resumes. A known agent keeps its own
+     * The session a new agent resumes. A known agent keeps its own, and one that was ended by `endSession` is never resumed
      */
     sessionId?: string;
+    endSession?: EndSession;
 };
+
+/**
+ * Asks for a new, empty conversation of the agent: this session ends at a safe moment, and the same agent starts again without one. State it again until it is done; left out, a request that was not carried out is withdrawn. For an agent that has another session, or none, there is nothing to do
+ */
+export type EndSession = {
+    /**
+     * The session to end
+     */
+    sessionId: string;
+    /**
+     * When it was asked for first. From 3 hours after it on, the first idle moment is taken; before, the agent must have been idle for 5 minutes
+     */
+    askedAt: string;
+};
+
+/**
+ * Why a session that shall end has not ended yet: a turn, background work, an open dialog, a half-typed prompt, a message the agent has not taken, idle for less than 5 minutes, the harness starts, the agent is not running, the daemon runs another session, a key or a command is on its way to the prompt, the daemon does not answer, the daemon is too old for it
+ */
+export type EndSessionWait = 'WORKING' | 'BACKGROUND_WORK' | 'DIALOG' | 'DRAFT' | 'UNHEARD_MESSAGE' | 'NOT_QUIET_YET' | 'STARTING' | 'NOT_RUNNING' | 'OTHER_SESSION' | 'LINE_BUSY' | 'DAEMON_UNREACHABLE' | 'DAEMON_TOO_OLD';
 
 export type ProjectAgents = {
     projectSlug: string;
@@ -425,7 +493,7 @@ export type ProjectAgents = {
      */
     repositoryId?: string;
     /**
-     * Every project agent the project wants; one left out is removed
+     * Every project agent the project wants; one left out is removed. One that cannot be applied is skipped, which removes nobody
      */
     agents: Array<ProjectAgent>;
 };
@@ -452,13 +520,17 @@ export type ProjectAgentView = {
      */
     messageUnheard: boolean;
     startRefusal: string | null;
+    /**
+     * What the session that `endSession` names still waits for; null when nothing is asked for, or it is done
+     */
+    endSessionWaitsFor: EndSessionWait | null;
 };
 
 export type ProjectAgentAnswer = {
     agentId: string;
     sessionId: string | null;
     /**
-     * What it said since its last prompt; null while there is nothing
+     * What it said since its last prompt; null while there is nothing. Of a very long answer the newest part, below a line that says so
      */
     text: string | null;
     /**
@@ -476,9 +548,7 @@ export type AgentImage = {
     path: string;
 };
 
-export type AgentKind = 'WORK' | 'STANDING' | 'ADHOC' | 'PROJECT';
-
-export type AgentLaunch = 'SCHEDULED' | 'SKIPPED_RUNNING' | 'QUEUED';
+export type AgentKind = 'WORK' | 'STANDING' | 'ADHOC' | 'PROJECT' | 'WORKER';
 
 export type AgentPhase = 'QUEUED' | 'PROVISIONING' | 'STARTING' | 'READY';
 
@@ -516,6 +586,9 @@ export type ArchivedSessionDto = {
     sessionId: string;
     startedAt: string | null;
     endedAt: string | null;
+    /**
+     * Its messages. For a while after a release that counts anew, those counted so far.
+     */
     messageCount: number;
     subagents: Array<ArchivedSubagentDto>;
 };
@@ -528,7 +601,7 @@ export type ArchivedSubagentDto = {
 };
 
 export type Attention = {
-    code: 'WAIT_SUBJECT_PASSED' | 'BLOCKED_NO_DESK' | 'IDLE_NO_WAIT' | 'WAIT_OVERDUE' | 'TARGET_LOGIN_ABSENT' | 'MESSAGE_UNHEARD';
+    code: 'WAIT_SUBJECT_PASSED' | 'BLOCKED_NO_DESK' | 'IDLE_NO_WAIT' | 'WAIT_OVERDUE' | 'TARGET_LOGIN_ABSENT' | 'MESSAGE_UNHEARD' | 'DIALOG_OPEN';
     reason: string | null;
     since: string | null;
     waitId: string | null;
@@ -574,36 +647,6 @@ export type CapturedWork = {
 export type CleanupBranchRequest = {
     branch: string;
     result?: string;
-};
-
-export type CreateAgentRequest = {
-    /**
-     * The slug of the repository's project. `repositoryName` needs it, as names are unique only within a project.
-     */
-    projectSlug?: string;
-    /**
-     * The repository: its name in the project `projectSlug`. Either this or `repositoryId` must be given.
-     */
-    repositoryName?: string;
-    /**
-     * The repository: its technical id, or its name where only one project has it. Give `projectSlug` and `repositoryName` instead; where this is given too, it decides.
-     *
-     * @deprecated
-     */
-    repositoryId?: string;
-    /**
-     * The work item: its qualified id (qits-123).
-     */
-    workId: string;
-    /**
-     * The item's qualified id; it may be left out. Another item's is HTTP 400.
-     */
-    entityId?: string | null;
-    kind?: string;
-    wrapperBranch?: string;
-    admin?: boolean;
-    harness?: AgentHarness;
-    instruction?: string | null;
 };
 
 export type CreateProjectAgentWaitRequest = {
@@ -696,53 +739,6 @@ export type DiscardAgentRequest = {
 
 export type DiscardWorkspaceRequest = {
     result?: string;
-};
-
-export type Dispatch = {
-    agent: AgentDto;
-    fresh: boolean;
-    agentLaunch: AgentLaunch;
-    agentIdentity: string | null;
-};
-
-export type DispatchAgentRequest = {
-    /**
-     * The slug of the repository's project. `repositoryName` needs it, as names are unique only within a project.
-     */
-    projectSlug?: string;
-    /**
-     * The repository: its name in the project `projectSlug`. Either this or `repositoryId` must be given.
-     */
-    repositoryName?: string;
-    /**
-     * The repository: its technical id, or its name where only one project has it. Give `projectSlug` and `repositoryName` instead; where this is given too, it decides.
-     *
-     * @deprecated
-     */
-    repositoryId?: string;
-    wrapperBranch: string;
-    /**
-     * The work item: its qualified id (qits-123).
-     */
-    workId: string;
-    /**
-     * The item's qualified id; it may be left out. Another item's is HTTP 400.
-     */
-    entityId?: string | null;
-    entityTitle?: string | null;
-    entityStatus?: string | null;
-    entityBlocked?: boolean;
-    /**
-     * The ticket: its qualified id (qits-123).
-     */
-    ticketId?: string | null;
-    /**
-     * The epic: its qualified id (qits-123).
-     */
-    epicId?: string | null;
-    admin?: boolean;
-    harness?: AgentHarness;
-    instruction?: string | null;
 };
 
 export type EntityMark = {
@@ -860,15 +856,15 @@ export type WorkspaceCapacityTarget = {
     home: 'lease' | 'node';
     held: number;
     /**
-     * A node: its room divided by memoryMb, rounded down: freeMb, or on a qits-system target the smaller of freeMb and partitionMb; 0 when it cannot take a container now.
+     * A node: its room divided by memoryMb, rounded down: freeMb, or on a qits-system target the smaller of freeMb and partitionMb; 0 when it cannot take a container now. Where the memory percentages of nodes-control apply (qits-5808): what the workspaces may still use there, divided by memoryMb.
      */
     grantable: number;
     /**
-     * A node: its available memory less what the containers there may still take up to their limits, as nodes-control counts it. Null for a lease target, and for a node whose memory is not known now.
+     * A node: its available memory less what the containers there may still take up to their limits, as nodes-control counts it. Where the memory percentages apply: what nodes-control has free for containers, whoever asks. Null for a lease target, and for a node whose memory is not known now.
      */
     freeMb: number | null;
     /**
-     * A node that is also a qits-system target: what it keeps for qits-system, which does not see the containers of nodes-control: its release budget (releaseMemory.total, read as MiB) and its node reserve (memory.nodeMemoryReserveBytes). Null for a lease target, a node that is no target, and a node whose memory or reserve is not known now.
+     * A node that is also a qits-system target: what it keeps for qits-system, which does not see the containers of nodes-control: its release budget (releaseMemory.total, read as MiB) and its node reserve (memory.nodeMemoryReserveBytes). Null for a lease target, a node that is no target, a node whose memory or reserve is not known now, and one where the memory percentages of nodes-control apply.
      */
     releaseReserveMb: number | null;
     /**
@@ -876,7 +872,7 @@ export type WorkspaceCapacityTarget = {
      */
     partitionMb: number | null;
     /**
-     * Why it grants no more; empty when it does.
+     * Why it grants no more; empty when it does. Where the memory percentages of nodes-control apply it says how much the workspaces may use there, and whether that or the memory of the node is the reason.
      */
     detail: string;
 };
@@ -1047,8 +1043,45 @@ export type ResolveReleasedBranchRequest = {
     result?: string;
 };
 
-export type Response = {
+/**
+ * One part of a session's transcript, or of one of its subagents'.
+ */
+export type TranscriptPart = {
+    /**
+     * The part's lines, oldest first, each the harness's own JSON line. A line that does not fit in `bytes` on its own stands as `{"type":"qits_line_cut","bytes":<its length>,"start":<its first 512 bytes>}`. May be empty while `older` is set.
+     */
     lines: Array<string>;
+    /**
+     * What to send as `before` for the next older part; null when this part reaches the start. It stays valid while the session grows.
+     */
+    older: string | null;
+    /**
+     * How long the whole transcript is now, in bytes.
+     */
+    size: number;
+};
+
+export type AgentUsageDto = {
+    /**
+     * When the first message was counted. Null when none was.
+     */
+    countedSince: string | null;
+    models: Array<ModelUsageDto>;
+};
+
+export type ModelUsageDto = {
+    /**
+     * Null for the messages that name no model.
+     */
+    model: string | null;
+    messages: number;
+    /**
+     * Without the tokens written to and read from the cache.
+     */
+    inputTokens: number;
+    outputTokens: number;
+    cacheCreationTokens: number;
+    cacheReadTokens: number;
 };
 
 export type Response1 = {
@@ -1575,6 +1608,219 @@ export type WorkspaceRuntimeStatus = 'RUNNING' | 'STOPPED' | 'PROVISIONING' | 'F
 
 export type WorkspaceStatus = 'ACTIVE' | 'INTEGRATED' | 'ABANDONED';
 
+export type CreateWorkerRequest = {
+    /**
+     * What it is told first.
+     */
+    prompt: string;
+    /**
+     * Names the request, for ever. Sent again with it, the request is answered with the worker that it made the first time, also an ended one, and makes none.
+     */
+    requestKey?: string | null;
+    /**
+     * How many workers may share one workspace, and its memory (qits-5553). Without it 1: the worker gets a workspace of its own. With more it joins the oldest worker workspace that has a free place, and gets one of its own when there is none. Only that needs room on a node. A lower number than before ends nobody.
+     */
+    workersPerWorkspace?: number | null;
+    /**
+     * The harness it runs, for as long as it lives (qits-5618). Without it CLAUDE. A request that is sent again with its requestKey keeps the harness of the worker it made.
+     */
+    harness?: AgentHarness | null;
+};
+
+export type EndWorkerRequest = {
+    /**
+     * Why it ends, for the people who read the list
+     */
+    reason?: string | null;
+    /**
+     * End it now, without its handover and whatever it left: for a worker that does not answer.
+     */
+    force?: boolean | null;
+};
+
+/**
+ * STARTED: its harness never ran yet. WORKING: it ran. ENDING: its end was asked for, there is no way back. ENDED: it is removed, and its workspace is discarded.
+ */
+export type WorkerState = 'STARTED' | 'WORKING' | 'ENDING' | 'ENDED';
+
+export type Worker = {
+    /**
+     * The agent's id: an item is assigned to the worker by it.
+     */
+    id: string;
+    /**
+     * worker-<n>; no two workers ever have one name.
+     */
+    name: string;
+    harness: AgentHarness;
+    state: WorkerState;
+    createdAt: string;
+    createdBy: string;
+    /**
+     * When its harness was first seen to run
+     */
+    workingAt: string | null;
+    endingAt: string | null;
+    endingBy: string | null;
+    endingReason: string | null;
+    /**
+     * Why an ENDING worker has not ended yet, such as work that never reached the git host.
+     */
+    heldBecause: string | null;
+    /**
+     * What an end by force left behind and where it stays, or why that is not known.
+     */
+    leftOver: string | null;
+    endedAt: string | null;
+    /**
+     * The items it holds, as this service knows them: those assigned to it that are not DONE or DROPPED. An item that is VERIFIED is still among them; qits-projects knows the statuses.
+     */
+    openItems: Array<string>;
+    workspaceId: number | null;
+    node: string | null;
+    /**
+     * Its workspace's
+     */
+    runtimeStatus: WorkspaceRuntimeStatus | null;
+    /**
+     * Its workspace's daemon is connected to this service
+     */
+    connected: boolean;
+    runState: AgentRunState;
+    /**
+     * What its harness does, as its daemon reports it
+     */
+    activity: AgentActivityState | null;
+    waitingSince: string | null;
+    lastActivityAt: string | null;
+    startRefusal: string | null;
+    waitsForQuota?: WaitsForQuota;
+};
+
+/**
+ * The agent's harness stopped at a usage limit of its provider and waits for the reset (qits-5705). Nothing is typed into it meanwhile. Left out when it does not wait for that.
+ */
+export type WaitsForQuota = {
+    since: string;
+    /**
+     * When the limit resets, null while that is not known.
+     */
+    until: string | null;
+    /**
+     * Which limit it is, null when that is not known.
+     */
+    window: QuotaWindow | null;
+};
+
+/**
+ * The window of a usage limit.
+ */
+export type QuotaWindow = 'FIVE_HOUR' | 'WEEKLY';
+
+/**
+ * What an agent's harness says of its provider's usage limits. Any other member is ignored, and neither stored nor logged.
+ */
+export type QuotaReport = {
+    /**
+     * The harness's session.
+     */
+    sessionId: string;
+    /**
+     * The model the session uses.
+     */
+    model?: string | null;
+    limits: Array<ReportedLimit>;
+};
+
+export type ReportedLimit = {
+    /**
+     * The group of models it is for: gemini or 3p of AGY. None for every other harness.
+     */
+    group?: string | null;
+    /**
+     * FIVE_HOUR or WEEKLY. A limit with another window or group is ignored.
+     */
+    window: string;
+    usedPercent: number;
+    /**
+     * Null when the harness does not say it, as of a limit that nobody uses.
+     */
+    resetsAt?: string | null;
+    /**
+     * How long before this report the session first saw this value: an idle session repeats an old one. It is an age, so that the clocks of two nodes need not agree. The value that was seen last counts, also a lower one. Without it the higher value counts within one window.
+     */
+    ageSeconds?: number | null;
+};
+
+export type Quotas = {
+    /**
+     * The newest value of each limit that was ever reported, by harness, group and window.
+     */
+    quotas: Array<ProviderQuota>;
+    /**
+     * The harnesses whose limits were reported.
+     */
+    harnesses: Array<HarnessQuotaGroup>;
+};
+
+export type ProviderQuota = {
+    harness: AgentHarness;
+    /**
+     * The group of models it is for: gemini or 3p of AGY, else null.
+     */
+    group: string | null;
+    window: QuotaWindow;
+    /**
+     * 0 to 100, as it was reported. Once resetsAt has passed, or the length of the window since reportedAt where that is null, nothing is known to be used.
+     */
+    usedPercent: number;
+    resetsAt: string | null;
+    /**
+     * When a session first saw the value, or when it was reported where the report did not say that.
+     */
+    reportedAt: string;
+};
+
+export type HarnessQuotaGroup = {
+    harness: AgentHarness;
+    /**
+     * The group of the model that its workers use: that of the newest report of a worker, else of any agent of the harness. Null for a harness without groups, and when no report named a model.
+     */
+    group: string | null;
+};
+
+export type QuotaHistory = {
+    entries: Array<ProviderQuota>;
+};
+
+export type WorkerList = {
+    /**
+     * Workers can be created (QITS_WORKSPACES_WORKERS_ENABLED).
+     */
+    enabled: boolean;
+    workers: Array<Worker>;
+};
+
+/**
+ * The most lines of the transcript to read, 1 to 2000.
+ */
+export type TranscriptLimit = number;
+
+/**
+ * The most bytes of lines to answer, counted as they are written in the answer, 16384 to 3145728. The answer is at most 16 KiB longer.
+ */
+export type TranscriptBytes = number;
+
+/**
+ * Read the part that ends here: `older` of the part read before. Without it, the newest part.
+ */
+export type TranscriptBefore = string;
+
+/**
+ * Read this subagent's transcript instead of the session's own: an `agentId` of the session's `subagents`. Its first line is its `qits_agent_meta` line.
+ */
+export type TranscriptSubagent = string;
+
 export type ListAdhocAgentsData = {
     body?: never;
     path?: never;
@@ -1629,7 +1875,7 @@ export type CreateAdhocAgentErrors = {
      */
     404: ApiError;
     /**
-     * ADHOC_NAME_TAKEN: the name is used, or too close to another agent's. ADHOC_WORKSPACE_OF_OTHER_PROJECT. ADHOC_STILL_STOPPING.
+     * ADHOC_NAME_TAKEN: the name is used, or too close to another agent's. ADHOC_WORKSPACE_OF_OTHER_PROJECT. ADHOC_STILL_STOPPING. ADHOC_LEADER_GONE: the caller was deleted at qits-idp, so the agent gets no token; none is created.
      */
     409: ApiError;
     /**
@@ -1684,7 +1930,7 @@ export type RemoveAdhocAgentErrors = {
      */
     401: unknown;
     /**
-     * ADHOC_PERSON_ONLY: not a person's own CLI sign-in. ADHOC_NOT_LEADER: another person leads it.
+     * ADHOC_PERSON_ONLY: not a person's own sign-in. ADHOC_NOT_LEADER: another person leads it.
      */
     403: ApiError;
     /**
@@ -1750,6 +1996,90 @@ export type GetAdhocAgentResponses = {
 
 export type GetAdhocAgentResponse = GetAdhocAgentResponses[keyof GetAdhocAgentResponses];
 
+export type KeepAdhocAgentData = {
+    body?: never;
+    path: {
+        /**
+         * The agent, by its id or its name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/workspaces/api/adhoc/agents/{id}/removal';
+};
+
+export type KeepAdhocAgentErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * ADHOC_PERSON_ONLY: not a person's own sign-in. ADHOC_NOT_LEADER: another person leads it.
+     */
+    403: ApiError;
+    /**
+     * No such ad-hoc agent.
+     */
+    404: ApiError;
+    /**
+     * The name names several agents.
+     */
+    409: ApiError;
+};
+
+export type KeepAdhocAgentError = KeepAdhocAgentErrors[keyof KeepAdhocAgentErrors];
+
+export type KeepAdhocAgentResponses = {
+    /**
+     * The agent stays.
+     */
+    200: AdhocAgentDto;
+};
+
+export type KeepAdhocAgentResponse = KeepAdhocAgentResponses[keyof KeepAdhocAgentResponses];
+
+export type ResolveAdhocRemovalData = {
+    body?: never;
+    path: {
+        /**
+         * The agent, by its id or its name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/workspaces/api/adhoc/agents/{id}/removal';
+};
+
+export type ResolveAdhocRemovalErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * ADHOC_PERSON_ONLY: not a person's own sign-in. ADHOC_NOT_LEADER: another person leads it.
+     */
+    403: ApiError;
+    /**
+     * No such ad-hoc agent.
+     */
+    404: ApiError;
+    /**
+     * ADHOC_CANNOT_RESOLVE: it has work that is not pushed, and is stopped or waits for a usage limit, so it cannot resolve it. AGENT_DAEMON_UNREACHABLE: its daemon cannot be asked. Nothing is changed.
+     */
+    409: ApiError;
+};
+
+export type ResolveAdhocRemovalError = ResolveAdhocRemovalErrors[keyof ResolveAdhocRemovalErrors];
+
+export type ResolveAdhocRemovalResponses = {
+    /**
+     * The agent is removed, or resolves what it has.
+     */
+    200: AskedAdhocRemoval;
+};
+
+export type ResolveAdhocRemovalResponse = ResolveAdhocRemovalResponses[keyof ResolveAdhocRemovalResponses];
+
 export type StartAdhocAgentData = {
     body?: never;
     path: {
@@ -1776,7 +2106,7 @@ export type StartAdhocAgentErrors = {
      */
     404: ApiError;
     /**
-     * ADHOC_STILL_STOPPING: the workspace's last container is still stopping; ask again in a moment.
+     * ADHOC_STILL_STOPPING: the workspace's last container is still stopping; ask again in a moment. ADHOC_LEADER_GONE: the caller was deleted at qits-idp, so the agent gets no token and does not start.
      */
     409: ApiError;
     /**
@@ -1808,7 +2138,12 @@ export type StopAdhocAgentData = {
          */
         id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The run to stop, by its commandId. When the agent runs with another one by now, or starts again, nothing is stopped (409 ADHOC_OTHER_RUN). Without it, whatever runs is stopped.
+         */
+        command?: string;
+    };
     url: '/workspaces/api/adhoc/agents/{id}/stop';
 };
 
@@ -1818,7 +2153,7 @@ export type StopAdhocAgentErrors = {
      */
     401: unknown;
     /**
-     * ADHOC_PERSON_ONLY: not a person's own CLI sign-in. ADHOC_NOT_LEADER: another person leads it.
+     * ADHOC_PERSON_ONLY: not a person's own sign-in. ADHOC_NOT_LEADER: another person leads it.
      */
     403: ApiError;
     /**
@@ -1826,7 +2161,7 @@ export type StopAdhocAgentErrors = {
      */
     404: ApiError;
     /**
-     * It cannot be done now, or the name names several
+     * ADHOC_OTHER_RUN: the run that command names is over, and the agent was started again; nothing is stopped. Else it cannot be done now, or the name names several.
      */
     409: ApiError;
 };
@@ -1900,6 +2235,43 @@ export type ReplaceAdhocAgentResponses = {
 };
 
 export type ReplaceAdhocAgentResponse = ReplaceAdhocAgentResponses[keyof ReplaceAdhocAgentResponses];
+
+export type ListRemovedAdhocLeasesData = {
+    body: RemovedAdhocLeasesRequest;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/adhoc/leases/removed';
+};
+
+export type ListRemovedAdhocLeasesErrors = {
+    /**
+     * No claimant, or too many leases.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * ADHOC_PERSON_ONLY: the caller is not a person with their own CLI sign-in.
+     */
+    403: ApiError;
+    /**
+     * The request body is too large.
+     */
+    413: ApiError;
+};
+
+export type ListRemovedAdhocLeasesError = ListRemovedAdhocLeasesErrors[keyof ListRemovedAdhocLeasesErrors];
+
+export type ListRemovedAdhocLeasesResponses = {
+    /**
+     * The leases whose workspace was removed by its leader.
+     */
+    200: RemovedAdhocLeases;
+};
+
+export type ListRemovedAdhocLeasesResponse = ListRemovedAdhocLeasesResponses[keyof ListRemovedAdhocLeasesResponses];
 
 export type ClaimAdhocLeaseData = {
     body: ClaimAdhocLeaseRequest;
@@ -2003,55 +2375,6 @@ export type ReportAdhocLeaseResponses = {
 
 export type ReportAdhocLeaseResponse = ReportAdhocLeaseResponses[keyof ReportAdhocLeaseResponses];
 
-export type DispatchAgentData = {
-    body: DispatchAgentRequest;
-    path?: never;
-    query?: never;
-    url: '/workspaces/api/agent-dispatches';
-};
-
-export type DispatchAgentErrors = {
-    /**
-     * A blank repository, wrapper branch or work item, a branch git will not take, or `admin: true` (admin agents come only from `POST /workspaces/api/agents`).
-     */
-    400: ApiError;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * A `qits:desk` or `qits:desk-admin` caller, not the platform's delivery desk, whose token's `project` claim is not the repository's project. Nothing was created.
-     */
-    403: ApiError;
-    /**
-     * No such repository. Nothing was created.
-     */
-    404: ApiError;
-    /**
-     * It cannot be done now, or the name names several
-     */
-    409: ApiError;
-    /**
-     * The body is too large
-     */
-    413: ApiError;
-    /**
-     * A service this one needs is not there
-     */
-    503: ApiError;
-};
-
-export type DispatchAgentError = DispatchAgentErrors[keyof DispatchAgentErrors];
-
-export type DispatchAgentResponses = {
-    /**
-     * Dispatched. `fresh:false` means the work item already had an ACTIVE agent and it was answered — a re-press, not an error. `agentLaunch` is SCHEDULED (the agent has a workspace and starts, or hears the instruction, once its daemon answers), SKIPPED_RUNNING (it was already running; the instruction was not sent) or QUEUED (no workspace slot is free; `agent.workspaceRowId` is null until one is). `agentIdentity` is the subject of the agent's own credential; null while it holds none.
-     */
-    200: Dispatch;
-};
-
-export type DispatchAgentResponse = DispatchAgentResponses[keyof DispatchAgentResponses];
-
 export type MarkAgentDispatchBlockedData = {
     body: MarkBlockedRequest;
     path?: never;
@@ -2139,7 +2462,7 @@ export type DeliverAgentTurnError = DeliverAgentTurnErrors[keyof DeliverAgentTur
 
 export type DeliverAgentTurnResponses = {
     /**
-     * Answered. `agentId: null` means no agent works on the item: nothing was said and nothing created — a normal outcome. Otherwise one of `delivered` (queued for the running agent: said once it is not busy, or after the launch window) or `launched` (its first turn once it starts, or a turn that starts its stopped workspace again). A STOPPED agent is not started by this door (qits-1970): the turn waits on it until a person prompts or restarts it or the item is dispatched again (qits-1973), answered `delivered` and neither `launched` nor `resumed`.
+     * Answered. `agentId: null` means no agent works on the item: nothing was said and nothing created — a normal outcome. Otherwise one of `delivered` (queued for the running agent: said once it is not busy, or after the launch window) or `launched` (its first turn once it starts, or a turn that starts its stopped workspace again). A STOPPED agent is not started by this door (qits-1970): the turn waits on it until a person prompts or restarts it (qits-1973), answered `delivered` and neither `launched` nor `resumed`.
      */
     200: Delivery;
 };
@@ -2299,55 +2622,6 @@ export type ListAgentsResponses = {
 
 export type ListAgentsResponse = ListAgentsResponses[keyof ListAgentsResponses];
 
-export type CreateAgentData = {
-    body: CreateAgentRequest;
-    path?: never;
-    query?: never;
-    url: '/workspaces/api/agents';
-};
-
-export type CreateAgentErrors = {
-    /**
-     * No work item, or a wrapper branch git will not take.
-     */
-    400: ApiError;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * A `qits:desk` or `qits:desk-admin` caller asking for an ADMIN agent, or whose token's `project` claim is not the repository's project. Nothing was created.
-     */
-    403: ApiError;
-    /**
-     * No such repository.
-     */
-    404: ApiError;
-    /**
-     * It cannot be done now, or the name names several
-     */
-    409: ApiError;
-    /**
-     * The body is too large
-     */
-    413: ApiError;
-    /**
-     * A service this one needs is not there
-     */
-    503: ApiError;
-};
-
-export type CreateAgentError = CreateAgentErrors[keyof CreateAgentErrors];
-
-export type CreateAgentResponses = {
-    /**
-     * The agent: created, or the item's ACTIVE agent (`fresh:false`). Same answer as the dispatch door.
-     */
-    200: Dispatch;
-};
-
-export type CreateAgentResponse = CreateAgentResponses[keyof CreateAgentResponses];
-
 export type GetMeData = {
     body?: never;
     path?: never;
@@ -2381,11 +2655,52 @@ export type GetMeResponses = {
 
 export type GetMeResponse = GetMeResponses[keyof GetMeResponses];
 
+export type ReportQuotaData = {
+    body: QuotaReport;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/agents/me/quota';
+};
+
+export type ReportQuotaErrors = {
+    /**
+     * No sessionId, too many limits, or the body cannot be read.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No active agent matches this credential
+     */
+    404: ApiError;
+    /**
+     * The body is too large.
+     */
+    413: ApiError;
+};
+
+export type ReportQuotaError = ReportQuotaErrors[keyof ReportQuotaErrors];
+
+export type ReportQuotaResponses = {
+    /**
+     * The report was taken, whether or not it changed a value.
+     */
+    204: void;
+};
+
+export type ReportQuotaResponse = ReportQuotaResponses[keyof ReportQuotaResponses];
+
 export type ListAgentWaitsData = {
     body?: never;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         agentId: string;
     };
@@ -2409,7 +2724,7 @@ export type ListAgentWaitsErrors = {
      */
     401: unknown;
     /**
-     * An agent's credential reading another agent's waits.
+     * A plain agent's credential reading another agent's waits.
      */
     403: ApiError;
     /**
@@ -2437,7 +2752,7 @@ export type CreateAgentWaitData = {
     body: CreateWaitRequest;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         agentId: string;
     };
@@ -2455,7 +2770,7 @@ export type CreateAgentWaitErrors = {
      */
     401: unknown;
     /**
-     * An agent's credential acting on another agent's waits; or ADHOC_NOT_LEADER, for an ad-hoc agent that another person leads.
+     * A plain agent's credential acting on another agent's waits; or ADHOC_NOT_LEADER, for an ad-hoc agent that another person leads.
      */
     403: ApiError;
     /**
@@ -2491,7 +2806,7 @@ export type CancelAgentWaitData = {
     body?: never;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         agentId: string;
         waitId: string;
@@ -2506,7 +2821,7 @@ export type CancelAgentWaitErrors = {
      */
     401: unknown;
     /**
-     * An agent's credential cancelling another agent's wait; or ADHOC_NOT_LEADER, for an ad-hoc agent that another person leads.
+     * A plain agent's credential cancelling another agent's wait; or ADHOC_NOT_LEADER, for an ad-hoc agent that another person leads.
      */
     403: ApiError;
     /**
@@ -2534,7 +2849,7 @@ export type GetAgentData = {
     body?: never;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
     };
@@ -2576,7 +2891,7 @@ export type GetAgentActiveProcessData = {
     body?: never;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
     };
@@ -2618,7 +2933,7 @@ export type DiscardAgentData = {
     body: DiscardAgentRequest;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404. When that agent holds other open items too, only its id is taken: a work item is HTTP 409.
          */
         id: string;
     };
@@ -2644,7 +2959,7 @@ export type DiscardAgentErrors = {
      */
     404: ApiError;
     /**
-     * AGENT_BUSY (the agent is in a turn or has background work running; the message says which), AGENT_HAS_LEFTOVER_WORK (uncommitted or unpushed work, named) or AGENT_DAEMON_UNREACHABLE; nothing was removed. Send `force: true` to remove anyway.
+     * AGENT_BUSY (the agent is in a turn or has background work running; the message says which), AGENT_HAS_LEFTOVER_WORK (uncommitted or unpushed work, named) or AGENT_DAEMON_UNREACHABLE; nothing was removed. Send `force: true` to remove anyway. AGENT_HOLDS_OTHER_ITEMS: the path names a work item, and its agent holds other open items; `force` does not skip this, the agent's id does.
      */
     409: ApiError;
     /**
@@ -2672,7 +2987,7 @@ export type InterruptAgentData = {
     body?: never;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
     };
@@ -2718,7 +3033,7 @@ export type PromptAgentData = {
     body: PromptAgentRequest;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
     };
@@ -2772,7 +3087,7 @@ export type ListAgentPromptAttachmentsData = {
     body?: never;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
     };
@@ -2814,7 +3129,7 @@ export type AddAgentPromptAttachmentData = {
     body: AddAttachmentRequest;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
     };
@@ -2865,7 +3180,7 @@ export type DeleteAgentPromptAttachmentData = {
     path: {
         attachmentId: string;
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
     };
@@ -2908,7 +3223,7 @@ export type UpdateAgentPromptAttachmentData = {
     path: {
         attachmentId: string;
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
     };
@@ -2959,7 +3274,7 @@ export type GetAgentPromptAttachmentContentData = {
     path: {
         attachmentId: string;
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
     };
@@ -2995,7 +3310,7 @@ export type DeleteAgentPromptDraftData = {
     body?: never;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
     };
@@ -3037,7 +3352,7 @@ export type GetAgentPromptDraftData = {
     body?: never;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
     };
@@ -3079,7 +3394,7 @@ export type SaveAgentPromptDraftData = {
     body: SavePromptDraftRequest;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
     };
@@ -3129,7 +3444,7 @@ export type RestartAgentData = {
     body?: never;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
     };
@@ -3175,7 +3490,7 @@ export type RenewAgentTokenData = {
     body?: RenewAgentTokenRequest;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
     };
@@ -3201,7 +3516,7 @@ export type RenewAgentTokenErrors = {
      */
     404: ApiError;
     /**
-     * AGENT_REMOVED; AGENT_NO_TOKEN (the agent holds no token, it gets one on its next start); AGENT_BUSY (a turn is running or the harness works in the background: send `force: true` to stop it); AGENT_TOKEN_CHANGED (the agent's token changed meanwhile: renew again). Nothing was changed.
+     * AGENT_REMOVED; AGENT_NO_TOKEN (the agent holds no token, it gets one on its next start); AGENT_BUSY (a turn is running or the harness works in the background: send `force: true` to stop it); AGENT_TOKEN_CHANGED (the agent's token changed meanwhile: renew again); ADHOC_LEADER_GONE (the person who leads the ad-hoc agent was deleted). Nothing was changed.
      */
     409: ApiError;
     /**
@@ -3229,11 +3544,53 @@ export type RenewAgentTokenResponses = {
 
 export type RenewAgentTokenResponse = RenewAgentTokenResponses[keyof RenewAgentTokenResponses];
 
+export type GetAgentUsageData = {
+    body?: never;
+    path: {
+        /**
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/workspaces/api/agents/{id}/usage';
+};
+
+export type GetAgentUsageErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed. A `qits:agent`, `qits:desk` or `qits:desk-admin` caller reads only the agents of its token's project, unless it is the platform's delivery desk or an agent whose token names no project.
+     */
+    403: ApiError;
+    /**
+     * No such agent.
+     */
+    404: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type GetAgentUsageError = GetAgentUsageErrors[keyof GetAgentUsageErrors];
+
+export type GetAgentUsageResponses = {
+    /**
+     * The agent's sums, one entry per model, by the model's name. No entry when nothing was counted yet. They answer for a REMOVED agent too.
+     */
+    200: AgentUsageDto;
+};
+
+export type GetAgentUsageResponse = GetAgentUsageResponses[keyof GetAgentUsageResponses];
+
 export type ListAgentSessionsData = {
     body?: never;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
     };
@@ -3275,16 +3632,37 @@ export type GetAgentTranscriptData = {
     body?: never;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         id: string;
         sessionId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The most lines of the transcript to read, 1 to 2000.
+         */
+        limit?: number;
+        /**
+         * The most bytes of lines to answer, counted as they are written in the answer, 16384 to 3145728. The answer is at most 16 KiB longer.
+         */
+        bytes?: number;
+        /**
+         * Read the part that ends here: `older` of the part read before. Without it, the newest part.
+         */
+        before?: string;
+        /**
+         * Read this subagent's transcript instead of the session's own: an `agentId` of the session's `subagents`. Its first line is its `qits_agent_meta` line.
+         */
+        subagent?: string;
+    };
     url: '/workspaces/api/agents/{id}/sessions/{sessionId}/transcript';
 };
 
 export type GetAgentTranscriptErrors = {
+    /**
+     * A `limit` or `bytes` out of its range, or a `before` that is not the `older` of a part of this transcript.
+     */
+    400: ApiError;
     /**
      * Not Authorized
      */
@@ -3294,7 +3672,7 @@ export type GetAgentTranscriptErrors = {
      */
     403: ApiError;
     /**
-     * No such agent, or a session that is not this agent's: answered exactly as one that never existed.
+     * No such agent, or a session that is not this agent's: answered exactly as one that never existed. Or no such subagent.
      */
     404: ApiError;
     /**
@@ -3307,9 +3685,9 @@ export type GetAgentTranscriptError = GetAgentTranscriptErrors[keyof GetAgentTra
 
 export type GetAgentTranscriptResponses = {
     /**
-     * The session's raw JSONL lines.
+     * A part of the session's raw JSONL lines.
      */
-    200: Response;
+    200: TranscriptPart;
 };
 
 export type GetAgentTranscriptResponse = GetAgentTranscriptResponses[keyof GetAgentTranscriptResponses];
@@ -3318,7 +3696,7 @@ export type StopAgentData = {
     body?: never;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404. When that agent holds other open items too, only its id is taken: a work item is HTTP 409.
          */
         id: string;
     };
@@ -3340,7 +3718,7 @@ export type StopAgentErrors = {
      */
     404: ApiError;
     /**
-     * AGENT_REMOVED: the agent was removed.
+     * AGENT_REMOVED: the agent was removed. AGENT_HOLDS_OTHER_ITEMS: the path names a work item, and its agent holds other open items; name the agent by its id to stop it anyway.
      */
     409: ApiError;
     /**
@@ -3749,6 +4127,39 @@ export type CancelDeskWaitResponses = {
 
 export type CancelDeskWaitResponse = CancelDeskWaitResponses[keyof CancelDeskWaitResponses];
 
+export type StreamLiveData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/live';
+};
+
+export type StreamLiveErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Too many streams are open, or the service is stopping.
+     */
+    503: ApiError;
+};
+
+export type StreamLiveError = StreamLiveErrors[keyof StreamLiveErrors];
+
+export type StreamLiveResponses = {
+    /**
+     * The stream. It stays open.
+     */
+    200: string;
+};
+
+export type StreamLiveResponse = StreamLiveResponses[keyof StreamLiveResponses];
+
 export type StreamEventsData = {
     body?: never;
     path?: never;
@@ -3988,11 +4399,32 @@ export type GetWorkspaceAgentTranscriptData = {
         id: number;
         sessionId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The most lines of the transcript to read, 1 to 2000.
+         */
+        limit?: number;
+        /**
+         * The most bytes of lines to answer, counted as they are written in the answer, 16384 to 3145728. The answer is at most 16 KiB longer.
+         */
+        bytes?: number;
+        /**
+         * Read the part that ends here: `older` of the part read before. Without it, the newest part.
+         */
+        before?: string;
+        /**
+         * Read this subagent's transcript instead of the session's own: an `agentId` of the session's `subagents`. Its first line is its `qits_agent_meta` line.
+         */
+        subagent?: string;
+    };
     url: '/workspaces/api/history/{id}/agent-sessions/{sessionId}/transcript';
 };
 
 export type GetWorkspaceAgentTranscriptErrors = {
+    /**
+     * A `limit` or `bytes` out of its range, or a `before` that is not the `older` of a part of this transcript.
+     */
+    400: ApiError;
     /**
      * Not Authorized
      */
@@ -4013,7 +4445,7 @@ export type GetWorkspaceAgentTranscriptResponses = {
     /**
      * OK
      */
-    200: Response;
+    200: TranscriptPart;
 };
 
 export type GetWorkspaceAgentTranscriptResponse = GetWorkspaceAgentTranscriptResponses[keyof GetWorkspaceAgentTranscriptResponses];
@@ -4186,7 +4618,7 @@ export type PutProjectAgentsData = {
 
 export type PutProjectAgentsErrors = {
     /**
-     * A statement that cannot be right, or a repository that is not the project's; nothing changed
+     * The statement as a whole cannot be right: no projectSlug or no repository, a repository that is not the project's, or another project's slug; nothing changed
      */
     400: ApiError;
     /**
@@ -4201,10 +4633,6 @@ export type PutProjectAgentsErrors = {
      * It is not there
      */
     404: ApiError;
-    /**
-     * AGENT_NAME_TAKEN: another agent of the project has the name
-     */
-    409: ApiError;
     /**
      * The body is too large
      */
@@ -4438,7 +4866,7 @@ export type ListWaitsData = {
     path?: never;
     query?: {
         /**
-         * The agent whose waits these are: the work item it works on (qits-123), or its own id. Not with `desk`. Default: the holder the caller's token belongs to.
+         * The agent whose waits these are: a work item (qits-123) that it was dispatched on or holds, or its own id. Not with `desk`. Default: the holder the caller's token belongs to.
          */
         agent?: string;
         /**
@@ -4554,7 +4982,7 @@ export type CancelWaitData = {
     };
     query?: {
         /**
-         * The agent whose waits these are: the work item it works on (qits-123), or its own id. Not with `desk`. Default: the holder the caller's token belongs to.
+         * The agent whose waits these are: a work item (qits-123) that it was dispatched on or holds, or its own id. Not with `desk`. Default: the holder the caller's token belongs to.
          */
         agent?: string;
         /**
@@ -5104,7 +5532,7 @@ export type DetectAgentFilesData = {
     body?: never;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         agentId: string;
     };
@@ -5154,7 +5582,7 @@ export type UploadAgentImageData = {
     body: unknown;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         agentId: string;
     };
@@ -5212,7 +5640,7 @@ export type ListAgentFilesData = {
     body?: never;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         agentId: string;
     };
@@ -5271,7 +5699,7 @@ export type ReadAgentFileData = {
     body?: never;
     path: {
         /**
-         * The agent: the work item it works on (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means its one ACTIVE agent; none is HTTP 404.
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
          */
         agentId: string;
     };
@@ -5531,3 +5959,189 @@ export type RefineWorkspacePromptResponses = {
 };
 
 export type RefineWorkspacePromptResponse = RefineWorkspacePromptResponses[keyof RefineWorkspacePromptResponses];
+
+export type ListQuotasData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/quotas';
+};
+
+export type ListQuotasErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListQuotasResponses = {
+    /**
+     * The limits.
+     */
+    200: Quotas;
+};
+
+export type ListQuotasResponse = ListQuotasResponses[keyof ListQuotasResponses];
+
+export type ListQuotaHistoryData = {
+    body?: never;
+    path?: never;
+    query: {
+        harness: AgentHarness;
+        /**
+         * From this time on
+         */
+        since: string;
+    };
+    url: '/workspaces/api/quotas/history';
+};
+
+export type ListQuotaHistoryErrors = {
+    /**
+     * harness or since is missing or cannot be read.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListQuotaHistoryError = ListQuotaHistoryErrors[keyof ListQuotaHistoryErrors];
+
+export type ListQuotaHistoryResponses = {
+    /**
+     * The entries, 10000 at most.
+     */
+    200: QuotaHistory;
+};
+
+export type ListQuotaHistoryResponse = ListQuotaHistoryResponses[keyof ListQuotaHistoryResponses];
+
+export type ListWorkersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * true: the ended ones too, 200 at most
+         */
+        ended?: boolean;
+    };
+    url: '/workspaces/api/workers';
+};
+
+export type ListWorkersErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListWorkersResponses = {
+    /**
+     * The workers.
+     */
+    200: WorkerList;
+};
+
+export type ListWorkersResponse = ListWorkersResponses[keyof ListWorkersResponses];
+
+export type CreateWorkerData = {
+    body: CreateWorkerRequest;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/workers';
+};
+
+export type CreateWorkerErrors = {
+    /**
+     * The prompt is too long, workersPerWorkspace is not 1 to 10, or the body cannot be read.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A project's own desk creates no worker.
+     */
+    403: ApiError;
+    /**
+     * WORKERS_OFF: this service creates no workers. NO_SPACE_AVAILABLE: no node has room for another workspace. WORKER_NOT_FILLED: no node could fill its workspace with every project.
+     */
+    409: ApiError;
+    /**
+     * The body is too large
+     */
+    413: ApiError;
+    /**
+     * CAPACITY_UNKNOWN, or another service did not answer; nothing was created. Try again.
+     */
+    503: ApiError;
+};
+
+export type CreateWorkerError = CreateWorkerErrors[keyof CreateWorkerErrors];
+
+export type CreateWorkerResponses = {
+    /**
+     * The worker.
+     */
+    200: Worker;
+};
+
+export type CreateWorkerResponse = CreateWorkerResponses[keyof CreateWorkerResponses];
+
+export type EndWorkerData = {
+    body: EndWorkerRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/workspaces/api/workers/{id}/end';
+};
+
+export type EndWorkerErrors = {
+    /**
+     * The reason is too long, or the body cannot be read.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A project's own desk ends no worker.
+     */
+    403: ApiError;
+    /**
+     * No such worker
+     */
+    404: ApiError;
+    /**
+     * The body is too large
+     */
+    413: ApiError;
+};
+
+export type EndWorkerError = EndWorkerErrors[keyof EndWorkerErrors];
+
+export type EndWorkerResponses = {
+    /**
+     * The worker.
+     */
+    200: Worker;
+};
+
+export type EndWorkerResponse = EndWorkerResponses[keyof EndWorkerResponses];
