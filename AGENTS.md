@@ -800,6 +800,11 @@ page shows: one node's change can show at another (a removed one is missing in t
 the payload is not read. The time of the last contact changes without an event and is as old as the
 last read.
 
+Since qits-5342 a node on qits-release's list (`GET /release/api/placement-nodes`) runs its releases in
+containers of nodes-control, no longer as leases of its target. So for such a node the leases of the
+Targets page show no running release; the containers do (`qits nodes containers list`: one per request,
+the preparer, the keeper of the files and the shared image builder). A step's node is still `targetName`.
+
 A joined node's memory, CPU and storage (qits-5331) come from `NODE_RESOURCES` (`listNodeResources`), one
 call for all nodes, which each page reads once and polls (`NodeResourcesRead`). The list shows them with
 the fullest file system (`app-node-usage`), the graph's cards the CPU, and the node's page all of them
@@ -839,6 +844,20 @@ table polls as the node's memory does. A nodes-control from before 2026.1229.100
 its node and no `load` in its resources: the page then shows neither the table (nor reads it) nor the rows
 of the load. The table's own browser spec shows it (`applied`); the page's cannot, as
 no recording lists the containers of one node.
+
+Maintenance (qits-5349, nodes-control's contract §14.13): the page of a joined node shows whether it is in
+maintenance and until when, what a window has stopped, the one window by hand (start or plan, change, end)
+and the recurring ones (`app-node-maintenance`, `NODE_MAINTENANCE`); the list and the graph mark a node in
+maintenance from its `maintenance`. Times are shown in the browser's zone, as they are typed, and name it
+(`localMinute`, qits-5915). A planned start that comes while its form is open is dropped
+(`startedMeanwhile`). nodes-control has no call that ends a recurring window for one time only, so the page
+says to remove it. `app-maintenance-form` is the form of both kinds. The containers run on
+by default. A window that stops them is confirmed only below the list `running`, read again for the question.
+While a container of qits-workspaces runs there (a workspace or the desk, `holdsWorkspace`), "Stop them" is
+not offered, as its service would end it for good: qits-5833 changes that, and then takes `holdsWorkspace`
+and the sentence of `data-later` out. `NodesChanged` announces all of it, also a window that starts or ends by
+the clock, so nothing polls. The days and times of the form are still `core/system/target-maintenance.ts`'s,
+the windows of targets: whoever removes those (qits-5346) moves these helpers.
 
 Containers and orphans (qits-5341, nodes-control's contract §14). A node's page says what its machine can
 do (`capabilities`: gateway, Docker, swarm manager/worker/none, KVM, architecture, when Docker last

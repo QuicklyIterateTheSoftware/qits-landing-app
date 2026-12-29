@@ -1910,6 +1910,16 @@ export const INTERACTIONS = {
    */
   'list-assignable-users': 'The Assignee field lists the users an item can be given to',
   /**
+   * `assignee-picker.ts` via `WORK_LOADS` (qits-5414): open item counts per holder across all
+   * projects and the configured worker limit, shown beside each agent in the Assignee menu.
+   */
+  'list-work-loads': 'The Assignee field shows how many open items each agent holds',
+  /**
+   * `assignee-picker.ts` via `WORKSPACE_CAPACITY` (qits-5414): checks whether there is room for a
+   * new worker (`grantable`) so the “New agent” entry can be chosen or says there is no room.
+   */
+  'read-workspace-capacity': 'The Assignee field checks whether there is room for a new worker',
+  /**
    * `work-create.page.ts`: Cancel on the work create form goes back to the idea it was opened from,
    * or to the project's work. Navigates only, and names no pact (epic qits-2000).
    */
@@ -2360,6 +2370,19 @@ export const INTERACTIONS = {
    * `node-cleanup.ts` via `NODE_CLEANUP` (qits-5497): on opening a node’s page and with its Refresh.
    */
   'show-node-cleanup': 'A node’s page shows what its agent removed, and what it could not',
+  /**
+   * `node-maintenance.ts` via `NODE_MAINTENANCE` (qits-5349): on opening a node’s page, after
+   * `NodesChanged`, and again before a stop of its containers is confirmed.
+   */
+  'show-node-maintenance': 'A node’s page shows its maintenance windows and whether one holds',
+  /** `node-maintenance.ts` via `NODE_MAINTENANCE_PUT` (qits-5349): asked first when it stops. */
+  'set-node-maintenance': 'Setting the maintenance window of a node',
+  /** `node-maintenance.ts` via `NODE_MAINTENANCE_END` (qits-5349). */
+  'end-node-maintenance': 'Ending the maintenance window of a node',
+  /** `node-maintenance.ts` via `MAINTENANCE_SCHEDULE_ADD` (qits-5349): asked first when it stops. */
+  'add-node-maintenance-schedule': 'Adding a recurring maintenance window to a node',
+  /** `node-maintenance.ts` via `MAINTENANCE_SCHEDULE_REMOVE` (qits-5349). */
+  'remove-node-maintenance-schedule': 'Removing a recurring maintenance window of a node',
   /**
    * `node-orphans.page.ts` via `ORPHAN_LIST` (qits-5341): the containers, volumes and services of every
    * node that nobody has a placement for.

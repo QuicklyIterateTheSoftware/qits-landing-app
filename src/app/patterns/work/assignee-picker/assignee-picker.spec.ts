@@ -3,20 +3,25 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { client as idpClient } from '../../../api/idp/client.gen';
+import { client as projectsClient } from '../../../api/projects/client.gen';
 import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import {
   AGENTS,
   answerAgents,
+  answerCapacity,
+  answerLoads,
   assigneeField,
   assigneeOptions,
+  CAPACITY_URL,
   chooseAssignee,
+  LOADS_URL,
   openAssignees,
   SILENT_EVENTS,
   USERS,
   USERS_URL,
 } from '../../../../testing/assignee-picker';
-import type { Assignee } from '$core/work/assignees';
+import { NEW_AGENT, type Assignee } from '$core/work/assignees';
 import { AssigneePicker } from './assignee-picker';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -46,6 +51,7 @@ describe('AssigneePicker (qits-5034)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(idpClient),
+        provideHeyApiClient(projectsClient),
         provideHeyApiClient(workspacesClient),
         SILENT_EVENTS,
       ],
@@ -79,6 +85,8 @@ describe('AssigneePicker (qits-5034)', () => {
       field.dispatchEvent(new Event('input'));
       await ticked();
       answerAgents(http);
+      answerLoads(http);
+      answerCapacity(http);
       await ticked();
     };
     const key = async (name: string) => {
@@ -86,6 +94,8 @@ describe('AssigneePicker (qits-5034)', () => {
       field.dispatchEvent(event);
       await ticked();
       answerAgents(http);
+      answerLoads(http);
+      answerCapacity(http);
       await ticked();
       return event;
     };
@@ -97,19 +107,25 @@ describe('AssigneePicker (qits-5034)', () => {
     const open = async (
       users: () => void = () => http.expectOne(USERS_URL).flush(USERS),
       agents: () => void = () => answerAgents(http),
+      loads: () => void = () => answerLoads(http),
+      capacity: () => void = () => answerCapacity(http),
     ) => {
       openAssignees(element);
       await ticked();
       users();
       agents();
+      loads();
+      capacity();
       await ticked();
     };
     return { fixture, host, element, field, texts, list, type, key, blur, open, ticked };
   }
 
-  it('reads the users only once the field is used', async () => {
+  it('reads the users, loads and capacity only once the field is used', async () => {
     const { list, open, field } = await shown();
     http.expectNone(USERS_URL);
+    http.expectNone(LOADS_URL);
+    http.expectNone(CAPACITY_URL);
     expect(list().classList.contains('hidden')).toBe(true);
     expect(field.getAttribute('aria-expanded')).toBe('false');
     await open();
@@ -117,10 +133,17 @@ describe('AssigneePicker (qits-5034)', () => {
     expect(field.getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('offers nobody, the users and the live agents, in two groups, and no id', async () => {
+  it('offers nobody, the users, the live agents with their loads and New agent, in two groups, and no id', async () => {
     const { element, texts, open } = await shown();
     await open();
-    expect(texts()).toEqual(['Nobody', 'dana.weber', 'nora.lind', 'qits-12', 'scout']);
+    expect(texts()).toEqual([
+      'Nobody',
+      'dana.weber',
+      'nora.lind',
+      'qits-12 2',
+      'scout 0',
+      'New agent',
+    ]);
     const groups = [...element.querySelectorAll('[role=group]')];
     expect(groups.map((g) => g.getAttribute('aria-label'))).toEqual(['Users', 'Agents']);
     expect(groups[0].querySelectorAll('[role=option]')).toHaveLength(2);
@@ -136,7 +159,7 @@ describe('AssigneePicker (qits-5034)', () => {
     expect(field.value).toBe('dana.weber');
     expect(list().classList.contains('hidden')).toBe(true);
     await open(() => http.expectNone(USERS_URL));
-    chooseAssignee(element, 'qits-12');
+    chooseAssignee(element, 'qits-12 2');
     await ticked();
     expect(host.value()).toEqual({ type: 'AGENT', id: 'a-1', name: 'qits-12' });
     await open(() => http.expectNone(USERS_URL));
@@ -144,7 +167,7 @@ describe('AssigneePicker (qits-5034)', () => {
       assigneeOptions(element)
         .filter((o) => o.option.getAttribute('aria-selected') === 'true')
         .map((o) => o.text),
-    ).toEqual(['qits-12']);
+    ).toEqual(['qits-12 2']);
     chooseAssignee(element, 'Nobody');
     await ticked();
     expect(host.value()).toBeNull();
@@ -159,7 +182,7 @@ describe('AssigneePicker (qits-5034)', () => {
     expect((await key('Enter')).defaultPrevented).toBe(true);
     expect(host.value()?.name).toBe('nora.lind');
     await type('sc');
-    expect(texts()).toEqual(['scout']);
+    expect(texts()).toEqual(['scout 0']);
     await key('Escape');
     expect(host.value()?.name).toBe('nora.lind');
     expect(field.value).toBe('nora.lind');
@@ -173,9 +196,13 @@ describe('AssigneePicker (qits-5034)', () => {
     await key('ArrowDown');
     expect(field.getAttribute('aria-activedescendant')).toBe('assignee-0');
     await key('ArrowUp');
-    expect(field.getAttribute('aria-activedescendant')).toBe('assignee-4');
+    expect(field.getAttribute('aria-activedescendant')).toBe('assignee-5');
+    expect(element.querySelector('#assignee-5')?.textContent?.trim()).toBe('New agent');
     await key('ArrowUp');
-    expect(element.querySelector('#assignee-3')?.textContent?.trim()).toBe('qits-12');
+    await key('ArrowUp');
+    expect(element.querySelector('#assignee-3')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'qits-12 2',
+    );
     await key('Enter');
     expect(host.value()?.id).toBe('a-1');
   });
@@ -216,7 +243,14 @@ describe('AssigneePicker (qits-5034)', () => {
     expect(gone.texts()).toContain('qits-9 (now)');
     gone.host.present.set({ type: 'AGENT', id: 'a-1', name: 'qits-12' });
     await gone.ticked();
-    expect(gone.texts()).toEqual(['Nobody', 'dana.weber', 'nora.lind', 'qits-12', 'scout']);
+    expect(gone.texts()).toEqual([
+      'Nobody',
+      'dana.weber',
+      'nora.lind',
+      'qits-12 2',
+      'scout 0',
+      'New agent',
+    ]);
   });
 
   it('says that the users may not be listed, and still offers the agents', async () => {
@@ -226,7 +260,7 @@ describe('AssigneePicker (qits-5034)', () => {
         .expectOne(USERS_URL)
         .flush({ error: 'access_denied' }, { status: 403, statusText: 'Forbidden' }),
     );
-    expect(texts()).toEqual(['Nobody', 'qits-12', 'scout']);
+    expect(texts()).toEqual(['Nobody', 'qits-12 2', 'scout 0', 'New agent']);
     const note = element.querySelector('#assignee-users-note');
     expect(note?.textContent?.trim()).toBe('Your sign-in may not list the users.');
     expect(field.getAttribute('aria-describedby')).toBe('assignee-users-note');
@@ -257,12 +291,15 @@ describe('AssigneePicker (qits-5034)', () => {
     openAssignees(element);
     await ticked();
     http.expectOne(USERS_URL).flush(USERS);
+    answerLoads(http);
+    answerCapacity(http);
     fail();
     await ticked();
     expect(assigneeOptions(element).map((o) => o.text)).toEqual([
       'Nobody',
       'dana.weber',
       'nora.lind',
+      'New agent',
     ]);
     expect(element.querySelector('#assignee-agents-note')?.textContent?.trim()).toBe(
       'The agents could not be read.',
@@ -289,25 +326,25 @@ describe('AssigneePicker (qits-5034)', () => {
       { agentId: 'b-2', name: 'miner', projectSlug: 'nodes' },
       { agentId: 'b-3', name: null, entityId: 'nodes-32' },
     ];
-    const OWN = ['Nobody', 'dana.weber', 'nora.lind', 'qits-12', 'scout'];
+    const OWN = ['Nobody', 'dana.weber', 'nora.lind', 'qits-12 2', 'scout 0', 'New agent'];
     /** Answers the live agents with `own` and {@link OTHERS}. */
     const both = (own: readonly object[] = AGENTS.agents) =>
       answerAgents(http, { agents: [...own, ...OTHERS] });
     const users = () => http.expectOne(USERS_URL).flush(USERS);
 
-    it('lists them below the open project’s, each with its project, and chooses by id', async () => {
+    it('lists them below the open project’s, each with its project and load, and chooses by id', async () => {
       const { host, element, texts, open, ticked } = await shown();
       await open(users, () => both());
       expect(texts()).toEqual([
         ...OWN,
-        'scout nodes',
-        'scout public',
-        'miner nodes',
-        'nodes-32 nodes',
+        'scout nodes 0',
+        'scout public 0',
+        'miner nodes 0',
+        'nodes-32 nodes 0',
       ]);
       const group = element.querySelector('[role=group][aria-label="Agents of other projects"]')!;
       expect(group.querySelectorAll('[role=option]')).toHaveLength(4);
-      chooseAssignee(element, 'scout public');
+      chooseAssignee(element, 'scout public 0');
       await ticked();
       expect(host.value()).toEqual({ type: 'AGENT', id: 'c-1', name: 'scout' });
     });
@@ -316,9 +353,9 @@ describe('AssigneePicker (qits-5034)', () => {
       const { texts, open, type } = await shown();
       await open(users, () => both());
       await type('scout');
-      expect(texts()).toEqual(['scout', 'scout nodes', 'scout public']);
+      expect(texts()).toEqual(['scout 0', 'scout nodes 0', 'scout public 0']);
       await type('public');
-      expect(texts()).toEqual(['scout public']);
+      expect(texts()).toEqual(['scout public 0']);
     });
 
     it('takes the open project’s agent for a name typed whole that others have too', async () => {
@@ -355,8 +392,101 @@ describe('AssigneePicker (qits-5034)', () => {
     it('lists the present holder once when it is of another project', async () => {
       const { texts, open } = await shown({ type: 'AGENT', id: 'b-2', name: 'miner' });
       await open(users, () => both());
-      expect(texts()).toContain('miner nodes');
+      expect(texts()).toContain('miner nodes 0');
       expect(texts()).not.toContain('miner (now)');
+    });
+  });
+
+  describe('agent loads and New agent (qits-5414)', () => {
+    it('shows open item counts on every agent across projects, and the limit only on workers', async () => {
+      const { texts, open } = await shown();
+      await open(
+        undefined,
+        () =>
+          answerAgents(http, {
+            agents: [
+              { agentId: 'w-1', name: 'worker-1', kind: 'WORKER', state: 'ACTIVE' },
+              {
+                agentId: 'a-2',
+                name: 'scout',
+                projectSlug: 'qits',
+                kind: 'STANDING',
+                state: 'ACTIVE',
+              },
+              {
+                agentId: 'b-1',
+                name: 'miner',
+                projectSlug: 'nodes',
+                kind: 'STANDING',
+                state: 'ACTIVE',
+              },
+            ],
+          }),
+        () =>
+          answerLoads(http, {
+            holders: [
+              { assigneeType: 'AGENT', assigneeId: 'w-1', openItems: 3 },
+              { assigneeType: 'AGENT', assigneeId: 'a-2', openItems: 4 },
+              { assigneeType: 'AGENT', assigneeId: 'b-1', openItems: 2 },
+            ],
+            perWorker: 10,
+          }),
+      );
+      expect(texts()).toEqual([
+        'Nobody',
+        'dana.weber',
+        'nora.lind',
+        'worker-1 3/10',
+        'scout 4',
+        'New agent',
+        'miner nodes 2',
+      ]);
+    });
+
+    it('chooses New agent by click and by keyboard when there is room', async () => {
+      const { host, element, field, open, ticked, type, key } = await shown();
+      await open();
+      chooseAssignee(element, 'New agent');
+      await ticked();
+      expect(host.value()).toEqual(NEW_AGENT);
+      expect(field.value).toBe('New agent');
+      host.value.set(null);
+      await ticked();
+      await open(() => http.expectNone(USERS_URL));
+      await type('new agent');
+      await key('Enter');
+      expect(host.value()).toEqual(NEW_AGENT);
+    });
+
+    it('disables New agent and says so when grantable is 0', async () => {
+      const { host, element, open, ticked, type, key, blur } = await shown();
+      await open(undefined, undefined, undefined, () => answerCapacity(http, { grantable: 0 }));
+      const entry = assigneeOptions(element).find((o) => o.text.startsWith('New agent'))!;
+      expect(entry.text).toBe('New agent No room for a new agent');
+      expect(entry.option.getAttribute('aria-disabled')).toBe('true');
+      entry.option.click();
+      await ticked();
+      expect(host.value()).toBeNull();
+      await type('New agent');
+      await key('Enter');
+      expect(host.value()).toBeNull();
+      await blur();
+      expect(host.value()).toBeNull();
+    });
+
+    it('disables New agent and says so when capacity cannot be read (503)', async () => {
+      const { host, element, open, ticked } = await shown();
+      await open(undefined, undefined, undefined, () =>
+        http
+          .expectOne(CAPACITY_URL)
+          .flush({ error: 'CAPACITY_UNKNOWN' }, { status: 503, statusText: 'Service Unavailable' }),
+      );
+      const entry = assigneeOptions(element).find((o) => o.text.startsWith('New agent'))!;
+      expect(entry.text).toBe('New agent Room could not be checked');
+      expect(entry.option.getAttribute('aria-disabled')).toBe('true');
+      entry.option.click();
+      await ticked();
+      expect(host.value()).toBeNull();
     });
   });
 
@@ -381,7 +511,7 @@ describe('AssigneePicker (qits-5034)', () => {
       }),
     );
     await type('ad hoc 1');
-    expect(texts().map((text) => text.replace(/\s+/g, ' '))).toEqual(['adhoc-red-fox Ad hoc 1']);
+    expect(texts().map((text) => text.replace(/\s+/g, ' '))).toEqual(['adhoc-red-fox Ad hoc 1 0']);
     await key('Enter');
     expect(host.value()).toEqual({ type: 'AGENT', id: 'a-3', name: 'adhoc-red-fox' });
   });
@@ -391,6 +521,6 @@ describe('AssigneePicker (qits-5034)', () => {
     await open(undefined, () =>
       answerAgents(http, { agents: [...AGENTS.agents, { agentId: 'a-3', projectSlug: 'qits' }] }),
     );
-    expect(texts()).toHaveLength(5);
+    expect(texts()).toHaveLength(6);
   });
 });

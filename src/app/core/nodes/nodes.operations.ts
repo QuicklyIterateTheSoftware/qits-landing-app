@@ -1,6 +1,7 @@
 import { qitsOperation } from '@qits/angular';
 import {
   acceptSuggestion,
+  addMaintenanceSchedule,
   createDevice,
   createJoinToken,
   createNodeSwarm,
@@ -8,11 +9,13 @@ import {
   deleteDirectConnection,
   deleteUsableMemory,
   dismissSuggestion,
+  endNodeMaintenance,
   getContainer,
   getDeviceConnection,
   getDeviceEntrance,
   getNode,
   getNodeCleanup,
+  getNodeMaintenance,
   getService,
   giveUpContainer,
   listAllotments,
@@ -33,10 +36,12 @@ import {
   putAllowedPorts,
   putDirectConnection,
   putMemoryLimit,
+  putNodeMaintenance,
   putPublicAddresses,
   putSwarmSubnet,
   putUsableMemory,
   removeDevice,
+  removeMaintenanceSchedule,
   removeNode,
   removeOrphan,
   revokeJoinToken,
@@ -50,6 +55,7 @@ import {
   DECIDED_SUGGESTION,
   DEFINED_DIRECT,
   EDITED_NODE,
+  ENDED_MAINTENANCE,
   LIST_ALLOTMENTS,
   LIST_CONTAINERS,
   LIST_DEVICES,
@@ -73,6 +79,7 @@ import {
   READ_DEVICE_ENTRANCE,
   READ_NODE,
   READ_NODE_CLEANUP,
+  READ_NODE_MAINTENANCE,
   READ_SERVICE,
   REMOVED_DEVICE,
   REMOVED_ORPHAN,
@@ -414,6 +421,63 @@ export const NODE_CLEANUP = qitsOperation({
   method: 'GET',
   call: getNodeCleanup,
   consumes: READ_NODE_CLEANUP,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * The maintenance windows of a node (`GET /nodes/api/nodes/{node}/maintenance`, qits-5349, contract
+ * §14.13). `NodesChanged` announces a window that is set, removed, starts or ends. 404 `unknown-node`.
+ */
+export const NODE_MAINTENANCE = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'getNodeMaintenance',
+  method: 'GET',
+  call: getNodeMaintenance,
+  consumes: READ_NODE_MAINTENANCE,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Sets the window by hand, all of it in the place of the one before
+ * (`PUT /nodes/api/nodes/{node}/maintenance`). Without `startsAt` it starts now, or keeps its start
+ * when it holds. 400 `invalid-request`.
+ */
+export const NODE_MAINTENANCE_PUT = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'putNodeMaintenance',
+  method: 'PUT',
+  call: putNodeMaintenance,
+  consumes: STATUS_ONLY,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/** Ends the window by hand, also before it has started. A recurring one that holds goes on. */
+export const NODE_MAINTENANCE_END = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'endNodeMaintenance',
+  method: 'DELETE',
+  call: endNodeMaintenance,
+  consumes: ENDED_MAINTENANCE,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/** Adds a recurring window (`POST …/maintenance/schedules`), up to 32 for a node. */
+export const MAINTENANCE_SCHEDULE_ADD = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'addMaintenanceSchedule',
+  method: 'POST',
+  call: addMaintenanceSchedule,
+  consumes: STATUS_ONLY,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/** Removes a recurring window, which ends when it holds. 404 `unknown-schedule`. */
+export const MAINTENANCE_SCHEDULE_REMOVE = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'removeMaintenanceSchedule',
+  method: 'DELETE',
+  call: removeMaintenanceSchedule,
+  consumes: STATUS_ONLY,
   errorConsumes: NODES_REFUSAL,
 });
 

@@ -9,7 +9,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { client as releaseClient } from '../../api/release/client.gen';
 import { provideHeyApiClient } from '../../api/release/client/client.gen';
-import { heldBy, isRecorded, releaseGoldenMasters } from '../../../testing/golden-masters';
+import {
+  heldBy,
+  isRecorded,
+  releaseGoldenMasters,
+  singleQueryValue,
+} from '../../../testing/golden-masters';
 import { assertPactPart } from '../../../testing/pact-part';
 import { RELEASE_REQUEST_PLACES } from './release-places.operations';
 
@@ -78,7 +83,10 @@ describe.skipIf(!requests)(
         releaseClient.setConfig({ baseUrl: server.url });
         const { data, error } = await TestBed.runInInjectionContext(() =>
           RELEASE_REQUEST_PLACES.fetch({
-            query: { project: [recorded.params['projectId']], requests: requests ?? '' },
+            query: {
+              project: [recorded.params['projectId']],
+              requests: singleQueryValue(requests),
+            },
           }),
         );
         expect(error).toBeUndefined();

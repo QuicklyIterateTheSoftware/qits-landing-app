@@ -8,6 +8,12 @@ export const SILENT_EVENTS = { provide: QITS_DOMAIN_EVENTS, useValue: { on: () =
 /** qits-idp's list of users, read once the Assignee field is used. */
 export const USERS_URL = '/idp/api/user-subjects';
 
+/** qits-projects' open item counts per holder and worker limit (qits-5414). */
+export const LOADS_URL = '/projects/api/work/loads';
+
+/** qits-workspaces' workspace capacity (qits-5414). */
+export const CAPACITY_URL = '/workspaces/api/capacity';
+
 /** Two users and two agents of the project `qits`, for the picker's plain specs. */
 export const USERS = [
   { subject: 'u-1', username: 'dana.weber' },
@@ -19,11 +25,30 @@ export const AGENTS = {
     { agentId: 'a-2', name: 'scout', entityId: null, projectSlug: 'qits', state: 'ACTIVE' },
   ],
 };
+export const LOADS = {
+  holders: [{ assigneeType: 'AGENT', assigneeId: 'a-1', openItems: 2 }],
+  perWorker: 10,
+};
+export const CAPACITY = { grantable: 2 };
 
 /** Answers every open read of the live agents. */
 export function answerAgents(http: HttpTestingController, agents: object = AGENTS): void {
   for (const read of http.match((r) => r.url.startsWith('/workspaces/api/agents?'))) {
     if (!read.cancelled) read.flush(agents);
+  }
+}
+
+/** Answers every open read of the work loads. */
+export function answerLoads(http: HttpTestingController, loads: object = LOADS): void {
+  for (const read of http.match(LOADS_URL)) {
+    if (!read.cancelled) read.flush(loads);
+  }
+}
+
+/** Answers every open read of the workspace capacity. */
+export function answerCapacity(http: HttpTestingController, capacity: object = CAPACITY): void {
+  for (const read of http.match(CAPACITY_URL)) {
+    if (!read.cancelled) read.flush(capacity);
   }
 }
 

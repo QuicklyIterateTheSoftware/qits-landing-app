@@ -4,6 +4,7 @@ import {
   getAgentActiveProcess,
   getWorkspace,
   getWorkspaceActiveProcess,
+  getWorkspaceCapacity,
   listAgents,
   listWorkspaceAgents,
   listWorkspaces,
@@ -14,6 +15,7 @@ import {
   GET_AGENT_ACTIVE_PROCESS,
   GET_NAMED_AGENT,
   GET_SLOT,
+  GET_WORKSPACE_CAPACITY,
   LIST_ACTIVE_SLOTS,
   LIST_ALL_ACTIVE_AGENTS,
   LIST_ITEM_AGENTS,
@@ -139,4 +141,16 @@ export const ITEM_AGENTS = qitsOperation({
   method: 'GET',
   call: listAgents,
   consumes: LIST_ITEM_AGENTS,
+});
+
+/**
+ * How many more workspaces can start now (`getWorkspaceCapacity`, qits-5341, qits-5414):
+ * `grantable` is the room for a new worker in the Assignee picker.
+ */
+export const WORKSPACE_CAPACITY = qitsOperation({
+  provider: 'qits-workspaces-goservice',
+  operationId: 'getWorkspaceCapacity',
+  method: 'GET',
+  call: getWorkspaceCapacity,
+  consumes: GET_WORKSPACE_CAPACITY,
 });

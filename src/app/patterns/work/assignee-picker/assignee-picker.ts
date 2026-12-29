@@ -21,10 +21,18 @@ import {
   sourceMark,
 } from '@qits/angular';
 import { USER_SUBJECTS } from '$core/idp/user-subjects.operations';
-import { agentHolderName, asAssignee, sameAssignee, type Assignee } from '$core/work/assignees';
+import {
+  agentHolderName,
+  asAssignee,
+  NEW_AGENT,
+  NEW_AGENT_LABEL,
+  sameAssignee,
+  type Assignee,
+} from '$core/work/assignees';
+import { WORK_LOADS } from '$core/work/workers.operations';
 import { identifierOf } from '$core/workspaces/agent-labels';
 import { projectOfAgent } from '$core/workspaces/agent-lists';
-import { ACTIVE_AGENTS } from '$core/workspaces/agents.operations';
+import { ACTIVE_AGENTS, WORKSPACE_CAPACITY } from '$core/workspaces/agents.operations';
 import { ActiveAgents } from '$core/workspaces/active-agents';
 
 /** What the list calls no holder. */
@@ -164,16 +172,25 @@ const NOBODY = 'Nobody';
               role="option"
               data-qits-state="assignee"
               [id]="'assignee-' + (above() + users().length + i)"
-              [class]="option"
+              [class]="agentOption"
               [class.bg-surface-active]="above() + users().length + i === active()"
               [attr.aria-selected]="chosen(asAgent(agent))"
               [attr.data-qits-item]="agentMark(agent)"
               data-qits-derived="name entityId displayName"
               (click)="choose(asAgent(agent))"
             >
-              {{ nameOf(agent) }}
-              @if (shownAs(agent); as shown) {
-                <span class="text-xs text-fg-muted">{{ shown }}</span>
+              <span class="min-w-0 truncate">
+                {{ nameOf(agent) }}
+                @if (shownAs(agent); as shown) {
+                  <span class="text-xs text-fg-muted">{{ shown }}</span>
+                }
+              </span>
+              @if (loadOf(agent); as load) {
+                <span
+                  class="shrink-0 tabular-nums text-xs text-fg-muted"
+                  [attr.data-qits-source]="loadsSource"
+                  >{{ ' ' + load }}</span
+                >
               }
             </div>
           }
@@ -192,6 +209,36 @@ const NOBODY = 'Nobody';
               }
             </p>
           }
+          @if (offersNewAgent()) {
+            <div
+              role="option"
+              data-qits-state="assignee"
+              [id]="canChooseNewAgent() ? 'assignee-' + newAgentIndex() : 'assignee-new-agent'"
+              [class]="canChooseNewAgent() ? newAgentOption : disabledOption"
+              [class.bg-surface-active]="canChooseNewAgent() && newAgentIndex() === active()"
+              [attr.aria-selected]="chosen(newAgent)"
+              [attr.aria-disabled]="canChooseNewAgent() ? null : true"
+              [attr.data-qits-source]="capacitySource"
+              (click)="canChooseNewAgent() && choose(newAgent)"
+            >
+              <span>{{ newAgent.name }}</span>
+              @if (newAgentNote(); as note) {
+                <span class="text-xs text-fg-muted">
+                  @switch (note) {
+                    @case ('reading') {
+                      Checking room…
+                    }
+                    @case ('full') {
+                      No room for a new agent
+                    }
+                    @case ('failed') {
+                      Room could not be checked
+                    }
+                  }
+                </span>
+              }
+            </div>
+          }
         </div>
         @if (others().length) {
           <div
@@ -204,21 +251,28 @@ const NOBODY = 'Nobody';
               <div
                 role="option"
                 data-qits-state="assignee"
-                [id]="'assignee-' + (above() + users().length + agents().length + i)"
-                [class]="option"
-                [class.bg-surface-active]="
-                  above() + users().length + agents().length + i === active()
-                "
+                [id]="'assignee-' + (othersStart() + i)"
+                [class]="agentOption"
+                [class.bg-surface-active]="othersStart() + i === active()"
                 [attr.aria-selected]="chosen(asAgent(agent))"
                 [attr.data-qits-item]="agentMark(agent)"
                 data-qits-derived="name entityId displayName projectSlug repositoryProjectSlug"
                 (click)="choose(asAgent(agent))"
               >
-                {{ nameOf(agent) }}
-                @if (shownAs(agent); as shown) {
-                  <span class="text-xs text-fg-muted">{{ shown }}</span>
+                <span class="min-w-0 truncate">
+                  {{ nameOf(agent) }}
+                  @if (shownAs(agent); as shown) {
+                    <span class="text-xs text-fg-muted">{{ shown }}</span>
+                  }
+                  <span class="text-xs text-fg-muted">{{ projectOf(agent) }}</span>
+                </span>
+                @if (loadOf(agent); as load) {
+                  <span
+                    class="shrink-0 tabular-nums text-xs text-fg-muted"
+                    [attr.data-qits-source]="loadsSource"
+                    >{{ ' ' + load }}</span
+                  >
                 }
-                <span class="text-xs text-fg-muted">{{ projectOf(agent) }}</span>
               </div>
             }
           </div>
@@ -245,12 +299,19 @@ export class AssigneePicker {
   readonly refusal = input<string | null>(null);
 
   protected readonly nobody = NOBODY;
+  protected readonly newAgent = NEW_AGENT;
   protected readonly option =
     'cursor-pointer truncate rounded px-2 py-1 text-sm text-fg-soft hover:bg-surface-muted aria-selected:font-semibold aria-selected:text-fg';
+  protected readonly agentOption =
+    'flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-1 text-sm text-fg-soft hover:bg-surface-muted aria-selected:font-semibold aria-selected:text-fg';
+  protected readonly newAgentOption =
+    'flex cursor-pointer flex-wrap items-baseline justify-between gap-x-2 rounded px-2 py-1 text-sm text-fg-soft hover:bg-surface-muted aria-selected:font-semibold aria-selected:text-fg';
+  protected readonly disabledOption =
+    'flex cursor-not-allowed flex-wrap items-baseline justify-between gap-x-2 rounded px-2 py-1 text-sm text-fg-muted opacity-75';
   protected readonly heading = 'm-0 px-2 pt-2 pb-1 text-xs font-semibold text-fg-muted';
   protected readonly noteClass = 'm-0 px-2 py-1 text-xs text-fg-muted';
 
-  /** Whether the field was used: the users are not read before. */
+  /** Whether the field was used: the users, loads and capacity are not read before. */
   protected readonly asked = signal(false);
   protected readonly open = signal(false);
   /** The highlighted entry's index; -1 for none. */
@@ -262,9 +323,19 @@ export class AssigneePicker {
   protected readonly subjects = qitsResource(USER_SUBJECTS, () =>
     this.browser && this.asked() ? {} : undefined,
   );
+  /** Open item counts per holder across all projects and the worker limit (qits-5414). */
+  private readonly loads = qitsResource(WORK_LOADS, () =>
+    this.browser && this.asked() ? {} : undefined,
+  );
+  /** Room for a new worker (`grantable`, qits-5414). */
+  private readonly capacity = qitsResource(WORKSPACE_CAPACITY, () =>
+    this.browser && this.asked() ? {} : undefined,
+  );
   // The shell's read, which the data-mark rule cannot trace: its marks are plain attributes.
   private readonly agentsRead = inject(ActiveAgents).resource;
   protected readonly agentsSource = sourceMark(ACTIVE_AGENTS);
+  protected readonly loadsSource = sourceMark(WORK_LOADS);
+  protected readonly capacitySource = sourceMark(WORKSPACE_CAPACITY);
 
   private readonly allUsers = computed(() =>
     (this.subjects.hasValue() ? (this.subjects.value() ?? []) : []).filter((user) => asUser(user)),
@@ -276,11 +347,42 @@ export class AssigneePicker {
     ),
   );
   private readonly allAgents = computed(() =>
-    this.liveAgents().filter((agent) => projectOfAgent(agent) === this.project()),
+    this.liveAgents().filter(
+      (agent) => agent.kind === 'WORKER' || projectOfAgent(agent) === this.project(),
+    ),
   );
   private readonly allOthers = computed(() =>
-    this.liveAgents().filter((agent) => projectOfAgent(agent) !== this.project()),
+    this.liveAgents().filter(
+      (agent) => agent.kind !== 'WORKER' && projectOfAgent(agent) !== this.project(),
+    ),
   );
+
+  private readonly agentLoads = computed(() => {
+    if (!this.loads.hasValue()) return null;
+    const counts = new Map<string, number>();
+    for (const holder of this.loads.value()?.holders ?? []) {
+      if (holder.assigneeType === 'AGENT' && holder.assigneeId) {
+        counts.set(holder.assigneeId, holder.openItems ?? 0);
+      }
+    }
+    return counts;
+  });
+
+  private readonly perWorker = computed(() =>
+    this.loads.hasValue() ? (this.loads.value()?.perWorker ?? null) : null,
+  );
+
+  /** Open items held by `agent`: `open/limit` for workers, `open` for others; null while unknown. */
+  protected loadOf(agent: { readonly agentId?: string; readonly kind?: string }): string | null {
+    const counts = this.agentLoads();
+    if (!counts || !agent.agentId) return null;
+    const open = counts.get(agent.agentId) ?? 0;
+    if (agent.kind === 'WORKER') {
+      const limit = this.perWorker();
+      return limit != null ? `${open}/${limit}` : `${open}`;
+    }
+    return `${open}`;
+  }
 
   protected readonly users = computed(() =>
     this.allUsers().filter((user) => this.matches(user.username ?? '')),
@@ -316,6 +418,31 @@ export class AssigneePicker {
     () => (this.offersNobody() ? 1 : 0) + (this.offersPresent() ? 1 : 0),
   );
 
+  /** Whether "New agent" is shown: always when nothing is typed, else when it matches (qits-5414). */
+  protected readonly offersNewAgent = computed(() => this.matches(NEW_AGENT_LABEL));
+
+  /** Why "New agent" cannot be chosen right now; null when `grantable > 0` (qits-5414). */
+  protected readonly newAgentNote = computed((): 'reading' | 'failed' | 'full' | null => {
+    if (this.capacity.error()) return 'failed';
+    if (!this.capacity.hasValue()) return 'reading';
+    return (this.capacity.value()?.grantable ?? 0) > 0 ? null : 'full';
+  });
+
+  /** Whether "New agent" is shown and can be chosen. */
+  protected readonly canChooseNewAgent = computed(
+    () => this.offersNewAgent() && this.newAgentNote() === null,
+  );
+
+  /** Index of "New agent" in `choices()` when it can be chosen. */
+  protected readonly newAgentIndex = computed(
+    () => this.above() + this.users().length + this.agents().length,
+  );
+
+  /** Index of the first entry in "Agents of other projects" in `choices()`. */
+  protected readonly othersStart = computed(
+    () => this.newAgentIndex() + (this.canChooseNewAgent() ? 1 : 0),
+  );
+
   /** Whom each entry shown above the other projects' agents chooses, in the list's order. */
   private readonly near = computed((): readonly (Assignee | null)[] => [
     ...(this.offersNobody() ? [null] : []),
@@ -323,6 +450,7 @@ export class AssigneePicker {
     ...[...this.users().map(asUser), ...this.agents().map(asAgent)].filter(
       (holder) => holder !== null,
     ),
+    ...(this.canChooseNewAgent() ? [NEW_AGENT] : []),
   ]);
 
   /** Whom each entry of the other projects' agents chooses. */
@@ -394,6 +522,8 @@ export class AssigneePicker {
     if (this.open()) return;
     this.asked.set(true);
     if (this.subjects.error()) this.subjects.reload();
+    if (this.loads.hasValue() || this.loads.error()) this.loads.reload();
+    if (this.capacity.hasValue() || this.capacity.error()) this.capacity.reload();
     this.agentsRead.reload();
     this.open.set(true);
     this.reveal('assignee-list');

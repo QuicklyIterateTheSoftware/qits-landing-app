@@ -2,6 +2,7 @@ import type {
   GetAgentActiveProcessResponses,
   GetAgentResponses,
   GetWorkspaceActiveProcessResponses,
+  GetWorkspaceCapacityResponses,
   GetWorkspaceResponses,
   ListAgentsResponses,
   ListWorkspaceAgentsResponses,
@@ -129,6 +130,7 @@ export const LIST_SLOT_AGENTS = [
   'agents[].name',
   'agents[].displayName',
   'agents[].sessionName',
+  'agents[].kind',
   'agents[].adhoc',
   'agents[].leader',
   'agents[].host',
@@ -283,6 +285,7 @@ export const LIST_ALL_ACTIVE_AGENTS = [
   'agents[].name',
   'agents[].displayName',
   'agents[].sessionName',
+  'agents[].kind',
   'agents[].adhoc',
   'agents[].leader',
   'agents[].host',
@@ -315,3 +318,12 @@ export type AgentWait = NonNullable<ListedAgent['waits']>[number];
 
 /** What an agent needs a person for, cut to what the page reads. */
 export type AgentAttention = NonNullable<ListedAgent['attention']>;
+
+/** `WORKSPACE_CAPACITY`: how many more workspaces can start now (qits-5341, qits-5414). */
+export const GET_WORKSPACE_CAPACITY = ['grantable'] as const;
+
+/** The workspace capacity, cut to what the Assignee picker reads. */
+export type WorkspaceCapacityView = Consumed<
+  GetWorkspaceCapacityResponses[200],
+  typeof GET_WORKSPACE_CAPACITY
+>;

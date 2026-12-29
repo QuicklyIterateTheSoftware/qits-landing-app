@@ -7,6 +7,7 @@ import { filter, Subject } from 'rxjs';
 import { client as nodesClient } from '../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../testing/golden-masters';
+import { localMinute } from '$core/nodes/node-maintenance';
 import type { NodeEntry, NodeResourcesEntry, SubnetsAnswer } from '$core/nodes/nodes.consumes';
 import { DIRECT_FORBIDDEN, READ_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import { NodesPage } from './nodes.page';
@@ -107,6 +108,35 @@ describe('NodesPage', () => {
     http.expectOne(`${API}/subnets`).flush(used);
     await answer(suggestions, nodes);
   }
+
+  it('marks a node in maintenance in the graph and the list, with its end and reason (qits-5349)', async () => {
+    const inMaintenance = (
+      list(NODES, 'listNodes') as (NodeEntry & { maintenance: object | null })[]
+    ).map((node) =>
+      node.target === 'laptop'
+        ? { ...node, maintenance: { until: '2026-12-29T18:00:00Z', reason: 'kernel upgrade' } }
+        : node,
+    );
+    await open(undefined, inMaintenance);
+    const said = `in maintenance until ${localMinute('2026-12-29T18:00:00Z')} (kernel upgrade)`;
+    const marks = [...element().querySelectorAll<HTMLElement>('ui-node-graph [data-maintenance]')];
+    expect(marks.map((mark) => mark.closest('[data-node]')!.getAttribute('data-node'))).toEqual([
+      'laptop',
+    ]);
+    expect(marks[0].getAttribute('aria-label')).toBe(`laptop is ${said}`);
+    expect(row('laptop')).toContain(said);
+    expect(row('platform')).not.toContain('maintenance');
+    // It ends: the event reads the nodes again.
+    events.next({ name: 'NodesChanged' } as QitsDomainEvent);
+    await vi.waitFor(async () => {
+      await redraw();
+      http.expectOne(`${API}/nodes`).flush(list(NODES, 'listNodes'));
+    }, 4000);
+    http.expectOne(`${API}/subnets`).flush(subnets());
+    http.match(() => true).forEach((read) => read.flush([]));
+    await redraw();
+    expect(element().querySelector('[data-maintenance]')).toBeNull();
+  });
 
   it('lists the nodes, the pair with why its direct connection fails, and who has not joined', async () => {
     await open();

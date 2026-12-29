@@ -184,9 +184,26 @@ describe('WorkCreatePage (screenshots)', () => {
     expect(url()).toBe(`/work/in-progress?project=${opened.project.slug}`);
   });
 
-  // qits-5034: the assignee is chosen from qits-idp's users and the project's live agents.
+  // qits-5034, qits-5414: the assignee is chosen from qits-idp's users, live agents (with their
+  // open-item loads), and New agent (gated on workspace capacity).
   describe('the Assignee field', () => {
     const USERS = '/idp/api/user-subjects';
+    const LOADS = '/projects/api/work/loads';
+    const CAPACITY = '/workspaces/api/capacity';
+    const QUEUE = 'a queue with an item in work';
+    const CAPACITY_STATE = 'workspace capacity on a placement node and lease targets';
+
+    /** Answers the loads and capacity reads opened with the Assignee list. */
+    async function answerLoadsAndCapacity() {
+      const loads = await goldenMaster(QUEUE, 'listWorkLoads');
+      const capacity = await goldenMaster(
+        CAPACITY_STATE,
+        'getWorkspaceCapacity',
+        'qits-workspaces',
+      );
+      for (const req of http.match(LOADS)) if (!req.cancelled) req.flush(loads);
+      for (const req of http.match(CAPACITY)) if (!req.cancelled) req.flush(capacity);
+    }
 
     /** The form with the Assignee list open, its users not answered yet. */
     async function picking(agents = AGENTS) {
@@ -204,6 +221,7 @@ describe('WorkCreatePage (screenshots)', () => {
         const users = await goldenMaster(ADMIN, 'listUserSubjects', 'qits-idp');
         const { agents } = await goldenMaster(AGENTS, 'listAgents', 'qits-workspaces');
         http.expectOne(USERS).flush(users);
+        await answerLoadsAndCapacity();
         await opened.settled();
         await expect
           .element(view.getByRole('group', { name: 'Users' }).getByRole('option'))
@@ -225,7 +243,7 @@ describe('WorkCreatePage (screenshots)', () => {
             .toMatchScreenshot('assignee-open', { kind: 'DATA' });
         }
         await view
-          .getByRole('option', { name: `${agents[0].entityId} contract-qits`, exact: true })
+          .getByRole('option', { name: `${agents[0].entityId} contract-qits 0`, exact: true })
           .click();
         await expect
           .element(view.getByRole('combobox', { name: 'Assignee' }))
@@ -258,6 +276,7 @@ describe('WorkCreatePage (screenshots)', () => {
     it('says that the users may not be listed (403), and still offers the agents', async () => {
       const { opened, view } = await picking();
       http.expectOne(USERS).flush(null, { status: 403, statusText: 'Forbidden' });
+      await answerLoadsAndCapacity();
       await opened.settled();
       await expect
         .element(view.getByRole('group', { name: 'Users' }))
@@ -272,11 +291,46 @@ describe('WorkCreatePage (screenshots)', () => {
       const { opened, view } = await picking('refused');
       const users = await goldenMaster(ADMIN, 'listUserSubjects', 'qits-idp');
       http.expectOne(USERS).flush(users);
+      await answerLoadsAndCapacity();
       await opened.settled();
       await expect
         .element(view.getByRole('group', { name: 'Agents' }))
         .toMatchTextContent('The agents could not be read.');
       await expect.element(view.getByRole('option', { name: users[0].username })).toBeVisible();
+    });
+
+    it('at phone width, shows the open-item numbers and lets New agent be chosen by keyboard (qits-5414)', async () => {
+      await page.viewport(375, 812);
+      const opened = await openRoute(
+        (project) => `/projects/${project.slug}/work/create?archetype=EPIC`,
+        {
+          work: NO_WORK,
+          agents: AGENTS,
+        },
+      );
+      const view = page.elementLocator(opened.page);
+      const combo = view.getByRole('combobox', { name: 'Assignee' });
+      await combo.click();
+      await opened.settled();
+      const users = await goldenMaster(ADMIN, 'listUserSubjects', 'qits-idp');
+      http.expectOne(USERS).flush(users);
+      await answerLoadsAndCapacity();
+      await opened.settled();
+      const newAgentOption = view.getByRole('option', { name: 'New agent', exact: true });
+      await expect.element(newAgentOption).toBeVisible();
+      // Every option's box stays within the phone viewport width.
+      const box = newAgentOption.element().getBoundingClientRect();
+      expect(box.right).toBeLessThanOrEqual(375);
+      // Choose New agent via keyboard: type "new agent" and press Enter.
+      await combo.fill('New agent');
+      await opened.settled();
+      await answerLoadsAndCapacity();
+      await opened.settled();
+      combo
+        .element()
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+      await opened.settled();
+      await expect.element(combo).toHaveValue('New agent');
     });
   });
 

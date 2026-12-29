@@ -16,6 +16,7 @@ import type {
   ContainerInspect,
   NodeCleanupAnswer,
   NodeDetails,
+  NodeMaintenanceAnswer,
   NodeSwarmRole,
   OrphanEntry,
   ServiceDetails,
@@ -49,9 +50,14 @@ import {
   DIRECT_PUT,
   JOIN_TOKEN_CREATE,
   JOIN_TOKEN_REVOKE,
+  MAINTENANCE_SCHEDULE_ADD,
+  MAINTENANCE_SCHEDULE_REMOVE,
   MEMORY_LIMIT_PUT,
   NODE_CLEANUP,
   NODE_LIST,
+  NODE_MAINTENANCE,
+  NODE_MAINTENANCE_END,
+  NODE_MAINTENANCE_PUT,
   NODE_NAMES,
   NODE_PATHS,
   NODE_READ,
@@ -142,6 +148,7 @@ const NO_CONTAINER = 'no such container, asked by an admin';
 const NO_NODE = 'no such node for containers, asked by an admin';
 const CONTAINER_STRANGER = 'containers, asked by somebody without a role';
 const CLEANED = 'a node with unused images, asked by an admin';
+const MAINTAINED = 'a node in maintenance, asked by an admin';
 const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
 const CONFLICTING = 'a node whose subnet for a swarm conflicts, asked by an admin';
 const WITH_SUBNET = 'a node with a subnet for a swarm, asked by an admin';
@@ -187,6 +194,9 @@ const SERVICE_STRANGER = 'services, asked by somebody without a role';
 /** Whose answers lack what a node or a person does not have; those fields are bound in another state. */
 const PARTLY_RECORDED = new Set(
   [
+    NODE_LIST,
+    NODE_READ,
+    NODE_MAINTENANCE,
     NODE_CLEANUP,
     SUBNET_LIST,
     SWARM_SUBNET_PUT,
@@ -229,6 +239,11 @@ function paramsOf(op: AnyOperation, state: string) {
   // The page always asks for the removed ones too, which one state recorded.
   if (op === SERVICE_READ || op === SERVICE_RESULTS) return { path: { service } };
   if (op.operationId === 'listServices' || op.operationId === 'listSwarms') return {};
+  if (op === MAINTENANCE_SCHEDULE_REMOVE) {
+    // The refusals have an id that no window has, in the recorded path.
+    const schedule = recorded.params['schedule'] ?? recorded.path.split('/').pop();
+    return { path: { node, schedule } };
+  }
   if (op === DEVICE_LIST) return recorded.query['removed'] ? { query: { removed: true } } : {};
   if (op === DEVICE_ENTRANCE) return {};
   if (op === DEVICE_CREATE) return { body: recorded.body };
@@ -709,6 +724,64 @@ const CASES: readonly Case[] = [
     refused: [404, 'unknown-node'],
   },
   { op: NODE_CLEANUP, state: STRANGER, interaction: 'show-node-cleanup', refused: [403, null] },
+  {
+    op: NODE_READ,
+    state: MAINTAINED,
+    interaction: 'show-node',
+    answers: ({ maintenance }: NodeDetails) => expect(maintenance?.reason).toBe('kernel upgrade'),
+  },
+  {
+    op: NODE_MAINTENANCE,
+    state: MAINTAINED,
+    interaction: 'show-node-maintenance',
+    answers: ({ window, schedules, stopped }: NodeMaintenanceAnswer) => {
+      expect(window?.holds).toBe(true);
+      expect(schedules).toHaveLength(1);
+      expect(stopped).toHaveLength(1);
+    },
+  },
+  {
+    op: NODE_MAINTENANCE,
+    state: UNKNOWN,
+    interaction: 'show-node-maintenance',
+    refused: [404, 'unknown-node'],
+  },
+  {
+    op: NODE_MAINTENANCE,
+    state: STRANGER,
+    interaction: 'show-node-maintenance',
+    refused: [403, null],
+  },
+  { op: NODE_MAINTENANCE_PUT, state: MAINTAINED, interaction: 'set-node-maintenance' },
+  {
+    op: NODE_MAINTENANCE_END,
+    state: MAINTAINED,
+    interaction: 'end-node-maintenance',
+    answers: ({ running }: Pick<NodeMaintenanceAnswer, 'running'>) =>
+      expect(running).toHaveLength(1),
+  },
+  {
+    op: MAINTENANCE_SCHEDULE_ADD,
+    state: MAINTAINED,
+    interaction: 'add-node-maintenance-schedule',
+  },
+  {
+    op: MAINTENANCE_SCHEDULE_REMOVE,
+    state: MAINTAINED,
+    interaction: 'remove-node-maintenance-schedule',
+  },
+  ...(
+    [
+      [NODE_MAINTENANCE_PUT, 'set-node-maintenance', [400, 'invalid-request']],
+      [NODE_MAINTENANCE_END, 'end-node-maintenance', null],
+      [MAINTENANCE_SCHEDULE_ADD, 'add-node-maintenance-schedule', [400, 'invalid-request']],
+      [MAINTENANCE_SCHEDULE_REMOVE, 'remove-node-maintenance-schedule', [404, 'unknown-schedule']],
+    ] as const
+  ).flatMap(([op, interaction, wrong]): Case[] => [
+    ...(wrong ? [{ op, state: WRONG, interaction, refused: wrong }] : []),
+    { op, state: UNKNOWN, interaction, refused: [404, 'unknown-node'] },
+    { op, state: AGENT, interaction, refused: [403, null] },
+  ]),
   {
     op: ORPHAN_LIST,
     state: GIVEN_UP,

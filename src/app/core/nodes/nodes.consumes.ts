@@ -6,6 +6,7 @@ import type {
   GetContainerResponses,
   GetDeviceEntranceResponses,
   GetNodeCleanupResponses,
+  GetNodeMaintenanceResponses,
   GetNodeResponses,
   GetServiceResponses,
   ListAllotmentsResponses,
@@ -40,6 +41,9 @@ export const LIST_NODES = [
   '[].joinedAt',
   '[].lastContactAt',
   '[].joinTokenExpiresAt',
+  // The maintenance that holds now (qits-5349).
+  '[].maintenance.until',
+  '[].maintenance.reason',
   '[].publicAddresses[].address',
   '[].publicAddresses[].port',
   '[].report.port',
@@ -63,6 +67,8 @@ export const READ_NODE = [
   'joinedAt',
   'lastContactAt',
   'joinTokenExpiresAt',
+  'maintenance.until',
+  'maintenance.reason',
   'publicAddresses[].address',
   'publicAddresses[].port',
   'allowedPorts[].protocol',
@@ -270,6 +276,64 @@ export type NodeCleanupAnswer = Consumed<GetNodeCleanupResponses[200], typeof RE
 
 /** One thing its agent removed, or could not remove. */
 export type RemovalEntry = NodeCleanupAnswer['removals'][number];
+
+/**
+ * `NODE_MAINTENANCE` (qits-5349): the windows of one node, whether one holds and until when, and the
+ * containers it is about: those that run there now, and those that a window has stopped.
+ */
+export const READ_NODE_MAINTENANCE = [
+  'node.target',
+  'maintenance.since',
+  'maintenance.until',
+  'maintenance.reason',
+  'maintenance.containers',
+  'nextStartsAt',
+  'window.startsAt',
+  'window.until',
+  'window.reason',
+  'window.containers',
+  'window.holds',
+  'schedules[].id',
+  'schedules[].days[]',
+  'schedules[].start',
+  'schedules[].end',
+  'schedules[].zone',
+  'schedules[].reason',
+  'schedules[].containers',
+  'schedules[].holds',
+  'schedules[].nextStartsAt',
+  'running[].id',
+  'running[].consumer',
+  'running[].reference',
+  'running[].memoryMb',
+  'stopped[].id',
+  'stopped[].consumer',
+  'stopped[].reference',
+  'stopped[].memoryMb',
+] as const;
+
+/**
+ * The answer of ending a window: the containers that run on, as `NODE_MAINTENANCE` has them. It is the
+ * one recording of a node in which one runs.
+ */
+export const ENDED_MAINTENANCE = [
+  'running[].id',
+  'running[].consumer',
+  'running[].reference',
+  'running[].memoryMb',
+] as const;
+
+/** The maintenance windows of one node. */
+export type NodeMaintenanceAnswer = Consumed<
+  GetNodeMaintenanceResponses[200],
+  typeof READ_NODE_MAINTENANCE
+>;
+
+/** One recurring window. */
+export type MaintenanceScheduleEntry = NodeMaintenanceAnswer['schedules'][number];
+
+/** A container a window is about. */
+export type MaintainedContainer = NodeMaintenanceAnswer['running'][number];
 
 /**
  * `ORPHAN_LIST` (qits-5341): the containers, volumes and swarm services (qits-5769) with a label of the

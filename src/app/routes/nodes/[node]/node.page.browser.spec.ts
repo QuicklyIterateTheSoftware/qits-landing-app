@@ -23,6 +23,7 @@ const CONFLICTING = 'a node whose subnet for a swarm conflicts, asked by an admi
 const SWITCH_FAILED = 'a node whose switch to a swarm failed, asked by an admin';
 const UNREPORTED = 'a node beside one whose agent does not report its subnets, asked by an admin';
 const IN_SWARM = 'a node with allotments, asked by an admin';
+const MAINTAINED = 'a node in maintenance, asked by an admin';
 const API = '/nodes/api';
 
 /**
@@ -48,8 +49,11 @@ describe('NodePage (screenshots)', () => {
     name: string,
     answer: (read: TestRequest) => Promise<void>,
     subnets = NO_SWARM,
+    // The answer of ending a window by hand is that of a node that is not in maintenance.
+    maintenance = 'endNodeMaintenance',
   ): Promise<OpenedRoute> {
-    await page.viewport(1280, 2200);
+    // Higher than the page: one that scrolls is no stable picture.
+    await page.viewport(1280, name === 'laptop' ? 2800 : 2200);
     const opened = await openRoute(`/nodes/${name}`);
     await answer(http.expectOne(`${API}/nodes/${name}`));
     http
@@ -70,6 +74,12 @@ describe('NodePage (screenshots)', () => {
     http
       .expectOne(`${API}/suggestions`)
       .flush(await goldenMaster(NONE, 'listSuggestions', PROVIDER));
+    if (name === 'laptop') {
+      await opened.idle();
+      http
+        .expectOne(`${API}/nodes/${name}/maintenance`)
+        .flush(await goldenMaster(MAINTAINED, maintenance, PROVIDER));
+    }
     await opened.settled();
     return opened;
   }
@@ -121,6 +131,59 @@ describe('NodePage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('in-swarm', { kind: 'DATA' });
     await follow(opened, 'See the services of the swarms', '/nodes/-/services');
+  });
+
+  /** The maintenance windows (qits-5349); `maintenance-form.browser.spec.ts` has the lists of containers. */
+  it('shows the maintenance that holds, and changes it only after a question', async () => {
+    // The node as recorded without one, so nothing under its name says it: the one with a maintenance
+    // has Docker, and no recording lists the containers of one node.
+    const opened = await render('laptop', laptop, NO_SWARM, 'getNodeMaintenance');
+    const view = page.elementLocator(opened.page);
+    await expect.element(view.getByText('In maintenance since')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('in-maintenance', { kind: 'DATA' });
+    await page.viewport(390, 844);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    // Beside the wide table, not at its end (qits-5915).
+    const remove = opened.page.querySelector('[data-recurring] button')!.getBoundingClientRect();
+    expect(remove.right).toBeLessThanOrEqual(390);
+    await page.viewport(1280, 2800);
+    await userEvent.click(view.getByRole('button', { name: 'Change…' }));
+    await userEvent.fill(view.getByLabelText('Ends at'), '');
+    await userEvent.click(view.getByRole('button', { name: 'Save window' }));
+    await opened.idle();
+    http
+      .expectOne(`${API}/nodes/laptop/maintenance`)
+      .flush(await goldenMaster(MAINTAINED, 'getNodeMaintenance', PROVIDER));
+    await opened.settled();
+    await expect.element(view.getByText('No container runs there now.')).toBeVisible();
+    await expect
+      .element(view.getByRole('button', { name: 'Save window and stop containers' }))
+      .toBeEnabled();
+  });
+
+  it('plans a maintenance, and offers no stop where a workspace runs', async () => {
+    const opened = await render('laptop', laptop);
+    const view = page.elementLocator(opened.page);
+    await userEvent.click(view.getByRole('button', { name: 'Start or plan maintenance…' }));
+    await userEvent.click(view.getByRole('button', { name: 'Start maintenance' }));
+    await opened.idle();
+    http
+      .expectOne(`${API}/nodes/laptop/maintenance`)
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+    await opened.idle();
+    http
+      .expectOne(`${API}/nodes/laptop/maintenance`)
+      .flush(await goldenMaster(MAINTAINED, 'endNodeMaintenance', PROVIDER));
+    await opened.settled();
+    await expect.element(view.getByText('Stopping them is not offered')).toBeVisible();
+    await expect
+      .element(view.getByText('Only an administrator may change the maintenance'))
+      .toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('maintenance-refused', { kind: 'ERROR' });
   });
 
   it('edits a setting in place, and says what Remove does before it does it', async () => {

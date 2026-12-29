@@ -7,6 +7,7 @@ import { of, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../testing/golden-masters';
+import { localMinute } from '$core/nodes/node-maintenance';
 import type { NodeResourcesEntry } from '$core/nodes/nodes.consumes';
 import { EDIT_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import { NodePage } from './node.page';
@@ -25,6 +26,7 @@ const DOCKER = 'a node with Docker, asked by an admin';
 const RUNNING = 'a running container, asked by an admin';
 const ALLOTTED = 'a node with allotments, asked by an admin';
 const CLEANED = 'a node with unused images, asked by an admin';
+const MAINTAINED = 'a node in maintenance, asked by an admin';
 const NO_SWARM = 'a node without a subnet for a swarm, asked by an admin';
 const WITH_SUBNET = 'a node with a subnet for a swarm, asked by an admin';
 const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
@@ -88,6 +90,7 @@ describe('NodePage', () => {
     allotments();
     containers();
     cleanup();
+    maintenance();
     await redraw();
   }
 
@@ -111,6 +114,13 @@ describe('NodePage', () => {
   function cleanup(answer: object | null = nodesGoldenMaster(CLEANED, 'getNodeCleanup')) {
     for (const read of http.match(`${API}/nodes/${node}/cleanup`)) {
       read.flush(answer, answer ? undefined : { status: 503, statusText: 'Service Unavailable' });
+    }
+  }
+
+  /** Answers the open read of the node's maintenance windows, if there is one. */
+  function maintenance(operation = 'endNodeMaintenance') {
+    for (const read of http.match(`${API}/nodes/${node}/maintenance`)) {
+      read.flush(nodesGoldenMaster<object>(MAINTAINED, operation));
     }
   }
 
@@ -146,6 +156,28 @@ describe('NodePage', () => {
     expect(text).toContain('192.168.1.20 eth0, local network');
     expect(text).toContain('tcp/22');
     expect(text).toContain('128 MB');
+  });
+
+  it('says under its name that it is in maintenance, and takes it back when that ends (qits-5349)', async () => {
+    await open('laptop');
+    await answer(nodesGoldenMaster<object>(MAINTAINED, 'getNode'));
+    expect(text('[data-in-maintenance]')).toBe(
+      `in maintenance until ${localMinute('2026-01-01T00:00:00Z')} (kernel upgrade)`,
+    );
+    expect(text('app-node-maintenance h2')).toBe('Maintenance');
+    await press('Remove');
+    http
+      .expectOne({
+        method: 'DELETE',
+        url: `${API}/nodes/laptop/maintenance/schedules/00000000-0000-4000-8000-000000000003`,
+      })
+      .flush(null, { status: 204, statusText: 'No Content' });
+    await redraw();
+    // The section and the page read again, and nothing else does.
+    maintenance();
+    http.expectOne(`${API}/nodes/laptop`).flush(laptop());
+    await redraw();
+    expect(element().querySelector('[data-in-maintenance]')).toBeNull();
   });
 
   it('shows all values of its machine, and names what cannot be measured', async () => {

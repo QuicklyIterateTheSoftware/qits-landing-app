@@ -1433,6 +1433,455 @@
         "references": {
           "qits-call": {
             "app": "nodes-control-goservice",
+            "operationId": "addMaintenanceSchedule"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "add-node-maintenance-schedule",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "add-node-maintenance-schedule: addMaintenanceSchedule",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a node in maintenance, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "container": "00000000-0000-4000-8000-000000000001",
+            "node": "laptop",
+            "other": "00000000-0000-4000-8000-000000000002",
+            "schedule": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "days": [
+              "SAT",
+              "SUN"
+            ],
+            "end": "06:00",
+            "reason": "backups",
+            "start": "22:00",
+            "zone": "Europe/Berlin"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance/schedules",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/maintenance/schedules$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/nodes/laptop/maintenance/schedules"
+      },
+      "response": {
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "addMaintenanceSchedule"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "add-node-maintenance-schedule",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "add-node-maintenance-schedule: addMaintenanceSchedule",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "days": [
+              "SAT",
+              "SUN"
+            ],
+            "end": "06:00",
+            "reason": "backups",
+            "start": "22:00",
+            "zone": "Europe/Berlin"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance/schedules",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/maintenance/schedules$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/nodes/nowhere/maintenance/schedules"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "addMaintenanceSchedule"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "add-node-maintenance-schedule",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "add-node-maintenance-schedule: addMaintenanceSchedule",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin with wrong values",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "end": "06:00",
+            "start": "22:00",
+            "zone": "Mars/Olympus"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance/schedules",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/maintenance/schedules$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/nodes/laptop/maintenance/schedules"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "invalid-request",
+            "message": "zone is the name of a time zone, such as Europe/Berlin, and not \"Mars/Olympus\""
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 400
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "addMaintenanceSchedule"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "add-node-maintenance-schedule",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "add-node-maintenance-schedule: addMaintenanceSchedule",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "days": [
+              "SAT",
+              "SUN"
+            ],
+            "end": "06:00",
+            "reason": "backups",
+            "start": "22:00",
+            "zone": "Europe/Berlin"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance/schedules",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/maintenance/schedules$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/nodes/laptop/maintenance/schedules"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
             "operationId": "putDirectConnection"
           },
           "qits-trigger": {
@@ -2107,7 +2556,8 @@
             "node": "laptop",
             "other": "platform",
             "service": "dev-qits-release",
-            "suggestion": "00000000-0000-4000-8000-0000000000ff"
+            "suggestion": "00000000-0000-4000-8000-0000000000ff",
+            "terminal": "00000000-0000-4000-8000-0000000000fe"
           }
         }
       ],
@@ -6149,7 +6599,8 @@
             "node": "laptop",
             "other": "platform",
             "service": "dev-qits-release",
-            "suggestion": "00000000-0000-4000-8000-0000000000ff"
+            "suggestion": "00000000-0000-4000-8000-0000000000ff",
+            "terminal": "00000000-0000-4000-8000-0000000000fe"
           }
         }
       ],
@@ -7095,6 +7546,352 @@
         },
         "method": "PUT",
         "path": "/nodes/api/nodes/laptop/usable-memory"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "endNodeMaintenance"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "end-node-maintenance",
+            "kind": "ui",
+            "route": "nodes/:node"
+          }
+        }
+      },
+      "description": "end-node-maintenance: endNodeMaintenance",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a node in maintenance, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "container": "00000000-0000-4000-8000-000000000001",
+            "node": "laptop",
+            "other": "00000000-0000-4000-8000-000000000002",
+            "schedule": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/maintenance$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop/maintenance"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "running": [
+              {
+                "consumer": "qits-workspaces",
+                "id": "00000000-0000-4000-8000-000000000001",
+                "memoryMb": 2048,
+                "reference": "workspace 17"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.running": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.running[*].consumer": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.running[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.running[*].memoryMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.running[*].reference": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "endNodeMaintenance"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "end-node-maintenance",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "end-node-maintenance: endNodeMaintenance",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/maintenance$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/nowhere/maintenance"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "endNodeMaintenance"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "end-node-maintenance",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "end-node-maintenance: endNodeMaintenance",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/maintenance$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop/maintenance"
       },
       "response": {
         "status": 403
@@ -11327,6 +12124,392 @@
         "references": {
           "qits-call": {
             "app": "nodes-control-goservice",
+            "operationId": "removeMaintenanceSchedule"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "remove-node-maintenance-schedule",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "remove-node-maintenance-schedule: removeMaintenanceSchedule",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a node in maintenance, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "container": "00000000-0000-4000-8000-000000000001",
+            "node": "laptop",
+            "other": "00000000-0000-4000-8000-000000000002",
+            "schedule": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance/schedules/${schedule}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/maintenance/schedules/00000000-0000-4000-8000-000000000003$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop/maintenance/schedules/00000000-0000-4000-8000-000000000003"
+      },
+      "response": {
+        "status": 204
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "removeMaintenanceSchedule"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "remove-node-maintenance-schedule",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "remove-node-maintenance-schedule: removeMaintenanceSchedule",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance/schedules/00000000-0000-4000-8000-0000000000ff",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/maintenance/schedules/00000000-0000-4000-8000-0000000000ff$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/nowhere/maintenance/schedules/00000000-0000-4000-8000-0000000000ff"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "removeMaintenanceSchedule"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "remove-node-maintenance-schedule",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "remove-node-maintenance-schedule: removeMaintenanceSchedule",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin with wrong values",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance/schedules/00000000-0000-4000-8000-0000000000ff",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/maintenance/schedules/00000000-0000-4000-8000-0000000000ff$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop/maintenance/schedules/00000000-0000-4000-8000-0000000000ff"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-schedule",
+            "message": "the node has no such recurring maintenance window"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "removeMaintenanceSchedule"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "remove-node-maintenance-schedule",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "remove-node-maintenance-schedule: removeMaintenanceSchedule",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance/schedules/00000000-0000-4000-8000-0000000000ff",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/maintenance/schedules/00000000-0000-4000-8000-0000000000ff$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop/maintenance/schedules/00000000-0000-4000-8000-0000000000ff"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
             "operationId": "removeOrphan"
           },
           "qits-trigger": {
@@ -12030,6 +13213,438 @@
         },
         "method": "DELETE",
         "path": "/nodes/api/nodes/laptop"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putNodeMaintenance"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "set-node-maintenance",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "set-node-maintenance: putNodeMaintenance",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a node in maintenance, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "container": "00000000-0000-4000-8000-000000000001",
+            "node": "laptop",
+            "other": "00000000-0000-4000-8000-000000000002",
+            "schedule": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "containers": "stop",
+            "reason": "kernel upgrade",
+            "until": "2h"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/maintenance$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/maintenance"
+      },
+      "response": {
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putNodeMaintenance"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "set-node-maintenance",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "set-node-maintenance: putNodeMaintenance",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "containers": "stop",
+            "reason": "kernel upgrade",
+            "until": "2h"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/maintenance$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/nowhere/maintenance"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putNodeMaintenance"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "set-node-maintenance",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "set-node-maintenance: putNodeMaintenance",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an admin with wrong values",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "until": "tomorrow"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/maintenance$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/maintenance"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "invalid-request",
+            "message": "until is a time such as 2026-01-01T00:00:00Z, or a duration such as 30m, 2h, 1d, 1h30m or PT2H, and not \"tomorrow\""
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 400
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "putNodeMaintenance"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "set-node-maintenance",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "set-node-maintenance: putNodeMaintenance",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by an agent of the platform",
+          "params": {
+            "address": "192.168.7.7",
+            "authorization": "Bearer contract-qits-agent",
+            "node": "laptop",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "containers": "stop",
+            "reason": "kernel upgrade",
+            "until": "2h"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-agent"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/maintenance$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/nodes/api/nodes/laptop/maintenance"
       },
       "response": {
         "status": 403
@@ -13592,7 +15207,8 @@
             "node": "laptop",
             "other": "platform",
             "service": "dev-qits-release",
-            "suggestion": "00000000-0000-4000-8000-0000000000ff"
+            "suggestion": "00000000-0000-4000-8000-0000000000ff",
+            "terminal": "00000000-0000-4000-8000-0000000000fe"
           }
         }
       ],
@@ -14227,7 +15843,8 @@
             "node": "laptop",
             "other": "platform",
             "service": "dev-qits-release",
-            "suggestion": "00000000-0000-4000-8000-0000000000ff"
+            "suggestion": "00000000-0000-4000-8000-0000000000ff",
+            "terminal": "00000000-0000-4000-8000-0000000000fe"
           }
         }
       ],
@@ -14462,6 +16079,573 @@
           }
         },
         "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "getNodeMaintenance"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-maintenance",
+            "kind": "ui",
+            "route": "nodes/:node"
+          }
+        }
+      },
+      "description": "show-node-maintenance: getNodeMaintenance",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a node in maintenance, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "container": "00000000-0000-4000-8000-000000000001",
+            "node": "laptop",
+            "other": "00000000-0000-4000-8000-000000000002",
+            "schedule": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/maintenance$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/nodes/laptop/maintenance"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "maintenance": {
+              "containers": "stop",
+              "reason": "kernel upgrade",
+              "since": "2026-01-01T00:00:00Z",
+              "until": "2026-01-01T00:00:00Z"
+            },
+            "nextStartsAt": "2026-01-01T00:00:00Z",
+            "node": {
+              "target": "laptop"
+            },
+            "running": [],
+            "schedules": [
+              {
+                "containers": "keep",
+                "days": [
+                  "sunday"
+                ],
+                "end": "05:00",
+                "holds": false,
+                "id": "00000000-0000-4000-8000-000000000003",
+                "nextStartsAt": "2026-01-01T00:00:00Z",
+                "reason": "backups",
+                "start": "03:00",
+                "zone": "Europe/Berlin"
+              }
+            ],
+            "stopped": [
+              {
+                "consumer": "qits-workspaces",
+                "id": "00000000-0000-4000-8000-000000000001",
+                "memoryMb": 2048,
+                "reference": "workspace 17"
+              }
+            ],
+            "window": {
+              "containers": "stop",
+              "holds": true,
+              "reason": "kernel upgrade",
+              "startsAt": "2026-01-01T00:00:00Z",
+              "until": "2026-01-01T00:00:00Z"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.maintenance.containers": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.maintenance.reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.maintenance.since": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.maintenance.until": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.nextStartsAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.node.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.schedules": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.schedules[*].containers": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.schedules[*].days": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.schedules[*].days[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.schedules[*].end": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.schedules[*].holds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.schedules[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.schedules[*].nextStartsAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.schedules[*].reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.schedules[*].start": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.schedules[*].zone": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.stopped": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.stopped[*].consumer": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.stopped[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.stopped[*].memoryMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.stopped[*].reference": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.window.containers": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.window.holds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.window.reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.window.startsAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.window.until": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "getNodeMaintenance"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-maintenance",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node-maintenance: getNodeMaintenance",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/maintenance$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/nodes/nowhere/maintenance"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "getNodeMaintenance"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-maintenance",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node-maintenance: getNodeMaintenance",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by somebody without a role",
+          "params": {
+            "authorization": "Bearer contract-no-role",
+            "node": "laptop",
+            "other": "platform",
+            "service": "dev-qits-release",
+            "suggestion": "00000000-0000-4000-8000-0000000000ff",
+            "terminal": "00000000-0000-4000-8000-0000000000fe"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-no-role"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/maintenance$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/nodes/laptop/maintenance"
+      },
+      "response": {
+        "status": 403
       },
       "type": "Synchronous/HTTP"
     },
@@ -26541,7 +28725,8 @@
             "node": "laptop",
             "other": "platform",
             "service": "dev-qits-release",
-            "suggestion": "00000000-0000-4000-8000-0000000000ff"
+            "suggestion": "00000000-0000-4000-8000-0000000000ff",
+            "terminal": "00000000-0000-4000-8000-0000000000fe"
           }
         }
       ],
@@ -27697,6 +29882,357 @@
       "pending": false,
       "providerStates": [
         {
+          "name": "a node in maintenance, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "container": "00000000-0000-4000-8000-000000000001",
+            "node": "laptop",
+            "other": "00000000-0000-4000-8000-000000000002",
+            "schedule": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/nodes/laptop"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "address": "100.97.0.2",
+            "allotmentsApply": false,
+            "allowedPorts": [
+              {
+                "port": 22,
+                "protocol": "tcp"
+              }
+            ],
+            "capabilities": {
+              "architecture": "amd64",
+              "docker": true,
+              "dockerReportedAt": "2026-01-01T00:00:00Z",
+              "dockerSwarm": "worker",
+              "gateway": false,
+              "kvm": false
+            },
+            "joinTokenExpiresAt": null,
+            "joinedAt": "2026-01-01T00:00:00Z",
+            "lastContactAt": "2026-01-01T00:00:00Z",
+            "maintenance": {
+              "reason": "kernel upgrade",
+              "until": "2026-01-01T00:00:00Z"
+            },
+            "memoryLimitMb": 128,
+            "nameProblem": null,
+            "publicAddresses": [],
+            "report": {
+              "addresses": [
+                {
+                  "address": "192.168.1.20",
+                  "interface": "eth0",
+                  "kind": "lan"
+                }
+              ],
+              "agentVersion": "2026.1224.93000",
+              "port": 27812,
+              "reportedAt": "2026-01-01T00:00:00Z",
+              "wsl2Nat": false
+            },
+            "target": "laptop",
+            "usableMemoryMb": null
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.allotmentsApply": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.allowedPorts": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.allowedPorts[*].port": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.allowedPorts[*].protocol": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.architecture": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.docker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.dockerReportedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.capabilities.dockerSwarm": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.gateway": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.kvm": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.joinedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.lastContactAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.maintenance.reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.maintenance.until": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.memoryLimitMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.addresses": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.report.addresses[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.addresses[*].interface": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.addresses[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.agentVersion": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.port": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.reportedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.report.wsl2Nat": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "getNode"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node: getNode",
+      "pending": false,
+      "providerStates": [
+        {
           "name": "a node with Docker, asked by an admin",
           "params": {
             "authorization": "Bearer contract-qits-admin",
@@ -28652,7 +31188,8 @@
             "node": "laptop",
             "other": "platform",
             "service": "dev-qits-release",
-            "suggestion": "00000000-0000-4000-8000-0000000000ff"
+            "suggestion": "00000000-0000-4000-8000-0000000000ff",
+            "terminal": "00000000-0000-4000-8000-0000000000fe"
           }
         }
       ],
@@ -29179,7 +31716,8 @@
             "node": "laptop",
             "other": "platform",
             "service": "dev-qits-release",
-            "suggestion": "00000000-0000-4000-8000-0000000000ff"
+            "suggestion": "00000000-0000-4000-8000-0000000000ff",
+            "terminal": "00000000-0000-4000-8000-0000000000fe"
           }
         }
       ],
@@ -31933,7 +34471,8 @@
             "node": "laptop",
             "other": "platform",
             "service": "dev-qits-release",
-            "suggestion": "00000000-0000-4000-8000-0000000000ff"
+            "suggestion": "00000000-0000-4000-8000-0000000000ff",
+            "terminal": "00000000-0000-4000-8000-0000000000fe"
           }
         }
       ],

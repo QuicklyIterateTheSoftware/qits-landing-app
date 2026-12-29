@@ -1,14 +1,28 @@
 import type { AssigneeType } from '../../api/projects';
 
+/** What the Assignee menu calls starting a new worker for the item (qits-5414). */
+export const NEW_AGENT_LABEL = 'New agent';
+
 /**
  * Who holds an epic or a ticket (qits-5034): a user or an agent, by type and id, with the name a
- * person reads. A holder from before the ids has a name alone.
+ * person reads. A holder from before the ids has a name alone. `newWorker` is a form choice only:
+ * on Save, a new worker is created together with the item (qits-5414).
  */
 export interface Assignee {
   readonly name: string;
   readonly type?: AssigneeType;
   /** The user's subject at qits-idp, or the agent's id at qits-workspaces. Never shown. */
   readonly id?: string;
+  /** True when the choice means starting a new worker on Save (qits-5414). */
+  readonly newWorker?: true;
+}
+
+/** The form choice that starts a new worker together with the item on Save (qits-5414). */
+export const NEW_AGENT: Assignee = { name: NEW_AGENT_LABEL, newWorker: true };
+
+/** Whether `assignee` is the form choice to start a new worker on Save (qits-5414). */
+export function isNewAgent(assignee: Assignee | null | undefined): boolean {
+  return assignee?.newWorker === true;
 }
 
 /** What qits-projects answers about a holder: all three members, `null` for none. */
@@ -33,6 +47,7 @@ export function assigneeOf(item: HeldItem | null | undefined): Assignee | null {
  */
 export function sameAssignee(a: Assignee | null, b: Assignee | null): boolean {
   if (!a || !b) return a === b;
+  if (a.newWorker || b.newWorker) return a.newWorker === b.newWorker;
   if (!a.id && !b.id) return a.name === b.name;
   return a.type === b.type && a.id === b.id;
 }

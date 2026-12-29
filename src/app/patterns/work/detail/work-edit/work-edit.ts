@@ -9,6 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { qitsMutation } from '@qits/angular';
+import { isNewAgent } from '$core/work/assignees';
 import {
   editableFields,
   editParams,
@@ -20,9 +21,13 @@ import { EDIT_WORK } from '$core/work/work-edits.operations';
 import {
   assigneeMoved,
   assigneeRefusal,
+  assignToNewWorkerParams,
+  newWorkerRefusal,
   TICKET_TYPES,
   workWriteRunRefusal,
 } from '$core/work/work-writes';
+import { workersRefusal } from '$core/work/workers';
+import { WORKER_CREATE } from '$core/work/workers.operations';
 import { AssigneePicker } from '$patterns/work/assignee-picker/assignee-picker';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -114,6 +119,8 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 })
 export class WorkEdit {
   private readonly editing = qitsMutation(EDIT_WORK);
+  private readonly creatingWorker = qitsMutation(WORKER_CREATE);
+  private workerRequestKey: string | null = null;
 
   readonly qualifiedId = input.required<string>();
   /** The slug of the item's project, for the picker. */
@@ -167,13 +174,18 @@ export class WorkEdit {
   /** The merge patch Save sends; empty when nothing changed. */
   private readonly patch = computed(() => editPatch(this.archetype(), this.opened(), this.draft()));
 
+  /** Whether Save creates a new worker together with this item (qits-5414). */
+  private readonly startingWorker = computed(
+    () => this.shown().assignee && isNewAgent(this.assignee()),
+  );
+
   protected readonly saveAction = computed((): Action => ({
     label: this.writing() ? 'Saving…' : 'Save',
     variant: 'success',
     disabled:
       this.writing() ||
       !!editProblem(this.archetype(), this.draft()) ||
-      Object.keys(this.patch()).length === 0,
+      (Object.keys(this.patch()).length === 0 && !this.startingWorker()),
     callback: () => void this.save(),
   }));
 
@@ -188,6 +200,7 @@ export class WorkEdit {
   protected settled(): void {
     this.failure.set(null);
     this.assigneeFailure.set(null);
+    this.workerRequestKey = null;
   }
 
   protected valueOf(event: Event): string {
@@ -197,16 +210,34 @@ export class WorkEdit {
 
   private async save(): Promise<void> {
     const patch = this.patch();
-    if (this.writing() || Object.keys(patch).length === 0) return;
+    const startingWorker = this.startingWorker();
+    if (this.writing() || (Object.keys(patch).length === 0 && !startingWorker)) return;
     const problem = editProblem(this.archetype(), this.draft());
     if (problem) {
       this.failure.set(problem);
       return;
     }
     this.writing.set(true);
-    this.settled();
+    this.failure.set(null);
+    this.assigneeFailure.set(null);
     try {
-      await this.editing.run(editParams(this.qualifiedId(), patch));
+      if (startingWorker) {
+        const key = (this.workerRequestKey ??= `edit-${this.qualifiedId()}-${crypto.randomUUID()}`);
+        try {
+          await this.creatingWorker.run(
+            assignToNewWorkerParams(this.qualifiedId(), key, this.opened().assignee),
+          );
+          this.workerRequestKey = null;
+        } catch (error) {
+          if (!workersRefusal('create', error).unknown) this.workerRequestKey = null;
+          if (assigneeMoved(error)) this.outdated.emit();
+          this.assigneeFailure.set(newWorkerRefusal(error));
+          return;
+        }
+      }
+      if (Object.keys(patch).length > 0) {
+        await this.editing.run(editParams(this.qualifiedId(), patch));
+      }
       this.saved.emit();
     } catch (error) {
       const ofAssignee = assigneeRefusal(error);

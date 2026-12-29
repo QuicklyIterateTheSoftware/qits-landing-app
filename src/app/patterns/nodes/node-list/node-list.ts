@@ -7,6 +7,7 @@ import { NodeResourcesRead } from '$core/nodes/node-resources-read';
 import type { NodeEntry } from '$core/nodes/nodes.consumes';
 import { utcMinute } from '$core/projects/release-requests';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
+import { InMaintenance } from '$patterns/nodes/in-maintenance/in-maintenance';
 import { NodeSwarmSubnet } from '$patterns/nodes/node-swarm-subnet/node-swarm-subnet';
 import { NodeUsage } from '$patterns/nodes/node-usage/node-usage';
 import { Chip } from '$ui/components/chip/chip';
@@ -15,7 +16,7 @@ import { Chip } from '$ui/components/chip/chip';
  * Nodes as a list (qits-5015): of one that joined what its card in the graph shows (name, address,
  * last contact, whether it is a gateway) and its CPU, memory and storage
  * (`app-node-usage`, qits-5331), the subnet of its swarm and its conflicts (`app-node-swarm-subnet`,
- * qits-5336); of a target that has not joined its invite, if any. Each name opens the node's
+ * qits-5336); a node in maintenance says so with its end and reason (qits-5349); of a target that has not joined its invite, if any. Each name opens the node's
  * page.
  *
  * It reads nothing itself: the page provides `NodeNetwork`, `NodeResourcesRead` and `NodeSubnetsRead`,
@@ -24,7 +25,7 @@ import { Chip } from '$ui/components/chip/chip';
 @Component({
   selector: 'app-node-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, NodeSwarmSubnet, NodeUsage, QitsEntity, QitsExit, QitsField],
+  imports: [Chip, InMaintenance, NodeSwarmSubnet, NodeUsage, QitsEntity, QitsExit, QitsField],
   host: { class: 'block' },
   template: `
     <ul class="m-0 grid list-none gap-2 p-0" [class]="columns()" [attr.aria-label]="label()">
@@ -56,6 +57,9 @@ import { Chip } from '$ui/components/chip/chip';
               />
             }
           </p>
+          @if (node.maintenance) {
+            <app-in-maintenance [node]="node" [read]="network.nodes" />
+          }
           @if (node.joinedAt) {
             <p class="mt-1 mb-0 flex flex-wrap items-baseline gap-x-3 text-xs text-fg-soft">
               <span class="font-mono" [fieldOf]="node" [qitsField]="{ derived: ['address'] }">{{

@@ -22,6 +22,7 @@ import {
 import { map } from 'rxjs';
 import { capabilityList, NOT_REPORTED } from '$core/nodes/node-containers';
 import { isGateway, nameProblemOf, type NodeLink } from '$core/nodes/node-links';
+import { maintenanceTitle } from '$core/nodes/node-maintenance';
 import { NODES_EVENTS } from '$core/nodes/nodes-events';
 import { NodeNetwork } from '$core/nodes/node-network';
 import { NodeResourcesRead } from '$core/nodes/node-resources-read';
@@ -57,6 +58,7 @@ import { NodeAllotments } from '$patterns/nodes/node-allotments/node-allotments'
 import { NodeCleanup } from '$patterns/nodes/node-cleanup/node-cleanup';
 import { NodeContainers } from '$patterns/nodes/node-containers/node-containers';
 import { NodeLinks } from '$patterns/nodes/node-links/node-links';
+import { NodeMaintenance } from '$patterns/nodes/node-maintenance/node-maintenance';
 import { NodeResources } from '$patterns/nodes/node-resources/node-resources';
 import { NodeSubnets } from '$patterns/nodes/node-subnets/node-subnets';
 import { TakeBackInvite } from '$patterns/nodes/take-back-invite/take-back-invite';
@@ -92,6 +94,9 @@ const KINDS: Readonly<Record<string, string>> = {
  * With Docker, it also shows how much of its memory each service may use (`app-node-allotments`,
  * nodes-65), which reads and polls itself. A nodes-control from before that has none.
  *
+ * A joined node also shows its maintenance windows, which an administrator sets and ends there
+ * (`app-node-maintenance`, qits-5349); while one holds, the line under its name says so.
+ *
  * A node whose Docker is in a swarm leads to the Services page (qits-5769).
  *
  * With Docker, it also shows what its agent cleaned up (`app-node-cleanup`, qits-5497), below the
@@ -119,6 +124,7 @@ const KINDS: Readonly<Record<string, string>> = {
     NodeCleanup,
     NodeContainers,
     NodeLinks,
+    NodeMaintenance,
     NodeResources,
     NodeSubnets,
     PageLayoutComponent,
@@ -171,6 +177,15 @@ const KINDS: Readonly<Record<string, string>> = {
                         >last contact
                         {{ minute(shown.lastContactAt ?? undefined) || 'never' }}</span
                       >
+                      @if (shown.maintenance; as held) {
+                        <span
+                          class="font-semibold wrap-anywhere text-warning-strong"
+                          [fieldOf]="shown"
+                          [qitsField]="{ derived: ['maintenance'] }"
+                          data-in-maintenance
+                          >{{ maintenanceTitle(held) }}</span
+                        >
+                      }
                     } @else {
                       <ui-chip
                         label="not joined"
@@ -247,6 +262,8 @@ const KINDS: Readonly<Record<string, string>> = {
                     [entry]="resources.entry(name())"
                     [virtualDisk]="shown.report?.wsl2Nat === true"
                   />
+
+                  <app-node-maintenance [node]="name()" (changed)="read.reload()" />
 
                   <app-node-subnets
                     [node]="name()"
@@ -547,6 +564,7 @@ export class NodePage {
   protected readonly gateway = isGateway;
   protected readonly nameProblem = nameProblemOf;
   protected readonly minute = utcMinute;
+  protected readonly maintenanceTitle = maintenanceTitle;
   protected readonly kinds = KINDS;
   protected readonly notReported = NOT_REPORTED;
   protected readonly marks = {
@@ -570,6 +588,7 @@ export class NodePage {
   private readonly allotments = viewChild(NodeAllotments);
   private readonly containers = viewChild(NodeContainers);
   private readonly cleanup = viewChild(NodeCleanup);
+  private readonly maintenance = viewChild(NodeMaintenance);
   protected readonly memory = MEMORY;
   protected readonly usableMemory = USABLE_MEMORY;
   protected readonly ports = portsLine;
@@ -625,6 +644,7 @@ export class NodePage {
     this.allotments()?.reload();
     this.containers()?.reload();
     this.cleanup()?.reload();
+    this.maintenance()?.reload();
   }
 
   protected change(link: NodeLink): void {

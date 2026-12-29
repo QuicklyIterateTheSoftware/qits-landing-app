@@ -4740,6 +4740,12 @@
           "content": {
             "entries": [
               {
+                "languages": [],
+                "projectSlug": "contract",
+                "repository": "contract-old-service",
+                "status": "PENDING"
+              },
+              {
                 "languages": [
                   {
                     "category": "CODE",
@@ -4769,12 +4775,6 @@
                 "projectSlug": "contract",
                 "repository": "qits-ci-service",
                 "status": "COUNTED"
-              },
-              {
-                "languages": [],
-                "projectSlug": "contract",
-                "repository": "contract-old-service",
-                "status": "PENDING"
               }
             ]
           },
@@ -4796,6 +4796,35 @@
                   "variants": [
                     {
                       "index": 0,
+                      "rules": {
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
                       "rules": {
                         "$.languages": {
                           "combine": "AND",
@@ -4875,35 +4904,6 @@
                             }
                           ]
                         },
-                        "$.projectSlug": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.repository": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.status": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 1,
-                      "rules": {
                         "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [
@@ -4986,6 +4986,12 @@
           "content": {
             "entries": [
               {
+                "languages": [],
+                "projectSlug": "contract",
+                "repository": "contract-old-service",
+                "status": "UNREADABLE"
+              },
+              {
                 "languages": [
                   {
                     "category": "CODE",
@@ -5015,12 +5021,6 @@
                 "projectSlug": "contract",
                 "repository": "qits-ci-service",
                 "status": "COUNTED"
-              },
-              {
-                "languages": [],
-                "projectSlug": "contract",
-                "repository": "contract-old-service",
-                "status": "UNREADABLE"
               }
             ]
           },
@@ -5042,6 +5042,35 @@
                   "variants": [
                     {
                       "index": 0,
+                      "rules": {
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repository": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
                       "rules": {
                         "$.languages": {
                           "combine": "AND",
@@ -5121,35 +5150,6 @@
                             }
                           ]
                         },
-                        "$.projectSlug": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.repository": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.status": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 1,
-                      "rules": {
                         "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [

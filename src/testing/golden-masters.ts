@@ -383,6 +383,15 @@ export function heldBy(
 }
 
 /**
+ * A single query value from a golden operation (`op.query[k]` or `exampleQuery(op)[k]`): narrows a
+ * repeated-key array (`GoldenQueryValue`) to its first value, or returns a single string as-is.
+ */
+export function singleQueryValue(value: string | readonly string[] | undefined): string {
+  if (typeof value === 'string') return value;
+  return value?.[0] ?? '';
+}
+
+/**
  * qits-projects' own `golden-masters/index.json`, as its npm package carries it: the file a
  * release publishes into `@contracts/qits-projects` beside `entities.json` (qits-1945), so the
  * contracts pages' plain specs (qits-1994) answer an index read with it. No recording of

@@ -9,7 +9,11 @@ import { addGoldenInteraction, exampleQuery } from '@qits/angular/testing';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
-import { heldBy, projectsGoldenMasters as masters } from '../../../testing/golden-masters';
+import {
+  heldBy,
+  projectsGoldenMasters as masters,
+  singleQueryValue,
+} from '../../../testing/golden-masters';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import { IDEA_REFUSAL } from './ideas.consumes';
 import { inIdeaRank } from './idea-rank';
@@ -150,7 +154,9 @@ describe('qits-landing-app → qits-projects-goservice pact: ideas', () => {
     given(IDEAS, IDEA_LIST, 'list-ideas').executeTest(async (server) => {
       // The query's example is the state's projectId, which the provider's verification fills in
       // from the provider state.
-      const projectId = exampleQuery(masters.operation(IDEAS, 'listIdeas'))['project'];
+      const projectId = singleQueryValue(
+        exampleQuery(masters.operation(IDEAS, 'listIdeas'))['project'],
+      );
       const { data, error } = await at(server.url, () =>
         IDEA_LIST.fetch({ query: { project: projectId } }),
       );
