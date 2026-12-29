@@ -104,7 +104,9 @@ describe('AdhocActions', () => {
     await press('Remove');
     expect(text()).toContain('its container and files on contract-laptop are deleted');
     expect(text()).toContain('else when a qits agents adhoc command next runs there');
-    expect(text()).toContain('An older qits leaves them there.');
+    expect(text()).toContain(
+      'They stay there with an older qits, or when another installation of qits had the workspace too.',
+    );
     await press('Confirm remove?');
     await answer('DELETE', at('a1', '?force=false'), REMOVED());
     expect(changed()).toBe(1);

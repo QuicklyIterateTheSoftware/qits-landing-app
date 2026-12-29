@@ -142,7 +142,7 @@ export class AdhocActions {
 
   protected readonly removeSays = computed(() => {
     const machine = this.host() || 'the leader’s machine';
-    const files = `Its container and files on ${machine} are deleted within about a minute while it runs, else when a qits agents adhoc command next runs there. An older qits leaves them there.`;
+    const files = `Its container and files on ${machine} are deleted within about a minute while it runs, else when a qits agents adhoc command next runs there. They stay there with an older qits, or when another installation of qits had the workspace too.`;
     const names = this.agents().map(fullNameOf).join(', ') || 'no agent';
     return this.whole()
       ? `Removes ${names} for good, and the workspace with them. ${files}`
