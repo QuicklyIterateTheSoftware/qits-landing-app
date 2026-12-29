@@ -4370,6 +4370,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "work/detail/:id"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a ticket made from an error issue",
       "operationId": "createWork",
       "route": "projects/:slug/work/create"
@@ -4377,8 +4383,8 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a ticket made from an error issue",
-      "operationId": "listWork",
-      "route": "projects/:slug/work/create"
+      "operationId": "listProjectWork",
+      "route": "work/detail/:id"
     },
     {
       "provider": "qits-system-goservice",
@@ -4391,6 +4397,12 @@
       "state": "a project with agents needing attention",
       "operationId": "listAgents",
       "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a project with workspaces bound to work items",
+      "operationId": "listOpenWorkspaces",
+      "route": "work/detail/:id"
     },
     {
       "provider": "qits-workspaces-goservice",
@@ -6431,7 +6443,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a ticket made from an error issue",
-      "operationId": "listWork",
+      "operationId": "listProjectWork",
       "route": "work/detail/:id"
     },
     {

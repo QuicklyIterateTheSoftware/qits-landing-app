@@ -392,17 +392,20 @@ export type ReleaseRequestCase = keyof typeof REQUESTS;
 /**
  * The request `name` as the page's read answers it, or as the answer of the deploy hold's write. It
  * is registered under that operation, not the one its fields were recorded with, so the ledger says
- * which call the page made.
+ * which call the page made. Its project is the one the recorded project list has: the page goes by the
+ * request's own project (qits-5892), and qits-release's recordings name another.
  */
 export async function releaseRequestAnswer(
   name: ReleaseRequestCase,
   operationId: 'getReleaseRequestByRef' | 'setReleaseRequestDeployHold' = 'getReleaseRequestByRef',
 ): Promise<ProjectReleaseRequest> {
-  const [request, { checkout }] = await Promise.all([
+  const [request, { checkout }, { entries }] = await Promise.all([
     REQUESTS[name](),
     read<ProjectReleaseRequest>(FOLDED, 'getReleaseRequestByRef'),
+    goldenMaster<{ entries: { project: { slug: string } }[] }>('a project exists', 'listProjects'),
   ]);
-  return register(FOLDED, operationId, { request, checkout });
+  const projectSlug = entries[0].project.slug;
+  return register(FOLDED, operationId, { request: over(request, { projectSlug }), checkout });
 }
 
 /** `request` under a number of its own, for a list. */

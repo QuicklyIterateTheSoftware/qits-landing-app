@@ -108,7 +108,11 @@ describe('AgentsMenu (screenshots)', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // The page a link opened shows the requests of all projects (qits-5892).
+    http.match('/release/api/release-requests');
+    http.verify();
+  });
 
   /**
    * The menu as the sidebar's row (qits-2792): a 15rem column at the frame's left, room to its
@@ -279,9 +283,7 @@ describe('AgentsMenu (screenshots)', () => {
         .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
         .first(),
     );
-    expect(url).toBe(
-      '/releases/builds/00000000-0000-4000-8000-0000000000c2',
-    );
+    expect(url).toBe('/releases/builds/00000000-0000-4000-8000-0000000000c2');
     expect(reached).toEqual(['open-menu-agent-wait:step']);
   });
 
@@ -323,9 +325,7 @@ describe('AgentsMenu (screenshots)', () => {
         .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
         .last(),
     );
-    expect(url).toBe(
-      '/releases/builds/00000000-0000-4000-8000-0000000000c2',
-    );
+    expect(url).toBe('/releases/builds/00000000-0000-4000-8000-0000000000c2');
     expect(reached).toEqual(['act-on-menu-agent-attention:overdueStep']);
   });
 

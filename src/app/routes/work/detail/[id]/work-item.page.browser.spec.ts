@@ -17,7 +17,11 @@ import {
   answerWrapperClosings,
   WRAPPER_CLOSINGS,
 } from '../../../../../testing/browser/recorded-work';
-import { readsWorkList, workListReads } from '../../../../../testing/browser/work-reads';
+import {
+  readsWorkList,
+  workListReads,
+  workGoldenMaster,
+} from '../../../../../testing/browser/work-reads';
 
 /**
  * Screenshots of one work item's page and its actions inside the shell (`openRoute`; the page sits
@@ -222,7 +226,7 @@ describe('WorkItemPage (screenshots)', () => {
    * `state` when `detail` (`answerDetail`). Gives the page (`element`) and the frame around it.
    */
   async function render(state: string, title: string, detail: Detail = false) {
-    const work = await goldenMaster(state, 'listWork');
+    const work = await workGoldenMaster(state);
     const entity = work.entities.find((e: { title: string }) => e.title === title);
     const opened = await openRoute((project) => `/work/detail/${entity.qualifiedId}`, {
       workspaces: UNBOUND.has(state) ? 'no work item has an open workspace' : BOUND,
@@ -783,7 +787,7 @@ describe('WorkItemPage (screenshots)', () => {
         read.flush(await goldenMaster(state, 'getWork'));
       }
       for (const read of http.match(readsWorkList(projectId))) {
-        read.flush(await goldenMaster(state, 'listWork'));
+        read.flush(await workGoldenMaster(state));
       }
       await answered();
     }

@@ -100,8 +100,7 @@ describe('WorkAcceptancePage (screenshots)', () => {
     expect(await answerWrapperClosings(http, projectId)).toBe(true);
     await answered();
     const root = element.element();
-    const list = await goldenMaster('a project exists', 'listProjects');
-    const requests = `/releases/requests?project=${list.entries[0].project.slug}`;
+    const requests = '/releases/requests';
     /** The closing line on the card of `ticket`. */
     const lineOf = (ticket: string) =>
       [...root.querySelectorAll('ui-board-card')]

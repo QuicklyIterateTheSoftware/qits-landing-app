@@ -66,7 +66,7 @@ import {
   projectReleaseRequests,
   type ReleaseRequestList,
 } from './release-requests';
-import { isWorkListUrl } from './work-reads';
+import { isWorkListUrl, workGoldenMaster } from './work-reads';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -266,7 +266,7 @@ const FRAME_READS: readonly FrameRead[] = [
     fallback: 'a project with no work',
     // The work pages' reads, one recording for each (qits-5108, `isWorkListUrl`).
     matches: (url) => isWorkListUrl(url),
-    answer: (state) => goldenMaster(state, 'listWork'),
+    answer: (state) => workGoldenMaster(state),
   },
   {
     key: 'orphans',

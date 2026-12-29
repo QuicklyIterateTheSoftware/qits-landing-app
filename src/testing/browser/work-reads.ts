@@ -2,6 +2,7 @@ import type { HttpRequest } from '@angular/common/http';
 import type { HttpTestingController, TestRequest } from '@angular/common/http/testing';
 import { OPEN_WORK_QUERIES } from '$core/work/work-queries';
 import { wireQuery } from '../project-work';
+import { goldenMaster } from './golden-master';
 
 /**
  * The reads of the merged work list every work page makes (qits-5108, qits-5892): the four
@@ -62,3 +63,10 @@ export function workListReads(
     },
   };
 }
+
+/** Recorded as the read of an error issue's tickets, which stays a project's own. */
+const FROM_ISSUE = 'a ticket made from an error issue';
+
+/** The work list `state` records. */
+export const workGoldenMaster = (state: string) =>
+  goldenMaster(state, state === FROM_ISSUE ? 'listProjectWork' : 'listWork');

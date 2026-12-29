@@ -7,6 +7,7 @@ import { page } from 'vitest/browser';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
 import { provideTestPlatformOrigins } from '../platform-origins';
+import { answerProjectRepositories } from './named-repositories';
 import { openRoute, provideAppRoute, type OpenedRoute } from './app-route';
 import { goldenMaster } from './golden-master';
 import { releaseRequestAnswer } from './release-requests';
@@ -144,17 +145,9 @@ const CASES: Case[] = [
         // default (none).
         { releaseRequests: 'one in each state' },
       );
-      http
-        .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
-        .flush(
-          await goldenMaster(
-            'a project with repository rows, asked for by its slug',
-            'listProjectRepositoryRecords',
-            'qits-githost',
-          ),
-        );
-      await opened.settled();
       http.expectOne(`/release/api/release-requests/${qualifiedId}`).flush(recorded);
+      await opened.settled();
+      await answerProjectRepositories(http);
       await opened.settled();
       const at = (tail: string, query?: Record<string, string>) =>
         releaseUrl(recorded.request, tail, query);
@@ -202,17 +195,9 @@ const CASES: Case[] = [
       const opened = await openRoute(
         (project) => `/releases/requests/${encodeURIComponent(qualifiedId)}?tab=commits`,
       );
-      http
-        .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
-        .flush(
-          await goldenMaster(
-            'a project with repository rows, asked for by its slug',
-            'listProjectRepositoryRecords',
-            'qits-githost',
-          ),
-        );
-      await opened.settled();
       http.expectOne(`/release/api/release-requests/${qualifiedId}`).flush(recorded);
+      await opened.settled();
+      await answerProjectRepositories(http);
       await opened.settled();
       const at = (tail: string, query?: Record<string, string>) =>
         releaseUrl(recorded.request, tail, query);

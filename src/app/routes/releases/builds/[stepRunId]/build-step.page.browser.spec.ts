@@ -269,7 +269,7 @@ describe('BuildStepPage (screenshots)', () => {
     await page.elementLocator(opened.page).getByRole('link', { name: '← Builds' }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['leave-release-step:back']);
-    expect(TestBed.inject(Router).url).toBe(`/releases/builds?project=${opened.project.slug}`);
+    expect(TestBed.inject(Router).url).toBe('/releases/builds');
   });
 
   it('open-build-step-request request: the request’s id opens the request', async () => {
@@ -292,7 +292,7 @@ describe('BuildStepPage (screenshots)', () => {
     await opened.settled();
     await expect
       .element(page.elementLocator(opened.page))
-      .toMatchTextContent('No step 1 in this project.');
+      .toMatchTextContent('There is no step 1.');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('missing', { kind: 'NO_DATA' });

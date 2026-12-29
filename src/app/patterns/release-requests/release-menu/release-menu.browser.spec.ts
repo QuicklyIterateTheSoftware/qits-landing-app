@@ -75,7 +75,11 @@ describe('ReleaseMenu (screenshots)', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // The page a link opened shows the requests of all projects (qits-5892).
+    http.match('/release/api/release-requests');
+    http.verify();
+  });
 
   /**
    * The menu at the right of a 400px-wide bar, room below it for the panel; nothing opened. The
@@ -173,8 +177,13 @@ describe('ReleaseMenu (screenshots)', () => {
     expect(href).toMatch(new RegExp(`^/releases/requests/[^/#]+#.+`));
     await userEvent.click(link);
     await settle();
-    await fixture.whenStable();
+    await settle();
     expect(TestBed.inject(Router).url).toBe(href);
+    // The request's page is no project's: its menu shows all projects' requests (qits-5892).
+    http
+      .expectOne('/release/api/release-requests')
+      .flush(await projectReleaseRequests('one in each state'));
+    await answered(fixture);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-menu-release-request:request',
     ]);

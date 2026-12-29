@@ -12,7 +12,10 @@ import {
   screenshotSidesAnswer,
 } from '../../../../../testing/browser/changed-screenshots';
 import { goldenMaster } from '../../../../../testing/browser/golden-master';
-import { answerNamedRepositories } from '../../../../../testing/browser/named-repositories';
+import {
+  answerNamedRepositories,
+  answerProjectRepositories,
+} from '../../../../../testing/browser/named-repositories';
 import {
   openRoute,
   provideAppRoute,
@@ -232,25 +235,24 @@ describe('ReleaseRequestPage (screenshots)', () => {
   /**
    * The page for `ref` (a logical id: an old link's uuid is replaced before the page opens,
    * `releaseRequestIdToQualifiedId`) inside the shell, `width` wide (the page's 900px plus the
-   * sidebar), with the project's repositories answered; `read` is its read of the request, still
+   * sidebar); `settled()` also answers the repositories of the request's project; `read` is its read of the request, still
    * open.
    */
   async function render(ref: string, width = 1140, tab?: string, reads: FrameReads = {}) {
     await page.viewport(width, 700);
-    const opened = await openRoute(
-      (project) => `/releases/requests/${encodeURIComponent(ref)}` + (tab ? `?tab=${tab}` : ''),
+    const route = await openRoute(
+      `/releases/requests/${encodeURIComponent(ref)}` + (tab ? `?tab=${tab}` : ''),
       reads,
     );
-    http
-      .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
-      .flush(
-        await goldenMaster(
-          'a project with repository rows, asked for by its slug',
-          'listProjectRepositoryRecords',
-          'qits-githost',
-        ),
-      );
-    await opened.settled();
+    // The page reads the repositories of the request's project once the request names it.
+    const opened: OpenedRoute = Object.create(route, {
+      settled: {
+        value: async () => {
+          await route.settled();
+          if (await answerProjectRepositories(http)) await route.settled();
+        },
+      },
+    });
     const read = http.expectOne(`/release/api/release-requests/${ref}`);
     return { opened, element: opened.page, read };
   }
@@ -332,7 +334,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await view.getByRole('link', { name: '← Release requests' }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['leave-release-request:list']);
-    expect(url()).toBe(`/releases/requests?project=${opened.project.slug}`);
+    expect(url()).toBe('/releases/requests');
   });
 
   it('open-request-builds request: “Builds page” opens the project’s builds of this request', async () => {

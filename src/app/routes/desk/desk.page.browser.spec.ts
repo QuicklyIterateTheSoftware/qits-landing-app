@@ -187,7 +187,7 @@ describe('DeskPage (screenshots)', () => {
     await view.getByRole('link', { name, exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual([`open-desk-line:${outcome}`]);
-    expect(TestBed.inject(Router).url).toBe(`/projects/contract-00000001/${path}`);
+    expect(TestBed.inject(Router).url).toBe(`/${path}`);
   });
 
   it('links a line that names a comment to that comment', async () => {
