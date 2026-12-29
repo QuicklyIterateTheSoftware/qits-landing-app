@@ -135,5 +135,10 @@ ingress: direct
 # NO `volumes:`. The page is static text compiled into the bundle; there is nothing to keep
 # between deployments.
 
+# Node.js SSR container (qits-5904): observed peak anon ~112 MiB, cgroup peak ~140 MiB; 256m sits
+# on the qits-maintenance step ladder with >2x working-set headroom so node allotments can account
+# for this service.
+memory: 256m
+
 rollback_floor: 2026.1225.131248
 rollback_floor_reason: oldest compatible release on the current platform estate (qits-5516)
