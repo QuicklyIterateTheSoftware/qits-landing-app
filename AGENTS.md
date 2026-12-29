@@ -840,6 +840,17 @@ its node and no `load` in its resources: the page then shows neither the table (
 of the load. The table's own browser spec shows it (`applied`); the page's cannot, as
 no recording lists the containers of one node.
 
+Maintenance (qits-5349, nodes-control's contract §14.13): the page of a joined node shows whether it is in
+maintenance and until when, what a window has stopped, the one window by hand (start or plan, change, end)
+and the recurring ones (`app-node-maintenance`, `NODE_MAINTENANCE`); the list and the graph mark a node in
+maintenance from its `maintenance`. `app-maintenance-form` is the form of both kinds. The containers run on
+by default. A window that stops them is confirmed only below the list `running`, read again for the question.
+While a container of qits-workspaces runs there (a workspace or the desk, `holdsWorkspace`), "Stop them" is
+not offered, as its service would end it for good: qits-5833 changes that, and then takes `holdsWorkspace`
+and the sentence of `data-later` out. `NodesChanged` announces all of it, also a window that starts or ends by
+the clock, so nothing polls. The days and times of the form are still `core/system/target-maintenance.ts`'s,
+the windows of targets: whoever removes those (qits-5346) moves these helpers.
+
 Containers and orphans (qits-5341, nodes-control's contract §14). A node's page says what its machine can
 do (`capabilities`: gateway, Docker, swarm manager/worker/none, KVM, architecture, when Docker last
 reported; `core/nodes/node-containers.ts` has the words) and, once its agent has reported Docker

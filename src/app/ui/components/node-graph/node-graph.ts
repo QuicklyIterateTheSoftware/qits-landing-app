@@ -25,7 +25,7 @@ import {
   type ViewportState,
 } from 'ngx-vflow';
 import { Chip } from '$ui/components/chip/chip';
-import { CARD, CONFLICT_ROW, lineBetween, placeNodes } from './node-graph-layout';
+import { CARD, MARK_ROW, lineBetween, placeNodes } from './node-graph-layout';
 
 /** One node's card. */
 export interface GraphNode {
@@ -39,6 +39,8 @@ export interface GraphNode {
   readonly cpu: GraphCpu;
   /** What of it conflicts with others, in full: the card is marked, and this is its title. */
   readonly conflict?: string | null;
+  /** That it is in maintenance, in full: the card says "maintenance", and this is its title. */
+  readonly maintenance?: string | null;
 }
 
 /** A node's CPU utilization, in the page's words. */
@@ -117,8 +119,9 @@ const LABELS: Readonly<Record<GraphLineState, string>> = {
  * - A line's label is a button: pressing it, or the line, emits `pick`.
  * - Dragging from a card's round button onto another card emits `draw`: `from` calls `to`.
  * - A card's name opens the node through `open`, an exit that takes the param `node`.
- * - A card with a `conflict` has a danger border and one row more, "subnet conflict". Every place has
- *   room for that row, so a conflict that comes or goes moves no card.
+ * - A card with a `conflict` has a danger border and one row more, "subnet conflict"; one with a
+ *   `maintenance` says "maintenance" in the same row. Every place has room for that row, so a mark
+ *   that comes or goes moves no card.
  *
  * Dragging elsewhere pans, a pinch or Ctrl and the wheel zooms, and the wheel alone scrolls the page.
  * Drawing needs a pointer, so the page that shows this offers the same in a list.
@@ -226,7 +229,7 @@ const LABELS: Readonly<Record<GraphLineState, string>> = {
               "
               [style.width.px]="cardWidth"
               [style.height.px]="heightOf(node)"
-              [title]="node.conflict ?? ''"
+              [title]="titleOf(node)"
               [attr.data-node]="node.name"
             >
               <p class="m-0 flex min-w-0 items-center gap-1.5 pr-7 font-semibold">
@@ -271,14 +274,22 @@ const LABELS: Readonly<Record<GraphLineState, string>> = {
                   <span>{{ age }}</span>
                 }
               </p>
-              @if (node.conflict; as conflict) {
-                <p
-                  role="img"
-                  class="m-0 text-xs leading-5 font-semibold text-danger"
-                  [attr.aria-label]="conflict"
-                  data-conflict
-                >
-                  subnet conflict
+              @if (node.conflict || node.maintenance) {
+                <p class="m-0 flex gap-2 text-xs leading-5 font-semibold">
+                  @if (node.maintenance; as maintenance) {
+                    <span
+                      role="img"
+                      class="text-warning-strong"
+                      [attr.aria-label]="maintenance"
+                      data-maintenance
+                      >maintenance</span
+                    >
+                  }
+                  @if (node.conflict; as conflict) {
+                    <span role="img" class="text-danger" [attr.aria-label]="conflict" data-conflict
+                      >subnet conflict</span
+                    >
+                  }
                 </p>
               }
               <span
@@ -346,7 +357,9 @@ export class NodeGraph {
 
   protected readonly cardWidth = CARD.width;
   protected readonly heightOf = (node?: GraphNode): number =>
-    CARD.height + (node?.conflict ? CONFLICT_ROW : 0);
+    CARD.height + (node?.conflict || node?.maintenance ? MARK_ROW : 0);
+  protected readonly titleOf = (node: GraphNode): string =>
+    [node.maintenance, node.conflict].filter(Boolean).join('\n');
   protected readonly strokes = STROKES;
   protected readonly widths = WIDTHS;
   protected readonly dashes = DASHES;

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptSuggestionData, AcceptSuggestionErrors, AcceptSuggestionResponses, AskAgentUpdateData, AskAgentUpdateErrors, AskAgentUpdateResponses, AskOwnAgentUpdateData, AskOwnAgentUpdateErrors, AskOwnAgentUpdateResponses, CompareServiceData, CompareServiceErrors, CompareServiceResponses, CreateDeviceData, CreateDeviceErrors, CreateDeviceResponses, CreateJoinTokenData, CreateJoinTokenErrors, CreateJoinTokenResponses, CreateNodeSwarmData, CreateNodeSwarmErrors, CreateNodeSwarmResponses, DeleteAllotmentData, DeleteAllotmentErrors, DeleteAllotmentResponses, DeleteDeviceEntranceData, DeleteDeviceEntranceErrors, DeleteDeviceEntranceResponses, DeleteDirectConnectionData, DeleteDirectConnectionErrors, DeleteDirectConnectionResponses, DeleteMirrorResetData, DeleteMirrorResetErrors, DeleteMirrorResetResponses, DeleteShareData, DeleteShareErrors, DeleteShareResponses, DeleteUsableMemoryData, DeleteUsableMemoryErrors, DeleteUsableMemoryResponses, DismissSuggestionData, DismissSuggestionErrors, DismissSuggestionResponses, GetAgentContainersData, GetAgentContainersErrors, GetAgentContainersResponses, GetAgentPeersData, GetAgentPeersErrors, GetAgentPeersResponses, GetAgentProgramData, GetAgentProgramErrors, GetAgentProgramResponses, GetAgentRolloutData, GetAgentRolloutErrors, GetAgentRolloutResponses, GetContainerData, GetContainerErrors, GetContainerLogsData, GetContainerLogsErrors, GetContainerLogsResponses, GetContainerResponses, GetDeviceConnectionData, GetDeviceConnectionErrors, GetDeviceConnectionResponses, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceErrors, GetDeviceEntranceResponses, GetDeviceErrors, GetDeviceResponses, GetJoinScriptData, GetJoinScriptErrors, GetJoinScriptResponses, GetNodeCleanupData, GetNodeCleanupErrors, GetNodeCleanupResponses, GetNodeData, GetNodeErrors, GetNodeMirrorData, GetNodeMirrorErrors, GetNodeMirrorResponses, GetNodeResponses, GetServiceData, GetServiceErrors, GetServiceResponses, GiveUpContainerData, GiveUpContainerErrors, GiveUpContainerResponses, HandBackServiceData, HandBackServiceErrors, HandBackServiceResponses, JoinData, JoinErrors, JoinResponses, ListAgentPinsData, ListAgentPinsErrors, ListAgentPinsResponses, ListAllotmentsData, ListAllotmentsErrors, ListAllotmentsResponses, ListCleanupsData, ListCleanupsErrors, ListCleanupsResponses, ListContainersData, ListContainersErrors, ListContainersResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListDirectConnectionsData, ListDirectConnectionsErrors, ListDirectConnectionsResponses, ListImagePinsData, ListImagePinsErrors, ListImagePinsResponses, ListMirrorsData, ListMirrorsErrors, ListMirrorsResponses, ListNamesData, ListNamesErrors, ListNamesResponses, ListNodePathsData, ListNodePathsErrors, ListNodePathsResponses, ListNodeResourcesData, ListNodeResourcesErrors, ListNodeResourcesResponses, ListNodesData, ListNodesErrors, ListNodesResponses, ListOrphansData, ListOrphansErrors, ListOrphansResponses, ListServiceResultsData, ListServiceResultsErrors, ListServiceResultsResponses, ListServicesData, ListServicesErrors, ListServicesResponses, ListSharesData, ListSharesErrors, ListSharesResponses, ListSubnetsData, ListSubnetsErrors, ListSubnetsResponses, ListSuggestionsData, ListSuggestionsErrors, ListSuggestionsResponses, ListSwarmsData, ListSwarmsErrors, ListSwarmsResponses, ListSwarmVolumeNodesData, ListSwarmVolumeNodesErrors, ListSwarmVolumeNodesResponses, PutAgentContainerInspectData, PutAgentContainerInspectErrors, PutAgentContainerInspectResponses, PutAgentContainerLogsData, PutAgentContainerLogsErrors, PutAgentContainerLogsResponses, PutAgentContainersData, PutAgentContainersErrors, PutAgentContainersResponses, PutAgentReportData, PutAgentReportErrors, PutAgentReportResponses, PutAgentResourcesData, PutAgentResourcesErrors, PutAgentResourcesResponses, PutAgentServiceComparisonData, PutAgentServiceComparisonErrors, PutAgentServiceComparisonResponses, PutAgentServiceInspectData, PutAgentServiceInspectErrors, PutAgentServiceInspectResponses, PutAllotmentData, PutAllotmentErrors, PutAllotmentResponses, PutAllotmentsStateData, PutAllotmentsStateErrors, PutAllotmentsStateResponses, PutAllowedPortsData, PutAllowedPortsErrors, PutAllowedPortsResponses, PutContainerData, PutContainerErrors, PutContainerMemoryData, PutContainerMemoryErrors, PutContainerMemoryResponses, PutContainerResponses, PutDeviceEntranceData, PutDeviceEntranceErrors, PutDeviceEntranceResponses, PutDirectConnectionData, PutDirectConnectionErrors, PutDirectConnectionResponses, PutMemoryLimitData, PutMemoryLimitErrors, PutMemoryLimitResponses, PutNodeMirrorData, PutNodeMirrorErrors, PutNodeMirrorResponses, PutProxyData, PutProxyErrors, PutProxyResponses, PutPublicAddressesData, PutPublicAddressesErrors, PutPublicAddressesResponses, PutServiceData, PutServiceErrors, PutServiceReplicasData, PutServiceReplicasErrors, PutServiceReplicasResponses, PutServiceResponses, PutShareData, PutShareErrors, PutShareResponses, PutShareUploadLimitData, PutShareUploadLimitErrors, PutShareUploadLimitResponses, PutShareUseData, PutShareUseErrors, PutShareUseResponses, PutSwarmSubnetData, PutSwarmSubnetErrors, PutSwarmSubnetResponses, PutUsableMemoryData, PutUsableMemoryErrors, PutUsableMemoryResponses, RemoveContainerVolumeData, RemoveContainerVolumeErrors, RemoveContainerVolumeResponses, RemoveDeviceData, RemoveDeviceErrors, RemoveDeviceResponses, RemoveNodeData, RemoveNodeErrors, RemoveNodeResponses, RemoveOrphanData, RemoveOrphanErrors, RemoveOrphanResponses, RemoveServiceData, RemoveServiceErrors, RemoveServiceResponses, ResetNodeMirrorData, ResetNodeMirrorErrors, ResetNodeMirrorResponses, RestartServiceData, RestartServiceErrors, RestartServiceResponses, RetryAgentRolloutData, RetryAgentRolloutErrors, RetryAgentRolloutResponses, RevokeJoinTokenData, RevokeJoinTokenErrors, RevokeJoinTokenResponses, RollBackServiceData, RollBackServiceErrors, RollBackServiceResponses, StartContainerData, StartContainerErrors, StartContainerResponses, StopContainerData, StopContainerErrors, StopContainerResponses, StreamLiveData, StreamLiveErrors, StreamLiveResponse, StreamLiveResponses, TakeOverServiceData, TakeOverServiceErrors, TakeOverServiceResponses } from './types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionErrors, AcceptSuggestionResponses, AddMaintenanceScheduleData, AddMaintenanceScheduleErrors, AddMaintenanceScheduleResponses, AskAgentUpdateData, AskAgentUpdateErrors, AskAgentUpdateResponses, AskOwnAgentUpdateData, AskOwnAgentUpdateErrors, AskOwnAgentUpdateResponses, CloseTerminalData, CloseTerminalErrors, CloseTerminalResponses, CompareServiceData, CompareServiceErrors, CompareServiceResponses, CreateDeviceData, CreateDeviceErrors, CreateDeviceResponses, CreateJoinTokenData, CreateJoinTokenErrors, CreateJoinTokenResponses, CreateNodeSwarmData, CreateNodeSwarmErrors, CreateNodeSwarmResponses, DeleteAllotmentData, DeleteAllotmentErrors, DeleteAllotmentResponses, DeleteDeviceEntranceData, DeleteDeviceEntranceErrors, DeleteDeviceEntranceResponses, DeleteDirectConnectionData, DeleteDirectConnectionErrors, DeleteDirectConnectionResponses, DeleteMirrorResetData, DeleteMirrorResetErrors, DeleteMirrorResetResponses, DeleteShareData, DeleteShareErrors, DeleteShareResponses, DeleteUsableMemoryData, DeleteUsableMemoryErrors, DeleteUsableMemoryResponses, DismissSuggestionData, DismissSuggestionErrors, DismissSuggestionResponses, EndNodeMaintenanceData, EndNodeMaintenanceErrors, EndNodeMaintenanceResponses, GetAgentContainersData, GetAgentContainersErrors, GetAgentContainersResponses, GetAgentPeersData, GetAgentPeersErrors, GetAgentPeersResponses, GetAgentProgramData, GetAgentProgramErrors, GetAgentProgramResponses, GetAgentRolloutData, GetAgentRolloutErrors, GetAgentRolloutResponses, GetContainerData, GetContainerErrors, GetContainerLogsData, GetContainerLogsErrors, GetContainerLogsResponses, GetContainerResponses, GetDeviceConnectionData, GetDeviceConnectionErrors, GetDeviceConnectionResponses, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceErrors, GetDeviceEntranceResponses, GetDeviceErrors, GetDeviceResponses, GetJoinScriptData, GetJoinScriptErrors, GetJoinScriptResponses, GetNodeCleanupData, GetNodeCleanupErrors, GetNodeCleanupResponses, GetNodeData, GetNodeErrors, GetNodeMaintenanceData, GetNodeMaintenanceErrors, GetNodeMaintenanceResponses, GetNodeMirrorData, GetNodeMirrorErrors, GetNodeMirrorResponses, GetNodeResponses, GetServiceData, GetServiceErrors, GetServiceResponses, GetTerminalData, GetTerminalErrors, GetTerminalResponses, GiveUpContainerData, GiveUpContainerErrors, GiveUpContainerResponses, HandBackServiceData, HandBackServiceErrors, HandBackServiceResponses, JoinData, JoinErrors, JoinResponses, ListAgentPinsData, ListAgentPinsErrors, ListAgentPinsResponses, ListAllotmentsData, ListAllotmentsErrors, ListAllotmentsResponses, ListCleanupsData, ListCleanupsErrors, ListCleanupsResponses, ListContainersData, ListContainersErrors, ListContainersResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListDirectConnectionsData, ListDirectConnectionsErrors, ListDirectConnectionsResponses, ListImagePinsData, ListImagePinsErrors, ListImagePinsResponses, ListMaintenanceSchedulesData, ListMaintenanceSchedulesErrors, ListMaintenanceSchedulesResponses, ListMirrorsData, ListMirrorsErrors, ListMirrorsResponses, ListNamesData, ListNamesErrors, ListNamesResponses, ListNodeConfigsData, ListNodeConfigsErrors, ListNodeConfigsResponses, ListNodeImagesData, ListNodeImagesErrors, ListNodeImagesResponses, ListNodePathsData, ListNodePathsErrors, ListNodePathsResponses, ListNodeResourcesData, ListNodeResourcesErrors, ListNodeResourcesResponses, ListNodesData, ListNodeSecretsData, ListNodeSecretsErrors, ListNodeSecretsResponses, ListNodesErrors, ListNodesResponses, ListNodeVolumesData, ListNodeVolumesErrors, ListNodeVolumesResponses, ListOrphansData, ListOrphansErrors, ListOrphansResponses, ListServiceResultsData, ListServiceResultsErrors, ListServiceResultsResponses, ListServicesData, ListServicesErrors, ListServicesResponses, ListSharesData, ListSharesErrors, ListSharesResponses, ListSubnetsData, ListSubnetsErrors, ListSubnetsResponses, ListSuggestionsData, ListSuggestionsErrors, ListSuggestionsResponses, ListSwarmsData, ListSwarmsErrors, ListSwarmsResponses, ListSwarmVolumeNodesData, ListSwarmVolumeNodesErrors, ListSwarmVolumeNodesResponses, ListTerminalsData, ListTerminalsErrors, ListTerminalsResponses, OpenAgentTerminalData, OpenAgentTerminalErrors, OpenAgentTerminalResponses, OpenTerminalData, OpenTerminalErrors, OpenTerminalResponses, PutAgentContainerInspectData, PutAgentContainerInspectErrors, PutAgentContainerInspectResponses, PutAgentContainerLogsData, PutAgentContainerLogsErrors, PutAgentContainerLogsResponses, PutAgentContainersData, PutAgentContainersErrors, PutAgentContainersResponses, PutAgentReportData, PutAgentReportErrors, PutAgentReportResponses, PutAgentResourcesData, PutAgentResourcesErrors, PutAgentResourcesResponses, PutAgentServiceComparisonData, PutAgentServiceComparisonErrors, PutAgentServiceComparisonResponses, PutAgentServiceInspectData, PutAgentServiceInspectErrors, PutAgentServiceInspectResponses, PutAllotmentData, PutAllotmentErrors, PutAllotmentResponses, PutAllotmentsStateData, PutAllotmentsStateErrors, PutAllotmentsStateResponses, PutAllowedPortsData, PutAllowedPortsErrors, PutAllowedPortsResponses, PutContainerData, PutContainerErrors, PutContainerMemoryData, PutContainerMemoryErrors, PutContainerMemoryResponses, PutContainerResponses, PutDeviceEntranceData, PutDeviceEntranceErrors, PutDeviceEntranceResponses, PutDirectConnectionData, PutDirectConnectionErrors, PutDirectConnectionResponses, PutMemoryLimitData, PutMemoryLimitErrors, PutMemoryLimitResponses, PutNodeMaintenanceData, PutNodeMaintenanceErrors, PutNodeMaintenanceResponses, PutNodeMirrorData, PutNodeMirrorErrors, PutNodeMirrorResponses, PutProxyData, PutProxyErrors, PutProxyResponses, PutPublicAddressesData, PutPublicAddressesErrors, PutPublicAddressesResponses, PutServiceData, PutServiceErrors, PutServiceReplicasData, PutServiceReplicasErrors, PutServiceReplicasResponses, PutServiceResponses, PutShareData, PutShareErrors, PutShareResponses, PutShareUploadLimitData, PutShareUploadLimitErrors, PutShareUploadLimitResponses, PutShareUseData, PutShareUseErrors, PutShareUseResponses, PutSwarmSubnetData, PutSwarmSubnetErrors, PutSwarmSubnetResponses, PutUsableMemoryData, PutUsableMemoryErrors, PutUsableMemoryResponses, RemoveContainerVolumeData, RemoveContainerVolumeErrors, RemoveContainerVolumeResponses, RemoveDeviceData, RemoveDeviceErrors, RemoveDeviceResponses, RemoveMaintenanceScheduleData, RemoveMaintenanceScheduleErrors, RemoveMaintenanceScheduleResponses, RemoveNodeData, RemoveNodeErrors, RemoveNodeResponses, RemoveOrphanData, RemoveOrphanErrors, RemoveOrphanResponses, RemoveServiceData, RemoveServiceErrors, RemoveServiceResponses, ResetNodeMirrorData, ResetNodeMirrorErrors, ResetNodeMirrorResponses, RestartServiceData, RestartServiceErrors, RestartServiceResponses, RetryAgentRolloutData, RetryAgentRolloutErrors, RetryAgentRolloutResponses, RevokeJoinTokenData, RevokeJoinTokenErrors, RevokeJoinTokenResponses, RollBackServiceData, RollBackServiceErrors, RollBackServiceResponses, StartContainerData, StartContainerErrors, StartContainerResponses, StopContainerData, StopContainerErrors, StopContainerResponses, StreamLiveData, StreamLiveErrors, StreamLiveResponse, StreamLiveResponses, TakeOverServiceData, TakeOverServiceErrors, TakeOverServiceResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -272,6 +272,78 @@ export const putAllotment = <ThrowOnError extends boolean = false>(options: Opti
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * End the window by hand of a node, also before it has started
+ *
+ * Its recurring windows stay. Unless one of them holds, the containers that the maintenance has stopped start again. Without such a window it changes nothing.
+ */
+export const endNodeMaintenance = <ThrowOnError extends boolean = false>(options: Options<EndNodeMaintenanceData, ThrowOnError>): RequestResult<EndNodeMaintenanceResponses, EndNodeMaintenanceErrors, ThrowOnError> => (options.client ?? client).delete<EndNodeMaintenanceResponses, EndNodeMaintenanceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/nodes/{node}/maintenance',
+    ...options
+});
+
+/**
+ * The maintenance windows of a node, whether one holds, and which containers it is about
+ *
+ * running are the containers that a window with stop would stop now. docs/contract.md, section 14.13, has the rules.
+ */
+export const getNodeMaintenance = <ThrowOnError extends boolean = false>(options: Options<GetNodeMaintenanceData, ThrowOnError>): RequestResult<GetNodeMaintenanceResponses, GetNodeMaintenanceErrors, ThrowOnError> => (options.client ?? client).get<GetNodeMaintenanceResponses, GetNodeMaintenanceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/nodes/{node}/maintenance',
+    ...options
+});
+
+/**
+ * Put a node in maintenance: set its window by hand
+ *
+ * From startsAt, or now, the node gets no new container and starts no stopped one, until the time until or until somebody ends it. What runs keeps its memory and can get more. With stop the running containers are stopped, those that the window finds and no others, and start again when the maintenance ends. Their places, volumes and memory stay theirs. A node has one such window: another one takes its place, so this also makes it longer or shorter. Swarm services are not touched.
+ */
+export const putNodeMaintenance = <ThrowOnError extends boolean = false>(options: Options<PutNodeMaintenanceData, ThrowOnError>): RequestResult<PutNodeMaintenanceResponses, PutNodeMaintenanceErrors, ThrowOnError> => (options.client ?? client).put<PutNodeMaintenanceResponses, PutNodeMaintenanceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/nodes/{node}/maintenance',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * The recurring maintenance windows of a node
+ */
+export const listMaintenanceSchedules = <ThrowOnError extends boolean = false>(options: Options<ListMaintenanceSchedulesData, ThrowOnError>): RequestResult<ListMaintenanceSchedulesResponses, ListMaintenanceSchedulesErrors, ThrowOnError> => (options.client ?? client).get<ListMaintenanceSchedulesResponses, ListMaintenanceSchedulesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/nodes/{node}/maintenance/schedules',
+    ...options
+});
+
+/**
+ * Add a recurring maintenance window to a node
+ *
+ * On each of the days from start to end, in the local time of the zone, so it keeps its hour over daylight saving time. It begins and ends by itself. A node has 32 at most.
+ */
+export const addMaintenanceSchedule = <ThrowOnError extends boolean = false>(options: Options<AddMaintenanceScheduleData, ThrowOnError>): RequestResult<AddMaintenanceScheduleResponses, AddMaintenanceScheduleErrors, ThrowOnError> => (options.client ?? client).post<AddMaintenanceScheduleResponses, AddMaintenanceScheduleErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/nodes/{node}/maintenance/schedules',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove a recurring maintenance window of a node
+ *
+ * When it holds now, it ends with that, and the containers that the maintenance has stopped start again, unless another window holds.
+ */
+export const removeMaintenanceSchedule = <ThrowOnError extends boolean = false>(options: Options<RemoveMaintenanceScheduleData, ThrowOnError>): RequestResult<RemoveMaintenanceScheduleResponses, RemoveMaintenanceScheduleErrors, ThrowOnError> => (options.client ?? client).delete<RemoveMaintenanceScheduleResponses, RemoveMaintenanceScheduleErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/nodes/{node}/maintenance/schedules/{schedule}',
+    ...options
 });
 
 /**
@@ -560,6 +632,98 @@ export const createJoinToken = <ThrowOnError extends boolean = false>(options: O
 export const listNodePaths = <ThrowOnError extends boolean = false>(options: Options<ListNodePathsData, ThrowOnError>): RequestResult<ListNodePathsResponses, ListNodePathsErrors, ThrowOnError> => (options.client ?? client).get<ListNodePathsResponses, ListNodePathsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/nodes/api/nodes/{node}/paths',
+    ...options
+});
+
+/**
+ * The platform images on a node
+ *
+ * The images of the platform on this node, as its agent last reported them. Images that belong to somebody else are not listed.
+ */
+export const listNodeImages = <ThrowOnError extends boolean = false>(options: Options<ListNodeImagesData, ThrowOnError>): RequestResult<ListNodeImagesResponses, ListNodeImagesErrors, ThrowOnError> => (options.client ?? client).get<ListNodeImagesResponses, ListNodeImagesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/nodes/{node}/images',
+    ...options
+});
+
+/**
+ * The platform volumes on a node
+ *
+ * The volumes of the platform on this node, as its agent last reported them. Volumes that belong to somebody else are not listed.
+ */
+export const listNodeVolumes = <ThrowOnError extends boolean = false>(options: Options<ListNodeVolumesData, ThrowOnError>): RequestResult<ListNodeVolumesResponses, ListNodeVolumesErrors, ThrowOnError> => (options.client ?? client).get<ListNodeVolumesResponses, ListNodeVolumesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/nodes/{node}/volumes',
+    ...options
+});
+
+/**
+ * The platform Swarm configs on a node
+ *
+ * The Swarm configs of the platform visible on this node, as its agent last reported them. Configs that belong to somebody else are not listed.
+ */
+export const listNodeConfigs = <ThrowOnError extends boolean = false>(options: Options<ListNodeConfigsData, ThrowOnError>): RequestResult<ListNodeConfigsResponses, ListNodeConfigsErrors, ThrowOnError> => (options.client ?? client).get<ListNodeConfigsResponses, ListNodeConfigsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/nodes/{node}/configs',
+    ...options
+});
+
+/**
+ * The platform secrets on a node
+ *
+ * The names of the secrets of the platform on this node. Only names are returned; no secret value is ever in any answer.
+ */
+export const listNodeSecrets = <ThrowOnError extends boolean = false>(options: Options<ListNodeSecretsData, ThrowOnError>): RequestResult<ListNodeSecretsResponses, ListNodeSecretsErrors, ThrowOnError> => (options.client ?? client).get<ListNodeSecretsResponses, ListNodeSecretsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/nodes/{node}/secrets',
+    ...options
+});
+
+/**
+ * Open a terminal on a node
+ *
+ * Opens an interactive shell inside a platform container (EXEC) or a machine load view (GLANCES) on the node. Only people with operator roles may open one; platform services are refused.
+ */
+export const openTerminal = <ThrowOnError extends boolean = false>(options: Options<OpenTerminalData, ThrowOnError>): RequestResult<OpenTerminalResponses, OpenTerminalErrors, ThrowOnError> => (options.client ?? client).post<OpenTerminalResponses, OpenTerminalErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/nodes/{node}/terminals',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List live terminals
+ *
+ * Lists all open terminals, optionally filtered to one node.
+ */
+export const listTerminals = <ThrowOnError extends boolean = false>(options?: Options<ListTerminalsData, ThrowOnError>): RequestResult<ListTerminalsResponses, ListTerminalsErrors, ThrowOnError> => (options?.client ?? client).get<ListTerminalsResponses, ListTerminalsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/terminals',
+    ...options
+});
+
+/**
+ * Close a terminal
+ *
+ * Closes a live terminal session and asks the agent to stop it. Only people with operator roles may close one; platform services are refused.
+ */
+export const closeTerminal = <ThrowOnError extends boolean = false>(options: Options<CloseTerminalData, ThrowOnError>): RequestResult<CloseTerminalResponses, CloseTerminalErrors, ThrowOnError> => (options.client ?? client).delete<CloseTerminalResponses, CloseTerminalErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/terminals/{terminal}',
+    ...options
+});
+
+/**
+ * Get a terminal or attach over WebSocket
+ *
+ * Returns the terminal view on a normal HTTP GET, or upgrades to a WebSocket carrying the interactive terminal stream. Only people with operator roles may attach over WebSocket; platform services are refused.
+ */
+export const getTerminal = <ThrowOnError extends boolean = false>(options: Options<GetTerminalData, ThrowOnError>): RequestResult<GetTerminalResponses, GetTerminalErrors, ThrowOnError> => (options.client ?? client).get<GetTerminalResponses, GetTerminalErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/terminals/{terminal}',
     ...options
 });
 
@@ -1060,3 +1224,10 @@ export const putAgentContainerLogs = <ThrowOnError extends boolean = false>(opti
         ...options.headers
     }
 });
+
+/**
+ * Carry a terminal stream for this node
+ *
+ * Full-duplex binary frame stream opened by the node's docker agent to carry an interactive terminal session listed in its wanted list. Runs over the agent's existing HTTP/2 connection so nothing new listens on the node and relayed nodes need no extra TCP connection.
+ */
+export const openAgentTerminal = <ThrowOnError extends boolean = false>(options: Options<OpenAgentTerminalData, ThrowOnError>): RequestResult<OpenAgentTerminalResponses, OpenAgentTerminalErrors, ThrowOnError> => (options.client ?? client).post<OpenAgentTerminalResponses, OpenAgentTerminalErrors, ThrowOnError>({ url: '/nodes/api/agent/terminals/{terminal}', ...options });

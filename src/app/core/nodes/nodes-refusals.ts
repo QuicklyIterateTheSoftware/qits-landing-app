@@ -29,6 +29,8 @@ export function nodesRefusal(error: unknown, forbidden: string = EDIT_FORBIDDEN)
       return 'This suggestion is gone.';
     case 'unknown-node':
       return 'There is no such node any more.';
+    case 'unknown-schedule':
+      return 'This recurring window is gone already.';
     case 'unknown-container':
       return 'This container is gone: nobody requested it, or it was given up and is gone.';
     case 'unknown-orphan':
