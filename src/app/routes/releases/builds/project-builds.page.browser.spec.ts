@@ -9,6 +9,13 @@ import {
   type OpenedRoute,
 } from '../../../../testing/browser/app-route';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
+import {
+  asking,
+  OTHER,
+  OWN,
+  stepsOf,
+  TWO_PROJECTS,
+} from '../../../../testing/browser/two-projects';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 /**
@@ -50,7 +57,8 @@ describe('ProjectBuildsPage (screenshots)', () => {
     const read = () =>
       http.expectOne(
         (request) =>
-          request.url.split('?')[0] === `/release/api/steps?project=${opened.project.slug}`,
+          request.url.split('?')[0] === '/release/api/steps' &&
+          request.urlWithParams.includes(`project=${opened.project.slug}`),
       );
     return { opened, read };
   }
@@ -106,13 +114,16 @@ describe('ProjectBuildsPage (screenshots)', () => {
   });
 
   /** Answers every read the page it left for makes with a 404: that page is its own spec's. */
-  async function leftFor(opened: OpenedRoute) {
+  async function leftFor(opened: OpenedRoute): Promise<string[]> {
+    const asked: string[] = [];
     for (let round = 0, quiet = 0; round < 20 && quiet < 2; round++) {
       await opened.idle();
       const open = http.match(() => true).filter((request) => !request.cancelled);
+      asked.push(...open.map(({ request }) => request.urlWithParams));
       for (const request of open) request.flush(null, { status: 404, statusText: 'Not Found' });
       quiet = open.length ? 0 : quiet + 1;
     }
+    return asked;
   }
 
   const fired = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
@@ -159,4 +170,25 @@ describe('ProjectBuildsPage (screenshots)', () => {
       }
     },
   );
+
+  it('shows the steps of all projects in one list, and opens the other project’s (qits-5892)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+    await page.viewport(1140, 3600);
+    const opened = await openRoute(`/releases/builds${asking([OWN, OTHER])}`, {
+      projects: TWO_PROJECTS,
+    });
+    http
+      .expectOne(({ urlWithParams }) => urlWithParams.startsWith('/release/api/steps?'))
+      .flush(await stepsOf([OWN, OTHER], STEPS));
+    await opened.settled();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('two-projects', { kind: 'DATA' });
+    const link = opened.page.querySelector<HTMLAnchorElement>('a[href="/releases/builds/1322"]')!;
+    expect(link.closest('li, tr')!.textContent).toContain('telemetry');
+    link.click();
+    const asked = await leftFor(opened);
+    expect(TestBed.inject(Router).url).toBe('/releases/builds/1322');
+    expect(asked).toContain('/release/api/steps/1322');
+  });
 });

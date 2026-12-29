@@ -2881,7 +2881,7 @@ export const INTERACTIONS = {
     'The room’s Session tab lists the room’s sessions and their sub-agents',
   /**
    * `project-builds.page.ts` via `PROJECT_RELEASE_STEPS` (qits-3953, qits-release's
-   * `listProjectReleaseSteps`): the Builds page lists the project's step runs in the order they
+   * `listReleaseSteps`): the Builds page lists the step runs of the chosen projects, or of all, in the order they
    * run: running, next, waiting with the reason, and the newest finished.
    */
   'show-project-builds':
@@ -2897,17 +2897,17 @@ export const INTERACTIONS = {
    */
   'open-build-request': 'A step’s request id on the Builds page opens the request',
   /**
-   * `flaky-tests.page.ts` via `PROJECT_FLAKY_TESTS` (qits-4741, `listProjectFlakyTests`): the
-   * project's flaky tests, with how often each failed, its newest failure and its ticket.
+   * `flaky-tests.page.ts` via `PROJECT_FLAKY_TESTS` (qits-4741, `listFlakyTests`): the
+   * flaky tests of the chosen projects, or of all, with how often each failed, its newest failure and its ticket.
    */
-  'show-flaky-tests': 'The Flaky tests page lists the project’s flaky tests with their tickets',
+  'show-flaky-tests': 'The Flaky tests page lists the flaky tests with their tickets',
   /**
    * `flaky-tests.page.ts`: a flaky test's ticket opens its work item, the request it failed in opens
    * that request (qits-4741). Navigates only, and names no pact.
    */
   'open-flaky-test-work': 'A flaky test’s ticket or request opens it',
   /**
-   * `build-step.page.ts` via `PROJECT_RELEASE_STEP` (qits-3953, `getProjectReleaseStep`): one step
+   * `build-step.page.ts` via `PROJECT_RELEASE_STEP` (qits-3953, `getReleaseStep`): one step
    * run with its request, target, memory, times and place in the queue.
    */
   'show-release-step': 'A build step’s page shows the step, its place in the queue and its facts',

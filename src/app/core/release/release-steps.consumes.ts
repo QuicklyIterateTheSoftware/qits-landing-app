@@ -57,7 +57,7 @@ const prefixed = <P extends string>(prefix: P): Prefixed<P, typeof STEP_FIELDS> 
   STEP_FIELDS.map((field) => `${prefix}${field}`) as unknown as Prefixed<P, typeof STEP_FIELDS>;
 
 /**
- * `PROJECT_RELEASE_STEPS` (`listProjectReleaseSteps`): the project's step runs in the order the
+ * `PROJECT_RELEASE_STEPS` (`listReleaseSteps`): the step runs of the projects asked for, or of all, in the order the
  * platform runs them, each with where its job runs (`place`, qits-4253: `PREPARER`, `CONTAINER`,
  * null for a step older than jobs), and how many of each group the filters match.
  */
@@ -71,7 +71,7 @@ export const LIST_PROJECT_RELEASE_STEPS = [
 ] as const;
 
 /**
- * `PROJECT_RELEASE_STEP` (`getProjectReleaseStep`): one step run, the same row, with the names of its
+ * `PROJECT_RELEASE_STEP` (`getReleaseStep`): one step run, the same row, with the names of its
  * first failed tests (qits-5228).
  */
 export const GET_PROJECT_RELEASE_STEP = [...prefixed('step.'), 'step.tests.failedTests'] as const;

@@ -24,7 +24,7 @@ export interface WorkHolder {
   /** Who it is: its type and id, or the name of a holder from before the ids. */
   readonly key: string;
   readonly name: string;
-  /** qits-projects says that this user or agent is gone (`listOrphanedWork`). */
+  /** qits-projects says that this user or agent is gone (`listAllOrphanedWork`). */
   readonly orphaned: boolean;
 }
 

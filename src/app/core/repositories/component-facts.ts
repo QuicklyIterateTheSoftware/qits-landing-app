@@ -104,7 +104,7 @@ const DEPLOYMENT_DEBOUNCE_MS = 1_000;
  * - Release: qits-release-service's last release request of each repository of the project
  *   (`PROJECT_RELEASES`, `listProjectLastReleases`, qits-4011): its open request, else its newest
  *   released one (`lastRelease`). One read, one request a repository; not the project's whole
- *   history (`listProjectReleaseRequests?state=all`), which took seconds while every tile waited.
+ *   history (`listReleaseRequests?state=all`), which took seconds while every tile waited.
  * - Parity: qits-release-service's CLI/landing feature parity state (`PROJECT_PARITY`,
  *   `getProjectParity`, qits-3721): each mirrored app's unmatched count at its newest release.
  * - Adoption: qits-maintenance's count of the downstream repositories that adopted each

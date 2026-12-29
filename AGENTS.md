@@ -141,7 +141,7 @@ automations again, qits-5158). Where its steps wait and run in between (qits-396
 tells; without it the page shows that as of its last read. The
 Components page and the project cards read a project's repositories again after a
 `SCMPublishCommit` to the wrapper's main branch (their resources' `refreshOn`, `movesWrapper`). The work pages read the
-open project's work again after `EntityTransitioned` naming it (`entities[].projectId`) or an item it needs (qits-5428), and after
+work of the page's projects again after `EntityTransitioned` naming one (`entities[].projectId`) or an item it needs (qits-5428), and after
 `EntityAssigned` naming it (qits-5498): never the
 whole list (qits-5108), but `SelectedWork`'s narrow reads (`core/work/work-queries.ts`: `active=true`,
 the VERIFIED items, the DONE features and the DONE tasks, merged by qualified id), and the whole list only
@@ -435,7 +435,7 @@ and again (at most once a second) after `RELEASE_REQUEST_EVENTS` about that proj
 (`core/projects/release-request-events.ts`; `ReleaseRequestStateChanged` is the only event a
 wrapper's READY → RELEASED → FINALIZED sends; deployment events name no project, and count only
 while a request is RELEASED; a rollback is `DeploymentFailed` with `status: ROLLED_BACK`). The
-shell's own copy of the open project's requests (the sidebar's line, the agents' waits)
+shell's own copy of the requests of the page's projects (`ProjectScope`: the open one, or those of the Releases list; the sidebar's line, the agents' waits)
 is `ProjectReleaseRequests` (`core/projects/`, qits-2146), a `qitsResource` over that request with
 those events as its `refreshOn`; the shell hands it to the lightning menu, and the Releases section's Requests
 page reads it too, so the request is made once. The notifications menu reads the newest events through its own `qitsResource` on its first
@@ -676,12 +676,24 @@ targets are now managed; its old cross-origin link (`PlatformOrigins.page('syste
 field it read, `workspace.runner`, is gone from what this app consumes, ahead of the service
 dropping it.
 
+**Work and Releases are of all projects (qits-5892)**, at `/work` and `/releases`, not below a project.
+`ProjectScope` (`core/projects/project-scope.ts`) reads the address alone: the repeatable `project`
+parameter names the chosen ones, none is all. Every list there is one read with those as its `project`
+parameters, never one per project, and one live stream. `app-project-filter` writes the parameter;
+links between the lists keep it (`ProjectScope.query`), one item's, request's or build's page keeps
+what the list showed. A row names its project (`app-project-tag`) unless exactly one is chosen, and
+its actions go by the row's own project. An unknown slug reads nothing and says so. The old addresses
+below `/projects/<slug>` redirect nowhere (`ProjectNotFoundPage`); only `work/create` stays there.
+In tests `mergedDoors` (`src/testing/merged-doors.ts`) answers these doors from the recordings of one
+project, and `src/testing/browser/two-projects.ts` makes the lists of two.
+
 With no project open, the sidebar shows its global sections in the project's sections' place
 (`globalLinks` in `layout/shell/shell.layout.ts`), above Network access: the sections that belong
 to no project. A `GlobalLink` is one of two kinds. `kind: 'exit'` is a section of this app, a
 router link through its declared exit (`[qitsExit]`, a `GlobalPath` with no params), current on
 every page below it (the root Artifacts of qits-2316 is gone, qits-2477): first Projects
-(`open-sidebar-projects`, `exit('projects')`, qits-2532), the project picker, current on it; then Events,
+(`open-sidebar-projects`, `exit('projects')`, qits-2532), the project picker, current on it; then Work and
+Releases (`open-sidebar-all-projects`, qits-5892; their links keep the chosen projects), Events,
 Agents (`open-sidebar-agents`, `exit('agents')`, qits-5418), System
 (`open-sidebar-system`, `exit('system')`, qits-2344), Mirror (`open-sidebar-mirror`,
 `exit('mirror')`, qits-2357) and Orchestrator (`open-sidebar-orchestrator`, `exit('orchestrator')`,
@@ -729,14 +741,14 @@ the layer, and none for the page within a layer, which the sidebar's highlight s
 `layout/shell/shell.layout.ts` decides it from the route alone, so the server render reads the
 same. The shell draws three sidebars, and one page replaces one of them:
 
-| Layer                                                       | Pages                                                                                                                | Trail                                    |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| root (global sidebar)                                       | `/projects`, `/desk`, `/system/**`, `/mirror/**`, `/orchestrator/**`, `/idp/**`, legacy `/artifacts/repositories/**` | `Qits`                                   |
-| project (project sidebar)                                   | every `/projects/<slug>/**` page outside a repository (Work, Ideas, Releases, Deployments, Setup, …)                 | `Qits › <project>`                       |
-| repository (repository sidebar, qits-2492)                  | `/projects/<slug>/components/<repo>/**`                                                                              | `Qits › <project> › <repo>`              |
-| UI builder (its own navigation, `SidebarOutlet`, qits-2493) | `…/components/<repo>/ui-builder`                                                                                     | `Qits › <project> › <repo> › UI Builder` |
-| Nodes (its own sidebar, qits-5015)                          | `/nodes`, `/nodes/-/add`, `/nodes/-/services/**`, `/nodes/-/orphans`                                                 | `Nodes`                                  |
-| Nodes, one node                                             | `/nodes/<node>`                                                                                                      | `Nodes › <node>`                         |
+| Layer                                                       | Pages                                                                                                                                                                                        | Trail                                    |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| root (global sidebar)                                       | `/projects`, `/desk`, `/system/**`, `/mirror/**`, `/orchestrator/**`, `/idp/**`, `/work/**`, `/releases/**` (their one item or request after the brand), legacy `/artifacts/repositories/**` | `Qits`                                   |
+| project (project sidebar)                                   | every `/projects/<slug>/**` page outside a repository (Ideas, Components, Deployments, Setup, …)                                                                                             | `Qits › <project>`                       |
+| repository (repository sidebar, qits-2492)                  | `/projects/<slug>/components/<repo>/**`                                                                                                                                                      | `Qits › <project> › <repo>`              |
+| UI builder (its own navigation, `SidebarOutlet`, qits-2493) | `…/components/<repo>/ui-builder`                                                                                                                                                             | `Qits › <project> › <repo> › UI Builder` |
+| Nodes (its own sidebar, qits-5015)                          | `/nodes`, `/nodes/-/add`, `/nodes/-/services/**`, `/nodes/-/orphans`                                                                                                                         | `Nodes`                                  |
+| Nodes, one node                                             | `/nodes/<node>`                                                                                                                                                                              | `Nodes › <node>`                         |
 
 Every crumb but the last links its layer's landing page through `follow-breadcrumb`, which has
 exactly four exits: `home` (the brand, `''`), `nodes` (the brand in Nodes, `nodes`), `project` (`projects/:slug`, the crumb keeping its

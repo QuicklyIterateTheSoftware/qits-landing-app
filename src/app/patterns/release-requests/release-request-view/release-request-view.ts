@@ -153,16 +153,16 @@ const UNATTENDED_TITLE =
 
 /**
  * One release request, whole (ported from qits-projects-frontend's `release-request-detail-page`):
- * the body both `/projects/<slug>/release-requests/<requestId>` (`ReleaseRequestPage`) and a
- * repository's `/projects/<slug>/repositories/<repo>/release-requests/<requestId>`
+ * the body both `/releases/requests/<requestId>` (`ReleaseRequestPage`) and a
+ * repository's `/projects/<slug>/components/<repo>/release-requests/<requestId>`
  * (`RepositoryReleaseRequestPage`, qits-2506, `repo` set) mount. The links that lead back or to
  * another request stay under the route that mounted it (`leavingRepository`,
  * `relatedInRepository` when `repo` is set); the tabs only change `?tab=`.
  *
  * The URL names only the request, by its logical id (an old link's uuid is replaced first,
  * `releaseRequestIdToQualifiedId`; `qualifiedId`,
- * `<repository>-rr-<n>`), so the page reads that one request through its project, through its own
- * `qitsResource` over `RELEASE_REQUEST` (`getProjectReleaseRequest`, qits-2146), whatever its state
+ * `<repository>-rr-<n>`), so the page reads that one request, of whichever project, through its own
+ * `qitsResource` over `RELEASE_REQUEST` (`getReleaseRequestByRef`, qits-2146), whatever its state
  * or age, in the browser only. Every later read and change is addressed by the answer's logical
  * id and its project's slug (`addressOf`), so a link with the uuid goes on by the logical id: the fold's commits (`RELEASE_COMMITS`) and CI verdicts (`COMMIT_BUILDS`), read once
  * per fold; what it published (`RELEASE_ARTIFACTS`), read once released; what the viewer may

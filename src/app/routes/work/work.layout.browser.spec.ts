@@ -6,6 +6,14 @@ import { commands, page } from 'vitest/browser';
 import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
+import {
+  asking,
+  CHOICES,
+  OTHER,
+  OWN,
+  TWO_PROJECTS,
+  workOf,
+} from '../../../testing/browser/two-projects';
 import { workListReads } from '../../../testing/browser/work-reads';
 
 /**
@@ -297,13 +305,16 @@ describe('WorkLayout (screenshots)', () => {
    * (an error answer is only a status): that page is its own spec's (`idle()`, not `settled()`,
    * qits-2056). Answers in rounds, until a round leaves nothing open.
    */
-  async function leftFor(opened: OpenedRoute) {
+  async function leftFor(opened: OpenedRoute): Promise<string[]> {
+    const asked: string[] = [];
     for (let round = 0, quiet = 0; round < 20 && quiet < 2; round++) {
       await opened.idle();
       const open = http.match(() => true).filter((request) => !request.cancelled);
+      asked.push(...open.map(({ request }) => request.urlWithParams));
       for (const request of open) request.flush(null, { status: 404, statusText: 'Not Found' });
       quiet = open.length ? 0 : quiet + 1;
     }
+    return asked;
   }
 
   it.each([
@@ -331,4 +342,104 @@ describe('WorkLayout (screenshots)', () => {
     expect(TestBed.inject(Router).url).toBe(`/work/${segment}?project=${project.slug}`);
     await expect.element(tab).toHaveAttribute('aria-current', 'page');
   });
+
+  /** In Progress for `projects`, none for all: one set of reads whatever is chosen (qits-5892). */
+  async function merged(projects: readonly string[], state = 'an epic in detail') {
+    const opened = await openRoute(`/work/in-progress${asking(projects)}`, {
+      projects: TWO_PROJECTS,
+      work: 'unanswered',
+      agents: 'a project with agents bound to work items',
+    });
+    const reads = http.match(({ url }) => url === '/projects/api/work');
+    expect(reads).toHaveLength(4);
+    for (const { request } of reads) {
+      expect(request.params.getAll('project') ?? []).toEqual(projects);
+    }
+    const work = await workOf(projects, state);
+    for (const read of reads) read.flush(work);
+    await opened.settled();
+    return opened;
+  }
+
+  it.each(CHOICES)(
+    'shows the work of $chosen of the projects chosen, in one list ($summary)',
+    async ({ chosen, projects, summary }) => {
+      await page.viewport(1040, 2000);
+      const opened = await merged(projects);
+      const layout = page.elementLocator(opened.frame);
+      await expect
+        .element(layout.getByRole('button', { name: `Project: ${summary}`, exact: true }).first())
+        .toBeVisible();
+      // One epic board per project; a card names its project unless only one is shown.
+      const boards = [...opened.page.querySelectorAll('app-epic-board')];
+      expect(boards).toHaveLength(projects.length === 1 ? 1 : 2);
+      expect(boards.at(-1)!.textContent!.includes('telemetry')).toBe(projects.length !== 1);
+      await expect.element(layout).toMatchScreenshot(`projects-${chosen}`, { kind: 'DATA' });
+    },
+  );
+
+  it.each(CHOICES)(
+    'keeps the filter and the create button on a phone’s screen, $chosen chosen',
+    async ({ projects, summary }) => {
+      await page.viewport(390, 844);
+      const opened = await merged(projects);
+      const layout = page.elementLocator(opened.frame);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+      const filter = layout.getByRole('button', { name: `Project: ${summary}`, exact: true });
+      const create = opened.frame.querySelector('app-new-work-item')!;
+      for (const element of [filter.first().element(), create]) {
+        const box = element.getBoundingClientRect();
+        expect(box.width).toBeGreaterThan(0);
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.right).toBeLessThanOrEqual(window.innerWidth);
+      }
+    },
+  );
+
+  it('opens an item of the other project from the merged list, and comes back to the same filter', async () => {
+    await page.viewport(1040, 2000);
+    const opened = await merged([OWN, OTHER]);
+    const board = [...opened.page.querySelectorAll('app-epic-board')].at(-1)!;
+    const link = board.querySelector<HTMLAnchorElement>(`a[href*="/work/detail/${OTHER}-"]`)!;
+    const id = link.getAttribute('href')!.split('/').at(-1)!;
+    link.click();
+    const asked = await leftFor(opened);
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${id}`);
+    expect(asked).toContain(`/projects/api/work/${id}`);
+    // The list's reads stand: neither the item's page nor the way back reads the work again.
+    expect(asked.filter((url) => /^\/projects\/api\/work\?.*order=tree/.test(url))).toEqual([]);
+    history.back();
+    await expect
+      .poll(() => TestBed.inject(Router).url)
+      .toBe(`/work/in-progress${asking([OWN, OTHER])}`);
+    const again = await leftFor(opened);
+    expect(again.filter((url) => /^\/projects\/api\/work\?.*order=tree/.test(url))).toEqual([]);
+    expect(opened.page.querySelectorAll('app-epic-board')).toHaveLength(2);
+  });
+
+  it.each(CHOICES)(
+    'open-work-create create: files the item in a project’s own form, $chosen chosen',
+    async ({ chosen, projects }) => {
+      const opened = await merged(projects);
+      const frame = page.elementLocator(opened.frame.querySelector('app-new-work-item')!);
+      if (chosen === 'one') {
+        await frame.getByRole('link', { name: 'New work item' }).click();
+      } else {
+        await frame.getByRole('button', { name: 'New work item' }).click();
+        const panel = frame.getByRole('region', { name: 'Project of the new work item' });
+        await expect.element(panel).toBeVisible();
+        if (chosen === 'none') {
+          await expect
+            .element(page.elementLocator(opened.frame))
+            .toMatchScreenshot('new-work-item-project', { kind: 'DATA' });
+        }
+        await panel.getByRole('link', { name: 'telemetry' }).click();
+      }
+      await leftFor(opened);
+      expect(TestBed.inject(Router).url).toBe(`/projects/${OTHER}/work/create`);
+      expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+        'open-work-create:create',
+      ]);
+    },
+  );
 });

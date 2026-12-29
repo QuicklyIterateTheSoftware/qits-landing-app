@@ -6,16 +6,16 @@ import { WRAPPER_CLOSINGS } from '$core/work/wrapper-closings.operations';
 
 /**
  * A VERIFIED ticket's quiet line on how it will close (qits-1873), in place of a finish button
- * (qits-150): its row of the open project's wrapper closings (`WrapperClosings`, matched by
+ * (qits-150): its row of the wrapper closings of the page's projects (`WrapperClosings`, matched by
  * the ticket's qualified id), in words (`closingLineOf`): "Closes with <request>, pending", "Closes
  * now: <request> finalized", "Waits for its wrapper release request", or, in the warning tone, "Its
  * wrapper request <request> ended without proof, so it cannot close by itself". The request links
- * to its page, `/projects/<slug>/release-requests/<qualified id>`, through the declared exit
+ * to its page, `/releases/requests/<qualified id>`, through the declared exit
  * `open-closing-request` `open` (epic qits-2000). While the closings are not
  * loaded, failed, or name no row for the ticket: "Closes once its release lands".
  *
- * The line asks for the open project's closings itself (`WrapperClosings.want`, one root
- * `qitsResource`, in the browser only: the server render holds no token to send), once per project
+ * The line asks for those closings itself (`WrapperClosings.want`, one root
+ * `qitsResource`, in the browser only: the server render holds no token to send), once
  * however many lines show: drawn only for a VERIFIED ticket, it is what makes a page read them. The
  * list item and the ticket's page draw it; the page or layout around them keeps the closings
  * current (`WrapperClosings.follow`).

@@ -39,7 +39,8 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * beneath it changes. `qitsSignedInGuard` sends a visitor who holds no token to sign in (`@qits/angular`'s
  * bearer sign-in, `app.config.ts`), back to the page they asked for.
  *
- * The work section: `projects/<slug>/work` is `WorkLayout`, a row of tabs over its pages
+ * The work section: `work` is `WorkLayout`, the work of all projects or of those its
+ * repeated `?project=` names (qits-5892, `ProjectScope`), a row of tabs over its pages
  * (`refinement`, `schedule`, `in-progress`, `acceptance`, `archive`, `orphaned`, `workers`). An item's page is at
  * `work/detail/<qualified id>`, so an id can never be taken for a tab; it sits outside the layout,
  * with no tabs, and its refinement room at `work/detail/<qualified id>/refinement`
@@ -48,7 +49,7 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * nothing to bounce on, and the server answers `/work` with a 302 instead of rendering an empty
  * page.
  *
- * A new epic or ticket is filed at `work/create` (`WorkCreatePage`, epic qits-888), its
+ * A new epic or ticket is filed at `projects/<slug>/work/create` (`WorkCreatePage`, epic qits-888), its
  * query filling the form (an idea's Create epic / Create ticket names the idea as `inspiredBy`).
  *
  * A project's ideas (epic qits-888) are at `projects/<slug>/ideas` (`ProjectIdeasPage`), a new one
@@ -56,7 +57,7 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * work section's `detail` scheme so an id can never be taken for `create`) and its edit at
  * `ideas/detail/<idea id>/edit` (`IdeaEditPage`).
  *
- * The Releases section (qits-2482): `releases` is a parent with no component, its
+ * The Releases section (qits-2482), of the same projects: `releases` is a parent with no component, its
  * pages its children: Requests, Builds and Flaky tests. `/releases` opens `requests` by a relative
  * `redirectTo`. The old addresses (`release-requests/…`, `ci/…`) redirect to theirs below
  * `releases/`, one redirect per page (`movedTo`), so the child path and the query are kept.

@@ -12,6 +12,14 @@ import {
   type OpenedRoute,
 } from '../../../../testing/browser/app-route';
 import type { ReleaseRequestList } from '../../../../testing/browser/release-requests';
+import {
+  asking,
+  CHOICES,
+  OTHER,
+  OWN,
+  requestsOf,
+  TWO_PROJECTS,
+} from '../../../../testing/browser/two-projects';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 /**
@@ -80,13 +88,16 @@ describe('ReleaseRequestsPage (screenshots)', () => {
    * with a 404 (an error answer is only a status): that page is its own spec's (`idle()`, not
    * `settled()`, qits-2056). Answers in rounds, until a round leaves nothing open.
    */
-  async function leftFor(opened: OpenedRoute) {
+  async function leftFor(opened: OpenedRoute): Promise<string[]> {
+    const asked: string[] = [];
     for (let round = 0, quiet = 0; round < 20 && quiet < 2; round++) {
       await opened.idle();
       const open = http.match(() => true).filter((request) => !request.cancelled);
+      asked.push(...open.map(({ request }) => request.urlWithParams));
       for (const request of open) request.flush(null, { status: 404, statusText: 'Not Found' });
       quiet = open.length ? 0 : quiet + 1;
     }
+    return asked;
   }
 
   /** The outcomes recorded so far, as `interaction:outcome`. */
@@ -314,5 +325,63 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     expect(link.getBoundingClientRect().right).toBeLessThanOrEqual(
       li.getBoundingClientRect().right,
     );
+  });
+
+  /** The list for `projects`, none for all: one read whatever is chosen (qits-5892). */
+  async function merged(projects: readonly string[]) {
+    const opened = await openRoute(`/releases/requests${asking(projects)}`, {
+      projects: TWO_PROJECTS,
+      releaseRequests: 'unanswered',
+    });
+    http
+      .expectOne(`/release/api/release-requests${asking(projects)}`)
+      .flush(await requestsOf(projects));
+    await opened.settled();
+    return opened;
+  }
+
+  it.each(CHOICES)(
+    'shows the requests of $chosen of the projects chosen, in one list ($summary)',
+    async ({ chosen, projects, summary }) => {
+      await page.viewport(1140, 1800);
+      const opened = await merged(projects);
+      const frame = page.elementLocator(opened.frame);
+      await expect
+        .element(frame.getByRole('button', { name: `Project: ${summary}`, exact: true }).first())
+        .toBeVisible();
+      const row = opened.page
+        .querySelector('a[href="/releases/requests/tel-rr-3"]')!
+        .closest('li')!;
+      expect(
+        row.querySelector('app-project-tag')?.textContent?.includes('telemetry') ?? false,
+      ).toBe(projects.length !== 1);
+      await expect.element(frame).toMatchScreenshot(`projects-${chosen}`, { kind: 'DATA' });
+      await page.viewport(390, 844);
+      await opened.settled();
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    },
+  );
+
+  it('opens a request of the other project from the merged list, and comes back to the same filter', async () => {
+    await page.viewport(1140, 1800);
+    const opened = await merged([OWN, OTHER]);
+    await page
+      .elementLocator(opened.page)
+      .getByRole('link', { name: 'tel-rr-3', exact: true })
+      .click();
+    const asked = await leftFor(opened);
+    expect(TestBed.inject(Router).url).toBe('/releases/requests/tel-rr-3');
+    expect(asked).toContain('/release/api/release-requests/tel-rr-3');
+    history.back();
+    await expect
+      .poll(() => TestBed.inject(Router).url)
+      .toBe(`/releases/requests${asking([OWN, OTHER])}`);
+    // The list stands: neither page read it again.
+    const again = await leftFor(opened);
+    const lists = [...asked, ...again].filter((url) =>
+      /^\/release\/api\/release-requests(\?|$)/.test(url),
+    );
+    expect(lists).toEqual([]);
+    expect(opened.page.querySelectorAll('a[href="/releases/requests/tel-rr-3"]')).toHaveLength(1);
   });
 });
