@@ -1,4 +1,5 @@
 import { payloadField, payloadOf, type WithPayload } from '$core/events/refresh-on';
+import type { ChipTone } from '$ui/components/chip/chip';
 import type { NamedAgentEntry } from './named-agents.consumes';
 
 /** The UI builder's named agent (qits-2154), surface `project.ui-builder`: one for all projects. */
@@ -28,6 +29,15 @@ export const NAMED_AGENT_STATE_LABELS: Readonly<Record<NamedAgentState, string>>
   IDLE: 'Idle',
   BUSY: 'Working',
   FAILED: 'Failed',
+};
+
+/** The state chip's tone per state. */
+export const NAMED_AGENT_STATE_TONES: Readonly<Record<NamedAgentState, ChipTone>> = {
+  STOPPED: 'neutral',
+  STARTING: 'waiting',
+  IDLE: 'ok',
+  BUSY: 'waiting',
+  FAILED: 'failed',
 };
 
 /** Whether `event` (a `NamedAgentStateChanged`) is about the agent `name`. */

@@ -36,6 +36,7 @@ import {
   heardAgentState,
   NAMED_AGENT_STATE_CHANGED,
   NAMED_AGENT_STATE_LABELS,
+  NAMED_AGENT_STATE_TONES,
   startRefusalLine,
   type HeardAgentState,
   type NamedAgentState,
@@ -52,15 +53,6 @@ import {
 } from '$core/workspaces/terminal-socket';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { TerminalScreen } from '$ui/components/terminal-screen/terminal-screen';
-
-/** The state chip's tone per state. */
-const STATE_TONES: Readonly<Record<NamedAgentState, ChipTone>> = {
-  STOPPED: 'neutral',
-  STARTING: 'waiting',
-  IDLE: 'ok',
-  BUSY: 'waiting',
-  FAILED: 'failed',
-};
 
 /** What the line beside the chip says about the terminal's socket (`agent-terminal.page.ts`'s). */
 const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
@@ -425,7 +417,7 @@ export class AgentDialog {
   }
 
   protected stateTone(state: NamedAgentState): ChipTone {
-    return STATE_TONES[state];
+    return NAMED_AGENT_STATE_TONES[state];
   }
 
   /** Closes the dialog: detaches the terminal (the session keeps running) and says `closed` once. */

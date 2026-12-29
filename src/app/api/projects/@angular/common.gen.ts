@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CancelNewFrontDeskConversationData, CancelNewFrontDeskConversationResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkerData, CreateWorkerResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, EditWorkCommentData, EditWorkCommentResponse, EndWorkerData, EndWorkerResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDeskOpeningData, GetDeskOpeningResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskConversationData, GetFrontDeskConversationResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkQueueData, GetWorkQueueResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, GiveUpWorkBranchData, GiveUpWorkBranchResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListRefinementsData, ListRefinementsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkersData, ListWorkersResponse, ListWorkResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, RequestNewFrontDeskConversationData, RequestNewFrontDeskConversationResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkQueueData, SetWorkQueueResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, SweepStaleBranchesData, SweepStaleBranchesResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
+import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CancelNewFrontDeskConversationData, CancelNewFrontDeskConversationResponse, ChooseFrontDeskHarnessData, ChooseFrontDeskHarnessResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkerData, CreateWorkerResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, EditWorkCommentData, EditWorkCommentResponse, EndWorkerData, EndWorkerResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDeskOpeningData, GetDeskOpeningResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskConversationData, GetFrontDeskConversationResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkQueueData, GetWorkQueueResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, GiveUpWorkBranchData, GiveUpWorkBranchResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListRefinementsData, ListRefinementsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkersData, ListWorkersResponse, ListWorkResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, RequestNewFrontDeskConversationData, RequestNewFrontDeskConversationResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkQueueData, SetWorkQueueResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamLiveData, StreamLiveResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, SweepStaleBranchesData, SweepStaleBranchesResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
 
 /**
  * Catalogue
@@ -287,6 +287,30 @@ export const getImageContentRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * A refinement room or a named agent, as it changes (Server-Sent Events)
+ *
+ * Name one: refinement or agent. Each message is one JSON object. {"kind":"ready"} comes once the
+ * present state is complete, {"kind":"ping"} every 25 seconds.
+ *
+ * Of a refinement room: {"kind":"room","id":"<room>/<part>","row":{...}} says that a part of the room
+ * changed (row.kind: ROOM when it opened or went, SESSION, CHAT, DRAFT, IMAGES, DESIGNS), with the
+ * fields of the event RefinementRoomChanged. No row comes before ready: read the room then. An item
+ * without a room can be followed, to hear that one opens.
+ *
+ * Of a named agent: {"kind":"agent","id":"<name>","row":{"agentName","state","commandId","sessionId"}}
+ * is what it is now, before ready and after each change.
+ *
+ * There is no replay. The stream ends when the caller's token expires and with a deployment of the
+ * service; dial again then. Ignore a kind you do not know.
+ */
+export const streamLiveRequest = <ThrowOnError extends boolean = false>(options?: Options<StreamLiveData, ThrowOnError>): HttpRequest<StreamLiveResponse> => (options?.client ?? client).requestOptions<StreamLiveResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/api/live',
+    ...options
+});
+
+/**
  * The workspace image versions this service pins
  *
  * Listed so that no garbage collection takes them. This service launches nothing from them: qits-workspaces runs the agents, on the image it pins itself.
@@ -335,7 +359,7 @@ export const getPitchRequest = <ThrowOnError extends boolean = false>(options: O
 /**
  * Archive a pitch: hidden from the default listing, nothing deleted
  *
- * The pitch's agent, qits:admin or qits:desk-admin. Idempotent.
+ * The pitch's agent, qits:admin, qits:admin-agent or qits:desk-admin. Idempotent.
  */
 export const archivePitchRequest = <ThrowOnError extends boolean = false>(options: Options<ArchivePitchData, ThrowOnError>): HttpRequest<ArchivePitchResponse> => (options?.client ?? client).requestOptions<ArchivePitchResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -523,6 +547,18 @@ export const streamProjectEventsRequest = <ThrowOnError extends boolean = false>
 });
 
 /**
+ * Choose the harness of the front desk's next conversation
+ *
+ * The choice holds from the desk's next new conversation on, the daily one included. It ends nothing: the conversation that runs goes on on its harness. A request that is open already begins on the chosen one. It holds until another one is chosen. Without a harness in the body nothing is changed, and the answer is what is set.
+ */
+export const chooseFrontDeskHarnessRequest = <ThrowOnError extends boolean = false>(options: Options<ChooseFrontDeskHarnessData, ThrowOnError>): HttpRequest<ChooseFrontDeskHarnessResponse> => (options?.client ?? client).requestOptions<ChooseFrontDeskHarnessResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/projects/api/projects/{projectId}/front-desk/harness',
+    ...options
+});
+
+/**
  * Withdraw the request for a new conversation of the front desk
  *
  * The desk keeps its conversation, and the time to the next request by the schedule counts from now. Without an open request nothing changes.
@@ -549,7 +585,7 @@ export const getFrontDeskConversationRequest = <ThrowOnError extends boolean = f
 /**
  * Ask for a new, empty conversation of the front desk
  *
- * The desk's conversation is replaced by an empty one as soon as nothing is interrupted: no turn, background work, open dialog, half-typed prompt or unheard message, and a few quiet minutes. qits-workspaces waits for that. The new conversation is first sent the message of getDeskOpening. While a request is open, a second one answers it unchanged.
+ * The desk's conversation is replaced by an empty one as soon as nothing is interrupted: no turn, background work, open dialog, half-typed prompt or unheard message, and a few quiet minutes. qits-workspaces waits for that. The new conversation is first sent the message of getDeskOpening. While a request is open, a second one answers it unchanged. With force it ends at once, whatever the desk does, also when the desk has no conversation yet, and a request that is open becomes a forced one of this moment. The new conversation runs the harness that chooseFrontDeskHarness set, else the one the desk runs.
  */
 export const requestNewFrontDeskConversationRequest = <ThrowOnError extends boolean = false>(options: Options<RequestNewFrontDeskConversationData, ThrowOnError>): HttpRequest<RequestNewFrontDeskConversationResponse> => (options?.client ?? client).requestOptions<RequestNewFrontDeskConversationResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -949,7 +985,7 @@ export const transitionWorkRequest = <ThrowOnError extends boolean = false>(opti
 /**
  * Delete a work entity and its subtree
  *
- * Removes the entity, its descendants and their threads, each audited; the audit log outlives them. An epic's or a ticket's delete is qits:admin's, or the delivery desk's (qits:desk) in its own project; a feature's or a task's admits an agent of its project, or one that holds it, and obeys its epic's freeze. An issue is not deleted but moved to OBSOLETE. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
+ * Removes the entity, its descendants and their threads, each audited; the audit log outlives them. An epic's or a ticket's delete takes qits:admin, qits:admin-agent, qits:desk-admin or the delivery desk (in its own project); a feature's or a task's admits an agent of its project, or one that holds it, and obeys its epic's freeze. An issue is not deleted but moved to OBSOLETE. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const deleteWorkRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteWorkData, ThrowOnError>): HttpRequest<DeleteWorkResponse> => (options?.client ?? client).requestOptions<DeleteWorkResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1333,7 +1369,7 @@ export const startWorkRefinementRequest = <ThrowOnError extends boolean = false>
 /**
  * Move a work entity through its lifecycle
  *
- * Moves an epic, ticket, issue, feature or task to the target status, by the same path as the archetype's own transition and under its roles: an agent may move a ticket, an issue, a feature or a task of its own project (one whose token names no project: what it holds, in every project), a platform service (qits:system) one of any project, and an epic is qits:admin's, or an agent's under the same rule, which may not supersede it. The platform's delivery desk (qits:desk) moves what qits:admin-agent moves, superseding included, in every project; its scheduling (REFINED to READY_FOR_DEV) needs front_desk.delivery.start_refined of the project qits, which holds for the items of every project, and starts no agent. A feature or a task moves only once its epic is past REPORTED, and its scheduling (to READY_FOR_DEV, or back) is the epic's. Nobody moves a ticket to DONE: the platform does, once the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists. Answers the entity in the merged shape, with statusBefore.
+ * Moves an epic, ticket, issue, feature or task to the target status, by the same path as the archetype's own transition and under its roles: an agent may move a ticket, an issue, a feature or a task of its own project (one whose token names no project: what it holds, in every project), a platform service (qits:system) one of any project, and an epic is moved by qits:admin, qits:admin-agent, or an agent under the same rule, which may not supersede it. The platform's delivery desk (qits:desk) moves what qits:admin-agent moves, superseding included, in every project; its scheduling (REFINED to READY_FOR_DEV) needs front_desk.delivery.start_refined of the project qits, which holds for the items of every project, and starts no agent. A feature or a task moves only once its epic is past REPORTED, and its scheduling (to READY_FOR_DEV, or back) is the epic's. Nobody moves a ticket to DONE: the platform does, once the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists. Answers the entity in the merged shape, with statusBefore.
  */
 export const setWorkStatusRequest = <ThrowOnError extends boolean = false>(options: Options<SetWorkStatusData, ThrowOnError>): HttpRequest<SetWorkStatusResponse> => (options?.client ?? client).requestOptions<SetWorkStatusResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1583,6 +1619,28 @@ export const getImageContentResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
+ * A refinement room or a named agent, as it changes (Server-Sent Events)
+ *
+ * Name one: refinement or agent. Each message is one JSON object. {"kind":"ready"} comes once the
+ * present state is complete, {"kind":"ping"} every 25 seconds.
+ *
+ * Of a refinement room: {"kind":"room","id":"<room>/<part>","row":{...}} says that a part of the room
+ * changed (row.kind: ROOM when it opened or went, SESSION, CHAT, DRAFT, IMAGES, DESIGNS), with the
+ * fields of the event RefinementRoomChanged. No row comes before ready: read the room then. An item
+ * without a room can be followed, to hear that one opens.
+ *
+ * Of a named agent: {"kind":"agent","id":"<name>","row":{"agentName","state","commandId","sessionId"}}
+ * is what it is now, before ready and after each change.
+ *
+ * There is no replay. The stream ends when the caller's token expires and with a deployment of the
+ * service; dial again then. Ignore a kind you do not know.
+ */
+export const streamLiveResource = <ThrowOnError extends boolean = false>(options?: () => Options<StreamLiveData, ThrowOnError> | undefined) => httpResource<StreamLiveResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? streamLiveRequest(opts) : undefined;
+});
+
+/**
  * The workspace image versions this service pins
  *
  * Listed so that no garbage collection takes them. This service launches nothing from them: qits-workspaces runs the agents, on the image it pins itself.
@@ -1623,7 +1681,7 @@ export const getPitchResource = <ThrowOnError extends boolean = false>(options: 
 /**
  * Archive a pitch: hidden from the default listing, nothing deleted
  *
- * The pitch's agent, qits:admin or qits:desk-admin. Idempotent.
+ * The pitch's agent, qits:admin, qits:admin-agent or qits:desk-admin. Idempotent.
  */
 export const archivePitchResource = <ThrowOnError extends boolean = false>(options: () => Options<ArchivePitchData, ThrowOnError> | undefined) => httpResource<ArchivePitchResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1777,6 +1835,16 @@ export const streamProjectEventsResource = <ThrowOnError extends boolean = false
 });
 
 /**
+ * Choose the harness of the front desk's next conversation
+ *
+ * The choice holds from the desk's next new conversation on, the daily one included. It ends nothing: the conversation that runs goes on on its harness. A request that is open already begins on the chosen one. It holds until another one is chosen. Without a harness in the body nothing is changed, and the answer is what is set.
+ */
+export const chooseFrontDeskHarnessResource = <ThrowOnError extends boolean = false>(options: () => Options<ChooseFrontDeskHarnessData, ThrowOnError> | undefined) => httpResource<ChooseFrontDeskHarnessResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? chooseFrontDeskHarnessRequest(opts) : undefined;
+});
+
+/**
  * Withdraw the request for a new conversation of the front desk
  *
  * The desk keeps its conversation, and the time to the next request by the schedule counts from now. Without an open request nothing changes.
@@ -1799,7 +1867,7 @@ export const getFrontDeskConversationResource = <ThrowOnError extends boolean = 
 /**
  * Ask for a new, empty conversation of the front desk
  *
- * The desk's conversation is replaced by an empty one as soon as nothing is interrupted: no turn, background work, open dialog, half-typed prompt or unheard message, and a few quiet minutes. qits-workspaces waits for that. The new conversation is first sent the message of getDeskOpening. While a request is open, a second one answers it unchanged.
+ * The desk's conversation is replaced by an empty one as soon as nothing is interrupted: no turn, background work, open dialog, half-typed prompt or unheard message, and a few quiet minutes. qits-workspaces waits for that. The new conversation is first sent the message of getDeskOpening. While a request is open, a second one answers it unchanged. With force it ends at once, whatever the desk does, also when the desk has no conversation yet, and a request that is open becomes a forced one of this moment. The new conversation runs the harness that chooseFrontDeskHarness set, else the one the desk runs.
  */
 export const requestNewFrontDeskConversationResource = <ThrowOnError extends boolean = false>(options: () => Options<RequestNewFrontDeskConversationData, ThrowOnError> | undefined) => httpResource<RequestNewFrontDeskConversationResponse>(() => {
     const opts = options ? options() : undefined;
@@ -2127,7 +2195,7 @@ export const transitionWorkResource = <ThrowOnError extends boolean = false>(opt
 /**
  * Delete a work entity and its subtree
  *
- * Removes the entity, its descendants and their threads, each audited; the audit log outlives them. An epic's or a ticket's delete is qits:admin's, or the delivery desk's (qits:desk) in its own project; a feature's or a task's admits an agent of its project, or one that holds it, and obeys its epic's freeze. An issue is not deleted but moved to OBSOLETE. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
+ * Removes the entity, its descendants and their threads, each audited; the audit log outlives them. An epic's or a ticket's delete takes qits:admin, qits:admin-agent, qits:desk-admin or the delivery desk (in its own project); a feature's or a task's admits an agent of its project, or one that holds it, and obeys its epic's freeze. An issue is not deleted but moved to OBSOLETE. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const deleteWorkResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteWorkData, ThrowOnError> | undefined) => httpResource<DeleteWorkResponse>(() => {
     const opts = options ? options() : undefined;
@@ -2447,7 +2515,7 @@ export const startWorkRefinementResource = <ThrowOnError extends boolean = false
 /**
  * Move a work entity through its lifecycle
  *
- * Moves an epic, ticket, issue, feature or task to the target status, by the same path as the archetype's own transition and under its roles: an agent may move a ticket, an issue, a feature or a task of its own project (one whose token names no project: what it holds, in every project), a platform service (qits:system) one of any project, and an epic is qits:admin's, or an agent's under the same rule, which may not supersede it. The platform's delivery desk (qits:desk) moves what qits:admin-agent moves, superseding included, in every project; its scheduling (REFINED to READY_FOR_DEV) needs front_desk.delivery.start_refined of the project qits, which holds for the items of every project, and starts no agent. A feature or a task moves only once its epic is past REPORTED, and its scheduling (to READY_FOR_DEV, or back) is the epic's. Nobody moves a ticket to DONE: the platform does, once the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists. Answers the entity in the merged shape, with statusBefore.
+ * Moves an epic, ticket, issue, feature or task to the target status, by the same path as the archetype's own transition and under its roles: an agent may move a ticket, an issue, a feature or a task of its own project (one whose token names no project: what it holds, in every project), a platform service (qits:system) one of any project, and an epic is moved by qits:admin, qits:admin-agent, or an agent under the same rule, which may not supersede it. The platform's delivery desk (qits:desk) moves what qits:admin-agent moves, superseding included, in every project; its scheduling (REFINED to READY_FOR_DEV) needs front_desk.delivery.start_refined of the project qits, which holds for the items of every project, and starts no agent. A feature or a task moves only once its epic is past REPORTED, and its scheduling (to READY_FOR_DEV, or back) is the epic's. Nobody moves a ticket to DONE: the platform does, once the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists. Answers the entity in the merged shape, with statusBefore.
  */
 export const setWorkStatusResource = <ThrowOnError extends boolean = false>(options: () => Options<SetWorkStatusData, ThrowOnError> | undefined) => httpResource<SetWorkStatusResponse>(() => {
     const opts = options ? options() : undefined;

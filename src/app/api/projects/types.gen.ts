@@ -632,7 +632,7 @@ export type Entry2 = {
  */
 export type FrontDeskConversation = {
     /**
-     * The agent session the desk is in; null before the first, and when the platform has no desk
+     * The agent session the desk is in; null before the first, and when the platform has no desk. Once it has ended for a new one, it is named here until the new one has a name (request.ended)
      */
     sessionId: string | null;
     /**
@@ -651,6 +651,69 @@ export type FrontDeskConversation = {
      * The open request for a new conversation; null when there is none
      */
     request: FrontDeskConversationRequest | null;
+    /**
+     * The harness the desk runs, as qits-workspaces says it; null when that is not known
+     */
+    harness: AgentHarness | null;
+    /**
+     * What the desk does now, as listAgents says it; FAILED while there is a startRefusal. Null when qits-workspaces could not be asked, or runs no desk
+     */
+    state: NamedAgentState | null;
+    /**
+     * Why the desk's harness does not start, or, for Antigravity, that it has begun no turn within 3 minutes; null once it runs
+     */
+    startRefusal: string | null;
+    /**
+     * The harness of the desk's next new conversation, the daily one included: the chosen one, and the one it runs while nobody has chosen. Null when that is not known
+     */
+    nextHarness: AgentHarness | null;
+    /**
+     * Somebody chose nextHarness
+     */
+    nextHarnessChosen: boolean;
+    /**
+     * Why no new conversation can begin on the chosen harness now, such as that it is not signed in. A request by hand is refused then, and one that is open waits. Null when it can be used, or nobody has chosen
+     */
+    nextHarnessRefusal: string | null;
+    /**
+     * The harnesses that can be chosen, always the same ones in the same order
+     */
+    harnesses: Array<FrontDeskHarnessOption>;
+};
+
+/**
+ * A harness that the desk can run.
+ */
+export type FrontDeskHarnessOption = {
+    harness: FrontDeskHarness;
+    /**
+     * Its name for people: Claude Code or Antigravity
+     */
+    displayName: string;
+    /**
+     * It is signed in, or no container has reported on it yet
+     */
+    usable: boolean;
+    /**
+     * Why it cannot be used; null when it can
+     */
+    refusal: string | null;
+};
+
+export type FrontDeskHarness = 'CLAUDE' | 'AGY';
+
+export type ChooseFrontDeskHarness = {
+    /**
+     * The harness of the desk's next new conversation. Left out, nothing is changed
+     */
+    harness?: FrontDeskHarness;
+};
+
+export type RequestFrontDeskConversation = {
+    /**
+     * Begin the new conversation at once, whatever the desk does: a running turn, its subagents and background commands, a half-typed prompt and an open dialog are lost
+     */
+    force?: boolean;
 };
 
 /**
@@ -666,13 +729,21 @@ export type FrontDeskConversationRequest = {
      */
     askedBy: string;
     /**
-     * Why the conversation goes on still, as qits-workspaces says it: WORKING, BACKGROUND_WORK, DIALOG, DRAFT, UNHEARD_MESSAGE, NOT_QUIET_YET, STARTING, NOT_RUNNING, OTHER_SESSION, LINE_BUSY, DAEMON_UNREACHABLE or DAEMON_TOO_OLD; there may be more. Null when it did not say
+     * Why the conversation goes on still, as qits-workspaces says it: WORKING, BACKGROUND_WORK, DIALOG, DRAFT, UNHEARD_MESSAGE, NOT_QUIET_YET, STARTING, NOT_RUNNING, OTHER_SESSION, LINE_BUSY, DAEMON_UNREACHABLE or DAEMON_TOO_OLD; there may be more. A forced one waits only for DAEMON_UNREACHABLE and STARTING. HARNESS_NOT_USABLE is this service's own: see nextHarnessRefusal. Null when it did not say
      */
     waitsFor: string | null;
     /**
      * The same in words, also when it is not known
      */
     waitsForText: string;
+    /**
+     * The conversation ends at once, whatever the desk does
+     */
+    forced: boolean;
+    /**
+     * The old conversation has ended and the new one begins: the request cannot be taken back any more
+     */
+    ended: boolean;
 };
 
 export type FrontDeskLastAnswer = {
@@ -1076,10 +1147,7 @@ export type NamedAgent = {
      * The agent surface its session launches as
      */
     surface: string;
-    /**
-     * STOPPED (no session, none asked for), STARTING (asked for, not running yet), IDLE (running, between turns), BUSY (running, in a turn) or FAILED (qits-workspaces could not start it)
-     */
-    state: 'STOPPED' | 'STARTING' | 'IDLE' | 'BUSY' | 'FAILED';
+    state: NamedAgentState;
     /**
      * Its harness session, which the next launch resumes; null before it ran
      */
@@ -1159,6 +1227,11 @@ export type NamedAgentRefusal = {
     error?: string;
     code?: string;
 };
+
+/**
+ * STOPPED (no session, none asked for), STARTING (asked for, not running yet), IDLE (running, between turns), BUSY (running, in a turn) or FAILED (qits-workspaces could not start it)
+ */
+export type NamedAgentState = 'STOPPED' | 'STARTING' | 'IDLE' | 'BUSY' | 'FAILED';
 
 export type NamedAgents = {
     /**
@@ -2551,7 +2624,7 @@ export type WorkQueueQuota = {
      */
     usedPercent: number;
     /**
-     * Null while the provider does not say it, as for a limit that nobody uses.
+     * Null while the provider does not say it, as for a limit that nobody uses. Such a limit has reset at the latest one window length after reportedAt: once that has passed, it is that time.
      */
     resetsAt: string | null;
     reportedAt: string;
@@ -3794,6 +3867,56 @@ export type GetImageContentResponses = {
     200: unknown;
 };
 
+export type StreamLiveData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * The work item whose refinement room to follow: its qualified id (qits-100), its own id, or the room's id.
+         */
+        refinement?: string;
+        /**
+         * The named agent to follow: desk or ui-builder. Not for qits:agent alone.
+         */
+        agent?: string;
+    };
+    url: '/projects/api/live';
+};
+
+export type StreamLiveErrors = {
+    /**
+     * Not exactly one of refinement and agent is named
+     */
+    400: Refusal;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * The credential is bound to another entity, or may not read the named agents
+     */
+    403: Refusal;
+    /**
+     * No such work item, refinement room or named agent
+     */
+    404: Refusal;
+    /**
+     * Too many streams are open, the service is stopping, or the agents could not be read
+     */
+    503: Refusal;
+};
+
+export type StreamLiveError = StreamLiveErrors[keyof StreamLiveErrors];
+
+export type StreamLiveResponses = {
+    /**
+     * The stream. It stays open.
+     */
+    200: string;
+};
+
+export type StreamLiveResponse = StreamLiveResponses[keyof StreamLiveResponses];
+
 export type ListLaunchPinsData = {
     body?: never;
     path?: never;
@@ -4748,6 +4871,52 @@ export type StreamProjectEventsResponses = {
 
 export type StreamProjectEventsResponse = StreamProjectEventsResponses[keyof StreamProjectEventsResponses];
 
+export type ChooseFrontDeskHarnessData = {
+    body?: ChooseFrontDeskHarness;
+    path: {
+        /**
+         * The project: its slug, its name or its id.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/api/projects/{projectId}/front-desk/harness';
+};
+
+export type ChooseFrontDeskHarnessErrors = {
+    /**
+     * The body cannot be read, or names another harness
+     */
+    400: Refusal;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
+     */
+    403: Refusal;
+    /**
+     * No such project
+     */
+    404: Refusal;
+    /**
+     * As error: NO_HARNESS_USABLE, the harness is not signed in. Or the platform has no desk, qits-workspaces is too old to run the desk on another harness, or the project's name is the name of several
+     */
+    409: Refusal;
+};
+
+export type ChooseFrontDeskHarnessError = ChooseFrontDeskHarnessErrors[keyof ChooseFrontDeskHarnessErrors];
+
+export type ChooseFrontDeskHarnessResponses = {
+    /**
+     * OK
+     */
+    200: FrontDeskConversation;
+};
+
+export type ChooseFrontDeskHarnessResponse = ChooseFrontDeskHarnessResponses[keyof ChooseFrontDeskHarnessResponses];
+
 export type CancelNewFrontDeskConversationData = {
     body?: never;
     path: {
@@ -4825,7 +4994,7 @@ export type GetFrontDeskConversationResponses = {
 export type GetFrontDeskConversationResponse = GetFrontDeskConversationResponses[keyof GetFrontDeskConversationResponses];
 
 export type RequestNewFrontDeskConversationData = {
-    body?: never;
+    body?: RequestFrontDeskConversation;
     path: {
         /**
          * The project: its slug, its name or its id.
@@ -4837,6 +5006,10 @@ export type RequestNewFrontDeskConversationData = {
 };
 
 export type RequestNewFrontDeskConversationErrors = {
+    /**
+     * The body cannot be read
+     */
+    400: Refusal;
     /**
      * Not Authorized
      */
@@ -4850,7 +5023,7 @@ export type RequestNewFrontDeskConversationErrors = {
      */
     404: Refusal;
     /**
-     * The desk has no conversation yet, so there is none to replace, or the project's name is the name of several
+     * The desk has no conversation yet, so there is none to replace (not with force); the platform has no desk; qits-workspaces is too old to force it; or the project's name is the name of several. As error: NO_HARNESS_USABLE, the chosen harness is not signed in
      */
     409: Refusal;
 };
@@ -6564,7 +6737,7 @@ export type DeleteWorkErrors = {
      */
     401: unknown;
     /**
-     * An agent deleting an epic or a ticket, or an agent or the delivery desk deleting outside its own project
+     * An epic or a ticket: the caller holds none of those roles and is no desk. Or an agent or the desk deletes outside its own project
      */
     403: Refusal;
     /**
@@ -7161,7 +7334,7 @@ export type GiveUpWorkBranchErrors = {
      */
     401: unknown;
     /**
-     * Not the agent that holds the item, not the delivery desk of its project and not a person with qits:admin; nothing is changed
+     * Not the agent that holds the item, not the delivery desk of its project, not qits:admin and not qits:admin-agent; nothing is changed
      */
     403: Refusal;
     /**
