@@ -61,7 +61,12 @@ describe('isForbidden and writeRefusal', () => {
       'repository is reserved',
     );
     expect(writeRefusal(refused(403), 'The entry')).toBe(
-      'The entry was not saved: your session does not carry qits:admin.',
+      'The entry was not saved: your session does not carry qits:admin or qits:admin-agent.',
+    );
+    expect(
+      writeRefusal(refused(403), 'This surface', 'qits:admin, qits:admin-agent or qits:desk-admin'),
+    ).toBe(
+      'This surface was not saved: your session does not carry qits:admin, qits:admin-agent or qits:desk-admin.',
     );
     expect(writeRefusal(refused(500), 'The entry')).toBe(
       'The entry was not saved: the service answered 500.',

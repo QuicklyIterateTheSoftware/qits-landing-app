@@ -224,7 +224,9 @@ describe('RepositoryAdoptionPage', () => {
   it('says a refusal needs a staff role on a 403', async () => {
     const { element } = await render({ body: null, status: 403 });
     const [alert] = shownAlerts(element);
-    expect(alert.textContent).toContain('needs a staff role');
+    expect(alert.textContent).toContain(
+      "Reading a release's adoption needs a staff role: qits:admin, qits:admin-agent, qits:desk-admin, qits:desk, qits:system or qits:agent.",
+    );
     expect(element.querySelector('ui-load-failure')?.className).toContain('hidden');
     expect(element.querySelector('[data-adoption]')).toBeNull();
   });

@@ -687,7 +687,9 @@ export class AgentSurfacePage {
       await this.saving.run({ path: { surface }, body: this.request() });
       this.saved.set(true);
     } catch (error) {
-      this.refusal.set(writeRefusal(error, 'This surface'));
+      this.refusal.set(
+        writeRefusal(error, 'This surface', 'qits:admin, qits:admin-agent or qits:desk-admin'),
+      );
     } finally {
       this.busy.set(false);
     }

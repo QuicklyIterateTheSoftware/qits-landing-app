@@ -76,7 +76,8 @@ function refused(read: { status(): string; error(): unknown }): boolean {
           role="alert"
           [class.hidden]="!refusal()"
         >
-          Reading a release's adoption needs a staff role: qits:admin, qits:desk or qits:agent.
+          Reading a release's adoption needs a staff role: qits:admin, qits:admin-agent,
+          qits:desk-admin, qits:desk, qits:system or qits:agent.
         </p>
         <ui-load-failure
           message="This release's adoption could not be read."

@@ -113,7 +113,8 @@ function refused(read: { status(): string; error(): unknown }): boolean {
           role="alert"
           [class.hidden]="!refusal()"
         >
-          Reading a repository’s dependents needs a staff role: qits:admin, qits:desk or qits:agent.
+          Reading a repository’s dependents needs a staff role: qits:admin, qits:admin-agent,
+          qits:desk-admin, qits:desk, qits:system or qits:agent.
         </p>
         <p class="mt-0 mb-6 text-sm text-fg-soft">
           Who embeds what {{ name() }} publishes, what is downstream of it, and how far its releases

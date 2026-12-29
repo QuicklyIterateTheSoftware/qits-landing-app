@@ -34,9 +34,9 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * the surface's page (`open-agent-surface`). External MCP servers opens the catalog
  * (`open-agent-mcp-catalog`).
  *
- * The doors take `qits:admin`; a 401 or 403 says so, as only the service can decide, and any other
- * failure offers Retry. Either way the surfaces this build names (`SURFACE_NAMES`) are still
- * listed by name, each opening its page.
+ * Reading takes `qits:admin`, `qits:admin-agent`, `qits:desk-admin` or `qits:agent`; a 401 or 403
+ * says so, as only the service can decide, and any other failure offers Retry. Either way the
+ * surfaces this build names (`SURFACE_NAMES`) are still listed by name, each opening its page.
  *
  * Staleness (qits-1270): none. qits-projects sends no event for a surface edit; the page reads the
  * list once per visit.

@@ -181,7 +181,9 @@ describe('RepositoryDependsOnPage', () => {
   it('says a refusal needs a staff role on a 403, not an empty page', async () => {
     const { element } = await render(PINS_AND_BUMPS, 403);
     const [alert] = alerts(element);
-    expect(alert.textContent).toContain('Reading a repository needs a staff role');
+    expect(alert.textContent).toContain(
+      'Reading a repository needs a staff role: qits:admin, qits:admin-agent, qits:desk-admin, qits:desk, qits:system or qits:agent.',
+    );
     expect(element.querySelector('ui-load-failure')?.className).toContain('hidden');
     expect(element.querySelector('[data-missing]')).toBeNull();
     expect(element.querySelector('[data-repository]')).toBeNull();

@@ -67,9 +67,11 @@ describe('AgentConfigurationPage', () => {
     expect(catalog?.getAttribute('href')).toBe('/agent-configuration/mcp-catalog');
   });
 
-  it('says a refused read is for administrators, and still lists the known surfaces', async () => {
+  it('says which roles may read agent configuration on a 403, and still lists the known surfaces', async () => {
     await render(null, 403);
-    expect(element().querySelector('[data-admin-only]')?.textContent).toContain('qits:admin');
+    expect(element().querySelector('[data-admin-only]')?.textContent).toContain(
+      'Reading agent configuration needs qits:admin, qits:admin-agent, qits:desk-admin or qits:agent.',
+    );
     expect(links()).toContain('/agent-configuration/surfaces/project.work');
     expect(links()).toHaveLength(7);
     expect(element().textContent).not.toContain('could not be read');

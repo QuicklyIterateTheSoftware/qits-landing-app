@@ -91,7 +91,8 @@ function refused(read: { status(): string; error(): unknown }): boolean {
         role="alert"
         [class.hidden]="!artifactsRefused()"
       >
-        Reading published artifacts needs a staff role: qits:admin, qits:desk or qits:agent.
+        Reading published artifacts needs a staff role: qits:admin, qits:admin-agent,
+        qits:desk-admin, qits:desk, qits:system or qits:agent.
       </p>
       <ui-load-failure
         message="This repository’s artifacts could not be read."
