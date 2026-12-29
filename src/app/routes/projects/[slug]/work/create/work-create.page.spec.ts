@@ -10,6 +10,8 @@ import { provideHeyApiClient } from '../../../../../api/projects/client/client.g
 import { goldenMaster, projectsGoldenMasters } from '../../../../../../testing/golden-masters';
 import {
   answerAgents,
+  answerCapacity,
+  answerLoads,
   assigneeField,
   chooseAssignee,
   openAssignees,
@@ -40,6 +42,7 @@ describe('WorkCreatePage', () => {
         provideRouter([
           { path: 'projects/:slug/work/create', component: WorkCreatePage },
           { path: 'work/detail/:id', children: [] },
+          { path: 'work', children: [] },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -94,6 +97,8 @@ describe('WorkCreatePage', () => {
     await ticked();
     http.expectOne(USERS_URL).flush(USERS);
     answerAgents(http);
+    answerLoads(http);
+    answerCapacity(http);
     await ticked();
     harness.fixture.detectChanges();
     chooseAssignee(element, name);
@@ -103,7 +108,7 @@ describe('WorkCreatePage', () => {
   it('sends the assignee by id, and shows its refusal there', async () => {
     const { element, type, button, harness, project } = await shown('?archetype=EPIC');
     type('Title', 'Faster builds');
-    await assigned(harness, element, 'qits-12 qits');
+    await assigned(harness, element, 'qits-12 qits 2');
     button('Create').click();
     await settle();
     const create = http.expectOne('/projects/api/work');
@@ -220,5 +225,71 @@ describe('WorkCreatePage', () => {
   it('takes a ticket’s kind from the query', async () => {
     const { field } = await shown('?archetype=TICKET&ticketType=bug');
     expect(field<HTMLSelectElement>('Kind').value).toBe('BUG');
+  });
+
+  it('creates the item and then a new worker together with it when New agent is chosen (qits-5414)', async () => {
+    const { element, type, button, harness, project } = await shown('?archetype=EPIC');
+    type('Title', 'Faster builds');
+    await assigned(harness, element, 'New agent');
+    button('Create').click();
+    await settle();
+    const create = http.expectOne('/projects/api/work');
+    expect(create.request.body).toEqual({
+      archetype: 'EPIC',
+      project: project.slug,
+      title: 'Faster builds',
+    });
+    const created = goldenMaster(NO_WORK, 'createWork');
+    create.flush(created, { status: 201, statusText: 'Created' });
+    await settle();
+    const worker = http.expectOne('/projects/api/workers');
+    expect(worker.request.method).toBe('POST');
+    expect(worker.request.body).toMatchObject({
+      item: created.qualifiedId,
+      expectedAssigneeId: null,
+    });
+    worker.flush({ name: 'worker-5' }, { status: 201, statusText: 'Created' });
+    await ticked();
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${created.qualifiedId}`);
+  });
+
+  it('starts no worker when New agent is chosen and Cancel is pressed (qits-5414)', async () => {
+    const { element, type, button, harness } = await shown('?archetype=EPIC');
+    type('Title', 'Faster builds');
+    await assigned(harness, element, 'New agent');
+    button('Cancel').click();
+    await ticked();
+    http.expectNone('/projects/api/workers');
+  });
+
+  it('stays with a refusal when room is gone on Create, and retries worker without duplicating the item (qits-5414)', async () => {
+    const { element, type, button, harness } = await shown('?archetype=EPIC');
+    type('Title', 'Faster builds');
+    await assigned(harness, element, 'New agent');
+    button('Create').click();
+    await settle();
+    const created = goldenMaster(NO_WORK, 'createWork');
+    http.expectOne('/projects/api/work').flush(created, { status: 201, statusText: 'Created' });
+    await settle();
+    http
+      .expectOne('/projects/api/workers')
+      .flush(
+        { error: 'NO_SPACE_AVAILABLE', message: 'No node has room.' },
+        { status: 409, statusText: 'Conflict' },
+      );
+    await ticked();
+    harness.fixture.detectChanges();
+    expect(element.querySelector('app-assignee-picker [role=alert]')?.textContent).toContain(
+      'No node has room',
+    );
+    // Retrying Create does not create a second item.
+    button('Create').click();
+    await settle();
+    http.expectNone('/projects/api/work');
+    const retry = http.expectOne('/projects/api/workers');
+    expect(retry.request.body).toMatchObject({ item: created.qualifiedId });
+    retry.flush({ name: 'worker-6' }, { status: 201, statusText: 'Created' });
+    await ticked();
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${created.qualifiedId}`);
   });
 });

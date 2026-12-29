@@ -1,7 +1,8 @@
 import { QitsApiError } from '@qits/angular';
 import type { ReorderAnchor } from '$core/reorder/reorder-anchor';
-import { statedAssignee, type Assignee } from './assignees';
+import { expectedAssignee, isNewAgent, statedAssignee, type Assignee } from './assignees';
 import type { NeedDraft } from './work-needs';
+import { workersRefusal } from './workers';
 
 /**
  * The requests of qits-projects' work writes outside a move (epic qits-888; `work-writes.operations.ts`,
@@ -117,9 +118,40 @@ export function assigneeRefusal(error: unknown): string | null {
 }
 
 /**
+ * Why starting a new worker together with an item was refused, to show next to the Assignee field
+ * (qits-5414): another holder than the page showed, or the worker-creation refusal (no room,
+ * capacity unknown, workers off, forbidden, etc.).
+ */
+export function newWorkerRefusal(error: unknown): string {
+  if (assigneeMoved(error)) return ASSIGNEE_MOVED;
+  const refusal = workersRefusal('create', error);
+  return refusal.detail ? `${refusal.text} ${refusal.detail}` : refusal.text;
+}
+
+/**
+ * `WORKER_CREATE` params to start a new worker together with `item` (qits-5414), stating who the
+ * person saw holding the item so it is never taken from an unseen holder.
+ */
+export function assignToNewWorkerParams(
+  item: string,
+  requestKey: string,
+  shown: Assignee | null = null,
+) {
+  return {
+    body: {
+      requestKey,
+      item,
+      ...expectedAssignee(shown),
+      ...(shown ? { overwriteAssignee: true } : {}),
+    },
+  };
+}
+
+/**
  * `CREATE_WORK`'s params: a root epic or ticket of a project, with the idea inspiring it when the
  * form was opened from an idea. Blank optional fields are not sent; a ticket's type, impetus and
- * error issue (qits-2538) only for a ticket. The assignee (qits-3087) goes with either.
+ * error issue (qits-2538) only for a ticket. The assignee (qits-3087) goes with either, except
+ * `NEW_AGENT` which is assigned by `WORKER_CREATE` once the item exists (qits-5414).
  */
 export function createWorkParams(draft: WorkDraft) {
   const optional = (value: string | undefined) => value?.trim() || undefined;
@@ -127,7 +159,7 @@ export function createWorkParams(draft: WorkDraft) {
     description: optional(draft.description),
     ticketType: draft.archetype === 'TICKET' ? optional(draft.ticketType) : undefined,
     impetus: draft.archetype === 'TICKET' ? optional(draft.impetus) : undefined,
-    ...(draft.assignee ? statedAssignee(draft.assignee) : {}),
+    ...(draft.assignee && !isNewAgent(draft.assignee) ? statedAssignee(draft.assignee) : {}),
     inspiredBy: optional(draft.inspiredBy),
     errorIssue: draft.archetype === 'TICKET' ? optional(draft.errorIssue) : undefined,
   };

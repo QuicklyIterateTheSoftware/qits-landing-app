@@ -1910,6 +1910,16 @@ export const INTERACTIONS = {
    */
   'list-assignable-users': 'The Assignee field lists the users an item can be given to',
   /**
+   * `assignee-picker.ts` via `WORK_LOADS` (qits-5414): open item counts per holder across all
+   * projects and the configured worker limit, shown beside each agent in the Assignee menu.
+   */
+  'list-work-loads': 'The Assignee field shows how many open items each agent holds',
+  /**
+   * `assignee-picker.ts` via `WORKSPACE_CAPACITY` (qits-5414): checks whether there is room for a
+   * new worker (`grantable`) so the “New agent” entry can be chosen or says there is no room.
+   */
+  'read-workspace-capacity': 'The Assignee field checks whether there is room for a new worker',
+  /**
    * `work-create.page.ts`: Cancel on the work create form goes back to the idea it was opened from,
    * or to the project's work. Navigates only, and names no pact (epic qits-2000).
    */

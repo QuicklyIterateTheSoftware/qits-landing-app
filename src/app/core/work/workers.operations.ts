@@ -4,12 +4,14 @@ import {
   endWorker,
   getWorkQueue,
   listWorkers,
+  listWorkLoads,
   setWorkQueue,
 } from '../../api/projects';
 import {
   CREATE_WORKER,
   END_WORKER,
   GET_WORK_QUEUE,
+  LIST_WORK_LOADS,
   LIST_WORKERS,
   WORKERS_REFUSAL,
 } from './workers.consumes';
@@ -67,4 +69,13 @@ export const WORKER_END = qitsOperation({
   call: endWorker,
   consumes: END_WORKER,
   errorConsumes: WORKERS_REFUSAL,
+});
+
+/** Open epics and tickets per holder across all projects, and the worker limit (qits-5414). */
+export const WORK_LOADS = qitsOperation({
+  provider: 'qits-projects-goservice',
+  operationId: 'listWorkLoads',
+  method: 'GET',
+  call: listWorkLoads,
+  consumes: LIST_WORK_LOADS,
 });

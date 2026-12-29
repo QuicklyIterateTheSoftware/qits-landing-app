@@ -1,5 +1,9 @@
 import type { Consumed } from '@qits/angular';
-import type { GetWorkQueueResponses, ListWorkersResponses } from '../../api/projects';
+import type {
+  GetWorkQueueResponses,
+  ListWorkersResponses,
+  ListWorkLoadsResponses,
+} from '../../api/projects';
 
 /**
  * What the Workers page (qits-5552) reads from qits-projects. Each operation in
@@ -108,3 +112,14 @@ export const END_WORKER = [
 
 /** What a refusal says: the service's own words, and the refusal's name where it has one. */
 export const WORKERS_REFUSAL = ['message', 'error'] as const;
+
+/** `WORK_LOADS`: open epics and tickets per holder across all projects, and the worker limit (qits-5414). */
+export const LIST_WORK_LOADS = [
+  'holders[].assigneeType',
+  'holders[].assigneeId',
+  'holders[].openItems',
+  'perWorker',
+] as const;
+
+/** The work loads, cut to what the Assignee picker reads. */
+export type WorkLoads = Consumed<ListWorkLoadsResponses[200], typeof LIST_WORK_LOADS>;

@@ -4075,6 +4075,117 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-goservice",
+            "operationId": "listWorkLoads"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "list-work-loads",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "list-work-loads: listWorkLoads",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a queue with an item in work",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "workerId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/projects/api/work/loads"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "holders": [
+              {
+                "assigneeId": "00000000-0000-4000-8000-000000000002",
+                "assigneeType": "AGENT",
+                "openItems": 1
+              }
+            ],
+            "perWorker": 1
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.holders": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.holders[*].assigneeId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.holders[*].assigneeType": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.holders[*].openItems": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.perWorker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
             "operationId": "moveWorkDossierPage"
           },
           "qits-trigger": {
