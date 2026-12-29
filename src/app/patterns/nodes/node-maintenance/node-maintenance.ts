@@ -152,7 +152,12 @@ const marks = {
                   >
                     Stopped until it ends
                   </h3>
-                  <ul class="m-0 list-disc pl-5" [qitsEntityList]="read" listPath="stopped" data-stopped>
+                  <ul
+                    class="m-0 list-disc pl-5"
+                    [qitsEntityList]="read"
+                    listPath="stopped"
+                    data-stopped
+                  >
                     @for (container of shown.stopped; track container.id) {
                       <li
                         class="wrap-anywhere"

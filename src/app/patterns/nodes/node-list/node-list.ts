@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
 import { isGateway } from '$core/nodes/node-links';
-import { maintenanceTitle } from '$core/nodes/node-maintenance';
 import { NodeSubnetsRead } from '$core/nodes/node-subnets-read';
 import { NodeNetwork } from '$core/nodes/node-network';
 import { NodeResourcesRead } from '$core/nodes/node-resources-read';
 import type { NodeEntry } from '$core/nodes/nodes.consumes';
 import { utcMinute } from '$core/projects/release-requests';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
+import { InMaintenance } from '$patterns/nodes/in-maintenance/in-maintenance';
 import { NodeSwarmSubnet } from '$patterns/nodes/node-swarm-subnet/node-swarm-subnet';
 import { NodeUsage } from '$patterns/nodes/node-usage/node-usage';
 import { Chip } from '$ui/components/chip/chip';
@@ -25,7 +25,7 @@ import { Chip } from '$ui/components/chip/chip';
 @Component({
   selector: 'app-node-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, NodeSwarmSubnet, NodeUsage, QitsEntity, QitsExit, QitsField],
+  imports: [Chip, InMaintenance, NodeSwarmSubnet, NodeUsage, QitsEntity, QitsExit, QitsField],
   host: { class: 'block' },
   template: `
     <ul class="m-0 grid list-none gap-2 p-0" [class]="columns()" [attr.aria-label]="label()">
@@ -57,15 +57,8 @@ import { Chip } from '$ui/components/chip/chip';
               />
             }
           </p>
-          @if (node.maintenance; as held) {
-            <p
-              class="mt-1 mb-0 text-xs font-semibold wrap-anywhere text-warning-strong"
-              [fieldOf]="node"
-              [qitsField]="{ derived: ['maintenance'] }"
-              data-maintenance
-            >
-              {{ maintenance(held) }}
-            </p>
+          @if (node.maintenance) {
+            <app-in-maintenance [node]="node" [read]="network.nodes" />
           }
           @if (node.joinedAt) {
             <p class="mt-1 mb-0 flex flex-wrap items-baseline gap-x-3 text-xs text-fg-soft">
@@ -116,7 +109,6 @@ export class NodeList {
   protected readonly opening = outcomes('open-listed-node', { node: exit('nodes/:node') });
 
   protected readonly gateway = isGateway;
-  protected readonly maintenance = maintenanceTitle;
   protected readonly conflicts = (node: NodeEntry) => this.subnets.conflictsOf(node.target);
   protected readonly minute = utcMinute;
   protected readonly instant = formatInstant;
