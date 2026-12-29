@@ -143,6 +143,36 @@ describe('NodeGraph (screenshots)', () => {
     expect(places()).toEqual(before);
   });
 
+  it('marks a node in maintenance, beside a conflict too, and moves no card for it (qits-5349)', async () => {
+    const { fixture, element, host } = await render();
+    const places = () =>
+      [...element.querySelectorAll('[data-node]')].map((card) => {
+        const { x, y } = card.getBoundingClientRect();
+        return `${x} ${y}`;
+      });
+    const before = places();
+    const title = 'in maintenance until 2026-12-29 18:00 UTC (kernel upgrade)';
+    host.nodes.update((nodes) =>
+      nodes.map((node) => ({
+        ...node,
+        maintenance: ['platform', 'nas'].includes(node.name) ? `${node.name} is ${title}` : null,
+      })),
+    );
+    await fixture.whenStable();
+    const graph = page.elementLocator(element);
+    for (const name of ['platform', 'nas']) {
+      await expect
+        .element(graph.getByRole('img', { name: `${name} is ${title}`, exact: true }))
+        .toBeVisible();
+      const card = element.querySelector<HTMLElement>(`[data-node="${name}"]`)!;
+      expect(card.scrollHeight).toBeLessThanOrEqual(card.clientHeight);
+      expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+    }
+    await framed(element);
+    expect(places()).toEqual(before);
+    await expect.element(graph).toMatchScreenshot('maintenance', { kind: 'DATA' });
+  });
+
   it('names the CPU of each node in words', async () => {
     const { element } = await render();
     const graph = page.elementLocator(element);

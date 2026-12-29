@@ -430,6 +430,152 @@
             "strings": [],
             "listFilteredTo": null
           }
+        },
+        {
+          "operationId": "listNodeImages",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/images",
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/listNodeImages.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        },
+        {
+          "operationId": "listNodeVolumes",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/volumes",
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/listNodeVolumes.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        },
+        {
+          "operationId": "openTerminal",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/terminals",
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/openTerminal.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "kind": "GLANCES"
+          }
+        },
+        {
+          "operationId": "getNodeMaintenance",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/maintenance",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/getNodeMaintenance.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeMaintenance",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/maintenance",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "until": "2h",
+            "reason": "kernel upgrade",
+            "containers": "stop"
+          },
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/putNodeMaintenance.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "endNodeMaintenance",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/maintenance",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/endNodeMaintenance.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "addMaintenanceSchedule",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/maintenance/schedules",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "days": [
+              "SAT",
+              "SUN"
+            ],
+            "start": "22:00",
+            "end": "06:00",
+            "zone": "Europe/Berlin",
+            "reason": "backups"
+          },
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/addMaintenanceSchedule.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "removeMaintenanceSchedule",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/maintenance/schedules/00000000-0000-4000-8000-0000000000ff",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/removeMaintenanceSchedule.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
         }
       ]
     },
@@ -1018,7 +1164,8 @@
         "node": "laptop",
         "other": "platform",
         "suggestion": "00000000-0000-4000-8000-0000000000ff",
-        "service": "dev-qits-release"
+        "service": "dev-qits-release",
+        "terminal": "00000000-0000-4000-8000-0000000000fe"
       },
       "dependsOn": [],
       "operations": [
@@ -1475,6 +1622,184 @@
             "strings": [],
             "listFilteredTo": null
           }
+        },
+        {
+          "operationId": "listNodeImages",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/images",
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        },
+        {
+          "operationId": "listNodeVolumes",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/volumes",
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        },
+        {
+          "operationId": "openTerminal",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/terminals",
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "kind": "GLANCES"
+          }
+        },
+        {
+          "operationId": "getTerminal",
+          "method": "GET",
+          "path": "/nodes/api/terminals/{terminal}",
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        },
+        {
+          "operationId": "closeTerminal",
+          "method": "DELETE",
+          "path": "/nodes/api/terminals/{terminal}",
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        },
+        {
+          "operationId": "getNodeMaintenance",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/maintenance",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeMaintenance",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/maintenance",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "until": "2h",
+            "reason": "kernel upgrade",
+            "containers": "stop"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "endNodeMaintenance",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/maintenance",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "addMaintenanceSchedule",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/maintenance/schedules",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "days": [
+              "SAT",
+              "SUN"
+            ],
+            "start": "22:00",
+            "end": "06:00",
+            "zone": "Europe/Berlin",
+            "reason": "backups"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "removeMaintenanceSchedule",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/maintenance/schedules/00000000-0000-4000-8000-0000000000ff",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
         }
       ]
     },
@@ -1740,6 +2065,85 @@
           "operationId": "deleteAllotment",
           "method": "DELETE",
           "path": "/nodes/api/nodes/{node}/allotments/dev-qits-release",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeMaintenance",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/maintenance",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "until": "2h",
+            "reason": "kernel upgrade",
+            "containers": "stop"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "endNodeMaintenance",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/maintenance",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "addMaintenanceSchedule",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/maintenance/schedules",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "days": [
+              "SAT",
+              "SUN"
+            ],
+            "start": "22:00",
+            "end": "06:00",
+            "zone": "Europe/Berlin",
+            "reason": "backups"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "removeMaintenanceSchedule",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/maintenance/schedules/00000000-0000-4000-8000-0000000000ff",
           "headers": {
             "Authorization": "{authorization}"
           },
@@ -2044,6 +2448,62 @@
           },
           "status": 400,
           "file": "nodes-asked-by-an-admin-with-wrong-values/putAllotment.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeMaintenance",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/maintenance",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "until": "tomorrow"
+          },
+          "status": 400,
+          "file": "nodes-asked-by-an-admin-with-wrong-values/putNodeMaintenance.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "addMaintenanceSchedule",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/maintenance/schedules",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "start": "22:00",
+            "end": "06:00",
+            "zone": "Mars/Olympus"
+          },
+          "status": 400,
+          "file": "nodes-asked-by-an-admin-with-wrong-values/addMaintenanceSchedule.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "removeMaintenanceSchedule",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/maintenance/schedules/00000000-0000-4000-8000-0000000000ff",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 404,
+          "file": "nodes-asked-by-an-admin-with-wrong-values/removeMaintenanceSchedule.json",
           "frozen": {
             "ids": [],
             "instants": [],
@@ -2551,6 +3011,295 @@
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "a node in maintenance, asked by an admin",
+      "slug": "a-node-in-maintenance-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "container": "00000000-0000-4000-8000-000000000001",
+        "node": "laptop",
+        "other": "00000000-0000-4000-8000-000000000002",
+        "schedule": "00000000-0000-4000-8000-000000000003"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getNodeMaintenance",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/maintenance",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-in-maintenance-asked-by-an-admin/getNodeMaintenance.json",
+          "frozen": {
+            "ids": [
+              "$.node.id",
+              "$.schedules[*].createdBy",
+              "$.schedules[*].id",
+              "$.stopped[*].id",
+              "$.window.setBy"
+            ],
+            "instants": [
+              "$.maintenance.since",
+              "$.maintenance.until",
+              "$.nextStartsAt",
+              "$.schedules[*].createdAt",
+              "$.schedules[*].nextStartsAt",
+              "$.window.setAt",
+              "$.window.startsAt",
+              "$.window.until"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeMaintenance",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/maintenance",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "until": "2h",
+            "reason": "kernel upgrade",
+            "containers": "stop"
+          },
+          "status": 200,
+          "file": "a-node-in-maintenance-asked-by-an-admin/putNodeMaintenance.json",
+          "frozen": {
+            "ids": [
+              "$.node.id",
+              "$.schedules[*].createdBy",
+              "$.schedules[*].id",
+              "$.stopped[*].id",
+              "$.window.setBy"
+            ],
+            "instants": [
+              "$.maintenance.since",
+              "$.maintenance.until",
+              "$.nextStartsAt",
+              "$.schedules[*].createdAt",
+              "$.schedules[*].nextStartsAt",
+              "$.window.setAt",
+              "$.window.startsAt",
+              "$.window.until"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "a-node-in-maintenance-asked-by-an-admin/putNodeMaintenance.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
+        },
+        {
+          "operationId": "endNodeMaintenance",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/maintenance",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-in-maintenance-asked-by-an-admin/endNodeMaintenance.json",
+          "frozen": {
+            "ids": [
+              "$.node.id",
+              "$.running[*].id",
+              "$.schedules[*].createdBy",
+              "$.schedules[*].id"
+            ],
+            "instants": [
+              "$.nextStartsAt",
+              "$.schedules[*].createdAt",
+              "$.schedules[*].nextStartsAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "a-node-in-maintenance-asked-by-an-admin/endNodeMaintenance.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
+        },
+        {
+          "operationId": "addMaintenanceSchedule",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/maintenance/schedules",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "days": [
+              "SAT",
+              "SUN"
+            ],
+            "start": "22:00",
+            "end": "06:00",
+            "zone": "Europe/Berlin",
+            "reason": "backups"
+          },
+          "status": 201,
+          "file": "a-node-in-maintenance-asked-by-an-admin/addMaintenanceSchedule.json",
+          "frozen": {
+            "ids": [
+              "$.createdBy",
+              "$.id"
+            ],
+            "instants": [
+              "$.createdAt",
+              "$.nextStartsAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "a-node-in-maintenance-asked-by-an-admin/addMaintenanceSchedule.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
+        },
+        {
+          "operationId": "removeMaintenanceSchedule",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/maintenance/schedules/{schedule}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 204,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "publishes": [
+            "NodesChanged"
+          ],
+          "events": [
+            {
+              "name": "NodesChanged",
+              "file": "a-node-in-maintenance-asked-by-an-admin/removeMaintenanceSchedule.NodesChanged.json",
+              "frozen": {
+                "ids": [
+                  "$.nodes[*].nodeId"
+                ],
+                "instants": [],
+                "strings": []
+              }
+            }
+          ]
+        },
+        {
+          "operationId": "getNode",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-in-maintenance-asked-by-an-admin/getNode.json",
+          "frozen": {
+            "ids": [
+              "$.id"
+            ],
+            "instants": [
+              "$.capabilities.dockerReportedAt",
+              "$.joinedAt",
+              "$.lastContactAt",
+              "$.maintenance.since",
+              "$.maintenance.until",
+              "$.report.reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "getContainer",
+          "method": "GET",
+          "path": "/nodes/api/containers/{container}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-in-maintenance-asked-by-an-admin/getContainer.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.node.id",
+              "$.requestedBy",
+              "$.volumes[*].id"
+            ],
+            "instants": [
+              "$.reportedAt",
+              "$.requestedAt",
+              "$.startedAt",
+              "$.stateSince"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "startContainer",
+          "method": "POST",
+          "path": "/nodes/api/containers/{container}/start",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 409,
+          "file": "a-node-in-maintenance-asked-by-an-admin/startContainer.json",
+          "frozen": {
+            "ids": [
+              "$.maintenance[*].node.id",
+              "$.node"
+            ],
+            "instants": [
+              "$.maintenance[*].until"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
         }
       ]
     },

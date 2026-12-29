@@ -78,6 +78,10 @@ export type AgentContainerReport = {
      * Taken over also while docker is null. Null or left out until the agent has looked, and by one from before nodes-18, which runs no mirror.
      */
     mirror?: ReportedMirror | null;
+    /**
+     * What this node's agent manages of the platform in Docker: images, volumes, configs and secrets. Null or left out until the agent has looked, and by one from before nodes-20.
+     */
+    managed?: ReportedManaged | null;
 };
 
 export type AgentContainerReportAnswer = {
@@ -186,6 +190,10 @@ export type OwnAgentUpdateAsk = {
      * The offer that the updater could not carry out, as long as it has no other
      */
     failed: AgentUpdateFailure | null;
+    /**
+     * What the updater waits for before installing the offered build, and since when; null or omitted when it does not wait.
+     */
+    waiting?: AgentUpdateWait | null;
 };
 
 export type AgentUpdateFailure = {
@@ -197,6 +205,17 @@ export type AgentUpdateFailure = {
      * For people: one line of printable characters.
      */
     reason: string;
+};
+
+export type AgentUpdateWait = {
+    /**
+     * What holds up the update, for people: one line of printable characters.
+     */
+    reason: string;
+    /**
+     * When this wait began.
+     */
+    since: string;
 };
 
 export type AgentRollout = {
@@ -246,6 +265,10 @@ export type AgentRolloutNode = {
      * When the agent's own updater last asked, also while the runner updates the node. It asks every 5 minutes, except during an update. null: never.
      */
     updaterAskedAt: string | null;
+    /**
+     * What the updater of this node waits for before installing the offered build, and since when; null when it does not wait.
+     */
+    waiting: AgentUpdateWait | null;
 };
 
 /**
@@ -559,6 +582,10 @@ export type Container = {
      * True: it was requested as a job. Left out for a permanent one.
      */
     job?: boolean;
+    /**
+     * True: a maintenance of its node has stopped it, and it starts again by itself when that ends. Its memory stays reserved. A stop or a request of anybody else ends that. Left out otherwise.
+     */
+    stoppedByMaintenance?: boolean;
     node: NodeRef;
     /**
      * The most memory it may use, in MiB. There is no other limit.
@@ -1396,6 +1423,7 @@ export type LiveContainer = {
     reference: string | null;
     node: NodeRef;
     generation: number;
+    stoppedByMaintenance?: boolean;
     wanted: ContainerWanted;
     state: ContainerState;
     lastState: ContainerState | null;
@@ -1450,9 +1478,13 @@ export type LiveNode = {
      */
     target: string;
     /**
-     * What a new container can have there now, in MiB: by it a service that was refused for no-space knows when to ask again: once it is not below the freeMemoryNeededMb of the refusal. A refusal without that number is because of allotments: then the row of the service in services says it. Nothing is kept for anybody. Null: the node takes no container now.
+     * What a new container can have there now, in MiB: by it a service that was refused for no-space knows when to ask again: once it is not below the freeMemoryNeededMb of the refusal. A refusal without that number is because of allotments: then the row of the service in services says it. Nothing is kept for anybody. Null: the node takes no container now, as while maintenance is there.
      */
     freeMemoryMb: number | null;
+    /**
+     * What holds now. Left out when no maintenance window of the node holds: the row that comes without it says that the node takes work again.
+     */
+    maintenance?: Maintenance;
     /**
      * The allotments of the node decide what a service gets there. A service without a row in services then gets nothing.
      */
@@ -1552,6 +1584,146 @@ export type LogQuestion = {
      */
     cursor: string | null;
     limit: number;
+};
+
+export type MaintainedContainer = {
+    id: string;
+    /**
+     * Who requested it.
+     */
+    consumer: string;
+    /**
+     * What it is for the consumer, for people.
+     */
+    reference: string | null;
+    memoryMb: number;
+};
+
+/**
+ * The maintenance that holds. Windows that overlap or follow one another without a gap are one maintenance.
+ */
+export type Maintenance = {
+    /**
+     * The earliest start of the windows that hold now.
+     */
+    since: string;
+    /**
+     * When the last one of them ends. Null: when somebody ends it.
+     */
+    until: string | null;
+    /**
+     * That of the window by hand, or else of the first recurring one that holds.
+     */
+    reason: string | null;
+    /**
+     * stop when any window that holds says so.
+     */
+    containers: MaintenanceContainers;
+};
+
+/**
+ * What becomes of the containers that run when a window starts. keep: they run on. stop: they are stopped, and start again when the maintenance ends.
+ */
+export type MaintenanceContainers = 'keep' | 'stop';
+
+/**
+ * A recurring window.
+ */
+export type MaintenanceSchedule = {
+    id: string;
+    /**
+     * The days on which it starts, in the order of the week.
+     */
+    days: Array<Weekday>;
+    /**
+     * HH:MM in local time, with :SS when that is not 0.
+     */
+    start: string;
+    /**
+     * Likewise. At or before start it is on the next day; equal is a whole day.
+     */
+    end: string;
+    /**
+     * The time zone, by its name in the IANA database.
+     */
+    zone: string;
+    reason: string | null;
+    containers: MaintenanceContainers;
+    createdBy: string;
+    createdAt: string;
+    /**
+     * It holds now.
+     */
+    holds: boolean;
+    /**
+     * When it starts next, after now.
+     */
+    nextStartsAt: string;
+};
+
+export type MaintenanceScheduleRequest = {
+    /**
+     * The days on which it starts, in any case, also by their first three letters. Left out or empty: every day.
+     */
+    days?: Array<'MON' | 'TUE' | 'WED' | 'THU' | 'FRI' | 'SAT' | 'SUN' | 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'>;
+    /**
+     * When it starts, HH:MM in the local time of the zone.
+     */
+    start: string;
+    /**
+     * When it ends, likewise. At or before start it ends on the next day, so 22:00 to 06:00 goes over midnight; equal is a whole day.
+     */
+    end: string;
+    /**
+     * The time zone by its name in the IANA database, such as Europe/Berlin.
+     */
+    zone: string;
+    /**
+     * Why, for people.
+     */
+    reason?: string;
+    /**
+     * What becomes of the containers that run when it starts. Left out, it is keep.
+     */
+    containers?: MaintenanceContainers;
+};
+
+/**
+ * The one window by hand of a node, while it holds or is still to start.
+ */
+export type MaintenanceWindow = {
+    startsAt: string;
+    /**
+     * Null: until somebody ends it.
+     */
+    until: string | null;
+    reason: string | null;
+    containers: MaintenanceContainers;
+    setBy: string;
+    setAt: string;
+    /**
+     * It holds now. False: it is still to start.
+     */
+    holds: boolean;
+};
+
+export type MaintenanceWindowRequest = {
+    /**
+     * When it starts: a time such as 2026-12-31T22:00:00Z, or a duration from now such as 30m, 2h, 1d or PT2H. Left out: now, or, when the window that it replaces holds already, when that one started.
+     */
+    startsAt?: string;
+    /**
+     * When it ends by itself: a time after its start and after now, or a duration, which counts from its start, or from now when it has started already. Left out: when somebody ends it.
+     */
+    until?: string;
+    /**
+     * Why, for people. Whoever is refused because of the window reads it.
+     */
+    reason?: string;
+    /**
+     * What becomes of the containers that run when it starts. Left out, it is keep.
+     */
+    containers?: MaintenanceContainers;
 };
 
 /**
@@ -1713,6 +1885,10 @@ export type Node = {
      * The allotments of the services decide what they get there. False: they are only shown. listAllotments has them.
      */
     allotmentsApply: boolean;
+    /**
+     * The maintenance that holds now. Null: none does. getNodeMaintenance has the windows.
+     */
+    maintenance: Maintenance | null;
     /**
      * The proxy for the programs of this machine is switched on (docs/contract.md, section 22).
      */
@@ -1997,6 +2173,53 @@ export type NodePath = {
      * The outside address the peer has, as this node sees it. Gateways report it.
      */
     seenAt: string | null;
+};
+
+export type NodeInMaintenance = {
+    node: NodeRef;
+    /**
+     * When it ends by itself. It can be ended sooner, or be made longer. Null: when somebody ends it.
+     */
+    until: string | null;
+    /**
+     * Why, for people.
+     */
+    reason: string | null;
+};
+
+/**
+ * The maintenance windows of a node, and what they do now.
+ */
+export type NodeMaintenance = {
+    node: NodeRef;
+    /**
+     * A window holds now: the node gets nothing new.
+     */
+    holds: boolean;
+    /**
+     * What holds now. Null: nothing does.
+     */
+    maintenance: Maintenance | null;
+    /**
+     * When the next window starts, after now. Null: none is to come.
+     */
+    nextStartsAt: string | null;
+    /**
+     * The window by hand. Null: there is none.
+     */
+    window: MaintenanceWindow | null;
+    /**
+     * The recurring windows, the oldest first.
+     */
+    schedules: Array<MaintenanceSchedule>;
+    /**
+     * The containers that run there now or are on their way. **A window with stop would stop these**, so look before you set one: the desk and the workspaces are containers of nodes, too.
+     */
+    running: Array<MaintainedContainer>;
+    /**
+     * The containers that the maintenance has stopped. They start again when it ends.
+     */
+    stopped: Array<MaintainedContainer>;
 };
 
 export type NodeRef = {
@@ -2309,6 +2532,10 @@ export type Problem = {
      * With no-space, how much freeMemoryMb the node has to show in GET /nodes/api/live, or any of nodes, or any node at all when there is neither here, before the same call can succeed. Of a container that has memory already it is only what is more than that. Left out when the allotment of the service is the reason, or the turn of another one: then its row in listAllotments for these nodes says when to ask again.
      */
     freeMemoryNeededMb?: number;
+    /**
+     * With no-space, the nodes that can take it once their maintenance has ended, the first to end first. Ask again when it ends: freeMemoryMb of the node in GET /nodes/api/live is null until then. Left out when no maintenance is a reason.
+     */
+    maintenance?: Array<NodeInMaintenance>;
     /**
      * With clock-skew, the time here.
      */
@@ -4062,6 +4289,151 @@ export type UnmanagedService = {
     live: ServiceLive | null;
 };
 
+/**
+ * A Docker Swarm config of this platform on a node.
+ */
+export type ManagedConfig = {
+    id: string;
+    name: string;
+    createdAt: string | null;
+    updatedAt: string | null;
+    usedBy: Array<string>;
+};
+
+/**
+ * A Docker image of this platform on a node.
+ */
+export type ManagedImage = {
+    id: string;
+    repository: string;
+    tag: string;
+    digest: string | null;
+    sizeBytes: number;
+    createdAt: string | null;
+    /**
+     * How many platform containers on this node use this image.
+     */
+    containers: number;
+};
+
+/**
+ * A secret of this platform on a node. Only its name, never a value or anything else.
+ */
+export type ManagedSecret = {
+    name: string;
+};
+
+/**
+ * A Docker volume of this platform on a node.
+ */
+export type ManagedVolume = {
+    name: string;
+    driver: string;
+    mountpoint: string;
+    sizeBytes: number | null;
+    unused: boolean;
+    kind: ManagedVolumeKind;
+    usedBy: Array<string>;
+};
+
+export type ManagedVolumeKind = 'container' | 'shared' | 'service' | 'mirror';
+
+export type NodeConfigList = {
+    configs: Array<ManagedConfig>;
+};
+
+export type NodeImageList = {
+    images: Array<ManagedImage>;
+};
+
+export type NodeSecretList = {
+    secrets: Array<ManagedSecret>;
+};
+
+export type NodeVolumeList = {
+    volumes: Array<ManagedVolume>;
+};
+
+/**
+ * The platform's images, volumes, configs and secrets on a node, as its agent last saw them. Nothing of somebody else is in it, and a secret has only its name.
+ */
+export type ReportedManaged = {
+    images: Array<ManagedImage>;
+    volumes: Array<ManagedVolume>;
+    configs: Array<ManagedConfig>;
+    secrets: Array<ManagedSecret>;
+};
+
+/**
+ * A live terminal session on a node.
+ */
+export type Terminal = {
+    id: string;
+    /**
+     * The target name of the node.
+     */
+    node: string;
+    nodeId: string;
+    kind: TerminalKind;
+    container: TerminalContainer | null;
+    shell: string | null;
+    createdAt: string;
+    createdBy: string;
+    attachedClients: number;
+    socketPath: string;
+};
+
+export type TerminalContainer = {
+    id: string;
+    name: string;
+};
+
+export type TerminalKind = 'EXEC' | 'GLANCES';
+
+export type TerminalList = {
+    terminals: Array<Terminal>;
+};
+
+export type TerminalRequest = {
+    kind: TerminalKind;
+    /**
+     * For EXEC: the managed container UUID or Docker container ID of a platform container on this node.
+     */
+    container?: string;
+    /**
+     * For EXEC: bash or sh. Defaults to sh.
+     */
+    shell?: string;
+};
+
+/**
+ * A terminal that a person waits to open on this node. The agent connects to openAgentTerminal and runs it.
+ */
+export type WantedTerminal = {
+    id: string;
+    kind: TerminalKind;
+    /**
+     * For EXEC: the managed container UUID or Docker container ID.
+     */
+    container?: string | null;
+    /**
+     * For EXEC: bash or sh.
+     */
+    shell?: string | null;
+    /**
+     * For GLANCES: the image to run.
+     */
+    image?: string | null;
+    /**
+     * For GLANCES: registry login sealed with the node's public key, base64. Null when none is needed.
+     */
+    sealed?: string | null;
+    /**
+     * The public key that sealed was sealed with, base64.
+     */
+    sealedFor?: string | null;
+};
+
 export type WantedContainer = {
     id: string;
     generation: number;
@@ -4128,6 +4500,10 @@ export type WantedList = {
      * Left out for a node that was never switched, and by a control service from before nodes-18: the agent changes nothing of the mirror then.
      */
     mirror?: WantedMirror;
+    /**
+     * Terminals that a person opened and whose agent stream is waiting to connect. Only for an agent that has the ability terminal. Left out: none.
+     */
+    terminals?: Array<WantedTerminal>;
 };
 
 export type WantedCleanup = {
@@ -4361,6 +4737,8 @@ export type WantedSpec = {
      */
     processSandbox?: boolean;
 };
+
+export type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 
 export type GetAgentProgramData = {
     body?: never;
@@ -5208,6 +5586,246 @@ export type PutAllotmentResponses = {
 };
 
 export type PutAllotmentResponse = PutAllotmentResponses[keyof PutAllotmentResponses];
+
+export type EndNodeMaintenanceData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/maintenance';
+};
+
+export type EndNodeMaintenanceErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type EndNodeMaintenanceError = EndNodeMaintenanceErrors[keyof EndNodeMaintenanceErrors];
+
+export type EndNodeMaintenanceResponses = {
+    /**
+     * The windows as they are now
+     */
+    200: NodeMaintenance;
+};
+
+export type EndNodeMaintenanceResponse = EndNodeMaintenanceResponses[keyof EndNodeMaintenanceResponses];
+
+export type GetNodeMaintenanceData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/maintenance';
+};
+
+export type GetNodeMaintenanceErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type GetNodeMaintenanceError = GetNodeMaintenanceErrors[keyof GetNodeMaintenanceErrors];
+
+export type GetNodeMaintenanceResponses = {
+    /**
+     * The windows
+     */
+    200: NodeMaintenance;
+};
+
+export type GetNodeMaintenanceResponse = GetNodeMaintenanceResponses[keyof GetNodeMaintenanceResponses];
+
+export type PutNodeMaintenanceData = {
+    body: MaintenanceWindowRequest;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/maintenance';
+};
+
+export type PutNodeMaintenanceErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type PutNodeMaintenanceError = PutNodeMaintenanceErrors[keyof PutNodeMaintenanceErrors];
+
+export type PutNodeMaintenanceResponses = {
+    /**
+     * The windows as they are now. When it holds already, its containers are told to stop, and are in stopped
+     */
+    200: NodeMaintenance;
+};
+
+export type PutNodeMaintenanceResponse = PutNodeMaintenanceResponses[keyof PutNodeMaintenanceResponses];
+
+export type ListMaintenanceSchedulesData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/maintenance/schedules';
+};
+
+export type ListMaintenanceSchedulesErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type ListMaintenanceSchedulesError = ListMaintenanceSchedulesErrors[keyof ListMaintenanceSchedulesErrors];
+
+export type ListMaintenanceSchedulesResponses = {
+    /**
+     * The recurring windows, the oldest first
+     */
+    200: Array<MaintenanceSchedule>;
+};
+
+export type ListMaintenanceSchedulesResponse = ListMaintenanceSchedulesResponses[keyof ListMaintenanceSchedulesResponses];
+
+export type AddMaintenanceScheduleData = {
+    body: MaintenanceScheduleRequest;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/maintenance/schedules';
+};
+
+export type AddMaintenanceScheduleErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type AddMaintenanceScheduleError = AddMaintenanceScheduleErrors[keyof AddMaintenanceScheduleErrors];
+
+export type AddMaintenanceScheduleResponses = {
+    /**
+     * The new window
+     */
+    201: MaintenanceSchedule;
+};
+
+export type AddMaintenanceScheduleResponse = AddMaintenanceScheduleResponses[keyof AddMaintenanceScheduleResponses];
+
+export type RemoveMaintenanceScheduleData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+        /**
+         * The id of the recurring window.
+         */
+        schedule: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/maintenance/schedules/{schedule}';
+};
+
+export type RemoveMaintenanceScheduleErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known; unknown-schedule: the node has no such recurring window
+     */
+    404: Problem;
+};
+
+export type RemoveMaintenanceScheduleError = RemoveMaintenanceScheduleErrors[keyof RemoveMaintenanceScheduleErrors];
+
+export type RemoveMaintenanceScheduleResponses = {
+    /**
+     * It is gone
+     */
+    204: void;
+};
+
+export type RemoveMaintenanceScheduleResponse = RemoveMaintenanceScheduleResponses[keyof RemoveMaintenanceScheduleResponses];
 
 export type PutProxyData = {
     body: ProxySwitch;
@@ -6232,6 +6850,326 @@ export type ListNodePathsResponses = {
 
 export type ListNodePathsResponse = ListNodePathsResponses[keyof ListNodePathsResponses];
 
+export type ListNodeImagesData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/images';
+};
+
+export type ListNodeImagesErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type ListNodeImagesError = ListNodeImagesErrors[keyof ListNodeImagesErrors];
+
+export type ListNodeImagesResponses = {
+    /**
+     * The platform images on the node
+     */
+    200: NodeImageList;
+};
+
+export type ListNodeImagesResponse = ListNodeImagesResponses[keyof ListNodeImagesResponses];
+
+export type ListNodeVolumesData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/volumes';
+};
+
+export type ListNodeVolumesErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type ListNodeVolumesError = ListNodeVolumesErrors[keyof ListNodeVolumesErrors];
+
+export type ListNodeVolumesResponses = {
+    /**
+     * The platform volumes on the node
+     */
+    200: NodeVolumeList;
+};
+
+export type ListNodeVolumesResponse = ListNodeVolumesResponses[keyof ListNodeVolumesResponses];
+
+export type ListNodeConfigsData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/configs';
+};
+
+export type ListNodeConfigsErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type ListNodeConfigsError = ListNodeConfigsErrors[keyof ListNodeConfigsErrors];
+
+export type ListNodeConfigsResponses = {
+    /**
+     * The platform Swarm configs on the node
+     */
+    200: NodeConfigList;
+};
+
+export type ListNodeConfigsResponse = ListNodeConfigsResponses[keyof ListNodeConfigsResponses];
+
+export type ListNodeSecretsData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/secrets';
+};
+
+export type ListNodeSecretsErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type ListNodeSecretsError = ListNodeSecretsErrors[keyof ListNodeSecretsErrors];
+
+export type ListNodeSecretsResponses = {
+    /**
+     * The names of the platform secrets on the node
+     */
+    200: NodeSecretList;
+};
+
+export type ListNodeSecretsResponse = ListNodeSecretsResponses[keyof ListNodeSecretsResponses];
+
+export type OpenTerminalData = {
+    body: TerminalRequest;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/terminals';
+};
+
+export type OpenTerminalErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles or is a service
+     */
+    403: unknown;
+    /**
+     * unknown-node: no such node; or unknown-container: no such platform container on this node
+     */
+    404: Problem;
+    /**
+     * agent-too-old: the agent has no terminal ability; container-not-running: the container does not run; or terminal-limit-reached: too many open terminals
+     */
+    409: Problem;
+    /**
+     * node-away: the node cannot be reached now; or terminal-unavailable: the terminal could not be started
+     */
+    503: Problem;
+};
+
+export type OpenTerminalError = OpenTerminalErrors[keyof OpenTerminalErrors];
+
+export type OpenTerminalResponses = {
+    /**
+     * An existing live GLANCES terminal on this node
+     */
+    200: Terminal;
+    /**
+     * A new live terminal session
+     */
+    201: Terminal;
+};
+
+export type OpenTerminalResponse = OpenTerminalResponses[keyof OpenTerminalResponses];
+
+export type ListTerminalsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Filter by a node's target name or id.
+         */
+        node?: string;
+    };
+    url: '/nodes/api/terminals';
+};
+
+export type ListTerminalsErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type ListTerminalsError = ListTerminalsErrors[keyof ListTerminalsErrors];
+
+export type ListTerminalsResponses = {
+    /**
+     * The live terminals, ordered by creation time
+     */
+    200: TerminalList;
+};
+
+export type ListTerminalsResponse = ListTerminalsResponses[keyof ListTerminalsResponses];
+
+export type CloseTerminalData = {
+    body?: never;
+    path: {
+        /**
+         * The id of the terminal.
+         */
+        terminal: string;
+    };
+    query?: never;
+    url: '/nodes/api/terminals/{terminal}';
+};
+
+export type CloseTerminalErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles or is a service
+     */
+    403: unknown;
+    /**
+     * unknown-terminal: no such live terminal
+     */
+    404: Problem;
+};
+
+export type CloseTerminalError = CloseTerminalErrors[keyof CloseTerminalErrors];
+
+export type CloseTerminalResponses = {
+    /**
+     * The terminal was closed
+     */
+    204: void;
+};
+
+export type CloseTerminalResponse = CloseTerminalResponses[keyof CloseTerminalResponses];
+
+export type GetTerminalData = {
+    body?: never;
+    path: {
+        /**
+         * The id of the terminal.
+         */
+        terminal: string;
+    };
+    query?: never;
+    url: '/nodes/api/terminals/{terminal}';
+};
+
+export type GetTerminalErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles or is a service
+     */
+    403: unknown;
+    /**
+     * unknown-terminal: no such live terminal
+     */
+    404: Problem;
+};
+
+export type GetTerminalError = GetTerminalErrors[keyof GetTerminalErrors];
+
+export type GetTerminalResponses = {
+    /**
+     * The terminal view
+     */
+    200: Terminal;
+};
+
+export type GetTerminalResponse = GetTerminalResponses[keyof GetTerminalResponses];
+
 export type ListDirectConnectionsData = {
     body?: never;
     path?: never;
@@ -6651,7 +7589,7 @@ export type PutContainerErrors = {
      */
     404: Problem;
     /**
-     * no-space: no node has so much free memory, and the message says how much there is, and freeMemoryNeededMb how much there has to be; too-large: the requests on each node with the memory are together larger than its agent reads, so waiting for memory does not help; node-unfit: the named node, or the one that it is on, is away or has no Docker or no /dev/kvm, or the request has directories and the agent there is from before them, or no node at all can take such a request; ended: a container with this id was given up, take another id
+     * no-space: no node has so much free memory, and the message says how much there is, and freeMemoryNeededMb how much there has to be; when a maintenance is the reason, maintenance says of which node and until when; too-large: the requests on each node with the memory are together larger than its agent reads, so waiting for memory does not help; node-unfit: the named node, or the one that it is on, is away or has no Docker or no /dev/kvm, or the request has directories and the agent there is from before them, or no node at all can take such a request; ended: a container with this id was given up, take another id
      */
     409: Problem;
 };
@@ -6697,7 +7635,7 @@ export type StartContainerErrors = {
      */
     404: Problem;
     /**
-     * no-space: its node has not so much free memory, and freeMemoryNeededMb says how much there has to be; node-unfit: its node is away, or has no Docker, or the request has directories and the agent there is from before them; secrets-lost: the node has another key than the one that the secrets were sealed with, so request it again with putContainer; ended: it was given up
+     * no-space: its node has not so much free memory, and freeMemoryNeededMb says how much there has to be, or a maintenance of its node does not let it start, and maintenance says until when; node-unfit: its node is away, or has no Docker, or the request has directories and the agent there is from before them; secrets-lost: the node has another key than the one that the secrets were sealed with, so request it again with putContainer; ended: it was given up
      */
     409: Problem;
 };
@@ -8012,3 +8950,47 @@ export type PutAgentContainerLogsResponses = {
 };
 
 export type PutAgentContainerLogsResponse = PutAgentContainerLogsResponses[keyof PutAgentContainerLogsResponses];
+
+export type OpenAgentTerminalData = {
+    body?: never;
+    headers: {
+        /**
+         * The agent's signed token, a JWT with EdDSA (docs/contract.md). It works once.
+         */
+        'Nodes-Agent-Token': string;
+    };
+    path: {
+        /**
+         * The id of the terminal in the wanted list.
+         */
+        terminal: string;
+    };
+    query?: never;
+    url: '/nodes/api/agent/terminals/{terminal}';
+};
+
+export type OpenAgentTerminalErrors = {
+    /**
+     * agent-refused: no such node, or not its signature; clock-skew, with serverTime; or token-replayed
+     */
+    401: Problem;
+    /**
+     * unknown-terminal: nobody waits for this terminal on this node
+     */
+    404: Problem;
+    /**
+     * rate-limited: too many calls, try again after Retry-After
+     */
+    429: Problem;
+};
+
+export type OpenAgentTerminalError = OpenAgentTerminalErrors[keyof OpenAgentTerminalErrors];
+
+export type OpenAgentTerminalResponses = {
+    /**
+     * The bidirectional terminal frame stream
+     */
+    200: Blob | File;
+};
+
+export type OpenAgentTerminalResponse = OpenAgentTerminalResponses[keyof OpenAgentTerminalResponses];

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
 import { isGateway } from '$core/nodes/node-links';
+import { maintenanceTitle } from '$core/nodes/node-maintenance';
 import { NodeSubnetsRead } from '$core/nodes/node-subnets-read';
 import { NodeNetwork } from '$core/nodes/node-network';
 import { NodeResourcesRead } from '$core/nodes/node-resources-read';
@@ -15,7 +16,7 @@ import { Chip } from '$ui/components/chip/chip';
  * Nodes as a list (qits-5015): of one that joined what its card in the graph shows (name, address,
  * last contact, whether it is a gateway) and its CPU, memory and storage
  * (`app-node-usage`, qits-5331), the subnet of its swarm and its conflicts (`app-node-swarm-subnet`,
- * qits-5336); of a target that has not joined its invite, if any. Each name opens the node's
+ * qits-5336); a node in maintenance says so with its end and reason (qits-5349); of a target that has not joined its invite, if any. Each name opens the node's
  * page.
  *
  * It reads nothing itself: the page provides `NodeNetwork`, `NodeResourcesRead` and `NodeSubnetsRead`,
@@ -56,6 +57,16 @@ import { Chip } from '$ui/components/chip/chip';
               />
             }
           </p>
+          @if (node.maintenance; as held) {
+            <p
+              class="mt-1 mb-0 text-xs font-semibold wrap-anywhere text-warning-strong"
+              [fieldOf]="node"
+              [qitsField]="{ derived: ['maintenance'] }"
+              data-maintenance
+            >
+              {{ maintenance(held) }}
+            </p>
+          }
           @if (node.joinedAt) {
             <p class="mt-1 mb-0 flex flex-wrap items-baseline gap-x-3 text-xs text-fg-soft">
               <span class="font-mono" [fieldOf]="node" [qitsField]="{ derived: ['address'] }">{{
@@ -105,6 +116,7 @@ export class NodeList {
   protected readonly opening = outcomes('open-listed-node', { node: exit('nodes/:node') });
 
   protected readonly gateway = isGateway;
+  protected readonly maintenance = maintenanceTitle;
   protected readonly conflicts = (node: NodeEntry) => this.subnets.conflictsOf(node.target);
   protected readonly minute = utcMinute;
   protected readonly instant = formatInstant;

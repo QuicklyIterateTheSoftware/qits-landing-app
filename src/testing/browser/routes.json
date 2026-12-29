@@ -1036,6 +1036,18 @@
   "src/app/routes/nodes/[node]/node.page.browser.spec.ts": [
     {
       "provider": "nodes-control-goservice",
+      "state": "a node in maintenance, asked by an admin",
+      "operationId": "endNodeMaintenance",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node in maintenance, asked by an admin",
+      "operationId": "getNodeMaintenance",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "a node whose subnet for a swarm conflicts, asked by an admin",
       "operationId": "listSubnets",
       "route": "nodes/:node"
