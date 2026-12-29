@@ -80,6 +80,10 @@ describe('FlakyTestsPage', () => {
     expect(text).toContain('lease_test.go:27: got RUNNING, want QUEUED');
     const links = [...row.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     expect(links).toEqual([`/releases/requests/csa-rr-1`, `/work/detail/qits-900`]);
+    const pre = row.querySelector('pre')!;
+    expect(pre.classList).toContain('wrap-anywhere');
+    expect(pre.classList).toContain('whitespace-pre-wrap');
+    expect(pre.classList).not.toContain('overflow-x-auto');
   });
 
   it('says when a ticket is not filed yet', async () => {

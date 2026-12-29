@@ -10124,6 +10124,7 @@
                   "lease_test.go:27: got RUNNING, want QUEUED"
                 ],
                 "name": "qits.wohlben.eu/contract-suite/internal/server.TestLease/a_waiting_lease_is_ended",
+                "projectSlug": "contract",
                 "repoName": "contract-suite-app",
                 "requestQualifiedId": "csa-rr-1",
                 "ticket": "qits-900"
@@ -10186,6 +10187,14 @@
               ]
             },
             "$.tests[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.tests[*].projectSlug": {
               "combine": "AND",
               "matchers": [
                 {

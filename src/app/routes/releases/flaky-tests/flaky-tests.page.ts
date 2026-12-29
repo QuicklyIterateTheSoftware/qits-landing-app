@@ -123,7 +123,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
                     </div>
                     @if (test.lines?.length) {
                       <pre
-                        class="m-0 mt-1 overflow-x-auto rounded bg-surface-muted px-2 py-1 font-mono text-xs text-fg"
+                        class="m-0 mt-1 rounded bg-surface-muted px-2 py-1 font-mono text-xs wrap-anywhere whitespace-pre-wrap text-fg"
                         [fieldOf]="test"
                         [qitsField]="marks.lines"
                         >{{

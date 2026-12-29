@@ -9,7 +9,6 @@ import { WorkDrop } from './work-drop';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-const PROJECT_ID = 'project-1';
 const ENTRY = { qualifiedId: 'qits-245', archetype: 'TICKET' } as WorkEntry;
 
 describe('WorkDrop', () => {
@@ -30,7 +29,6 @@ describe('WorkDrop', () => {
 
   function render() {
     const fixture = TestBed.createComponent(WorkDrop);
-    fixture.componentRef.setInput('projectId', PROJECT_ID);
     fixture.componentRef.setInput('entry', ENTRY);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;

@@ -1,6 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { client as idpClient } from '../../../../api/idp/client.gen';
 import { client as workspacesClient } from '../../../../api/workspaces/client.gen';
@@ -15,7 +14,6 @@ import {
   USERS,
   USERS_URL,
 } from '../../../../../testing/assignee-picker';
-import { SelectedProject } from '$core/projects/selected-project';
 import type { EditFields } from '$core/work/work-edits';
 import { WorkEdit } from './work-edit';
 
@@ -42,10 +40,6 @@ describe('WorkEdit', () => {
         provideHeyApiClient(idpClient),
         provideHeyApiClient(workspacesClient),
         SILENT_EVENTS,
-        {
-          provide: SelectedProject,
-          useValue: { project: signal({ slug: 'qits' }), slug: signal('qits') },
-        },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -57,6 +51,7 @@ describe('WorkEdit', () => {
   async function saved(before: EditFields, name: string) {
     const fixture = TestBed.createComponent(WorkEdit);
     fixture.componentRef.setInput('qualifiedId', 'qits-1');
+    fixture.componentRef.setInput('project', 'qits');
     fixture.componentRef.setInput('archetype', 'TICKET');
     fixture.componentRef.setInput('before', before);
     const element = fixture.nativeElement as HTMLElement;

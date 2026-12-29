@@ -1,6 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { QitsApiError } from '@qits/angular';
 import { NEVER } from 'rxjs';
@@ -8,7 +7,6 @@ import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import { goldenMaster } from '../../../testing/golden-masters';
 import { DomainEvents } from '$core/events/domain-events';
-import { SelectedProject } from '$core/projects/selected-project';
 import { SelectedWork } from './selected-work';
 import { CREATE_WORK } from './work-writes.operations';
 import type { WorkNode } from './work-tree';
@@ -24,6 +22,7 @@ import {
   workWriteRefusal,
   workWriteRunRefusal,
 } from './work-writes';
+import { testProjectScope } from '../../../testing/project-scope';
 import { flushProjectWork } from '../../../testing/project-work';
 
 /*
@@ -208,14 +207,7 @@ describe('WorkReorders', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
-        {
-          provide: SelectedProject,
-          useValue: {
-            project: signal({ slug: PROJECT }),
-            slug: signal('qits'),
-            listState: signal('loaded'),
-          },
-        },
+        testProjectScope([PROJECT]),
         { provide: DomainEvents, useValue: { on: () => NEVER } },
       ],
     });

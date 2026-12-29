@@ -1,15 +1,15 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { createEnvironmentInjector, DestroyRef, EnvironmentInjector, signal } from '@angular/core';
+import { createEnvironmentInjector, DestroyRef, EnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { filter, Subject } from 'rxjs';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
-import { SelectedProject } from '$core/projects/selected-project';
 import { SelectedWork, WORK_REFRESH_DEBOUNCE_MS } from './selected-work';
 import type { WorkEntry } from './work.consumes';
+import { testProjectScope } from '../../../testing/project-scope';
 import { flushProjectWork, readsProjectWork } from '../../../testing/project-work';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -17,13 +17,17 @@ const debounced = () =>
   new Promise((resolve) => setTimeout(resolve, WORK_REFRESH_DEBOUNCE_MS + 50));
 
 const PROJECT_ID = 'qits';
-const WORK = `/projects/api/projects/${PROJECT_ID}/work`;
+const WORK = '/projects/api/work';
+/** What every read asks for besides (qits-5892): the tree's order, and the page's one project. */
+const SCOPE = `order=tree&project=${PROJECT_ID}`;
+/** The read of the whole list, closed items included. */
+const WHOLE = `${WORK}?${SCOPE}`;
 /** The open reads, one per `OPEN_WORK_QUERIES` entry (qits-5108), as the client spells them. */
 const OPEN_READS = [
-  `${WORK}?active=true`,
-  `${WORK}?status=VERIFIED`,
-  `${WORK}?archetype=FEATURE&status=DONE`,
-  `${WORK}?archetype=TASK&status=DONE`,
+  `${WORK}?active=true&${SCOPE}`,
+  `${WORK}?status=VERIFIED&${SCOPE}`,
+  `${WORK}?archetype=FEATURE&status=DONE&${SCOPE}`,
+  `${WORK}?archetype=TASK&status=DONE&${SCOPE}`,
 ];
 
 /** A work entry with the fields the reads filter by. */
@@ -52,14 +56,7 @@ describe('SelectedWork', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
-        {
-          provide: SelectedProject,
-          useValue: {
-            slug: signal('qits'),
-            project: signal({ slug: 'qits' }),
-            listState: signal('loaded'),
-          },
-        },
+        testProjectScope([PROJECT_ID]),
         {
           provide: DomainEvents,
           useValue: {
@@ -227,7 +224,7 @@ describe('SelectedWork', () => {
       TestBed.tick();
       await settle();
       expect(selected.state()).toBe('loading');
-      http.expectOne(WORK).flush({ entities: work });
+      http.expectOne(WHOLE).flush({ entities: work });
       await settle();
       expect(selected.state()).toBe('loaded');
       expect(selected.holdsClosed()).toBe(true);
@@ -262,7 +259,7 @@ describe('SelectedWork', () => {
       TestBed.tick();
       await settle();
       expect(selected.closedWanted()).toBe(true);
-      http.expectOne(WORK).flush({ entities: work });
+      http.expectOne(WHOLE).flush({ entities: work });
       await settle();
       expect(selected.entryOf('qits-6')?.status).toBe('DONE');
       page.destroy();
@@ -280,7 +277,7 @@ describe('SelectedWork', () => {
       TestBed.tick();
       await settle();
       expect(selected.closedWanted()).toBe(false);
-      http.expectNone(WORK);
+      http.expectNone(WHOLE);
       page.destroy();
     });
 

@@ -1,12 +1,12 @@
 import { Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { SelectedProject } from '$core/projects/selected-project';
 import type { WorkEntry } from '$core/work/work.consumes';
 import { WorkMoves } from '$core/work/work-moves';
 import type { WorkNode } from '$core/work/work-tree';
 import type { WorkListView } from '$patterns/work/work-list/work-list-view';
 import { ReorderList } from '$ui/components/reorder/reorder';
+import { testProjectScope } from '../../../../testing/project-scope';
 import { EpicListItem } from './epic-list-item';
 
 /** A list node for `entry`, as `WorkGraph` builds one: inline, the tree is not under test. */
@@ -38,10 +38,7 @@ describe('EpicListItem', () => {
       providers: [
         provideRouter([]),
         { provide: WorkMoves, useValue: { finishing: signal({}), finishLater } },
-        {
-          provide: SelectedProject,
-          useValue: { project: signal({ slug: 'qits' }), slug: signal('qits') },
-        },
+        testProjectScope(['qits']),
       ],
     });
   });
@@ -71,13 +68,10 @@ describe('EpicListItem', () => {
     },
   );
 
-  it('asks for a finish with Undo in the open project on a click', () => {
+  it('asks for a finish with Undo on a click', () => {
     const element = render(node({ status: 'VERIFIED' }));
     button(element).click();
-    expect(finishLater).toHaveBeenCalledWith(
-      'qits',
-      expect.objectContaining({ qualifiedId: 'qits-1' }),
-    );
+    expect(finishLater).toHaveBeenCalledWith(expect.objectContaining({ qualifiedId: 'qits-1' }));
   });
 
   it('sums up a VERIFIED epic’s verified tasks, and starts expanded', () => {

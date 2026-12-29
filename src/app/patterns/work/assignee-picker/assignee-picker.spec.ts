@@ -17,7 +17,6 @@ import {
   USERS_URL,
 } from '../../../../testing/assignee-picker';
 import type { Assignee } from '$core/work/assignees';
-import { SelectedProject } from '$core/projects/selected-project';
 import { AssigneePicker } from './assignee-picker';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -25,7 +24,12 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 @Component({
   imports: [AssigneePicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<app-assignee-picker [(value)]="value" [present]="present()" [refusal]="refusal()" />`,
+  template: `<app-assignee-picker
+    project="qits"
+    [(value)]="value"
+    [present]="present()"
+    [refusal]="refusal()"
+  />`,
 })
 class Host {
   readonly value = signal<Assignee | null>(null);
@@ -44,10 +48,6 @@ describe('AssigneePicker (qits-5034)', () => {
         provideHeyApiClient(idpClient),
         provideHeyApiClient(workspacesClient),
         SILENT_EVENTS,
-        {
-          provide: SelectedProject,
-          useValue: { project: signal({ slug: 'qits' }), slug: signal('qits') },
-        },
       ],
     });
     http = TestBed.inject(HttpTestingController);

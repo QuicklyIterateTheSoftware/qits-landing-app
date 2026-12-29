@@ -1,12 +1,12 @@
 import { Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { SelectedProject } from '$core/projects/selected-project';
 import type { WorkEntry } from '$core/work/work.consumes';
 import { WorkMoves } from '$core/work/work-moves';
 import type { WorkNode } from '$core/work/work-tree';
 import type { WorkListView } from '$patterns/work/work-list/work-list-view';
 import { ReorderList } from '$ui/components/reorder/reorder';
+import { testProjectScope } from '../../../../testing/project-scope';
 import { TicketListItem } from './ticket-list-item';
 
 /** A list node for `entry`, as `WorkGraph` builds one: inline, the tree is not under test. */
@@ -35,10 +35,7 @@ describe('TicketListItem', () => {
       providers: [
         provideRouter([]),
         { provide: WorkMoves, useValue: { finishing: signal({}) } },
-        {
-          provide: SelectedProject,
-          useValue: { project: signal({ slug: 'qits' }), slug: signal('qits') },
-        },
+        testProjectScope(['qits']),
       ],
     });
   });
