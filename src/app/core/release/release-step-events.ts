@@ -23,7 +23,7 @@ export function releaseEventName(event: WithPayload): string {
 /**
  * The events after which a project's step runs may read differently (qits-3953): a step failed or
  * `build and test` succeeded (`ReleaseRequestStepChanged`; the states in between are on
- * qits-release's live stream alone, `ReleaseLive`, qits-5566), or its request
+ * qits-release's live stream alone, `followRequest`, qits-5566), or its request
  * moved or changed (`ReleaseRequestStateChanged`, `ReleaseRequestChanged`), which can add steps,
  * skip them or change a wait reason. Each in both spellings.
  */

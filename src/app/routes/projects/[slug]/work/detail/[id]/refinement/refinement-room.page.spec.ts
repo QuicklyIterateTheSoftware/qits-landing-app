@@ -11,6 +11,7 @@ import { goldenMaster } from '../../../../../../../../testing/golden-masters';
 import { fakeRoomEvents, pastDebounce } from '../../../../../../../../testing/room-events';
 import { flushEach, readsProjectWork } from '../../../../../../../../testing/project-work';
 import { testWorkLink } from '../../../../../../../../testing/work-link';
+import { FakeLiveStreams } from '../../../../../../../../testing/live-release';
 import { RefinementRoomPage } from './refinement-room.page';
 
 /**
@@ -39,9 +40,12 @@ class FakeSource {
 describe('RefinementRoomPage', () => {
   let http: HttpTestingController;
   let events: ReturnType<typeof fakeRoomEvents>;
+  let streams: FakeLiveStreams;
 
   beforeEach(() => {
     events = fakeRoomEvents();
+    streams = new FakeLiveStreams();
+    streams.exist = false;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -50,6 +54,7 @@ describe('RefinementRoomPage', () => {
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        streams.provider,
         provideHeyApiClient(projectsClient),
         { provide: EVENT_SOURCE, useValue: () => new FakeSource() },
         // The resources' `refreshOn` (the room's `RefinementRoomChanged`, qits-3088); the page's
@@ -155,6 +160,61 @@ describe('RefinementRoomPage', () => {
       .expectOne('/projects/api/refinements/1/prompt-attachments')
       .flush(goldenMaster('an epic with a sketch to inline', 'listRefinementPromptAttachments'));
     await turn();
+  });
+
+  it('follows the room’s live stream with its tabs, one for all, and no event beside it (qits-5603)', async () => {
+    streams.exist = true;
+    const LIVE = '/projects/api/live';
+    const DRAFT = '/projects/api/refinements/1/prompt-draft';
+    const PEERS = `/projects/api/projects/${project().slug}/refinements`;
+    const row = (kind: string, refinementId = 1) => ({
+      kind: 'room',
+      id: `${refinementId}/${kind}`,
+      row: { projectId: project().slug, qualifiedId: ID, refinementId, kind },
+    });
+    /** Answers what was read; how often the room, its peers, its images and its draft were. */
+    const answers = async () => {
+      await turn();
+      const counts = [`${ITEM}/refinement`, PEERS].map((url, at) => {
+        const reads = http.match(url);
+        const operation = at ? 'listProjectRefinements' : 'getWorkRefinement';
+        reads.forEach((read) => read.flush(goldenMaster(ROOM, operation)));
+        return reads.length;
+      });
+      await turn();
+      const images = http.match('/projects/api/refinements/1/prompt-attachments');
+      images.forEach((read) => read.flush({ attachments: [] }));
+      const draft = http.match(DRAFT);
+      draft.forEach((read) => read.flush(null, { status: 404, statusText: 'Not Found' }));
+      await turn();
+      return [...counts, images.length, draft.length];
+    };
+    const { harness } = await opened(goldenMaster(ROOM, 'getWorkRefinement'), '?tab=chat');
+    expect(streams.open(LIVE).map(({ url }) => url.split('?')[1])).toEqual([`refinement=${ID}`]);
+    http.expectNone(`${ITEM}/refinement`);
+    streams.open(LIVE)[0].tell({ kind: 'ready' });
+    await answers();
+    harness.fixture.detectChanges();
+    await answers();
+
+    events.emit('SESSION', 1, { projectId: project().slug });
+    await pastDebounce();
+    expect(await answers()).toEqual([0, 0, 0, 0]);
+    // The tab's own read follows the page's stream.
+    streams.open(LIVE)[0].tell(row('DRAFT'));
+    expect(await answers()).toEqual([0, 0, 0, 1]);
+    streams.open(LIVE)[0].tell(row('SESSION'));
+    expect(await answers()).toEqual([1, 1, 0, 0]);
+    // Another room of the project: only its event tells of it.
+    events.emit('SESSION', 2, { projectId: project().slug, qualifiedId: 'contract-00000009-1' });
+    await pastDebounce();
+    expect((await answers()).slice(0, 2)).toEqual([0, 1]);
+    streams.reconnect(LIVE);
+    expect(await answers()).toEqual([1, 1, 1, 1]);
+
+    expect(streams.open(LIVE)).toHaveLength(1);
+    streams.left(() => harness.fixture.destroy());
+    expect(streams.open(LIVE)).toHaveLength(0);
   });
 
   it('reads its peers again for a room of its project, or one that may be (qits-4958)', async () => {

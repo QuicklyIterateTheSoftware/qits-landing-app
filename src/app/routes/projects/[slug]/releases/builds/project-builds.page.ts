@@ -11,9 +11,10 @@ import {
   QitsField,
   qitsResource,
 } from '@qits/angular';
+import { followChanged, readSettled } from '$core/events/live-changes';
+import { isAway } from '$core/events/live-subjects';
 import { SelectedProject } from '$core/projects/selected-project';
-import { followChanged, readSettled } from '$core/release/live-reads';
-import { followProject, isAway } from '$core/release/release-live';
+import { followProject } from '$core/release/release-live';
 import { aboutProjectSteps, RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import type { ProjectReleaseSteps, ReleaseStepRow } from '$core/release/release-steps.consumes';
 import { PROJECT_RELEASE_STEPS } from '$core/release/release-steps.operations';

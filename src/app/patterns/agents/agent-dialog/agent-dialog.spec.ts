@@ -6,10 +6,12 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
+import { LIVE_READ_EVERY_MS } from '$core/events/live-changes';
 import { WEB_SOCKET, WEB_SOCKET_OPEN, type WebSocketLike } from '$core/platform/web-socket';
 import { openedContext, type OpenedContextFields } from '$core/ui-builder/opened-context';
 import { goldenMaster } from '../../../../testing/golden-masters';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
+import { FakeLiveStreams } from '../../../../testing/live-release';
 import { AgentDialog } from './agent-dialog';
 
 /**
@@ -123,15 +125,19 @@ describe('AgentDialog', () => {
   let http: HttpTestingController;
   let sockets: FakeSocket[];
   let streams: FakeStream[];
+  let live: FakeLiveStreams;
 
   beforeEach(() => {
     sockets = [];
     streams = [];
+    live = new FakeLiveStreams();
+    live.exist = false;
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: 'browser' },
         provideHttpClient(),
         provideHttpClientTesting(),
+        live.provider,
         provideHeyApiClient(projectsClient),
         provideTestPlatformOrigins({
           projects: 'https://projects.qits.example',
@@ -465,6 +471,54 @@ describe('AgentDialog', () => {
     await wait(1_100);
     await settle(fixture);
     http.match(LIST_URL);
+  });
+
+  it('shows the state its live stream tells at once, and reads again (qits-5603)', async () => {
+    live.exist = true;
+    const LIVE = '/projects/api/live';
+    const row = (state: string, commandId: string | null) => ({
+      kind: 'agent',
+      id: 'ui-builder',
+      row: { agentName: 'ui-builder', state, commandId, sessionId: null },
+    });
+    const list = async (fixture: ComponentFixture<Host>) => {
+      await settle(fixture);
+      const reads = http.match(LIST_URL);
+      reads.forEach((read) => read.flush(goldenMaster(STATE, 'listAgents')));
+      await settle(fixture);
+      return reads.length;
+    };
+    const fixture = TestBed.createComponent(Host);
+    await settle(fixture);
+    expect(live.open(LIVE).map(({ url }) => url.split('?')[1])).toEqual(['agent=ui-builder']);
+    // What the agent was before its start is not shown over what the start answers.
+    live.open(LIVE)[0].tell(row('STOPPED', null), { kind: 'ready' });
+    await settle(fixture);
+    http.expectOne(START_URL('ui-builder')).flush(entry('ui-builder'));
+    await settle(fixture);
+    const text = () => fixture.nativeElement.querySelector('.agent-state')?.textContent.trim();
+    expect(await list(fixture)).toBe(1);
+    expect(text()).toBe('Idle');
+
+    live.open(LIVE)[0].tell(row('BUSY', 'ui-builder-command-1'));
+    await settle(fixture);
+    expect(text()).toBe('Working');
+    await wait(LIVE_READ_EVERY_MS);
+    expect(await list(fixture)).toBe(1);
+    expect(sockets).toHaveLength(1);
+    // The event beside the stream says nothing more.
+    await announce({ state: 'FAILED', commandId: null });
+    await settle(fixture);
+    expect(text()).toBe('Idle');
+
+    live.reconnect(LIVE, row('BUSY', 'ui-builder-command-1'));
+    await settle(fixture);
+    expect(text()).toBe('Working');
+    expect(await list(fixture)).toBeGreaterThan(0);
+    await list(fixture);
+
+    live.left(() => fixture.destroy());
+    expect(live.open(LIVE)).toHaveLength(0);
   });
 
   it('ignores another agent’s events, whatever project they name', async () => {

@@ -21,6 +21,8 @@ import {
   SUBJECTS_URL,
 } from '../../../../testing/adhoc';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
+import { LIVE_READ_EVERY_MS } from '$core/events/live-changes';
+import { FakeLiveStreams } from '../../../../testing/live-release';
 import { AgentLayout } from './agent.layout';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -39,8 +41,11 @@ const AGENT_ID = agentIdOf(AGENT);
  */
 describe('AgentLayout', () => {
   let http: HttpTestingController;
+  let streams: FakeLiveStreams;
 
   beforeEach(() => {
+    streams = new FakeLiveStreams();
+    streams.exist = false;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -60,6 +65,7 @@ describe('AgentLayout', () => {
         provideHeyApiClient(workspacesClient),
         provideTestPlatformOrigins(),
         provideSignedInAs(),
+        streams.provider,
         {
           provide: EVENT_SOURCE,
           useValue: () => ({ onmessage: null, onerror: null, readyState: 0, close: () => {} }),
@@ -159,6 +165,38 @@ describe('AgentLayout', () => {
     expect(current()).toEqual(['Overview']);
     expect(element.querySelector('[data-wait]')).toBeNull();
     expect(element.querySelector('[data-attention]')).not.toBeNull();
+  });
+
+  it('reads the agent and its waits again when the live stream names it, or is back (qits-5603)', async () => {
+    streams.exist = true;
+    const LIVE = '/workspaces/api/live';
+    const harness = await open(AGENT_ID, '/chat');
+    /** Answers what was read; how often the agent and the ACTIVE agents were. */
+    const answer = async () => {
+      await answered(harness);
+      const agent = http.match(`/workspaces/api/agents/${AGENT_ID}`);
+      agent.forEach((read) => read.flush(workspacesGoldenMaster(AGENT, 'getAgent')));
+      const active = http.match(`/workspaces/api/agents?state=ACTIVE`);
+      active.forEach((read) => read.flush(listed));
+      await answered(harness);
+      http
+        .match(`/workspaces/api/agents/${AGENT_ID}/active-process`)
+        .forEach((read) => read.flush({ technicalProcessId: null }));
+      await answered(harness);
+      return [agent.length, active.length];
+    };
+    expect(await answer()).toEqual([0, 0]);
+    // The page and the shell's agents follow one stream.
+    expect(streams.open(LIVE)).toHaveLength(1);
+    streams.open(LIVE)[0].tell({ kind: 'ready' });
+    expect(await answer()).toEqual([1, 1]);
+    streams.open(LIVE)[0].tell({ kind: 'agents', ids: [AGENT_ID] });
+    expect(await answer()).toEqual([1, 1]);
+    streams.reconnect(LIVE);
+    expect(await answer()).toEqual([1, 1]);
+    streams.open(LIVE)[0].tell({ kind: 'agents', ids: ['another'] });
+    await new Promise((resolve) => setTimeout(resolve, LIVE_READ_EVERY_MS));
+    expect(await answer()).toEqual([0, 1]);
   });
 
   it('says the service does not know an agent', async () => {

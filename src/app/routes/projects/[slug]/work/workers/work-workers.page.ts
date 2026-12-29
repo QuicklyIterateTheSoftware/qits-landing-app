@@ -16,6 +16,8 @@ import {
 import { QitsEntity, QitsEntityList, QitsField, qitsMutation, qitsResource } from '@qits/angular';
 import { AGENT_CAPABILITIES } from '$core/agent-configuration/agent-configuration.operations';
 import { harnessName } from '$core/agent-configuration/harness-names';
+import { followChanges, readSettled } from '$core/events/live-changes';
+import { isAway } from '$core/events/live-subjects';
 import { pollWhile } from '$core/events/poll-while';
 import { refreshOn } from '$core/events/refresh-on';
 import { utcMinute } from '$core/projects/release-requests';
@@ -29,6 +31,7 @@ import {
   passIsOld,
   sentence,
   WORKERS_EVENTS,
+  WORKERS_ITEM_EVENTS,
   WORKERS_POLL_MS,
   WORKERS_READ_ONLY,
   workersReadFailure,
@@ -37,6 +40,7 @@ import {
 } from '$core/work/workers';
 import type { WorkQueueView } from '$core/work/workers.consumes';
 import { WORK_QUEUE, WORKER_CREATE, WORKER_LIST } from '$core/work/workers.operations';
+import { followAgents } from '$core/workspaces/agents-live';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { QueueItems } from '$patterns/work/queue-items/queue-items';
 import { QueueSettings } from '$patterns/work/queue-settings/queue-settings';
@@ -74,8 +78,10 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * The app does not know the caller's roles: the first change that is refused with 403 takes every
  * control off the page, and the page says who may change it.
  *
- * Staleness (qits-1270): `WORKERS_EVENTS` read both again; no event tells of a pass, nor of what
- * holds an ending worker, so both are read every `WORKERS_POLL_MS` while the page is visible, too. A
+ * Staleness (qits-5603): the live stream of qits-workspaces names an agent that changed (any: a worker
+ * does not say which it is, `followAgents`) → both, at most every 2 s, and once when the stream is
+ * ready again; `WORKERS_ITEM_EVENTS` → both, and while there is no stream (`isAway`) `WORKERS_EVENTS`.
+ * Nothing tells of a pass, nor of what holds an ending worker, so both are read every `WORKERS_POLL_MS` while the page is visible, too. A
  * failed read again keeps what was shown, and says so; a pass that is long over is called old.
  */
 @Component({
@@ -461,13 +467,20 @@ export class WorkWorkersPage {
   private readonly readOnlyLine = viewChild<ElementRef<HTMLElement>>('readOnlyLine');
   private readonly endedLine = viewChild<ElementRef<HTMLElement>>('endedLine');
 
+  /** The live stream of the agents. */
+  private readonly live = followAgents();
+
   /** In the browser only: the server render holds no token. */
-  protected readonly queueRead = qitsResource(WORK_QUEUE, () => (this.browser ? {} : undefined), {
-    showsReloadError: true,
-  });
-  protected readonly workers = qitsResource(WORKER_LIST, () => (this.browser ? {} : undefined), {
-    showsReloadError: true,
-  });
+  protected readonly queueRead = qitsResource(
+    readSettled(WORK_QUEUE, () => this.live()),
+    () => (this.browser ? {} : undefined),
+    { showsReloadError: true },
+  );
+  protected readonly workers = qitsResource(
+    readSettled(WORKER_LIST, () => this.live()),
+    () => (this.browser ? {} : undefined),
+    { showsReloadError: true },
+  );
 
   protected readonly queue = computed(() =>
     this.queueRead.hasValue() ? this.queueRead.value() : undefined,
@@ -613,7 +626,12 @@ export class WorkWorkersPage {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.restTimer));
-    refreshOn({ names: WORKERS_EVENTS, refresh: () => this.reload() });
+    refreshOn({
+      names: WORKERS_EVENTS,
+      when: ({ name }) => isAway(this.live()) || WORKERS_ITEM_EVENTS.includes(name ?? ''),
+      refresh: () => this.reload(),
+    });
+    followChanges(this.live, () => this.reload());
     pollWhile({ active: () => true, everyMs: WORKERS_POLL_MS, refresh: () => this.reload() });
   }
 

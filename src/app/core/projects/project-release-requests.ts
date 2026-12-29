@@ -1,13 +1,14 @@
 import { isPlatformBrowser } from '@angular/common';
 import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { qitsResource } from '@qits/angular';
+import { readSettled } from '$core/events/live-changes';
+import { isAway } from '$core/events/live-subjects';
 import { loadState } from '$core/resources/load-state';
 import type { LoadState } from '$ui/components/spinner/spinner';
 import { isPendingRelease, type ReleaseRequestEntry } from './projects.consumes';
 import { PROJECT_RELEASE_REQUESTS } from './projects.operations';
-import { readSettled } from '$core/release/live-reads';
 import { followPlaces } from '$core/release/live-places';
-import { followProject, isAway } from '$core/release/release-live';
+import { followProject } from '$core/release/release-live';
 import { releaseEventName, RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import { affectsReleaseRequests, RELEASE_REQUEST_EVENTS } from './release-request-events';
 import { SelectedProject } from './selected-project';

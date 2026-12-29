@@ -24,6 +24,8 @@ import {
   qitsResource,
   type QitsDomainEvent,
 } from '@qits/angular';
+import { readSettled } from '$core/events/live-changes';
+import { isAway } from '$core/events/live-subjects';
 import { mayNameProject } from '$core/events/project-ref';
 import { payloadIds } from '$core/events/refresh-on';
 import {
@@ -31,7 +33,9 @@ import {
   ROOM_EVENTS,
   roomChangeKind,
   roomRefresh,
+  type RoomChangeKind,
 } from '$core/refinement/room-events';
+import { followRoom, followRoomChanges, ROOM_LIVE } from '$core/refinement/room-live';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { SelectedProject } from '$core/projects/selected-project';
 import type { PeerRoom } from '$core/refinement/refinement.consumes';
@@ -73,6 +77,11 @@ import { RoomSketch } from '$patterns/refinement/room-sketch/room-sketch';
 import { WorkDossier } from '$patterns/work/detail/work-dossier/work-dossier';
 import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
 
+/** What the page shows of its room: whether there is one, its session and its conversation. */
+const SHOWN_CHANGES: readonly RoomChangeKind[] = ['ROOM', 'SESSION', 'CHAT'];
+/** What a list of rooms shows of each. */
+const PEER_CHANGES: readonly RoomChangeKind[] = ['ROOM', 'SESSION'];
+
 /**
  * A work item's refinement room (qits-3086, ported from qits-projects-frontend's room at
  * `:project/work/:number/refinement`), at `/projects/<slug>/work/detail/<qualified id>/refinement`.
@@ -104,13 +113,14 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
  *
  * Staleness (qits-1270): `EntityTransitioned` naming this item (`entities[].qualifiedId`) → the item's
  * read and the room (a move can end it); the project's work follows its own events
- * (`SelectedWork.followTransitions`). The room follows qits-projects' `RefinementRoomChanged`
- * (qits-3088) on the same one stream (`$core/refinement/room-events`), never the room's own
- * `/refinements/{id}/events` stream: by `refinementId`, each read again for its kind. `ROOM`,
- * `SESSION` and `CHAT` read the room (a room of this item opened or discarded elsewhere is matched by
- * the item's qualified id), so the session's state shows and the chat attaches to the new command; `IMAGES`
- * the images; `DRAFT` the Chat tab's draft, `DESIGNS` the Designs tab's list, `SESSION` the session
- * history (each in its pattern); `ROOM` and `SESSION` of any room of the project the peers. The
+ * (`SelectedWork.followTransitions`). The room follows its live stream of qits-projects (qits-5603,
+ * `followRoom` by the item, `ROOM_LIVE` for the tabs), each read again for its kind and all of them
+ * once when the stream is ready again. `ROOM`, `SESSION` and `CHAT` read the room (a room of this item
+ * opened or discarded elsewhere is matched by the item's qualified id), so the session's state shows
+ * and the chat attaches to the new command; `IMAGES` the images; `DRAFT` the Chat tab's draft,
+ * `DESIGNS` the Designs tab's list, `SESSION` the session history (each in its pattern); `ROOM` and
+ * `SESSION` the peers. While there is no stream (`isAway`) the event `RefinementRoomChanged` says the
+ * same (qits-3088); of the other rooms, which the stream does not tell of, always. The
  * page still reads again right after its own writes, which do not wait for their event. Not ported: the old room's Starting tab (a legacy container room's
  * process log; a session room has none), its Files and Web view (a legacy container room's), the
  * Agents tab's Resume, Fork and plugins, and the prompt rewrite (for a session room the old page
@@ -138,6 +148,8 @@ import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
     WorkDossier,
     WorkDrop,
   ],
+  // The tabs follow the page's one stream.
+  providers: [{ provide: ROOM_LIVE, useFactory: () => inject(RefinementRoomPage).live }],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
@@ -373,29 +385,34 @@ export class RefinementRoomPage {
     return qualifiedId ? { path: { qualifiedId } } : undefined;
   });
 
+  /** The live stream of the item's room, for the tabs too (`ROOM_LIVE`). */
+  readonly live = followRoom(() => (this.browser ? this.id() || undefined : undefined));
+
   /**
    * The item's room, or none: read again on `EntityTransitioned` naming the item, and on
-   * `RefinementRoomChanged` of the room's session or conversation (`SESSION`, `CHAT`: the chat
+   * a change of the room's session or conversation (`SESSION`, `CHAT`: the chat
    * attaches to the room's new command), or of a room of this item opened or discarded (`ROOM`).
    */
-  protected readonly roomRead = qitsResource(WORK_REFINEMENT, () => this.ref(), {
-    refreshOn: {
-      names: [...WORK_EVENTS, ...ROOM_EVENTS],
-      when: (event: QitsDomainEvent): boolean =>
-        event.name === ROOM_EVENTS[0]
-          ? isRoomChange(
-              event,
-              ['ROOM', 'SESSION', 'CHAT'],
-              this.roomId(),
-              this.entryRef() ?? this.id(),
-            )
-          : this.itemEvents.when(event),
+  protected readonly roomRead = qitsResource(
+    readSettled(WORK_REFINEMENT, () => this.live()),
+    () => this.ref(),
+    {
+      refreshOn: {
+        names: [...WORK_EVENTS, ...ROOM_EVENTS],
+        when: (event: QitsDomainEvent): boolean =>
+          event.name === ROOM_EVENTS[0]
+            ? isAway(this.live()) &&
+              isRoomChange(event, SHOWN_CHANGES, this.roomId(), this.itemRef())
+            : this.itemEvents.when(event),
+      },
     },
-  });
+  );
   protected readonly roomState = computed(() => loadState(this.roomRead));
   protected readonly room = computed(() =>
     this.roomRead.hasValue() ? (this.roomRead.value()?.refinement ?? null) : null,
   );
+  /** What the item's room is matched by before its id is known. */
+  private readonly itemRef = computed(() => this.entryRef() ?? this.id());
   private readonly roomId = computed((): number | undefined => this.room()?.id ?? undefined);
 
   /** The item itself: its description and impetus. */
@@ -409,7 +426,7 @@ export class RefinementRoomPage {
 
   /** The project's rooms, while this one is open: read again when any of them opens, ends or moves. */
   protected readonly peers = qitsResource(
-    PROJECT_REFINEMENTS,
+    readSettled(PROJECT_REFINEMENTS, () => this.live()),
     () => {
       const projectId = this.projectId();
       return this.browser && projectId && this.roomId() != null
@@ -421,6 +438,8 @@ export class RefinementRoomPage {
         names: ROOM_EVENTS,
         when: (event: QitsDomainEvent) =>
           ['ROOM', 'SESSION'].includes(roomChangeKind(event) ?? '') &&
+          (isAway(this.live()) ||
+            !isRoomChange(event, PEER_CHANGES, this.roomId(), this.itemRef())) &&
           mayNameProject(event, this.projectId()),
       },
     },
@@ -431,12 +450,12 @@ export class RefinementRoomPage {
 
   /** The room's images, for Chat and Sketch: read again when they change (`IMAGES`). */
   protected readonly images = qitsResource(
-    REFINEMENT_ATTACHMENTS,
+    readSettled(REFINEMENT_ATTACHMENTS, () => this.live()),
     () => {
       const id = this.roomId();
       return this.browser && id != null ? { path: { id: `${id}` } } : undefined;
     },
-    { refreshOn: roomRefresh(['IMAGES'], () => this.roomId()) },
+    { refreshOn: roomRefresh(['IMAGES'], () => this.roomId(), this.live) },
   );
 
   /** The item's dossier pages (an epic's or a ticket's). */
@@ -524,6 +543,10 @@ export class RefinementRoomPage {
     // A closed item is in the whole list only (qits-5108).
     this.work.wantClosedWhenMissing(() => !!this.entry(), destroy);
     if (!this.browser) return;
+    const [room, item] = [() => this.roomId(), () => this.itemRef()];
+    followRoomChanges(this.live, this.roomRead, SHOWN_CHANGES, room, item);
+    followRoomChanges(this.live, this.peers, PEER_CHANGES, room, item);
+    followRoomChanges(this.live, this.images, ['IMAGES'], room);
     this.archetypes.want();
     // Entering the room asks for its session once, unless it runs or is on its way.
     effect(() => {

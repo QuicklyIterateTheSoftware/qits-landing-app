@@ -15,6 +15,8 @@ import {
   APPLICATION_CONTAINERS,
   DEPLOYED_APPLICATIONS,
 } from '$core/deployments/deployments.operations';
+import { followChanged, readSettled } from '$core/events/live-changes';
+import { isAway } from '$core/events/live-subjects';
 import { LinesOfCode, type LineTotals } from '$core/loc/lines-of-code';
 import { ADOPTION_EVENTS } from '$core/maintenance/adoption-events';
 import { ARTIFACT_PUBLISHERS, LIBRARY_ADOPTION } from '$core/maintenance/maintenance.operations';
@@ -25,8 +27,7 @@ import {
   RELEASE_STATE_EVENTS,
   type LastRelease,
 } from '$core/release/last-release';
-import { followChanged, readSettled } from '$core/release/live-reads';
-import { followProject, isAway } from '$core/release/release-live';
+import { followProject } from '$core/release/release-live';
 import { releaseEventName } from '$core/release/release-step-events';
 import { PROJECT_RELEASES } from '$core/release/project-releases.operations';
 import { unmatchedCounts } from '$core/release/parity';

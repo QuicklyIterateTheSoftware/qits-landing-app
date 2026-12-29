@@ -1,3 +1,4 @@
+import type { Followed } from '$core/events/live-subjects';
 import { isRoomChange, roomChangeKind, roomRefresh } from './room-events';
 
 /** A `RefinementRoomChanged` as qits-projects publishes it (qits-3088), payload a JSON string. */
@@ -39,13 +40,20 @@ describe('room events', () => {
     expect(isRoomChange(changed('SESSION', 9), ['SESSION'], 7, 'qits-3088')).toBe(false);
   });
 
-  it('gives a refreshOn that reads the room id when the event arrives', () => {
+  it('gives a refreshOn that reads the room id when the event arrives, while no stream tells', () => {
     let id: number | undefined;
-    const refresh = roomRefresh(['IMAGES'], () => id);
+    let live: Followed<unknown> | undefined;
+    const refresh = roomRefresh(
+      ['IMAGES'],
+      () => id,
+      () => live,
+    );
     expect(refresh.names).toEqual(['RefinementRoomChanged']);
     expect(refresh.when(changed('IMAGES'))).toBe(false);
     id = 7;
     expect(refresh.when(changed('IMAGES'))).toBe(true);
     expect(refresh.when(changed('DESIGNS'))).toBe(false);
+    live = { live: null, mode: () => 'live' } as unknown as Followed<unknown>;
+    expect(refresh.when(changed('IMAGES'))).toBe(false);
   });
 });

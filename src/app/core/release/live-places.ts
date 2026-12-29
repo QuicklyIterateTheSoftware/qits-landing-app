@@ -10,11 +10,12 @@ import {
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { EMPTY, switchMap } from 'rxjs';
 import { PageVisibility } from '$core/events/page-visibility';
+import { onMissedOrMoved } from '$core/events/live-changes';
+import type { Followed } from '$core/events/live-subjects';
 import { owedReload, type Reloadable } from '$core/resources/owed-reload';
-import { onMissedOrMoved } from './live-reads';
 import { RELEASE_REQUEST_PLACES } from './release-places.operations';
 import type { ReleasePlace } from './release-places.consumes';
-import type { Followed, ProjectLive } from './release-live';
+import type { ProjectLive } from './release-live';
 
 /** The most requests one read of the places names. */
 export const PLACES_AT_ONCE = 200;

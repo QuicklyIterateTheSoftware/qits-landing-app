@@ -16,6 +16,7 @@ import {
   deploymentsGoldenMasters,
   isRecorded,
 } from '../../../../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../../../../testing/live-release';
 import { DeploymentRequestsPage } from './deployment-requests.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -44,6 +45,7 @@ describe.skipIf(!isRecorded(WITH_REQUESTS, 'listDeploymentRequests', deployments
   () => {
     let http: HttpTestingController;
     let events: Subject<DomainEvent>;
+    let streams: FakeLiveStreams;
     const projectSlug = () =>
       deploymentsGoldenMasters.operation(WITH_REQUESTS, 'listDeploymentRequests').params[
         'projectSlug'
@@ -53,9 +55,12 @@ describe.skipIf(!isRecorded(WITH_REQUESTS, 'listDeploymentRequests', deployments
 
     beforeEach(() => {
       events = new Subject<DomainEvent>();
+      streams = new FakeLiveStreams();
+      streams.exist = false;
       TestBed.configureTestingModule({
         providers: [
           { provide: PLATFORM_ID, useValue: 'browser' },
+          streams.provider,
           provideRouter([]),
           provideHttpClient(),
           provideHttpClientTesting(),
@@ -186,6 +191,36 @@ describe.skipIf(!isRecorded(WITH_REQUESTS, 'listDeploymentRequests', deployments
         reads[0].flush(deploymentsGoldenMaster(WITH_REQUESTS, 'listDeploymentRequests'));
         await settle();
       }
+    });
+
+    it('follows the project’s live stream: a change and a reconnect read again, no event does (qits-5603)', async () => {
+      streams.exist = true;
+      const LIVE = '/deployments/api/live';
+      const answer = async () => {
+        await ticked();
+        const reads = listReads();
+        reads.forEach((read) =>
+          read.flush(deploymentsGoldenMaster(WITH_REQUESTS, 'listDeploymentRequests')),
+        );
+        await ticked();
+        return reads.length;
+      };
+      const fixture = TestBed.createComponent(DeploymentRequestsPage);
+      fixture.detectChanges();
+      // The first read waits for the stream, so that no change falls between the two.
+      expect(await answer()).toBe(0);
+      expect(streams.open(`${LIVE}?project=${projectSlug()}`)).toHaveLength(1);
+      streams.open(LIVE)[0].tell({ kind: 'ready' });
+      expect(await answer()).toBe(1);
+
+      expect(await after(event('DeploymentStarted', { applicationName: 'any' }))).toHaveLength(0);
+      streams.open(LIVE)[0].tell({ kind: 'deployments', ids: ['new-service'] });
+      expect(await answer()).toBe(1);
+      streams.reconnect(LIVE);
+      expect(await answer()).toBe(1);
+
+      streams.left(() => fixture.destroy());
+      expect(streams.open(LIVE)).toHaveLength(0);
     });
   },
 );

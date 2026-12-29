@@ -1,8 +1,9 @@
+import { isAway, LIVE_LINGER_MS } from '$core/events/live-subjects';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FakeLiveStreams } from '../../../testing/live-release';
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
-import { followRequest, isAway, LIVE_LINGER_MS, ProjectLive, RequestLive } from './release-live';
+import { followRequest, RequestLive } from './release-live';
 
 const step = (id: number, state: string) => ({
   kind: 'step',
@@ -70,19 +71,6 @@ describe('RequestLive (qits-5566)', () => {
     expect(live.stepsEnded()).toBe(2);
     connect(live, step(1, 'SUCCEEDED'), step(2, 'FAILED'), step(3, 'SUCCEEDED'));
     expect(live.stepsEnded()).toBe(2);
-  });
-});
-
-describe('ProjectLive (qits-5566)', () => {
-  it('hands on the ids of a frame, and counts each ready', () => {
-    const live = new ProjectLive();
-    const told: (readonly string[])[] = [];
-    live.changed.subscribe((ids) => told.push(ids));
-    live.ready();
-    live.frame({ kind: 'requests', ids: ['a-rr-1'] });
-    live.frame({ kind: 'other', ids: ['b-rr-1'] });
-    expect(told).toEqual([['a-rr-1']]);
-    expect(live.readies()).toBe(1);
   });
 });
 

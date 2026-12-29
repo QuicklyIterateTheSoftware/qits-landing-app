@@ -1,26 +1,6 @@
-import { isPlatformBrowser } from '@angular/common';
-import {
-  assertInInjectionContext,
-  computed,
-  DestroyRef,
-  effect,
-  inject,
-  Injectable,
-  PLATFORM_ID,
-  signal,
-  untracked,
-  type Signal,
-} from '@angular/core';
-import { Subject } from 'rxjs';
-import { LIVE_SOURCE } from '$core/events/live-source';
-import {
-  LiveStream,
-  type LiveFrame,
-  type LiveMode,
-  type LiveReader,
-} from '$core/events/live-stream';
-import { PageVisibility } from '$core/events/page-visibility';
-import { PlatformOrigins } from '$core/platform/platform-origins';
+import { computed, signal, type Signal } from '@angular/core';
+import type { LiveFrame, LiveReader } from '$core/events/live-stream';
+import { followSubject, idsOf, LiveChanges, type Followed } from '$core/events/live-subjects';
 import type {
   ReleaseRequestAutomationDto,
   ReleaseRequestDto,
@@ -30,9 +10,6 @@ import { isLiveStep } from './release-steps';
 
 /** qits-release's live stream (`streamReleaseRequests`), on its own origin. */
 export const RELEASE_LIVE_PATH = '/release/api/live';
-
-/** How long a subject nobody follows keeps its stream: the next page often follows the same one. */
-export const LIVE_LINGER_MS = 2_000;
 
 /** The rows a request's stream has that a page reads, by kind. */
 interface LiveRows {
@@ -130,154 +107,38 @@ export class RequestLive implements LiveReader {
 const isLiveKind = (kind: string): kind is LiveKind =>
   kind === 'request' || kind === 'step' || kind === 'automation';
 
-/** Which of a project's release requests changed, as its live stream tells it (`?project=`). */
-export class ProjectLive implements LiveReader {
-  private readonly connections = signal(0);
-  private readonly told = new Subject<readonly string[]>();
-
-  /** Moves each time the stream is ready: what is read from then on misses no change. */
-  readonly readies = this.connections.asReadonly();
-  /** The qualified ids of the requests that changed, or whose place in the queue moved. */
-  readonly changed = this.told.asObservable();
-
-  started(): void {}
-
-  frame({ kind, ids }: LiveFrame): void {
-    if (kind === 'requests' && ids?.length) this.told.next(ids);
-  }
-
-  ready(): void {
-    this.connections.update((n) => n + 1);
-  }
-}
-
-/** A subject with its stream, shared by everything in the tab that follows it. */
-export interface Followed<T> {
-  readonly live: T;
-  readonly mode: Signal<LiveMode>;
-  /** Resolves once {@link mode} is no longer `connecting`. */
-  settled(): Promise<void>;
-}
-
-interface Shared<T> extends Followed<T> {
-  readonly stream: LiveStream;
-  followers: number;
-  lingering: ReturnType<typeof setTimeout> | undefined;
-}
+/**
+ * Which of a project's release requests changed, as its live stream tells it (`?project=`): the
+ * qualified ids of the requests that changed, or whose place in the queue moved.
+ */
+export type ProjectLive = LiveChanges<string>;
 
 /**
- * qits-release's live streams (qits-5566): one for each release request and each project somebody
- * in the tab follows, closed shortly after the last one left. What it tells is not on qits-events,
- * or only for as long as an older qits-release may answer: while a stream is `away` its readers use
- * the events and the read doors instead. Follow one with {@link followRequest} or
- * {@link followProject}.
+ * Follows the request `ref` names, while the caller lives. Call it in an injection context. What the
+ * stream tells is not on qits-events, or only for as long as an older qits-release may answer: while
+ * it is `away` its readers use the events and the read doors instead.
  */
-@Injectable({ providedIn: 'root' })
-export class ReleaseLive {
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly open = inject(LIVE_SOURCE);
-  private readonly page = inject(PageVisibility);
-  private readonly origins = inject(PlatformOrigins);
-  private readonly shared = new Map<string, Shared<unknown>>();
-
-  constructor() {
-    inject(DestroyRef).onDestroy(() => {
-      for (const entry of this.shared.values()) {
-        clearTimeout(entry.lingering);
-        entry.stream.close();
-      }
-    });
-  }
-
-  request(ref: string): Followed<RequestLive> {
-    return this.subject(`request=${encodeURIComponent(ref)}`, () => new RequestLive());
-  }
-
-  project(slug: string): Followed<ProjectLive> {
-    return this.subject(`project=${encodeURIComponent(slug)}`, () => new ProjectLive());
-  }
-
-  /** Keeps the subject's stream open until the answered function is called. */
-  hold(followed: Followed<unknown>): () => void {
-    const entry = followed as Shared<unknown>;
-    entry.followers++;
-    clearTimeout(entry.lingering);
-    let held = true;
-    return () => {
-      if (!held) return;
-      held = false;
-      if (--entry.followers === 0) this.linger(entry);
-    };
-  }
-
-  private subject<T extends LiveReader>(query: string, reader: () => T): Followed<T> {
-    const known = this.shared.get(query);
-    if (known) return known as Shared<T>;
-    const live = reader();
-    const stream = new LiveStream(
-      `${this.origins.api('release')}${RELEASE_LIVE_PATH}?${query}`,
-      live,
-      this.browser ? this.open : () => null,
-      this.page,
-    );
-    const entry: Shared<T> = {
-      live,
-      stream,
-      mode: stream.mode,
-      settled: () => stream.settled(),
-      followers: 0,
-      lingering: undefined,
-    };
-    this.shared.set(query, entry);
-    this.linger(entry);
-    return entry;
-  }
-
-  private linger(entry: Shared<unknown>): void {
-    clearTimeout(entry.lingering);
-    entry.lingering = setTimeout(() => {
-      for (const [query, held] of this.shared) if (held === entry) this.shared.delete(query);
-      entry.stream.close();
-    }, LIVE_LINGER_MS);
-  }
-}
-
-/** Follows the request `ref` names, while the caller lives. Call it in an injection context. */
 export function followRequest(
   ref: () => string | undefined,
 ): Signal<Followed<RequestLive> | undefined> {
-  assertInInjectionContext(followRequest);
-  const streams = inject(ReleaseLive);
-  return follow(streams, ref, (name) => streams.request(name));
+  return followSubject(ref, (streams, name) =>
+    streams.subject(
+      'release',
+      `${RELEASE_LIVE_PATH}?request=${encodeURIComponent(name)}`,
+      () => new RequestLive(),
+    ),
+  );
 }
 
-/** Follows the project `slug` names, while the caller lives. Call it in an injection context. */
+/** Follows the project `slug` names, as {@link followRequest} does a request. */
 export function followProject(
   slug: () => string | undefined,
 ): Signal<Followed<ProjectLive> | undefined> {
-  assertInInjectionContext(followProject);
-  const streams = inject(ReleaseLive);
-  return follow(streams, slug, (name) => streams.project(name));
-}
-
-function follow<T>(
-  streams: ReleaseLive,
-  name: () => string | undefined,
-  open: (name: string) => Followed<T>,
-): Signal<Followed<T> | undefined> {
-  const named = computed(name);
-  const followed = computed(() => {
-    const subject = named();
-    return subject ? untracked(() => open(subject)) : undefined;
-  });
-  effect((onCleanup) => {
-    const subject = followed();
-    if (subject) onCleanup(streams.hold(subject));
-  });
-  return followed;
-}
-
-/** Whether the subject's readers use the events and the read doors: no stream tells it. */
-export function isAway(followed: Followed<unknown> | undefined): boolean {
-  return !followed || followed.mode() === 'away';
+  return followSubject(slug, (streams, name) =>
+    streams.subject(
+      'release',
+      `${RELEASE_LIVE_PATH}?project=${encodeURIComponent(name)}`,
+      () => new LiveChanges(idsOf('requests')),
+    ),
+  );
 }

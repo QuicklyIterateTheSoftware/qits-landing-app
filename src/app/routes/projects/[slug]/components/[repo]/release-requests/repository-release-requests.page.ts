@@ -18,11 +18,12 @@ import {
   QitsField,
   qitsResource,
 } from '@qits/angular';
+import { readSettled } from '$core/events/live-changes';
+import { isAway } from '$core/events/live-subjects';
 import { repositoryNamed } from '$core/repositories/repository-named';
 import { mayNameRepository, RELEASE_REQUEST_EVENTS } from '$core/projects/release-request-events';
 import { followPlaces } from '$core/release/live-places';
-import { readSettled } from '$core/release/live-reads';
-import { followProject, isAway } from '$core/release/release-live';
+import { followProject } from '$core/release/release-live';
 import { releaseEventName, RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import { queueChip, queueForecastAt } from '$core/release/release-steps';
 import { requestStateLabel, requestTone } from '$core/projects/release-request-states';

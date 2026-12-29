@@ -35,8 +35,11 @@ import {
   variantsToCome,
   type ShownDeploymentRequests,
 } from '$core/deployments/deployment-requests';
+import { followDeployments } from '$core/deployments/deployments-live';
 import type { ReleaseDeploymentRequestRow } from '$core/deployments/deployments.consumes';
 import { RELEASE_DEPLOYMENT_REQUESTS } from '$core/deployments/deployments.operations';
+import { followChanged, readSettled } from '$core/events/live-changes';
+import { isAway } from '$core/events/live-subjects';
 import { SelectedProject } from '$core/projects/selected-project';
 import { isRepositoryId } from '$core/repositories/repository-id-redirect';
 import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
@@ -86,12 +89,14 @@ function newestFirst(
  * failed repositories read only leaves the heading with the URL's name. Marks (qits-2141): the table
  * is the one read, each row a request by its id.
  *
- * Staleness (qits-1270): the requests' `refreshOn`, `DEPLOYMENT_REQUEST_EVENTS` narrowed by
- * `affectsDeploymentRequests` → the whole list, debounced 1 s: a deployment event whose
+ * Staleness (qits-5603): the project's live stream of qits-deployments names an application of which
+ * something changed (`followDeployments`) → the whole list, at most every 2 s, and once when the
+ * stream is ready again. While there is no stream (`isAway`): the requests' `refreshOn`,
+ * `DEPLOYMENT_REQUEST_EVENTS` narrowed by `affectsDeploymentRequests`, debounced 1 s: a deployment event whose
  * `applicationName` is on screen (or any while a request is pending), a `DeploymentRequestDeclined`
  * whose `deploymentRequestId` is on screen, a `SoftwareRelease` of this repository of
  * the project (it may ask for this release's first request). The repositories follow no event here.
- * Known gap: a gate that settles as a refusal or as a hold sends no event; Refresh reads again.
+ * No event says that a gate settled as a refusal or as a hold; the stream does.
  */
 @Component({
   selector: 'app-deployment-requests-by-release-page',
@@ -305,9 +310,12 @@ export class DeploymentRequestsByReleasePage {
     this.browser ? this.selected.project()?.slug : undefined,
   );
 
-  /** The release's requests, its variants' included; read again after the events about them. */
+  /** The live stream of the project's deployments. */
+  private readonly live = followDeployments(() => this.projectId());
+
+  /** The release's requests, its variants' included; read again when one of them changed. */
   protected readonly requests = qitsResource(
-    RELEASE_DEPLOYMENT_REQUESTS,
+    readSettled(RELEASE_DEPLOYMENT_REQUESTS, () => this.live()),
     () => {
       const repoId = this.repositoryName();
       const version = this.version();
@@ -326,7 +334,7 @@ export class DeploymentRequestsByReleasePage {
     {
       refreshOn: {
         names: DEPLOYMENT_REQUEST_EVENTS,
-        when: (event) => affectsDeploymentRequests(event, this.shown()),
+        when: (event) => isAway(this.live()) && affectsDeploymentRequests(event, this.shown()),
         debounceMs: 1_000,
       },
     },
@@ -403,6 +411,7 @@ export class DeploymentRequestsByReleasePage {
   protected readonly instant = formatInstant;
 
   constructor() {
+    followChanged(this.live, this.requests);
     if (!this.browser) return;
     // Exactly one request: its page, in this address's place, once.
     let gone = false;

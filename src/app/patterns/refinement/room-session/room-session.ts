@@ -66,7 +66,7 @@ type SessionWrite = 'start' | 'stop' | 'discard';
  *   (`roomSocket(…, 'terminal')`, through `WEB_SOCKET`; `TerminalSocket`, typed into directly).
  *   Leaving only detaches: the session keeps running. A session that names no agent (`lacksAgent`)
  *   has no terminal, and its place says how to get one.
- * - The page follows the session live (`RefinementRoomChanged` `SESSION`, `CHAT`, qits-3088), so
+ * - The page follows the session live (its changes of `SESSION` and `CHAT`), so
  *   the strip and the terminal follow it without a press.
  *
  * A refusal is said in the service's words (`workWriteRunRefusal`), under the verbs. It marks what
