@@ -7,6 +7,7 @@ import { provideQitsWorkBriefs } from '$core/work/work-briefs';
 import { client as projectsClient } from '../../../../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../../../../api/projects/client/client.gen';
 import { EVENT_SOURCE } from '$core/events/domain-events';
+import { LIVE_READ_EVERY_MS } from '$core/events/live-changes';
 import { goldenMaster } from '../../../../../../../../testing/golden-masters';
 import { fakeRoomEvents, pastDebounce } from '../../../../../../../../testing/room-events';
 import { flushEach, readsProjectWork } from '../../../../../../../../testing/project-work';
@@ -28,6 +29,7 @@ const ROOM = 'a ticket with a design';
 const ID = 'contract-00000001-1';
 const ITEM = `/projects/api/work/${ID}`;
 
+const pastLiveRead = () => new Promise((resolve) => setTimeout(resolve, LIVE_READ_EVERY_MS + 100));
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 class FakeSource {
@@ -167,10 +169,11 @@ describe('RefinementRoomPage', () => {
     const LIVE = '/projects/api/live';
     const DRAFT = '/projects/api/refinements/1/prompt-draft';
     const PEERS = `/projects/api/projects/${project().slug}/refinements`;
-    const row = (kind: string, refinementId = 1) => ({
+    const OTHER = 'contract-00000009-1';
+    const row = (kind: string, refinementId = 1, qualifiedId = ID) => ({
       kind: 'room',
       id: `${refinementId}/${kind}`,
-      row: { projectId: project().slug, qualifiedId: ID, refinementId, kind },
+      row: { projectId: project().slug, qualifiedId, refinementId, kind },
     });
     /** Answers what was read; how often the room, its peers, its images and its draft were. */
     const answers = async () => {
@@ -205,8 +208,15 @@ describe('RefinementRoomPage', () => {
     expect(await answers()).toEqual([0, 0, 0, 1]);
     streams.open(LIVE)[0].tell(row('SESSION'));
     expect(await answers()).toEqual([1, 1, 0, 0]);
-    // Another room of the project: only its event tells of it.
-    events.emit('SESSION', 2, { projectId: project().slug, qualifiedId: 'contract-00000009-1' });
+    // Another room of the project concerns the peers alone, and only when it opens, goes or moves.
+    await pastLiveRead();
+    streams.open(LIVE)[0].tell(row('SESSION', 2, OTHER));
+    expect(await answers()).toEqual([0, 1, 0, 0]);
+    streams.open(LIVE)[0].tell(row('DRAFT', 2, OTHER));
+    await pastLiveRead();
+    expect(await answers()).toEqual([0, 0, 0, 0]);
+    // An older service tells of it by its event only.
+    events.emit('SESSION', 2, { projectId: project().slug, qualifiedId: OTHER });
     await pastDebounce();
     expect((await answers()).slice(0, 2)).toEqual([0, 1]);
     streams.reconnect(LIVE);
@@ -215,7 +225,7 @@ describe('RefinementRoomPage', () => {
     expect(streams.open(LIVE)).toHaveLength(1);
     streams.left(() => harness.fixture.destroy());
     expect(streams.open(LIVE)).toHaveLength(0);
-  });
+  }, 20_000);
 
   it('reads its peers again for a room of its project, or one that may be (qits-4958)', async () => {
     await opened(goldenMaster(ROOM, 'getWorkRefinement'));

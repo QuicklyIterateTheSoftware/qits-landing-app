@@ -292,7 +292,8 @@ room's `refinementId` (`roomRefresh`, `isRoomChange`): `ROOM`, `SESSION` and `CH
 session's state, and the chat attaching to the new `commandId`; `ROOM` also matched by the item's
 ids, for a room opened or discarded elsewhere), `IMAGES` the images, `DRAFT` the Chat draft (shown
 only while nothing typed is unsaved; gone empties the box), `DESIGNS` the designs and the opened
-one, `SESSION` the session history, and `ROOM` or `SESSION` of the project the peers. So the
+one, `SESSION` the session history, and `ROOM` or `SESSION` of any room of the project the peers
+(`followProjectRooms`; the stream tells these two of the other rooms too). So the
 Session tab and the session history have no Read again; the page still reads again right after
 its own writes. Not ported: the old Starting tab (a legacy
 container room's process log), Files, Web view, the Agents tab's Resume, Fork and plugins, the
