@@ -253,6 +253,19 @@ describe('AdhocActions', () => {
     expect(text()).toContain('fox is already removed.');
   });
 
+  it('says only that the agent is being removed when Keep it comes too late (qits-5852)', async () => {
+    const { press, answer, text } = render([
+      { ...fox, removal: { askedAt: '2026-12-29T10:00:00Z' } },
+    ]);
+    await press('Keep it');
+    const message =
+      'The agent is being removed: nothing of it was left, and its checkout goes now.';
+    await answer('DELETE', at('a1', '/removal'), { code: 'AGENT_REMOVED', message }, conflict);
+    expect(text()).toContain(message);
+    expect(text()).not.toContain('409');
+    expect(text()).not.toContain('still to be removed');
+  });
+
   it('says why an agent stayed after all (qits-5852)', () => {
     const { text, labels } = render([
       { ...fox, removal: { askedAt: '2026-12-29T10:00:00Z', keptBecause: 'it was stopped' } },

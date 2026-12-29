@@ -322,7 +322,9 @@ export class AdhocActions {
           .map(({ agent, refusal }) =>
             verb === 'keep' && refusal.status === 404
               ? `${nameOf(agent)} is already removed.`
-              : sentence(`${nameOf(agent)} ${NOT_DONE[verb]} — ${describeRefusal(refusal)}`),
+              : verb === 'keep' && refusal.code === 'AGENT_REMOVED' && refusal.message
+                ? sentence(refusal.message)
+                : sentence(`${nameOf(agent)} ${NOT_DONE[verb]} — ${describeRefusal(refusal)}`),
           )
           .join(' '),
       );
