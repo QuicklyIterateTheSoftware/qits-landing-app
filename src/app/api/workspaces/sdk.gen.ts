@@ -732,7 +732,7 @@ export const listProjectAgents = <ThrowOnError extends boolean = false>(options:
 /**
  * State every project agent a project wants
  *
- * Makes the project's agents the ones of the body (qits-4851): new ones are queued for the workspace they share, one left out is removed and its token deleted, and one whose token kind, context or work item changed starts again on a new token. An empty list stops the workspace. The work item of a refinement session may be of any project, which its token then names. An agent of the body that cannot be applied (a wrong name, state or token, a name given twice, a work item that is not there or cannot be looked up now) is skipped and logged, and the others are applied: a known agent of that name stays exactly as it is, and a new one is missing from the answer. With `endSession` an agent gets a new, empty conversation; it stays the same agent, with its token, its waits, its memory and what it still has to hear (qits-5513).
+ * Makes the project's agents the ones of the body (qits-4851): new ones are queued for the workspace they share, one left out is removed and its token deleted, and one whose token kind, context or work item changed starts again on a new token. An empty list stops the workspace. The work item of a refinement session may be of any project, which its token then names. An agent of the body that cannot be applied (a wrong name, state or token, a name given twice, a work item that is not there or cannot be looked up now) is skipped and logged, and the others are applied: a known agent of that name stays exactly as it is, and a new one is missing from the answer. With `endSession` an agent gets a new, empty conversation; it stays the same agent, with its token, its waits, its memory and what it still has to hear (qits-5513). `harness` says on which harness that conversation starts, and `force` in `endSession` that it starts at once (qits-5859).
  */
 export const putProjectAgents = <ThrowOnError extends boolean = false>(options: Options<PutProjectAgentsData, ThrowOnError>): RequestResult<PutProjectAgentsResponses, PutProjectAgentsErrors, ThrowOnError> => (options.client ?? client).put<PutProjectAgentsResponses, PutProjectAgentsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -767,7 +767,7 @@ export const listProjectAgentWaits = <ThrowOnError extends boolean = false>(opti
 /**
  * Declare what the project agent waits on, for one work item
  *
- * A selection waits for an event; no selection and a timeout is a timer. The close is announced as ProjectAgentWaitClosed.
+ * A selection waits for an event; no selection and a timeout is a timer.
  */
 export const createProjectAgentWait = <ThrowOnError extends boolean = false>(options: Options<CreateProjectAgentWaitData, ThrowOnError>): RequestResult<CreateProjectAgentWaitResponses, CreateProjectAgentWaitErrors, ThrowOnError> => (options.client ?? client).post<CreateProjectAgentWaitResponses, CreateProjectAgentWaitErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

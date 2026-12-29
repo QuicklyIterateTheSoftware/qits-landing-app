@@ -690,7 +690,7 @@ export const listProjectAgentsRequest = <ThrowOnError extends boolean = false>(o
 /**
  * State every project agent a project wants
  *
- * Makes the project's agents the ones of the body (qits-4851): new ones are queued for the workspace they share, one left out is removed and its token deleted, and one whose token kind, context or work item changed starts again on a new token. An empty list stops the workspace. The work item of a refinement session may be of any project, which its token then names. An agent of the body that cannot be applied (a wrong name, state or token, a name given twice, a work item that is not there or cannot be looked up now) is skipped and logged, and the others are applied: a known agent of that name stays exactly as it is, and a new one is missing from the answer. With `endSession` an agent gets a new, empty conversation; it stays the same agent, with its token, its waits, its memory and what it still has to hear (qits-5513).
+ * Makes the project's agents the ones of the body (qits-4851): new ones are queued for the workspace they share, one left out is removed and its token deleted, and one whose token kind, context or work item changed starts again on a new token. An empty list stops the workspace. The work item of a refinement session may be of any project, which its token then names. An agent of the body that cannot be applied (a wrong name, state or token, a name given twice, a work item that is not there or cannot be looked up now) is skipped and logged, and the others are applied: a known agent of that name stays exactly as it is, and a new one is missing from the answer. With `endSession` an agent gets a new, empty conversation; it stays the same agent, with its token, its waits, its memory and what it still has to hear (qits-5513). `harness` says on which harness that conversation starts, and `force` in `endSession` that it starts at once (qits-5859).
  */
 export const putProjectAgentsRequest = <ThrowOnError extends boolean = false>(options: Options<PutProjectAgentsData, ThrowOnError>): HttpRequest<PutProjectAgentsResponse> => (options?.client ?? client).requestOptions<PutProjectAgentsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -724,7 +724,7 @@ export const listProjectAgentWaitsRequest = <ThrowOnError extends boolean = fals
 /**
  * Declare what the project agent waits on, for one work item
  *
- * A selection waits for an event; no selection and a timeout is a timer. The close is announced as ProjectAgentWaitClosed.
+ * A selection waits for an event; no selection and a timeout is a timer.
  */
 export const createProjectAgentWaitRequest = <ThrowOnError extends boolean = false>(options: Options<CreateProjectAgentWaitData, ThrowOnError>): HttpRequest<CreateProjectAgentWaitResponse> => (options?.client ?? client).requestOptions<CreateProjectAgentWaitResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1634,7 +1634,7 @@ export const listProjectAgentsResource = <ThrowOnError extends boolean = false>(
 /**
  * State every project agent a project wants
  *
- * Makes the project's agents the ones of the body (qits-4851): new ones are queued for the workspace they share, one left out is removed and its token deleted, and one whose token kind, context or work item changed starts again on a new token. An empty list stops the workspace. The work item of a refinement session may be of any project, which its token then names. An agent of the body that cannot be applied (a wrong name, state or token, a name given twice, a work item that is not there or cannot be looked up now) is skipped and logged, and the others are applied: a known agent of that name stays exactly as it is, and a new one is missing from the answer. With `endSession` an agent gets a new, empty conversation; it stays the same agent, with its token, its waits, its memory and what it still has to hear (qits-5513).
+ * Makes the project's agents the ones of the body (qits-4851): new ones are queued for the workspace they share, one left out is removed and its token deleted, and one whose token kind, context or work item changed starts again on a new token. An empty list stops the workspace. The work item of a refinement session may be of any project, which its token then names. An agent of the body that cannot be applied (a wrong name, state or token, a name given twice, a work item that is not there or cannot be looked up now) is skipped and logged, and the others are applied: a known agent of that name stays exactly as it is, and a new one is missing from the answer. With `endSession` an agent gets a new, empty conversation; it stays the same agent, with its token, its waits, its memory and what it still has to hear (qits-5513). `harness` says on which harness that conversation starts, and `force` in `endSession` that it starts at once (qits-5859).
  */
 export const putProjectAgentsResource = <ThrowOnError extends boolean = false>(options: () => Options<PutProjectAgentsData, ThrowOnError> | undefined) => httpResource<PutProjectAgentsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1662,7 +1662,7 @@ export const listProjectAgentWaitsResource = <ThrowOnError extends boolean = fal
 /**
  * Declare what the project agent waits on, for one work item
  *
- * A selection waits for an event; no selection and a timeout is a timer. The close is announced as ProjectAgentWaitClosed.
+ * A selection waits for an event; no selection and a timeout is a timer.
  */
 export const createProjectAgentWaitResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateProjectAgentWaitData, ThrowOnError> | undefined) => httpResource<CreateProjectAgentWaitResponse>(() => {
     const opts = options ? options() : undefined;
