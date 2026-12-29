@@ -102,8 +102,8 @@ describe('ReleaseHistory', () => {
   });
   afterEach(() => page.viewport(800, 600));
 
-  async function render(width: number) {
-    await page.viewport(width, 1000);
+  async function render(width: number, height = 1000) {
+    await page.viewport(width, height);
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement;
@@ -168,7 +168,7 @@ describe('ReleaseHistory', () => {
   });
 
   it('stacks everything on a phone, nothing wider than the screen', async () => {
-    const { host, view } = await render(390);
+    const { host, view } = await render(390, 1400);
     await expect.element(view.getByText('2026.1009.3')).toBeVisible();
     expect(host.scrollWidth).toBeLessThanOrEqual(390);
     await expect.element(view).toMatchScreenshot('releases-phone', { kind: 'DATA' });

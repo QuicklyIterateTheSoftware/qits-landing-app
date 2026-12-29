@@ -86,7 +86,10 @@ describe('EpicBoard (screenshots)', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(async () => {
+    http.verify();
+    await page.viewport(800, 600);
+  });
 
   async function shown(state: string, qualifiedId: string, title: string) {
     const { element, harness } = await openRecordedWork(http, 'board', qualifiedId, state);
@@ -105,6 +108,7 @@ describe('EpicBoard (screenshots)', () => {
       await expect.element(page.elementLocator(element)).toMatchScreenshot(name, { kind: 'DATA' });
       return;
     }
+    await page.viewport(800, Math.max(600, Math.ceil(element.getBoundingClientRect().bottom) + 40));
     const parts: [string, Element | null][] = [
       ['bar', element.querySelector('app-epic-board header')],
       ['columns', element.querySelector('ui-board > div:first-child')],

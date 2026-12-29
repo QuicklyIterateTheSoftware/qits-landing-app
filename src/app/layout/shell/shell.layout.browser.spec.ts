@@ -367,7 +367,7 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('opens the sidebar from the burger on a narrow screen', async () => {
-    await page.viewport(400, 600);
+    await page.viewport(400, 800);
     const { fixture, layout } = await render();
     await userEvent.click(page.getByRole('button', { name: 'Navigation' }));
     fixture.detectChanges();

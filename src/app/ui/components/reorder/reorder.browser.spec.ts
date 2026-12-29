@@ -14,8 +14,14 @@ import { REORDER, type ReorderMove } from './reorder';
   styles: [
     '.tall { height: 1200px; align-items: flex-end; padding-bottom: 8px; }',
     ':host(.pane) { height: 300px; margin: 100px 0 1000px; overflow-y: auto; }',
+    ':host(.viewport) { height: 100vh; overflow-y: auto; }',
   ],
-  host: { class: 'block p-4', '[class.pane]': 'pane()', '[style.padding-left.px]': 'indent()' },
+  host: {
+    class: 'block p-4',
+    '[class.pane]': 'pane()',
+    '[class.viewport]': 'viewport()',
+    '[style.padding-left.px]': 'indent()',
+  },
   template: `
     <ul
       uiReorderList
@@ -52,6 +58,8 @@ class Rows {
   readonly tall = input<number | null>(null);
   /** Whether the list scrolls in a pane of its own instead of the document. */
   readonly pane = input(false);
+  /** Whether the list scrolls inside a viewport-sized box, keeping `document.body` inside the viewport. */
+  readonly viewport = input(false);
   readonly moves: ReorderMove[] = [];
   cancels = 0;
   rows() {
@@ -70,9 +78,11 @@ describe('Reorder (browser)', () => {
     indent: number | null = null,
     tall: number | null = null,
     pane = false,
+    viewport = false,
   ) {
     const fixture = TestBed.createComponent(Rows);
     fixture.componentRef.setInput('pane', pane);
+    fixture.componentRef.setInput('viewport', viewport);
     fixture.componentRef.setInput('count', count);
     fixture.componentRef.setInput('indent', indent);
     fixture.componentRef.setInput('tall', tall);
@@ -300,10 +310,10 @@ describe('Reorder (browser)', () => {
   });
 
   it('arms the cancel when a finger drags left, and a release then puts the page back', async () => {
-    const view = await render(30, 160);
+    const view = await render(30, 160, null, false, true);
     const start = await fingerPickUp(view, 2, 100);
     await frames();
-    expect(window.scrollY).toBe(100);
+    expect(view.root.scrollTop).toBe(100);
     const label = () => clone()!.querySelector<HTMLElement>('[data-reorder-cancel]')!;
     await commands.touch('move', start.x - 80, start.y + 100, 4);
     await frames();
@@ -319,7 +329,7 @@ describe('Reorder (browser)', () => {
     expect(view.host.moves).toEqual([]);
     expect(view.host.cancels).toBe(1);
     expect(view.root.querySelector('[aria-live]')?.textContent).toBe('Move of Row 3 cancelled.');
-    expect(window.scrollY).toBe(0);
+    expect(view.root.scrollTop).toBe(0);
     view.expectClean();
   });
 
@@ -352,13 +362,13 @@ describe('Reorder (browser)', () => {
   });
 
   it('draws the marker in the gap under the clone, and hides it over the own slot', async () => {
-    const view = await render(30);
-    window.scrollTo(0, 200);
+    const view = await render(30, null, null, false, true);
+    view.root.scrollTop = 200;
     const marker = () => document.querySelector<HTMLElement>('[data-reorder-marker]')!;
     const start = await fingerPickUp(view, 8, 0);
     await commands.touch('move', start.x, start.y - 100, 4);
     await frames();
-    expect(window.scrollY).toBe(100);
+    expect(view.root.scrollTop).toBe(100);
     // Row 9's middle is now over row 6's: it would land between rows 6 and 7.
     expect(marker().style.display).not.toBe('none');
     expect(marker().style.top).toBe(`${view.gap(6) - 1}px`);
@@ -367,24 +377,24 @@ describe('Reorder (browser)', () => {
       .toMatchScreenshot('reorder-touch-marker', { kind: 'DATA' });
     await commands.touch('move', start.x, start.y, 4);
     await frames();
-    expect(window.scrollY).toBe(200);
+    expect(view.root.scrollTop).toBe(200);
     expect(marker().style.display).toBe('none');
     await commands.touch('move', start.x, start.y - 100, 4);
     await commands.touch('up', start.x, start.y - 100);
     expect(view.host.moves).toEqual([{ from: 8, to: 6 }]);
-    expect(window.scrollY).toBe(100);
+    expect(view.root.scrollTop).toBe(100);
     view.expectClean();
   });
 
   it('shifts the rows down at the top of the page, so the first slot is reached', async () => {
-    const view = await render(30);
+    const view = await render(30, null, null, false, true);
     const at = view.items[5].getBoundingClientRect();
     const middle = at.top + at.height / 2;
     const start = await fingerPickUp(view, 5, 0);
     // Into the top edge band: the page cannot scroll up, so the rows come down instead.
     await commands.touch('move', start.x, 20, 6);
     await frames(30);
-    expect(window.scrollY).toBe(0);
+    expect(view.root.scrollTop).toBe(0);
     // Just far enough: the first row's top 1px below the clone's middle.
     expect(view.items[0].getBoundingClientRect().top).toBe(middle + 1);
     expect(view.items[29].style.transform).toBe(view.items[0].style.transform);

@@ -33,6 +33,8 @@ class View {
 }
 
 describe('TestList (screenshots)', () => {
+  afterEach(() => page.viewport(800, 600));
+
   function render(open = '') {
     const fixture = TestBed.createComponent(View);
     fixture.componentInstance.open.set(open);
@@ -43,6 +45,7 @@ describe('TestList (screenshots)', () => {
   }
 
   it('shows the failed tests first, the open one with what it wrote, and the suites', async () => {
+    await page.viewport(800, 800);
     const { view } = render(ROWS[1].key);
     await view.getByText('Suites (250)').click();
     await expect.element(view.getByRole('list', { name: 'Suites' })).toBeVisible();

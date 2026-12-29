@@ -71,9 +71,10 @@ describe('WorkList (screenshots)', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     vi.useRealTimers();
     http.verify();
+    await page.viewport(800, 600);
   });
 
   async function shown(view: WorkListView, state: string) {
@@ -112,6 +113,7 @@ describe('WorkList (screenshots)', () => {
   });
 
   it('the Archive: Done and Dropped mixed', async () => {
+    await page.viewport(800, 900);
     const { locator: list } = await shown('archive', EVERY_STATUS);
     await expect.element(list).toMatchTextContent('Done ticket');
     await expect.element(list).toMatchTextContent('Dropped epic');

@@ -84,7 +84,10 @@ describe('EpicCard (screenshots)', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(async () => {
+    http.verify();
+    await page.viewport(800, 600);
+  });
 
   async function shown(state: string, qualifiedId: string, title: string) {
     const { element, harness } = await openRecordedWork(http, 'board', qualifiedId, state);
@@ -224,6 +227,7 @@ describe('EpicCard (screenshots)', () => {
   });
 
   it('with workspaces: a tag in the lane, at a feature’s title, a bubble on a task', async () => {
+    await page.viewport(800, 800);
     // qits-workspaces' "a project with workspaces bound to work items" shares the "… in detail"
     // seed: the epic, its PDF feature and the CSV task "Download button …" have an ACTIVE one.
     const { element, locator, harness } = await shown(

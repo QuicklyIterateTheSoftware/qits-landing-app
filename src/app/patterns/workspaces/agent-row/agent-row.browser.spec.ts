@@ -56,7 +56,10 @@ describe('AgentRow (screenshots)', () => {
     });
   });
 
-  afterEach(() => vi.useRealTimers());
+  afterEach(async () => {
+    vi.useRealTimers();
+    await page.viewport(800, 600);
+  });
 
   /** The recorded agents' rows. */
   async function shown() {
@@ -72,6 +75,7 @@ describe('AgentRow (screenshots)', () => {
   }
 
   it('rows', async () => {
+    await page.viewport(800, 800);
     const { locator } = await shown();
     await expect.element(locator.getByRole('link', { name: 'contract-00000001-9' })).toBeVisible();
     await commands.parkPointer();
