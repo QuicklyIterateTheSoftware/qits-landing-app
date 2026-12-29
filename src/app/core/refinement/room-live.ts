@@ -5,7 +5,7 @@ import { followSubject, LiveChanges, type Followed } from '$core/events/live-sub
 import { rowsAsEvents } from '$core/events/row-events';
 import { PROJECTS_LIVE_PATH } from '$core/projects/projects-live';
 import type { Reloadable } from '$core/resources/owed-reload';
-import { isRoomChange, ROOM_EVENTS, type RoomChangeKind } from './room-events';
+import { isRoomChange, ROOM_EVENTS, roomChangeKind, type RoomChangeKind } from './room-events';
 
 /** A refinement room as its live stream tells it: each row as a `RefinementRoomChanged`. */
 export type RoomLive = Signal<Followed<LiveChanges<QitsDomainEvent>> | undefined>;
@@ -44,5 +44,20 @@ export function followRoomChanges(
 ): void {
   followChanged(live, resource, (rows) =>
     rows.some((row) => isRoomChange(row, kinds, roomId(), item?.())),
+  );
+}
+
+/**
+ * Reads `resource`, a list of the project's rooms, again when the stream says that one of `kinds` of any
+ * of them changed. A room's stream tells of the project's other rooms only when they open, go or
+ * change their session.
+ */
+export function followProjectRooms(
+  live: RoomLive,
+  resource: Reloadable,
+  kinds: readonly string[],
+): void {
+  followChanged(live, resource, (rows) =>
+    rows.some((row) => kinds.includes(roomChangeKind(row) ?? '')),
   );
 }

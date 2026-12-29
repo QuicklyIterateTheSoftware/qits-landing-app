@@ -35,7 +35,12 @@ import {
   roomRefresh,
   type RoomChangeKind,
 } from '$core/refinement/room-events';
-import { followRoom, followRoomChanges, ROOM_LIVE } from '$core/refinement/room-live';
+import {
+  followProjectRooms,
+  followRoom,
+  followRoomChanges,
+  ROOM_LIVE,
+} from '$core/refinement/room-live';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { SelectedProject } from '$core/projects/selected-project';
 import type { PeerRoom } from '$core/refinement/refinement.consumes';
@@ -119,8 +124,9 @@ const PEER_CHANGES: readonly RoomChangeKind[] = ['ROOM', 'SESSION'];
  * opened or discarded elsewhere is matched by the item's qualified id), so the session's state shows
  * and the chat attaches to the new command; `IMAGES` the images; `DRAFT` the Chat tab's draft,
  * `DESIGNS` the Designs tab's list, `SESSION` the session history (each in its pattern); `ROOM` and
- * `SESSION` the peers. While there is no stream (`isAway`) the event `RefinementRoomChanged` says the
- * same (qits-3088); of the other rooms, which the stream does not tell of, always. The
+ * `SESSION`, of whichever room of the project, the peers. While there is no stream (`isAway`) the event
+ * `RefinementRoomChanged` says the same (qits-3088), if the service still sends it; of the other rooms
+ * always, for a service whose stream does not tell of them yet. The
  * page still reads again right after its own writes, which do not wait for their event. Not ported: the old room's Starting tab (a legacy container room's
  * process log; a session room has none), its Files and Web view (a legacy container room's), the
  * Agents tab's Resume, Fork and plugins, and the prompt rewrite (for a session room the old page
@@ -545,7 +551,7 @@ export class RefinementRoomPage {
     if (!this.browser) return;
     const [room, item] = [() => this.roomId(), () => this.itemRef()];
     followRoomChanges(this.live, this.roomRead, SHOWN_CHANGES, room, item);
-    followRoomChanges(this.live, this.peers, PEER_CHANGES, room, item);
+    followProjectRooms(this.live, this.peers, PEER_CHANGES);
     followRoomChanges(this.live, this.images, ['IMAGES'], room);
     this.archetypes.want();
     // Entering the room asks for its session once, unless it runs or is on its way.
