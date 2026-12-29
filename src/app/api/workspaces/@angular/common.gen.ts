@@ -9,7 +9,7 @@ import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, Ca
 /**
  * List your ad-hoc agents
  *
- * The live agents the caller leads, newest first, each with its workspace, session and open work items. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * The live agents the caller leads, newest first, each with its workspace, session and open work items. Only a person signed in with the qits CLI, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const listAdhocAgentsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListAdhocAgentsData, ThrowOnError>): HttpRequest<ListAdhocAgentsResponse> => (options?.client ?? client).requestOptions<ListAdhocAgentsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -21,7 +21,7 @@ export const listAdhocAgentsRequest = <ThrowOnError extends boolean = false>(opt
 /**
  * Create an ad-hoc agent
  *
- * Creates an agent in a new workspace, or in one of the caller's, and makes sure the workspace has a lease. Its work item may be of any project; the agent works in the project it is created in. While runtimeStatus is QUEUED the caller claims leaseId (POST /workspaces/api/adhoc/leases/{leaseId}/claim) and starts the container; the agent's harness starts once the daemon is connected. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * Creates an agent in a new workspace, or in one of the caller's, and makes sure the workspace has a lease. Its work item may be of any project; the agent works in the project it is created in. While runtimeStatus is QUEUED the caller claims leaseId (POST /workspaces/api/adhoc/leases/{leaseId}/claim) and starts the container; the agent's harness starts once the daemon is connected. Only a person signed in with the qits CLI, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const createAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<CreateAdhocAgentData, ThrowOnError>): HttpRequest<CreateAdhocAgentResponse> => (options?.client ?? client).requestOptions<CreateAdhocAgentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -33,7 +33,7 @@ export const createAdhocAgentRequest = <ThrowOnError extends boolean = false>(op
 /**
  * Remove an ad-hoc agent
  *
- * Removes the agent and its worktree; the workspace goes with its last agent. Without force it is refused while work would be lost, or while that cannot be checked. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
+ * Removes the agent and its worktree; the workspace goes with its last agent. Without force it is refused while work would be lost, or while that cannot be checked. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const removeAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<RemoveAdhocAgentData, ThrowOnError>): HttpRequest<RemoveAdhocAgentResponse> => (options?.client ?? client).requestOptions<RemoveAdhocAgentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -45,7 +45,7 @@ export const removeAdhocAgentRequest = <ThrowOnError extends boolean = false>(op
 /**
  * Read one of your ad-hoc agents
  *
- * One agent the caller leads. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * One agent the caller leads. Only a person signed in with the qits CLI, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const getAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<GetAdhocAgentData, ThrowOnError>): HttpRequest<GetAdhocAgentResponse> => (options?.client ?? client).requestOptions<GetAdhocAgentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -57,7 +57,7 @@ export const getAdhocAgentRequest = <ThrowOnError extends boolean = false>(optio
 /**
  * Call off the removal of an ad-hoc agent
  *
- * Ends what resolveAdhocRemoval began: the agent stays, and is told so when it has heard of the removal. It also clears why an earlier one ended. Without a removal nothing changes. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
+ * Ends what resolveAdhocRemoval began: the agent stays, and is told so when it has heard of the removal. It also clears why an earlier one ended. Without a removal nothing changes. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const keepAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<KeepAdhocAgentData, ThrowOnError>): HttpRequest<KeepAdhocAgentResponse> => (options?.client ?? client).requestOptions<KeepAdhocAgentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -69,7 +69,7 @@ export const keepAdhocAgentRequest = <ThrowOnError extends boolean = false>(opti
 /**
  * Remove an ad-hoc agent once it has resolved its leftover work
  *
- * Removes the agent at once when nothing of it would be lost. Else the agent is told what was found, and to push or discard it; once it is idle and nothing is left, it is removed without another question, as removeAdhocAgent does. If something is still left after its turn, or it cannot be asked, it stays, and its removal.keptBecause says why. Asked again while it goes on, nothing changes. A message of its leader, or keepAdhocAgent, calls it off. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
+ * Removes the agent at once when nothing of it would be lost. Else the agent is told what was found, and to push or discard it; once it is idle and nothing is left, it is removed without another question, as removeAdhocAgent does. If something is still left after its turn, or it cannot be asked, it stays, and its removal.keptBecause says why. Asked again while it goes on, nothing changes. A message of its leader, or keepAdhocAgent, calls it off. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const resolveAdhocRemovalRequest = <ThrowOnError extends boolean = false>(options: Options<ResolveAdhocRemovalData, ThrowOnError>): HttpRequest<ResolveAdhocRemovalResponse> => (options?.client ?? client).requestOptions<ResolveAdhocRemovalResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -81,7 +81,7 @@ export const resolveAdhocRemovalRequest = <ThrowOnError extends boolean = false>
 /**
  * Start an ad-hoc agent again
  *
- * Brings a stopped agent back on its session, and makes sure its workspace has a lease to claim. An agent that runs is left alone. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * Brings a stopped agent back on its session, and makes sure its workspace has a lease to claim. An agent that runs is left alone. Only a person signed in with the qits CLI, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const startAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<StartAdhocAgentData, ThrowOnError>): HttpRequest<StartAdhocAgentResponse> => (options?.client ?? client).requestOptions<StartAdhocAgentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -93,7 +93,7 @@ export const startAdhocAgentRequest = <ThrowOnError extends boolean = false>(opt
 /**
  * Stop an ad-hoc agent
  *
- * Stops the agent's harness; its worktree and session stay. The workspace's lease ends with its last running agent. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
+ * Stops the agent's harness; its worktree and session stay. The workspace's lease ends with its last running agent. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const stopAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<StopAdhocAgentData, ThrowOnError>): HttpRequest<StopAdhocAgentResponse> => (options?.client ?? client).requestOptions<StopAdhocAgentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1065,7 +1065,7 @@ export const endWorkerRequest = <ThrowOnError extends boolean = false>(options: 
 /**
  * List your ad-hoc agents
  *
- * The live agents the caller leads, newest first, each with its workspace, session and open work items. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * The live agents the caller leads, newest first, each with its workspace, session and open work items. Only a person signed in with the qits CLI, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const listAdhocAgentsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListAdhocAgentsData, ThrowOnError> | undefined) => httpResource<ListAdhocAgentsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1075,7 +1075,7 @@ export const listAdhocAgentsResource = <ThrowOnError extends boolean = false>(op
 /**
  * Create an ad-hoc agent
  *
- * Creates an agent in a new workspace, or in one of the caller's, and makes sure the workspace has a lease. Its work item may be of any project; the agent works in the project it is created in. While runtimeStatus is QUEUED the caller claims leaseId (POST /workspaces/api/adhoc/leases/{leaseId}/claim) and starts the container; the agent's harness starts once the daemon is connected. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * Creates an agent in a new workspace, or in one of the caller's, and makes sure the workspace has a lease. Its work item may be of any project; the agent works in the project it is created in. While runtimeStatus is QUEUED the caller claims leaseId (POST /workspaces/api/adhoc/leases/{leaseId}/claim) and starts the container; the agent's harness starts once the daemon is connected. Only a person signed in with the qits CLI, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const createAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateAdhocAgentData, ThrowOnError> | undefined) => httpResource<CreateAdhocAgentResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1085,7 +1085,7 @@ export const createAdhocAgentResource = <ThrowOnError extends boolean = false>(o
 /**
  * Remove an ad-hoc agent
  *
- * Removes the agent and its worktree; the workspace goes with its last agent. Without force it is refused while work would be lost, or while that cannot be checked. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
+ * Removes the agent and its worktree; the workspace goes with its last agent. Without force it is refused while work would be lost, or while that cannot be checked. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const removeAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<RemoveAdhocAgentData, ThrowOnError> | undefined) => httpResource<RemoveAdhocAgentResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1095,7 +1095,7 @@ export const removeAdhocAgentResource = <ThrowOnError extends boolean = false>(o
 /**
  * Read one of your ad-hoc agents
  *
- * One agent the caller leads. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * One agent the caller leads. Only a person signed in with the qits CLI, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const getAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<GetAdhocAgentData, ThrowOnError> | undefined) => httpResource<GetAdhocAgentResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1105,7 +1105,7 @@ export const getAdhocAgentResource = <ThrowOnError extends boolean = false>(opti
 /**
  * Call off the removal of an ad-hoc agent
  *
- * Ends what resolveAdhocRemoval began: the agent stays, and is told so when it has heard of the removal. It also clears why an earlier one ended. Without a removal nothing changes. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
+ * Ends what resolveAdhocRemoval began: the agent stays, and is told so when it has heard of the removal. It also clears why an earlier one ended. Without a removal nothing changes. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const keepAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<KeepAdhocAgentData, ThrowOnError> | undefined) => httpResource<KeepAdhocAgentResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1115,7 +1115,7 @@ export const keepAdhocAgentResource = <ThrowOnError extends boolean = false>(opt
 /**
  * Remove an ad-hoc agent once it has resolved its leftover work
  *
- * Removes the agent at once when nothing of it would be lost. Else the agent is told what was found, and to push or discard it; once it is idle and nothing is left, it is removed without another question, as removeAdhocAgent does. If something is still left after its turn, or it cannot be asked, it stays, and its removal.keptBecause says why. Asked again while it goes on, nothing changes. A message of its leader, or keepAdhocAgent, calls it off. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
+ * Removes the agent at once when nothing of it would be lost. Else the agent is told what was found, and to push or discard it; once it is idle and nothing is left, it is removed without another question, as removeAdhocAgent does. If something is still left after its turn, or it cannot be asked, it stays, and its removal.keptBecause says why. Asked again while it goes on, nothing changes. A message of its leader, or keepAdhocAgent, calls it off. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const resolveAdhocRemovalResource = <ThrowOnError extends boolean = false>(options: () => Options<ResolveAdhocRemovalData, ThrowOnError> | undefined) => httpResource<ResolveAdhocRemovalResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1125,7 +1125,7 @@ export const resolveAdhocRemovalResource = <ThrowOnError extends boolean = false
 /**
  * Start an ad-hoc agent again
  *
- * Brings a stopped agent back on its session, and makes sure its workspace has a lease to claim. An agent that runs is left alone. Only a person signed in with the qits CLI, and only for the agents they lead.
+ * Brings a stopped agent back on its session, and makes sure its workspace has a lease to claim. An agent that runs is left alone. Only a person signed in with the qits CLI, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const startAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<StartAdhocAgentData, ThrowOnError> | undefined) => httpResource<StartAdhocAgentResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1135,7 +1135,7 @@ export const startAdhocAgentResource = <ThrowOnError extends boolean = false>(op
 /**
  * Stop an ad-hoc agent
  *
- * Stops the agent's harness; its worktree and session stay. The workspace's lease ends with its last running agent. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead.
+ * Stops the agent's harness; its worktree and session stay. The workspace's lease ends with its last running agent. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const stopAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<StopAdhocAgentData, ThrowOnError> | undefined) => httpResource<StopAdhocAgentResponse>(() => {
     const opts = options ? options() : undefined;

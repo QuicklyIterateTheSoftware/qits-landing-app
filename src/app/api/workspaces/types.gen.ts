@@ -102,6 +102,10 @@ export type AgentDto = {
      */
     host?: string;
     /**
+     * Who started this ad-hoc agent, as a record only: `agent:<id>` for an admin agent, else the person's qits-idp subject. Left out for any other agent, and for one from before this was written down.
+     */
+    startedBy?: string;
+    /**
      * Why its workspace runs without the agent configuration: the agent has none of its configured prompts and MCP servers until the workspace is stopped and started again. Left out when the workspace has the configuration.
      */
     agentConfigurationError?: string;
@@ -309,7 +313,7 @@ export type AdhocRemoval = {
 
 export type CreateAdhocAgentRequest = {
     /**
-     * Make an admin agent: its token also holds qits:admin-agent, for as long as the agent exists. Only a person with qits:admin may ask. It may share a workspace with other agents, and agents of one workspace can read each other's token.
+     * Make an admin agent: its token also holds qits:admin-agent, for as long as the agent exists. Only a person with qits:admin or an admin agent may ask. It may share a workspace with other agents, and agents of one workspace can read each other's token.
      */
     admin?: boolean;
     /**
@@ -321,7 +325,7 @@ export type CreateAdhocAgentRequest = {
      */
     name?: string;
     /**
-     * Your ad-hoc workspace to put the agent in, by its id or label (ws-18). Left out: a new one.
+     * Your ad-hoc workspace to put the agent in, by its id or label (ws-18). Left out: a new one, or for an admin agent the one it runs in, the only one it may name.
      */
     workspaceId?: string;
     /**
@@ -1834,7 +1838,7 @@ export type ListAdhocAgentsErrors = {
      */
     401: unknown;
     /**
-     * ADHOC_PERSON_ONLY: not a person's own CLI sign-in. ADHOC_NOT_LEADER: another person leads it.
+     * ADHOC_PERSON_ONLY: neither a person's own CLI sign-in nor an admin agent. ADHOC_NOT_LEADER: another person leads it. ADHOC_OTHER_WORKSPACE: an admin agent asks for one outside its own workspace.
      */
     403: ApiError;
 };
@@ -1867,7 +1871,7 @@ export type CreateAdhocAgentErrors = {
      */
     401: unknown;
     /**
-     * ADHOC_PERSON_ONLY: not a person's own CLI sign-in. ADHOC_NOT_LEADER: another person leads it. ADHOC_ADMIN_ONLY: admin without qits:admin.
+     * ADHOC_PERSON_ONLY: neither a person's own CLI sign-in nor an admin agent. ADHOC_NOT_LEADER: another person leads it. ADHOC_OTHER_WORKSPACE: an admin agent asks for one outside its own workspace. ADHOC_ADMIN_ONLY: a person without qits:admin asks for an admin agent.
      */
     403: ApiError;
     /**
@@ -1875,7 +1879,7 @@ export type CreateAdhocAgentErrors = {
      */
     404: ApiError;
     /**
-     * ADHOC_NAME_TAKEN: the name is used, or too close to another agent's. ADHOC_WORKSPACE_OF_OTHER_PROJECT. ADHOC_STILL_STOPPING. ADHOC_LEADER_GONE: the caller was deleted at qits-idp, so the agent gets no token; none is created.
+     * ADHOC_NAME_TAKEN: the name is used, or too close to another agent's. ADHOC_WORKSPACE_OF_OTHER_PROJECT. ADHOC_WORKSPACE_FULL: an admin agent asks, and its workspace has 10 agents. ADHOC_WORKSPACE_STOPPED: an admin agent asks, and its workspace is not up. ADHOC_STILL_STOPPING. ADHOC_LEADER_GONE: the caller was deleted at qits-idp, so the agent gets no token; none is created.
      */
     409: ApiError;
     /**
@@ -1930,7 +1934,7 @@ export type RemoveAdhocAgentErrors = {
      */
     401: unknown;
     /**
-     * ADHOC_PERSON_ONLY: not a person's own sign-in. ADHOC_NOT_LEADER: another person leads it.
+     * ADHOC_PERSON_ONLY: neither a person's own sign-in nor an admin agent. ADHOC_NOT_LEADER: another person leads it. ADHOC_OTHER_WORKSPACE: an admin agent asks for one outside its own workspace.
      */
     403: ApiError;
     /**
@@ -1938,7 +1942,7 @@ export type RemoveAdhocAgentErrors = {
      */
     404: ApiError;
     /**
-     * The worktree holds work that is not pushed, or the agent is busy, or its daemon cannot be asked. Send force=true to remove it anyway.
+     * The worktree holds work that is not pushed, or the agent is busy, or its daemon cannot be asked. Send force=true to remove it anyway. ADHOC_ITSELF: an admin agent asks to remove itself; force does not help.
      */
     409: ApiError;
 };
@@ -1972,7 +1976,7 @@ export type GetAdhocAgentErrors = {
      */
     401: unknown;
     /**
-     * ADHOC_PERSON_ONLY: not a person's own CLI sign-in. ADHOC_NOT_LEADER: another person leads it.
+     * ADHOC_PERSON_ONLY: neither a person's own CLI sign-in nor an admin agent. ADHOC_NOT_LEADER: another person leads it. ADHOC_OTHER_WORKSPACE: an admin agent asks for one outside its own workspace.
      */
     403: ApiError;
     /**
@@ -2014,7 +2018,7 @@ export type KeepAdhocAgentErrors = {
      */
     401: unknown;
     /**
-     * ADHOC_PERSON_ONLY: not a person's own sign-in. ADHOC_NOT_LEADER: another person leads it.
+     * ADHOC_PERSON_ONLY: neither a person's own sign-in nor an admin agent. ADHOC_NOT_LEADER: another person leads it. ADHOC_OTHER_WORKSPACE: an admin agent asks for one outside its own workspace.
      */
     403: ApiError;
     /**
@@ -2022,7 +2026,7 @@ export type KeepAdhocAgentErrors = {
      */
     404: ApiError;
     /**
-     * The name names several agents.
+     * The name names several agents. ADHOC_ITSELF: an admin agent asks for itself.
      */
     409: ApiError;
 };
@@ -2056,7 +2060,7 @@ export type ResolveAdhocRemovalErrors = {
      */
     401: unknown;
     /**
-     * ADHOC_PERSON_ONLY: not a person's own sign-in. ADHOC_NOT_LEADER: another person leads it.
+     * ADHOC_PERSON_ONLY: neither a person's own sign-in nor an admin agent. ADHOC_NOT_LEADER: another person leads it. ADHOC_OTHER_WORKSPACE: an admin agent asks for one outside its own workspace.
      */
     403: ApiError;
     /**
@@ -2064,7 +2068,7 @@ export type ResolveAdhocRemovalErrors = {
      */
     404: ApiError;
     /**
-     * ADHOC_CANNOT_RESOLVE: it has work that is not pushed, and is stopped or waits for a usage limit, so it cannot resolve it. AGENT_DAEMON_UNREACHABLE: its daemon cannot be asked. Nothing is changed.
+     * ADHOC_CANNOT_RESOLVE: it has work that is not pushed, and is stopped or waits for a usage limit, so it cannot resolve it. AGENT_DAEMON_UNREACHABLE: its daemon cannot be asked. ADHOC_ITSELF: an admin agent asks for itself. Nothing is changed.
      */
     409: ApiError;
 };
@@ -2098,7 +2102,7 @@ export type StartAdhocAgentErrors = {
      */
     401: unknown;
     /**
-     * ADHOC_PERSON_ONLY: not a person's own CLI sign-in. ADHOC_NOT_LEADER: another person leads it. ADHOC_ADMIN_ONLY: an admin agent, and its leader no longer has qits:admin.
+     * ADHOC_PERSON_ONLY: neither a person's own CLI sign-in nor an admin agent. ADHOC_NOT_LEADER: another person leads it. ADHOC_OTHER_WORKSPACE: an admin agent asks for one outside its own workspace. ADHOC_ADMIN_ONLY: an admin agent, and its leader no longer has qits:admin.
      */
     403: ApiError;
     /**
@@ -2106,7 +2110,7 @@ export type StartAdhocAgentErrors = {
      */
     404: ApiError;
     /**
-     * ADHOC_STILL_STOPPING: the workspace's last container is still stopping; ask again in a moment. ADHOC_LEADER_GONE: the caller was deleted at qits-idp, so the agent gets no token and does not start.
+     * ADHOC_STILL_STOPPING: the workspace's last container is still stopping; ask again in a moment. ADHOC_LEADER_GONE: the caller was deleted at qits-idp, so the agent gets no token and does not start. ADHOC_ITSELF: an admin agent asks to start itself. ADHOC_WORKSPACE_STOPPED: an admin agent asks, and its workspace is not up.
      */
     409: ApiError;
     /**
@@ -2153,7 +2157,7 @@ export type StopAdhocAgentErrors = {
      */
     401: unknown;
     /**
-     * ADHOC_PERSON_ONLY: not a person's own sign-in. ADHOC_NOT_LEADER: another person leads it.
+     * ADHOC_PERSON_ONLY: neither a person's own sign-in nor an admin agent. ADHOC_NOT_LEADER: another person leads it. ADHOC_OTHER_WORKSPACE: an admin agent asks for one outside its own workspace.
      */
     403: ApiError;
     /**
@@ -2161,7 +2165,7 @@ export type StopAdhocAgentErrors = {
      */
     404: ApiError;
     /**
-     * ADHOC_OTHER_RUN: the run that command names is over, and the agent was started again; nothing is stopped. Else it cannot be done now, or the name names several.
+     * ADHOC_OTHER_RUN: the run that command names is over, and the agent was started again; nothing is stopped. ADHOC_ITSELF: an admin agent asks to stop itself. Else it cannot be done now, or the name names several.
      */
     409: ApiError;
 };
