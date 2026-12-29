@@ -10,7 +10,11 @@ import { provideHeyApiClient } from '../../api/githost/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
 import { addGoldenInteraction, exampleQuery } from '@qits/angular/testing';
 import { assertPactPart } from '../../../testing/pact-part';
-import { githostGoldenMasters as masters, heldBy } from '../../../testing/golden-masters';
+import {
+  githostGoldenMasters as masters,
+  heldBy,
+  singleQueryValue,
+} from '../../../testing/golden-masters';
 import {
   BRANCH_COMMITS,
   COMMIT_CHANGES,
@@ -103,7 +107,7 @@ describe('qits-landing-app → qits-githost-goservice pact: code history', () =>
   it('show-branch-commits: the Commits page lists a branch’s commits', () =>
     given('show-branch-commits', STATES.commits, BRANCH_COMMITS).executeTest(async (server) => {
       const op = masters.operation(STATES.commits, 'listBranchCommits');
-      const { branch } = exampleQuery(op);
+      const branch = singleQueryValue(exampleQuery(op)['branch']);
       const { error, data } = await at(server.url, () =>
         BRANCH_COMMITS.fetch({
           path: { repoId: op.params['repoName'] },
@@ -133,7 +137,7 @@ describe('qits-landing-app → qits-githost-goservice pact: code history', () =>
   it('show-commit-changes: one file’s patch in a commit', () =>
     given('show-commit-changes', STATES.commits, COMMIT_FILE_DIFF).executeTest(async (server) => {
       const op = masters.operation(STATES.commits, 'getCommitFileDiff');
-      const { path } = exampleQuery(op);
+      const path = singleQueryValue(exampleQuery(op)['path']);
       const { error, data } = await at(server.url, () =>
         COMMIT_FILE_DIFF.fetch({
           path: { repoId: op.params['repoName'], commitHash: op.params['commit'] },

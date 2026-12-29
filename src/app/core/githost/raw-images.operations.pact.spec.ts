@@ -9,7 +9,7 @@ import { client as githostClient } from '../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../api/githost/client/client.gen';
 import { addGoldenInteraction, exampleQuery } from '@qits/angular/testing';
 import { assertPactPart } from '../../../testing/pact-part';
-import { githostGoldenMasters as masters } from '../../../testing/golden-masters';
+import { githostGoldenMasters as masters, singleQueryValue } from '../../../testing/golden-masters';
 import { RAW_FILE, rawImageParams } from './raw-images.operations';
 
 /**
@@ -77,7 +77,9 @@ describe('qits-landing-app → qits-githost-service pact: raw images', () => {
       consumes: RAW_FILE.consumes,
       response: { contentType: 'image/png', body: png },
     }).executeTest(async (server) => {
-      const { rev, path } = exampleQuery(op);
+      const query = exampleQuery(op);
+      const rev = singleQueryValue(query['rev']);
+      const path = singleQueryValue(query['path']);
       const { data, error } = await at(server.url, () =>
         RAW_FILE.fetch(
           rawImageParams(

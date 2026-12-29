@@ -10,7 +10,11 @@ import { provideHeyApiClient } from '../../api/githost/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
 import { addGoldenInteraction, exampleQuery } from '@qits/angular/testing';
 import { assertPactPart } from '../../../testing/pact-part';
-import { githostGoldenMasters as masters, isRecorded } from '../../../testing/golden-masters';
+import {
+  githostGoldenMasters as masters,
+  isRecorded,
+  singleQueryValue,
+} from '../../../testing/golden-masters';
 import { asBranches, asFile, asTags, asTree } from './code';
 import { LIST_READABLE_REPOSITORIES } from './code.consumes';
 import {
@@ -139,7 +143,7 @@ describe('qits-landing-app → qits-githost-service pact: code', () => {
   it('show-repository-tree: the Code page draws the tree at a rev', () =>
     given('show-repository-tree', STATES.files, REPOSITORY_TREE).executeTest(async (server) => {
       const op = masters.operation(STATES.files, 'getRepositoryTree');
-      const { rev } = exampleQuery(op);
+      const rev = singleQueryValue(exampleQuery(op)['rev']);
       const { error, data } = await at(server.url, () =>
         REPOSITORY_TREE.fetch({
           path: { repoId: op.params['repoName'] },
@@ -153,7 +157,9 @@ describe('qits-landing-app → qits-githost-service pact: code', () => {
   it('show-repository-file: the Code page shows the chosen file', () =>
     given('show-repository-file', STATES.files, REPOSITORY_FILE).executeTest(async (server) => {
       const op = masters.operation(STATES.files, 'getRepositoryFile');
-      const { rev, path } = exampleQuery(op);
+      const query = exampleQuery(op);
+      const rev = singleQueryValue(query['rev']);
+      const path = singleQueryValue(query['path']);
       const { error, data } = await at(server.url, () =>
         REPOSITORY_FILE.fetch({
           path: { repoId: op.params['repoName'] },
@@ -175,7 +181,10 @@ describe('qits-landing-app → qits-githost-service pact: code', () => {
       const { data } = await at(server.url, () =>
         REPOSITORY_TREE.fetch({
           path: { repoId: op.params['repoName'] },
-          query: { project: op.params['projectSlug'], rev: exampleQuery(op)['rev'] },
+          query: {
+            project: op.params['projectSlug'],
+            rev: singleQueryValue(exampleQuery(op)['rev']),
+          },
         }),
       );
       expect(asTree(data).paths).toHaveLength(5);
@@ -188,7 +197,9 @@ describe('qits-landing-app → qits-githost-service pact: code', () => {
   ] as const)('%s: %s', (slug, _) =>
     given(slug, STATES.files, REPOSITORY_FILE).executeTest(async (server) => {
       const op = masters.operation(STATES.files, 'getRepositoryFile');
-      const { rev, path } = exampleQuery(op);
+      const query = exampleQuery(op);
+      const rev = singleQueryValue(query['rev']);
+      const path = singleQueryValue(query['path']);
       const { data } = await at(server.url, () =>
         REPOSITORY_FILE.fetch({
           path: { repoId: op.params['repoName'] },

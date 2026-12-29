@@ -15,6 +15,7 @@ import {
   heldBy,
   isRecorded,
   maintenanceGoldenMasters as masters,
+  singleQueryValue,
 } from '../../../testing/golden-masters';
 import {
   ARTIFACT_PUBLISHERS,
@@ -166,7 +167,7 @@ const NOTHING_RELEASED = 'no released artifacts';
 /** The mirror page's request for the artifact `state` recorded the dependents of. */
 const dependentsOf = (state: string) => {
   const { ecosystem, name } = masters.operation(state, 'listDependencyDependents').query;
-  return { query: { ecosystem, name } };
+  return { query: { ecosystem: singleQueryValue(ecosystem), name: singleQueryValue(name) } };
 };
 
 const PINS_AND_BUMPS = 'a repository with pins and bumps';
@@ -189,7 +190,10 @@ const releaseOf = (state: string) => {
   const { query, params } = masters.operation(state, MAINTENANCE_ADOPTION.operationId);
   const resolved = (value: string) => value.replace(/\{(\w+)}/g, (_, name: string) => params[name]);
   return {
-    query: { repository: resolved(query['repository']), version: resolved(query['version']) },
+    query: {
+      repository: resolved(singleQueryValue(query['repository'])),
+      version: resolved(singleQueryValue(query['version'])),
+    },
   };
 };
 
@@ -200,7 +204,12 @@ const PINNING = 'manifests that pin artifacts';
 const versionsOf = (state: string) => {
   const { query, params } = masters.operation(state, MAINTENANCE_ARTIFACT_VERSIONS.operationId);
   const resolved = (value: string) => value.replace(/\{(\w+)}/g, (_, name: string) => params[name]);
-  return { query: { ecosystem: resolved(query['ecosystem']), name: resolved(query['name']) } };
+  return {
+    query: {
+      ecosystem: resolved(singleQueryValue(query['ecosystem'])),
+      name: resolved(singleQueryValue(query['name'])),
+    },
+  };
 };
 
 /** The re-read `state` recorded, as the status cell sends it. */
@@ -219,7 +228,7 @@ const TRACED = 'a consumer whose ui interaction reaches two providers and an eve
 const tracesOf = (state: string) => {
   const { query, params } = masters.operation(state, MAINTENANCE_USERFLOW_TRACES.operationId);
   const resolved = (value: string) => value.replace(/\{(\w+)}/g, (_, name: string) => params[name]);
-  return { query: { consumer: resolved(query['consumer']) } };
+  return { query: { consumer: resolved(singleQueryValue(query['consumer'])) } };
 };
 
 /** A repository's memory-limit decisions, OOM-killed and raised (qits-3831). */
@@ -229,7 +238,7 @@ const MEMORY_DECIDED = 'the memory-limit decision of one repository';
 const limitsOf = (state: string) => {
   const { query, params } = masters.operation(state, MEMORY_LIMITS_READ.operationId);
   const resolved = (value: string) => value.replace(/\{(\w+)}/g, (_, name: string) => params[name]);
-  return { query: { repository: resolved(query['repository']) } };
+  return { query: { repository: resolved(singleQueryValue(query['repository'])) } };
 };
 
 describe('qits-landing-app → qits-maintenance-service pact: the bumps menu’s operation', () => {
