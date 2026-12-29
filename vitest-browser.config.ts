@@ -1,4 +1,5 @@
 import { statfsSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { playwright, PlaywrightBrowserProvider } from '@vitest/browser-playwright';
 import type { Browser } from 'playwright';
@@ -399,13 +400,14 @@ export default defineConfig({
   test: {
     // Vitest 5 moved the default to .vitest/attachments; keep the ignored path the docs name.
     attachmentsDir: '.vitest-attachments',
-    // Three browser pages run spec files side by side (qits-5204), each one file at a time
+    // Browser pages run spec files side by side (qits-5204), each one file at a time
     // (`isolate: false` shares it between files) and with a browser of its own (`BrowserPerPage`).
-    // More pages finish sooner and slow each test down, and a test has 5 s. Measured on a busy
-    // workstation: with three pages the 1,668 tests took under five minutes and the slowest 2.2 s.
-    // Six pages peak at 4.3 GB of the release step's 6 GB, and on a busy build machine ten tests
-    // reached the 5 s. The workspace image sets VITEST_MAX_WORKERS, which wins over this.
-    maxWorkers: 3,
+    // More pages finish sooner and slow each test down, and a test has 5 s. On twelve-core CI
+    // nodes (`ws-proof`, `qits-laptop`), three concurrent browsers starved each other under host
+    // load and missed the 4 s `expect.poll` window (qits-5855), so cap to two workers on hosts with
+    // at most 12 cores while keeping three on 24-core workstations. The workspace image sets
+    // VITEST_MAX_WORKERS, which wins over this.
+    maxWorkers: availableParallelism() <= 12 ? 2 : 3,
     // Vitest gives `expect.poll` and `expect.element` one second, which a busy node exceeds now and
     // then: one late image failed a whole release run (qits-4748). A pass takes no longer.
     // A test takes at most about 2 s (qits-5204). One that needs this limit is broken, or waits for

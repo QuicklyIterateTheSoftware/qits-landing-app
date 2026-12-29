@@ -309,30 +309,33 @@ describe('WorkItemPage (screenshots)', () => {
       await commands.stubFigure(`${PROJECTS}/projects/api/work/*/dossier-assets/*/content`);
     });
 
-    it('an epic: description, features, dossier with its figure, comments', async () => {
-      const { element, frame, opened } = await render(
-        'an epic in detail',
-        'Export invoices for the accountants',
-        true,
-      );
-      await expect.element(element.getByRole('heading', { name: 'Why' })).toBeVisible();
-      const features = element.getByRole('region', { name: 'Features' });
-      await expect.element(features.getByRole('link', { name: 'CSV export' })).toBeVisible();
-      const dossier = element.getByRole('region', { name: 'Dossier' });
-      await expect.element(dossier).toMatchTextContent('Data flow');
-      await expect
-        .element(dossier.getByRole('img', { name: 'Export data flow' }))
-        .toHaveAttribute(
-          'src',
-          expect.stringMatching(/^https:\/\/projects\.test\/projects\/api\//),
+    it.each(WIDTHS)(
+      'an epic: description, features, dossier with its figure, comments (%s)',
+      async (width) => {
+        const { element, opened } = await render(
+          'an epic in detail',
+          'Export invoices for the accountants',
+          true,
         );
-      await expect
-        .element(element.getByRole('region', { name: 'Comments' }))
-        .toMatchTextContent('Agreed. Start with the CSV export.');
-      await figuresLoaded(element);
-      await fitWholePage(opened);
-      await expect.element(frame).toMatchScreenshot('detail-epic', { kind: 'DATA' });
-    });
+        await expect.element(element.getByRole('heading', { name: 'Why' })).toBeVisible();
+        const features = element.getByRole('region', { name: 'Features' });
+        await expect.element(features.getByRole('link', { name: 'CSV export' })).toBeVisible();
+        const dossier = element.getByRole('region', { name: 'Dossier' });
+        await expect.element(dossier).toMatchTextContent('Data flow');
+        await expect
+          .element(dossier.getByRole('img', { name: 'Export data flow' }))
+          .toHaveAttribute(
+            'src',
+            expect.stringMatching(/^https:\/\/projects\.test\/projects\/api\//),
+          );
+        await expect
+          .element(element.getByRole('region', { name: 'Comments' }))
+          .toMatchTextContent('Agreed. Start with the CSV export.');
+        await figuresLoaded(element);
+        await fitWholePage(opened);
+        await shootWidth(opened.frame, 'detail-epic', width);
+      },
+    );
 
     it('an epic on the board: its features are its own board, five columns', async () => {
       const { element } = await render(
@@ -357,20 +360,21 @@ describe('WorkItemPage (screenshots)', () => {
       expect(features.element().querySelector('app-feature-list-row')).toBeNull();
     });
 
-    it('an epic off the board: its features as rows, as before', async () => {
-      const { element, frame, opened } = await render(VERIFIED_EPIC, 'Verified epic', true);
-      const features = element.getByRole('region', { name: 'Features' });
-      await expect.element(features.getByRole('link', { name: 'A feature' })).toBeVisible();
-      expect(features.element().querySelector('app-epic-board')).toBeNull();
-      expect(features.element().querySelectorAll('app-feature-list-row')).toHaveLength(1);
-      await fitWholePage(opened);
-      await expect
-        .element(frame)
-        .toMatchScreenshot('detail-verified-epic-features', { kind: 'DATA' });
-    });
+    it.each(WIDTHS)(
+      'an epic off the board: its features as rows, as before (%s)',
+      async (width) => {
+        const { element, opened } = await render(VERIFIED_EPIC, 'Verified epic', true);
+        const features = element.getByRole('region', { name: 'Features' });
+        await expect.element(features.getByRole('link', { name: 'A feature' })).toBeVisible();
+        expect(features.element().querySelector('app-epic-board')).toBeNull();
+        expect(features.element().querySelectorAll('app-feature-list-row')).toHaveLength(1);
+        await fitWholePage(opened);
+        await shootWidth(opened.frame, 'detail-verified-epic-features', width);
+      },
+    );
 
-    it('a feature: description, tasks, comments', async () => {
-      const { element, frame, opened } = await render('a feature in detail', 'PDF export', true);
+    it.each(WIDTHS)('a feature: description, tasks, comments (%s)', async (width) => {
+      const { element, opened } = await render('a feature in detail', 'PDF export', true);
       // No "Depends on" any more (epic qits-1899): what it needs is the Needs panel.
       await expect.element(element).not.toMatchTextContent('Depends on');
       await expect
@@ -381,11 +385,11 @@ describe('WorkItemPage (screenshots)', () => {
         .element(element.getByRole('region', { name: 'Comments' }))
         .toMatchTextContent('Started on the renderer.');
       await fitWholePage(opened);
-      await expect.element(frame).toMatchScreenshot('detail-feature', { kind: 'DATA' });
+      await shootWidth(opened.frame, 'detail-feature', width);
     });
 
-    it('a task: repository, progress, description, comments', async () => {
-      const { element, frame, opened } = await render(
+    it.each(WIDTHS)('a task: repository, progress, description, comments (%s)', async (width) => {
+      const { element, opened } = await render(
         'a task in detail',
         'Download button on the invoice list',
         true,
@@ -396,10 +400,10 @@ describe('WorkItemPage (screenshots)', () => {
         .element(element.getByRole('region', { name: 'Features' }))
         .not.toBeInTheDocument();
       await fitWholePage(opened);
-      await expect.element(frame).toMatchScreenshot('detail-task', { kind: 'DATA' });
+      await shootWidth(opened.frame, 'detail-task', width);
     });
 
-    it.each([
+    const TICKET_DETAILS = [
       ['bug', 'a bug ticket in detail', 'Invoice totals are off by one cent', 'Affected invoices'],
       [
         'improvement',
@@ -413,16 +417,22 @@ describe('WorkItemPage (screenshots)', () => {
         'Release request for billing-service is stuck',
         'What the platform saw',
       ],
-    ])(
-      'a %s ticket: its facts, description, dossier, comments',
-      async (type, state, title, dossier) => {
-        const { element, frame, opened } = await render(state, title, true);
+    ] as const;
+
+    it.each(
+      TICKET_DETAILS.flatMap(([type, state, title, dossier]) =>
+        WIDTHS.map((width) => [type, width, state, title, dossier] as const),
+      ),
+    )(
+      'a %s ticket: its facts, description, dossier, comments (%s)',
+      async (type, width, state, title, dossier) => {
+        const { element, opened } = await render(state, title, true);
         await expect.element(element).toMatchTextContent(`Type${type}`);
         await expect
           .element(element.getByRole('region', { name: 'Dossier' }))
           .toMatchTextContent(dossier);
         await fitWholePage(opened);
-        await expect.element(frame).toMatchScreenshot(`detail-${type}-ticket`, { kind: 'DATA' });
+        await shootWidth(opened.frame, `detail-${type}-ticket`, width);
       },
     );
   });
