@@ -4033,7 +4033,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "read-workspace-capacity",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/work/create, work/detail/:id"
           }
         }
       },

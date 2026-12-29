@@ -4080,7 +4080,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "list-work-loads",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/work/create, work/detail/:id"
           }
         }
       },
