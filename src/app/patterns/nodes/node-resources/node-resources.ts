@@ -3,8 +3,12 @@ import { QitsEntity, QitsField } from '@qits/angular';
 import { formatBytes } from '$core/artifacts/artifact-listings';
 import {
   ageLabel,
+  busyLine,
   containerMemoryLine,
   cpuLine,
+  cpuWaitLine,
+  diskWaitLine,
+  loadLine,
   memoryLine,
   staleLabel,
   usedShare,
@@ -14,7 +18,7 @@ import type { NodeResourcesEntry } from '$core/nodes/nodes.consumes';
 import { formatInstant } from '$core/release-requests/release-request-model';
 
 /**
- * A joined node's memory, CPU and storage, as its agent last measured them (qits-5331): every file
+ * A joined node's memory, CPU, load and storage, as its agent last measured them (qits-5331): every file
  * system, also those the agent cannot measure, and how old the values are. A value that is not there
  * is said to be not known.
  *
@@ -52,6 +56,44 @@ import { formatInstant } from '$core/release-requests/release-request-model';
             <dd class="m-0" [fieldOf]="shown" [qitsField]="{ derived: ['cpu'] }">
               {{ cpu(shown) }}
             </dd>
+            @if (saysLoad(shown)) {
+              <dt class="text-fg-muted">CPU, averaged</dt>
+              <dd
+                class="m-0"
+                [fieldOf]="shown"
+                [qitsField]="{ derived: ['load.seconds', 'load.busy'] }"
+                data-busy
+              >
+                {{ busy(shown) }}
+              </dd>
+              <dt class="text-fg-muted">Load average</dt>
+              <dd
+                class="m-0"
+                [fieldOf]="shown"
+                [qitsField]="{ derived: ['load.average'] }"
+                data-load
+              >
+                {{ load(shown) }}
+              </dd>
+              <dt class="text-fg-muted">Waiting for the disk</dt>
+              <dd
+                class="m-0"
+                [fieldOf]="shown"
+                [qitsField]="{ derived: ['load.seconds', 'load.waiting'] }"
+                data-disk-wait
+              >
+                {{ diskWait(shown) }}
+              </dd>
+              <dt class="text-fg-muted">Waiting for a CPU</dt>
+              <dd
+                class="m-0"
+                [fieldOf]="shown"
+                [qitsField]="{ derived: ['load.seconds', 'load.waiting'] }"
+                data-cpu-wait
+              >
+                {{ cpuWait(shown) }}
+              </dd>
+            }
             <dt class="text-fg-muted">Memory</dt>
             <dd
               class="m-0"
@@ -185,6 +227,14 @@ export class NodeResources {
   protected readonly age = computed(() => ageLabel(this.view()?.ageSeconds ?? 0));
 
   protected readonly cpu = cpuLine;
+  /** A nodes-control from before nodes-71 (2026.1229.10055) answers without the field; null is an older agent. */
+  protected saysLoad(entry: { load?: unknown }): boolean {
+    return entry.load !== undefined;
+  }
+  protected readonly busy = busyLine;
+  protected readonly load = loadLine;
+  protected readonly diskWait = diskWaitLine;
+  protected readonly cpuWait = cpuWaitLine;
   protected readonly memory = memoryLine;
   protected readonly containerMemory = containerMemoryLine;
   protected readonly share = usedShare;

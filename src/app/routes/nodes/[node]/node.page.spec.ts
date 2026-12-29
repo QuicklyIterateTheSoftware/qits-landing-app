@@ -149,12 +149,43 @@ describe('NodePage', () => {
     expect(text('[data-container-memory]')).toBe(
       '3.00 GiB free of 5.76 GiB; container limits 0 B, everything else 2.76 GiB',
     );
+    expect(text('[data-load]')).toBe('23.7 on 12 CPUs, of the host of its container');
+    expect(text('[data-busy]')).toContain('17.3% in the last 30 s');
+    expect(text('[data-disk-wait]')).toContain('93.4% of the last 30 s');
+    expect(text('[data-cpu-wait]')).toContain('1.2% of the last 30 s');
     expect(text('[data-file-system="/"]')).toBe('/ 42% 92.0 GiB 129 GiB 233 GiB');
     expect(text('[data-file-system="/boot/efi"]')).toBe('/boot/efi 2% 6.12 MiB 505 MiB 511 MiB');
     expect(text('[data-unmeasurable="/home"]')).toBe(
       '/home not measurable: its agent cannot see it',
     );
     expect(text('[data-virtual-disk]')).toBeUndefined();
+  });
+
+  it('shows no load and no allotments of a nodes-control from before them', async () => {
+    await open('laptop');
+    const { allotmentsApply, ...node } = nodesGoldenMaster<Record<string, unknown>>(
+      DOCKER,
+      'getNode',
+    );
+    expect(allotmentsApply).toBe(false);
+    await answer(
+      node,
+      RECORDED.map((entry) => {
+        const { load, ...before } = entry;
+        return before;
+      }),
+    );
+    expect(element().querySelector('app-node-allotments')).toBeNull();
+    expect(element().querySelector('[data-load]')).toBeNull();
+    expect(text('app-node-resources')).toContain('CPU 12.5% of 4 cores Memory 2.76 GiB');
+    expect(element().querySelector('app-node-containers')).not.toBeNull();
+    expect(element().querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('shows the memory for each service of a node with Docker', async () => {
+    await open('laptop');
+    await answer(nodesGoldenMaster<object>(DOCKER, 'getNode'));
+    expect(text('[data-allotment="dev-qits-release"]')).toContain('40 %');
   });
 
   it('says that the storage of a node in WSL2 is that of its virtual disk', async () => {

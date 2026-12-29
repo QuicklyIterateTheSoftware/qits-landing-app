@@ -88,7 +88,7 @@ const KINDS: Readonly<Record<string, string>> = {
  * read.
  *
  * With Docker, it also shows how much of its memory each service may use (`app-node-allotments`,
- * nodes-65), which reads and polls itself.
+ * nodes-65), which reads and polls itself. A nodes-control from before that has none.
  *
  * Its Docker subnets, their conflicts, the subnet for a new swarm and the switch to one are
  * `app-node-subnets`'s (qits-5336), over `NodeSubnetsRead`.
@@ -246,11 +246,13 @@ const KINDS: Readonly<Record<string, string>> = {
                   />
 
                   @if (shown.capabilities.dockerReportedAt) {
-                    <app-node-allotments
-                      [node]="name()"
-                      [applies]="shown.allotmentsApply"
-                      (switched)="reload()"
-                    />
+                    @if (hasAllotments(shown)) {
+                      <app-node-allotments
+                        [node]="name()"
+                        [applies]="shown.allotmentsApply"
+                        (switched)="reload()"
+                      />
+                    }
 
                     <app-node-containers [node]="name()" />
                   } @else {
@@ -525,6 +527,10 @@ export class NodePage {
       ],
     },
   } as const;
+  /** A nodes-control from before nodes-65 (2026.1229.10055) answers without the field. */
+  protected hasAllotments(shown: { allotmentsApply?: boolean }): boolean {
+    return shown.allotmentsApply !== undefined;
+  }
   protected capabilities(shown: { capabilities: Parameters<typeof capabilityList>[0] }) {
     return capabilityList(shown.capabilities);
   }

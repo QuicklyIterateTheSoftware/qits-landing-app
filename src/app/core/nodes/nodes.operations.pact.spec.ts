@@ -275,6 +275,8 @@ const CASES: readonly Case[] = [
       expect(nodes.map(({ state }) => state)).toEqual(['current', 'out-of-date', 'missing']);
       expect(nodes[0].cpu).toEqual({ cores: 4, busyPercent: 12.5 });
       expect(nodes[0].fileSystems).toHaveLength(2);
+      expect(nodes[0].load?.waiting?.ioPercent).toBe(93.4);
+      expect(nodes[1].load).toBeNull();
       expect(nodes[1].cpu?.busyPercent).toBeNull();
       expect(nodes[2].memory).toBeNull();
     },

@@ -51,6 +51,10 @@ export type AgentContainerReport = {
      */
     directories?: boolean;
     /**
+     * What the agent can do with containers beyond its first versions: tmpfs, swap, process-sandbox (docs/contract.md, section 14.12). Others are kept and mean nothing here. Left out by an agent from before nodes-70, which gets no container that needs one.
+     */
+    abilities?: Array<string>;
+    /**
      * The names of all volumes of a node in a swarm, without those that Docker named itself. [] outside of a swarm. Left out by an agent from before nodes-14, which gets no services.
      */
     volumeNames?: Array<string>;
@@ -353,6 +357,10 @@ export type AgentResources = {
     memory: MemoryUsage;
     cpu: CpuUsage;
     /**
+     * Null or left out: an agent from before nodes-71.
+     */
+    load?: MachineLoad | null;
+    /**
      * The writable file systems on block devices, each device once, by its shortest mount point. Each mount point once.
      */
     fileSystems: Array<FileSystemUsage>;
@@ -566,7 +574,7 @@ export type Container = {
     outOfMemory: boolean;
     health: ContainerHealth;
     /**
-     * Why it failed, for people.
+     * Why it failed, for people. Of one that runs: what does not go on, which is no fault while memoryWaits is there.
      */
     problem: string | null;
     /**
@@ -593,6 +601,10 @@ export type Container = {
      * The limit that Docker holds the container to now. Null: it does not run, or that is not known, as with an agent from before nodes-68.
      */
     memoryInForce: MemoryInForce | null;
+    /**
+     * Why the limit is still a larger one than memoryMb: it goes down only once that kills nothing in the container. Null: nothing waits.
+     */
+    memoryWaits: MemoryWaits | null;
     /**
      * Only in getContainer: Docker's inspect document of the present generation, an object, with *** for each secret value. Null until it came.
      */
@@ -713,9 +725,13 @@ export type ContainerRequest = {
      */
     reference?: string;
     /**
-     * The most memory it may use, in MiB, swap included. The only limit there is.
+     * The most memory it may use, in MiB, with what is in its tmpfs and without swapMb. The only limit there is.
      */
     memoryMb: number;
+    /**
+     * How much swap it may use beside memoryMb, in MiB. Left out or 0: none. It does not count as memory of the node, and a change of the memory keeps it. On a node without swap the container runs without any.
+     */
+    swapMb?: number;
     /**
      * The node's target, by its name in qits-system or its id. Left out, the node with the most free memory is chosen, which is the default. A consumer may choose the node, for speed too, for example where its data is.
      */
@@ -769,6 +785,10 @@ export type ContainerRequest = {
      */
     sharedMemoryMb?: number;
     /**
+     * Directories in memory, empty at each start of the container. What is in them counts as memory of the container.
+     */
+    tmpfs?: Array<ContainerTmpfs>;
+    /**
      * How long it may take to end by itself when it is stopped.
      */
     stopTimeoutSeconds?: number;
@@ -785,6 +805,10 @@ export type ContainerRequest = {
      * What a rootless BuildKit in it needs. Only with a numeric user that is not 0, with dropCapabilities, and without noNewPrivileges.
      */
     imageBuilds?: boolean;
+    /**
+     * Only with imageBuilds: BuildKit can give each build step its own processes. It opens PID namespaces and all of /proc: docs/contract.md, section 14.9, has what that allows.
+     */
+    processSandbox?: boolean;
     /**
      * Its own volumes. They stay for every later generation, and are orphans once the container is given up. The same name may be mounted several times.
      */
@@ -819,6 +843,17 @@ export type ContainerRestartPolicy = 'no' | 'on-failure' | 'unless-stopped' | 'a
  * waiting: the node has not taken it over yet. pulling: its image. exited: it ended by itself. failed: it could not be pulled, made or started; that is tried once, see problem. gone: it was there and is not any more; startContainer makes it again. ending: it was given up. node-away: nothing new came from the node for 60 s, neither from the agent's Docker process nor its resources, see lastState.
  */
 export type ContainerState = 'waiting' | 'pulling' | 'starting' | 'running' | 'restarting' | 'stopping' | 'stopped' | 'exited' | 'failed' | 'gone' | 'ending' | 'node-away';
+
+export type ContainerTmpfs = {
+    /**
+     * Where it is in the container: absolute, not /, not in /proc, /sys or /dev, and each path once, over volumes and directories too.
+     */
+    path: string;
+    /**
+     * The most that fits in, in MiB. Not more than memoryMb.
+     */
+    sizeMb: number;
+};
 
 export type ContainerVolume = {
     id: string;
@@ -1339,6 +1374,10 @@ export type LiveContainer = {
     memoryMb: number;
     memoryChange: number;
     memoryInForce: MemoryInForce | null;
+    /**
+     * Why the limit is still a larger one than memoryMb: it goes down only once that kills nothing in the container. Null: nothing waits.
+     */
+    memoryWaits: MemoryWaits | null;
 };
 
 /**
@@ -1351,7 +1390,7 @@ export type LiveNode = {
      */
     target: string;
     /**
-     * What a new container can have there now, in MiB: by it a service that was refused for no-space knows when to ask again, unless allotmentsApply: then its row in services says it. Nothing is kept for anybody. Null: the node takes no container now.
+     * What a new container can have there now, in MiB: by it a service that was refused for no-space knows when to ask again: once it is not below the freeMemoryNeededMb of the refusal. A refusal without that number is because of allotments: then the row of the service in services says it. Nothing is kept for anybody. Null: the node takes no container now.
      */
     freeMemoryMb: number | null;
     /**
@@ -1362,6 +1401,76 @@ export type LiveNode = {
      * Each service that has an allotment or a container there.
      */
     services: Array<ServiceMemory>;
+};
+
+/**
+ * Whose figure it is. machine: of the whole machine, which is no container. container: of the container that the node is, such as an LXC, and nothing else on its host. host: of the host of that container, with everything else that runs there. unknown: the agent cannot tell, as the machine has no cgroup v2.
+ */
+export type LoadOf = 'machine' | 'container' | 'host' | 'unknown';
+
+/**
+ * How much a machine has to do. It is for a service that chooses a node: nodes-control itself places by memory only. It was measured with memory and cpu, at most about 5 s before receivedAt. What the machine cannot tell is null, never 0.
+ */
+export type MachineLoad = {
+    /**
+     * Over how many seconds up to now busy and waiting are averaged: about 30, less right after the agent started. Null: it has just started, and both are null.
+     */
+    seconds: number | null;
+    /**
+     * Linux's load average. It counts what waits for a disk like what waits for a processor: high beside a low busy.percent, it is most likely a disk. Null: not known.
+     */
+    average: MachineLoadAverage | null;
+    /**
+     * How busy the processors were. Null: not known.
+     */
+    busy: MachineLoadBusy | null;
+    /**
+     * How long work had to wait (the kernel's pressure stall information). Null: the kernel does not count it, or the agent has just started.
+     */
+    waiting: MachineLoadWaiting | null;
+};
+
+export type MachineLoadAverage = {
+    /**
+     * The load average of the last minute.
+     */
+    oneMinute: number;
+    /**
+     * The processors that this load is spread over. From this number on, as much runs or waits as there are processors. In a container it can be more than cpu.cores. Null: not known.
+     */
+    cpus: number | null;
+    of: LoadOf;
+};
+
+export type MachineLoadBusy = {
+    /**
+     * The busy share of the time of these processors, with one decimal. Waiting for a disk is not busy.
+     */
+    percent: number;
+    /**
+     * How many processors it is of: those that the node may use.
+     */
+    cpus: number;
+    of: LoadOf;
+};
+
+/**
+ * Shares of the time, each with one decimal.
+ */
+export type MachineLoadWaiting = {
+    /**
+     * In which something waited for a processor. Null: not known.
+     */
+    cpuPercent: number | null;
+    /**
+     * In which something waited for a disk. Null: not known.
+     */
+    ioPercent: number | null;
+    /**
+     * In which everything that had work waited for a disk, so nothing went on. It is a part of ioPercent. Null: not known.
+     */
+    allIoPercent: number | null;
+    of: LoadOf;
 };
 
 export type LocalNetwork = {
@@ -1435,6 +1544,20 @@ export type MemoryUsage = {
     totalBytes: number;
     availableBytes: number;
     usedBytes: number;
+};
+
+/**
+ * A lower memory limit of a container that is not set yet. The agent looks again every 15 s, and more memory is given at once meanwhile.
+ */
+export type MemoryWaits = {
+    /**
+     * The larger limit, in MiB, which counts for the free memory of the node until then.
+     */
+    countedMb: number;
+    /**
+     * For people, one sentence. It is also in problem.
+     */
+    reason: string;
 };
 
 export type Name = {
@@ -1876,6 +1999,10 @@ export type NodeResources = {
     containerMemory: MemoryForContainers | null;
     cpu: CpuUsage | null;
     /**
+     * How much the machine has to do. Null while missing, and from an agent before nodes-71.
+     */
+    load: MachineLoad | null;
+    /**
      * Empty while missing.
      */
     fileSystems: Array<FileSystemUsage>;
@@ -2110,6 +2237,14 @@ export type Problem = {
      * The same for people.
      */
     message: string;
+    /**
+     * With no-space, the id of the only node that can take it. Left out when any node can.
+     */
+    node?: string;
+    /**
+     * With no-space, how much freeMemoryMb the node has to show in GET /nodes/api/live, or any node when there is no node here, before the same call can succeed. Of a container that has memory already it is only what is more than that. Left out when the allotment of the service is the reason, or the turn of another one: then its row in listAllotments says when to ask again.
+     */
+    freeMemoryNeededMb?: number;
     /**
      * With clock-skew, the time here.
      */
@@ -4051,6 +4186,18 @@ export type WantedSpec = {
     volumes: Array<WantedMount>;
     sharedVolumes: Array<WantedMount>;
     directories: Array<WantedDirectory>;
+    /**
+     * Left out: none.
+     */
+    tmpfs?: Array<ContainerTmpfs>;
+    /**
+     * The swap beside memoryMb. Left out: none.
+     */
+    swapMb?: number;
+    /**
+     * Left out: false.
+     */
+    processSandbox?: boolean;
 };
 
 export type GetAgentProgramData = {
@@ -6292,7 +6439,7 @@ export type PutContainerErrors = {
      */
     404: Problem;
     /**
-     * no-space: no node has so much free memory, and the message says how much there is; node-unfit: the named node, or the one that it is on, is away or has no Docker or no /dev/kvm, or the request has directories and the agent there is from before them; ended: a container with this id was given up, take another id
+     * no-space: no node has so much free memory, and the message says how much there is, and freeMemoryNeededMb how much there has to be; too-large: the requests on each node with the memory are together larger than its agent reads, so waiting for memory does not help; node-unfit: the named node, or the one that it is on, is away or has no Docker or no /dev/kvm, or the request has directories and the agent there is from before them; ended: a container with this id was given up, take another id
      */
     409: Problem;
 };
@@ -6338,7 +6485,7 @@ export type StartContainerErrors = {
      */
     404: Problem;
     /**
-     * no-space: its node has not so much free memory; node-unfit: its node is away, or has no Docker, or the request has directories and the agent there is from before them; secrets-lost: the node has another key than the one that the secrets were sealed with, so request it again with putContainer; ended: it was given up
+     * no-space: its node has not so much free memory, and freeMemoryNeededMb says how much there has to be; node-unfit: its node is away, or has no Docker, or the request has directories and the agent there is from before them; secrets-lost: the node has another key than the one that the secrets were sealed with, so request it again with putContainer; ended: it was given up
      */
     409: Problem;
 };
@@ -6426,7 +6573,7 @@ export type PutContainerMemoryErrors = {
      */
     404: Problem;
     /**
-     * no-space: its node has not so much free memory; node-unfit: its node is away, or has no Docker; ended: it was given up
+     * no-space: its node has not so much free memory, and freeMemoryNeededMb says how much there has to be, which is only what is more than the container has; node-unfit: its node is away, or has no Docker; ended: it was given up
      */
     409: Problem;
 };

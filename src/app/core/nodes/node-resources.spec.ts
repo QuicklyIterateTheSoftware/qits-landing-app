@@ -1,10 +1,14 @@
 import { nodesGoldenMaster } from '../../../testing/golden-masters';
 import {
   ageLabel,
+  busyLine,
   cpuBadge,
   cpuLine,
+  cpuWaitLine,
+  diskWaitLine,
   fileSystemLine,
   fullest,
+  loadLine,
   memoryLine,
   resourcesView,
   staleLabel,
@@ -63,6 +67,34 @@ describe('the resources of a node', () => {
     expect(cpuLine(busy(0))).toBe('0% of 1 core');
     expect(cpuLine(busy(null))).toBe('not known, 1 core');
     expect(cpuLine(SPARE)).toBe('not known');
+  });
+
+  it('says the load, and of what each figure is', () => {
+    // The recorded laptop is an LXC whose work waits for its disk; platform's agent is an older one.
+    expect(loadLine(LAPTOP)).toBe('23.7 on 12 CPUs, of the host of its container');
+    expect(busyLine(LAPTOP)).toBe('17.3% in the last 30 s, of the host of its container');
+    expect(diskWaitLine(LAPTOP)).toBe(
+      '93.4% of the last 30 s, 71.5% with nothing else going on, of the container alone',
+    );
+    expect(cpuWaitLine(LAPTOP)).toBe('1.2% of the last 30 s, of the container alone');
+    const lines = [loadLine, busyLine, diskWaitLine, cpuWaitLine];
+    const unknown = { seconds: null, average: null, busy: null, waiting: null };
+    for (const entry of [PLATFORM, SPARE, { ...LAPTOP, load: unknown }]) {
+      expect(lines.map((line) => line(entry))).toEqual(lines.map(() => 'not known'));
+    }
+    const of = 'machine' as const;
+    const idle = {
+      seconds: 5,
+      average: { oneMinute: 0, cpus: null, of },
+      busy: { percent: 0, of },
+      waiting: { cpuPercent: null, ioPercent: 0, allIoPercent: null, of },
+    };
+    expect(lines.map((line) => line({ ...LAPTOP, load: idle }))).toEqual([
+      '0',
+      '0% in the last 5 s',
+      '0% of the last 5 s',
+      'not known',
+    ]);
   });
 
   it('says the memory', () => {

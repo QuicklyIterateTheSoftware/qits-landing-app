@@ -63,7 +63,7 @@ export const listNodesRequest = <ThrowOnError extends boolean = false>(options?:
 /**
  * What the agent of each node last measured of its machine
  *
- * Memory, processors and file systems, as the agents send them every 15 seconds. They do not count as a change: no NodesChanged tells of them.
+ * Memory, processors, load and file systems, as the agents send them every 15 seconds. They do not count as a change: no NodesChanged tells of them.
  */
 export const listNodeResourcesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListNodeResourcesData, ThrowOnError>): HttpRequest<ListNodeResourcesResponse> => (options?.client ?? client).requestOptions<ListNodeResourcesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -241,7 +241,7 @@ export const putAllotmentsStateRequest = <ThrowOnError extends boolean = false>(
 /**
  * Take the allotment of a service on a node back
  *
- * Once the allotments of the node are on, the service gets no new memory there then. Nothing that runs is stopped. Without an allotment it changes nothing.
+ * Once the allotments of the node are on, the service gets no new container there then. Nothing that runs is stopped. Without an allotment it changes nothing.
  */
 export const deleteAllotmentRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteAllotmentData, ThrowOnError>): HttpRequest<DeleteAllotmentResponse> => (options?.client ?? client).requestOptions<DeleteAllotmentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -489,7 +489,7 @@ export const putNodeMirrorRequest = <ThrowOnError extends boolean = false>(optio
 /**
  * Empty a part of the mirror of a node
  *
- * The mirror fills it again from the platform. Containers that mount the repositories go on with those that they have, so git waits for their end.
+ * The mirror fills it again from the platform. It waits an hour at most until no release step runs there. A release container that mounts the part is then made anew. Anything else that mounts it, such as a workspace, is waited for without a limit (docs/contract.md, section 23.3).
  */
 export const resetNodeMirrorRequest = <ThrowOnError extends boolean = false>(options: Options<ResetNodeMirrorData, ThrowOnError>): HttpRequest<ResetNodeMirrorResponse> => (options?.client ?? client).requestOptions<ResetNodeMirrorResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1067,7 +1067,7 @@ export const listNodesResource = <ThrowOnError extends boolean = false>(options?
 /**
  * What the agent of each node last measured of its machine
  *
- * Memory, processors and file systems, as the agents send them every 15 seconds. They do not count as a change: no NodesChanged tells of them.
+ * Memory, processors, load and file systems, as the agents send them every 15 seconds. They do not count as a change: no NodesChanged tells of them.
  */
 export const listNodeResourcesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListNodeResourcesData, ThrowOnError> | undefined) => httpResource<ListNodeResourcesResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1213,7 +1213,7 @@ export const putAllotmentsStateResource = <ThrowOnError extends boolean = false>
 /**
  * Take the allotment of a service on a node back
  *
- * Once the allotments of the node are on, the service gets no new memory there then. Nothing that runs is stopped. Without an allotment it changes nothing.
+ * Once the allotments of the node are on, the service gets no new container there then. Nothing that runs is stopped. Without an allotment it changes nothing.
  */
 export const deleteAllotmentResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteAllotmentData, ThrowOnError> | undefined) => httpResource<DeleteAllotmentResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1417,7 +1417,7 @@ export const putNodeMirrorResource = <ThrowOnError extends boolean = false>(opti
 /**
  * Empty a part of the mirror of a node
  *
- * The mirror fills it again from the platform. Containers that mount the repositories go on with those that they have, so git waits for their end.
+ * The mirror fills it again from the platform. It waits an hour at most until no release step runs there. A release container that mounts the part is then made anew. Anything else that mounts it, such as a workspace, is waited for without a limit (docs/contract.md, section 23.3).
  */
 export const resetNodeMirrorResource = <ThrowOnError extends boolean = false>(options: () => Options<ResetNodeMirrorData, ThrowOnError> | undefined) => httpResource<ResetNodeMirrorResponse>(() => {
     const opts = options ? options() : undefined;

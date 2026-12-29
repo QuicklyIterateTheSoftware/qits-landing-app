@@ -12285,6 +12285,24 @@
                   "usedBytes": 98784247808
                 }
               ],
+              "load": {
+                "average": {
+                  "cpus": 12,
+                  "of": "host",
+                  "oneMinute": 23.7
+                },
+                "busy": {
+                  "of": "host",
+                  "percent": 17.3
+                },
+                "seconds": 30,
+                "waiting": {
+                  "allIoPercent": 71.5,
+                  "cpuPercent": 1.2,
+                  "ioPercent": 93.4,
+                  "of": "container"
+                }
+              },
               "memory": {
                 "availableBytes": 5368709120,
                 "totalBytes": 8331116544,
@@ -12323,6 +12341,7 @@
                   "usedBytes": 98784247808
                 }
               ],
+              "load": null,
               "memory": {
                 "availableBytes": 5368709120,
                 "totalBytes": 8331116544,
@@ -12338,6 +12357,7 @@
               "containerMemory": null,
               "cpu": null,
               "fileSystems": [],
+              "load": null,
               "memory": null,
               "receivedAt": null,
               "state": "missing",
@@ -12469,6 +12489,86 @@
                             {
                               "match": "type"
                             },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.load.average.cpus": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.load.average.of": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.load.average.oneMinute": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.load.busy.of": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.load.busy.percent": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.load.seconds": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.load.waiting.allIoPercent": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.load.waiting.cpuPercent": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.load.waiting.ioPercent": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.load.waiting.of": {
+                          "combine": "AND",
+                          "matchers": [
                             {
                               "match": "type"
                             }

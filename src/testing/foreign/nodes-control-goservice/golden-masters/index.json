@@ -2409,6 +2409,7 @@
               "$.id"
             ],
             "instants": [
+              "$.capabilities.dockerReportedAt",
               "$.joinedAt",
               "$.lastContactAt",
               "$.report.reportedAt"
@@ -3087,7 +3088,9 @@
           "status": 409,
           "file": "a-stopped-container-on-a-node-without-free-memory-asked-by-an-admin/startContainer.json",
           "frozen": {
-            "ids": [],
+            "ids": [
+              "$.node"
+            ],
             "instants": [],
             "strings": [],
             "listFilteredTo": null

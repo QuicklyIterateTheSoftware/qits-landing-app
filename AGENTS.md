@@ -795,7 +795,9 @@ a percentage, takes it back with an empty line, and switches the percentages of 
 (`ALLOTMENT_PUT`, `ALLOTMENT_DELETE`, `ALLOTMENTS_SWITCH`). Off, nodes-control only shows them. Switching on
 is asked first and names the services that have containers there and no percentage: they get nothing new
 from then on. `NodesChanged` announces a changed percentage, nothing announces a container's memory, so the
-table polls as the node's memory does. It has plain specs only: no screenshot shows a node with Docker.
+table polls as the node's memory does. A nodes-control from before 2026.1229.10055 has no `allotmentsApply` in
+its node and no `load` in its resources: the page then shows neither the table (nor reads it) nor the rows
+of the load. The screenshot `docker` of the node's page shows the table.
 
 Containers and orphans (qits-5341, nodes-control's contract §14). A node's page says what its machine can
 do (`capabilities`: gateway, Docker, swarm manager/worker/none, KVM, architecture, when Docker last
