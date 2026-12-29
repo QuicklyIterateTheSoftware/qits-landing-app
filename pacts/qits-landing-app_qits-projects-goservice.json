@@ -9772,7 +9772,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-desk-conversation",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "desk"
           }
         }
       },
@@ -9982,7 +9983,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-desk-conversation",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "desk"
           }
         }
       },
@@ -10233,7 +10235,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-desk-conversation",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "desk"
           }
         }
       },
@@ -10481,7 +10484,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-desk-conversation",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "desk"
           }
         }
       },
