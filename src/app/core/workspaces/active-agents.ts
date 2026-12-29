@@ -1,7 +1,10 @@
 import { isPlatformBrowser } from '@angular/common';
 import { computed, inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { qitsResource } from '@qits/angular';
+import { followChanged, readSettled } from '$core/events/live-changes';
+import { isAway } from '$core/events/live-subjects';
 import type { ListedAgent } from './agents.consumes';
+import { followAgents } from './agents-live';
 import { ACTIVE_AGENTS } from './agents.operations';
 import { followSessionNames } from './session-names';
 import { AGENT_STATUS_EVENTS, WORKSPACE_REFRESH_DEBOUNCE_MS } from './workspace-events';
@@ -13,24 +16,33 @@ import { AGENT_STATUS_EVENTS, WORKSPACE_REFRESH_DEBOUNCE_MS } from './workspace-
  * `resource.reload()`), the Agents page, an agent's page and the Assignee field share it. A failed
  * read again keeps the agents shown.
  *
- * Staleness (qits-1270): the resource's `refreshOn`, `AGENT_STATUS_EVENTS` of any project → the
- * agents, debounced 1 s; and `SESSION_NAME_EVENTS`, 15 s later (`followSessionNames`). A wait's request gates follow `RELEASE_REQUEST_EVENTS` through
+ * Staleness (qits-5603): the live stream of qits-workspaces (`followAgents`) names the agents that
+ * changed → the agents, at most every 2 s, and once when the stream is ready again. While there is no
+ * stream (`isAway`): the resource's `refreshOn`, `AGENT_STATUS_EVENTS` of any project, debounced 1 s.
+ * And `SESSION_NAME_EVENTS`, 15 s later (`followSessionNames`). A wait's request gates follow `RELEASE_REQUEST_EVENTS` through
  * `ProjectReleaseRequests`, an item's status and block `WORK_EVENTS` wherever the work is followed,
- * not this. No timer and no second stream.
+ * not this. No timer.
  */
 @Injectable({ providedIn: 'root' })
 export class ActiveAgents {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
+  private readonly live = followAgents();
+
   readonly resource = qitsResource(
-    ACTIVE_AGENTS,
+    readSettled(ACTIVE_AGENTS, () => this.live()),
     () => (this.browser ? { query: { state: 'ACTIVE' as const } } : undefined),
     {
-      refreshOn: { names: AGENT_STATUS_EVENTS, debounceMs: WORKSPACE_REFRESH_DEBOUNCE_MS },
+      refreshOn: {
+        names: AGENT_STATUS_EVENTS,
+        when: () => isAway(this.live()),
+        debounceMs: WORKSPACE_REFRESH_DEBOUNCE_MS,
+      },
     },
   );
 
   constructor() {
+    followChanged(this.live, this.resource);
     followSessionNames(this.resource, () => this.agents().some((agent) => agent.sessionName));
   }
 

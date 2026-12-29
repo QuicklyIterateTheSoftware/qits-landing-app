@@ -12,14 +12,18 @@ import {
 import { map } from 'rxjs';
 import { loadState } from '$core/resources/load-state';
 import { isMissing } from '$core/resources/resource-family';
+import { followChanged, readSettled } from '$core/events/live-changes';
+import { isAway } from '$core/events/live-subjects';
 import { isAdhoc } from '$core/workspaces/adhoc';
 import { AdhocLeaders } from '$core/workspaces/adhoc-leaders';
 import { notRemoved } from '$core/workspaces/agent-lists';
+import { followAgents } from '$core/workspaces/agents-live';
 import { SLOT_AGENTS, SLOT_DETAIL, SLOT_START } from '$core/workspaces/agents.operations';
 import { followSessionNames } from '$core/workspaces/session-names';
 import { valueMarks } from '$core/marks/value-marks';
 import {
   concerns,
+  workspaceEventIds,
   WORKSPACE_EVENTS,
   WORKSPACE_REFRESH_DEBOUNCE_MS,
 } from '$core/workspaces/workspace-events';
@@ -59,12 +63,12 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * `SLOT_AGENTS` (each `app-agent-row` marks its agent), and the container's verbs are handed that
  * read.
  *
- * Staleness (qits-1270): `WORKSPACE_EVENTS` naming this slot (`workspaceId`, its row id) → the
- * slot, its live start and the agents it hosts (each resource's `refreshOn`, quietly);
- * `SESSION_NAME_EVENTS` → the agents it hosts (`followSessionNames`). Not
- * announced: the container stopping or a start beginning (and with it the start's log, which shows
- * on a container verb of this page's or the next lifecycle event), the runner going offline, the
- * hosted agents' activity.
+ * Staleness (qits-5603): the live stream of qits-workspaces names one of the agents it hosts
+ * (`followAgents`) → the slot, its live start and those agents, quietly, at most every 2 s, and once
+ * when the stream is ready again. `WORKSPACE_EVENTS` naming this slot (`workspaceId`, its row id) →
+ * the same, while there is no stream (`isAway`) or when the event is about an agent the page does not
+ * know yet, one just placed here. `SESSION_NAME_EVENTS` → the agents it hosts (`followSessionNames`).
+ * Not announced: the runner going offline.
  */
 @Component({
   selector: 'app-workspace-slot-page',
@@ -178,25 +182,42 @@ export class WorkspaceSlotPage {
     return this.browser && Number.isInteger(id) && id > 0 ? { path: { id } } : undefined;
   };
 
-  /** Each read again after the lifecycle events naming this slot. */
+  /** The live stream of the agents. */
+  private readonly live = followAgents();
+
+  /** Each read again after the lifecycle events naming this slot that the stream does not tell. */
   private readonly refreshOn: QitsRefreshOn = {
     names: WORKSPACE_EVENTS,
-    when: (event) => concerns(event, { workspaceId: String(this.slotId()) }),
+    when: (event) =>
+      concerns(event, { workspaceId: String(this.slotId()) }) &&
+      (isAway(this.live()) || !this.hosts(workspaceEventIds(event).agentId)),
     debounceMs: WORKSPACE_REFRESH_DEBOUNCE_MS,
   };
 
   /** The slot. */
-  protected readonly slotRead = qitsResource(SLOT_DETAIL, this.params, {
-    refreshOn: this.refreshOn,
-  });
+  protected readonly slotRead = qitsResource(
+    readSettled(SLOT_DETAIL, () => this.live()),
+    this.params,
+    {
+      refreshOn: this.refreshOn,
+    },
+  );
 
   /** The start bringing its container up, if one is live; a failed lookup shows none. */
-  private readonly start = qitsResource(SLOT_START, this.params, { refreshOn: this.refreshOn });
+  private readonly start = qitsResource(
+    readSettled(SLOT_START, () => this.live()),
+    this.params,
+    { refreshOn: this.refreshOn },
+  );
 
   /** The agents it hosts. */
-  protected readonly hosted = qitsResource(SLOT_AGENTS, this.params, {
-    refreshOn: this.refreshOn,
-  });
+  protected readonly hosted = qitsResource(
+    readSettled(SLOT_AGENTS, () => this.live()),
+    this.params,
+    {
+      refreshOn: this.refreshOn,
+    },
+  );
 
   protected readonly slot = computed(() =>
     this.slotRead.hasValue() ? this.slotRead.value()?.workspace : undefined,
@@ -243,7 +264,21 @@ export class WorkspaceSlotPage {
   protected readonly agentsState = computed((): LoadState => loadState(this.hosted));
 
   constructor() {
+    for (const read of [this.slotRead, this.start, this.hosted]) {
+      // Before the agents are read, any of them may be this slot's.
+      followChanged(
+        this.live,
+        read,
+        (ids) => !this.hosted.hasValue() || ids.some((id) => this.hosts(id)),
+      );
+    }
     followSessionNames(this.hosted, () => this.agents().some((agent) => agent.sessionName));
+  }
+
+  /** Whether the agent `agentId` is one of the slot's, as last read. */
+  private hosts(agentId: string | undefined): boolean {
+    const agents = this.hosted.hasValue() ? this.hosted.value()?.agents : undefined;
+    return !!agentId && !!agents?.some((agent) => agent.agentId === agentId);
   }
 
   /** Reads the slot, its start and its agents again (after a container verb). */

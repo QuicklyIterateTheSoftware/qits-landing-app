@@ -43,8 +43,8 @@ its shape is bound by the list's pact (`LIST_EVENTS`, which reads `payload` for 
 
 It is also the app's one basis for staleness (qits-1270). The rule: one stream. Every store, menu
 or page holding platform state reads it again after the domain events that can change it, through
-`DomainEvents`; no polling, no timers, no second stream for staleness but
-qits-release's (below). The exceptions are what no event can announce, each while a person watches it: a running CI run's live output, read again
+`DomainEvents`; no polling, no timers, no other stream for staleness but the live streams that
+four services have of their own (below). The exceptions are what no event can announce, each while a person watches it: a running CI run's live output, read again
 every 10 s while the run is RUNNING and the page visible (`pollWhile`, `core/events/poll-while.ts`,
 qits-2321); a release step's live log, followed while the step lives and the page is visible by a
 chain of awaited reads that qits-release holds until the step writes lines (`wait`,
@@ -76,8 +76,10 @@ the one row it names, or the whole list when it can move the list (`changesRelea
 `releaseRequestRefresh` in `core/projects/release-request-events.ts`). It subscribes with
 `refreshOn({ names, when?, debounceMs?, refresh })` (`core/events/refresh-on.ts`) from a
 constructor, or with `injectRefreshOn()` in a signalStore's `withMethods`, called later with the
-page's `DestroyRef`. A burst is debounced (a second by default) and `refresh` gets its events; the
-debounce timer lives in `core/events/`, the only place a refresh timer may. A hidden tab
+page's `DestroyRef`. A burst is debounced (a second by default; one that does not pause is
+cut 3 s after its first event, `REFRESH_LONGEST_WAIT_MS`, or after `debounceMs` when that is
+longer, qits-5573) and `refresh` gets its events; the debounce timer lives in
+`core/events/`, the only place a refresh timer may. A hidden tab
 (`document.visibilityState === 'hidden'`, `PageVisibility` in `core/events/page-visibility.ts`)
 reads nothing on an event: what arrives while it is hidden is held (`heldWhileHidden`), and the tab
 reads again once, with those events, when it is shown again; nothing is read when nothing
@@ -94,9 +96,26 @@ name: `ProcessLog` (a container start's byte stream), `dev-bearer.ts` and `dev-t
 chat's 3 s transcript poll (the daemon offers no transcript stream). The terminal and chat sockets
 are `WEB_SOCKET`, outside the rule.
 
-The second stream is qits-release's own (qits-5566), as qits-events no longer carries what happens
-between a request's states: `GET /release/api/live`, one per subject and tab, shared and counted by
-`ReleaseLive` (`core/release/release-live.ts`) over `LiveStream` (`core/events/live-stream.ts`).
+qits-events carries outcomes only. What happens in between, a service tells on a live stream of its
+own (qits-5566, qits-5603), one per subject and tab, shared and counted by `LiveSubjects`
+(`core/events/live-subjects.ts`, `followSubject`) over `LiveStream` (`core/events/live-stream.ts`):
+
+| Stream                                        | Follow it with                   | Tells                                               |
+| --------------------------------------------- | -------------------------------- | --------------------------------------------------- |
+| `/release/api/live?request=` or `?project=`   | `followRequest`, `followProject` | the rows of a request; the requests that changed    |
+| `/workspaces/api/live`                        | `followAgents`                   | the ids of the agents that changed, of all projects |
+| `/deployments/api/live?project=`              | `followDeployments`              | the names of the applications that changed          |
+| `/projects/api/live?refinement=` or `?agent=` | `followRoom`, `followNamedAgent` | which part of a room changed; a named agent's state |
+
+All but `followRequest` only say what to read again (`LiveChanges`). A reader has three parts
+(`core/events/live-changes.ts`): `readSettled` around its operation, so that its first read waits for
+the stream; `followChanged`, which reads again for what the stream names, at most every 2 s, and once
+after each reconnect; and `isAway` in its `refreshOn`, so that the events count only while there is no
+stream. The parts of a refinement room follow the page's stream (`ROOM_LIVE`). Beside the event stream
+the shell holds two (agents, and the open project's requests), a page one or two more; each service has
+its own host and the edge speaks HTTP/2, so the browser's limit of six connections is not met.
+
+Of qits-release's stream:
 `followRequest` (one open request) holds its rows, replaced by kind and id and swapped whole at
 `ready`: the pages read those doors no more (`answeredLive`). `followProject` names the requests that
 changed: `followPlaces` reads their places alone, and the list only after `ready`, for an id it
@@ -135,9 +154,9 @@ says that an agent's title changed (`sessionName`, qits-5785): `followSessionNam
 Orchestrator process page follows qits-orchestrator's `PROCESS_RUN_EVENTS`
 (`core/orchestrator/process-events.ts`): its runs by `kind`, the shown run by `runId`
 (`ofProcess`, `ofRun`; qits-2472); the steps of a running run by the clock above. The refinement room
-follows qits-projects' `RefinementRoomChanged` (qits-3088, `core/refinement/room-events.ts`) by
-`refinementId` and `kind`, a room of its item opened or discarded elsewhere by `workId` or
-`qualifiedId`. Known gaps, where
+follows its live stream, and without one qits-projects' `RefinementRoomChanged` (qits-3088,
+`core/refinement/room-events.ts`) by `refinementId` and `kind`, a room of its item opened or discarded
+elsewhere by `qualifiedId`. Known gaps, where
 no event exists yet (qits-1270's thread lists them): project and repository creation, work item
 edits, a comment's edit, dossier and membership, a submitted CI report, a backup outcome, lines-of-code
 counts, a mirror upstream registered or deleted or an image pulled through (qits-2357), a mirror
@@ -266,7 +285,8 @@ Dossier (`app-work-dossier`, editable for a ticket and for a REPORTED epic), Ske
 Designs (`app-room-designs`: the list, one opened in the `sandbox="allow-same-origin"` frame,
 Rename from the version read, Delete asking twice, Add design from pasted HTML). The page reads the
 room's images for Chat and Sketch. The room and the item follow `EntityTransitioned` naming the
-item, and every part of the room follows `RefinementRoomChanged` (qits-3088) on the one stream,
+item, and every part of the room follows the page's live stream (`ROOM_LIVE`, `followRoomChanges`,
+qits-5603), or `RefinementRoomChanged` (qits-3088) while there is none,
 never the room's own `/refinements/{id}/events` stream, each read again for its `kind` of this
 room's `refinementId` (`roomRefresh`, `isRoomChange`): `ROOM`, `SESSION` and `CHAT` the room (its
 session's state, and the chat attaching to the new `commandId`; `ROOM` also matched by the item's
@@ -819,6 +839,15 @@ announces a container or an orphan: Refresh and each write read again, nothing p
 records the containers of a known node only as asked with `consumer` too, so the pact binds
 `listContainers` by its 403 and 404 alone, the plain specs derive their rows from that recording, and
 no screenshot shows a node with containers until nodes-control records `?node=` alone.
+
+The clean-up of a node (qits-5497, nodes-control's contract §20.4): below its containers, and so only once
+its agent has reported Docker, `app-node-cleanup` shows what the agent removed in the last 30 days and how
+much space that freed (`NODE_CLEANUP`, `getNodeCleanup`). What it could not remove comes first, with
+Docker's reason, only ever as text. Each list shows its newest ten, then Show all; the answer has all of
+them. The totals are the service's, and a size nobody knows is a dash, never `0 B`. Removals are not
+grouped by run, as the API names none. A null `lookedAt` means that no clean-up was reported yet; older
+removals show all the same. No event announces a clean-up and nothing polls: it is read on opening and with
+Refresh, and "Last looked at" says how old it is.
 
 A workspace whose container nodes-control placed (`home: nodes`, qits-5341) names its node in its
 status strip and in the project's Agents page (`placementNote`), says "node away" while its runtime

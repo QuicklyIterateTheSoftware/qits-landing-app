@@ -37,6 +37,7 @@ import {
   type ShownDeploymentRequest,
   type TileRead,
 } from '$core/deployments/deployment-requests';
+import { followDeployments } from '$core/deployments/deployments-live';
 import type {
   DeploymentRequestAnswer,
   DeploymentRequestDetail,
@@ -48,6 +49,8 @@ import {
   TIER_DEPLOYMENTS,
 } from '$core/deployments/deployments.operations';
 import { valueMarks } from '$core/marks/value-marks';
+import { followChanged, readSettled } from '$core/events/live-changes';
+import { isAway } from '$core/events/live-subjects';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
 import {
@@ -140,14 +143,14 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
  * <id>.", any other failure offers Retry. Marks (qits-2141): the request and the deployment are
  * entities of the request's read, by `id`.
  *
- * Staleness (qits-1270): the request's and the tier's resources' `refreshOn`,
- * `DEPLOYMENT_REQUEST_EVENTS` narrowed by `affectsDeploymentRequest` to this request → the request
- * and the tier's deployments, debounced 1 s: a deployment event whose `applicationName` is the
+ * Staleness (qits-5603): the live stream of qits-deployments for the request's project names its
+ * application (`followDeployments`) → the request and the tier's deployments, at most every 2 s, and
+ * once when the stream is ready again. While there is no stream (`isAway`): the resources'
+ * `refreshOn`, `DEPLOYMENT_REQUEST_EVENTS` narrowed by `affectsDeploymentRequest`, debounced 1 s: a deployment event whose `applicationName` is the
  * request's, `DeploymentRequestDeclined` whose `deploymentRequestId` is this one, a
  * `SoftwareRelease` of its repository in its project. The release requests follow
- * `ProjectReleaseRequests`' own. Known gap: a gate that settles as a refusal or as a hold sends no
- * event, and neither does an automatic start that somebody set or that can no longer happen; Refresh
- * reads all three again. A start by itself sends `DeploymentQueued`.
+ * `ProjectReleaseRequests`' own. No event says that a gate settled as a refusal or as a hold, or
+ * that an automatic start was set or can no longer happen; the stream does.
  */
 @Component({
   selector: 'app-deployment-request-page',
@@ -445,9 +448,14 @@ export class DeploymentRequestPage {
     { initialValue: '' },
   );
 
-  /** The request and its deployment; read again after the events about it. */
+  /** The live stream of its project's deployments: the open one until the request names another. */
+  private readonly live = followDeployments(() =>
+    this.browser ? this.request()?.projectSlug || this.slug() || undefined : undefined,
+  );
+
+  /** The request and its deployment; read again when its application's changed. */
   protected readonly read = qitsResource(
-    DEPLOYMENT_REQUEST,
+    readSettled(DEPLOYMENT_REQUEST, () => this.live()),
     () => {
       const id = this.requestId();
       return this.browser && id ? { path: { id } } : undefined;
@@ -455,7 +463,7 @@ export class DeploymentRequestPage {
     {
       refreshOn: {
         names: DEPLOYMENT_REQUEST_EVENTS,
-        when: (event) => affectsDeploymentRequest(event, this.shown()),
+        when: (event) => isAway(this.live()) && affectsDeploymentRequest(event, this.shown()),
         debounceMs: 1_000,
       },
     },
@@ -483,7 +491,7 @@ export class DeploymentRequestPage {
 
   /** The tier's deployments: is this version what the tier runs. */
   private readonly tierDeployments = qitsResource(
-    TIER_DEPLOYMENTS,
+    readSettled(TIER_DEPLOYMENTS, () => this.live()),
     () => {
       const environmentId = this.environmentName();
       return environmentId ? { query: { environmentId } } : undefined;
@@ -491,11 +499,18 @@ export class DeploymentRequestPage {
     {
       refreshOn: {
         names: DEPLOYMENT_REQUEST_EVENTS,
-        when: (event) => affectsDeploymentRequest(event, this.shown()),
+        when: (event) => isAway(this.live()) && affectsDeploymentRequest(event, this.shown()),
         debounceMs: 1_000,
       },
     },
   );
+
+  constructor() {
+    const isIts = (applications: readonly string[]) =>
+      applications.includes(this.request()?.applicationName ?? '');
+    followChanged(this.live, this.read, isIts);
+    followChanged(this.live, this.tierDeployments, isIts);
+  }
 
   /** The lifecycle's three tiles. */
   protected readonly stages = computed(() => {

@@ -2096,7 +2096,7 @@ export const INTERACTIONS = {
    * `agent-dialog.ts` via `START_NAMED_AGENT` and `NAMED_AGENTS` (qits-2157, qits-2499): the UI
    * builder's Agent action opens the dialog, which starts the ui-builder agent if it is not
    * running, then reads the named agents for its state and the command whose terminal it attaches, again
-   * after each `NamedAgentStateChanged` of the agent. All projects share it (qits-5404).
+   * after each change of the agent's state. All projects share it (qits-5404).
    */
   'open-ui-builder-agent':
     'The UI builder’s Agent action starts and shows the ui-builder agent and its terminal',
@@ -2327,6 +2327,10 @@ export const INTERACTIONS = {
    * volumes become orphans.
    */
   'give-up-node-container': 'Giving a container of a node up for good',
+  /**
+   * `node-cleanup.ts` via `NODE_CLEANUP` (qits-5497): on opening a node’s page and with its Refresh.
+   */
+  'show-node-cleanup': 'A node’s page shows what its agent removed, and what it could not',
   /**
    * `node-orphans.page.ts` via `ORPHAN_LIST` (qits-5341): the containers and volumes of every node that
    * nobody has a placement for.

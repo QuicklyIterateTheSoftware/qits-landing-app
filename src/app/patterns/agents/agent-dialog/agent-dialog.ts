@@ -15,6 +15,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { EMPTY, switchMap } from 'rxjs';
 import {
   QitsApiError,
   QitsEntity,
@@ -23,7 +25,10 @@ import {
   qitsMutation,
   qitsResource,
 } from '@qits/angular';
-import { refreshOn } from '$core/events/refresh-on';
+import { followChanged, readSettled } from '$core/events/live-changes';
+import { isAway } from '$core/events/live-subjects';
+import { refreshOn, type WithPayload } from '$core/events/refresh-on';
+import { followNamedAgent } from '$core/named-agents/agent-live';
 import {
   aboutNamedAgent,
   bracketedPaste,
@@ -100,7 +105,7 @@ interface ShownAgent {
  * - With a `commandId` and an `agentId`, the terminal attaches to the agent at qits-workspaces
  *   (`agentTerminalSocketUrl`; through `WEB_SOCKET`, `TerminalSocket`) and keystrokes and sizes go
  *   to it. Without one of them (STARTING before the daemon takes it) the terminal's place says
- *   so. A `NamedAgentStateChanged` about the agent is shown at once, until the list answers again
+ *   so. A state that the agent's live stream tells is shown at once, until the list answers again
  *   after it; a new command re-attaches.
  * - **Insert page context** (only with a `context`, the UI builder's): writes the opened-context
  *   block (`openedContext`, of what the page shows at that moment) into the agent's input as a
@@ -114,10 +119,11 @@ interface ShownAgent {
  * - The header's chip is the agent's state (Stopped, Starting, Idle, Working, Failed), the
  *   terminal's link status beside it.
  *
- * Staleness (qits-1270): `NamedAgentStateChanged` naming the agent (`agentName`; never by its
- * project, which is `qits` on every screen) → the named agents (the resource's `refreshOn`), and
- * its own state and command are shown at once (`refreshOn`, the dialog's own), which attaches or
- * detaches the terminal. No event says the desk's state moved, so while the desk shows no terminal
+ * Staleness (qits-5603): the agent's live stream of qits-projects (`followNamedAgent`) → the named
+ * agents, at most every 2 s, and once when the stream is ready again; the state and the command it
+ * tells are shown at once, which attaches or detaches the terminal. While there is no stream
+ * (`isAway`), `NamedAgentStateChanged` naming the agent does the same (`agentName`; never by its
+ * project, which is `qits` on every screen). No event says the desk's state moved, so while the desk shows no terminal
  * its place offers **Read again**.
  *
  * In the browser only: the server renders nothing it reads, and never connects.
@@ -288,12 +294,17 @@ export class AgentDialog {
 
   private readonly start = qitsMutation(START_NAMED_AGENT);
 
+  /** The agent's live stream. */
+  private readonly live = followNamedAgent(() =>
+    this.browser && this.projectId() ? this.agent() || undefined : undefined,
+  );
+
   /**
    * The named agents, in the browser only, read once the start is over and again after each state
    * change of the agent.
    */
   protected readonly agents = qitsResource(
-    NAMED_AGENTS,
+    readSettled(NAMED_AGENTS, () => this.live()),
     () => {
       const projectId = this.projectId();
       return this.browser && projectId && this.startOver() ? { path: { projectId } } : undefined;
@@ -301,7 +312,7 @@ export class AgentDialog {
     {
       refreshOn: {
         names: [NAMED_AGENT_STATE_CHANGED],
-        when: (event) => aboutNamedAgent(event, this.agent()),
+        when: (event) => isAway(this.live()) && aboutNamedAgent(event, this.agent()),
       },
     },
   );
@@ -383,20 +394,30 @@ export class AgentDialog {
       const agent = this.shown();
       untracked(() => this.attach(agent));
     });
-    // The event's own fields, at once: the list is read again after it (its `refreshOn`).
+    // What was told is shown at once: the list is read again after it.
+    toObservable(this.live)
+      .pipe(
+        switchMap((subject) => subject?.live.changed ?? EMPTY),
+        takeUntilDestroyed(),
+      )
+      .subscribe((rows) => this.hear(rows));
+    followChanged(this.live, this.agents);
     refreshOn({
       names: [NAMED_AGENT_STATE_CHANGED],
-      when: (event) => aboutNamedAgent(event, this.agent()),
+      when: (event) => isAway(this.live()) && aboutNamedAgent(event, this.agent()),
       debounceMs: 0,
-      refresh: (events) => {
-        const said = events
-          .map((event) => heardAgentState(event, this.agent()))
-          .filter((heard) => heard !== null)
-          .at(-1);
-        if (said) this.heard.set({ over: this.answered(), said });
-      },
+      refresh: (events) => this.hear(events),
     });
     inject(DestroyRef).onDestroy(() => this.detach());
+  }
+
+  /** Shows the last state that `told` says of the agent; before the start is over, its answer does. */
+  private hear(told: readonly WithPayload[]): void {
+    const said = told
+      .map((event) => heardAgentState(event, this.agent()))
+      .filter((heard) => heard !== null)
+      .at(-1);
+    if (said && this.startOver()) this.heard.set({ over: this.answered(), said });
   }
 
   protected stateLabel(state: NamedAgentState): string {

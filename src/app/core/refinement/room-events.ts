@@ -1,10 +1,11 @@
 import type { QitsDomainEvent } from '@qits/angular';
+import { isAway, type Followed } from '$core/events/live-subjects';
 import { payloadField, type WithPayload } from '$core/events/refresh-on';
 
 /**
- * How the refinement room follows a room live (qits-3088): qits-projects' `RefinementRoomChanged`,
- * read through the app's one stream (`DomainEvents`, as `QITS_DOMAIN_EVENTS`), never the room's own
- * `/refinements/{id}/events` stream. Its payload names the room (`refinementId`, a number), its item
+ * What says that a refinement room changed: the rows of its live stream (`room-live.ts`, qits-5603)
+ * and, while there is none, qits-projects' event `RefinementRoomChanged` (qits-3088), read through
+ * `QITS_DOMAIN_EVENTS`; never the room's own `/refinements/{id}/events` stream. Both have one payload names the room (`refinementId`, a number), its item
  * (`qualifiedId`), its project (`projectId`) and what changed (`kind`).
  */
 export const ROOM_EVENTS = ['RefinementRoomChanged'] as const;
@@ -42,11 +43,16 @@ export function isRoomChange(
 }
 
 /**
- * A `qitsResource`'s `refreshOn` for `kinds` of the room `roomId()` (read when the event arrives).
+ * A `qitsResource`'s `refreshOn` for `kinds` of the room `roomId()` (read when the event arrives),
+ * while no stream tells of the room: beside it goes `followRoomChanges`.
  */
 export function roomRefresh(
   kinds: readonly RoomChangeKind[],
   roomId: () => number | null | undefined,
+  live: () => Followed<unknown> | undefined,
 ): { readonly names: readonly string[]; readonly when: (event: QitsDomainEvent) => boolean } {
-  return { names: ROOM_EVENTS, when: (event) => isRoomChange(event, kinds, roomId()) };
+  return {
+    names: ROOM_EVENTS,
+    when: (event) => isAway(live()) && isRoomChange(event, kinds, roomId()),
+  };
 }

@@ -119,6 +119,11 @@ export type AgentPinTarget = {
  */
 export type AgentPinReason = 'RUNNING';
 
+/**
+ * runner: the runner of qits-system. agent: the agent's own updater, a process beside it.
+ */
+export type AgentUpdater = 'runner' | 'agent';
+
 export type AgentUpdate = {
     state: AgentUpdateState;
     /**
@@ -134,7 +139,7 @@ export type AgentUpdate = {
      */
     sha256: string | null;
     /**
-     * With install: names this offer. A runner that failed with it does not try again, until there is another offer.
+     * With install: names this offer. Whoever failed with it does not try again, until there is another offer.
      */
     offeredAt: string | null;
     /**
@@ -163,6 +168,22 @@ export type AgentUpdateAsk = {
     platformHost: boolean;
     /**
      * The offer that the runner could not carry out, as long as it has no other
+     */
+    failed: AgentUpdateFailure | null;
+};
+
+export type OwnAgentUpdateAsk = {
+    platform: AgentPlatform;
+    /**
+     * The build that the installed program names, or its SHA-256 when it names none.
+     */
+    installed: string;
+    /**
+     * The installed program has proven itself on this node, and no update is going on. Without it nothing is offered, and the next node waits on.
+     */
+    proven: boolean;
+    /**
+     * The offer that the updater could not carry out, as long as it has no other
      */
     failed: AgentUpdateFailure | null;
 };
@@ -196,6 +217,10 @@ export type AgentRollout = {
      * Every node that has joined, in the order in which they update
      */
     nodes: Array<AgentRolloutNode>;
+    /**
+     * The state of the whole in words, for people: with the release and its build, and why it has stopped.
+     */
+    summary: string;
 };
 
 export type AgentRolloutNode = {
@@ -206,17 +231,25 @@ export type AgentRolloutNode = {
      */
     agentVersion: string | null;
     /**
-     * The build that its runner last found there.
+     * The build that the one in updatedBy last found there.
      */
     installed: string | null;
     /**
-     * When its runner last asked; null when it never did.
+     * When the one in updatedBy last asked; null when there is none.
      */
     askedAt: string | null;
+    /**
+     * Who updates the agent of this node now. Only that one gets offers, and none while it does not ask. null: neither has begun to.
+     */
+    updatedBy: AgentUpdater | null;
+    /**
+     * When the agent's own updater last asked, also while the runner updates the node. It asks every 5 minutes, except during an update. null: never.
+     */
+    updaterAskedAt: string | null;
 };
 
 /**
- * current: it has the build that this service offers, or that of a later release, which it keeps when the service was put back. waiting: its turn comes. installing: it was told to install it. skipped: so it was, and an admin let the others go on; it comes after them. unknown: its runner has not asked in the last 15 minutes, so nobody waits for it.
+ * current: it has the build that this service offers, or that of a later release, which it keeps when the service was put back. waiting: its turn comes. installing: it was told to install it. skipped: so it was, and an admin let the others go on; it comes after them. The computer of a person is also skipped when its update failed or did not end. unknown: its updater has not asked in the last 15 minutes, so nobody waits for it.
  */
 export type AgentRolloutNodeState = 'current' | 'waiting' | 'installing' | 'skipped' | 'unknown';
 
@@ -228,7 +261,7 @@ export type AgentRolloutRetry = {
 };
 
 /**
- * current: no node whose runner asks is to be updated, except skipped ones. running: they update, one after the other. stopped: one has failed, and all others wait. unavailable: the service has not found the agent that was built with it, so it offers none.
+ * current: no node whose updater asks is to be updated, except skipped ones and the computers of people. running: they update, one after the other. stopped: one has failed, and all others wait. unavailable: the service has not found the agent that was built with it, so it offers none.
  */
 export type AgentRolloutState = 'current' | 'running' | 'stopped' | 'unavailable';
 
@@ -241,7 +274,7 @@ export type AgentRolloutStop = {
     version: string;
     build: string;
     /**
-     * The build that its runner last found there.
+     * The build that its updater last found there.
      */
     installed: string;
     /**
@@ -404,7 +437,10 @@ export type AllowedPorts = {
     ports: Array<AllowedPort>;
 };
 
-export type CleanupKind = 'image' | 'container';
+/**
+ * network: one of a swarm that an agent made. Only the acting manager reports those.
+ */
+export type CleanupKind = 'image' | 'container' | 'network';
 
 /**
  * The images of the machine that the agent never removes. Only numbers: the name of such an image never leaves the machine.
@@ -445,7 +481,7 @@ export type CleanupRemoval = {
     id: string;
     kind: CleanupKind;
     /**
-     * The first name of the image, or its Docker id when it had none. The name of the container.
+     * The first name of the image, or its Docker id when it had none. The name of the container or of the network.
      */
     name: string;
     /**
@@ -453,7 +489,7 @@ export type CleanupRemoval = {
      */
     at: string;
     /**
-     * How much space that freed. Null: not known, and of a failure.
+     * How much space that freed. Null: not known, of a network, and of a failure.
      */
     freedBytes: number | null;
     /**
@@ -463,12 +499,12 @@ export type CleanupRemoval = {
 };
 
 /**
- * in-use: a container or a service has it. previous: it stays for a way back, however long nothing uses it: of a repository of which a service uses an image here, the newest unused one and the newest unused version below the running one, or the one that a service had before. newest: the newest image of its repository, by the version in its tag, or without one by when it came to the machine; it stays seven times as long. There can be several. waiting: unused, and not for long enough yet. due: unused for long enough. Only what is due is removed.
+ * in-use: a container or a service has it, or, a network, something in the control service names it. previous: it stays for a way back, however long nothing uses it: of a repository of which a service uses an image here, the newest unused one and the newest unused version below the running one, or the one that a service had before. newest: the newest image of its repository, by the version in its tag, or without one by when it came to the machine; it stays seven times as long. There can be several. waiting: unused, and not for long enough yet. due: unused for long enough. Only what is due is removed.
  */
 export type CleanupState = 'in-use' | 'previous' | 'newest' | 'waiting' | 'due';
 
 /**
- * An image of this platform, or a stopped container with a label of this network that is in no list.
+ * An image of this platform, a stopped container with a label of this network that is in no list, or a network that an agent made for a service.
  */
 export type CleanupThing = {
     kind: CleanupKind;
@@ -477,15 +513,15 @@ export type CleanupThing = {
      */
     id: string;
     /**
-     * The first name of the image, or its Docker id when it has none. The name of the container.
+     * The first name of the image, or its Docker id when it has none. The name of the container or of the network.
      */
     name: string;
     /**
-     * Of an image with the layers that it shares with others. Null: not known.
+     * Of an image with the layers that it shares with others. Null: not known, and of a network.
      */
     sizeBytes: number | null;
     /**
-     * What a removal would free: without the shared layers. Of a container the same as sizeBytes. Null: not known.
+     * What a removal would free: without the shared layers. Of a container the same as sizeBytes. Null: not known, and of a network.
      */
     ownBytes: number | null;
     state: CleanupState;
@@ -1381,6 +1417,30 @@ export type LiveContainer = {
 };
 
 /**
+ * The row of a frame of the kind service: how a swarm service and its deployment go. Each field is that of Service, and getService has the rest.
+ */
+export type LiveService = {
+    id: string;
+    consumer: string;
+    swarm: string;
+    name: string | null;
+    application: string | null;
+    generation: number;
+    wanted: ServiceWanted;
+    state: ServiceState;
+    lastState: ServiceState | null;
+    stateSince: string;
+    problem: string | null;
+    image: string | null;
+    replicas: number | null;
+    running: number | null;
+    /**
+     * What became of this generation, with the time since when it is healthy and the failed tasks. The log of a failed task is always null here: getService has it.
+     */
+    result: ServiceResult | null;
+};
+
+/**
  * The row of a frame of the kind node.
  */
 export type LiveNode = {
@@ -1811,11 +1871,11 @@ export type NodeMirror = {
      */
     switchedAt: string | null;
     /**
-     * How often each part was to be emptied by the agent. reported.resets is what is done.
+     * How often each part was to be emptied by the agent. reported.resets is what is done: a reset waits or goes on while that is less.
      */
     resets: MirrorResets;
     /**
-     * All parts are ready, and the agent said so within the last minute.
+     * All parts are ready, and the agent said so in a report of the last minute.
      */
     serves: boolean;
     /**
@@ -1912,7 +1972,7 @@ export type NodeCleanupDetails = {
      */
     lastRemovedAt: string | null;
     /**
-     * What the last report has, in its order: by state, name and id. At most 1000, those that take most space.
+     * What the last report has, in its order: by state, name and id, and the networks after the rest. At most 1000, those that take most space.
      */
     found: Array<CleanupThing>;
     /**
@@ -2238,11 +2298,15 @@ export type Problem = {
      */
     message: string;
     /**
-     * With no-space, the id of the only node that can take it. Left out when any node can.
+     * With no-space, the id of the node to wait for: the only one that can take it, or the first of nodes. Left out when any node can.
      */
     node?: string;
     /**
-     * With no-space, how much freeMemoryMb the node has to show in GET /nodes/api/live, or any node when there is no node here, before the same call can succeed. Of a container that has memory already it is only what is more than that. Left out when the allotment of the service is the reason, or the turn of another one: then its row in listAllotments says when to ask again.
+     * With no-space, the ids of the nodes that can take it, when that are several and not all: the others lack /dev/kvm, or their agent does not know something that the request has. Only the memory of these counts, and any of them will do. Left out when node is the only one, and when any node can.
+     */
+    nodes?: Array<string>;
+    /**
+     * With no-space, how much freeMemoryMb the node has to show in GET /nodes/api/live, or any of nodes, or any node at all when there is neither here, before the same call can succeed. Of a container that has memory already it is only what is more than that. Left out when the allotment of the service is the reason, or the turn of another one: then its row in listAllotments for these nodes says when to ask again.
      */
     freeMemoryNeededMb?: number;
     /**
@@ -2522,13 +2586,17 @@ export type ReportedService = {
      */
     inspectHash: string | null;
     /**
-     * Those that are wanted, and the last ones that failed.
+     * Those that are wanted, and the last ones that failed or ended with exit code 0.
      */
     tasks: Array<ReportedTask>;
     /**
      * From the beginning of a generation, pending first, until the wanted list has it as settled.
      */
     result: ReportedServiceResult | null;
+    /**
+     * What Swarm has now. Null: more than 16 KiB of JSON. Left out: the agent is from before nodes-74.
+     */
+    live?: ServiceLive | null;
 };
 
 export type ReportedServiceResult = {
@@ -2646,7 +2714,7 @@ export type ReportedSwarm = {
     /**
      * Services with the label qits.platform.deployments.application and without qits.nodes.id.
      */
-    unmanaged: Array<UnmanagedService>;
+    unmanaged: Array<ReportedUnmanagedService>;
     /**
      * All with the label qits.nodes.id, orphans too, and those of the wanted list that are not there, as gone. Each id once. An entry whose id is no UUID is ignored.
      */
@@ -2671,6 +2739,10 @@ export type ReportedSwarmNode = {
      * active, pause or drain.
      */
     availability: string;
+    /**
+     * When Docker last changed anything of it. Left out by an agent from before nodes-74.
+     */
+    changedAt?: string | null;
 };
 
 export type ReportedTask = {
@@ -2722,6 +2794,25 @@ export type ReportedProxy = {
     problem: string | null;
 };
 
+/**
+ * A service that somebody else started and nobody has taken over.
+ */
+export type ReportedUnmanagedService = {
+    /**
+     * Its name in Docker.
+     */
+    name: string;
+    /**
+     * The value of its label qits.platform.deployments.application.
+     */
+    application: string;
+    image: string;
+    /**
+     * What Swarm has now. Null: more than 16 KiB of JSON. Left out: the agent is from before nodes-74.
+     */
+    live?: ServiceLive | null;
+};
+
 export type ReportedUse = {
     subnet: string;
     id: string;
@@ -2742,7 +2833,7 @@ export type ReportedVolume = {
 };
 
 /**
- * A swarm service that a consumer requested or took over. What the acting manager reports counts only for the present generation: until then running, problem and update are null.
+ * A swarm service that a consumer requested or took over. What the acting manager reports counts only for the present generation: until then running, problem and update are null. Only live is there whatever its generation.
  */
 export type Service = {
     /**
@@ -2831,13 +2922,17 @@ export type Service = {
      */
     reportedAt: string | null;
     /**
-     * Those that are wanted, and the last ones that failed. Null in listServices.
+     * Those that are wanted, and the last ones that failed or ended with exit code 0, at most 5 of these. Null in listServices.
      */
     tasks: Array<ServiceTask> | null;
     /**
      * Only in getService: docker service inspect, an object, with *** for each secret value. Null until it came.
      */
     inspect?: unknown;
+    /**
+     * What Swarm has now, whichever generation that is. Null: not known, as the agent is from before nodes-74, or has it not or as too much. While the swarm is away it is what it was last: see liveAt of Swarm.
+     */
+    live: ServiceLive | null;
 };
 
 /**
@@ -3141,6 +3236,57 @@ export type ServiceNetworkCreate = {
  * deploy: a request with a definition.
  */
 export type ServiceOperation = 'deploy' | 'restart' | 'scale' | 'takeover';
+
+/**
+ * A service as Swarm has it now, at most 16 KiB of JSON. It says nothing of its environment, its command, its mounts and its other labels.
+ */
+export type ServiceLive = {
+    /**
+     * Those that begin with qits.platform.deployments. - all of them.
+     */
+    labels: {
+        [key: string]: string;
+    };
+    image: string;
+    /**
+     * How many tasks are wanted. Null: it is a global service, which has one on each machine.
+     */
+    replicas: number | null;
+    ports: Array<ServiceLivePort>;
+    networks: Array<ServiceLiveNetwork>;
+    /**
+     * The DNS servers of its tasks, by address. None: Docker's own.
+     */
+    dns: Array<string>;
+    /**
+     * When Docker last changed the service, by its own clock.
+     */
+    updatedAt: string | null;
+};
+
+export type ServiceLiveNetwork = {
+    /**
+     * Null: it could not be read. The service has a network more than it seems, then.
+     */
+    name: string | null;
+    /**
+     * The virtual address of the service in it. Null: it has none, or not yet.
+     */
+    address: string | null;
+};
+
+export type ServiceLivePort = {
+    /**
+     * The port of the machine. Null: it was left to Docker, which does not say it.
+     */
+    published: number | null;
+    /**
+     * The port in the container.
+     */
+    target: number;
+    protocol: ServiceProtocol;
+    mode: ServicePublishMode;
+};
 
 /**
  * pending: not begun, or not decided yet. healthy: all tasks run this version. rolled-back: Swarm has put the version before back. failed: it was not applied, or did not get healthy in time. superseded: the next request came before this one was begun. One that is not pending never changes.
@@ -3778,6 +3924,10 @@ export type Swarm = {
      */
     away: boolean;
     /**
+     * When the acting manager last reported what Swarm has, by the clock of the service: that is how old live is, of all services of the swarm. It stands still while the agent calls and Swarm does not answer it, which away does not say. Null: never, or its agent is from before nodes-74.
+     */
+    liveAt: string | null;
+    /**
      * How many managers it has.
      */
     managers: number;
@@ -3790,7 +3940,7 @@ export type Swarm = {
      */
     upstreamDns: Array<string>;
     /**
-     * What the agent of the acting manager can do with services beyond its first version, by name: compare (compareService), existing-secret (a secret file without content), healthy-since and image-here (the fields of the result; and a version is made from an image that the node has when the registry does not give it). Agents are updated one after the other, so an entry can be missing for a while. Then healthySince and imageLocal say nothing.
+     * What the agent of the acting manager can do with services beyond its first version, by name: compare (compareService), existing-secret (a secret file without content), healthy-since and image-here (the fields of the result; and a version is made from an image that the node has when the registry does not give it), live (live of a service, and changedAt of a node). Agents are updated one after the other, so an entry can be missing for a while. Then healthySince and imageLocal say nothing.
      */
     abilities: Array<string>;
     /**
@@ -3817,6 +3967,10 @@ export type SwarmNode = {
      * active, pause or drain.
      */
     availability: string;
+    /**
+     * When Docker last changed anything of it, by its own clock, as after a restart of the machine. Null: not known.
+     */
+    changedAt: string | null;
     /**
      * The node of this network that it is. Null: it has none, or its agent has not reported.
      */
@@ -3902,6 +4056,10 @@ export type UnmanagedService = {
      */
     application: string;
     image: string;
+    /**
+     * What Swarm has now, whichever generation that is. Null: not known, as the agent is from before nodes-74, or has it not or as too much. While the swarm is away it is what it was last: see liveAt of Swarm.
+     */
+    live: ServiceLive | null;
 };
 
 export type WantedContainer = {
@@ -3986,6 +4144,10 @@ export type WantedCleanup = {
      * How the names of all images begin that came through the registry of this platform.
      */
     registryPrefix: string;
+    /**
+     * Only for the acting manager of a swarm, [] for none: the names of the networks that something here needs, in a definition, a request of a container on any node of the swarm or a share, so the agent never removes them. Null, or left out by a control service from before nodes-74: the agent does not look for networks, and reports none, not even one that it removed before.
+     */
+    networks: Array<string> | null;
 };
 
 export type WantedDirectory = {
@@ -5845,6 +6007,56 @@ export type ResetNodeMirrorResponses = {
 
 export type ResetNodeMirrorResponse = ResetNodeMirrorResponses[keyof ResetNodeMirrorResponses];
 
+export type DeleteMirrorResetData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+        /**
+         * The part that is not to be emptied: git, packages or images.
+         */
+        part: MirrorPart;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/mirror/resets/{part}';
+};
+
+export type DeleteMirrorResetErrors = {
+    /**
+     * invalid-request: there is no such part
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no such target
+     */
+    404: Problem;
+    /**
+     * no-mirror: the agent of the node says nothing of its mirror, so nobody knows which resets are done
+     */
+    409: Problem;
+};
+
+export type DeleteMirrorResetError = DeleteMirrorResetErrors[keyof DeleteMirrorResetErrors];
+
+export type DeleteMirrorResetResponses = {
+    /**
+     * The node with its mirror, without an open reset of the part
+     */
+    200: NodeMirror;
+};
+
+export type DeleteMirrorResetResponse = DeleteMirrorResetResponses[keyof DeleteMirrorResetResponses];
+
 export type PutSwarmSubnetData = {
     body: SwarmSubnetRequest;
     path: {
@@ -6439,7 +6651,7 @@ export type PutContainerErrors = {
      */
     404: Problem;
     /**
-     * no-space: no node has so much free memory, and the message says how much there is, and freeMemoryNeededMb how much there has to be; too-large: the requests on each node with the memory are together larger than its agent reads, so waiting for memory does not help; node-unfit: the named node, or the one that it is on, is away or has no Docker or no /dev/kvm, or the request has directories and the agent there is from before them; ended: a container with this id was given up, take another id
+     * no-space: no node has so much free memory, and the message says how much there is, and freeMemoryNeededMb how much there has to be; too-large: the requests on each node with the memory are together larger than its agent reads, so waiting for memory does not help; node-unfit: the named node, or the one that it is on, is away or has no Docker or no /dev/kvm, or the request has directories and the agent there is from before them, or no node at all can take such a request; ended: a container with this id was given up, take another id
      */
     409: Problem;
 };
@@ -7436,6 +7648,45 @@ export type PutAgentReportResponses = {
 };
 
 export type PutAgentReportResponse = PutAgentReportResponses[keyof PutAgentReportResponses];
+
+export type AskOwnAgentUpdateData = {
+    body: OwnAgentUpdateAsk;
+    headers: {
+        /**
+         * The agent's signed token, a JWT with EdDSA (docs/contract.md). It works once.
+         */
+        'Nodes-Agent-Token': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/nodes/api/agent/update';
+};
+
+export type AskOwnAgentUpdateErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * agent-refused: no such node, or not its signature; clock-skew, with serverTime; or token-replayed
+     */
+    401: Problem;
+    /**
+     * rate-limited: too many calls, try again after Retry-After
+     */
+    429: Problem;
+};
+
+export type AskOwnAgentUpdateError = AskOwnAgentUpdateErrors[keyof AskOwnAgentUpdateErrors];
+
+export type AskOwnAgentUpdateResponses = {
+    /**
+     * What to do
+     */
+    200: AgentUpdate;
+};
+
+export type AskOwnAgentUpdateResponse = AskOwnAgentUpdateResponses[keyof AskOwnAgentUpdateResponses];
 
 export type PutAgentResourcesData = {
     body: AgentResources;

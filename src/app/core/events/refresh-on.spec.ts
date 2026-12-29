@@ -11,6 +11,7 @@ import {
   payloadField,
   payloadIds,
   REFRESH_DEBOUNCE_MS,
+  REFRESH_LONGEST_WAIT_MS,
   refreshOn,
 } from './refresh-on';
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
@@ -101,6 +102,65 @@ describe('refreshOn', () => {
     stream.push({ id: '5', name: 'BuildFailed', payload: ofProject('p2') });
     vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
     expect(bursts).toHaveLength(1);
+    destroy.destroy();
+  });
+
+  it('reads again every longest wait while events keep coming, and loses none of them', () => {
+    const destroy = new ManualDestroy();
+    const bursts: { at: number; ids: number[] }[] = [];
+    let now = 0;
+    const pass = (ms: number) => {
+      for (const end = now + ms; now < end;) {
+        now += 100;
+        vi.advanceTimersByTime(100);
+      }
+    };
+    runInInjectionContext(injector(), () =>
+      refreshOn(
+        {
+          names: ['EntityTransitioned'],
+          refresh: (events) =>
+            void bursts.push({ at: now, ids: events.map((event) => Number(event.id)) }),
+        },
+        destroy,
+      ),
+    );
+    vi.advanceTimersByTime(REOPEN_DEBOUNCE_MS);
+    // An event each 700 ms for 20 s: they never pause for the second a burst waits. The id is the
+    // time it came.
+    const sent: number[] = [];
+    while (now < 20_000) {
+      live()[0].push({ id: String(now), name: 'EntityTransitioned' });
+      sent.push(now);
+      pass(700);
+    }
+    pass(10_000);
+    expect(bursts.length).toBeGreaterThan(5);
+    for (const { at, ids } of bursts) {
+      expect(at - ids[0]).toBeLessThanOrEqual(REFRESH_LONGEST_WAIT_MS);
+    }
+    expect(bursts[0].at).toBe(REFRESH_LONGEST_WAIT_MS);
+    // Every event is in one burst, in its order; the last is read at the latest after the pause.
+    expect(bursts.flatMap(({ ids }) => ids)).toEqual(sent);
+    expect(bursts.at(-1)!.at).toBeLessThanOrEqual(sent.at(-1)! + REFRESH_DEBOUNCE_MS);
+    destroy.destroy();
+  });
+
+  it('keeps a wait longer than the longest one, when told so', () => {
+    const destroy = new ManualDestroy();
+    let refreshed = 0;
+    runInInjectionContext(injector(), () =>
+      refreshOn(
+        { names: ['SCMRelease'], debounceMs: 15_000, refresh: () => void refreshed++ },
+        destroy,
+      ),
+    );
+    vi.advanceTimersByTime(REOPEN_DEBOUNCE_MS);
+    live()[0].push({ id: '1', name: 'SCMRelease' });
+    vi.advanceTimersByTime(14_999);
+    expect(refreshed).toBe(0);
+    vi.advanceTimersByTime(1);
+    expect(refreshed).toBe(1);
     destroy.destroy();
   });
 

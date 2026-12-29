@@ -5,6 +5,7 @@ import type {
   CreateNodeSwarmResponses,
   GetContainerResponses,
   GetDeviceEntranceResponses,
+  GetNodeCleanupResponses,
   GetNodeResponses,
   ListAllotmentsResponses,
   ListContainersResponses,
@@ -242,6 +243,30 @@ export type ContainerInspect = Consumed<GetContainerResponses[200], typeof READ_
 
 /** The answer of a start or a stop: the container, which the page reads again with the others. */
 export const ACTED_CONTAINER = ['state'] as const;
+
+/**
+ * `NODE_CLEANUP` (qits-5497): what a node's agent removed in the last 30 days, and what it could not
+ * (`problem`, with the last try as `at`). What is on the node now (`found`) is not read.
+ */
+export const READ_NODE_CLEANUP = [
+  'node.target',
+  'remove',
+  'lookedAt',
+  'removed',
+  'freedBytes',
+  'removals[].id',
+  'removals[].kind',
+  'removals[].name',
+  'removals[].at',
+  'removals[].freedBytes',
+  'removals[].problem',
+] as const;
+
+/** The clean-up of one node. */
+export type NodeCleanupAnswer = Consumed<GetNodeCleanupResponses[200], typeof READ_NODE_CLEANUP>;
+
+/** One thing its agent removed, or could not remove. */
+export type RemovalEntry = NodeCleanupAnswer['removals'][number];
 
 /**
  * `ORPHAN_LIST` (qits-5341): the containers and volumes with a label of the network that nobody has a

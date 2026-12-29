@@ -1,6 +1,7 @@
 import type { Provider } from '@angular/core';
 import { LIVE_SOURCE, type LiveSource } from '$core/events/live-source';
-import type { LiveFrame } from '$core/events/live-stream';
+import { LIVE_RECONNECT_MIN_MS, type LiveFrame } from '$core/events/live-stream';
+import { LIVE_LINGER_MS } from '$core/events/live-subjects';
 
 /** A stand-in for one connection to a live stream: a spec pushes its frames, or ends it. */
 export class FakeLiveSource implements LiveSource {
@@ -54,5 +55,27 @@ export class FakeLiveStreams {
   /** The connections still open whose query is `query` (`project=qits`). */
   open(query = ''): readonly FakeLiveSource[] {
     return this.opened.filter((source) => !source.closed && source.url.includes(query));
+  }
+
+  /** The connection of `query` ends, its pause passes, and the next one tells `frames`, then `ready`. */
+  reconnect(query: string, ...frames: readonly LiveFrame[]): void {
+    passing(3 * LIVE_RECONNECT_MIN_MS, () => this.open(query)[0].fail());
+    this.open(query)[0].tell(...frames, { kind: 'ready' });
+  }
+
+  /** Runs `leave`, and lets the time pass that a stream nobody follows is kept. */
+  left(leave: () => void): void {
+    passing(LIVE_LINGER_MS, leave);
+  }
+}
+
+/** Runs `act`, and lets `ms` pass for the timers it starts. */
+function passing(ms: number, act: () => void): void {
+  vi.useFakeTimers();
+  try {
+    act();
+    vi.advanceTimersByTime(ms);
+  } finally {
+    vi.useRealTimers();
   }
 }

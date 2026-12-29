@@ -44,7 +44,9 @@ import {
   roomSocket,
   type RoomSocket,
 } from '$core/refinement/refinement-room';
+import { readSettled } from '$core/events/live-changes';
 import { roomRefresh } from '$core/refinement/room-events';
+import { followRoomChanges, ROOM_LIVE } from '$core/refinement/room-live';
 import { loadState } from '$core/resources/load-state';
 import { workWriteRunRefusal } from '$core/work/work-writes';
 import { buildConversation } from '$core/workspaces/chat-model';
@@ -79,7 +81,7 @@ const LINK_LABELS: Readonly<Record<ChatLink, string>> = {
  *   open), drawn by `app-conversation` (`buildConversation`). Leaving only detaches. While the
  *   session does not run, or names no agent (`lacksAgent`), the tab says so.
  * - **The prompt** is the room's draft on qits-projects (`REFINEMENT_PROMPT_DRAFT`, restored on
- *   entering the room and again on `RefinementRoomChanged` `DRAFT` while nothing typed here is
+ *   entering the room and again on a change of the room's `DRAFT` (`ROOM_LIVE`) while nothing typed here is
  *   unsaved, qits-3088; a 404 is no draft), saved `ROOM_DRAFT_DEBOUNCE_MS` after typing stops
  *   (`SAVE_REFINEMENT_PROMPT_DRAFT`, `{"text": …}` as its `content`) and thrown away by Discard
  *   (`DELETE_REFINEMENT_PROMPT_DRAFT`). Send hands it to the session over the chat socket
@@ -225,17 +227,20 @@ export class RoomChat {
   /** The room's row id. */
   private readonly roomId = computed(() => this.room().id);
 
+  /** The room's live stream, from the page. */
+  private readonly live = inject(ROOM_LIVE);
+
   /**
    * The saved draft, in the browser only; read again when the room's draft changes (`DRAFT`,
    * qits-3088: written in another tab, or sent and deleted there).
    */
   private readonly draft = qitsResource(
-    REFINEMENT_PROMPT_DRAFT,
+    readSettled(REFINEMENT_PROMPT_DRAFT, () => this.live()),
     () => {
       const id = this.roomId();
       return this.browser && id != null ? { path: { id: `${id}` } } : undefined;
     },
-    { refreshOn: roomRefresh(['DRAFT'], () => this.roomId()) },
+    { refreshOn: roomRefresh(['DRAFT'], () => this.roomId(), this.live) },
   );
   protected readonly draftSource = sourceMark(REFINEMENT_PROMPT_DRAFT);
 
@@ -301,6 +306,7 @@ export class RoomChat {
 
   constructor() {
     if (!this.browser) return;
+    followRoomChanges(this.live, this.draft, ['DRAFT'], () => this.roomId());
     effect(() => {
       const status = this.draft.status();
       if (status !== 'resolved' && status !== 'error' && status !== 'local') return;

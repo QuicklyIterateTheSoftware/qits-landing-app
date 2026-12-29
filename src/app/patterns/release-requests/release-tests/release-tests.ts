@@ -18,10 +18,12 @@ import {
   QitsField,
   qitsResource,
 } from '@qits/angular';
+import { readSettled } from '$core/events/live-changes';
+import { isAway } from '$core/events/live-subjects';
 import { mayNameRequest } from '$core/projects/release-request-events';
 import { plainText } from '$core/release/ansi';
-import { followStepEnds, readSettled } from '$core/release/live-reads';
-import { followRequest, isAway } from '$core/release/release-live';
+import { followStepEnds } from '$core/release/live-reads';
+import { followRequest } from '$core/release/release-live';
 import { RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import {
   formatInstant,
