@@ -2058,7 +2058,7 @@ export type KeepAdhocAgentErrors = {
      */
     404: ApiError;
     /**
-     * The name names several agents. ADHOC_ITSELF: an admin agent asks for itself.
+     * The name names several agents. ADHOC_ITSELF: an admin agent asks for itself. AGENT_REMOVED: nothing of it was left, and it is being removed now.
      */
     409: ApiError;
 };

@@ -69,7 +69,7 @@ export const keepAdhocAgentRequest = <ThrowOnError extends boolean = false>(opti
 /**
  * Remove an ad-hoc agent once it has resolved its leftover work
  *
- * Removes the agent at once when nothing of it would be lost. Else the agent is told what was found, and to push or discard it; once it is idle and nothing is left, it is removed without another question, as removeAdhocAgent does. If something is still left after its turn, or it cannot be asked, it stays, and its removal.keptBecause says why. Asked again while it goes on, nothing changes. A message of its leader, or keepAdhocAgent, calls it off. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
+ * Removes the agent at once when nothing of it would be lost. Else the agent is told what was found, and to push or discard it; once it is idle and nothing is left, it is removed without another question, as removeAdhocAgent does. If something is still left after its turn, or it cannot be asked, it stays, and its removal.keptBecause says why. Asked again while it goes on, nothing changes. A message of its leader, a start, a work item that it gets, or keepAdhocAgent calls it off. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const resolveAdhocRemovalRequest = <ThrowOnError extends boolean = false>(options: Options<ResolveAdhocRemovalData, ThrowOnError>): HttpRequest<ResolveAdhocRemovalResponse> => (options?.client ?? client).requestOptions<ResolveAdhocRemovalResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1127,7 +1127,7 @@ export const keepAdhocAgentResource = <ThrowOnError extends boolean = false>(opt
 /**
  * Remove an ad-hoc agent once it has resolved its leftover work
  *
- * Removes the agent at once when nothing of it would be lost. Else the agent is told what was found, and to push or discard it; once it is idle and nothing is left, it is removed without another question, as removeAdhocAgent does. If something is still left after its turn, or it cannot be asked, it stays, and its removal.keptBecause says why. Asked again while it goes on, nothing changes. A message of its leader, or keepAdhocAgent, calls it off. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
+ * Removes the agent at once when nothing of it would be lost. Else the agent is told what was found, and to push or discard it; once it is idle and nothing is left, it is removed without another question, as removeAdhocAgent does. If something is still left after its turn, or it cannot be asked, it stays, and its removal.keptBecause says why. Asked again while it goes on, nothing changes. A message of its leader, a start, a work item that it gets, or keepAdhocAgent calls it off. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
  */
 export const resolveAdhocRemovalResource = <ThrowOnError extends boolean = false>(options: () => Options<ResolveAdhocRemovalData, ThrowOnError> | undefined) => httpResource<ResolveAdhocRemovalResponse>(() => {
     const opts = options ? options() : undefined;
