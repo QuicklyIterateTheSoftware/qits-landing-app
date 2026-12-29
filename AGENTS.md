@@ -506,7 +506,8 @@ discards what is left, qits-workspaces removes it then, and the agent's `removal
 log and the harness setup are not either, and a line says why. It uses no slot. An agent of no item
 goes by its `name`. qits-workspaces records an ad-hoc agent for `getAgent` alone, with a removal its
 leader asked for, so the pact binds `adhoc` and `removal` there; no pact binds `leader` and `host`
-(`LEFT_OUT_FIELDS`), and these pages have no screenshot of one. Plain specs use `src/testing/adhoc.ts`.
+(`LEFT_OUT_FIELDS`), and these pages have no screenshot of one; the actions
+have their own (`adhoc-actions.browser.spec.ts`). Plain specs use `src/testing/adhoc.ts`.
 An admin agent (`admin`, qits-5065) holds the role `qits:admin-agent`, which gives admin work and no
 Docker access; only the `qits` CLI starts one. Every agent row, the agent page, the agents menu and
 the workspaces made for admin agents show `ui/components/admin-mark/`. No golden master holds one, so

@@ -120,7 +120,7 @@ const fullNameOf = (agent: AdhocTarget) => {
       </div>
     }
     @for (one of leaving(); track one.agentId) {
-      <p class="m-0 mt-1 text-fg-soft" role="status" data-removal>
+      <p class="m-0 mt-1 max-w-[48rem] text-fg-soft" role="status" data-removal>
         {{ full(one) }} resolves what is not pushed, and is removed once nothing is left. “Keep it”
         or a message from its Chat tab calls that off; typing in its Terminal tab does not.
       </p>
