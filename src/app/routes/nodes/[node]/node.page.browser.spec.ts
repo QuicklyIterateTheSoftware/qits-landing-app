@@ -178,7 +178,9 @@ describe('NodePage (screenshots)', () => {
       .flush(await goldenMaster(MAINTAINED, 'endNodeMaintenance', PROVIDER));
     await opened.settled();
     await expect.element(view.getByText('Stopping them is not offered')).toBeVisible();
-    await expect.element(view.getByText('Only an administrator may change the maintenance')).toBeVisible();
+    await expect
+      .element(view.getByText('Only an administrator may change the maintenance'))
+      .toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('maintenance-refused', { kind: 'ERROR' });
