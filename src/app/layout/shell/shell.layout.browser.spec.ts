@@ -1056,7 +1056,7 @@ describe('ShellLayout (screenshots)', () => {
       .toHaveAttribute('href', `/projects/${project.slug}/components/contract-service`);
     // The repository sidebar and the project's sections are not rendered meanwhile.
     expect(navigation.getByRole('list', { name: 'Repository' }).query()).toBeNull();
-    expect(navigation.getByRole('link', { name: 'Work', exact: true }).query()).toBeNull();
+    expect(navigation.getByRole('link', { name: 'Ideas', exact: true }).query()).toBeNull();
     await expect.element(layout).toMatchScreenshot('page-nav', { kind: 'DATA' });
 
     // Let go of, the repository sidebar is back.

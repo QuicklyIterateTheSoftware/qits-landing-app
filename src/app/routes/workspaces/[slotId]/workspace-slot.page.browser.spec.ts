@@ -116,7 +116,7 @@ describe('WorkspaceSlotPage (screenshots)', () => {
     await opened.settled();
   }
 
-  it.each(['slot', 'shell menus'])(
+  it.each(['slot', 'work-ref preview', 'shell menus'])(
     'shows the slot’s status strip and the agents it hosts (%s)',
     async (picture) => {
       const id = '1';
@@ -154,6 +154,8 @@ describe('WorkspaceSlotPage (screenshots)', () => {
       }
       if (picture === 'shell menus') {
         await shootShellMenus(opened, 'slot');
+      }
+      if (picture === 'work-ref preview') {
         await shootWorkRefPreview(opened, 'slot');
       }
     },

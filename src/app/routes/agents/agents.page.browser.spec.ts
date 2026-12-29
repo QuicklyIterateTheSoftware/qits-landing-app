@@ -129,7 +129,7 @@ describe('AgentsPage (screenshots)', () => {
     },
   );
 
-  it.each(['needing-attention', 'shell menus'])(
+  it.each(['needing-attention', 'work-ref preview', 'shell menus'])(
     'shows which agents need a person, and why (%s)',
     async (picture) => {
       const opened = await render(NEEDING_ATTENTION, 1200);
@@ -146,6 +146,8 @@ describe('AgentsPage (screenshots)', () => {
         await expect
           .element(page.elementLocator(opened.frame))
           .toMatchScreenshot('needing-attention', { kind: 'DATA' });
+      }
+      if (picture === 'work-ref preview') {
         await shootWorkRefPreview(opened, 'needing-attention');
       }
       if (picture === 'shell menus') {
