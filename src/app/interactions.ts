@@ -835,7 +835,7 @@ export const INTERACTIONS = {
    */
   'open-work-create': '“New work item” above the work lists opens a project’s create form',
   /**
-   * `project-not-found.page.ts` (qits-5892): an address below a project that no page has links to
+   * `missing-page-links.ts` (qits-5892): an address below a project that no page has links to
    * Work and Releases. Navigates only.
    */
   'leave-missing-page': 'The page of an address that does not exist leads to Work or Releases',

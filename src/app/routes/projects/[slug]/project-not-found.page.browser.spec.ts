@@ -8,6 +8,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 /**
  * The page of an address below a project that no page has (qits-5892), inside the shell: the old
@@ -58,6 +59,14 @@ describe('ProjectNotFoundPage (screenshots)', () => {
       }
     },
   );
+
+  it('shows the shell’s menus at an address that does not exist', async () => {
+    const opened = await old('work');
+    await expect
+      .element(page.elementLocator(opened.page).getByRole('heading', { level: 1 }))
+      .toMatchTextContent('This page does not exist');
+    await shootShellMenus(opened, 'missing', 'NO_DATA');
+  });
 
   it.each([
     { outcome: 'work', name: 'Work', to: '/work/in-progress' },

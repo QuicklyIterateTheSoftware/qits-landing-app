@@ -16,6 +16,7 @@ import {
   mergedStepsAnswer,
   TWO_PROJECTS,
 } from '../../../../testing/browser/two-projects';
+import { shootProjectFilter } from '../../../../testing/browser/project-filter';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 /**
@@ -170,6 +171,17 @@ describe('ProjectBuildsPage (screenshots)', () => {
       }
     },
   );
+
+  it('offers the projects in the filter, all of them shown', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+    await page.viewport(1140, 900);
+    const opened = await openRoute('/releases/builds', { projects: TWO_PROJECTS });
+    http
+      .expectOne(({ urlWithParams }) => urlWithParams.startsWith('/release/api/steps'))
+      .flush(await mergedStepsAnswer([], STEPS));
+    await opened.settled();
+    await shootProjectFilter(opened, 'All projects');
+  });
 
   it('shows the steps of all projects in one list, and opens the other project’s (qits-5892)', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });

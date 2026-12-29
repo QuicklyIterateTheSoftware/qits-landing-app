@@ -21,6 +21,7 @@ import {
   mergedRequestsAnswer,
   TWO_PROJECTS,
 } from '../../../../testing/browser/two-projects';
+import { shootProjectFilter } from '../../../../testing/browser/project-filter';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 /**
@@ -362,6 +363,11 @@ describe('ReleaseRequestsPage (screenshots)', () => {
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
     },
   );
+
+  it('offers the projects in the filter, all of them shown', async () => {
+    const opened = await merged([]);
+    await shootProjectFilter(opened, 'All projects');
+  });
 
   it('opens a request of the other project from the merged list, and comes back to the same filter', async () => {
     await page.viewport(1140, 1800);

@@ -7,6 +7,7 @@ import { commands, page } from 'vitest/browser';
 import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
+import { shootProjectFilter } from '../../../testing/browser/project-filter';
 import {
   asking,
   CHOICES,
@@ -400,6 +401,11 @@ describe('WorkLayout (screenshots)', () => {
       }
     },
   );
+
+  it('offers the projects in the filter, all of them shown', async () => {
+    const opened = await merged([]);
+    await shootProjectFilter(opened, 'All projects');
+  });
 
   it('opens an item of the other project from the merged list, and comes back to the same filter', async () => {
     await page.viewport(1040, 2000);

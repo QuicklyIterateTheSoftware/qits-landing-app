@@ -9,6 +9,7 @@ import {
   type OpenedRoute,
 } from '../../../../testing/browser/app-route';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { shootProjectFilter } from '../../../../testing/browser/project-filter';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 /**
@@ -71,6 +72,16 @@ describe('FlakyTestsPage (screenshots)', () => {
       }
     },
   );
+
+  it('offers the projects in the filter, all of them shown', async () => {
+    await page.viewport(1140, 900);
+    const opened = await openRoute('/releases/flaky-tests');
+    http
+      .expectOne('/release/api/flaky-tests')
+      .flush(await goldenMaster('a project with a flaky test', 'listFlakyTests', 'qits-release'));
+    await opened.settled();
+    await shootProjectFilter(opened, 'All projects');
+  });
 
   it('keeps the page on screen at 390px', async () => {
     const { opened } = await render();
