@@ -1,8 +1,6 @@
-import { networkAccessGoldenMaster } from '../../../testing/golden-masters';
 import {
   ADD_FORBIDDEN,
   addDeviceRefusal,
-  asCreatedPeer,
   configState,
   managementOf,
   isDeviceName,
@@ -87,15 +85,5 @@ describe('isDeviceName', () => {
     for (const name of ['', 'Laptop', '-phone', 'phone-', 'my phone', 'my_phone', 'x'.repeat(64)]) {
       expect(isDeviceName(name)).toBe(false);
     }
-  });
-});
-
-describe('asCreatedPeer', () => {
-  it('reads the new peer, and nothing without an id', () => {
-    const created = networkAccessGoldenMaster<object>('an announced private edge', 'createPeer');
-    expect(asCreatedPeer(created)?.id).toBe('00000000-0000-4000-8000-000000000001');
-    expect(asCreatedPeer({})).toBeUndefined();
-    expect(asCreatedPeer('laptop')).toBeUndefined();
-    expect(asCreatedPeer(null)).toBeUndefined();
   });
 });

@@ -1,4 +1,4 @@
-import type { CreatedPeer, PeerEntry } from './peers.consumes';
+import type { PeerEntry } from './peers.consumes';
 
 /**
  * The Network access pane's helpers (epic qits-1977): its filters, how a refusal reads, and Add
@@ -69,16 +69,6 @@ export function addDeviceRefusal(
 ): string {
   if (httpStatus === 403) return forbidden;
   return messageOf(error) ?? refusedWithout(httpStatus);
-}
-
-/**
- * The new peer `createPeer` answered, checked into what Add device reads (the client types it
- * `unknown`: the service's OpenAPI document gives the 201 no schema); undefined without an `id`.
- */
-export function asCreatedPeer(value: unknown): CreatedPeer | undefined {
-  if (value === null || typeof value !== 'object') return undefined;
-  const peer = value as CreatedPeer;
-  return typeof peer.id === 'string' && peer.id ? peer : undefined;
 }
 
 /** The `message` of a refusal body (`{"message": "..."}`), when it has one. */

@@ -2213,17 +2213,6 @@ export const INTERACTIONS = {
   /** `network-access.page.ts` via `PEER_CONFIG`: a DEVICE row's WireGuard config download. */
   'download-wireguard-config': 'Downloading a device peer’s WireGuard config',
   /**
-   * `network-access.page.ts` via `PEER_CREATE`: Add device sends the name and the public key the
-   * browser made (qits-2262).
-   */
-  'add-network-device': 'Adding a device on the Network access page',
-  /**
-   * `network-access.page.ts` via `PEER_APP_CONFIG`: the new device's config for the WireGuard
-   * apps, read once after Add device and shown once with its private key (qits-2262).
-   */
-  'show-device-app-config':
-    'The Network access page shows a new device’s config once, as a QR code',
-  /**
    * `network-access.page.ts` via `DEVICE_LINK` (qits-5480): Add device's Show a link asks the idp for
    * a link that connects one device of the visitor's, shown once as a QR code and as text.
    */
