@@ -109,6 +109,7 @@ export type RoutePath =
   | 'projects/:slug/work/workers'
   | 'public'
   | 'system'
+  | 'system/egress/secrets'
   | 'system/signing-keys'
   | 'system/swarm/configs'
   | 'system/swarm/configs/:id'

@@ -17,6 +17,7 @@ import {
 import { provideQitsMermaid } from '$ui/components/mermaid-diagram/provide-mermaid';
 import { client as artifactsClient } from './api/artifacts/client.gen';
 import { client as deploymentsClient } from './api/deployments/client.gen';
+import { client as egressClient } from './api/egress/client.gen';
 import { client as eventsClient } from './api/events/client.gen';
 import { client as githostClient } from './api/githost/client.gen';
 import { client as idpClient } from './api/idp/client.gen';
@@ -59,6 +60,7 @@ const CLIENTS = [
   [networkAccessClient, 'network-access'],
   [observabilityClient, 'observability'],
   [deploymentsClient, 'deployments'],
+  [egressClient, 'egress'],
   [orchestratorClient, 'orchestrator'],
   [togglesClient, 'toggles'],
   [idpClient, 'idp'],
@@ -119,6 +121,7 @@ export const appConfig: ApplicationConfig = {
     provideHeyApiClient(networkAccessClient),
     provideHeyApiClient(observabilityClient),
     provideHeyApiClient(deploymentsClient),
+    provideHeyApiClient(egressClient),
     provideHeyApiClient(orchestratorClient),
     provideHeyApiClient(togglesClient),
     provideHeyApiClient(idpClient),

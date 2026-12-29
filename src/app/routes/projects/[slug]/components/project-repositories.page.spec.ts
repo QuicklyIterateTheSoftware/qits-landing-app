@@ -377,9 +377,9 @@ describe('ProjectRepositoriesPage', () => {
     };
   }
 
-  it('links the prefilled GitHub token form when a backup is AUTH_REQUIRED (qits-3838)', async () => {
+  it('links the prefilled GitHub token form and Egress secrets page when a backup is AUTH_REQUIRED (qits-3838, qits-5777)', async () => {
     const { alert } = await render(withGithubWrapper(recorded()));
-    const link = alert()?.querySelector<HTMLAnchorElement>('.backup-token a');
+    const link = alert()?.querySelector<HTMLAnchorElement>('.backup-token a[target="_blank"]');
     expect(link?.textContent).toContain('Create the prefilled token on GitHub');
     expect(link?.title).toBe('A fine-grained token owned by acme');
     const params = new URL(link!.href).searchParams;
@@ -391,11 +391,15 @@ describe('ProjectRepositoriesPage', () => {
     expect(params.get('target_name')).toBe('acme');
     expect(params.get('contents')).toBe('write');
     expect(params.get('administration')).toBe('write');
+    const egressLink = alert()?.querySelector<HTMLAnchorElement>('[data-egress-secrets-link]');
+    expect(egressLink?.textContent).toContain('Open in Egress secrets');
+    expect(egressLink?.getAttribute('href')).toBe('/system/egress/secrets#PROJECT_P_GITHUB_BACKUP');
+    expect(egressLink?.getAttribute('data-qits-outcome')).toBe('open-backup-token-secret:secret');
     expect(alert()?.querySelector('.backup-token code')?.textContent).toBe(
-      'qits deployments settings set --application qits-egress-goservice --environment dev ' +
-        '--key QITS_EGRESS_SECRET_PROJECT_P_GITHUB_BACKUP --secret',
+      'qits egress secrets set GITHUB_BACKUP --project p',
     );
     expect(alert()?.textContent).toContain('All repositories');
+    expect(alert()?.textContent).not.toContain('store it and redeploy');
   });
 
   it('alerts with the token form alone when the egress secret is missing (qits-3838)', async () => {

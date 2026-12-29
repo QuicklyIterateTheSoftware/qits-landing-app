@@ -1293,6 +1293,20 @@ export const INTERACTIONS = {
    */
   'export-signing-key': 'The confirmed Export saves the signing key’s keystore and password',
   /**
+   * `system-egress-secrets.page.ts` via `EGRESS_SECRETS` (qits-5777): the System section's Egress
+   * secrets page lists every egress secret declared in the adopted grant table, its status, expiry,
+   * open issue, prefilled token link and single-statement CLI command — never a secret value.
+   * Refresh, and a deployment going live or failing, read them again.
+   */
+  'show-egress-secrets':
+    'The Egress secrets page lists every declared egress secret with its status and replacement command',
+  /**
+   * `system-egress-secrets.page.ts` via `TEST_EGRESS_SECRET_OP` (qits-5777): Test stored secret
+   * probes the secret's adopted target with `stored: true` (admins and system only), showing the
+   * result and refreshing the list, or saying why it was refused.
+   */
+  'test-egress-secret': 'Test stored secret probes an adopted egress secret at its upstream target',
+  /**
    * `system-targets.page.ts` via `TARGET_ROWS` (qits-2351): the System section's Targets page lists
    * qits-system's execution targets, each with its connection, quarantine, slots, sign-ins, last
    * health check and memory. Refresh, a target event (`TARGET_EVENTS`, `TargetDeleted`,
@@ -2490,7 +2504,8 @@ export const INTERACTIONS = {
   /**
    * `shell.layout.ts`: the System section's pages, listed below the sidebar's System while the
    * section is open, open their page (Services, Nodes; qits-2346; Configs, qits-2348; Targets,
-   * qits-2351; Signing keys, qits-4182). Navigates only, and names no pact.
+   * qits-2351; Signing keys, qits-4182; Egress secrets, qits-5777). Navigates only, and names no
+   * pact.
    */
   'open-sidebar-system-page': 'A System page below the sidebar’s System entry opens that page',
   /**
@@ -2656,6 +2671,13 @@ export const INTERACTIONS = {
    */
   'open-components-repository-create':
     'The Components page’s New repository opens the new repository form',
+  /**
+   * `backup-token-alert.ts` (shown on `project-repositories.page.ts`): the Components page's
+   * backup token alert opens the platform's Egress secrets page at `#PROJECT_<SLUG>_GITHUB_BACKUP`
+   * (qits-5777). Navigates only, and names no pact.
+   */
+  'open-backup-token-secret':
+    'The Components page’s backup token alert opens the project’s secret on the Egress secrets page',
   /**
    * `agent-configuration.page.ts` via `AGENT_SURFACES` (qits-3054): the agent configuration lists
    * every session surface.

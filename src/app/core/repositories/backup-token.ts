@@ -9,8 +9,9 @@ import { wrapperEntry } from './wrapper-commits';
  * `.config/qits/egress.yml` grants `qits-githost-goservice` the routes `backup-git` and `backup-api`
  * with `secret: GITHUB_BACKUP`, which qits-deployments resolves to the project-namespaced setting
  * `QITS_EGRESS_SECRET_PROJECT_<SLUG>_GITHUB_BACKUP` of application `qits-egress-goservice` (the slug
- * upper-cased, `-` → `_`; `EgressDeclarationParser.projectSecret`). The egress reads its secrets
- * once at boot, so a new value needs a redeploy.
+ * upper-cased, `-` → `_`; `EgressDeclarationParser.projectSecret`). `qits egress secrets set`
+ * prompts for the token, probes it at GitHub, and stores it; qits-deployments redeploys
+ * `qits-egress-goservice` automatically.
  *
  * Everything here is derived from the githost's repository rows the page already reads: the backup
  * organisation is the GitHub organisation of the wrapper's backup url (else of any repository's
@@ -94,15 +95,18 @@ export function backupTokenUrl(org: string, slug: string): string {
   return `https://github.com/settings/personal-access-tokens/new?${query.toString()}`;
 }
 
-/** The qits-egress-goservice setting the project's backup token goes into. */
-export function backupSecretKey(slug: string): string {
-  return `QITS_EGRESS_SECRET_PROJECT_${slug.toUpperCase().replace(/-/g, '_')}_${BACKUP_SECRET}`;
+/** The project-namespaced egress secret name (and fragment on `/system/egress/secrets`). */
+export function backupSecretName(slug: string): string {
+  return `PROJECT_${slug.toUpperCase().replace(/-/g, '_')}_${BACKUP_SECRET}`;
 }
 
-/** The command that stores the token (it prompts for the value). */
+/** The qits-egress-goservice setting the project's backup token goes into. */
+export function backupSecretKey(slug: string): string {
+  return `QITS_EGRESS_SECRET_${backupSecretName(slug)}`;
+}
+
+/** The single-statement command that prompts for, tests, and stores the backup token (qits-5777). */
 export function backupSecretCommand(slug: string, environment = BACKUP_ENVIRONMENT): string {
-  return (
-    `qits deployments settings set --application ${EGRESS_APPLICATION} ` +
-    `--environment ${environment} --key ${backupSecretKey(slug)} --secret`
-  );
+  const base = `qits egress secrets set ${BACKUP_SECRET} --project ${slug}`;
+  return environment === BACKUP_ENVIRONMENT ? base : `${base} --environment ${environment}`;
 }

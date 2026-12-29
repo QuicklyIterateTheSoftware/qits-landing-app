@@ -120,6 +120,7 @@ export type GlobalPath =
   | 'system/swarm/secrets'
   | 'system/targets'
   | 'system/signing-keys'
+  | 'system/egress/secrets'
   | 'mirror'
   | 'mirror/repositories'
   | 'mirror/upstreams'
@@ -888,6 +889,7 @@ export class ShellLayout {
     secrets: exit('system/swarm/secrets'),
     targets: exit('system/targets'),
     signingKeys: exit('system/signing-keys'),
+    egressSecrets: exit('system/egress/secrets'),
   });
 
   /**
@@ -1004,6 +1006,11 @@ export class ShellLayout {
             label: 'Signing keys',
             exit: system.signingKeys,
             path: system.signingKeys.url(),
+          },
+          {
+            label: 'Egress secrets',
+            exit: system.egressSecrets,
+            path: system.egressSecrets.url(),
           },
         ],
       },

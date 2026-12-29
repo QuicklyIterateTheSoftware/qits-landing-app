@@ -2,6 +2,7 @@ import {
   backupOrganisation,
   backupSecretCommand,
   backupSecretKey,
+  backupSecretName,
   backupTokenNeeded,
   backupTokenUrl,
   githubOrganisation,
@@ -99,13 +100,16 @@ describe('backupTokenUrl', () => {
 });
 
 describe('backupSecretCommand', () => {
-  it('names the project-namespaced egress secret', () => {
+  it('names the project-namespaced egress secret and single-statement command (qits-5777)', () => {
+    expect(backupSecretName('my-project')).toBe('PROJECT_MY_PROJECT_GITHUB_BACKUP');
     expect(backupSecretKey('my-project')).toBe(
       'QITS_EGRESS_SECRET_PROJECT_MY_PROJECT_GITHUB_BACKUP',
     );
     expect(backupSecretCommand('qits')).toBe(
-      'qits deployments settings set --application qits-egress-goservice --environment dev ' +
-        '--key QITS_EGRESS_SECRET_PROJECT_QITS_GITHUB_BACKUP --secret',
+      'qits egress secrets set GITHUB_BACKUP --project qits',
+    );
+    expect(backupSecretCommand('qits', 'staging')).toBe(
+      'qits egress secrets set GITHUB_BACKUP --project qits --environment staging',
     );
   });
 });

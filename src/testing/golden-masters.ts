@@ -180,6 +180,9 @@ export const deploymentsGoldenMasters = goldenMasters(
   'qits-deployments',
 );
 
+/** qits-egress's golden masters (qits-5777: declared egress secrets and probes), from npm. */
+export const egressGoldenMasters = goldenMasters('@qits/egress-golden-masters', 'qits-egress');
+
 /** qits-orchestrator's golden masters (qits-2329: one repository's cleanup plan), from npm. */
 export const orchestratorGoldenMasters = goldenMasters(
   '@qits/orchestrator-golden-masters',
@@ -332,6 +335,10 @@ export const networkAccessGoldenMaster = <T = any>(state: string, operationId: s
 /** The body qits-deployments recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const deploymentsGoldenMaster = <T = any>(state: string, operationId: string): T =>
   deploymentsGoldenMasters.body<T>(state, operationId);
+
+/** The body qits-egress recorded for `operationId` in `state`, for a spec to `flush(...)`. */
+export const egressGoldenMaster = <T = any>(state: string, operationId: string): T =>
+  egressGoldenMasters.body<T>(state, operationId);
 
 /** The body qits-orchestrator recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const orchestratorGoldenMaster = <T = any>(state: string, operationId: string): T =>

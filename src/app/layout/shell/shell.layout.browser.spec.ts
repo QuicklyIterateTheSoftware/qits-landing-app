@@ -192,6 +192,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'system/swarm/secrets', component: TestPage },
           { path: 'system/targets', component: TestPage },
           { path: 'system/signing-keys', component: TestPage },
+          { path: 'system/egress/secrets', component: TestPage },
           { path: 'system/terminals/:id', component: TestPage },
           { path: 'mirror', component: TestPage },
           { path: 'network-access', component: TestPage },
@@ -1749,6 +1750,7 @@ describe('ShellLayout (screenshots)', () => {
       'Secrets',
       'Targets',
       'Signing keys',
+      'Egress secrets',
       'Mirror',
       'Orchestrator',
       'IdP admin',
@@ -1826,6 +1828,12 @@ describe('ShellLayout (screenshots)', () => {
       path: '/system/signing-keys',
       from: '/system/targets',
       outcome: 'signingKeys',
+    },
+    {
+      label: 'Egress secrets',
+      path: '/system/egress/secrets',
+      from: '/system/signing-keys',
+      outcome: 'egressSecrets',
     },
   ] as const;
 
@@ -2089,6 +2097,7 @@ describe('ShellLayout (screenshots)', () => {
     { url: '/system/swarm/secrets', marked: 'Secrets', current: 'location' },
     { url: '/system/targets', marked: 'Targets', current: 'location' },
     { url: '/system/signing-keys', marked: 'Signing keys', current: 'location' },
+    { url: '/system/egress/secrets', marked: 'Egress secrets', current: 'location' },
     { url: '/mirror/repositories', marked: 'Caches', current: 'location' },
     { url: '/mirror/upstreams', marked: 'OCI upstreams', current: 'location' },
     { url: '/orchestrator/processes/gc', marked: 'Garbage collection', current: 'location' },

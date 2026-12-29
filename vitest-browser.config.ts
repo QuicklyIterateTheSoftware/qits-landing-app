@@ -14,6 +14,7 @@ import {
 import {
   artifactsGoldenMasters,
   deploymentsGoldenMasters,
+  egressGoldenMasters,
   eventsGoldenMasters,
   githostGoldenMasters,
   idpGoldenMasters,
@@ -72,6 +73,7 @@ const READERS = {
     deploymentsGoldenMasters,
     pactWith('qits-deployments-goservice'),
   ),
+  'qits-egress': pactedGoldenMasters(egressGoldenMasters, pactWith('qits-egress-service')),
   'qits-orchestrator': pactedGoldenMasters(
     orchestratorGoldenMasters,
     pactWith('qits-orchestrator-goservice'),

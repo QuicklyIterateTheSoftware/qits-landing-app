@@ -1,0 +1,796 @@
+{
+  "consumer": {
+    "name": "qits-landing-app"
+  },
+  "interactions": [
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-egress-service",
+            "operationId": "listEgressSecrets"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-egress-secrets",
+            "kind": "ui",
+            "route": "system/egress/secrets"
+          }
+        }
+      },
+      "description": "show-egress-secrets: listEgressSecrets",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "egress secrets are tracked",
+          "params": {
+            "authorization": "Bearer contract-admin"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/egress/api/secrets"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "secrets": [
+              {
+                "command": "qits egress secrets set HETZNER_DNS",
+                "configured": true,
+                "consecutive401": 0,
+                "createTokenNote": null,
+                "createTokenUrl": "https://console.hetzner.cloud/",
+                "description": "DNS records and ACME TLS certificates via Hetzner Cloud API",
+                "expiresAt": null,
+                "first401At": null,
+                "last401At": null,
+                "lastAcceptedAt": "2026-01-01T00:00:00Z",
+                "lastProbeAt": "2026-01-01T00:00:00Z",
+                "lastProbeStatus": 200,
+                "name": "HETZNER_DNS",
+                "openIssue": null,
+                "permissions": [],
+                "projectSlug": null,
+                "provider": "hetzner",
+                "routes": [
+                  {
+                    "inject": "bearer",
+                    "methods": [
+                      "DELETE",
+                      "DELETE",
+                      "DELETE",
+                      "DELETE"
+                    ],
+                    "name": "hetzner",
+                    "principal": "application:qits-dns-service",
+                    "target": "https://api.hetzner.cloud"
+                  }
+                ],
+                "settingKey": "QITS_EGRESS_SECRET_HETZNER_DNS",
+                "shortName": "HETZNER_DNS",
+                "status": "OK"
+              },
+              {
+                "command": "qits egress secrets set GITHUB_BACKUP --project qits",
+                "configured": true,
+                "consecutive401": 3,
+                "createTokenNote": "Choose All repositories on GitHub (GitHub cannot preselect it).",
+                "createTokenUrl": "https://github.com/settings/personal-access-tokens/new?administration=write&contents=write&description=qits-egress+backup+git+push+and+archive+twin+rename+for+project+qits&expires_in=365&name=qits-backup-QuicklyIterateTheSoftware&target_name=QuicklyIterateTheSoftware",
+                "description": "qits-egress backup git push and archive twin rename for project qits",
+                "expiresAt": null,
+                "first401At": "2026-01-01T00:00:00Z",
+                "last401At": "2026-01-01T00:00:00Z",
+                "lastAcceptedAt": null,
+                "lastProbeAt": null,
+                "lastProbeStatus": null,
+                "name": "PROJECT_QITS_GITHUB_BACKUP",
+                "openIssue": "qits-42",
+                "permissions": [
+                  "administration:write",
+                  "administration:write"
+                ],
+                "projectSlug": "qits",
+                "provider": "github",
+                "routes": [
+                  {
+                    "inject": "bearer",
+                    "methods": [
+                      "GET",
+                      "GET"
+                    ],
+                    "name": "project-qits-backup-api",
+                    "principal": "application:qits-githost-goservice",
+                    "target": "https://api.github.com/repos/QuicklyIterateTheSoftware"
+                  }
+                ],
+                "settingKey": "QITS_EGRESS_SECRET_PROJECT_QITS_GITHUB_BACKUP",
+                "shortName": "GITHUB_BACKUP",
+                "status": "REFUSED"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.secrets": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.command": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.configured": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.consecutive401": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.createTokenUrl": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.description": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.lastAcceptedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.lastProbeAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.lastProbeStatus": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.routes[*].inject": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].methods": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 4,
+                              "min": 4
+                            }
+                          ]
+                        },
+                        "$.routes[*].methods[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].principal": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].target": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.settingKey": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.shortName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.command": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.configured": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.consecutive401": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.createTokenNote": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.createTokenUrl": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.description": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.first401At": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.last401At": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.openIssue": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.permissions": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 2,
+                              "min": 2
+                            }
+                          ]
+                        },
+                        "$.permissions[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.routes[*].inject": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].methods": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 2,
+                              "min": 2
+                            }
+                          ]
+                        },
+                        "$.routes[*].methods[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].principal": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].target": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.settingKey": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.shortName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-egress-service",
+            "operationId": "listEgressSecrets"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-egress-secrets",
+            "kind": "ui",
+            "route": "system/egress/secrets"
+          }
+        }
+      },
+      "description": "show-egress-secrets: listEgressSecrets",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no grant table is held",
+          "params": {
+            "authorization": "Bearer contract-qits-deployments",
+            "version": "1764061200000"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-deployments"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/egress/api/secrets"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "secrets": []
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-egress-service",
+            "operationId": "testEgressSecret"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "test-egress-secret",
+            "kind": "ui",
+            "route": "system/egress/secrets"
+          }
+        }
+      },
+      "description": "test-egress-secret: testEgressSecret",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "egress secrets are tracked",
+          "params": {
+            "authorization": "Bearer contract-admin"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "stored": true
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/egress/api/secrets/HETZNER_DNS/test"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "accepted": true,
+            "detail": "accepted (HTTP 200)",
+            "expiresAt": null,
+            "status": 200,
+            "target": "https://api.hetzner.cloud/v1/zones?per_page=1"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.accepted": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    }
+  ],
+  "metadata": {
+    "pact-js": {
+      "version": "17.1.4"
+    },
+    "pactRust": {
+      "ffi": "0.5.8",
+      "models": "1.3.16"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "qits-egress-service"
+  }
+}

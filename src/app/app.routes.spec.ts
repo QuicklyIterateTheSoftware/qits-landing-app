@@ -64,6 +64,7 @@ import { SwarmConfigPage } from './routes/system/swarm/configs/[id]/swarm-config
 import { SwarmSecretsPage } from './routes/system/swarm/secrets/swarm-secrets.page';
 import { SystemTargetsPage } from './routes/system/targets/system-targets.page';
 import { SystemSigningKeysPage } from './routes/system/signing-keys/system-signing-keys.page';
+import { SystemEgressSecretsPage } from './routes/system/egress/secrets/system-egress-secrets.page';
 import { SystemTerminalPage } from './routes/system/terminals/[id]/system-terminal.page';
 
 /** The work section's own routes, under the layout, without its session guard. */
@@ -561,6 +562,13 @@ describe('system routes (qits-2344)', () => {
     expect(TestBed.inject(Router).url).toBe('/system/signing-keys');
   });
 
+  it('opens the egress secrets at system/egress/secrets, keeping its fragment (qits-5777)', async () => {
+    expect(await pages('/system/egress/secrets#PROJECT_QITS_GITHUB_BACKUP')).toEqual([
+      SystemEgressSecretsPage,
+    ]);
+    expect(TestBed.inject(Router).url).toBe('/system/egress/secrets#PROJECT_QITS_GITHUB_BACKUP');
+  });
+
   it('opens one terminal at system/terminals/:id, its ?node= kept (qits-2356)', async () => {
     const url =
       '/system/terminals/00000000-0000-4000-8000-000000000003?node=iwbwrdui2z0n62kqcjfo1erwh';
@@ -746,6 +754,7 @@ describe('entry points (qits-2049)', () => {
       'system/swarm/configs/:id',
       'system/swarm/secrets',
       'system/targets',
+      'system/egress/secrets',
       'system/terminals/:id',
       'mirror/upstreams',
       'mirror/repositories',

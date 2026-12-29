@@ -5795,6 +5795,44 @@
       "route": "projects"
     }
   ],
+  "src/app/routes/system/egress/secrets/system-egress-secrets.page.browser.spec.ts": [
+    {
+      "provider": "qits-egress-service",
+      "state": "egress secrets are tracked",
+      "operationId": "listEgressSecrets",
+      "route": "system/egress/secrets"
+    },
+    {
+      "provider": "qits-egress-service",
+      "state": "egress secrets are tracked",
+      "operationId": "testEgressSecret",
+      "route": "system/egress/secrets"
+    },
+    {
+      "provider": "qits-egress-service",
+      "state": "no grant table is held",
+      "operationId": "listEgressSecrets",
+      "route": "system/egress/secrets"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/egress/secrets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/egress/secrets"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/egress/secrets"
+    }
+  ],
   "src/app/routes/system/signing-keys/system-signing-keys.page.browser.spec.ts": [
     {
       "provider": "qits-projects-goservice",

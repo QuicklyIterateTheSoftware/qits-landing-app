@@ -41,6 +41,9 @@ const services = [
   // The Go release service (epic qits-3367): every release request read and change, and a
   // request's builds by fold (qits-3929).
   'qits-release/qits-release-service',
+  // The Egress secrets page (qits-5777): declared egress secrets, their health state, and admin
+  // stored-secret probing.
+  'qits-egress/qits-egress-goservice',
 ];
 
 /** The service's document. */

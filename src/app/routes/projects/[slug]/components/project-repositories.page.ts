@@ -19,12 +19,7 @@ import {
 import { SelectedProject } from '$core/projects/selected-project';
 import { ComponentFacts, type RepositoryFacts } from '$core/repositories/component-facts';
 import { needsBackupSignIn, signInRepository } from '$core/repositories/remote-login';
-import {
-  backupOrganisation,
-  backupSecretCommand,
-  backupTokenNeeded,
-  backupTokenUrl,
-} from '$core/repositories/backup-token';
+import { backupOrganisation, backupTokenNeeded } from '$core/repositories/backup-token';
 import { BACKUP_SYNC } from '$core/repositories/repositories.operations';
 import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
@@ -36,6 +31,7 @@ import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { TreeFolder } from '$ui/components/tree-folder/tree-folder';
+import { BackupTokenAlert } from '$patterns/repositories/backup-token-alert/backup-token-alert';
 import { RemoteLoginPanel } from '$patterns/repositories/remote-login-panel/remote-login-panel';
 import { RepositoryCard } from '$patterns/repositories/repository-card/repository-card';
 import { rereadAfterFollowLag } from '$core/events/reread-after-follow-lag';
@@ -82,6 +78,7 @@ import { type RepositoryRef } from '$core/repositories/repository-ref';
   imports: [
     NgTemplateOutlet,
     ActionButton,
+    BackupTokenAlert,
     PageLayoutComponent,
     QitsEntityList,
     RemoteLoginPanel,
@@ -116,34 +113,12 @@ import { type RepositoryRef } from '$core/repositories/repository-ref';
               }
             }
             @if (tokenNeeded()) {
-              <div
-                class="backup-token flex flex-col items-start gap-1.5 text-warning-strong"
+              <app-backup-token-alert
+                [slug]="slug()"
+                [backupOrg]="backupOrg()"
                 data-qits-source="qits-githost-goservice#listProjectRepositoryRecords"
                 data-qits-derived="entries.repository.backupUrl entries.repository.lastBackup wrapper.repositoryName"
-              >
-                <p class="m-0">
-                  The project’s GitHub backup token is missing or was rejected. Create a new
-                  fine-grained token, select <strong>All repositories</strong>, then store it and
-                  redeploy qits-egress-goservice.
-                </p>
-                @if (tokenUrl(); as url) {
-                  <a
-                    class="font-medium underline"
-                    [href]="url"
-                    [attr.title]="'A fine-grained token owned by ' + backupOrg()"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >Create the prefilled token on GitHub</a
-                  >
-                } @else {
-                  <p class="m-0">
-                    No backup url names a GitHub organisation to prefill the token for.
-                  </p>
-                }
-                <code class="block max-w-full font-mono text-xs break-all">{{
-                  secretCommand()
-                }}</code>
-              </div>
+              />
             }
           </div>
         }
@@ -317,15 +292,6 @@ export class ProjectRepositoriesPage {
     const repositories = this.answer();
     return backupOrganisation(repositories?.entries ?? [], repositories?.wrapper);
   });
-
-  /** GitHub's fine-grained token form, prefilled for the backup organisation and this project. */
-  protected readonly tokenUrl = computed(() => {
-    const org = this.backupOrg();
-    return org && this.slug() ? backupTokenUrl(org, this.slug()) : null;
-  });
-
-  /** The command that stores the token as the project's backup secret of qits-egress-goservice. */
-  protected readonly secretCommand = computed(() => backupSecretCommand(this.slug()));
 
   /** The repository the sign-in terminal pushes through; null when none has a backup remote. */
   protected readonly signInThrough = computed(() => {

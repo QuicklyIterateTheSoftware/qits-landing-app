@@ -38,6 +38,7 @@ import { QITS_DOMAIN_EVENTS, QitsSession } from '@qits/angular';
 import { routes } from '../../app/app.routes';
 import { client as artifactsClient } from '../../app/api/artifacts/client.gen';
 import { client as deploymentsClient } from '../../app/api/deployments/client.gen';
+import { client as egressClient } from '../../app/api/egress/client.gen';
 import { client as eventsClient } from '../../app/api/events/client.gen';
 import { client as githostClient } from '../../app/api/githost/client.gen';
 import { client as idpClient } from '../../app/api/idp/client.gen';
@@ -128,6 +129,7 @@ export function provideAppRoute(): (Provider | EnvironmentProviders)[] {
     provideHeyApiClient(networkAccessClient),
     provideHeyApiClient(observabilityClient),
     provideHeyApiClient(deploymentsClient),
+    provideHeyApiClient(egressClient),
     provideHeyApiClient(orchestratorClient),
     provideHeyApiClient(releaseClient),
     provideHeyApiClient(togglesClient),

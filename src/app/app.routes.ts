@@ -174,8 +174,11 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * writes that declare, edit, commission and delete them; an entry point too, where the old
  * `targets` hands off. `system/signing-keys` (`SystemSigningKeysPage`, qits-4182) is qits-release's
  * Android signing key: its fingerprint, Generate while none exists, Export with a confirmation.
+ * `system/egress/secrets` (`SystemEgressSecretsPage`, qits-5777) is qits-egress's declared secrets:
+ * live status, open issue, prefilled token link, single-statement CLI command, and admin
+ * stored-secret probe, with `#<SECRET>` highlighting its entry.
  * Below the root sidebar's System, its pages are listed while the section is
- * open (Services, Nodes, Configs, Secrets, Targets, Signing keys); qits-2345…qits-2356 add the section's other
+ * open (Services, Nodes, Configs, Secrets, Targets, Signing keys, Egress secrets); qits-2345…qits-2356 add the section's other
  * pages under `system/...`, qits-2347…qits-2356 each with its own entry there.
  * `system/swarm/services/<id>` (`SwarmServicePage`, qits-2345) is one service of that swarm, by
  * its name or id: its facts, rollout, environment keys, labels, mounts, networks and tasks; each
@@ -1254,6 +1257,17 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./routes/system/signing-keys/system-signing-keys.page').then(
                 (m) => m.SystemSigningKeysPage,
+              ),
+          },
+          {
+            path: 'egress/secrets',
+            // An entry point (qits-5777): every declared egress secret, its status, open issue,
+            // prefilled token creation link, single-statement CLI command, and admin stored-secret
+            // probe. Filed issues, the backup alert, and Egress secrets below System lead here.
+            data: { qitsEntry: true },
+            loadComponent: () =>
+              import('./routes/system/egress/secrets/system-egress-secrets.page').then(
+                (m) => m.SystemEgressSecretsPage,
               ),
           },
           {

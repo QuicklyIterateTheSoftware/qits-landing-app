@@ -12,6 +12,7 @@ import { firstValueFrom } from 'rxjs';
 import { EVENT_SOURCE } from '$core/events/domain-events';
 import { client as artifactsClient } from './api/artifacts/client.gen';
 import { client as deploymentsClient } from './api/deployments/client.gen';
+import { client as egressClient } from './api/egress/client.gen';
 import { client as eventsClient } from './api/events/client.gen';
 import { client as githostClient } from './api/githost/client.gen';
 import { client as idpClient } from './api/idp/client.gen';
@@ -50,6 +51,7 @@ describe('appConfig', () => {
     for (const client of [
       artifactsClient,
       deploymentsClient,
+      egressClient,
       eventsClient,
       githostClient,
       idpClient,
