@@ -179,9 +179,9 @@ describe('NodePage', () => {
     expect(element().querySelector('[data-load]')).toBeNull();
     expect(text('app-node-resources')).toContain('CPU 12.5% of 4 cores Memory 2.76 GiB');
     expect(element().querySelector('app-node-containers')).not.toBeNull();
-    // The one alert is that of the node's own read, which hides while there is no failure.
-    expect(element().querySelectorAll('[role="alert"]')).toHaveLength(1);
-    expect(element().querySelector('[role="alert"]')?.className).toContain('hidden');
+    // A section's failure is always there, and hidden while its read is well.
+    const alerts = [...element().querySelectorAll('[role="alert"]')];
+    expect(alerts.filter((alert) => !alert.closest('.hidden'))).toEqual([]);
   });
 
   it('shows the memory for each service of a node with Docker', async () => {
