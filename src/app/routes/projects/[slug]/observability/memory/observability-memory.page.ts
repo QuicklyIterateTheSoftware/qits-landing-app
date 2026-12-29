@@ -83,7 +83,8 @@ interface MemoryQuery {
           role="alert"
           [class.hidden]="!refusal()"
         >
-          Reading container memory needs qits:admin.
+          Reading container memory needs qits:admin, qits:admin-agent, qits:desk-admin or
+          qits:agent.
         </p>
 
         <section aria-label="Service memory" [class.hidden]="refusal()">

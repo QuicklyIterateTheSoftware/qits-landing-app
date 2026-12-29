@@ -134,7 +134,7 @@ export function shortTrace(traceId: string | undefined): string {
           role="alert"
           [class.hidden]="!refusal()"
         >
-          Reading telemetry needs qits:admin.
+          Reading telemetry needs qits:admin, qits:admin-agent, qits:desk-admin or qits:agent.
         </p>
 
         <section aria-label="Log lines" [class.hidden]="refusal()">

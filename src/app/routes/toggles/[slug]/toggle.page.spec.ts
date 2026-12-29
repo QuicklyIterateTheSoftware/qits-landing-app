@@ -200,7 +200,9 @@ describe('TogglePage', () => {
   it('says changing rules needs qits:admin or the delivery desk (403)', async () => {
     const { fixture, element } = await opened();
     await save(fixture, element, (r) => r.flush(null, { status: 403, statusText: 'Forbidden' }));
-    expect(text(alert(element))).toBe('Changing rules needs qits:admin or the delivery desk.');
+    expect(text(alert(element))).toBe(
+      'Changing rules needs qits:admin, qits:admin-agent or qits:desk-admin.',
+    );
   });
 
   it('shows a 400 beside the rule at its position', async () => {

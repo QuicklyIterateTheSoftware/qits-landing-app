@@ -135,7 +135,7 @@ describe.skipIf(!isRecorded(RULES_STATE, 'listMetricRules', observabilityGoldenM
       expect(empty?.textContent).toContain('.config/qits/observability.yml');
     });
 
-    it('says a refusal needs qits:admin', async () => {
+    it('says which roles a refused read takes', async () => {
       const { element } = await shown(null, 403);
       expect(element.querySelector('[role="alert"]')?.classList).not.toContain('hidden');
       expect(element.querySelector('section[aria-label="Metric rules"]')?.classList).toContain(

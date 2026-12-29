@@ -397,7 +397,7 @@ describe('ObservabilityTracesPage', () => {
     });
   });
 
-  it('says a refusal needs qits:admin, and shows no traces section', async () => {
+  it('says which roles a refused read takes, and shows no traces section', async () => {
     await TestBed.inject(Router).navigateByUrl('/?source=_service%2Fqits-example');
     const fixture = TestBed.createComponent(ObservabilityTracesPage);
     fixture.detectChanges();
@@ -409,7 +409,9 @@ describe('ObservabilityTracesPage', () => {
     const element = fixture.nativeElement as HTMLElement;
     const alert = element.querySelector('[role="alert"]');
     expect(alert?.classList).not.toContain('hidden');
-    expect(text(alert)).toBe('Reading telemetry needs qits:admin.');
+    expect(text(alert)).toBe(
+      'Reading telemetry needs qits:admin, qits:admin-agent, qits:desk-admin or qits:agent.',
+    );
     expect(element.querySelector('section[aria-label="Traces"]')?.classList).toContain('hidden');
   });
 

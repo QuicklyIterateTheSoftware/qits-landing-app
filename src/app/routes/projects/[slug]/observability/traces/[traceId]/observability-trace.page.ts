@@ -141,7 +141,7 @@ function eventAttribute(event: SpanEvent, key: string): string {
           role="alert"
           [class.hidden]="!refusal()"
         >
-          Reading telemetry needs qits:admin.
+          Reading telemetry needs qits:admin, qits:admin-agent, qits:desk-admin or qits:agent.
         </p>
         <div
           class="m-0 px-3 py-8 text-center text-sm text-fg-muted"

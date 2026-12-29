@@ -790,7 +790,7 @@ describe('ReleaseRequestPage', () => {
       expect(screenshots).toContain('Satisfied by agent-7');
       expect(screenshots).toContain('(agent)');
       expect(contract).toContain('a person, an admin agent or an agent of shop');
-      expect(contract).toContain('not the request’s authors');
+      expect(contract).toContain('not the request’s authors, except a person or an admin agent');
     });
 
     it("draws qits-release's list detail as one line per path, and an empty list as none (qits-3755)", async () => {

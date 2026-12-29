@@ -686,7 +686,7 @@ last, after IdP admin: qits-toggles' declared feature toggles (`routes/toggles/`
 `/toggles` and each toggle's ordered rule editor at `/toggles/:slug`; it has no pages below it and
 no create control, since a toggle exists only by its declaration in qits-toggles-goservice's code. A USER
 rule picks people by username (qits-2725): the editor reads qits-idp's `listUserSubjects`
-(`core/idp/user-subjects.operations.ts`, `USER_SUBJECTS`, qits:admin or the delivery desk) beside
+(`core/idp/user-subjects.operations.ts`, `USER_SUBJECTS`, qits:admin, qits:admin-agent or qits:desk-admin) beside
 the toggle, and "Add a person" appends that person's subject. Each subject that is an account is
 named under the rule; any other (an agent's `tok-…`, a service client) stays its id, and typing
 stays the fallback. A refused (403) or failed listing hides the picker and says to type the ids.

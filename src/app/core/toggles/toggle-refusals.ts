@@ -37,7 +37,7 @@ export function toggleRefusalOf(failure: unknown): ToggleRefusal {
  * A refusal, said for a person:
  *
  * - 409: someone else changed the rules since they were read;
- * - 403: changing rules needs qits:admin or the delivery desk;
+ * - 403: changing rules needs qits:admin, qits:admin-agent or qits:desk-admin;
  * - 400: the service's own words (shown beside the rule at `position` when it names one);
  * - offline: nothing was sent;
  * - anything else: the status, or that the service is unreachable.
@@ -48,7 +48,7 @@ export function explainToggleRefusal(refusal: ToggleRefusal): string {
     return 'Someone else changed these rules since you opened them. Reload to see theirs.';
   }
   if (refusal.status === 403) {
-    return 'Changing rules needs qits:admin or the delivery desk.';
+    return 'Changing rules needs qits:admin, qits:admin-agent or qits:desk-admin.';
   }
   if (refusal.status === 400) return refusal.error ?? 'The rules were refused.';
   if (refusal.status === 0) return 'Could not save the rules — the service is unreachable.';

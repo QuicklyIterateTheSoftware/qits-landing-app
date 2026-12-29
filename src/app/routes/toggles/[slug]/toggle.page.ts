@@ -64,8 +64,9 @@ interface Refused {
  * - `TOGGLE_DETAIL` (`getToggle`): the toggle, its ordered rules and the version a save names. An
  *   undeclared slug (404) says so.
  * - `USER_SUBJECTS` (`listUserSubjects`, qits-idp, qits-2725): the people a USER rule can name,
- *   each account's subject and username. qits:admin or the delivery desk; refused (403) or failed,
- *   the picker is hidden and one line says to type the ids. It never blocks the page or a save.
+ *   each account's subject and username. qits:admin, qits:admin-agent or qits:desk-admin; refused
+ *   (403) or failed, the picker is hidden and one line says to type the ids. It never blocks the
+ *   page or a save.
  *
  * Beside the description (qits-2726): when a retirement run last saw a deployed pact evaluate the
  * toggle (`lastUsedAt`, `1 Jan 2026 00:00:00Z`, or "never by a deployed pact"), and its open removal
@@ -86,7 +87,7 @@ interface Refused {
  * **Save** (`save-toggle-rules`) sends the whole list with the version it was read at. Refusals:
  * 409 says someone else changed the rules and offers Reload (`reload-toggle-rules`); 400 is shown
  * beside the rule it names (`position`), or above the list; 403 says changing rules needs
- * qits:admin or the delivery desk. There is no create and no delete control.
+ * qits:admin, qits:admin-agent or qits:desk-admin. There is no create and no delete control.
  */
 @Component({
   selector: 'app-toggle-page',

@@ -111,7 +111,7 @@ describe('ObservabilityRulesPage (screenshots)', () => {
   });
 
   it.for(['loading', 'refused'])(
-    'marks the page as loading, then says a refusal needs qits:admin (%s)',
+    'marks the page as loading, then says which roles a refused read takes (%s)',
     async (picture, context) => {
       if (!(await recorded())) context.skip();
       await page.viewport(1140, 900);
@@ -127,7 +127,9 @@ describe('ObservabilityRulesPage (screenshots)', () => {
       await opened.settled();
       await expect
         .element(view.getByRole('alert'))
-        .toMatchTextContent('Reading metric rules needs qits:admin.');
+        .toMatchTextContent(
+          'Reading metric rules needs qits:admin, qits:admin-agent, qits:desk-admin or qits:agent.',
+        );
       if (picture === 'refused') {
         await expect
           .element(page.elementLocator(opened.frame))

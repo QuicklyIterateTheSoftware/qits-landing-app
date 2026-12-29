@@ -87,7 +87,7 @@ interface ErrorsQuery {
           role="alert"
           [class.hidden]="!refusal()"
         >
-          Reading error issues needs qits:admin.
+          Reading error issues needs qits:admin, qits:admin-agent, qits:desk-admin or qits:agent.
         </p>
 
         <section aria-label="Error issues" [class.hidden]="refusal()">

@@ -84,7 +84,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
           role="alert"
           [class.hidden]="!refusal()"
         >
-          Reading metric rules needs qits:admin.
+          Reading metric rules needs qits:admin, qits:admin-agent, qits:desk-admin or qits:agent.
         </p>
 
         <section aria-label="Metric rules" [class.hidden]="refusal()">

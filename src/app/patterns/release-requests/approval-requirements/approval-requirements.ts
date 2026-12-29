@@ -14,8 +14,9 @@ import { Chip } from '$ui/components/chip/chip';
 
 /**
  * A request's approval requirements (epic qits-1038), one line each: why it holds, the approval
- * roles that may satisfy it (and that the request's own authors may not, where it says so), its
- * detail (one line per path it names), and who satisfied it, with the roles they held and when, or that it is still open.
+ * roles that may satisfy it (and that the request's own authors may not, except a person or an
+ * admin agent, where it says so), its detail (one line per path it names), and who satisfied it,
+ * with the roles they held and when, or that it is still open.
  * qits-4032: what that approval holds for (`for this fold` or `for the whole request`), and, for a
  * whole-request approval given at an earlier fold, that it was carried from that fold.
  *
@@ -80,7 +81,10 @@ import { Chip } from '$ui/components/chip/chip';
                   May be approved by {{ line.admits }}
                 }
                 @if (line.excludesAuthors) {
-                  <span>{{ line.admits ? ', ' : '' }}not the request’s authors</span>
+                  <span
+                    >{{ line.admits ? ', ' : '' }}not the request’s authors, except a person or an
+                    admin agent</span
+                  >
                 }
               </p>
             }

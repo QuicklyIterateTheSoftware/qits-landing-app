@@ -20,7 +20,7 @@ describe('toggle refusals', () => {
       'Someone else changed these rules since you opened them. Reload to see theirs.',
     );
     expect(explainToggleRefusal(toggleRefusalOf(apiError(403, null)))).toBe(
-      'Changing rules needs qits:admin or the delivery desk.',
+      'Changing rules needs qits:admin, qits:admin-agent or qits:desk-admin.',
     );
     expect(explainToggleRefusal(toggleRefusalOf(new Error('down')))).toBe(
       'Could not save the rules — the service is unreachable.',

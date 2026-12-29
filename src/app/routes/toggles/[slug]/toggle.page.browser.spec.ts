@@ -248,7 +248,7 @@ describe('TogglePage (screenshots)', () => {
     await save(opened, (r) => r.flush(null, { status: 403, statusText: 'Forbidden' }));
     await expect
       .element(view.getByRole('alert'))
-      .toMatchTextContent('Changing rules needs qits:admin or the delivery desk.');
+      .toMatchTextContent('Changing rules needs qits:admin, qits:admin-agent or qits:desk-admin.');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('forbidden', { kind: 'ERROR' });

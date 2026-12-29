@@ -278,7 +278,7 @@ describe('ObservabilityErrorPage (screenshots)', () => {
   });
 
   it.each(['loading', 'refused'])(
-    'marks the page as loading, then says a refusal needs qits:admin (%s)',
+    'marks the page as loading, then says which roles a refused read takes (%s)',
     async (picture) => {
       const { opened, view } = await render();
       await expect.element(view.getByRole('img', { name: 'Loading' }).first()).toBeVisible();
@@ -291,7 +291,9 @@ describe('ObservabilityErrorPage (screenshots)', () => {
       await opened.settled();
       await expect
         .element(view.getByRole('alert'))
-        .toMatchTextContent('Reading error issues needs qits:admin.');
+        .toMatchTextContent(
+          'Reading error issues needs qits:admin, qits:admin-agent, qits:desk-admin or qits:agent.',
+        );
       if (picture === 'refused') {
         await expect
           .element(page.elementLocator(opened.frame))

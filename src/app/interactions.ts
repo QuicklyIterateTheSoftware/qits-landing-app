@@ -1072,8 +1072,8 @@ export const INTERACTIONS = {
   'show-toggle': 'A toggle’s rule editor reads the toggle and its ordered rules',
   /**
    * `toggle.page.ts` via `TOGGLE_RULES_SAVE` (qits-2704): Save sends the whole ordered list and the
-   * version it was read at; a 400 names the rule at fault, a 403 needs qits:admin or the delivery
-   * desk, a 409 means someone else changed the rules first.
+   * version it was read at; a 400 names the rule at fault, a 403 needs qits:admin, qits:admin-agent
+   * or qits:desk-admin, a 409 means someone else changed the rules first.
    */
   'save-toggle-rules': 'Saving a toggle’s rules replaces the whole ordered list',
   /**

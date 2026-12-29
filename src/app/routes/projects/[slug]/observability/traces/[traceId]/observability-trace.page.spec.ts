@@ -327,10 +327,12 @@ describe('ObservabilityTracePage', () => {
     });
   });
 
-  it('says a refusal needs qits:admin', async () => {
+  it('says which roles a refused read takes', async () => {
     const { element } = await shown(403);
     const alerts = [...element.querySelectorAll('[role="alert"]')].filter(visible);
-    expect(alerts.map(text)).toEqual(['Reading telemetry needs qits:admin.']);
+    expect(alerts.map(text)).toEqual([
+      'Reading telemetry needs qits:admin, qits:admin-agent, qits:desk-admin or qits:agent.',
+    ]);
     expect(reads(STORE)).toHaveLength(0);
   });
 

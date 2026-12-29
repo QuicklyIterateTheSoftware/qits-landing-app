@@ -114,7 +114,7 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
           role="alert"
           [class.hidden]="!refusal()"
         >
-          Reading error issues needs qits:admin.
+          Reading error issues needs qits:admin, qits:admin-agent, qits:desk-admin or qits:agent.
         </p>
         <p
           class="m-0 px-3 py-8 text-center text-sm text-fg-muted"
