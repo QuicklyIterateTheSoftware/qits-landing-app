@@ -49,6 +49,8 @@ let nextDropdownId = 0;
  * the top bar, the window's full width, from `--app-header-h` down (0 where that is unset), no
  * taller than the rest of the window and scrolling within itself, square and without side borders.
  * A 320px panel hung from a menu at a phone's right end would start off the screen's left edge.
+ * The sheet lies over whatever the page pins there (its actions, `z-40`, and the work section's tabs,
+ * `z-45`), and under the open sidebar (`z-48`) and the top bar (`z-50`).
  *
  * A trigger that is not an icon (a row, as the UI builder's calls) gives the button its own
  * classes (`triggerClass`, instead of the icon button's) and is named by its content when it has
@@ -81,7 +83,7 @@ let nextDropdownId = 0;
       #panel
       [id]="panelId()"
       tabindex="-1"
-      class="absolute top-full z-20 mt-1 outline-none max-md:fixed max-md:inset-x-0 max-md:top-(--app-header-h,0px) max-md:mt-0 max-md:max-h-[calc(100dvh_-_var(--app-header-h,0px))] max-md:w-auto max-md:max-w-none max-md:overflow-y-auto max-md:rounded-none max-md:border-x-0"
+      class="absolute top-full z-20 mt-1 outline-none max-md:z-47 max-md:fixed max-md:inset-x-0 max-md:top-(--app-header-h,0px) max-md:mt-0 max-md:max-h-[calc(100dvh_-_var(--app-header-h,0px))] max-md:w-auto max-md:max-w-none max-md:overflow-y-auto max-md:rounded-none max-md:border-x-0"
       [class]="panelClasses()"
       [class.hidden]="!open()"
       [uiFloating]="button"
