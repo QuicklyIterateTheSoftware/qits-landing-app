@@ -142,8 +142,9 @@ class PinnedPage {}
  * page's).
  *
  * The shell's navigation is declared in the layout (epic qits-2000), and each exit is followed once
- * to a stand-in route: the sidebar's sections (`open-sidebar-section`), work pages
- * (`open-sidebar-work-page`), the sidebar's Settings (`open-project-settings`), the desk icon
+ * to a stand-in route: the sidebar's sections (`open-sidebar-section`), Work and Releases of all
+ * projects (`open-sidebar-all-projects`, qits-5892) and their pages (`open-sidebar-work-page`,
+ * `open-sidebar-releases-page`), the sidebar's Settings (`open-project-settings`), the desk icon
  * (`open-project-desk`), and the trail's brand and crumbs
  * (`follow-breadcrumb`: home, the project, the repository). The trail names the sidebar's layers
  * (qits-2570): one table per layer holds what it reads on each page of it, and which entry the
@@ -457,12 +458,49 @@ describe('ShellLayout (screenshots)', () => {
     return { fixture, project, layout: page.elementLocator(fixture.nativeElement) };
   }
 
+  /**
+   * The layout on a page of Work or Releases (qits-5892), `path` with its query: no project is open,
+   * and the release requests of the projects the query names, or of all, are read once, as
+   * `requests` names them.
+   */
+  async function renderAll(path: string, requests: ReleaseRequestList = 'none') {
+    const fixture = TestBed.createComponent(ShellLayout);
+    const list = await goldenMaster('a project exists', 'listProjects');
+    const answer = await projectReleaseRequests(requests);
+    const navigated = TestBed.inject(Router).navigateByUrl(path);
+    fixture.detectChanges();
+    await navigated;
+    const reads: string[] = [];
+    for (let round = 0; round < 3; round++) {
+      await settle();
+      TestBed.tick();
+      for (const read of http.match('/projects/api/projects')) read.flush(list);
+      for (const read of http.match(({ url }) => url === '/release/api/release-requests')) {
+        reads.push(read.request.urlWithParams);
+        read.flush(answer);
+      }
+    }
+    refuseAgents();
+    await answerNodes();
+    await answerOpenIssues();
+    await settle();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return { fixture, reads, layout: page.elementLocator(fixture.nativeElement) };
+  }
+
   it('lists the open project’s sections and marks the current one', async () => {
-    const { project, layout } = await renderProject('/work');
+    const { project, layout } = await renderProject('/ideas');
     const navigation = page.getByRole('navigation', { name: 'qits' });
     await expect
-      .element(navigation.getByRole('link', { name: 'Work', exact: true }))
+      .element(navigation.getByRole('link', { name: 'Ideas', exact: true }))
       .toHaveAttribute('aria-current', 'page');
+    // Work and Releases are of all projects: no section of one (qits-5892).
+    for (const name of ['Work', 'Releases']) {
+      await expect
+        .element(navigation.getByRole('link', { name, exact: true, includeHidden: true }))
+        .not.toBeInTheDocument();
+    }
     await expect.element(navigation.getByRole('link', { name: 'Components' })).toBeVisible();
     await expect
       .element(page.getByRole('navigation', { name: 'Breadcrumb' }))
@@ -471,7 +509,7 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('lists the work section’s pages below Work and marks the current one', async () => {
-    const { layout } = await renderProject('/work/acceptance');
+    const { layout } = await renderAll('/work/acceptance');
     const navigation = page.getByRole('navigation', { name: 'qits' });
     // Work holds the current page; the page itself is the current link.
     await expect
@@ -483,15 +521,15 @@ describe('ShellLayout (screenshots)', () => {
     await expect
       .element(navigation.getByRole('link', { name: 'Acceptance' }))
       .toHaveAttribute('aria-current', 'page');
-    // The trail names the project's layer only (qits-2570): no Work, no Acceptance.
+    // The trail names the root's layer only (qits-2570): no Work, no Acceptance.
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
     await expect.element(breadcrumb.getByRole('link', { name: 'Work' })).not.toBeInTheDocument();
     await expect.element(breadcrumb).not.toMatchTextContent('Acceptance');
     await expect.element(layout).toMatchScreenshot('work-tab', { kind: 'DATA' });
   });
 
-  it('lists Ideas, then Refinement first of the work pages below Work, no Campaigns or Milestones, and marks it when open', async () => {
-    await renderProject('/work/refinement');
+  it('lists Refinement first of the work pages below Work, no Campaigns or Milestones, and marks it when open', async () => {
+    await renderAll('/work/refinement');
     const navigation = page.getByRole('navigation', { name: 'qits' });
     await expect
       .element(navigation.getByRole('link', { name: 'Work', exact: true }))
@@ -499,15 +537,14 @@ describe('ShellLayout (screenshots)', () => {
     const refinement = navigation.getByRole('link', { name: 'Refinement' });
     await expect.element(refinement).toBeVisible();
     await expect.element(refinement).toHaveAttribute('aria-current', 'page');
-    // First of the work section's pages, below Work and Ideas (epic qits-1899: no Campaigns;
-    // qits-2483: Ideas).
+    // First of the work section's pages, below Work (epic qits-1899: no Campaigns;
+    // qits-5892: Ideas are the project's).
     const labels = navigation
       .getByRole('link')
       .elements()
       .map((a) => a.textContent?.trim());
-    expect(labels.slice(labels.indexOf('Work'), labels.indexOf('Work') + 4)).toEqual([
+    expect(labels.slice(labels.indexOf('Work'), labels.indexOf('Work') + 3)).toEqual([
       'Work',
-      'Ideas',
       'Refinement',
       'Schedule',
     ]);
@@ -519,10 +556,9 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('shows the newest release request below Releases, with its pages below it', async () => {
-    const { fixture, project, layout } = await renderProject(
-      '/releases/requests',
-      'one in each state',
-    );
+    const { fixture, reads, layout } = await renderAll('/releases/requests', 'one in each state');
+    // One read for all projects (qits-5892).
+    expect(reads).toEqual(['/release/api/release-requests']);
     const navigation = page.getByRole('navigation', { name: 'qits' });
     const entry = navigation.getByRole('link', { name: /^Releases/ });
     await expect.element(entry).toHaveAttribute('aria-current', 'true');
@@ -541,46 +577,36 @@ describe('ShellLayout (screenshots)', () => {
           .find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())
           ?.textContent?.trim(),
       );
-    expect(labels).toEqual([
+    expect(labels.slice(0, 7)).toEqual([
+      'Projects',
       'Work',
       'Releases',
       // Its pages, while it is open (qits-2482).
       'Requests',
       'Builds',
       'Flaky tests',
-      'Components',
-      'Deployments',
-      'Observability',
       'Events',
-      // The sidebar's foot (qits-2792): Settings, below the agents menu's row (a button).
-      'Settings',
-      // No Network access with a project open (qits-2485).
     ]);
-    expect(trailOf(fixture)).toEqual({
-      labels: ['Qits', project.name],
-      links: ['Qits'],
-      current: 'location',
-    });
+    expect(trailOf(fixture)).toEqual({ labels: ['Qits'], links: [], current: 'location' });
     await expect.element(layout).toMatchScreenshot('release-requests', { kind: 'DATA' });
   });
 
-  it('shows no line below Releases for a project without any', async () => {
-    await renderProject('/work');
+  it('shows no line below Releases without any request', async () => {
+    await renderAll('/work');
     const entry = page
       .getByRole('navigation', { name: 'qits' })
       .getByRole('link', { name: 'Releases' });
     await expect.element(entry).toMatchTextContent(/^Releases$/);
   });
 
-  it('shows a work item’s trail on a wide screen: the brand and the project, its layer', async () => {
-    const { project, layout } = await renderProject('/work/detail/qits-112');
+  it('shows a work item’s trail on a wide screen: the brand and the item', async () => {
+    const { layout } = await renderAll('/work/detail/qits-112');
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
     await expect.element(breadcrumb.getByRole('link', { name: 'Qits', exact: true })).toBeVisible();
-    // The project is the last crumb: where the user is, a layer and not the page (qits-2570).
-    const current = breadcrumb.getByText(project.name, { exact: true }).last();
+    // The item is the last crumb: the page is no project's (qits-5892), and its id names it.
+    const current = breadcrumb.getByText('qits-112', { exact: true }).last();
     await expect.element(current).toBeVisible();
-    await expect.element(current).toHaveAttribute('aria-current', 'location');
-    await expect.element(breadcrumb).not.toMatchTextContent('qits-112');
+    await expect.element(current).toHaveAttribute('aria-current', 'page');
     await expect
       .element(breadcrumb.getByRole('button', { name: /^Show the full path/, includeHidden: true }))
       .not.toBeVisible();
@@ -679,7 +705,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('keeps a work item’s page within a phone’s width', async () => {
     await page.viewport(390, 844);
-    const { fixture } = await renderProject('/work/detail/qits-112');
+    const { fixture } = await renderAll('/work/detail/qits-112');
     const root = fixture.nativeElement as HTMLElement;
     const main = root.querySelector('main')!;
     const menus = root.querySelector('header')!.lastElementChild!;
@@ -728,7 +754,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('truncates a project’s name wider than the trail within the window on a phone', async () => {
     await page.viewport(390, 844);
-    const { fixture, project } = await renderProject('/work/refinement');
+    const { fixture, project } = await renderProject('/ideas');
     const root = fixture.nativeElement as HTMLElement;
     const current = root.querySelector<HTMLElement>(
       'nav[aria-label="Breadcrumb"] > ol > li > [aria-current]',
@@ -741,7 +767,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('opens the sidebar over the page’s pinned content on a phone', async () => {
     await page.viewport(390, 844);
-    const { fixture, layout } = await renderProject('/work/refinement');
+    const { fixture, layout } = await renderAll('/work/refinement');
     await userEvent.click(page.getByRole('button', { name: 'Navigation' }));
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
@@ -752,10 +778,10 @@ describe('ShellLayout (screenshots)', () => {
       const box = element.getBoundingClientRect();
       return document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
     };
-    // Work lies where the page's pinned bar (z-45) pins, Refinement, Events and Settings over its
+    // Work lies where the page's pinned bar (z-45) pins, Refinement, Events and Nodes over its
     // raised content: the sidebar is drawn over all of it (qits-2224).
     const links = [...nav.querySelectorAll('a')];
-    for (const label of ['Work', 'Refinement', 'Events', 'Settings']) {
+    for (const label of ['Work', 'Refinement', 'Events', 'Nodes']) {
       const link = links.find((a) => a.textContent?.trim() === label)!;
       expect(link, label).toBeDefined();
       expect(nav.contains(atCentre(link)), label).toBe(true);
@@ -818,8 +844,7 @@ describe('ShellLayout (screenshots)', () => {
 
   /** The sidebar's sections, by label, with their segment below the project and their outcome. */
   const SECTIONS = [
-    { label: 'Work', segment: 'work', outcome: 'work' },
-    { label: /^Releases/, segment: 'releases', outcome: 'releases' },
+    { label: 'Ideas', segment: 'ideas', outcome: 'ideas' },
     { label: 'Components', segment: 'components', outcome: 'components' },
     { label: 'Deployments', segment: 'deployments', outcome: 'deployments' },
     { label: 'Observability', segment: 'observability', outcome: 'observability' },
@@ -828,15 +853,28 @@ describe('ShellLayout (screenshots)', () => {
 
   for (const section of SECTIONS) {
     it(`open-sidebar-section ${section.outcome}: the sidebar's ${section.segment} opens it`, async () => {
-      const { fixture, project } = await renderProject('/work/detail/qits-112');
+      const { fixture, project } = await renderProject('/setup');
       const navigation = page.getByRole('navigation', { name: 'qits' });
-      const link = navigation.getByRole('link', {
-        name: section.label,
-        exact: typeof section.label === 'string',
-      });
+      const link = navigation.getByRole('link', { name: section.label, exact: true });
       expect(await follow(fixture, link)).toBe(`/projects/${project.slug}/${section.segment}`);
       expect(reached()).toEqual([`open-sidebar-section:${section.outcome}`]);
       await expect.element(link).toHaveAttribute('aria-current', 'page');
+    });
+  }
+
+  /** Work and Releases of the root sidebar (qits-5892), and what each opens. */
+  for (const section of ['work', 'releases'] as const) {
+    it(`open-sidebar-all-projects ${section}: the sidebar's ${section} opens it, with the chosen projects`, async () => {
+      const from = section === 'work' ? '/releases/builds' : '/work/archive';
+      const { fixture, reads } = await renderAll(`${from}?project=contract`);
+      const link = page
+        .getByRole('navigation', { name: 'qits' })
+        .getByRole('link', { name: section === 'work' ? /^Work$/ : /^Releases/ });
+      expect(await follow(fixture, link)).toBe(`/${section}?project=contract`);
+      expect(reached()).toEqual([`open-sidebar-all-projects:${section}`]);
+      await expect.element(link).toHaveAttribute('aria-current', 'page');
+      // The same projects: nothing is read again.
+      expect(reads).toEqual(['/release/api/release-requests?project=contract']);
     });
   }
 
@@ -855,10 +893,10 @@ describe('ShellLayout (screenshots)', () => {
     it(`open-sidebar-work-page ${work.outcome}: ${work.label} below Work opens it`, async () => {
       // On a work page already, so the work pages show below Work.
       const from = work.segment === 'archive' ? '/work/acceptance' : '/work/archive';
-      const { fixture, project } = await renderProject(from);
+      const { fixture } = await renderAll(from);
       const navigation = page.getByRole('navigation', { name: 'qits' });
       const link = navigation.getByRole('link', { name: work.label, exact: true });
-      expect(await follow(fixture, link)).toBe(`/projects/${project.slug}/work/${work.segment}`);
+      expect(await follow(fixture, link)).toBe(`/work/${work.segment}`);
       expect(reached()).toEqual([`open-sidebar-work-page:${work.outcome}`]);
       await expect.element(link).toHaveAttribute('aria-current', 'page');
       await expect
@@ -877,12 +915,10 @@ describe('ShellLayout (screenshots)', () => {
   for (const releases of RELEASES_PAGES) {
     it(`open-sidebar-releases-page ${releases.segment}: ${releases.label} below Releases opens it`, async () => {
       // On a Releases page already, so its pages show below Releases.
-      const { fixture, project } = await renderProject(releases.from);
+      const { fixture } = await renderAll(releases.from);
       const navigation = page.getByRole('navigation', { name: 'qits' });
       const link = navigation.getByRole('link', { name: releases.label, exact: true });
-      expect(await follow(fixture, link)).toBe(
-        `/projects/${project.slug}/releases/${releases.segment}`,
-      );
+      expect(await follow(fixture, link)).toBe(`/releases/${releases.segment}`);
       expect(reached()).toEqual([`open-sidebar-releases-page:${releases.segment}`]);
       await expect.element(link).toHaveAttribute('aria-current', 'page');
       await expect
@@ -890,32 +926,6 @@ describe('ShellLayout (screenshots)', () => {
         .toHaveAttribute('aria-current', 'true');
     });
   }
-
-  it('open-sidebar-work-page ideas: Ideas, first below Work and set apart, opens the ideas', async () => {
-    const { fixture, project } = await renderProject('/work/archive');
-    const navigation = page.getByRole('navigation', { name: 'qits' });
-    const link = navigation.getByRole('link', { name: 'Ideas', exact: true });
-    const work = navigation.getByRole('link', { name: 'Work', exact: true });
-    // Work's first page, with a gap below it before the work pages (qits-2483).
-    const pages = work.element().parentElement?.querySelectorAll(':scope > ul a') ?? [];
-    expect([...pages].map((a) => a.textContent?.trim())).toEqual([
-      'Ideas',
-      ...WORK_PAGES.map((page) => page.label),
-    ]);
-    const gap = (a: Element) =>
-      parseFloat(getComputedStyle(a.parentElement as Element).marginBottom);
-    expect(gap(pages[0])).toBeGreaterThan(0);
-    expect(gap(pages[1])).toBe(0);
-    expect(await follow(fixture, link)).toBe(`/projects/${project.slug}/ideas`);
-    expect(reached()).toEqual(['open-sidebar-work-page:ideas']);
-    await expect.element(link).toHaveAttribute('aria-current', 'page');
-    await expect.element(work).toHaveAttribute('aria-current', 'true');
-    expect(trailOf(fixture)).toEqual({
-      labels: ['Qits', project.name],
-      links: ['Qits'],
-      current: 'location',
-    });
-  });
 
   /** The Components section open, its search's repositories read once the field is focused. */
   async function openSearch() {
@@ -953,7 +963,7 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('shows no Search while Components is closed', async () => {
-    await renderProject('/work');
+    await renderProject('/ideas');
     await expect
       .element(page.getByRole('combobox', { name: 'Search components', includeHidden: true }))
       .not.toBeInTheDocument();
@@ -1169,7 +1179,7 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('open-project-settings open: the sidebar’s Settings opens the project’s settings, marked current there', async () => {
-    const { fixture, project } = await renderProject('/work/acceptance');
+    const { fixture, project } = await renderProject('/ideas');
     const entry = page
       .getByRole('navigation', { name: 'qits' })
       .getByRole('link', { name: 'Settings' });
@@ -1188,7 +1198,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('open-project-settings open: on a phone the burger’s Settings opens the settings and closes the navigation', async () => {
     await page.viewport(390, 844);
-    const { fixture, project } = await renderProject('/work/acceptance');
+    const { fixture, project } = await renderProject('/ideas');
     await userEvent.click(page.getByRole('button', { name: 'Navigation' }));
     fixture.detectChanges();
     const entry = page
@@ -1203,7 +1213,7 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('open-project-desk open: the desk icon opens the Desk, marked current there', async () => {
-    const { fixture } = await renderProject('/work/acceptance');
+    const { fixture } = await renderProject('/ideas');
     const icon = page.getByRole('banner').getByRole('link', { name: 'Desk' });
     await expect.element(icon).toHaveAttribute('title', 'Desk');
     await expect.element(icon).not.toHaveAttribute('aria-current');
@@ -1224,7 +1234,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('open-project-desk open: on a phone the top bar’s desk icon opens the Desk', async () => {
     await page.viewport(390, 844);
-    const { fixture } = await renderProject('/work/acceptance');
+    const { fixture } = await renderProject('/ideas');
     // The icon shows on a phone too (qits-2792); the burger lists no Desk entry.
     const icon = page.getByRole('banner').getByRole('link', { name: 'Desk' });
     await expect.element(icon).toBeVisible();
@@ -1272,7 +1282,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('shows the open issues of all projects as a red badge on the desk icon (qits-2976)', async () => {
     await page.viewport(1280, 800);
-    const { fixture, layout } = await renderProject('/work/acceptance', undefined, TWO_OPEN_ISSUES);
+    const { fixture, layout } = await renderProject('/ideas', undefined, TWO_OPEN_ISSUES);
     const icon = deskIcon(fixture);
     expect(icon.getAttribute('aria-label')).toBe('Desk, 2 open issues');
     expect(icon.getAttribute('title')).toBe('Desk, 2 open issues');
@@ -1291,7 +1301,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('says on the desk icon that more issues are open than were listed (qits-5417)', async () => {
     await page.viewport(1280, 800);
-    const { fixture, layout } = await renderProject('/work/acceptance', undefined, CUT_OPEN_ISSUES);
+    const { fixture, layout } = await renderProject('/ideas', undefined, CUT_OPEN_ISSUES);
     const icon = deskIcon(fixture);
     expect(icon.getAttribute('aria-label')).toBe('Desk, 1+ open issues');
     expect(icon.querySelector('span')?.textContent?.trim()).toBe('1+');
@@ -1299,14 +1309,14 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('shows no badge on the desk icon with no open issue (qits-2976)', async () => {
-    const { fixture } = await renderProject('/work/acceptance');
+    const { fixture } = await renderProject('/ideas');
     const icon = deskIcon(fixture);
     expect(icon.getAttribute('aria-label')).toBe('Desk');
     expect(icon.querySelector('span')).toBeNull();
   });
 
   it('raises the badge when an issue is created and lowers it when one is resolved, without a reload (qits-2976)', async () => {
-    const { fixture } = await renderProject('/work/acceptance');
+    const { fixture } = await renderProject('/ideas');
     const pass = movableClock();
     expect(deskIcon(fixture).querySelector('span')).toBeNull();
 
@@ -1338,7 +1348,7 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('says on the desk icon that the open issues could not be read (qits-5417)', async () => {
-    const { fixture } = await renderProject('/work/acceptance', undefined, TWO_OPEN_ISSUES);
+    const { fixture } = await renderProject('/ideas', undefined, TWO_OPEN_ISSUES);
     const pass = movableClock();
     await emit('EntityCreated', { projectId: 'another-project', archetype: 'ISSUE' });
     await pass(REFRESH_DEBOUNCE_MS);
@@ -1353,7 +1363,7 @@ describe('ShellLayout (screenshots)', () => {
   for (const width of [390, 1280]) {
     it(`keeps five menus in the top bar and puts agents and Settings at the sidebar’s foot, ${width}px wide (qits-2792)`, async () => {
       await page.viewport(width, 844);
-      const { fixture } = await renderProject('/work/acceptance');
+      const { fixture } = await renderProject('/ideas');
       const root = fixture.nativeElement as HTMLElement;
       if (width < 768) {
         await userEvent.click(page.getByRole('button', { name: 'Navigation' }));
@@ -2044,9 +2054,11 @@ describe('ShellLayout (screenshots)', () => {
   }
 
   it('shows no global sections with a project open', async () => {
-    await renderProject('/work/acceptance');
+    await renderProject('/ideas');
     const navigation = page.getByRole('navigation', { name: 'qits' });
-    await expect.element(navigation.getByRole('link', { name: 'Work', exact: true })).toBeVisible();
+    await expect
+      .element(navigation.getByRole('link', { name: 'Ideas', exact: true }))
+      .toBeVisible();
     await expect
       .element(navigation.getByRole('link', { name: 'IdP admin', includeHidden: true }))
       .not.toBeInTheDocument();
@@ -2073,7 +2085,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('links no Network access with a project open, in the top bar or the sidebar (qits-2485)', async () => {
     await page.viewport(1280, 800);
-    await renderProject('/work/acceptance');
+    await renderProject('/ideas');
     await expect
       .element(page.getByRole('link', { name: 'Network access', includeHidden: true }))
       .not.toBeInTheDocument();
@@ -2086,11 +2098,8 @@ describe('ShellLayout (screenshots)', () => {
     expect(labels.slice(-2)).toEqual(['Events', 'Settings']);
   });
 
-  it('keeps Releases › Requests current on a release request’s page, the trail naming the project only', async () => {
-    const { fixture, project, layout } = await renderProject(
-      '/releases/requests/csa-rr-1',
-      'one in each state',
-    );
+  it('keeps Releases › Requests current on a release request’s page, the trail naming the request', async () => {
+    const { fixture, layout } = await renderAll('/releases/requests/csa-rr-1', 'one in each state');
     await expect
       .element(
         page
@@ -2098,7 +2107,7 @@ describe('ShellLayout (screenshots)', () => {
           .getByRole('link', { name: 'Requests', exact: true }),
       )
       .toHaveAttribute('aria-current', 'page');
-    expect(trailOf(fixture).labels).toEqual(['Qits', project.name]);
+    expect(trailOf(fixture).labels).toEqual(['Qits', 'csa-rr-1']);
     await expect.element(layout).toMatchScreenshot('release-request', { kind: 'DATA' });
   });
 
@@ -2197,21 +2206,41 @@ describe('ShellLayout (screenshots)', () => {
    */
   const PROJECT_LAYER = [
     { path: '', current: 'page' },
-    { path: '/work', marked: 'Work', current: 'location' },
-    { path: '/work/acceptance', marked: 'Acceptance', current: 'location' },
-    { path: '/work/detail/qits-112', marked: 'Work', current: 'location' },
     { path: '/ideas', marked: 'Ideas', current: 'location' },
-    { path: '/releases/requests', marked: 'Requests', current: 'location' },
-    { path: '/releases/requests/csa-rr-1', marked: 'Requests', current: 'location' },
-    { path: '/releases/builds', marked: 'Builds', current: 'location' },
-    { path: '/releases/builds/322', marked: 'Builds', current: 'location' },
-    { path: '/releases/flaky-tests', marked: 'Flaky tests', current: 'location' },
     { path: '/components', marked: 'Components', current: 'location' },
     { path: '/deployments/requests', marked: 'Requests', current: 'location' },
     { path: '/observability/logs', marked: 'Logs', current: 'location' },
     { path: '/events', marked: 'Events', current: 'location' },
     { path: '/setup', marked: 'Settings', current: 'location' },
   ] as const;
+
+  /**
+   * Work and Releases (qits-5892): the root's layer, `marked` the sidebar's entry. One item's and one
+   * request's page end with its id; a build step's number is no name.
+   */
+  const ALL_PROJECTS = [
+    { path: '/work', thing: undefined, marked: 'Work' },
+    { path: '/work/acceptance', thing: undefined, marked: 'Acceptance' },
+    { path: '/work/detail/qits-112', thing: 'qits-112', marked: undefined },
+    { path: '/releases/requests', thing: undefined, marked: 'Requests' },
+    { path: '/releases/requests/csa-rr-1', thing: 'csa-rr-1', marked: 'Requests' },
+    { path: '/releases/builds', thing: undefined, marked: 'Builds' },
+    { path: '/releases/builds/322', thing: undefined, marked: 'Builds' },
+    { path: '/releases/flaky-tests', thing: undefined, marked: 'Flaky tests' },
+  ] as const;
+
+  for (const at of ALL_PROJECTS) {
+    it(`names no project on ${at.path}`, async () => {
+      await page.viewport(1280, 800);
+      const { fixture } = await renderAll(at.path);
+      expect(trailOf(fixture)).toEqual({
+        labels: at.thing ? ['Qits', at.thing] : ['Qits'],
+        links: at.thing ? ['Qits'] : [],
+        current: at.thing ? 'page' : 'location',
+      });
+      if (at.marked) expect(markedOf(fixture)).toContain(at.marked);
+    });
+  }
 
   for (const at of PROJECT_LAYER) {
     it(`names the project's layer, qits › <project>, on /projects/<slug>${at.path}`, async () => {
@@ -2280,7 +2309,7 @@ describe('ShellLayout (screenshots)', () => {
 
   /** A crumb before the last: where it is shown, its name, where it leads, its outcome. */
   const CRUMBS = [
-    { from: '/work/detail/qits-112', name: 'Qits', to: () => '/', outcome: 'home' },
+    { from: '/ideas', name: 'Qits', to: () => '/', outcome: 'home' },
     {
       from: '/components/contract-service/contracts',
       name: 'project',
@@ -2422,9 +2451,9 @@ describe('ShellLayout (screenshots)', () => {
     },
   ];
 
-  /** A work item's page with `menu` opened from its button, and its reads answered. */
+  /** A project's page with `menu` opened from its button, and its reads answered. */
   async function openMenu(menu: Menu) {
-    const rendered = await renderProject('/work/detail/qits-112', menu.requests);
+    const rendered = await renderProject('/ideas', menu.requests);
     return { ...rendered, ...(await opened(menu, rendered.fixture, rendered.project.slug)) };
   }
 
@@ -2536,7 +2565,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('shows no … on a wide screen', async () => {
     await page.viewport(1280, 800);
-    await renderProject('/work/detail/qits-112');
+    await renderProject('/ideas');
     await expect
       .element(page.getByRole('button', { name: PATH.button, includeHidden: true }))
       .not.toBeVisible();
@@ -2552,7 +2581,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('pins the top bar, the page’s actions below it and the board’s headings below those', async () => {
     // 800px wide: the page scrolls in <main>, below the bar, and the window does not scroll.
-    const { fixture } = await renderProject('/work/in-progress');
+    const { fixture } = await renderAll('/work/in-progress');
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
     const header = root.querySelector('header')!;
@@ -2579,7 +2608,7 @@ describe('ShellLayout (screenshots)', () => {
 
   /** The shell's scrolling parts on `/work/in-progress` (the tall page). */
   async function renderTall() {
-    const { fixture } = await renderProject('/work/in-progress');
+    const { fixture } = await renderAll('/work/in-progress');
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
     return {
@@ -2591,7 +2620,7 @@ describe('ShellLayout (screenshots)', () => {
   }
 
   it('keeps the window still on a wide screen: the sidebar and the page scroll each on their own', async () => {
-    // Short enough that the open project's sidebar overflows too.
+    // Short enough that the sidebar overflows too.
     await page.viewport(1280, 300);
     try {
       const { main, nav, actions } = await renderTall();
