@@ -1312,6 +1312,21 @@ export type NewImage = {
     label?: string | null;
 };
 
+export type NewWorkAttachment = {
+    /**
+     * The file's name: a single-line basename, 1 to 255 characters, no path separators or control characters.
+     */
+    filename: string;
+    /**
+     * Optional declared MIME type. Ignored when bytes sniff as PNG, JPEG, GIF or WebP; otherwise validated or detected.
+     */
+    mimeType?: string | null;
+    /**
+     * The file's bytes, standard base64: padding optional, no line breaks. At most 10 MiB decoded.
+     */
+    dataBase64: string;
+};
+
 export type NewDesign = {
     title: string;
     html: string;
@@ -1883,6 +1898,10 @@ export type TransitionedEntity = {
      */
     givenUpBranches?: Array<GivenUpBranch>;
     /**
+     * The file attachments of the item, metadata only (never bytes), oldest first. Only GET of one item answers it; absent when there is none.
+     */
+    attachments?: Array<WorkAttachmentDto>;
+    /**
      * The qualified id of the item that answers for the drop; null when none does, or it cannot be read now.
      */
     supersededByQualifiedId: string | null;
@@ -1970,6 +1989,45 @@ export type WorkAgentWaitingReport = {
      * When the session stamped the frame, epoch milliseconds; absent reads as now. A frame older than the entity's last activity is ignored
      */
     at?: number;
+};
+
+/**
+ * A work item attachment's metadata, never its bytes.
+ */
+export type WorkAttachmentDto = {
+    id: string;
+    filename: string;
+    mimeType: string;
+    /**
+     * Decoded size in bytes.
+     */
+    size: number;
+    /**
+     * Lowercase hex SHA-256 of the decoded bytes.
+     */
+    sha256: string;
+    uploadedBy: string | null;
+    uploadedByName: string | null;
+    createdAt: Instant;
+    /**
+     * True when size exceeds 64 KiB (65536 bytes): agents should search or read parts rather than reading whole.
+     */
+    large: boolean;
+    /**
+     * Where its bytes are served: /projects/api/work/{qualifiedId}/attachments/{attachmentId}/content.
+     */
+    path: string;
+    /**
+     * The path on the service's public address.
+     */
+    url: string;
+};
+
+/**
+ * The file attachments of a work item, metadata only, oldest first.
+ */
+export type WorkAttachmentList = {
+    attachments: Array<WorkAttachmentDto>;
 };
 
 /**
@@ -7090,6 +7148,216 @@ export type ReportWorkAgentWaitingResponses = {
 };
 
 export type ReportWorkAgentWaitingResponse = ReportWorkAgentWaitingResponses[keyof ReportWorkAgentWaitingResponses];
+
+export type ListWorkAttachmentsData = {
+    body?: never;
+    path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
+        qualifiedId: string;
+    };
+    query?: never;
+    url: '/projects/api/work/{qualifiedId}/attachments';
+};
+
+export type ListWorkAttachmentsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such work item, or one of a project the caller is not bound to
+     */
+    404: Refusal;
+};
+
+export type ListWorkAttachmentsError = ListWorkAttachmentsErrors[keyof ListWorkAttachmentsErrors];
+
+export type ListWorkAttachmentsResponses = {
+    /**
+     * The work item's attachments
+     */
+    200: WorkAttachmentList;
+};
+
+export type ListWorkAttachmentsResponse = ListWorkAttachmentsResponses[keyof ListWorkAttachmentsResponses];
+
+export type AddWorkAttachmentData = {
+    body: NewWorkAttachment;
+    path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
+        qualifiedId: string;
+    };
+    query?: never;
+    url: '/projects/api/work/{qualifiedId}/attachments';
+};
+
+export type AddWorkAttachmentErrors = {
+    /**
+     * Invalid filename, empty or invalid base64 data, or invalid MIME type
+     */
+    400: Refusal;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A caller bound to another project
+     */
+    403: Refusal;
+    /**
+     * No such work item
+     */
+    404: Refusal;
+    /**
+     * The file exceeds 10 MiB, or the work item would exceed 50 MiB or 50 files, or the body exceeds 64 MiB
+     */
+    413: Refusal;
+};
+
+export type AddWorkAttachmentError = AddWorkAttachmentErrors[keyof AddWorkAttachmentErrors];
+
+export type AddWorkAttachmentResponses = {
+    /**
+     * The attachment metadata as stored
+     */
+    201: WorkAttachmentDto;
+};
+
+export type AddWorkAttachmentResponse = AddWorkAttachmentResponses[keyof AddWorkAttachmentResponses];
+
+export type DeleteWorkAttachmentData = {
+    body?: never;
+    path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
+        qualifiedId: string;
+        /**
+         * The attachment: its id.
+         */
+        attachmentId: string;
+    };
+    query?: never;
+    url: '/projects/api/work/{qualifiedId}/attachments/{attachmentId}';
+};
+
+export type DeleteWorkAttachmentErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Neither the uploader nor the item's holder nor qits:admin nor qits:admin-agent
+     */
+    403: Refusal;
+    /**
+     * No such work item or attachment, or one of a project the caller is not bound to
+     */
+    404: Refusal;
+};
+
+export type DeleteWorkAttachmentError = DeleteWorkAttachmentErrors[keyof DeleteWorkAttachmentErrors];
+
+export type DeleteWorkAttachmentResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteWorkAttachmentResponse = DeleteWorkAttachmentResponses[keyof DeleteWorkAttachmentResponses];
+
+export type GetWorkAttachmentData = {
+    body?: never;
+    path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
+        qualifiedId: string;
+        /**
+         * The attachment: its id.
+         */
+        attachmentId: string;
+    };
+    query?: never;
+    url: '/projects/api/work/{qualifiedId}/attachments/{attachmentId}';
+};
+
+export type GetWorkAttachmentErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such work item or attachment, or one of a project the caller is not bound to
+     */
+    404: Refusal;
+};
+
+export type GetWorkAttachmentError = GetWorkAttachmentErrors[keyof GetWorkAttachmentErrors];
+
+export type GetWorkAttachmentResponses = {
+    /**
+     * The attachment metadata
+     */
+    200: WorkAttachmentDto;
+};
+
+export type GetWorkAttachmentResponse = GetWorkAttachmentResponses[keyof GetWorkAttachmentResponses];
+
+export type GetWorkAttachmentContentData = {
+    body?: never;
+    path: {
+        /**
+         * The work item: its qualified id (qits-100) or its id.
+         */
+        qualifiedId: string;
+        /**
+         * The attachment: its id.
+         */
+        attachmentId: string;
+    };
+    query?: never;
+    url: '/projects/api/work/{qualifiedId}/attachments/{attachmentId}/content';
+};
+
+export type GetWorkAttachmentContentErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such work item or attachment, or one of a project the caller is not bound to
+     */
+    404: Refusal;
+};
+
+export type GetWorkAttachmentContentError = GetWorkAttachmentContentErrors[keyof GetWorkAttachmentContentErrors];
+
+export type GetWorkAttachmentContentResponses = {
+    /**
+     * The attachment's bytes
+     */
+    200: Blob | File;
+};
+
+export type GetWorkAttachmentContentResponse = GetWorkAttachmentContentResponses[keyof GetWorkAttachmentContentResponses];
 
 export type GetWorkAuditData = {
     body?: never;

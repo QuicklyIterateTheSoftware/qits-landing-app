@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CancelNewFrontDeskConversationData, CancelNewFrontDeskConversationResponse, ChooseFrontDeskHarnessData, ChooseFrontDeskHarnessResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkerData, CreateWorkerResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, EditWorkCommentData, EditWorkCommentResponse, EndWorkerData, EndWorkerResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDeskOpeningData, GetDeskOpeningResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskConversationData, GetFrontDeskConversationResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkQueueData, GetWorkQueueResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, GiveUpWorkBranchData, GiveUpWorkBranchResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListAllOrphanedWorkData, ListAllOrphanedWorkResponse, ListAllWrapperClosingsData, ListAllWrapperClosingsResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListRefinementsData, ListRefinementsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkersData, ListWorkersResponse, ListWorkResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, RequestNewFrontDeskConversationData, RequestNewFrontDeskConversationResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkQueueData, SetWorkQueueResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamLiveData, StreamLiveResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, SweepStaleBranchesData, SweepStaleBranchesResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
+import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkAttachmentData, AddWorkAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CancelNewFrontDeskConversationData, CancelNewFrontDeskConversationResponse, ChooseFrontDeskHarnessData, ChooseFrontDeskHarnessResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkerData, CreateWorkerResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkAttachmentData, DeleteWorkAttachmentResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, EditWorkCommentData, EditWorkCommentResponse, EndWorkerData, EndWorkerResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDeskOpeningData, GetDeskOpeningResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskConversationData, GetFrontDeskConversationResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAttachmentContentData, GetWorkAttachmentContentResponse, GetWorkAttachmentData, GetWorkAttachmentResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkQueueData, GetWorkQueueResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, GiveUpWorkBranchData, GiveUpWorkBranchResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListAllOrphanedWorkData, ListAllOrphanedWorkResponse, ListAllWrapperClosingsData, ListAllWrapperClosingsResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListRefinementsData, ListRefinementsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkAttachmentsData, ListWorkAttachmentsResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkersData, ListWorkersResponse, ListWorkResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, RequestNewFrontDeskConversationData, RequestNewFrontDeskConversationResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkQueueData, SetWorkQueueResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamLiveData, StreamLiveResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, SweepStaleBranchesData, SweepStaleBranchesResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
 
 /**
  * Catalogue
@@ -1068,6 +1068,66 @@ export const reportWorkAgentWaitingRequest = <ThrowOnError extends boolean = fal
 });
 
 /**
+ * List a work item's file attachments
+ *
+ * Lists attachment metadata (never bytes) for a work item, oldest first. A caller bound to another project gets 404.
+ */
+export const listWorkAttachmentsRequest = <ThrowOnError extends boolean = false>(options: Options<ListWorkAttachmentsData, ThrowOnError>): HttpRequest<ListWorkAttachmentsResponse> => (options?.client ?? client).requestOptions<ListWorkAttachmentsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/api/work/{qualifiedId}/attachments',
+    ...options
+});
+
+/**
+ * Attach a file to a work item
+ *
+ * Stores a file attachment (at most 10 MiB per file, 50 MiB and 50 files per work item) on any work item archetype and answers its metadata without bytes.
+ */
+export const addWorkAttachmentRequest = <ThrowOnError extends boolean = false>(options: Options<AddWorkAttachmentData, ThrowOnError>): HttpRequest<AddWorkAttachmentResponse> => (options?.client ?? client).requestOptions<AddWorkAttachmentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/projects/api/work/{qualifiedId}/attachments',
+    ...options
+});
+
+/**
+ * Delete a work item attachment
+ *
+ * Deletes the attachment and its bytes. Its uploader, the item's holder, qits:admin, or qits:admin-agent may delete it.
+ */
+export const deleteWorkAttachmentRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteWorkAttachmentData, ThrowOnError>): HttpRequest<DeleteWorkAttachmentResponse> => (options?.client ?? client).requestOptions<DeleteWorkAttachmentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/projects/api/work/{qualifiedId}/attachments/{attachmentId}',
+    ...options
+});
+
+/**
+ * Show one file attachment's metadata
+ *
+ * Returns attachment metadata and content path/URL (never bytes). A caller bound to another project gets 404.
+ */
+export const getWorkAttachmentRequest = <ThrowOnError extends boolean = false>(options: Options<GetWorkAttachmentData, ThrowOnError>): HttpRequest<GetWorkAttachmentResponse> => (options?.client ?? client).requestOptions<GetWorkAttachmentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/api/work/{qualifiedId}/attachments/{attachmentId}',
+    ...options
+});
+
+/**
+ * Download a work item attachment's bytes, safely sandboxed
+ *
+ * Serves sniffed raster images (PNG, JPEG, GIF, WebP) inline under a sandbox CSP, and all other file types (including HTML and SVG) as sandboxed downloads with X-Content-Type-Options: nosniff and private caching.
+ */
+export const getWorkAttachmentContentRequest = <ThrowOnError extends boolean = false>(options: Options<GetWorkAttachmentContentData, ThrowOnError>): HttpRequest<GetWorkAttachmentContentResponse> => (options?.client ?? client).requestOptions<GetWorkAttachmentContentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/api/work/{qualifiedId}/attachments/{attachmentId}/content',
+    ...options
+});
+
+/**
  * A work entity's change history
  *
  * Newest first. A root (epic, ticket, issue) answers its whole subtree — its features, tasks and every thread under it, deleted rows included; a feature or a task its own rows. The path names the entity by qualified id (<projectSlug>-<n>) or UUID; a UUID still answers after the entity is deleted.
@@ -1394,7 +1454,7 @@ export const startWorkRefinementRequest = <ThrowOnError extends boolean = false>
 /**
  * Move a work entity through its lifecycle
  *
- * Moves an epic, ticket, issue, feature or task to the target status, by the same path as the archetype's own transition and under its roles: an agent may move a ticket, an issue, a feature or a task of its own project (one whose token names no project: what it holds, in every project), a platform service (qits:system) one of any project, and an epic is moved by qits:admin, qits:admin-agent, or an agent under the same rule, which may not supersede it. The platform's delivery desk (qits:desk) moves what qits:admin-agent moves, superseding included, in every project; its scheduling (REFINED to READY_FOR_DEV) needs front_desk.delivery.start_refined of the project qits, which holds for the items of every project, and starts no agent. A feature or a task moves only once its epic is past REPORTED, and its scheduling (to READY_FOR_DEV, or back) is the epic's. Nobody moves a ticket to DONE: the platform does, once the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists. Answers the entity in the merged shape, with statusBefore.
+ * Moves an epic, ticket, issue, feature or task to the target status, by the same path as the archetype's own transition and under its roles: an agent may move a ticket, an issue, a feature or a task of its own project (one whose token names no project: what it holds, in every project), a platform service (qits:system) one of any project, and an epic is moved by qits:admin, qits:admin-agent, qits:desk-admin, or an agent under the same rule, which may not supersede it. The platform's delivery desk (qits:desk) moves what qits:admin-agent moves, superseding included, in every project; its scheduling (REFINED to READY_FOR_DEV) needs front_desk.delivery.start_refined of the project qits, which holds for the items of every project, and starts no agent. A feature or a task moves only once its epic is past REPORTED, and its scheduling (to READY_FOR_DEV, or back) is the epic's. Nobody moves a ticket to DONE: the platform does, once the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists. Answers the entity in the merged shape, with statusBefore.
  */
 export const setWorkStatusRequest = <ThrowOnError extends boolean = false>(options: Options<SetWorkStatusData, ThrowOnError>): HttpRequest<SetWorkStatusResponse> => (options?.client ?? client).requestOptions<SetWorkStatusResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -2289,6 +2349,56 @@ export const reportWorkAgentWaitingResource = <ThrowOnError extends boolean = fa
 });
 
 /**
+ * List a work item's file attachments
+ *
+ * Lists attachment metadata (never bytes) for a work item, oldest first. A caller bound to another project gets 404.
+ */
+export const listWorkAttachmentsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListWorkAttachmentsData, ThrowOnError> | undefined) => httpResource<ListWorkAttachmentsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listWorkAttachmentsRequest(opts) : undefined;
+});
+
+/**
+ * Attach a file to a work item
+ *
+ * Stores a file attachment (at most 10 MiB per file, 50 MiB and 50 files per work item) on any work item archetype and answers its metadata without bytes.
+ */
+export const addWorkAttachmentResource = <ThrowOnError extends boolean = false>(options: () => Options<AddWorkAttachmentData, ThrowOnError> | undefined) => httpResource<AddWorkAttachmentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? addWorkAttachmentRequest(opts) : undefined;
+});
+
+/**
+ * Delete a work item attachment
+ *
+ * Deletes the attachment and its bytes. Its uploader, the item's holder, qits:admin, or qits:admin-agent may delete it.
+ */
+export const deleteWorkAttachmentResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteWorkAttachmentData, ThrowOnError> | undefined) => httpResource<DeleteWorkAttachmentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? deleteWorkAttachmentRequest(opts) : undefined;
+});
+
+/**
+ * Show one file attachment's metadata
+ *
+ * Returns attachment metadata and content path/URL (never bytes). A caller bound to another project gets 404.
+ */
+export const getWorkAttachmentResource = <ThrowOnError extends boolean = false>(options: () => Options<GetWorkAttachmentData, ThrowOnError> | undefined) => httpResource<GetWorkAttachmentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getWorkAttachmentRequest(opts) : undefined;
+});
+
+/**
+ * Download a work item attachment's bytes, safely sandboxed
+ *
+ * Serves sniffed raster images (PNG, JPEG, GIF, WebP) inline under a sandbox CSP, and all other file types (including HTML and SVG) as sandboxed downloads with X-Content-Type-Options: nosniff and private caching.
+ */
+export const getWorkAttachmentContentResource = <ThrowOnError extends boolean = false>(options: () => Options<GetWorkAttachmentContentData, ThrowOnError> | undefined) => httpResource<GetWorkAttachmentContentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getWorkAttachmentContentRequest(opts) : undefined;
+});
+
+/**
  * A work entity's change history
  *
  * Newest first. A root (epic, ticket, issue) answers its whole subtree — its features, tasks and every thread under it, deleted rows included; a feature or a task its own rows. The path names the entity by qualified id (<projectSlug>-<n>) or UUID; a UUID still answers after the entity is deleted.
@@ -2561,7 +2671,7 @@ export const startWorkRefinementResource = <ThrowOnError extends boolean = false
 /**
  * Move a work entity through its lifecycle
  *
- * Moves an epic, ticket, issue, feature or task to the target status, by the same path as the archetype's own transition and under its roles: an agent may move a ticket, an issue, a feature or a task of its own project (one whose token names no project: what it holds, in every project), a platform service (qits:system) one of any project, and an epic is moved by qits:admin, qits:admin-agent, or an agent under the same rule, which may not supersede it. The platform's delivery desk (qits:desk) moves what qits:admin-agent moves, superseding included, in every project; its scheduling (REFINED to READY_FOR_DEV) needs front_desk.delivery.start_refined of the project qits, which holds for the items of every project, and starts no agent. A feature or a task moves only once its epic is past REPORTED, and its scheduling (to READY_FOR_DEV, or back) is the epic's. Nobody moves a ticket to DONE: the platform does, once the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists. Answers the entity in the merged shape, with statusBefore.
+ * Moves an epic, ticket, issue, feature or task to the target status, by the same path as the archetype's own transition and under its roles: an agent may move a ticket, an issue, a feature or a task of its own project (one whose token names no project: what it holds, in every project), a platform service (qits:system) one of any project, and an epic is moved by qits:admin, qits:admin-agent, qits:desk-admin, or an agent under the same rule, which may not supersede it. The platform's delivery desk (qits:desk) moves what qits:admin-agent moves, superseding included, in every project; its scheduling (REFINED to READY_FOR_DEV) needs front_desk.delivery.start_refined of the project qits, which holds for the items of every project, and starts no agent. A feature or a task moves only once its epic is past REPORTED, and its scheduling (to READY_FOR_DEV, or back) is the epic's. Nobody moves a ticket to DONE: the platform does, once the wrapper release request carrying its branch is finalized, or about 15 minutes after VERIFIED when no wrapper branch or request exists. Answers the entity in the merged shape, with statusBefore.
  */
 export const setWorkStatusResource = <ThrowOnError extends boolean = false>(options: () => Options<SetWorkStatusData, ThrowOnError> | undefined) => httpResource<SetWorkStatusResponse>(() => {
     const opts = options ? options() : undefined;

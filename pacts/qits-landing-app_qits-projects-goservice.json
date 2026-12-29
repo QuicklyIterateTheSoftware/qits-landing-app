@@ -258,6 +258,190 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-goservice",
+            "operationId": "addWorkAttachment"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "add-work-attachment",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "add-work-attachment: addWorkAttachment",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a work item with an attachment",
+          "params": {
+            "attachmentId": "00000000-0000-4000-8000-000000000002",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "dataBase64": "PGh0bWw+PGJvZHk+aGk8L2JvZHk+PC9odG1sPg==",
+            "filename": "capture.html",
+            "mimeType": "text/html"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}/attachments",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-1/attachments$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/projects/api/work/contract-00000001-1/attachments"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "createdAt": "2026-01-01T00:00:00Z",
+            "filename": "capture.html",
+            "id": "00000000-0000-4000-8000-000000000003",
+            "large": false,
+            "mimeType": "text/html",
+            "path": "/projects/api/work/contract-00000001-1/attachments/00000000-0000-4000-8000-000000000003/content",
+            "size": 28,
+            "uploadedBy": "dev",
+            "uploadedByName": "dev",
+            "url": "https://projects.qits.example.test/projects/api/work/contract-00000001-1/attachments/00000000-0000-4000-8000-000000000003/content"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.filename": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.large": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.mimeType": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.path": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.size": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.uploadedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.uploadedByName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.url": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
             "operationId": "archiveIdea"
           },
           "qits-trigger": {
@@ -1882,6 +2066,58 @@
         },
         "method": "DELETE",
         "path": "/projects/api/refinements/1/prompt-attachments/00000000-0000-4000-8000-000000000003"
+      },
+      "response": {
+        "status": 204
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "deleteWorkAttachment"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "delete-work-attachment",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "delete-work-attachment: deleteWorkAttachment",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a work item with an attachment",
+          "params": {
+            "attachmentId": "00000000-0000-4000-8000-000000000002",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}/attachments/${attachmentId}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-1/attachments/00000000-0000-4000-8000-000000000002$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/projects/api/work/contract-00000001-1/attachments/00000000-0000-4000-8000-000000000002"
       },
       "response": {
         "status": 204
@@ -23570,6 +23806,190 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "listWorkAttachments"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-work-attachments",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-work-attachments: listWorkAttachments",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a work item with an attachment",
+          "params": {
+            "attachmentId": "00000000-0000-4000-8000-000000000002",
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "qualifiedId": "contract-00000001-1"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/projects/api/work/${qualifiedId}/attachments",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/work/contract-00000001-1/attachments$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/work/contract-00000001-1/attachments"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "attachments": [
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "filename": "screenshot.png",
+                "id": "00000000-0000-4000-8000-000000000002",
+                "large": false,
+                "mimeType": "image/png",
+                "path": "/projects/api/work/contract-00000001-1/attachments/00000000-0000-4000-8000-000000000002/content",
+                "size": 70,
+                "uploadedBy": "contract-seeder",
+                "uploadedByName": "contract-seeder",
+                "url": "https://projects.qits.example.test/projects/api/work/contract-00000001-1/attachments/00000000-0000-4000-8000-000000000002/content"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.attachments": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.attachments[*].createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.attachments[*].filename": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.attachments[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.attachments[*].large": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.attachments[*].mimeType": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.attachments[*].path": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.attachments[*].size": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.attachments[*].uploadedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.attachments[*].uploadedByName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.attachments[*].url": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             }

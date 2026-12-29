@@ -171,9 +171,11 @@ describe('WorkItemPage (screenshots)', () => {
     const items = http.match(`/projects/api/work/${ref}`);
     expect(items.length).toBeLessThanOrEqual(1);
     const thread = http.expectOne(`/projects/api/work/${ref}/comments`);
+    const attachments = http.expectOne(`/projects/api/work/${ref}/attachments`);
     if (!recorded) {
       items[0]?.flush(null, { status: 404, statusText: 'Not Found' });
       thread.flush(null, { status: 404, statusText: 'Not Found' });
+      attachments.flush(null, { status: 404, statusText: 'Not Found' });
       return;
     }
     const from = typeof recorded === 'object' ? (recorded.item ?? state) : state;
@@ -181,6 +183,7 @@ describe('WorkItemPage (screenshots)', () => {
     items[0]?.flush(entity);
     const rest = typeof recorded === 'object' ? recorded.thread : state;
     thread.flush(await goldenMaster(rest, 'listWorkComments'));
+    attachments.flush(null, { status: 204, statusText: 'No Content' });
     await settle();
     // The dossier's reads wait for the item's archetype; their resources start them in an effect.
     TestBed.tick();

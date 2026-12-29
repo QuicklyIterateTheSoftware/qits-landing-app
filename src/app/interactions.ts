@@ -135,6 +135,21 @@ export const INTERACTIONS = {
    */
   'attach-pasted-image': 'Pasting an image into a comment box attaches it to the comment',
   /**
+   * `work-item.page.ts` via `WORK_ATTACHMENTS` (qits-5882): the work item page lists the item's
+   * file attachments (metadata only).
+   */
+  'show-work-attachments': 'The work item page lists the item’s file attachments',
+  /**
+   * `work-attachments.ts` via `ADD_WORK_ATTACHMENT` (qits-5882): picking a file on a work item's
+   * page uploads it as an attachment.
+   */
+  'add-work-attachment': 'Adding a file on a work item’s page attaches it to the item',
+  /**
+   * `work-attachments.ts` via `DELETE_WORK_ATTACHMENT` (qits-5882): Delete, pressed twice, removes
+   * an attachment from the work item.
+   */
+  'delete-work-attachment': 'Delete on a work item’s attachment removes it',
+  /**
    * `work-item.page.ts` via `WorkMoves` (`MOVE_WORK`, qits-2146): a Status action (Mark …, Skip to
    * …, Back to …, Drop, Reopen). The Desk's Resolve sends the same move through `MOVE_WORK`
    * (`open-issues.ts`, qits-2146).
