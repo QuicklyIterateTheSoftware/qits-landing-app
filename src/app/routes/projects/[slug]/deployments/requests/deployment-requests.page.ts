@@ -26,8 +26,11 @@ import {
   statusTone,
   type ShownDeploymentRequests,
 } from '$core/deployments/deployment-requests';
+import { followDeployments } from '$core/deployments/deployments-live';
 import type { DeploymentRequestRow } from '$core/deployments/deployments.consumes';
 import { PROJECT_DEPLOYMENT_REQUESTS } from '$core/deployments/deployments.operations';
+import { followChanged, readSettled } from '$core/events/live-changes';
+import { isAway } from '$core/events/live-subjects';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
@@ -65,16 +68,18 @@ interface RequestGroup {
  * `qits:system` may read deployment requests) is said as such; any other failure offers Retry.
  * Marks (qits-2141): both tables are the one read, each row a request by its id.
  *
- * Staleness (qits-1270): the resource's `refreshOn`, `DEPLOYMENT_REQUEST_EVENTS` narrowed by
- * `affectsDeploymentRequests` → the whole list, debounced 1 s. A deployment event
+ * Staleness (qits-5603): the project's live stream of qits-deployments names an application of which
+ * something changed (`followDeployments`) → the whole list, at most every 2 s, and once when the
+ * stream is ready again. While there is no stream (`isAway`): the resource's `refreshOn`,
+ * `DEPLOYMENT_REQUEST_EVENTS` narrowed by `affectsDeploymentRequests`, debounced 1 s. A deployment event
  * (`DeploymentQueued`, `DeploymentStarted`, `DeploymentActive`, `DeploymentFailed`,
  * `DeploymentSkipped`) names an
  * application and a version, never a project: it counts when its `applicationName` is one on screen,
  * or while a request is pending (the new deployment may be that one's). `DeploymentRequestDeclined`
  * counts when its `deploymentRequestId` is on screen. `SoftwareRelease` (which asks for a new
  * deployment) counts when it released a repository of the project's that a request on screen or one
- * of the project's release requests names (`ProjectReleaseRequests`, which the shell already read). Known gap: a
- * gate that settles as a refusal or as a hold sends no event; Refresh reads again.
+ * of the project's release requests names (`ProjectReleaseRequests`, which the shell already read). No
+ * event says that a gate settled as a refusal or as a hold; the stream does.
  */
 @Component({
   selector: 'app-deployment-requests-page',
@@ -273,9 +278,12 @@ export class DeploymentRequestsPage {
     this.browser ? this.selected.project()?.slug : undefined,
   );
 
-  /** The open project's deployment requests; read again after the events that can change them. */
+  /** The live stream of the project's deployments. */
+  private readonly live = followDeployments(() => this.projectId());
+
+  /** The open project's deployment requests; read again when one of them changed. */
   protected readonly requests = qitsResource(
-    PROJECT_DEPLOYMENT_REQUESTS,
+    readSettled(PROJECT_DEPLOYMENT_REQUESTS, () => this.live()),
     () => {
       const slug = this.slug();
       return this.projectId() && slug ? { query: { projectId: slug } } : undefined;
@@ -283,11 +291,15 @@ export class DeploymentRequestsPage {
     {
       refreshOn: {
         names: DEPLOYMENT_REQUEST_EVENTS,
-        when: (event) => affectsDeploymentRequests(event, this.shown()),
+        when: (event) => isAway(this.live()) && affectsDeploymentRequests(event, this.shown()),
         debounceMs: 1_000,
       },
     },
   );
+
+  constructor() {
+    followChanged(this.live, this.requests);
+  }
 
   /** The answer's requests, newest first; none until it answered. */
   protected readonly rows = computed((): readonly DeploymentRequestRow[] =>

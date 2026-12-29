@@ -81,12 +81,14 @@ export function nextWorkerInWords(
 }
 
 /**
- * The events after which a worker or what it holds may have changed. No event tells of a pass of the
+ * The events after which what a worker holds may have changed. No event tells of a pass of the
  * queue, nor of what still holds an ending worker: the page reads those every {@link WORKERS_POLL_MS}.
  */
+export const WORKERS_ITEM_EVENTS: readonly string[] = ['EntityAssigned', 'EntityTransitioned'];
+
+/** {@link WORKERS_ITEM_EVENTS}, and those of the agents, which their live stream tells while there is one. */
 export const WORKERS_EVENTS: readonly string[] = [
-  'EntityAssigned',
-  'EntityTransitioned',
+  ...WORKERS_ITEM_EVENTS,
   'AgentStarted',
   'AgentStartRefused',
   'AgentActivityChanged',

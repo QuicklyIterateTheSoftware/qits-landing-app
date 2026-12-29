@@ -41,7 +41,10 @@ import { AGENT_TABS } from '$core/workspaces/agent-tabs';
 import type { AgentDetail } from '$core/workspaces/agents.consumes';
 import { AGENT_DETAIL, AGENT_START, ACTIVE_AGENTS } from '$core/workspaces/agents.operations';
 import { OPEN_AGENT, type OpenAgentRead } from '$core/workspaces/open-agent';
+import { followChanged, readSettled } from '$core/events/live-changes';
+import { isAway } from '$core/events/live-subjects';
 import { ActiveAgents } from '$core/workspaces/active-agents';
+import { followAgents } from '$core/workspaces/agents-live';
 import { followSessionNames } from '$core/workspaces/session-names';
 import {
   concerns,
@@ -105,11 +108,12 @@ import { projectOfItem } from '$core/work/work-ids';
  * words are derived from; the status line (`app-agent-status`, which marks the agent and its waits)
  * names `ACTIVE_AGENTS` as its source.
  *
- * Staleness (qits-1270): `WORKSPACE_EVENTS` naming the agent (`agentId`) or its slot
- * (`workspaceId`) → the agent, and with it its start (the resource's `refreshOn`, quietly, at most
- * once a second); `SESSION_NAME_EVENTS` → the agent (`followSessionNames`). `AGENT_STATUS_EVENTS` → its waits and attention
- * (`ActiveAgents`' `refreshOn`). The needs follow their item (`agentItemNeeds`). Not announced: a queued agent's creation, the slot's
- * container stopping.
+ * Staleness (qits-5603): the live stream of qits-workspaces names the agent (`followAgents`) → the
+ * agent, and with it its start, quietly, at most every 2 s, and once when the stream is ready again.
+ * While there is no stream (`isAway`): `WORKSPACE_EVENTS` naming the agent (`agentId`) or its slot
+ * (`workspaceId`), at most once a second.
+ * `SESSION_NAME_EVENTS` → the agent (`followSessionNames`). Its waits and attention are
+ * `ActiveAgents`'. The needs follow their item (`agentItemNeeds`).
  */
 @Component({
   selector: 'app-agent-layout',
@@ -416,12 +420,12 @@ export class AgentLayout implements OpenAgentRead {
     { initialValue: '' },
   );
 
-  /**
-   * The agent, by its id, in the browser only; again after the lifecycle events naming it or its
-   * slot.
-   */
+  /** The live stream of the agents. */
+  private readonly live = followAgents();
+
+  /** The agent, by its id, in the browser only; again when it or its slot changed. */
   protected readonly read = qitsResource(
-    AGENT_DETAIL,
+    readSettled(AGENT_DETAIL, () => this.live()),
     () => {
       const id = this.agentId();
       return this.browser && id ? { path: { id } } : undefined;
@@ -430,6 +434,7 @@ export class AgentLayout implements OpenAgentRead {
       refreshOn: {
         names: WORKSPACE_EVENTS,
         when: (event) =>
+          isAway(this.live()) &&
           concerns(event, {
             agentId: this.agentId() || undefined,
             workspaceId: this.agent()?.workspaceRowId?.toString(),
@@ -543,6 +548,7 @@ export class AgentLayout implements OpenAgentRead {
   });
 
   constructor() {
+    followChanged(this.live, this.read, (ids) => ids.includes(this.agentId()));
     followSessionNames(this.read, () => !!this.agent()?.sessionName);
   }
 

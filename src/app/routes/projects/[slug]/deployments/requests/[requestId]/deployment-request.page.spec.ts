@@ -17,6 +17,7 @@ import {
   deploymentsGoldenMasters,
   isRecorded,
 } from '../../../../../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../../../../../testing/live-release';
 import { DeploymentRequestPage } from './deployment-request.page';
 
 /** Runs the effects a read starts on, then the generated client's few awaits. */
@@ -52,16 +53,20 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
   () => {
     let http: HttpTestingController;
     let events: Subject<DomainEvent>;
+    let streams: FakeLiveStreams;
     const releaseReload = vi.fn();
     const recorded = (state: string) => deploymentsGoldenMaster(state, 'getDeploymentRequest');
 
     beforeEach(() => {
       events = new Subject<DomainEvent>();
+      streams = new FakeLiveStreams();
+      streams.exist = false;
       releaseReload.mockReset();
       const request = recorded(DEPLOYED).deploymentRequest;
       TestBed.configureTestingModule({
         providers: [
           { provide: PLATFORM_ID, useValue: 'browser' },
+          streams.provider,
           provideRouter([
             {
               path: 'projects/:slug/deployments/requests/:requestId',
@@ -374,6 +379,34 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
         tier.flush(deploymentsGoldenMaster(IN_TIER, 'listDeployments'));
         await settle();
       }
+    });
+
+    it('reads the request and the tier again when the live stream names its application (qits-5603)', async () => {
+      streams.exist = true;
+      const LIVE = '/deployments/api/live';
+      const { id, applicationName } = recorded(DEPLOYED).deploymentRequest;
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl(`/projects/p/deployments/requests/${id}`);
+      const answer = async () => {
+        await settle();
+        const again = reads(`${REQUESTS}/${id}`);
+        again.forEach((read) => read.flush(recorded(DEPLOYED)));
+        await settle();
+        const tier = reads(TIER);
+        tier.forEach((read) => read.flush(deploymentsGoldenMaster(IN_TIER, 'listDeployments')));
+        await settle();
+        return [again.length, tier.length];
+      };
+      streams.open(LIVE)[0].tell({ kind: 'ready' });
+      expect(await answer()).toEqual([1, 1]);
+      streams.open(LIVE)[0].tell({ kind: 'deployments', ids: ['qits-other'] });
+      await after(event('DeploymentStarted', { applicationName, version: '2' }));
+      expect(await answer()).toEqual([0, 0]);
+      streams.open(LIVE)[0].tell({ kind: 'deployments', ids: ['qits-other', applicationName!] });
+      expect(await answer()).toEqual([1, 1]);
+      streams.reconnect(LIVE);
+      expect(await answer()).toEqual([1, 1]);
+      expect(streams.open()).toHaveLength(1);
     });
 
     it('reads all three again on Refresh', async () => {

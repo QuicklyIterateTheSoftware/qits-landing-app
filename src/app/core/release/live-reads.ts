@@ -1,18 +1,8 @@
-import { assertInInjectionContext, effect, inject, untracked, type Signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { EMPTY, filter, switchMap, throttleTime } from 'rxjs';
-import { heldWhileHidden, PageVisibility } from '$core/events/page-visibility';
+import { assertInInjectionContext, effect, untracked, type Signal } from '@angular/core';
+import { onMissedOrMoved, type ReadOperation } from '$core/events/live-changes';
+import type { Followed } from '$core/events/live-subjects';
 import { owedReload, type Reloadable } from '$core/resources/owed-reload';
-import type { LiveMode } from '$core/events/live-stream';
-import type { Followed, ProjectLive, RequestLive } from './release-live';
-
-/** At most this often a read is made again for what a project's stream names. */
-export const LIVE_READ_EVERY_MS = 2_000;
-
-/** The part of a `qitsOperation` that reads. */
-interface ReadOperation<P, D> {
-  readonly fetch: (params: P) => Promise<{ readonly data?: D }>;
-}
+import type { RequestLive } from './release-live';
 
 /**
  * `operation`, answered from the request's live stream while there is one (qits-5566): its first
@@ -59,23 +49,6 @@ export function followRows(
       if (lost || (live && row !== shown())) reload();
     });
   });
-}
-
-/**
- * `operation`, whose reads wait until the stream is settled: what the stream tells from then on is
- * newer than the answer, and what changed before it is in it.
- */
-export function readSettled<P, D, O extends ReadOperation<P, D>>(
-  operation: O & ReadOperation<P, D>,
-  followed: () => Followed<unknown> | undefined,
-): O {
-  return {
-    ...operation,
-    fetch: async (params: P) => {
-      await untracked(followed)?.settled();
-      return operation.fetch(params);
-    },
-  };
 }
 
 /** What a step's own page shows of it, as far as the stream's row can be held against it. */
@@ -141,51 +114,4 @@ export function followStepEnds(
 ): void {
   assertInInjectionContext(followStepEnds);
   onMissedOrMoved(followed, (live) => live.stepsEnded(), owedReload(resource));
-}
-
-/**
- * Reads `resource` again while a project's stream names a request `when` counts, at most every
- * {@link LIVE_READ_EVERY_MS} and not in a hidden tab; and once each time the stream is ready again
- * or was lost, for what was missed.
- */
-export function followChanged(
-  followed: Signal<Followed<ProjectLive> | undefined>,
-  resource: Reloadable,
-  when: (ids: readonly string[]) => boolean = () => true,
-): void {
-  assertInInjectionContext(followChanged);
-  const reload = owedReload(resource);
-  const page = inject(PageVisibility);
-  toObservable(followed)
-    .pipe(
-      switchMap((subject) => subject?.live.changed ?? EMPTY),
-      filter((ids) => untracked(() => when(ids))),
-      throttleTime(LIVE_READ_EVERY_MS, undefined, { leading: true, trailing: true }),
-      heldWhileHidden<string>(page),
-      takeUntilDestroyed(),
-    )
-    .subscribe(() => reload());
-  onMissedOrMoved(followed, (live) => live.readies(), reload);
-}
-
-/**
- * Runs `again` when `count` moved, or the stream was lost. Not for the first `ready`: the reads
- * waited for it ({@link readSettled}).
- */
-export function onMissedOrMoved<T>(
-  followed: Signal<Followed<T> | undefined>,
-  count: (live: T) => number,
-  again: () => void,
-): void {
-  let before:
-    { readonly subject: unknown; readonly mode: LiveMode; readonly moved: number } | undefined;
-  effect(() => {
-    const subject = followed();
-    const mode = subject?.mode() ?? 'away';
-    const moved = subject ? count(subject.live) : 0;
-    const same = before?.subject === subject ? before : undefined;
-    before = { subject, mode, moved };
-    if (!same || same.mode === 'connecting') return;
-    if (moved !== same.moved || (same.mode === 'live' && mode === 'away')) untracked(again);
-  });
 }

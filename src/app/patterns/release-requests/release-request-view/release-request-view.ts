@@ -1,4 +1,5 @@
 import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
+import { isAway } from '$core/events/live-subjects';
 import { plainText } from '$core/release/ansi';
 import {
   afterNextRender,
@@ -107,7 +108,7 @@ import { releaseTabOf, releaseTabs, type ReleaseTab } from '$core/release-reques
 import { ReleaseLaneHeader } from '$patterns/release-requests/release-lane-header/release-lane-header';
 import { isLiveTicking, liveReleaseSeconds, releaseTimingOf } from '$core/release/last-release';
 import { answeredLive, followRows } from '$core/release/live-reads';
-import { followRequest, isAway } from '$core/release/release-live';
+import { followRequest } from '$core/release/release-live';
 import { RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import { liveStepTests, readRunningSteps } from '$core/release/live-step-tests';
 import { placementCountsTests } from '$core/release/step-tests';

@@ -25,6 +25,8 @@ import {
   type WorkQueueCase,
 } from '../../../../../../testing/workers';
 import type { PlatformWorkers, WorkQueue } from '../../../../../api/projects';
+import { provideTestPlatformOrigins } from '../../../../../../testing/platform-origins';
+import { FakeLiveStreams } from '../../../../../../testing/live-release';
 import { WorkWorkersPage } from './work-workers.page';
 
 const QUEUE = '/projects/api/work/queue';
@@ -938,6 +940,40 @@ describe('WorkWorkersPage', () => {
     await redraw();
     await answer('on', 'busy');
     expect(element().querySelectorAll('[data-worker]')).toHaveLength(1);
+  });
+
+  it('reads again when the live stream names an agent, or is back, and after an item’s event (qits-5603)', async () => {
+    const LIVE = '/workspaces/api/live';
+    const streams = new FakeLiveStreams();
+    TestBed.resetTestingModule();
+    configure(streams.provider, provideTestPlatformOrigins());
+    await start();
+    http.expectNone({ url: QUEUE, method: 'GET' });
+    streams.open(LIVE)[0].tell({ kind: 'ready' });
+    await redraw();
+    await answer('on', 'several');
+    streams.open(LIVE)[0].tell({ kind: 'agents', ids: ['an-agent'] });
+    await redraw();
+    await answer('on', 'busy');
+    expect(element().querySelectorAll('[data-worker]')).toHaveLength(1);
+    streams.reconnect(LIVE);
+    await redraw();
+    await answer('on', 'several');
+
+    const after = async (name: string) => {
+      vi.useFakeTimers();
+      events.next({ id: name, name, payload: '{}' });
+      vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
+      vi.useRealTimers();
+      await redraw();
+    };
+    await after('AgentActivityChanged');
+    http.expectNone({ url: QUEUE, method: 'GET' });
+    await after('EntityAssigned');
+    await answer('on', 'several');
+
+    streams.left(() => fixture.destroy());
+    expect(streams.open(LIVE)).toHaveLength(0);
   });
 
   it('reads nothing on the server', async () => {

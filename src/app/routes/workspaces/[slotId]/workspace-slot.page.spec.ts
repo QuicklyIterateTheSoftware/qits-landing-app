@@ -5,9 +5,10 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { QITS_DOMAIN_EVENTS } from '@qits/angular';
-import { NEVER } from 'rxjs';
+import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
+import { Subject } from 'rxjs';
 import { SelectedProject } from '$core/projects/selected-project';
+import { WORKSPACE_REFRESH_DEBOUNCE_MS } from '$core/workspaces/workspace-events';
 import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import { provideHeyApiClient } from '../../../api/workspaces/client/client.gen';
 import {
@@ -18,6 +19,7 @@ import {
   SUBJECTS_URL,
 } from '../../../../testing/adhoc';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
+import { FakeLiveStreams } from '../../../../testing/live-release';
 import { WorkspaceSlotPage } from './workspace-slot.page';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -28,8 +30,13 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
  */
 describe('WorkspaceSlotPage (ad-hoc)', () => {
   let http: HttpTestingController;
+  let streams: FakeLiveStreams;
+  let events: Subject<QitsDomainEvent>;
 
   beforeEach(() => {
+    events = new Subject();
+    streams = new FakeLiveStreams();
+    streams.exist = false;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'workspaces/:slotId', component: WorkspaceSlotPage }]),
@@ -39,11 +46,12 @@ describe('WorkspaceSlotPage (ad-hoc)', () => {
         provideHeyApiClient(workspacesClient),
         provideTestPlatformOrigins(),
         provideSignedInAs(),
+        streams.provider,
         {
           provide: SelectedProject,
           useValue: { slug: signal('qits'), project: signal({ slug: 'qits' }) },
         },
-        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => events } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -101,5 +109,57 @@ describe('WorkspaceSlotPage (ad-hoc)', () => {
     expect(element.querySelector('app-container-actions, app-adhoc-actions')).toBeNull();
     expect(setUp(element)).toBeNull();
     expect(element.querySelector('[data-leader-only]')?.textContent).toContain('Only the person');
+  });
+
+  it('reads again when the live stream names an agent it hosts, or is back (qits-5603)', async () => {
+    streams.exist = true;
+    const LIVE = '/workspaces/api/live';
+    const led = { adhoc: true, leader: ME, host: 'contract-laptop' };
+    const agent = adhocAgent(led);
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/workspaces/1');
+    /** Answers what was read; how often the slot, its agents and its start were. */
+    const answer = async () => {
+      await settle();
+      TestBed.tick();
+      await settle();
+      const slot = http.match('/workspaces/api/workspaces/1');
+      slot.forEach((read) =>
+        read.flush({ workspace: { id: 1, workspaceId: 'ws-1', runtimeStatus: 'RUNNING', ...led } }),
+      );
+      const hosted = http.match('/workspaces/api/workspaces/1/agents');
+      hosted.forEach((read) => read.flush({ agents: [agent] }));
+      const start = http.match('/workspaces/api/workspaces/1/active-process');
+      start.forEach((read) => read.flush({ technicalProcessId: null }));
+      await settle();
+      TestBed.tick();
+      return [slot.length, hosted.length, start.length];
+    };
+    expect(await answer()).toEqual([0, 0, 0]);
+    streams.open(LIVE)[0].tell({ kind: 'ready' });
+    expect(await answer()).toEqual([1, 1, 1]);
+    streams.open(LIVE)[0].tell({ kind: 'agents', ids: ['another'] });
+    expect(await answer()).toEqual([0, 0, 0]);
+    streams.open(LIVE)[0].tell({ kind: 'agents', ids: [agent.agentId!] });
+    expect(await answer()).toEqual([1, 1, 1]);
+    streams.reconnect(LIVE);
+    expect(await answer()).toEqual([1, 1, 1]);
+
+    // An event counts only when it is about an agent the page does not know: one just placed here.
+    const placed = (agentId: string) => ({
+      name: 'AgentPlaced',
+      payload: JSON.stringify({ agentId, workspaceId: '1' }),
+    });
+    events.next(placed(agent.agentId!));
+    await new Promise((resolve) => setTimeout(resolve, WORKSPACE_REFRESH_DEBOUNCE_MS + 100));
+    expect(await answer()).toEqual([0, 0, 0]);
+    events.next(placed('new'));
+    await new Promise((resolve) => setTimeout(resolve, WORKSPACE_REFRESH_DEBOUNCE_MS + 100));
+    expect(await answer()).toEqual([1, 1, 1]);
+
+    // One stream for all that follow the agents, gone with the page.
+    expect(streams.open(LIVE)).toHaveLength(1);
+    streams.left(() => harness.fixture.destroy());
+    expect(streams.open(LIVE)).toHaveLength(0);
   });
 });

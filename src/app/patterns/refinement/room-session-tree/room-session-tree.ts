@@ -10,7 +10,9 @@ import {
 import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import type { RefinementRoom } from '$core/refinement/refinement.consumes';
 import { liveCommand } from '$core/refinement/refinement-room';
+import { readSettled } from '$core/events/live-changes';
 import { roomRefresh } from '$core/refinement/room-events';
+import { followRoomChanges, ROOM_LIVE } from '$core/refinement/room-live';
 import { ROOM_AGENT_SESSIONS } from '$core/refinement/room-sessions.operations';
 import { messagesLabel, sessionRows, shortId } from '$core/refinement/session-tree';
 import { loadState } from '$core/resources/load-state';
@@ -41,7 +43,7 @@ const marks = {
  * No Resume or Fork: a room's session is qits-projects' to launch, and it resumes the room's last
  * session itself.
  *
- * The history is read again on the room's `RefinementRoomChanged` `SESSION` (qits-3088), which a
+ * The history is read again on a change of the room's `SESSION` (`ROOM_LIVE`), which a
  * session starting or ending (when its messages are counted) sends.
  *
  * In the browser only, it reads.
@@ -131,15 +133,22 @@ export class RoomSessionTree {
   /** The room's agent at qits-workspaces; null for a room without one. */
   protected readonly agentId = computed(() => this.room().agentId ?? null);
 
+  /** The room's live stream, from the page. */
+  private readonly live = inject(ROOM_LIVE);
+
   /** That agent's sessions, in the browser only. */
   protected readonly sessions = qitsResource(
-    ROOM_AGENT_SESSIONS,
+    readSettled(ROOM_AGENT_SESSIONS, () => this.live()),
     () => {
       const id = this.agentId();
       return this.browser && id ? { path: { id } } : undefined;
     },
-    { refreshOn: roomRefresh(['SESSION'], () => this.room().id) },
+    { refreshOn: roomRefresh(['SESSION'], () => this.room().id, this.live) },
   );
+  constructor() {
+    followRoomChanges(this.live, this.sessions, ['SESSION'], () => this.room().id);
+  }
+
   protected readonly state = computed((): LoadState => loadState(this.sessions));
 
   /** The sessions, flattened. */

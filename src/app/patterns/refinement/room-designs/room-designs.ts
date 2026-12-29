@@ -19,7 +19,9 @@ import {
   UPDATE_REFINEMENT_DESIGN,
 } from '$core/refinement/refinement.operations';
 import { sizeLabel } from '$core/refinement/refinement-room';
+import { readSettled } from '$core/events/live-changes';
 import { roomRefresh } from '$core/refinement/room-events';
+import { followRoomChanges, ROOM_LIVE } from '$core/refinement/room-live';
 import { workWriteRunRefusal } from '$core/work/work-writes';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -46,8 +48,8 @@ type DesignWrite = 'add' | 'rename' | 'delete';
  * - Add design saves a titled, pasted HTML document (`ADD_REFINEMENT_DESIGN`). The old room made
  *   designs by freezing its Web view, which only a legacy container room had.
  *
- * The list and the opened design are read again on `RefinementRoomChanged` `DESIGNS` of the room
- * (qits-3088: the agent or another tab wrote one), and right after each write here.
+ * The list and the opened design are read again on a change of the room's `DESIGNS`
+ * (`ROOM_LIVE`: the agent or another tab wrote one), and right after each write here.
  */
 @Component({
   selector: 'app-room-designs',
@@ -179,11 +181,14 @@ export class RoomDesigns {
   /** The room's row id. */
   readonly roomId = input.required<number>();
 
+  /** The room's live stream, from the page. */
+  private readonly live = inject(ROOM_LIVE);
+
   /** The room's designs, in the browser only. */
   protected readonly designs = qitsResource(
-    REFINEMENT_DESIGNS,
+    readSettled(REFINEMENT_DESIGNS, () => this.live()),
     () => (this.browser ? { path: { id: `${this.roomId()}` } } : undefined),
-    { refreshOn: roomRefresh(['DESIGNS'], () => this.roomId()) },
+    { refreshOn: roomRefresh(['DESIGNS'], () => this.roomId(), this.live) },
   );
   protected readonly listState = computed(() => loadState(this.designs));
 
@@ -199,13 +204,19 @@ export class RoomDesigns {
 
   /** The opened design, with its document. */
   protected readonly opened = qitsResource(
-    REFINEMENT_DESIGN,
+    readSettled(REFINEMENT_DESIGN, () => this.live()),
     () => {
       const designId = this.openedId();
       return this.browser && designId ? { path: { id: `${this.roomId()}`, designId } } : undefined;
     },
-    { refreshOn: roomRefresh(['DESIGNS'], () => this.roomId()) },
+    { refreshOn: roomRefresh(['DESIGNS'], () => this.roomId(), this.live) },
   );
+  constructor() {
+    for (const read of [this.designs, this.opened]) {
+      followRoomChanges(this.live, read, ['DESIGNS'], () => this.roomId());
+    }
+  }
+
   protected readonly openedState = computed(() => loadState(this.opened));
   protected readonly shown = computed(() =>
     this.opened.hasValue() ? (this.opened.value() ?? null) : null,

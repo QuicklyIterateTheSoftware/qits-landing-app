@@ -230,9 +230,8 @@ interface AgentMenuRow {
  * keeps refresh timers in `core/events/`), so they move on the next read, an opening or a status
  * event. A wait's request comes from the open project's release requests (`ProjectReleaseRequests`), an
  * item's status from its work, when something has read it, else the wait's last
- * known state shows; both through `OpenProjectWaits`. Staleness (qits-1270): `AGENT_STATUS_EVENTS`
- * of any project (its start-up's `AgentStarted` and `WorkspaceStarted` among them,
- * qits-2007) → the agents (the resource's `refreshOn`, debounced 1 s, see `ActiveAgents`);
+ * known state shows; both through `OpenProjectWaits`. Staleness (qits-1270): the agents
+ * as `ActiveAgents` follows them, their start-up included (qits-2007);
  * a request's gates follow `RELEASE_REQUEST_EVENTS` through `ProjectReleaseRequests`, an item's
  * status `WORK_EVENTS` wherever the work is followed. Every link closes the panel and emits
  * `chosen`, on which the shell closes the burger's navigation, as a sidebar link does (qits-2493).

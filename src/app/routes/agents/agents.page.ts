@@ -48,7 +48,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * them. A slot's agent count joins the agents to the slot, which no mark can say: it is marked
  * derived from the slot's `id` alone.
  *
- * Staleness (qits-1270): `AGENT_STATUS_EVENTS` → the agents (`ActiveAgents`), `SLOT_EVENTS` → the
+ * Staleness (qits-1270): the agents as `ActiveAgents` follows them, `SLOT_EVENTS` → the
  * slots, each of any project, through the app's one stream, debounced 1 s
  * (`WORKSPACE_REFRESH_DEBOUNCE_MS`). Not announced: a slot's runtime leaving RUNNING.
  */
