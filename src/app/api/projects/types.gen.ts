@@ -2608,6 +2608,45 @@ export type CreatePlatformWorker = {
      * Names this request, 100 characters at most: sent again, it is answered with the worker it made.
      */
     requestKey?: string;
+    /**
+     * A ticket or epic's qualified id (e.g. qits-42) to assign to the new worker together with creating it (qits-5414). If the item cannot be assigned, no worker is left behind.
+     */
+    item?: string;
+    /**
+     * With item: who the caller saw holding the item (name, or empty for nobody). Refused with 409 ASSIGNEE_CHANGED if another holder holds it now.
+     */
+    expectedAssignee?: string | null;
+    /**
+     * With item: the id of who the caller saw holding the item (UUID, or empty for nobody). Refused with 409 ASSIGNEE_CHANGED if another holder holds it now.
+     */
+    expectedAssigneeId?: string | null;
+    /**
+     * With item: true when the caller means to take the item from its present holder. Without it, a held item is refused with 409 ASSIGNEE_HELD.
+     */
+    overwriteAssignee?: boolean;
+};
+
+/**
+ * How many open epics and tickets (not VERIFIED, DONE or DROPPED) each holder has across all projects, together with the configured worker limit (qits-5414).
+ */
+export type HolderLoadList = {
+    holders: Array<HolderLoad>;
+    /**
+     * How many items the queue gives one worker in its life.
+     */
+    perWorker: number;
+};
+
+export type HolderLoad = {
+    assigneeType: AssigneeType;
+    /**
+     * The user's subject or the agent's id.
+     */
+    assigneeId: string;
+    /**
+     * Open epics and tickets held by this holder, across all projects.
+     */
+    openItems: number;
 };
 
 export type EndPlatformWorker = {
@@ -4497,60 +4536,6 @@ export type UpdateProjectResponses = {
 };
 
 export type UpdateProjectResponse = UpdateProjectResponses[keyof UpdateProjectResponses];
-
-export type EnsureAgentConfigRepositoryData = {
-    body?: never;
-    path: {
-        /**
-         * The project: its slug, its name or its id.
-         */
-        projectId: string;
-    };
-    query?: never;
-    url: '/projects/api/projects/{projectId}/agent-config-repository';
-};
-
-export type EnsureAgentConfigRepositoryErrors = {
-    /**
-     * A malformed request
-     */
-    400: Refusal;
-    /**
-     * Not Authorized
-     */
-    401: Refusal;
-    /**
-     * A token without qits:admin, qits:admin-agent or qits:system, outside its own project
-     */
-    403: Refusal;
-    /**
-     * No such project
-     */
-    404: Refusal;
-    /**
-     * It cannot be done now, or the name names several
-     */
-    409: Refusal;
-    /**
-     * Refused by the git host
-     */
-    422: Refusal;
-};
-
-export type EnsureAgentConfigRepositoryError = EnsureAgentConfigRepositoryErrors[keyof EnsureAgentConfigRepositoryErrors];
-
-export type EnsureAgentConfigRepositoryResponses = {
-    /**
-     * The project already had it; answered as it stands
-     */
-    200: RepositoryDto;
-    /**
-     * Created, seeded and served by the git host
-     */
-    201: RepositoryDto;
-};
-
-export type EnsureAgentConfigRepositoryResponse = EnsureAgentConfigRepositoryResponses[keyof EnsureAgentConfigRepositoryResponses];
 
 export type ListAgentsData = {
     body?: never;
@@ -6652,6 +6637,33 @@ export type CreateWorkResponses = {
 
 export type CreateWorkResponse = CreateWorkResponses[keyof CreateWorkResponses];
 
+export type ListWorkLoadsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/projects/api/work/loads';
+};
+
+export type ListWorkLoadsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListWorkLoadsResponses = {
+    /**
+     * Open item counts per holder and the worker limit
+     */
+    200: HolderLoadList;
+};
+
+export type ListWorkLoadsResponse = ListWorkLoadsResponses[keyof ListWorkLoadsResponses];
+
 export type ListAllOrphanedWorkData = {
     body?: never;
     path?: never;
@@ -7569,7 +7581,11 @@ export type CreateWorkerErrors = {
      */
     403: Refusal;
     /**
-     * As error: WORKERS_OFF, no workers are created; NO_SPACE_AVAILABLE, no node has room for another workspace; WORKER_NOT_FILLED, no node could fill its workspace; NO_HARNESS_USABLE, none of the chosen harnesses is signed in
+     * No such work item
+     */
+    404: Refusal;
+    /**
+     * As error: WORKERS_OFF, no workers are created; NO_SPACE_AVAILABLE, no node has room for another workspace; WORKER_NOT_FILLED, no node could fill its workspace; NO_HARNESS_USABLE, none of the chosen harnesses is signed in; ASSIGNEE_CHANGED or ASSIGNEE_HELD, the item could not be assigned and no worker was left behind
      */
     409: Refusal;
     /**

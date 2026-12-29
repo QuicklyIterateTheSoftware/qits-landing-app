@@ -10,7 +10,11 @@ import { provideHeyApiClient } from '../../api/release/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
 import { addGoldenInteraction } from '@qits/angular/testing';
 import { assertPactPart } from '../../../testing/pact-part';
-import { heldBy, releaseGoldenMasters as masters } from '../../../testing/golden-masters';
+import {
+  heldBy,
+  releaseGoldenMasters as masters,
+  singleQueryValue,
+} from '../../../testing/golden-masters';
 import {
   CONTRACT_CHANGES,
   RELEASE_CHANGES,
@@ -194,7 +198,7 @@ describe('qits-landing-app → qits-release-service pact: changes', () => {
         const { error, data } = await at(server.url, () =>
           RELEASE_FILE_DIFF.fetch({
             path: { repoId: params['repoId'], requestId: params['requestId'] },
-            query: { path: query['path'] },
+            query: { path: singleQueryValue(query['path']) },
           }),
         );
         expect(error).toBeUndefined();
@@ -223,7 +227,7 @@ describe('qits-landing-app → qits-release-service pact: changes', () => {
         const { error, data } = await at(server.url, () =>
           RELEASE_FILE_DIFF.fetch({
             path: { repoId: params['repoId'], requestId: params['requestId'] },
-            query: { path: query['path'] },
+            query: { path: singleQueryValue(query['path']) },
           }),
         );
         expect(error).toBeUndefined();
@@ -241,7 +245,7 @@ describe('qits-landing-app → qits-release-service pact: changes', () => {
         const { error, data } = await at(server.url, () =>
           SUBMODULE_CHANGES.fetch({
             path: { repoId: params['repoId'], requestId: params['requestId'] },
-            query: { path: query['path'] },
+            query: { path: singleQueryValue(query['path']) },
           }),
         );
         expect(error).toBeUndefined();
@@ -259,7 +263,10 @@ describe('qits-landing-app → qits-release-service pact: changes', () => {
         const { error, data } = await at(server.url, () =>
           SUBMODULE_FILE_DIFF.fetch({
             path: { repoId: params['repoId'], requestId: params['requestId'] },
-            query: { path: query['path'], file: query['file'] },
+            query: {
+              path: singleQueryValue(query['path']),
+              file: singleQueryValue(query['file']),
+            },
           }),
         );
         expect(error).toBeUndefined();

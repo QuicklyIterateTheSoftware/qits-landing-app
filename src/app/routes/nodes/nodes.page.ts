@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { exit, outcomes, QitsExit } from '@qits/angular';
 import { isGateway, LINK_LABELS, type NodeLink, suggestionOf, wayOf } from '$core/nodes/node-links';
+import { maintenanceTitle } from '$core/nodes/node-maintenance';
 import { NodeNetwork } from '$core/nodes/node-network';
 import { cpuBadge } from '$core/nodes/node-resources';
 import { NodeResourcesRead } from '$core/nodes/node-resources-read';
@@ -43,6 +44,8 @@ function titleOf(link: NodeLink): string {
  * (qits-5331), and the subnet of its swarm in the list (qits-5336). A node whose subnets conflict with
  * others is marked in both, with every conflict in words. When the values or the subnets cannot be
  * read, one line says so and the rest of the page stays.
+ *
+ * A node in maintenance is marked in both, with its end and reason (qits-5349).
  *
  * What it reads, and what keeps it fresh: `NodeNetwork`, `NodeResourcesRead` for the values and
  * `NodeSubnetsRead` for the subnets.
@@ -246,6 +249,9 @@ export class NodesPage {
       gateway: isGateway(node),
       cpu: cpuBadge(this.resources.of(node.target)),
       conflict: this.conflict(node.target),
+      maintenance: node.maintenance
+        ? `${node.target} is ${maintenanceTitle(node.maintenance)}`
+        : null,
     })),
   );
   protected readonly lines = computed((): readonly GraphLine[] =>

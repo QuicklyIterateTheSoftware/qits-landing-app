@@ -1,12 +1,12 @@
 /** The size of a node's card in the graph, in px. */
 export const CARD = { width: 208, height: 88 } as const;
-/** How much higher a card with a conflict is: the row that says so. */
-export const CONFLICT_ROW = 20;
+/** How much higher a card with a mark is: the row that says conflict or maintenance. */
+export const MARK_ROW = 20;
 /**
- * The height every card has room for, with a conflict or without one. So a conflict that comes or goes
- * moves no card.
+ * The height every card has room for, with a mark or without one. So a mark that comes or goes moves
+ * no card.
  */
-export const ROOM = CARD.height + CONFLICT_ROW;
+export const ROOM = CARD.height + MARK_ROW;
 
 export interface Place {
   readonly x: number;

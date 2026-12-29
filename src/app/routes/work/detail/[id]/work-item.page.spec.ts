@@ -25,6 +25,8 @@ import {
 } from '../../../../../testing/golden-masters';
 import {
   answerAgents,
+  answerCapacity,
+  answerLoads,
   assigneeField,
   chooseAssignee,
   openAssignees,
@@ -654,6 +656,8 @@ describe('WorkItemPage', () => {
       await rendered(harness);
       http.expectOne(USERS_URL).flush(USERS);
       answerAgents(http);
+      answerLoads(http);
+      answerCapacity(http);
       await rendered(harness);
       chooseAssignee(element, 'dana.weber');
       await rendered(harness);
@@ -683,6 +687,8 @@ describe('WorkItemPage', () => {
       await rendered(harness);
       http.expectOne(USERS_URL).flush(USERS);
       answerAgents(http);
+      answerLoads(http);
+      answerCapacity(http);
       await rendered(harness);
       chooseAssignee(element, 'dana.weber');
       await rendered(harness);

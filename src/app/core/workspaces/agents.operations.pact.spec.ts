@@ -23,6 +23,7 @@ import {
   SLOT_AGENTS,
   SLOT_DETAIL,
   SLOT_START,
+  WORKSPACE_CAPACITY,
 } from './agents.operations';
 import { LEFT_OUT_FIELDS } from './agents.consumes';
 
@@ -101,6 +102,8 @@ const STANDING = 'a running standing agent';
 /** Ad-hoc agents whose removal their leader asked for (qits-5852). */
 const RESOLVING = 'an adhoc agent that resolves its work before its removal';
 const STAYED = 'an adhoc agent that stayed with its leftover work';
+/** Workspace capacity on a placement node and lease targets (qits-5341, qits-5414). */
+const CAPACITY = 'workspace capacity on a placement node and lease targets';
 
 /**
  * `paths` without the fields qits-workspaces leaves out of an answer they do not apply to
@@ -127,6 +130,7 @@ const OPERATIONS: readonly OwnedOperation[] = [
   'listWorkspaces',
   'getWorkspace',
   'getWorkspaceActiveProcess',
+  'getWorkspaceCapacity',
   'getAgent',
   'getAgentActiveProcess',
   'listWorkspaceAgents',
@@ -414,5 +418,11 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
       const id = Number(param(STARTING, 'getWorkspaceActiveProcess', 'workspaceId'));
       const { data } = await at(server.url, () => SLOT_START.fetch({ path: { id } }));
       expect(data?.technicalProcessId).toBeTruthy();
+    }));
+
+  it('read-workspace-capacity: the Assignee picker reads how many workspaces can start', () =>
+    given(WORKSPACE_CAPACITY, CAPACITY, 'read-workspace-capacity').executeTest(async (server) => {
+      const { data } = await at(server.url, () => WORKSPACE_CAPACITY.fetch({}));
+      expect(typeof data?.grantable).toBe('number');
     }));
 });

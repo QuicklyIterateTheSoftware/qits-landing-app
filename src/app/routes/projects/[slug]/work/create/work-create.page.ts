@@ -21,11 +21,15 @@ import {
 import { IDEA } from '$core/ideas/ideas.operations';
 import { PROJECT_PARAM } from '$core/projects/project-scope';
 import { SelectedProject } from '$core/projects/selected-project';
-import type { Assignee } from '$core/work/assignees';
+import { isNewAgent, statedAssignee, type Assignee } from '$core/work/assignees';
+import { editParams } from '$core/work/work-edits';
+import { EDIT_WORK } from '$core/work/work-edits.operations';
 import {
   assigneeRefusal,
+  assignToNewWorkerParams,
   createWorkParams,
   isRoot,
+  newWorkerRefusal,
   ROOT,
   TICKET_TYPES,
   ticketTypeOf,
@@ -34,6 +38,8 @@ import {
   type RootArchetype,
 } from '$core/work/work-writes';
 import { CREATE_WORK } from '$core/work/work-writes.operations';
+import { workersRefusal } from '$core/work/workers';
+import { WORKER_CREATE } from '$core/work/workers.operations';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { AssigneePicker } from '$patterns/work/assignee-picker/assignee-picker';
 import type { Action } from '$ui/components/action-button/action';
@@ -183,7 +189,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
             [project]="slug()"
             [(value)]="assignee"
             [refusal]="assigneeRefusal()"
-            (valueChange)="assigneeRefusal.set(null)"
+            (valueChange)="assigneeChanged()"
           />
           <div class="flex justify-end gap-2">
             <ui-action-button [action]="cancelAction()" />
@@ -201,6 +207,11 @@ export class WorkCreatePage {
   private readonly selected = inject(SelectedProject);
   private readonly platform = inject(PLATFORM_ID);
   private readonly creating = qitsMutation(CREATE_WORK);
+  private readonly creatingWorker = qitsMutation(WORKER_CREATE);
+  private readonly editing = qitsMutation(EDIT_WORK);
+  /** The qualified id of the created item, kept if starting a new worker afterwards fails (qits-5414). */
+  private readonly createdId = signal<string | null>(null);
+  private workerRequestKey: string | null = null;
 
   /** Create: the new item's page, or the form kept with the refusal. */
   private readonly creation = outcomes('create-work-item', {
@@ -285,6 +296,11 @@ export class WorkCreatePage {
     if (isRoot(value)) this.archetype.set(value);
   }
 
+  protected assigneeChanged(): void {
+    this.assigneeRefusal.set(null);
+    this.workerRequestKey = null;
+  }
+
   private cancel(): void {
     const slug = this.slug();
     const ideaId = this.inspiredBy();
@@ -299,35 +315,70 @@ export class WorkCreatePage {
     this.busy.set(true);
     this.refusal.set(null);
     this.assigneeRefusal.set(null);
-    const params = createWorkParams({
-      archetype: this.archetype(),
-      project,
-      title: this.title(),
-      description: this.description(),
-      ticketType: this.ticketType(),
-      impetus: this.impetus(),
-      assignee: this.assignee(),
-      inspiredBy: this.inspiredBy(),
-      errorIssue: this.errorIssue(),
-    });
-    const outcome = await this.creating.run(params).then(
-      (created) =>
-        created?.qualifiedId
-          ? { qualifiedId: created.qualifiedId }
-          : { refusal: workWriteRefusal(undefined, 201) },
-      (error: unknown) => ({
-        refusal: workWriteRunRefusal(error),
-        ofAssignee: assigneeRefusal(error) !== null,
-      }),
-    );
-    if (outcome.refusal !== undefined) {
-      this.busy.set(false);
-      this.creation.refused.reach();
-      const ofAssignee = 'ofAssignee' in outcome && outcome.ofAssignee;
-      (ofAssignee ? this.assigneeRefusal : this.refusal).set(outcome.refusal);
-      return;
+    let qualifiedId = this.createdId();
+    if (!qualifiedId) {
+      const params = createWorkParams({
+        archetype: this.archetype(),
+        project,
+        title: this.title(),
+        description: this.description(),
+        ticketType: this.ticketType(),
+        impetus: this.impetus(),
+        assignee: this.assignee(),
+        inspiredBy: this.inspiredBy(),
+        errorIssue: this.errorIssue(),
+      });
+      const outcome = await this.creating.run(params).then(
+        (created) =>
+          created?.qualifiedId
+            ? { qualifiedId: created.qualifiedId }
+            : { refusal: workWriteRefusal(undefined, 201) },
+        (error: unknown) => ({
+          refusal: workWriteRunRefusal(error),
+          ofAssignee: assigneeRefusal(error) !== null,
+        }),
+      );
+      if (outcome.refusal !== undefined) {
+        this.busy.set(false);
+        this.creation.refused.reach();
+        const ofAssignee = 'ofAssignee' in outcome && outcome.ofAssignee;
+        (ofAssignee ? this.assigneeRefusal : this.refusal).set(outcome.refusal);
+        return;
+      }
+      qualifiedId = outcome.qualifiedId ?? '';
+      this.createdId.set(qualifiedId);
+    } else if (this.assignee() && !isNewAgent(this.assignee())) {
+      try {
+        await this.editing.run(
+          editParams(qualifiedId, {
+            ...statedAssignee(this.assignee()!),
+            expectedAssigneeId: null,
+          }),
+        );
+      } catch (error) {
+        this.busy.set(false);
+        this.creation.refused.reach();
+        const ofAssignee = assigneeRefusal(error);
+        (ofAssignee ? this.assigneeRefusal : this.refusal).set(
+          ofAssignee ?? workWriteRunRefusal(error),
+        );
+        return;
+      }
+    }
+    if (isNewAgent(this.assignee())) {
+      const key = (this.workerRequestKey ??= `create-${qualifiedId}-${crypto.randomUUID()}`);
+      try {
+        await this.creatingWorker.run(assignToNewWorkerParams(qualifiedId, key, null));
+        this.workerRequestKey = null;
+      } catch (error) {
+        if (!workersRefusal('create', error).unknown) this.workerRequestKey = null;
+        this.busy.set(false);
+        this.creation.refused.reach();
+        this.assigneeRefusal.set(newWorkerRefusal(error));
+        return;
+      }
     }
     this.busy.set(false);
-    void this.creation.created.go({ id: outcome.qualifiedId ?? '' });
+    void this.creation.created.go({ id: qualifiedId });
   }
 }

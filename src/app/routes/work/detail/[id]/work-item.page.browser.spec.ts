@@ -848,7 +848,15 @@ describe('WorkItemPage (screenshots)', () => {
         'listUserSubjects',
         'qits-idp',
       );
+      const loads = await goldenMaster('a queue with an item in work', 'listWorkLoads');
+      const capacity = await goldenMaster(
+        'workspace capacity on a placement node and lease targets',
+        'getWorkspaceCapacity',
+        'qits-workspaces',
+      );
       http.expectOne('/idp/api/user-subjects').flush(users);
+      http.expectOne('/projects/api/work/loads').flush(loads);
+      http.expectOne('/workspaces/api/capacity').flush(capacity);
       await answered();
       const { username } = users[0];
       await expect.element(element).toMatchTextContent('This project has no live agents.');

@@ -1036,6 +1036,18 @@
   "src/app/routes/nodes/[node]/node.page.browser.spec.ts": [
     {
       "provider": "nodes-control-goservice",
+      "state": "a node in maintenance, asked by an admin",
+      "operationId": "endNodeMaintenance",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node in maintenance, asked by an admin",
+      "operationId": "getNodeMaintenance",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "a node whose subnet for a swarm conflicts, asked by an admin",
       "operationId": "listSubnets",
       "route": "nodes/:node"
@@ -4376,6 +4388,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a queue with an item in work",
+      "operationId": "listWorkLoads",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a ticket made from an error issue",
       "operationId": "createWork",
       "route": "projects/:slug/work/create"
@@ -4408,6 +4426,12 @@
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "workspace capacity on a placement node and lease targets",
+      "operationId": "getWorkspaceCapacity",
       "route": "projects/:slug/work/create"
     }
   ],
@@ -6304,6 +6328,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a queue with an item in work",
+      "operationId": "listWorkLoads",
+      "route": "work/detail/:id"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a ready for dev epic",
       "operationId": "getWork",
       "route": "work/detail/:id"
@@ -6660,6 +6690,12 @@
       "provider": "qits-workspaces-goservice",
       "state": "no work item has an open workspace",
       "operationId": "listOpenWorkspaces",
+      "route": "work/detail/:id"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "workspace capacity on a placement node and lease targets",
+      "operationId": "getWorkspaceCapacity",
       "route": "work/detail/:id"
     }
   ],

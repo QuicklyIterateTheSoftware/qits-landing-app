@@ -3,6 +3,7 @@ import type { ArchetypeEntry } from './archetypes.consumes';
 import {
   assigneeOf,
   expectedAssignee,
+  isNewAgent,
   sameAssignee,
   statedAssignee,
   type Assignee,
@@ -113,7 +114,11 @@ export function editPatch(
       patch.ticketType = draft.ticketType;
     }
   }
-  if (shown.assignee && !sameAssignee(draft.assignee, before.assignee)) {
+  if (
+    shown.assignee &&
+    !sameAssignee(draft.assignee, before.assignee) &&
+    !isNewAgent(draft.assignee)
+  ) {
     Object.assign(
       patch,
       draft.assignee ? statedAssignee(draft.assignee) : { assignee: null },

@@ -11,6 +11,7 @@ import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import { projectsGoldenMasters as masters } from '../../../testing/golden-masters';
 import { assertPactPart } from '../../../testing/pact-part';
 import {
+  WORK_LOADS,
   WORK_QUEUE,
   WORK_QUEUE_SET,
   WORKER_CREATE,
@@ -28,7 +29,14 @@ import {
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
-const OPERATIONS = ['getWorkQueue', 'setWorkQueue', 'listWorkers', 'createWorker', 'endWorker'];
+const OPERATIONS = [
+  'getWorkQueue',
+  'setWorkQueue',
+  'listWorkers',
+  'listWorkLoads',
+  'createWorker',
+  'endWorker',
+];
 const STATE = 'a queue with an item in work';
 const ENDING = 'a queue with a worker that is ending';
 const SEVERAL = 'a queue with several harnesses';
@@ -66,7 +74,14 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
   });
 
   it('declares the provider this spec binds', () => {
-    for (const operation of [WORK_QUEUE, WORK_QUEUE_SET, WORKER_LIST, WORKER_CREATE, WORKER_END]) {
+    for (const operation of [
+      WORK_QUEUE,
+      WORK_QUEUE_SET,
+      WORKER_LIST,
+      WORK_LOADS,
+      WORKER_CREATE,
+      WORKER_END,
+    ]) {
       expect(operation.provider).toBe(PROVIDER);
     }
   });
@@ -203,5 +218,18 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
       );
       expect(data?.state).toBe('ENDING');
       expect(data?.openItems).toHaveLength(1);
+    }));
+
+  it('list-work-loads: the Assignee picker reads open item counts per holder and the worker limit', () =>
+    addGoldenInteraction(pact, masters, {
+      provider: PROVIDER,
+      state: STATE,
+      operationId: WORK_LOADS.operationId,
+      trigger: { kind: 'ui', app: CONSUMER, interaction: 'list-work-loads' },
+      consumes: WORK_LOADS.consumes,
+    }).executeTest(async (server) => {
+      const { data } = await at(server.url, () => WORK_LOADS.fetch({}));
+      expect(data?.perWorker).toBeGreaterThan(0);
+      expect(data?.holders[0].openItems).toBe(1);
     }));
 });

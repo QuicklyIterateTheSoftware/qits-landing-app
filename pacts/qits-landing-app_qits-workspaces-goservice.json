@@ -4028,6 +4028,72 @@
         "references": {
           "qits-call": {
             "app": "qits-workspaces-goservice",
+            "operationId": "getWorkspaceCapacity"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "read-workspace-capacity",
+            "kind": "ui",
+            "route": "projects/:slug/work/create, work/detail/:id"
+          }
+        }
+      },
+      "description": "read-workspace-capacity: getWorkspaceCapacity",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "workspace capacity on a placement node and lease targets"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/workspaces/api/capacity"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "grantable": 1
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.grantable": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-workspaces-goservice",
             "operationId": "recreateWorkspaceContainer"
           },
           "qits-trigger": {
