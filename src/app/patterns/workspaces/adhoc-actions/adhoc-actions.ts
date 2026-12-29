@@ -40,7 +40,7 @@ const NOT_DONE: Record<Verb, string> = {
 };
 
 /** The refusals of a removal that the agent itself can mend: work not pushed, or a turn or background work. */
-const RESOLVABLE: string[] = [];
+const RESOLVABLE = ['AGENT_HAS_LEFTOVER_WORK', 'AGENT_BUSY'];
 
 /** An agent whose verb was refused, and why. */
 interface Refused {
@@ -185,11 +185,11 @@ export class AdhocActions {
   );
   /** The agents that resolve their work and are removed then. */
   protected readonly leaving = computed(() =>
-    this.agents().filter(({ removal }) => removal?.askedAt === 'never'),
+    this.agents().filter(({ removal }) => removal?.askedAt && !removal.keptBecause),
   );
   /** Those that stayed after all. */
   protected readonly stayed = computed(() =>
-    this.agents().filter(({ removal }) => removal?.keptBecause === 'never'),
+    this.agents().filter(({ removal }) => removal?.keptBecause),
   );
 
   protected readonly running = computed(() =>
