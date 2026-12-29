@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CancelNewFrontDeskConversationData, CancelNewFrontDeskConversationResponse, ChooseFrontDeskHarnessData, ChooseFrontDeskHarnessResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkerData, CreateWorkerResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, EditWorkCommentData, EditWorkCommentResponse, EndWorkerData, EndWorkerResponse, EnsureAgentConfigRepositoryData, EnsureAgentConfigRepositoryResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDeskOpeningData, GetDeskOpeningResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskConversationData, GetFrontDeskConversationResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkQueueData, GetWorkQueueResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, GiveUpWorkBranchData, GiveUpWorkBranchResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListAllOrphanedWorkData, ListAllOrphanedWorkResponse, ListAllWrapperClosingsData, ListAllWrapperClosingsResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListRefinementsData, ListRefinementsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkersData, ListWorkersResponse, ListWorkLoadsData, ListWorkLoadsResponse, ListWorkResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, RequestNewFrontDeskConversationData, RequestNewFrontDeskConversationResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkQueueData, SetWorkQueueResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamLiveData, StreamLiveResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, SweepStaleBranchesData, SweepStaleBranchesResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
+import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkAttachmentData, AddWorkAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CancelNewFrontDeskConversationData, CancelNewFrontDeskConversationResponse, ChooseFrontDeskHarnessData, ChooseFrontDeskHarnessResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkerData, CreateWorkerResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkAttachmentData, DeleteWorkAttachmentResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, EditWorkCommentData, EditWorkCommentResponse, EndWorkerData, EndWorkerResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDeskOpeningData, GetDeskOpeningResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskConversationData, GetFrontDeskConversationResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAttachmentContentData, GetWorkAttachmentContentResponse, GetWorkAttachmentData, GetWorkAttachmentResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkQueueData, GetWorkQueueResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, GiveUpWorkBranchData, GiveUpWorkBranchResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListAllOrphanedWorkData, ListAllOrphanedWorkResponse, ListAllWrapperClosingsData, ListAllWrapperClosingsResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListRefinementsData, ListRefinementsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkAttachmentsData, ListWorkAttachmentsResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkersData, ListWorkersResponse, ListWorkLoadsData, ListWorkLoadsResponse, ListWorkResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, RequestNewFrontDeskConversationData, RequestNewFrontDeskConversationResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkQueueData, SetWorkQueueResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamLiveData, StreamLiveResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, SweepStaleBranchesData, SweepStaleBranchesResponse, TransitionWorkData, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
 
 /**
  * Catalogue
@@ -440,18 +440,6 @@ export const updateProjectRequest = <ThrowOnError extends boolean = false>(optio
     responseStyle: 'data',
     method: 'PUT',
     url: '/projects/api/projects/{id}',
-    ...options
-});
-
-/**
- * Create the project's qits-agent-config, or answer the one it has
- *
- * The repository a project's agents inherit memories, skills and enabled plugins from. Seeded from the agent configuration template as one commit on main; never added to the wrapper, never given a backup twin. Idempotent on the name.
- */
-export const ensureAgentConfigRepositoryRequest = <ThrowOnError extends boolean = false>(options: Options<EnsureAgentConfigRepositoryData, ThrowOnError>): HttpRequest<EnsureAgentConfigRepositoryResponse> => (options?.client ?? client).requestOptions<EnsureAgentConfigRepositoryResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/projects/api/projects/{projectId}/agent-config-repository',
     ...options
 });
 
@@ -1076,6 +1064,66 @@ export const reportWorkAgentWaitingRequest = <ThrowOnError extends boolean = fal
     responseStyle: 'data',
     method: 'POST',
     url: '/projects/api/work/{qualifiedId}/agent-waiting',
+    ...options
+});
+
+/**
+ * List a work item's file attachments
+ *
+ * Lists attachment metadata (never bytes) for a work item, oldest first. A caller bound to another project gets 404.
+ */
+export const listWorkAttachmentsRequest = <ThrowOnError extends boolean = false>(options: Options<ListWorkAttachmentsData, ThrowOnError>): HttpRequest<ListWorkAttachmentsResponse> => (options?.client ?? client).requestOptions<ListWorkAttachmentsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/api/work/{qualifiedId}/attachments',
+    ...options
+});
+
+/**
+ * Attach a file to a work item
+ *
+ * Stores a file attachment (at most 10 MiB per file, 50 MiB and 50 files per work item) on any work item archetype and answers its metadata without bytes.
+ */
+export const addWorkAttachmentRequest = <ThrowOnError extends boolean = false>(options: Options<AddWorkAttachmentData, ThrowOnError>): HttpRequest<AddWorkAttachmentResponse> => (options?.client ?? client).requestOptions<AddWorkAttachmentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/projects/api/work/{qualifiedId}/attachments',
+    ...options
+});
+
+/**
+ * Delete a work item attachment
+ *
+ * Deletes the attachment and its bytes. Its uploader, the item's holder, qits:admin, or qits:admin-agent may delete it.
+ */
+export const deleteWorkAttachmentRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteWorkAttachmentData, ThrowOnError>): HttpRequest<DeleteWorkAttachmentResponse> => (options?.client ?? client).requestOptions<DeleteWorkAttachmentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/projects/api/work/{qualifiedId}/attachments/{attachmentId}',
+    ...options
+});
+
+/**
+ * Show one file attachment's metadata
+ *
+ * Returns attachment metadata and content path/URL (never bytes). A caller bound to another project gets 404.
+ */
+export const getWorkAttachmentRequest = <ThrowOnError extends boolean = false>(options: Options<GetWorkAttachmentData, ThrowOnError>): HttpRequest<GetWorkAttachmentResponse> => (options?.client ?? client).requestOptions<GetWorkAttachmentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/api/work/{qualifiedId}/attachments/{attachmentId}',
+    ...options
+});
+
+/**
+ * Download a work item attachment's bytes, safely sandboxed
+ *
+ * Serves sniffed raster images (PNG, JPEG, GIF, WebP) inline under a sandbox CSP, and all other file types (including HTML and SVG) as sandboxed downloads with X-Content-Type-Options: nosniff and private caching.
+ */
+export const getWorkAttachmentContentRequest = <ThrowOnError extends boolean = false>(options: Options<GetWorkAttachmentContentData, ThrowOnError>): HttpRequest<GetWorkAttachmentContentResponse> => (options?.client ?? client).requestOptions<GetWorkAttachmentContentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/projects/api/work/{qualifiedId}/attachments/{attachmentId}/content',
     ...options
 });
 
@@ -1787,16 +1835,6 @@ export const updateProjectResource = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
- * Create the project's qits-agent-config, or answer the one it has
- *
- * The repository a project's agents inherit memories, skills and enabled plugins from. Seeded from the agent configuration template as one commit on main; never added to the wrapper, never given a backup twin. Idempotent on the name.
- */
-export const ensureAgentConfigRepositoryResource = <ThrowOnError extends boolean = false>(options: () => Options<EnsureAgentConfigRepositoryData, ThrowOnError> | undefined) => httpResource<EnsureAgentConfigRepositoryResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? ensureAgentConfigRepositoryRequest(opts) : undefined;
-});
-
-/**
  * The platform's named agents: the desk, then every other, prompted or not
  *
  * There is one desk and one UI builder for all projects, so every project's list is the same.
@@ -2308,6 +2346,56 @@ export const putWorkResource = <ThrowOnError extends boolean = false>(options: (
 export const reportWorkAgentWaitingResource = <ThrowOnError extends boolean = false>(options: () => Options<ReportWorkAgentWaitingData, ThrowOnError> | undefined) => httpResource<ReportWorkAgentWaitingResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? reportWorkAgentWaitingRequest(opts) : undefined;
+});
+
+/**
+ * List a work item's file attachments
+ *
+ * Lists attachment metadata (never bytes) for a work item, oldest first. A caller bound to another project gets 404.
+ */
+export const listWorkAttachmentsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListWorkAttachmentsData, ThrowOnError> | undefined) => httpResource<ListWorkAttachmentsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listWorkAttachmentsRequest(opts) : undefined;
+});
+
+/**
+ * Attach a file to a work item
+ *
+ * Stores a file attachment (at most 10 MiB per file, 50 MiB and 50 files per work item) on any work item archetype and answers its metadata without bytes.
+ */
+export const addWorkAttachmentResource = <ThrowOnError extends boolean = false>(options: () => Options<AddWorkAttachmentData, ThrowOnError> | undefined) => httpResource<AddWorkAttachmentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? addWorkAttachmentRequest(opts) : undefined;
+});
+
+/**
+ * Delete a work item attachment
+ *
+ * Deletes the attachment and its bytes. Its uploader, the item's holder, qits:admin, or qits:admin-agent may delete it.
+ */
+export const deleteWorkAttachmentResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteWorkAttachmentData, ThrowOnError> | undefined) => httpResource<DeleteWorkAttachmentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? deleteWorkAttachmentRequest(opts) : undefined;
+});
+
+/**
+ * Show one file attachment's metadata
+ *
+ * Returns attachment metadata and content path/URL (never bytes). A caller bound to another project gets 404.
+ */
+export const getWorkAttachmentResource = <ThrowOnError extends boolean = false>(options: () => Options<GetWorkAttachmentData, ThrowOnError> | undefined) => httpResource<GetWorkAttachmentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getWorkAttachmentRequest(opts) : undefined;
+});
+
+/**
+ * Download a work item attachment's bytes, safely sandboxed
+ *
+ * Serves sniffed raster images (PNG, JPEG, GIF, WebP) inline under a sandbox CSP, and all other file types (including HTML and SVG) as sandboxed downloads with X-Content-Type-Options: nosniff and private caching.
+ */
+export const getWorkAttachmentContentResource = <ThrowOnError extends boolean = false>(options: () => Options<GetWorkAttachmentContentData, ThrowOnError> | undefined) => httpResource<GetWorkAttachmentContentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getWorkAttachmentContentRequest(opts) : undefined;
 });
 
 /**

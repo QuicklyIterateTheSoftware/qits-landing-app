@@ -37463,8 +37463,12 @@
                 "heldBecause": null,
                 "id": "00000000-0000-4000-8000-000000000002",
                 "lastActivityAt": "2026-01-01T00:00:00Z",
+                "lastOomMemoryMb": 4096,
+                "memoryMb": 8192,
+                "memoryTargetMb": 8192,
                 "name": "worker-1",
                 "node": null,
+                "oomKills": 1,
                 "openItems": [
                   {
                     "qualifiedId": "contract-00000001-1",
@@ -37554,7 +37558,39 @@
                 }
               ]
             },
+            "$.workers[*].lastOomMemoryMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].memoryMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].memoryTargetMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.workers[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].oomKills": {
               "combine": "AND",
               "matchers": [
                 {
@@ -37700,8 +37736,12 @@
                 "heldBecause": "It is at work, and hands its items over at the end of its turn.",
                 "id": "00000000-0000-4000-8000-000000000002",
                 "lastActivityAt": "2026-01-01T00:00:00Z",
+                "lastOomMemoryMb": null,
+                "memoryMb": null,
+                "memoryTargetMb": null,
                 "name": "worker-1",
                 "node": null,
+                "oomKills": null,
                 "openItems": [
                   {
                     "qualifiedId": "contract-00000001-1",
@@ -37932,8 +37972,12 @@
                 "heldBecause": null,
                 "id": "00000000-0000-4000-8000-000000000002",
                 "lastActivityAt": "2026-01-01T00:00:00Z",
+                "lastOomMemoryMb": 4096,
+                "memoryMb": 8192,
+                "memoryTargetMb": 8192,
                 "name": "worker-1",
                 "node": null,
+                "oomKills": 1,
                 "openItems": [
                   {
                     "qualifiedId": "contract-00000001-1",
@@ -38019,7 +38063,39 @@
                 }
               ]
             },
+            "$.workers[*].lastOomMemoryMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].memoryMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].memoryTargetMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.workers[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workers[*].oomKills": {
               "combine": "AND",
               "matchers": [
                 {

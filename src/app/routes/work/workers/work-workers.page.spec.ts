@@ -365,6 +365,28 @@ describe('WorkWorkersPage', () => {
     expect(shown('[data-facts]', entry('worker-1'))).toBe(
       'Made by the queue, 2026-12-27 15:02 UTC · on atlas · last sign of life 2026-12-27 18:29 UTC',
     );
+    expect(shown('[data-memory]', entry('worker-1'))).toBeUndefined();
+    expect(shown('[data-oom]', entry('worker-1'))).toBeUndefined();
+  });
+
+  it('shows each worker memory size, pending resize target, and OOM kills', async () => {
+    await start();
+    answerQueue('on');
+    http.expectOne({ url: WORKERS, method: 'GET' }).flush({
+      enabled: true,
+      workers: [
+        { ...BUSY, memoryMb: 8192, memoryTargetMb: 6144, oomKills: 1, lastOomMemoryMb: 4096 },
+        { ...ENDING, memoryMb: 4096, memoryTargetMb: 4096, oomKills: 0, lastOomMemoryMb: null },
+        { ...REFUSED, memoryMb: null, memoryTargetMb: null, oomKills: null, lastOomMemoryMb: null },
+      ],
+    });
+    await redraw();
+    expect(shown('[data-memory]', entry('worker-1'))).toBe('8 GB (target 6 GB)');
+    expect(shown('[data-oom]', entry('worker-1'))).toBe('1 OOM kill at 4 GB');
+    expect(shown('[data-memory]', entry('worker-2'))).toBe('4 GB');
+    expect(shown('[data-oom]', entry('worker-2'))).toBeUndefined();
+    expect(shown('[data-memory]', entry('worker-3'))).toBeUndefined();
+    expect(shown('[data-oom]', entry('worker-3'))).toBeUndefined();
   });
 
   it('says once that a worker does not start', async () => {
