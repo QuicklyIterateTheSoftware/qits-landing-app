@@ -145,6 +145,9 @@ describe('NodePage (screenshots)', () => {
       .toMatchScreenshot('in-maintenance', { kind: 'DATA' });
     await page.viewport(390, 844);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    // Beside the wide table, not at its end (qits-5915).
+    const remove = opened.page.querySelector('[data-recurring] button')!.getBoundingClientRect();
+    expect(remove.right).toBeLessThanOrEqual(390);
     await page.viewport(1280, 2800);
     await userEvent.click(view.getByRole('button', { name: 'Change…' }));
     await userEvent.fill(view.getByLabelText('Ends at'), '');
@@ -175,7 +178,7 @@ describe('NodePage (screenshots)', () => {
       .flush(await goldenMaster(MAINTAINED, 'endNodeMaintenance', PROVIDER));
     await opened.settled();
     await expect.element(view.getByText('Stopping them is not offered')).toBeVisible();
-    await expect.element(view.getByText('Only an administrator may do this')).toBeVisible();
+    await expect.element(view.getByText('Only an administrator may change')).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('maintenance-refused', { kind: 'ERROR' });

@@ -7,6 +7,7 @@ import { of, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../testing/golden-masters';
+import { localMinute } from '$core/nodes/node-maintenance';
 import type { NodeResourcesEntry } from '$core/nodes/nodes.consumes';
 import { EDIT_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import { NodePage } from './node.page';
@@ -161,7 +162,7 @@ describe('NodePage', () => {
     await open('laptop');
     await answer(nodesGoldenMaster<object>(MAINTAINED, 'getNode'));
     expect(text('[data-in-maintenance]')).toBe(
-      'in maintenance until 2026-01-01 00:00 UTC (kernel upgrade)',
+      `in maintenance until ${localMinute('2026-01-01T00:00:00Z')} (kernel upgrade)`,
     );
     expect(text('app-node-maintenance h2')).toBe('Maintenance');
     await press('Remove');

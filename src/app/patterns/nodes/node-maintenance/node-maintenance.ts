@@ -13,6 +13,7 @@ import { QitsEntity, QitsEntityList, QitsField, qitsMutation, qitsResource } fro
 import {
   draftOf,
   emptyDraft,
+  localMinute,
   maintainedLabel,
   type MaintenanceDraft,
   recurringBody,
@@ -29,7 +30,6 @@ import {
   NODE_MAINTENANCE_END,
   NODE_MAINTENANCE_PUT,
 } from '$core/nodes/nodes.operations';
-import { utcMinute } from '$core/projects/release-requests';
 import { loadState } from '$core/resources/load-state';
 import { browserZone, scheduleDays, scheduleWindow } from '$core/system/target-maintenance';
 import { MaintenanceForm } from '$patterns/nodes/maintenance-form/maintenance-form';
@@ -38,6 +38,10 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
+
+/** Why a write was refused for its role, for a person who does not know the roles by name. */
+const NOT_ALLOWED =
+  'Only an administrator may change the maintenance of a node. Ask one to do it for you.';
 
 /** The derived marks of the section's values. */
 const marks = {
@@ -67,8 +71,11 @@ const marks = {
  * until when, the one by hand with Change and End, the recurring ones with Remove, and what a window has
  * stopped. The forms are `app-maintenance-form`'s, which asks before a window that stops containers.
  *
- * Writes need an administrator's role; a refusal says which (`nodesRefusal`). After each one the page
+ * Writes need an administrator's role; a refusal says so. After each one the page
  * reads the node again too (`changed`), whose `maintenance` it shows.
+ *
+ * nodes-control cannot end a recurring window for this time only: while one holds, the page says that
+ * removing it ends it.
  *
  * Staleness (qits-1270): `NodesChanged` announces a window that is set, ended, added or removed, and
  * one that starts or ends by the clock.
@@ -91,8 +98,8 @@ const marks = {
     <section aria-labelledby="maintenance-heading">
       <h2 id="maintenance-heading" class="m-0 mb-1 text-base font-semibold">Maintenance</h2>
       <p class="mt-0 mb-2 max-w-[60rem] text-sm text-fg-soft">
-        During a maintenance the node gets no new containers. The services of its swarm are not
-        affected.
+        During a maintenance no new workspace, build or other job starts on this node. The services
+        deployed on it go on running, whatever you choose for its containers.
       </p>
       @if (forbidden()) {
         <p
@@ -234,7 +241,9 @@ const marks = {
                           <th scope="col" class="py-1.5 pr-3 font-semibold">Next start</th>
                           <th scope="col" class="py-1.5 pr-3 font-semibold">Containers</th>
                           <th scope="col" class="py-1.5 pr-3 font-semibold">Reason</th>
-                          <th scope="col" class="py-1.5"><span class="sr-only">Remove</span></th>
+                          <th scope="col" class="sticky right-0 bg-surface py-1.5">
+                            <span class="sr-only">Remove</span>
+                          </th>
                         </tr>
                       </thead>
                       <tbody [qitsEntityList]="read" listPath="schedules">
@@ -276,7 +285,7 @@ const marks = {
                             >
                               {{ row.reason || '–' }}
                             </td>
-                            <td class="py-1.5 text-right">
+                            <td class="sticky right-0 bg-surface py-1.5 pl-2 text-right">
                               <ui-action-button
                                 [action]="removing(row)"
                                 [fieldOf]="row"
@@ -290,6 +299,16 @@ const marks = {
                   </div>
                 } @else {
                   <p uiEmptyText class="m-0 text-fg-muted">None.</p>
+                }
+                @if (recurringHolds()) {
+                  <p
+                    class="mt-2 mb-0 text-fg-soft"
+                    [fieldOf]="shown"
+                    [qitsField]="{ derived: ['schedules'] }"
+                    data-recurring-holds
+                  >
+                    To end a recurring window that holds now, remove it, and add it again later.
+                  </p>
                 }
                 @if (form() === 'recurring') {
                   <app-maintenance-form
@@ -337,6 +356,10 @@ export class NodeMaintenance {
   protected readonly state = computed(() => loadState(this.read));
   protected readonly forbidden = computed(() => readForbidden(this.read));
 
+  protected readonly recurringHolds = computed(
+    () => this.answer()?.schedules.some(({ holds }) => holds) ?? false,
+  );
+
   private readonly putting = qitsMutation(NODE_MAINTENANCE_PUT);
   private readonly clearing = qitsMutation(NODE_MAINTENANCE_END);
   private readonly adding = qitsMutation(MAINTENANCE_SCHEDULE_ADD);
@@ -351,7 +374,7 @@ export class NodeMaintenance {
 
   protected readonly marks = marks;
   protected readonly readForbiddenText = READ_FORBIDDEN;
-  protected readonly minute = utcMinute;
+  protected readonly minute = localMinute;
   protected readonly end = windowEnd;
   protected readonly label = maintainedLabel;
   protected readonly days = scheduleDays;
@@ -422,7 +445,7 @@ export class NodeMaintenance {
     try {
       await run();
     } catch (error) {
-      return nodesRefusal(error);
+      return nodesRefusal(error, NOT_ALLOWED);
     } finally {
       this.reload();
     }

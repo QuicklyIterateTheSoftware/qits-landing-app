@@ -6,13 +6,15 @@ import { filter, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../testing/golden-masters';
-import { localTime } from '$core/nodes/node-maintenance';
+import { localMinute, localTime } from '$core/nodes/node-maintenance';
 import type { NodeMaintenanceAnswer } from '$core/nodes/nodes.consumes';
-import { EDIT_FORBIDDEN, READ_FORBIDDEN } from '$core/nodes/nodes-refusals';
+import { READ_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import { NodeMaintenance } from './node-maintenance';
 
 const MAINTAINED = 'a node in maintenance, asked by an admin';
 const WRONG = 'nodes, asked by an admin with wrong values';
+const NOT_ALLOWED =
+  'Only an administrator may change the maintenance of a node. Ask one to do it for you.';
 const URL = '/nodes/api/nodes/laptop/maintenance';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -100,7 +102,7 @@ describe('NodeMaintenance', () => {
   it('shows the maintenance that holds, what it stopped, and the recurring windows', async () => {
     await open(held());
     expect(text('[data-held]')).toBe(
-      'In maintenance since 2026-01-01 00:00 UTC, until 2026-01-01 00:00 UTC: kernel upgrade ' +
+      `In maintenance since ${localMinute('2026-01-01T00:00:00Z')}, until ${localMinute('2026-01-01T00:00:00Z')}: kernel upgrade ` +
         'Its containers were stopped, and start again when it ends.',
     );
     expect(text('[data-stopped]')).toBe('qits-workspaces, workspace 17 (2048 MiB)');
@@ -111,7 +113,7 @@ describe('NodeMaintenance', () => {
     ).toEqual([
       'Sun',
       '03:00–05:00 Europe/Berlin',
-      '2026-01-01 00:00 UTC',
+      localMinute('2026-01-01T00:00:00Z'),
       'run on',
       'backups',
       'Remove',
@@ -123,10 +125,10 @@ describe('NodeMaintenance', () => {
     const window = { ...held().window!, holds: false, until: null };
     await open({ ...ended(), window });
     expect(text('[data-not-held]')).toBe(
-      'Not in maintenance. The next one starts at 2026-01-01 00:00 UTC.',
+      `Not in maintenance. The next one starts at ${localMinute('2026-01-01T00:00:00Z')}.`,
     );
     expect(text('[data-upcoming]')).toBe(
-      'Set for 2026-01-01 00:00 UTC, until somebody ends it: kernel upgrade. Its containers are stopped then.',
+      `Set for ${localMinute('2026-01-01T00:00:00Z')}, until somebody ends it: kernel upgrade. Its containers are stopped then.`,
     );
     await press('Cancel it');
     http.expectOne({ method: 'DELETE', url: URL }).flush(ended());
@@ -222,6 +224,36 @@ describe('NodeMaintenance', () => {
     await answerRead(held());
   });
 
+  it('saves a planned window that starts while its form is open (qits-5915)', async () => {
+    const startsAt = new Date(Date.now() + 3_600_000).toISOString();
+    const planned = { ...held().window!, startsAt, until: null, holds: false, containers: 'keep' };
+    await open({ ...withJob(), window: planned });
+    await press('Change…');
+    // It is typed in, wrongly, and then the window starts: nothing about its start is left to mend.
+    await type('startsAt', localTime('2020-01-01T10:00:00Z'));
+    expect(text('[data-problem]')).toBe('The start lies in the past.');
+    fixture.componentInstance.reload();
+    await redraw();
+    await answerRead({ ...withJob(), window: { ...planned, holds: true } });
+    expect(field('startsAt')).toBeNull();
+    expect(text('[data-problem]')).toBeUndefined();
+    await press('Save window');
+    const sent = http.expectOne({ method: 'PUT', url: URL });
+    expect(sent.request.body).toEqual({ reason: 'kernel upgrade', containers: 'keep' });
+    sent.flush(held());
+    await redraw();
+    await answerRead(held());
+  });
+
+  it('says how to end a recurring window that holds (qits-5915)', async () => {
+    await open({ ...ended(), schedules: [{ ...ended().schedules[0], holds: true }] });
+    expect(text('[data-recurring-holds]')).toContain('remove it, and add it again later');
+    fixture.componentInstance.reload();
+    await redraw();
+    await answerRead(ended());
+    expect(element().querySelector('[data-recurring-holds]')).toBeNull();
+  });
+
   it('ends the one that holds', async () => {
     await open(held());
     await press('End maintenance');
@@ -271,7 +303,7 @@ describe('NodeMaintenance', () => {
     expect(element().querySelector('[data-recurring]')).toBeNull();
   });
 
-  it('says which roles a refused write needs, and keeps what was typed', async () => {
+  it('says who may do a refused write, and keeps what was typed', async () => {
     const forbidden = [null, { status: 403, statusText: 'Forbidden' }] as const;
     await open(withJob());
     await press('Remove');
@@ -280,7 +312,7 @@ describe('NodeMaintenance', () => {
       .flush(...forbidden);
     await redraw();
     await answerRead(withJob());
-    expect(text('[data-maintenance-refusal]')).toBe(EDIT_FORBIDDEN);
+    expect(text('[data-maintenance-refusal]')).toBe(NOT_ALLOWED);
     expect(changes).toBe(0);
     await press('Start or plan maintenance…');
     await type('reason', 'kernel upgrade');
@@ -288,7 +320,7 @@ describe('NodeMaintenance', () => {
     http.expectOne({ method: 'PUT', url: URL }).flush(...forbidden);
     await redraw();
     await answerRead(withJob());
-    expect(text('[data-refusal]')).toBe(EDIT_FORBIDDEN);
+    expect(text('[data-refusal]')).toBe(NOT_ALLOWED);
     expect(field('reason').value).toBe('kernel upgrade');
   });
 

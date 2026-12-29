@@ -7,6 +7,7 @@ import { filter, Subject } from 'rxjs';
 import { client as nodesClient } from '../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../testing/golden-masters';
+import { localMinute } from '$core/nodes/node-maintenance';
 import type { NodeEntry, NodeResourcesEntry, SubnetsAnswer } from '$core/nodes/nodes.consumes';
 import { DIRECT_FORBIDDEN, READ_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import { NodesPage } from './nodes.page';
@@ -117,7 +118,7 @@ describe('NodesPage', () => {
         : node,
     );
     await open(undefined, inMaintenance);
-    const said = 'in maintenance until 2026-12-29 18:00 UTC (kernel upgrade)';
+    const said = `in maintenance until ${localMinute('2026-12-29T18:00:00Z')} (kernel upgrade)`;
     const marks = [...element().querySelectorAll<HTMLElement>('ui-node-graph [data-maintenance]')];
     expect(marks.map((mark) => mark.closest('[data-node]')!.getAttribute('data-node'))).toEqual([
       'laptop',

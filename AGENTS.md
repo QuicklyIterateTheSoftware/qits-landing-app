@@ -843,7 +843,10 @@ no recording lists the containers of one node.
 Maintenance (qits-5349, nodes-control's contract §14.13): the page of a joined node shows whether it is in
 maintenance and until when, what a window has stopped, the one window by hand (start or plan, change, end)
 and the recurring ones (`app-node-maintenance`, `NODE_MAINTENANCE`); the list and the graph mark a node in
-maintenance from its `maintenance`. `app-maintenance-form` is the form of both kinds. The containers run on
+maintenance from its `maintenance`. Times are shown in the browser's zone, as they are typed, and name it
+(`localMinute`, qits-5915). A planned start that comes while its form is open is dropped
+(`startedMeanwhile`). nodes-control has no call that ends a recurring window for one time only, so the page
+says to remove it. `app-maintenance-form` is the form of both kinds. The containers run on
 by default. A window that stops them is confirmed only below the list `running`, read again for the question.
 While a container of qits-workspaces runs there (a workspace or the desk, `holdsWorkspace`), "Stop them" is
 not offered, as its service would end it for good: qits-5833 changes that, and then takes `holdsWorkspace`

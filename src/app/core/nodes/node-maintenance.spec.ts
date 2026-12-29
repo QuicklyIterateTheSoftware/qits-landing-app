@@ -2,10 +2,12 @@ import {
   draftOf,
   emptyDraft,
   holdsWorkspace,
+  localMinute,
   localTime,
   maintainedLabel,
   maintenanceTitle,
   recurringBody,
+  startedMeanwhile,
   windowBody,
   windowProblem,
 } from './node-maintenance';
@@ -17,7 +19,7 @@ const container = (consumer: string) => ({ id: consumer, consumer, reference: nu
 describe('the maintenance windows of a node', () => {
   it('says until when and why a node is in maintenance', () => {
     expect(maintenanceTitle({ until: '2026-12-29T18:00:00Z', reason: 'kernel upgrade' })).toBe(
-      'in maintenance until 2026-12-29 18:00 UTC (kernel upgrade)',
+      `in maintenance until ${localMinute('2026-12-29T18:00:00Z')} (kernel upgrade)`,
     );
     expect(maintenanceTitle({ until: null, reason: null })).toBe(
       'in maintenance until somebody ends it',
@@ -86,6 +88,29 @@ describe('the maintenance windows of a node', () => {
       containers: 'stop',
     });
     expect(draftOf({ ...window, holds: true }, 'UTC').startsAt).toBe('');
+  });
+
+  it('shows a time in the zone in which it is typed, and names the zone (qits-5915)', () => {
+    const berlin = vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(-60);
+    const named = vi
+      .spyOn(Intl.DateTimeFormat.prototype, 'formatToParts')
+      .mockReturnValue([{ type: 'timeZoneName', value: 'GMT+1' }]);
+    expect(localMinute('2026-12-31T23:30:00Z')).toBe('2027-01-01 00:30 GMT+1');
+    berlin.mockRestore();
+    named.mockRestore();
+    expect(localMinute('nonsense')).toBe('');
+  });
+
+  it('drops the start of a window that started while its form was open (qits-5915)', () => {
+    const initial = { ...emptyDraft('UTC'), startsAt: at('2026-12-29T11:59:00Z') };
+    const edited = { ...initial, reason: 'longer' };
+    expect(startedMeanwhile(edited, initial, false, NOW)).toEqual({ ...edited, startsAt: '' });
+    // One that somebody types is not dropped, but refused.
+    const typed = { ...initial, startsAt: at('2026-12-29T11:00:00Z') };
+    expect(startedMeanwhile(typed, initial, false, NOW)).toEqual(typed);
+    expect(startedMeanwhile(typed, initial, true, NOW).startsAt).toBe('');
+    const before = Date.parse('2026-12-29T11:00:00Z');
+    expect(startedMeanwhile(edited, initial, false, before)).toEqual(edited);
   });
 
   it('refuses times that lie in the past or the wrong way round', () => {

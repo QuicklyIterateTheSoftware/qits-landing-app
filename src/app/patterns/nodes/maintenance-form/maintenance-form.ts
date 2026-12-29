@@ -13,10 +13,17 @@ import {
   type MaintainedAs,
   maintainedLabel,
   type MaintenanceDraft,
+  startedMeanwhile,
   windowProblem,
 } from '$core/nodes/node-maintenance';
 import type { MaintainedContainer } from '$core/nodes/nodes.consumes';
-import { scheduleValid, shortDay, WEEK_DAYS, type WeekDay } from '$core/system/target-maintenance';
+import {
+  browserZone,
+  scheduleValid,
+  shortDay,
+  WEEK_DAYS,
+  type WeekDay,
+} from '$core/system/target-maintenance';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 
@@ -77,7 +84,7 @@ let forms = 0;
           @if (problem(); as said) {
             <span class="text-danger" role="alert" data-problem>{{ said }}</span>
           } @else {
-            Times of your browser.
+            Times are in your time zone, {{ zone }}.
             {{ holds() ? '' : 'Without a start it starts now.' }}
             Without an end it lasts until somebody ends it.
           }
@@ -259,11 +266,16 @@ export class MaintenanceForm {
 
   protected readonly id = `maintenance-form-${++forms}`;
   protected readonly field = FIELD;
+  protected readonly zone = browserZone();
   protected readonly weekDays = WEEK_DAYS;
   protected readonly shortDay = shortDay;
   protected readonly label = maintainedLabel;
 
   protected readonly draft = linkedSignal(() => this.initial());
+  /** The same without a start that has come while the form was open. */
+  private readonly effective = computed(() =>
+    startedMeanwhile(this.draft(), this.initial(), this.holds()),
+  );
   private readonly asked = signal(false);
   protected readonly pending = signal(false);
   protected readonly refusal = signal<string | null>(null);
@@ -275,10 +287,12 @@ export class MaintenanceForm {
   );
   protected readonly asking = computed(() => this.asked() && this.containers() === 'stop');
   protected readonly problem = computed(() =>
-    this.kind() === 'window' ? windowProblem(this.draft()) : null,
+    this.kind() === 'window' ? windowProblem(this.effective()) : null,
   );
   /** It starts later, so what runs there then may differ. */
-  protected readonly later = computed(() => this.kind() === 'recurring' || !!this.draft().startsAt);
+  protected readonly later = computed(
+    () => this.kind() === 'recurring' || !!this.effective().startsAt,
+  );
 
   protected readonly title = computed(() =>
     this.kind() === 'window'
@@ -288,7 +302,7 @@ export class MaintenanceForm {
   private readonly verb = computed(() => {
     if (this.kind() === 'recurring') return 'Add window';
     if (this.holds()) return 'Save window';
-    return this.draft().startsAt ? 'Set window' : 'Start maintenance';
+    return this.effective().startsAt ? 'Set window' : 'Start maintenance';
   });
   private readonly ready = computed(() =>
     this.kind() === 'window' ? !this.problem() : scheduleValid(this.draft()),
@@ -352,7 +366,10 @@ export class MaintenanceForm {
   private async send(): Promise<void> {
     if (this.pending()) return;
     this.pending.set(true);
-    const refusal = await this.save()({ ...this.draft(), containers: this.containers() });
+    const refusal = await this.save()({
+      ...startedMeanwhile(this.draft(), this.initial(), this.holds()),
+      containers: this.containers(),
+    });
     this.pending.set(false);
     this.asked.set(false);
     this.refusal.set(refusal);
