@@ -800,6 +800,11 @@ page shows: one node's change can show at another (a removed one is missing in t
 the payload is not read. The time of the last contact changes without an event and is as old as the
 last read.
 
+Since qits-5342 a node on qits-release's list (`GET /release/api/placement-nodes`) runs its releases in
+containers of nodes-control, no longer as leases of its target. So for such a node the leases of the
+Targets page show no running release; the containers do (`qits nodes containers list`: one per request,
+the preparer, the keeper of the files and the shared image builder). A step's node is still `targetName`.
+
 A joined node's memory, CPU and storage (qits-5331) come from `NODE_RESOURCES` (`listNodeResources`), one
 call for all nodes, which each page reads once and polls (`NodeResourcesRead`). The list shows them with
 the fullest file system (`app-node-usage`), the graph's cards the CPU, and the node's page all of them
