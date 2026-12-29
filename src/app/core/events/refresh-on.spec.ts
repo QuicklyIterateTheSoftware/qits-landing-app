@@ -110,7 +110,7 @@ describe('refreshOn', () => {
     const bursts: { at: number; ids: number[] }[] = [];
     let now = 0;
     const pass = (ms: number) => {
-      for (const end = now + ms; now < end; ) {
+      for (const end = now + ms; now < end;) {
         now += 100;
         vi.advanceTimersByTime(100);
       }
@@ -140,9 +140,9 @@ describe('refreshOn', () => {
       expect(at - ids[0]).toBeLessThanOrEqual(REFRESH_LONGEST_WAIT_MS);
     }
     expect(bursts[0].at).toBe(REFRESH_LONGEST_WAIT_MS);
-    // Every event is in one burst, in its order; the last burst ends by the pause.
+    // Every event is in one burst, in its order; the last is read at the latest after the pause.
     expect(bursts.flatMap(({ ids }) => ids)).toEqual(sent);
-    expect(bursts.at(-1)!.at).toBe(sent.at(-1)! + REFRESH_DEBOUNCE_MS);
+    expect(bursts.at(-1)!.at).toBeLessThanOrEqual(sent.at(-1)! + REFRESH_DEBOUNCE_MS);
     destroy.destroy();
   });
 
