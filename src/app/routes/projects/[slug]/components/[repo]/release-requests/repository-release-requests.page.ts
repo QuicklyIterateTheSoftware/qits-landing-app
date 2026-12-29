@@ -23,11 +23,12 @@ import { isAway } from '$core/events/live-subjects';
 import { repositoryNamed } from '$core/repositories/repository-named';
 import { mayNameRepository, RELEASE_REQUEST_EVENTS } from '$core/projects/release-request-events';
 import { followPlaces } from '$core/release/live-places';
-import { followProject } from '$core/release/release-live';
+import { followProjects } from '$core/release/release-live';
 import { releaseEventName, RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import { queueChip, queueForecastAt } from '$core/release/release-steps';
 import { requestStateLabel, requestTone } from '$core/projects/release-request-states';
 import { requestItems, requestTitle } from '$core/projects/release-requests';
+import { sameProjects } from '$core/projects/project-scope';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import {
@@ -195,7 +196,7 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
                       <a
                         class="text-accent no-underline hover:underline"
                         [qitsExit]="opening.workItem"
-                        [exitParams]="{ slug: itemSlug(item.qualifiedId), id: item.qualifiedId }"
+                        [exitParams]="{ id: item.qualifiedId }"
                         >{{ item.text }}</a
                       >
                     } @else {
@@ -313,7 +314,7 @@ export class RepositoryReleaseRequestsPage {
    */
   protected readonly opening = outcomes('open-repository-release-request', {
     request: exit('projects/:slug/components/:repo/release-requests/:requestId'),
-    workItem: exit('projects/:slug/work/detail/:id'),
+    workItem: exit('work/detail/:id'),
   });
 
   private readonly projectSlug = computed(() =>
@@ -336,8 +337,17 @@ export class RepositoryReleaseRequestsPage {
   /** Whether the project's repositories are read and none has the address's name. */
   protected readonly unknown = computed(() => this.repositories.hasValue() && !this.found());
 
+  /** The open project, as the reads of several take it. */
+  private readonly projects = computed(
+    () => {
+      const project = this.projectSlug();
+      return project ? [project] : undefined;
+    },
+    { equal: sameProjects },
+  );
+
   /** The project's live stream. */
-  private readonly live = followProject(() => this.projectSlug());
+  private readonly live = followProjects(this.projects);
 
   /** The repository's requests, as the filter asks the door. */
   protected readonly requests = qitsResource(
@@ -361,7 +371,7 @@ export class RepositoryReleaseRequestsPage {
 
   constructor() {
     followPlaces<RepositoryReleaseRequest>(this.live, {
-      project: () => this.projectSlug(),
+      projects: this.projects,
       resource: this.requests,
       rows: () => (this.requests.hasValue() ? (this.requests.value()?.requests ?? []) : undefined),
       put: (requests) => this.requests.set({ ...this.requests.value(), requests }),

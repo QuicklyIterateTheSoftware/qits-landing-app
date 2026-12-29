@@ -1,9 +1,9 @@
 import type { Consumed } from '@qits/angular';
 import type {
   CancelReleaseRequestStepResponses,
-  GetProjectReleaseStepResponses,
+  GetReleaseStepResponses,
   GetReleaseRequestStepLogResponses,
-  ListProjectReleaseStepsResponses,
+  ListReleaseStepsResponses,
   RerunReleaseRequestStepResponses,
 } from '../../api/release';
 
@@ -92,7 +92,7 @@ export const GET_RELEASE_STEP_LOG = ['text', 'truncated', 'next', 'source', 'cut
 
 /** The step runs' answer, cut to what the Builds page reads. */
 export type ProjectReleaseSteps = Consumed<
-  ListProjectReleaseStepsResponses[200],
+  ListReleaseStepsResponses[200],
   typeof LIST_PROJECT_RELEASE_STEPS
 >;
 
@@ -101,7 +101,7 @@ export type ReleaseStepRow = NonNullable<ProjectReleaseSteps['steps']>[number];
 
 /** One step run, as its own page reads it. */
 export type ReleaseStep = NonNullable<
-  Consumed<GetProjectReleaseStepResponses[200], typeof GET_PROJECT_RELEASE_STEP>['step']
+  Consumed<GetReleaseStepResponses[200], typeof GET_PROJECT_RELEASE_STEP>['step']
 >;
 
 /** The step as a cancel answered it. */

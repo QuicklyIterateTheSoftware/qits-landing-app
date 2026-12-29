@@ -1,5 +1,5 @@
-import { DatePipe, isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import {
   exit,
   outcomes,
@@ -10,6 +10,7 @@ import {
   qitsResource,
 } from '@qits/angular';
 import { refreshOn } from '$core/events/refresh-on';
+import { projectQuery, ProjectScope } from '$core/projects/project-scope';
 import { SelectedProject } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
 import { owedReload } from '$core/resources/owed-reload';
@@ -20,13 +21,14 @@ import {
 } from '$core/work/orphaned-work';
 import { ORPHANED_WORK } from '$core/work/orphaned-work.operations';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
+import { ProjectTag } from '$patterns/projects/project-tag/project-tag';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { Tag } from '$ui/components/tag/tag';
 
 /**
- * The Orphaned tab, at `/projects/<slug>/work/orphaned` (qits-5036): the open project's work that is
- * assigned to a user or an agent that no longer exists and is not verified or closed yet, the newest
+ * The Orphaned tab, at `/work/orphaned` (qits-5036): the work of the chosen
+ * projects, or of all, that is assigned to a user or an agent that no longer exists and is not verified or closed yet, the newest
  * change first. qits-projects' issue about it links here, so the address must stay. Each item says
  * its status, its old holder, its last change and, once the platform has seen it, since when the
  * holder is gone. Its title opens its page (`open-orphaned-item` `open`), where the holder is
@@ -35,7 +37,7 @@ import { Tag } from '$ui/components/tag/tag';
  * When qits-projects cannot tell (a 503), its message shows, never "none". A failed read again
  * keeps the items under the message.
  *
- * Staleness (qits-1270): `ORPHANED_WORK_EVENTS` (an item of the project moved, assigned or created;
+ * Staleness (qits-1270): `ORPHANED_WORK_EVENTS` (an item of theirs moved, assigned or created;
  * an agent or a user gone) → the list, debounced 1 s. No event says that the platform has now seen
  * a holder gone, or that an item was renamed: those show on the next read.
  */
@@ -46,6 +48,7 @@ import { Tag } from '$ui/components/tag/tag';
     DatePipe,
     LoadFailure,
     PageLayoutComponent,
+    ProjectTag,
     QitsEntity,
     QitsEntityList,
     QitsExit,
@@ -87,7 +90,7 @@ import { Tag } from '$ui/components/tag/tag';
                 <a
                   class="min-w-56 flex-1 text-fg no-underline wrap-anywhere hover:underline"
                   [qitsExit]="opening.open"
-                  [exitParams]="{ slug: slug(), id: item.qualifiedId ?? '' }"
+                  [exitParams]="{ id: item.qualifiedId ?? '' }"
                 >
                   <span
                     class="mr-1 font-mono text-xs text-fg-muted"
@@ -98,6 +101,11 @@ import { Tag } from '$ui/components/tag/tag';
                     item.title
                   }}</span>
                 </a>
+                <app-project-tag
+                  [fieldOf]="item"
+                  qitsField="projectSlug"
+                  [slug]="item.projectSlug"
+                />
                 <dl class="m-0 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-fg-soft">
                   <div>
                     <dt class="sr-only">Status</dt>
@@ -143,10 +151,10 @@ import { Tag } from '$ui/components/tag/tag';
 })
 export class WorkOrphanedPage {
   private readonly selected = inject(SelectedProject);
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly scope = inject(ProjectScope);
 
   protected readonly opening = outcomes('open-orphaned-item', {
-    open: exit('projects/:slug/work/detail/:id'),
+    open: exit('work/detail/:id'),
   });
 
   /** The data marks of what the page computes from its read (qits-2141). */
@@ -156,14 +164,12 @@ export class WorkOrphanedPage {
     goneSince: { derived: ['holderGoneSince'] },
   } as const;
 
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
-
-  /** The open project's orphaned work; in the browser only: the server render holds no token. */
+  /** The orphaned work of the projects the page is of, in one read. */
   protected readonly orphans = qitsResource(
     ORPHANED_WORK,
     () => {
-      const project = this.browser ? this.selected.project()?.slug : undefined;
-      return project ? { path: { project } } : undefined;
+      const projects = this.scope.asked();
+      return projects && { query: projectQuery(projects) };
     },
     { showsReloadError: true },
   );
@@ -175,11 +181,10 @@ export class WorkOrphanedPage {
     this.orphans.hasValue() ? (this.orphans.value()?.entities ?? []) : [],
   );
 
-  /** Loading until the project is known and its orphaned work answered; an error if either failed. */
+  /** Loading until the projects are known and their orphaned work answered; an error if either failed. */
   protected readonly state = computed((): LoadState => {
-    const list = this.selected.listState();
-    if (list === 'error' || (list === 'loaded' && !this.selected.project())) return 'error';
-    return loadState(this.orphans);
+    const scope = this.scope.state();
+    return scope === 'loaded' ? loadState(this.orphans) : scope;
   });
 
   /** Why the last read failed, the first or a later one; empty when it did not. */
@@ -196,7 +201,7 @@ export class WorkOrphanedPage {
   constructor() {
     refreshOn({
       names: ORPHANED_WORK_EVENTS,
-      when: (event) => changesOrphanedWork(event, this.selected.project()?.slug),
+      when: (event) => changesOrphanedWork(event, this.scope.asked()),
       refresh: () => this.reload(),
     });
   }

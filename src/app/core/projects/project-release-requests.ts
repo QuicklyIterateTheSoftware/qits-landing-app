@@ -1,5 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
-import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { qitsResource } from '@qits/angular';
 import { readSettled } from '$core/events/live-changes';
 import { isAway } from '$core/events/live-subjects';
@@ -8,10 +7,10 @@ import type { LoadState } from '$ui/components/spinner/spinner';
 import { isPendingRelease, type ReleaseRequestEntry } from './projects.consumes';
 import { PROJECT_RELEASE_REQUESTS } from './projects.operations';
 import { followPlaces } from '$core/release/live-places';
-import { followProject } from '$core/release/release-live';
+import { followProjects } from '$core/release/release-live';
 import { releaseEventName, RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import { affectsReleaseRequests, RELEASE_REQUEST_EVENTS } from './release-request-events';
-import { SelectedProject } from './selected-project';
+import { projectQuery, ProjectScope } from './project-scope';
 
 /**
  * The events the list follows: the requests' own and their steps', each name once. Beside the live
@@ -22,55 +21,54 @@ const LIST_EVENTS: readonly string[] = [
 ];
 
 /**
- * The open project's release requests, as the shell reads them (qits-2146): the sidebar's Release
- * Requests line (its newest request) and what an agent's wait on a request shows (the agents menu, `app-agent-status`). One root service holding one `qitsResource`
- * over `PROJECT_RELEASE_REQUESTS`, read once the open project is known, in the browser only (the
+ * The release requests of the projects the page is of (`ProjectScope`, qits-5892: the open project, or
+ * those the filter of `/work` and `/releases` chose, or all), as the shell reads them (qits-2146): the
+ * lightning menu, the sidebar's Releases line (its newest request) and what an agent's wait on a
+ * request shows (the agents menu, `app-agent-status`). One root service holding one `qitsResource`
+ * over `PROJECT_RELEASE_REQUESTS`, one request however many projects, in the browser only (the
  * server render has no session to send). A failed read again keeps the requests shown.
  *
  * The lightning menu (handed `resource` by the shell) and the Release Requests page read the same
  * answer from here: one request for all of them.
  *
- * Staleness (qits-5566): the project's live stream of qits-release (`followProject`), one for the
+ * Staleness (qits-5566): the projects' live stream of qits-release (`followProjects`), one for the
  * tab. It names the requests that changed or moved in the queue; while a list of them is open
  * (`showPlaces`: the lightning menu, the Release Requests page) their places alone are read and put
  * on the rows (`followPlaces`). The list is read again when the stream is ready again, names a
- * request it lacks or one that ended, and on `ReleaseRequestStateChanged` of the project: a state,
+ * request it lacks or one that ended, and on `ReleaseRequestStateChanged` of one of them: a state,
  * an approval and a version are in no place.
  *
  * While there is no stream (`isAway`: an older qits-release, or one that does not answer): the
- * resource's `refreshOn` (qits-1270), `RELEASE_REQUEST_EVENTS` and `RELEASE_STEP_EVENTS` about the
- * open project (`affectsReleaseRequests`; a deployment while one of its requests is RELEASED) → the
+ * resource's `refreshOn` (qits-1270), `RELEASE_REQUEST_EVENTS` and `RELEASE_STEP_EVENTS` about
+ * them (`affectsReleaseRequests`; a deployment while one of their requests is RELEASED) → the
  * requests, debounced 1 s.
  */
 @Injectable({ providedIn: 'root' })
 export class ProjectReleaseRequests {
-  private readonly selected = inject(SelectedProject);
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly scope = inject(ProjectScope);
 
-  /** The open project's slug, in the browser only: the read waits for it. */
-  private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.slug : undefined,
-  );
+  /** The projects whose requests are read (none named: all); undefined while none are. */
+  readonly projects = this.scope.asked;
 
-  /** The open project's live stream. */
-  private readonly live = followProject(() => this.projectId());
+  /** Their one live stream. */
+  private readonly live = followProjects(this.projects);
 
-  /** The open project's release requests. */
+  /** Their release requests, in one queue. */
   readonly resource = qitsResource(
     readSettled(PROJECT_RELEASE_REQUESTS, () => this.live()),
     () => {
-      const projectId = this.projectId();
-      return projectId ? { path: { projectId } } : undefined;
+      const projects = this.projects();
+      return projects && { query: projectQuery(projects) };
     },
     {
       refreshOn: {
         names: LIST_EVENTS,
         when: (event) => {
-          const project = this.projectId();
+          const projects = this.projects();
           return (
-            !!project &&
+            !!projects &&
             (isAway(this.live()) || releaseEventName(event) === 'ReleaseRequestStateChanged') &&
-            affectsReleaseRequests(event, project, this.pending())
+            affectsReleaseRequests(event, projects, this.pending())
           );
         },
       },
@@ -90,7 +88,7 @@ export class ProjectReleaseRequests {
 
   constructor() {
     followPlaces<ReleaseRequestEntry>(this.live, {
-      project: () => this.projectId(),
+      projects: this.projects,
       resource: this.resource,
       rows: () => (this.resource.hasValue() ? (this.resource.value()?.requests ?? []) : undefined),
       put: (requests) => this.resource.set({ ...this.resource.value(), requests }),
@@ -109,6 +107,9 @@ export class ProjectReleaseRequests {
     };
   }
 
-  /** The read: loading until it answered, an error when the first read failed. */
-  readonly state = computed((): LoadState => loadState(this.resource));
+  /** The read: loading until it answered, an error when the first read failed or none can be made. */
+  readonly state = computed((): LoadState => {
+    const scope = this.scope.state();
+    return scope === 'loaded' ? loadState(this.resource) : scope;
+  });
 }

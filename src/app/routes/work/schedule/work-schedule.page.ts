@@ -10,7 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { exit, outcomes, QitsExit, sourceMark } from '@qits/angular';
-import { SelectedProject } from '$core/projects/selected-project';
+import { projectOf } from '$core/work/work-ids';
 import { AssigneeFilter } from '$core/work/assignee-filter';
 import { SelectedWork } from '$core/work/selected-work';
 import { WorkCriteriaReads, type WorkCriteria } from '$core/work/work-criteria';
@@ -23,6 +23,7 @@ import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 import { Tag } from '$ui/components/tag/tag';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
+import { ProjectTag } from '$patterns/projects/project-tag/project-tag';
 import { WorkRef } from '$patterns/work/work-ref/work-ref';
 
 /** One listed item, with what the page shows beside it. */
@@ -42,7 +43,7 @@ const SCHEDULED = 'READY_FOR_DEV';
 const REFINED = 'REFINED';
 
 /**
- * The Schedule tab, at `/projects/<slug>/work/schedule`: where a person decides which refined work
+ * The Schedule tab, at `/work/schedule`: where a person decides which refined work
  * an agent may start (qits-887). Three lists, epics and tickets only (a feature or a task moves with
  * its epic), each with its acceptance criteria (`WorkCriteriaReads`, one `getWork` read per item:
  * the project's work list does not carry them):
@@ -71,6 +72,7 @@ const REFINED = 'REFINED';
     Markdown,
     NgTemplateOutlet,
     PageLayoutComponent,
+    ProjectTag,
     QitsExit,
     Spinner,
     Tag,
@@ -211,11 +213,15 @@ const REFINED = 'REFINED';
       <div class="flex min-w-0 flex-1 flex-col gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <app-work-ref [qualifiedId]="row.qualifiedId" />
+          <app-project-tag
+            data-qits-derived="projectSlug qualifiedId"
+            [slug]="projectOf(row.entry)"
+          />
           <a
             class="font-medium text-fg no-underline wrap-anywhere hover:underline"
             data-qits-field="title"
             [qitsExit]="opening.open"
-            [exitParams]="{ slug: slug() ?? '', id: row.qualifiedId }"
+            [exitParams]="{ id: row.qualifiedId }"
             >{{ row.entry.title }}</a
           >
         </div>
@@ -233,7 +239,7 @@ const REFINED = 'REFINED';
                   data-qits-field="acceptanceCriteria"
                 >
                   @for (criterion of row.criteria.items; track $index) {
-                    <li><ui-markdown [text]="criterion" [workProject]="slug()" /></li>
+                    <li><ui-markdown [text]="criterion" [workProject]="projectOf(row.entry)" /></li>
                   }
                 </ul>
               } @else {
@@ -262,7 +268,6 @@ const REFINED = 'REFINED';
 export class WorkSchedulePage {
   protected readonly work = inject(SelectedWork);
   private readonly filter = inject(AssigneeFilter);
-  private readonly selected = inject(SelectedProject);
   private readonly moves = inject(WorkMoves);
   private readonly criteria = inject(WorkCriteriaReads);
 
@@ -282,8 +287,8 @@ export class WorkSchedulePage {
       .map((row) => row.entry),
   );
 
-  /** The project's slug: the work ids a criterion names link with their briefs (qits-1898). */
-  protected readonly slug = this.selected.slug;
+  /** An item's own project: the work ids its criteria name link with their briefs (qits-1898). */
+  protected readonly projectOf = projectOf;
 
   /**
    * The data marks (qits-2141), as plain attributes: each row is a work item of the project's work
@@ -293,7 +298,7 @@ export class WorkSchedulePage {
   protected readonly marks = { ...WORK_MARKS, criteria: sourceMark(WORK_CRITERIA) };
 
   protected readonly opening = outcomes('open-scheduled-item', {
-    open: exit('projects/:slug/work/detail/:id'),
+    open: exit('work/detail/:id'),
   });
 
   constructor() {
@@ -323,18 +328,16 @@ export class WorkSchedulePage {
 
   /** Moves every ticked item to READY_FOR_DEV; a refused one stays ticked, with its reason. */
   protected async schedule(): Promise<void> {
-    const projectId = this.selected.project()?.slug;
     const entries = this.chosen();
-    if (!projectId || !entries.length) return;
-    await this.moves.transitionAll(projectId, entries, SCHEDULED);
+    if (!entries.length) return;
+    await this.moves.transitionAll(entries, SCHEDULED);
     const refusals = this.moves.refusals();
     this.picked.update((picked) => new Set([...picked].filter((id) => refusals[id])));
   }
 
   /** Moves `entry` back to REFINED. */
   protected unschedule(entry: WorkEntry): void {
-    const projectId = this.selected.project()?.slug;
-    if (projectId) void this.moves.transition(projectId, entry, REFINED);
+    void this.moves.transition(entry, REFINED);
   }
 
   private rows(entries: readonly WorkEntry[]): readonly ScheduleRow[] {

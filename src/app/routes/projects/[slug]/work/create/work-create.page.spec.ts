@@ -41,7 +41,7 @@ describe('WorkCreatePage', () => {
       providers: [
         provideRouter([
           { path: 'projects/:slug/work/create', component: WorkCreatePage },
-          { path: 'projects/:slug/work/detail/:id', children: [] },
+          { path: 'work/detail/:id', children: [] },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),

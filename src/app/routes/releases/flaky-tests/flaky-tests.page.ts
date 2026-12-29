@@ -1,7 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import {
   exit,
   outcomes,
@@ -12,13 +9,16 @@ import {
   qitsResource,
   type QitsDomainEvent,
 } from '@qits/angular';
-import { mayNameProject } from '$core/events/project-ref';
+import { mayNameOneOf } from '$core/events/project-ref';
 import { payloadField } from '$core/events/refresh-on';
+import { projectQuery, ProjectScope } from '$core/projects/project-scope';
 import { SelectedProject } from '$core/projects/selected-project';
 import { formatInstant } from '$core/release-requests/release-request-model';
 import { PROJECT_FLAKY_TESTS, type FlakyTest } from '$core/release/flaky-tests.operations';
 import { withPrefixed } from '$core/release/release-step-events';
 import { loadState } from '$core/resources/load-state';
+import { ProjectFilter } from '$patterns/projects/project-filter/project-filter';
+import { ProjectTag } from '$patterns/projects/project-tag/project-tag';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
@@ -26,13 +26,13 @@ import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 
 /**
- * The project's flaky tests, at `/projects/<slug>/releases/flaky-tests` (qits-4741): every test that
+ * The flaky tests of all projects, or of those "Project" (`app-project-filter`, qits-5892) chooses, at `/releases/flaky-tests` (qits-4741): every test that
  * passed, failed, and passed again on the commit it failed at, the newest failure first, in the order
  * qits-release answers (`PROJECT_FLAKY_TESTS`, in the browser only). Each shows its repository, how
  * often it failed, when and in which request it failed last, the error lines of that failure, and
  * the bug ticket qits-release filed; until it is filed the row says so.
  *
- * Staleness (qits-1270): a release request of the project that changes state reads the list again.
+ * Staleness (qits-1270): a release request of theirs that changes state reads the list again.
  */
 @Component({
   selector: 'app-flaky-tests-page',
@@ -41,6 +41,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
     EmptyText,
     LoadFailure,
     PageLayoutComponent,
+    ProjectFilter,
+    ProjectTag,
     QitsEntity,
     QitsEntityList,
     QitsExit,
@@ -55,10 +57,11 @@ import { Spinner } from '$ui/components/spinner/spinner';
           Tests that passed, failed, and passed again on the same commit. They do not block a
           release; each gets a bug ticket.
         </p>
+        <app-project-filter class="mb-4" />
         <ui-load-failure
           message="The flaky tests could not be read."
-          [class.hidden]="state() !== 'error'"
-          (retry)="flaky.reload()"
+          [class.hidden]="state() !== 'error' || scope.unknown().length"
+          (retry)="retry()"
         />
         <ui-spinner [state]="state()" class="min-h-24" [class.hidden]="state() === 'error'">
           <section [qitsEntityList]="flaky" aria-label="Flaky tests" data-flaky-tests>
@@ -80,6 +83,11 @@ import { Spinner } from '$ui/components/spinner/spinner';
                         qitsField="name"
                         >{{ test.name }}</span
                       >
+                      <app-project-tag
+                        [fieldOf]="test"
+                        qitsField="projectSlug"
+                        [slug]="test.projectSlug"
+                      />
                       <span class="text-xs text-fg-soft" [fieldOf]="test" qitsField="repoName">{{
                         test.repoName
                       }}</span>
@@ -94,7 +102,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
                       <a
                         class="font-mono text-accent no-underline hover:underline"
                         [qitsExit]="work.request"
-                        [exitParams]="{ slug: slug(), requestId: test.requestQualifiedId ?? '' }"
+                        [exitParams]="{ requestId: test.requestQualifiedId ?? '' }"
                         [fieldOf]="test"
                         qitsField="requestQualifiedId"
                         >{{ test.requestQualifiedId }}</a
@@ -104,7 +112,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
                         <a
                           class="font-mono text-accent no-underline hover:underline"
                           [qitsExit]="work.item"
-                          [exitParams]="{ slug: slug(), id: ticket }"
+                          [exitParams]="{ id: ticket }"
                           [fieldOf]="test"
                           qitsField="ticket"
                           >{{ ticket }}</a
@@ -141,34 +149,26 @@ import { Spinner } from '$ui/components/spinner/spinner';
 })
 export class FlakyTestsPage {
   private readonly selected = inject(SelectedProject);
-  private readonly route = inject(ActivatedRoute);
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly params = toSignal(this.route.paramMap, {
-    initialValue: this.route.snapshot.paramMap,
-  });
-
-  protected readonly slug = computed(() => this.selected.slug() ?? this.params().get('slug') ?? '');
-
-  /** The open project's slug, in the browser only: the read waits for it. */
-  private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.slug : undefined,
-  );
+  protected readonly scope = inject(ProjectScope);
 
   protected readonly flaky = qitsResource(
     PROJECT_FLAKY_TESTS,
     () => {
-      const projectId = this.projectId();
-      return projectId ? { path: { projectId } } : undefined;
+      const projects = this.scope.asked();
+      return projects && { query: projectQuery(projects) };
     },
     {
       refreshOn: {
         names: withPrefixed(['ReleaseRequestStateChanged']),
-        when: (event: QitsDomainEvent) => mayNameProject(event, this.projectId()),
+        when: (event: QitsDomainEvent) => mayNameOneOf(event, this.scope.asked()),
       },
     },
   );
 
-  protected readonly state = computed(() => loadState(this.flaky));
+  protected readonly state = computed(() => {
+    const scope = this.scope.state();
+    return scope === 'loaded' ? loadState(this.flaky) : scope;
+  });
   protected readonly tests = computed(
     (): readonly FlakyTest[] =>
       (this.flaky.hasValue() ? this.flaky.value()?.tests : undefined) ?? [],
@@ -176,12 +176,19 @@ export class FlakyTestsPage {
 
   /** A flaky test's ticket, or the request it failed in last. */
   protected readonly work = outcomes('open-flaky-test-work', {
-    item: exit('projects/:slug/work/detail/:id'),
-    request: exit('projects/:slug/releases/requests/:requestId'),
+    item: exit('work/detail/:id'),
+    request: exit('releases/requests/:requestId'),
   });
 
   protected readonly marks = MARKS;
   protected readonly instant = formatInstant;
+
+  /** Reads again what failed: the project list, which the page waits for, or the tests. */
+  protected retry(): void {
+    if (this.selected.listState() === 'error') this.selected.projects.reload();
+    else this.flaky.reload();
+  }
+
   protected times(test: FlakyTest): string {
     return test.failures === 1 ? 'failed once,' : `failed ${test.failures ?? 0} times,`;
   }

@@ -20,8 +20,8 @@ import {
   qitsResource,
   stay,
 } from '@qits/angular';
+import { ProjectScope } from '$core/projects/project-scope';
 import { requestStateLabel } from '$core/projects/release-request-states';
-import { SelectedProject } from '$core/projects/selected-project';
 import {
   aboutProjectSteps,
   aboutStep,
@@ -68,7 +68,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { TestCountView } from '$ui/components/test-count/test-count';
 
 /**
- * One step run of the open project, at `/projects/<slug>/releases/builds/<stepRunId>` (qits-3953):
+ * One step run of any project, at `/releases/builds/<stepRunId>` (qits-3953):
  * the step, its place in the queue, its facts and its log, and Cancel or Rerun.
  *
  * - Header: the state, its place (`running`, `next #2`, `waiting`), phase and step, attempt.
@@ -85,12 +85,12 @@ import { TestCountView } from '$ui/components/test-count/test-count';
  *   answers). A refusal is said as the service gives it; a 409 is explained (`cancelRefusal`,
  *   `rerunRefusal`).
  *
- * Reads the step through its project (`PROJECT_RELEASE_STEP`, `getProjectReleaseStep`), in the
- * browser only. A 404 is "No step <id> in this project".
+ * Reads the step by its id, whatever its project (`PROJECT_RELEASE_STEP`, `getReleaseStep`), in the
+ * browser only. A 404 is "There is no step <id>".
  *
  * Staleness (qits-5566): the live stream of the step's request at qits-release → the step, when its
  * own row changed, and while it has not started when its request's did (its place in the queue;
- * `followStep`). While there is no stream: while the step is live, `RELEASE_STEP_EVENTS` naming the open project
+ * `followStep`). While there is no stream: while the step is live, `RELEASE_STEP_EVENTS` naming the step's project
  * (`aboutProjectSteps`: another step's start moves this one's place in the queue); once it ended,
  * only events of its own step or request (`aboutStep`) → the step, debounced 1 s. The log follows
  * its own step's events (`app-step-log`). The clock moves (`ticking`) while the step is live. No event
@@ -119,7 +119,7 @@ import { TestCountView } from '$ui/components/test-count/test-count';
           <a
             class="font-semibold text-accent no-underline hover:underline"
             [qitsExit]="leaving.back"
-            [exitParams]="{ slug: slug() }"
+            [exitQueryParams]="scope.query()"
             [exitCurrent]="null"
             data-back
             >← Builds</a
@@ -154,11 +154,11 @@ import { TestCountView } from '$ui/components/test-count/test-count';
         />
         @if (missing()) {
           <p class="m-0 px-3 py-8 text-center text-sm text-fg-muted" data-missing>
-            No step {{ stepRunId() }} in this project.
+            There is no step {{ stepRunId() }}.
             <a
               class="text-accent no-underline hover:underline"
               [qitsExit]="leaving.back"
-              [exitParams]="{ slug: slug() }"
+              [exitQueryParams]="scope.query()"
               [exitCurrent]="null"
               >Back to Builds</a
             >
@@ -250,7 +250,7 @@ import { TestCountView } from '$ui/components/test-count/test-count';
                   <a
                     class="font-mono text-accent no-underline hover:underline"
                     [qitsExit]="requesting.request"
-                    [exitParams]="{ slug: slug(), requestId: ref(step) }"
+                    [exitParams]="{ requestId: ref(step) }"
                     data-request
                     >{{ ref(step) }}</a
                   >
@@ -390,17 +390,17 @@ import { TestCountView } from '$ui/components/test-count/test-count';
   `,
 })
 export class BuildStepPage {
-  private readonly selected = inject(SelectedProject);
+  protected readonly scope = inject(ProjectScope);
   private readonly route = inject(ActivatedRoute);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   /** "← Builds". */
   protected readonly leaving = outcomes('leave-release-step', {
-    back: exit('projects/:slug/releases/builds'),
+    back: exit('releases/builds'),
   });
   /** The step's request. */
   protected readonly requesting = outcomes('open-build-step-request', {
-    request: exit('projects/:slug/releases/requests/:requestId'),
+    request: exit('releases/requests/:requestId'),
   });
   /** Cancel, confirmed: the page stays, with the step as the cancel left it, or the refusal. */
   protected readonly cancelling = outcomes('cancel-release-step', {
@@ -409,7 +409,7 @@ export class BuildStepPage {
   });
   /** Rerun: the step the service answers, or the page kept with the refusal. */
   protected readonly rerunning = outcomes('rerun-release-step', {
-    started: exit('projects/:slug/releases/builds/:stepRunId'),
+    started: exit('releases/builds/:stepRunId'),
     refused: stay(),
   });
 
@@ -419,22 +419,13 @@ export class BuildStepPage {
 
   /** The step run the address names. */
   protected readonly stepRunId = computed(() => this.params().get('stepRunId') ?? '');
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
 
-  /** The open project's slug, in the browser only: the read waits for it. */
-  private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.slug : undefined,
-  );
-
-  /** The step, read again after the events that can change it. */
+  /** The step, in the browser only (the server render has no token), read again after the events that can change it. */
   protected readonly read = qitsResource(
     PROJECT_RELEASE_STEP,
     () => {
-      const projectId = this.projectId();
       const stepRunId = Number(this.stepRunId());
-      return projectId && Number.isSafeInteger(stepRunId)
-        ? { path: { projectId, stepRunId } }
-        : undefined;
+      return this.browser && Number.isSafeInteger(stepRunId) ? { path: { stepRunId } } : undefined;
     },
     {
       refreshOn: {
@@ -443,7 +434,7 @@ export class BuildStepPage {
           if (this.stream()?.mode() === 'live') return false;
           const step = this.shown();
           if (step && isLiveStep(step.state)) {
-            return aboutProjectSteps(event, this.projectId());
+            return aboutProjectSteps(event, step.projectSlug ? [step.projectSlug] : []);
           }
           return aboutStep(event, {
             stepRunId: this.stepRunId(),
@@ -492,9 +483,8 @@ export class BuildStepPage {
       return !!step && countsTests(step);
     },
     read: async () => {
-      const projectId = this.projectId();
       const id = this.shown()?.id;
-      return projectId && typeof id === 'number' ? readStep(projectId, id) : undefined;
+      return typeof id === 'number' ? readStep(id) : undefined;
     },
   });
 
@@ -638,7 +628,7 @@ export class BuildStepPage {
     this.note.set(rerunNote(answer?.scope, answer?.detail));
     const next = answer?.step?.id ?? step.id ?? 0;
     if (String(next) === this.stepRunId()) this.read.reload();
-    void this.rerunning.started.go({ slug: this.slug(), stepRunId: String(next) });
+    void this.rerunning.started.go({ stepRunId: String(next) });
   }
 }
 

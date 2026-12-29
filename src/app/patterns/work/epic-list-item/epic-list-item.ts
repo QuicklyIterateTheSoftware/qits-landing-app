@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { exit, outcomes, QitsExit } from '@qits/angular';
-import { SelectedProject } from '$core/projects/selected-project';
+import { projectOf } from '$core/work/work-ids';
 import { finishControl } from '$core/work/finish-control';
 import { movable, WorkReorders } from '$core/work/work-reorder';
 import { taskDistribution, type WorkNode } from '$core/work/work-tree';
+import { ProjectTag } from '$patterns/projects/project-tag/project-tag';
 import { DragHandle } from '$ui/components/drag-handle/drag-handle';
 import { FinishButton } from '$ui/components/finish-button/finish-button';
 import { Leave } from '$ui/components/leave/leave';
@@ -46,7 +47,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
  * another (`app-feature-list-row`), enabled in the Backlog only. A drop there is sent as the item's
  * place among its drawn siblings (`WorkReorders`). Elsewhere the lists are disabled. When `leaving` is set, the
  * lane shrinks away (`uiLeave`), then emits `left`. Every item links to its page,
- * `/projects/<slug>/work/detail/<qualified id>`: the epic through its declared exit
+ * `/work/detail/<qualified id>`: the epic through its declared exit
  * (`open-epic-list-item` `epic`, its title and its id; epic qits-2000), its features and tasks
  * through `app-feature-list-row`'s. `display: contents`, so the lane
  * is itself the list's item.
@@ -55,6 +56,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
   selector: 'app-epic-list-item',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ProjectTag,
     QitsExit,
     ListLane,
     FeatureListRow,
@@ -69,7 +71,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
   host: { class: 'contents' },
   template: `
     @let n = node();
-    @let params = { slug: slug(), id: n.entry.qualifiedId ?? '' };
+    @let params = { id: n.entry.qualifiedId ?? '' };
     <ui-list-lane
       [attr.data-qits-source]="marks.source"
       [attr.data-qits-item]="marks.item(n.entry)"
@@ -92,6 +94,11 @@ import { WORK_MARKS } from '$core/work/work-marks';
       @if (status(); as status) {
         <ui-tag lane-tags data-qits-derived="status" [label]="status" />
       }
+      <app-project-tag
+        lane-tags
+        data-qits-derived="projectSlug qualifiedId"
+        [slug]="projectOf(n.entry)"
+      />
       <app-work-needs
         lane-tags
         data-qits-derived="needs unmetNeeds"
@@ -149,6 +156,9 @@ export class EpicListItem {
 
   /** The epic's node: its children are its features, theirs its tasks. */
   readonly node = input.required<WorkNode>();
+
+  protected readonly projectOf = projectOf;
+
   readonly view = input.required<WorkListView>();
   /** The epic is leaving the list: it shrinks away, then emits `left`. */
   readonly leaving = input(false);
@@ -159,12 +169,8 @@ export class EpicListItem {
   protected readonly movable = movable;
 
   protected readonly opening = outcomes('open-epic-list-item', {
-    epic: exit('projects/:slug/work/detail/:id'),
+    epic: exit('work/detail/:id'),
   });
-
-  private readonly selected = inject(SelectedProject);
-  /** The open project's slug, for the epic's page. */
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
 
   /** Whether the epic itself can be dragged: in the Backlog and on the board (qits-753, qits-1861). */
   protected readonly draggable = computed(

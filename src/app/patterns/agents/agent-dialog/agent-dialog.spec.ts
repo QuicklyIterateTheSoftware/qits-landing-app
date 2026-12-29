@@ -361,12 +361,12 @@ describe('AgentDialog', () => {
     const { fixture, host, insert } = await render();
     sockets[0].open();
     await settle(fixture);
-    const later = { ...CONTEXT, route: 'projects/:slug/work' };
+    const later = { ...CONTEXT, route: 'work' };
     host.context.set(later);
     await settle(fixture);
     insert()!.click();
     const last = JSON.parse(sockets[0].sent.at(-1)!) as { data: string };
-    expect(last.data).toContain('route: projects/:slug/work');
+    expect(last.data).toContain('route: work');
   });
 
   it('cannot end the paste early from a crafted route: control characters are dropped', async () => {

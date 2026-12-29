@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { SelectedWork } from '$core/work/selected-work';
-import { SelectedProject } from '$core/projects/selected-project';
 import { QitsEntity, QitsField, type QitsResourceRef } from '@qits/angular';
 import type { EntityDetail, WorkThread } from '$core/work/work-detail.consumes';
 import type { WorkEntry } from '$core/work/work.consumes';
@@ -59,8 +58,8 @@ export class FeatureDetail {
     return read.hasValue() ? read.value() : undefined;
   });
 
-  /** The project's slug: the work ids the text names link with their briefs (qits-1898). */
-  protected readonly slug = inject(SelectedProject).slug;
+  /** The item's own project's slug: the work ids the text names link with their briefs (qits-1898). */
+  readonly slug = input.required<string>();
 
   private readonly work = inject(SelectedWork);
 

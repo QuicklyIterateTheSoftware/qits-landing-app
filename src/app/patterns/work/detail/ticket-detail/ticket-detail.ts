@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { SelectedProject } from '$core/projects/selected-project';
 import {
   exit,
   outcomes,
@@ -40,7 +39,7 @@ import { WorkFields, type WorkField } from '$patterns/work/detail/work-fields/wo
           <a
             class="font-mono text-xs font-semibold text-accent no-underline hover:underline"
             [qitsExit]="erroring.issue"
-            [exitParams]="{ slug: slug() ?? '', fingerprint }"
+            [exitParams]="{ slug: slug(), fingerprint }"
             [qitsEntity]="entity"
             entityKey="qualifiedId"
             [entitySource]="item()"
@@ -84,8 +83,8 @@ export class TicketDetail {
   /** Its dossier's pages (`WORK_DOSSIER`): the page's read. */
   readonly pages = input.required<QitsResourceRef<DossierPages>>();
 
-  /** The project's slug: the work ids the text names link with their briefs (qits-1898). */
-  protected readonly slug = inject(SelectedProject).slug;
+  /** The item's own project's slug: the work ids the text names link with their briefs (qits-1898). */
+  readonly slug = input.required<string>();
 
   /** A ticket's dossier can be edited (qits-3087); an issue's, which shares this body, cannot. */
   protected readonly dossierEditFor = computed(() => {

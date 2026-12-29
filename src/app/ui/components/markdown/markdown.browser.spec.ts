@@ -192,8 +192,8 @@ describe('Markdown with work references (browser)', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
-          { path: 'projects/:slug/work/detail/:id', component: PageStub },
-          { path: 'projects/:slug/releases/requests/:requestId', component: PageStub },
+          { path: 'work/detail/:id', component: PageStub },
+          { path: 'releases/requests/:requestId', component: PageStub },
           { path: 'projects/:slug/ideas/detail/:ideaId', component: PageStub },
           { path: 'desk', component: PageStub },
           { path: 'projects/:slug/components/:repo', component: PageStub },

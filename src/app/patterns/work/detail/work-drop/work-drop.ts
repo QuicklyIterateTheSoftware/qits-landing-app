@@ -85,8 +85,6 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 export class WorkDrop {
   private readonly moves = inject(WorkMoves);
 
-  /** The project the item belongs to, for `WorkMoves.drop`. */
-  readonly projectId = input.required<string>();
   readonly entry = input.required<WorkEntry>();
   /** The move went through: the item has left its old status. */
   readonly dropped = output<void>();
@@ -138,12 +136,7 @@ export class WorkDrop {
     this.writing.set(true);
     this.failure.set(null);
     const reference = this.needsReference() ? this.reference().trim() : undefined;
-    const { status, refusal } = await this.moves.drop(
-      this.projectId(),
-      this.entry(),
-      outcome,
-      reference,
-    );
+    const { status, refusal } = await this.moves.drop(this.entry(), outcome, reference);
     this.writing.set(false);
     if (!status) {
       this.failure.set(refusal ?? 'The move failed.');

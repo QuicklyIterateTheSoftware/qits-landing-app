@@ -1,6 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
-import { SelectedProject } from '$core/projects/selected-project';
 import { SelectedWork } from '$core/work/selected-work';
 import type { WaitContext } from './agent-attention';
 
@@ -15,13 +14,11 @@ import type { WaitContext } from './agent-attention';
  */
 @Injectable({ providedIn: 'root' })
 export class OpenProjectWaits {
-  private readonly selected = inject(SelectedProject);
   private readonly releaseRequests = inject(ProjectReleaseRequests);
   private readonly work = inject(SelectedWork);
 
   /** The open project's context, as `waitSubject` and `attentionAction` take it. */
   readonly context = computed((): WaitContext => ({
-    slug: this.selected.slug() ?? '',
     releaseRequests: this.releaseRequests.requests(),
     work: this.work.loaded(),
   }));

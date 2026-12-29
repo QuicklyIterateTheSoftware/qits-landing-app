@@ -1,7 +1,7 @@
-import type { ListProjectWorkData } from '../../api/projects';
+import type { ListWorkData } from '../../api/projects';
 
-/** A filter of qits-projects' work list door (`listProjectWork`'s query). */
-export type WorkQuery = NonNullable<ListProjectWorkData['query']>;
+/** A filter of qits-projects' work list door (`listWork`'s query). */
+export type WorkQuery = NonNullable<ListWorkData['query']>;
 
 /**
  * The narrow reads of a project's work list (qits-5108), in place of the whole list (every item,

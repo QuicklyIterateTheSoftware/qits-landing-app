@@ -13,7 +13,7 @@ import {
  */
 export const testWorkLink: ValueProvider = {
   provide: QITS_WORK_LINK,
-  useValue: ((project, qualifiedId) => ({
-    href: qitsWorkDetailPath(project, qualifiedId),
+  useValue: ((_project, qualifiedId) => ({
+    href: qitsWorkDetailPath(qualifiedId),
   })) satisfies QitsWorkLinkFactory,
 };

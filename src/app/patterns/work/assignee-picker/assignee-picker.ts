@@ -21,7 +21,6 @@ import {
   sourceMark,
 } from '@qits/angular';
 import { USER_SUBJECTS } from '$core/idp/user-subjects.operations';
-import { SelectedProject } from '$core/projects/selected-project';
 import { agentHolderName, asAssignee, sameAssignee, type Assignee } from '$core/work/assignees';
 import { identifierOf } from '$core/workspaces/agent-labels';
 import { projectOfAgent } from '$core/workspaces/agent-lists';
@@ -235,10 +234,11 @@ export class AssigneePicker {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly selected = inject(SelectedProject);
 
   /** Who is chosen; null for nobody. */
   readonly value = model.required<Assignee | null>();
+  /** The slug of the item's project: its agents are listed first, apart from the others'. */
+  readonly project = input.required<string | undefined>();
   /** Who holds the item now, as it was read; null for nobody, or for a new item. */
   readonly present = input<Assignee | null>(null);
   /** Why the service refused the chosen holder, in its words. */
@@ -276,10 +276,10 @@ export class AssigneePicker {
     ),
   );
   private readonly allAgents = computed(() =>
-    this.liveAgents().filter((agent) => projectOfAgent(agent) === this.selected.slug()),
+    this.liveAgents().filter((agent) => projectOfAgent(agent) === this.project()),
   );
   private readonly allOthers = computed(() =>
-    this.liveAgents().filter((agent) => projectOfAgent(agent) !== this.selected.slug()),
+    this.liveAgents().filter((agent) => projectOfAgent(agent) !== this.project()),
   );
 
   protected readonly users = computed(() =>

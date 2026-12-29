@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { BOARD_COLUMNS } from '$core/work/work-statuses';
 import { withLeaving, type RowState } from '$core/work/leaving';
-import { WorkReorders, type WorkMove } from '$core/work/work-reorder';
+import { workAnchor, WorkReorders, type WorkMove } from '$core/work/work-reorder';
 import type { WorkNode } from '$core/work/work-tree';
 import { Board, type BoardColumnSpec } from '$ui/components/board/board';
 import { SelectionHighlight } from '$ui/components/highlight/highlight';
@@ -65,6 +65,7 @@ export function columnCounts(tree: readonly WorkNode[]): readonly number[] {
       gutter
       uiReorderList
       reorderLabel="Board"
+      [reorderAllows]="allows"
       (reordered)="move($event)"
     >
       @for (row of rows(); track row.node.entry.qualifiedId) {
@@ -102,6 +103,13 @@ export class KanbanBoard {
   });
 
   protected readonly reorders = inject(WorkReorders);
+
+  /** Whether a drop is offered: only next to an item of the same project (`workAnchor`, qits-5892). */
+  protected readonly allows = (from: number, to: number): boolean =>
+    !!workAnchor(
+      this.rows().map((row) => row.node),
+      { from, to },
+    );
 
   /** A drop among the drawn items, the leaving ones included: they are still on the board. */
   protected move(move: WorkMove): void {

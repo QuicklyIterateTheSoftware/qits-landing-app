@@ -179,10 +179,7 @@ function when(instant: string | null | undefined): string {
                         <a
                           class="font-mono text-accent no-underline hover:underline"
                           [qitsExit]="opening.releaseRequest"
-                          [exitParams]="{
-                            slug: event.projectSlug ?? '',
-                            requestId: event.itemRef ?? '',
-                          }"
+                          [exitParams]="{ requestId: event.itemRef ?? '' }"
                           [fieldOf]="event"
                           qitsField="itemRef"
                           >{{ event.itemRef }}</a
@@ -191,7 +188,7 @@ function when(instant: string | null | undefined): string {
                         <a
                           class="font-mono text-accent no-underline hover:underline"
                           [qitsExit]="opening.workItem"
-                          [exitParams]="{ slug: event.projectSlug ?? '', id: event.itemRef ?? '' }"
+                          [exitParams]="{ id: event.itemRef ?? '' }"
                           [exitFragment]="fragment(event)"
                           [fieldOf]="event"
                           qitsField="itemRef"
@@ -270,8 +267,8 @@ export class DeskPage {
    * comment the line came from when it names one.
    */
   protected readonly opening = outcomes('open-desk-line', {
-    releaseRequest: exit('projects/:slug/releases/requests/:requestId'),
-    workItem: exit('projects/:slug/work/detail/:id'),
+    releaseRequest: exit('releases/requests/:requestId'),
+    workItem: exit('work/detail/:id'),
   });
 
   /** Whether the desk agent's dialog is open (qits-2495). */

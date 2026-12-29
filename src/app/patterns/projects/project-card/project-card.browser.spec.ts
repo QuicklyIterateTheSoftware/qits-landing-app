@@ -43,7 +43,7 @@ describe('ProjectCard (screenshots)', () => {
       providers: [
         provideRouter([
           { path: 'projects/:slug', children: [] },
-          { path: 'projects/:slug/work', children: [] },
+          { path: 'work', children: [] },
           { path: 'projects/:slug/components', children: [] },
         ]),
         provideHttpClient(),

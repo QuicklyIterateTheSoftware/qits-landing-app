@@ -7,7 +7,6 @@ import {
   input,
   LOCALE_ID,
 } from '@angular/core';
-import { SelectedProject } from '$core/projects/selected-project';
 import { QitsEntity, QitsField, type QitsFieldMark, type QitsResourceRef } from '@qits/angular';
 import { valueMarks } from '$core/marks/value-marks';
 import type { EntityDetail, WorkThread } from '$core/work/work-detail.consumes';
@@ -57,8 +56,8 @@ export class TaskDetail {
     return read.hasValue() ? read.value() : undefined;
   });
 
-  /** The project's slug: the work ids the text names link with their briefs (qits-1898). */
-  protected readonly slug = inject(SelectedProject).slug;
+  /** The item's own project's slug: the work ids the text names link with their briefs (qits-1898). */
+  readonly slug = input.required<string>();
 
   private readonly locale = inject(LOCALE_ID);
 

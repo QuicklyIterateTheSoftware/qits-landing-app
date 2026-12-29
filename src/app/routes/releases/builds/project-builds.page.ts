@@ -13,8 +13,9 @@ import {
 } from '@qits/angular';
 import { followChanged, readSettled } from '$core/events/live-changes';
 import { isAway } from '$core/events/live-subjects';
+import { projectQuery, ProjectScope } from '$core/projects/project-scope';
 import { SelectedProject } from '$core/projects/selected-project';
-import { followProject } from '$core/release/release-live';
+import { followProjects } from '$core/release/release-live';
 import { aboutProjectSteps, RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import type { ProjectReleaseSteps, ReleaseStepRow } from '$core/release/release-steps.consumes';
 import { PROJECT_RELEASE_STEPS } from '$core/release/release-steps.operations';
@@ -42,6 +43,8 @@ import {
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import { loadState } from '$core/resources/load-state';
 import { ticking } from '$core/time/clock';
+import { ProjectFilter } from '$patterns/projects/project-filter/project-filter';
+import { ProjectTag } from '$patterns/projects/project-tag/project-tag';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
@@ -55,13 +58,13 @@ const NO_STEPS: ProjectReleaseSteps = {
 };
 
 /**
- * The open project's builds, at `/projects/<slug>/releases/builds` (qits-3953, replacing the CI
+ * The open project's builds, at `/releases/builds` (qits-3953, replacing the CI
  * pages qits-3382 removed): every step run of its release requests across its repositories, as
  * qits-release runs them. Running now, then Next (`#1`, `#2`, … : the order qits-system grants
  * the release leases), then Waiting (each with the reason it waits), then Stopped (the steps of a
  * request that does not move by itself, a REJECTED one, each with its request's reason:
  * qits-3973), then the newest finished. The
- * order is the service's (`listProjectReleaseSteps`); the page only cuts it into its groups
+ * order is the service's (`listReleaseSteps`); the page only cuts it into its groups
  * (`stepSections`) and never sorts.
  *
  * Each row: the step's state, its place (`#n`), phase and step (opening the step's page with its
@@ -71,18 +74,19 @@ const NO_STEPS: ProjectReleaseSteps = {
  * holds, when it was queued, started and ended, how long it ran against what it usually takes, how
  * many tests it ran (`ui-test-count`, qits-5228), and what the queue predicts; then why it waits, or how it ended (exit code, OOM, failure).
  *
- * The filters are the query, sent to the service as they are: `?state=` (a group, `LIVE`, or
+ * "Project" (`app-project-filter`, qits-5892) chooses whose steps it shows, all projects' by default,
+ * in one queue and one read; a row then says its project. The other filters are the query, sent to the service as they are: `?state=` (a group, `LIVE`, or
  * `FAILED`), `?repository=` (a name), `?request=` (a qualified id; the request page's Builds link
  * sets it). A change writes the URL, so a filter can be bookmarked and Back undoes it.
  *
- * States: loading, a failed read with Retry, "Nothing has run in this project yet", and "No step
+ * States: loading, a failed read with Retry, "Nothing has run yet", and "No step
  * matches" with a link that clears the filters.
  *
- * Staleness (qits-5566): the project's live stream of qits-release names the requests that changed
+ * Staleness (qits-5566): the projects' live stream of qits-release names the requests that changed
  * → the steps, at most every 2 s, and once when the stream is ready again (`followChanged`); with
  * `?request=` only that one counts. While there is no stream (`isAway`): `RELEASE_STEP_EVENTS` (`ReleaseRequestStepChanged`,
  * `ReleaseRequestStateChanged`, `ReleaseRequestChanged`, with or without the `shadow.` prefix)
- * naming the open project (`aboutProjectSteps`) → the steps, debounced 1 s. The page's clock
+ * naming one of the projects (`aboutProjectSteps`) → the steps, debounced 1 s. The page's clock
  * moves (`ticking`) once a second while a step is live, for the elapsed times and the predictions.
  * No event tells a running step's test count: while one runs that may have tests, the running steps
  * alone are read every 10 s for it (`liveStepTests`).
@@ -94,6 +98,8 @@ const NO_STEPS: ProjectReleaseSteps = {
     Chip,
     LoadFailure,
     PageLayoutComponent,
+    ProjectFilter,
+    ProjectTag,
     QitsEntity,
     QitsEntityList,
     QitsExit,
@@ -107,10 +113,11 @@ const NO_STEPS: ProjectReleaseSteps = {
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Builds">
         <p class="mt-0 mb-4 text-sm text-fg-soft">
-          Every step of this project’s release requests, in the order they run: what runs now, what
-          runs next, what waits and why, and what finished last. The preparer is one container per
-          node that checks out code and runs the platform’s own steps for every request.
+          Every step of the release requests, in the order they run: what runs now, what runs next,
+          what waits and why, and what finished last. The preparer is one container per node that
+          checks out code and runs the platform’s own steps for every request.
         </p>
+        <app-project-filter class="mb-4" />
         <div class="mb-3 flex flex-wrap items-center gap-2 text-sm" role="search">
           <nav class="flex flex-wrap gap-1" aria-label="State">
             @for (option of states; track option.key) {
@@ -157,9 +164,9 @@ const NO_STEPS: ProjectReleaseSteps = {
           }
         </div>
         <ui-load-failure
-          message="This project’s builds could not be read."
-          [class.hidden]="state() !== 'error'"
-          (retry)="steps.reload()"
+          message="The builds could not be read."
+          [class.hidden]="state() !== 'error' || scope.unknown().length"
+          (retry)="retry()"
         />
         <ui-spinner [state]="state()" class="min-h-48" [class.hidden]="state() === 'error'">
           <div class="flex flex-col gap-6" [qitsEntityList]="steps">
@@ -210,7 +217,7 @@ const NO_STEPS: ProjectReleaseSteps = {
                           <a
                             class="font-semibold wrap-anywhere text-accent no-underline hover:underline"
                             [qitsExit]="opening.step"
-                            [exitParams]="{ slug: slug(), stepRunId: '' + step.id }"
+                            [exitParams]="{ stepRunId: '' + step.id }"
                             [fieldOf]="step"
                             [qitsField]="marks.title"
                             >{{ step.phase }} · {{ step.step }}</a
@@ -226,11 +233,16 @@ const NO_STEPS: ProjectReleaseSteps = {
                           <a
                             class="font-mono text-xs text-accent no-underline hover:underline"
                             [qitsExit]="requesting.request"
-                            [exitParams]="{ slug: slug(), requestId: ref(step) }"
+                            [exitParams]="{ requestId: ref(step) }"
                             [fieldOf]="step"
                             [qitsField]="marks.request"
                             >{{ ref(step) }}</a
                           >
+                          <app-project-tag
+                            [fieldOf]="step"
+                            qitsField="projectSlug"
+                            [slug]="step.projectSlug"
+                          />
                           <span
                             class="text-xs wrap-anywhere text-fg-soft"
                             [fieldOf]="step"
@@ -340,7 +352,7 @@ const NO_STEPS: ProjectReleaseSteps = {
             [class]="state() === 'loaded' && !any() && !isFiltered() ? 'block' : 'hidden'"
             data-empty
           >
-            Nothing has run in this project yet.
+            Nothing has run yet.
           </p>
           <p
             class="m-0 px-3 py-8 text-center text-sm text-fg-muted"
@@ -363,25 +375,18 @@ const NO_STEPS: ProjectReleaseSteps = {
 })
 export class ProjectBuildsPage {
   private readonly selected = inject(SelectedProject);
+  protected readonly scope = inject(ProjectScope);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   /** A step's page, with its log. */
   protected readonly opening = outcomes('open-release-step', {
-    step: exit('projects/:slug/releases/builds/:stepRunId'),
+    step: exit('releases/builds/:stepRunId'),
   });
   /** A step's request. */
   protected readonly requesting = outcomes('open-build-request', {
-    request: exit('projects/:slug/releases/requests/:requestId'),
+    request: exit('releases/requests/:requestId'),
   });
-
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
-
-  /** The open project's slug, in the browser only: the read waits for it. */
-  private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.slug : undefined,
-  );
 
   private readonly query = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,
@@ -391,21 +396,20 @@ export class ProjectBuildsPage {
   protected readonly filters = computed(() => stepFiltersOf(this.query()));
   protected readonly isFiltered = computed(() => filtered(this.filters()));
 
-  /** The project's live stream. */
-  private readonly stream = followProject(() => this.projectId());
+  /** The projects' one live stream. */
+  private readonly stream = followProjects(this.scope.asked);
 
-  /** The project's steps, as the filters ask; read again after a step or request changed. */
+  /** The projects' steps in one read, as the filters ask; read again after a step or request changed. */
   protected readonly steps = qitsResource(
     readSettled(PROJECT_RELEASE_STEPS, () => this.stream()),
     () => {
-      const projectId = this.projectId();
-      if (!projectId) return undefined;
-      return { path: { projectId }, query: stepQueryOf(this.filters()) };
+      const projects = this.scope.asked();
+      return projects && { query: { ...projectQuery(projects), ...stepQueryOf(this.filters()) } };
     },
     {
       refreshOn: {
         names: RELEASE_STEP_EVENTS,
-        when: (event) => isAway(this.stream()) && aboutProjectSteps(event, this.projectId()),
+        when: (event) => isAway(this.stream()) && aboutProjectSteps(event, this.scope.asked()),
       },
     },
   );
@@ -449,13 +453,22 @@ export class ProjectBuildsPage {
     shown: this.answer,
     active: () => (this.answer().steps ?? []).some(countsTests),
     read: async () => {
-      const projectId = this.projectId();
+      const projects = this.scope.asked();
       const { repository, request } = stepQueryOf(this.filters());
-      return projectId ? readRunningSteps(projectId, { repository, request }) : undefined;
+      return projects && readRunningSteps(projects, { repository, request });
     },
   });
 
-  protected readonly state = computed((): LoadState => loadState(this.steps));
+  protected readonly state = computed((): LoadState => {
+    const scope = this.scope.state();
+    return scope === 'loaded' ? loadState(this.steps) : scope;
+  });
+
+  /** Reads again what failed: the project list, which the page waits for, or the steps. */
+  protected retry(): void {
+    if (this.selected.listState() === 'error') this.selected.projects.reload();
+    else this.steps.reload();
+  }
 
   /**
    * The counts line: `1 running · 2 next · 3 waiting · 10 finished`, with `· 2 stopped` after

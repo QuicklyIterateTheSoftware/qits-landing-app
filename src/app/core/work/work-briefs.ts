@@ -159,9 +159,9 @@ export function qitsWorkExit<P extends string>(
 /** Maps an item — its project as the reference was given it, and its qualified id — to its link. */
 export type QitsWorkLinkFactory = (project: string, qualifiedId: string) => QitsWorkLink;
 
-/** `/projects/<slug>/work/detail/<qualifiedId>`: a work item's page. */
-export function qitsWorkDetailPath(project: string, qualifiedId: string): string {
-  return `/projects/${encodeURIComponent(project)}/work/detail/${encodeURIComponent(qualifiedId)}`;
+/** `/work/detail/<qualifiedId>`: a work item's page. */
+export function qitsWorkDetailPath(qualifiedId: string): string {
+  return `/work/detail/${encodeURIComponent(qualifiedId)}`;
 }
 
 /**
@@ -170,7 +170,7 @@ export function qitsWorkDetailPath(project: string, qualifiedId: string): string
  */
 export const QITS_WORK_LINK = new InjectionToken<QitsWorkLinkFactory>('QITS_WORK_LINK', {
   providedIn: 'root',
-  factory: () => (project, qualifiedId) => ({ href: qitsWorkDetailPath(project, qualifiedId) }),
+  factory: () => (_project, qualifiedId) => ({ href: qitsWorkDetailPath(qualifiedId) }),
 });
 
 /**
@@ -195,14 +195,14 @@ export const workBriefSource: QitsWorkBriefSource = async (project, ids) => {
 };
 
 /**
- * A work reference leads to the item's page in this app: `/projects/<slug>/work/detail/<id>`, as
+ * A work reference leads to the item's page in this app: `/work/detail/<id>`, as
  * the exit `open-work-ref:opened` (qits-2042).
  */
 export const workLink: FactoryProvider = {
   provide: QITS_WORK_LINK,
   useFactory: (): QitsWorkLinkFactory => {
-    const refs = outcomes('open-work-ref', { opened: exit('projects/:slug/work/detail/:id') });
-    return (slug, id) => qitsWorkExit(refs.opened, { slug, id });
+    const refs = outcomes('open-work-ref', { opened: exit('work/detail/:id') });
+    return (_slug, id) => qitsWorkExit(refs.opened, { id });
   },
 };
 

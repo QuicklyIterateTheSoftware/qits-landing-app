@@ -48,7 +48,7 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
  * (`IDEA`): its logical id, its derived status, whether it is archived (and why), its description
  * (Markdown), the idea enabling it (a link, with a hint when that idea is archived), the ideas it
  * enables, and the work naming it as its inspiration, each linked to its page
- * (`/projects/<slug>/work/detail/<qualified id>`; an idea by its logical id, or its id where the
+ * (`/work/detail/<qualified id>`; an idea by its logical id, or its id where the
  * answer carries none).
  *
  * Its actions: Edit (`detail/<id>/edit`); Archive, which asks for the reason the service requires
@@ -245,7 +245,7 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
                       <a
                         class="font-mono whitespace-nowrap text-accent no-underline hover:underline"
                         [qitsExit]="inspiredWork.open"
-                        [exitParams]="{ slug: slug(), id: work.qualifiedId ?? '' }"
+                        [exitParams]="{ id: work.qualifiedId ?? '' }"
                         data-work-item
                         [fieldOf]="work"
                         qitsField="qualifiedId"
@@ -291,7 +291,7 @@ export class IdeaPage {
   });
   /** A work item under "Inspired work": the item's page. */
   protected readonly inspiredWork = outcomes('open-inspired-work', {
-    open: exit('projects/:slug/work/detail/:id'),
+    open: exit('work/detail/:id'),
   });
   /** Edit: the idea's edit form. */
   private readonly editing = outcomes('open-idea-edit', {

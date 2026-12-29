@@ -101,7 +101,7 @@ import { Tag } from '$ui/components/tag/tag';
               <a
                 class="min-w-56 flex-1 text-fg no-underline wrap-anywhere hover:underline"
                 [qitsExit]="openingItem.open"
-                [exitParams]="{ slug: item.projectSlug ?? '', id: item.qualifiedId ?? '' }"
+                [exitParams]="{ id: item.qualifiedId ?? '' }"
               >
                 <span
                   class="mr-1 font-mono text-xs text-fg-muted"
@@ -164,7 +164,7 @@ import { Tag } from '$ui/components/tag/tag';
                 <a
                   class="font-mono text-xs text-fg no-underline hover:underline"
                   [qitsExit]="openingRequest.open"
-                  [exitParams]="{ slug, requestId: request.qualifiedId ?? '' }"
+                  [exitParams]="{ requestId: request.qualifiedId ?? '' }"
                   [fieldOf]="request"
                   qitsField="qualifiedId"
                   >{{ request.qualifiedId }}</a
@@ -248,11 +248,11 @@ export class AgentOverviewPage {
   protected readonly active = inject(ActiveAgents);
 
   protected readonly openingItem = outcomes('open-agent-assigned-item', {
-    open: exit('projects/:slug/work/detail/:id'),
+    open: exit('work/detail/:id'),
   });
 
   protected readonly openingRequest = outcomes('open-agent-release-request', {
-    open: exit('projects/:slug/releases/requests/:requestId'),
+    open: exit('releases/requests/:requestId'),
   });
 
   private readonly assigneeId = computed(() => this.open.agent()?.agentId ?? undefined);

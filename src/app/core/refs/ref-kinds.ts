@@ -82,7 +82,7 @@ export class RefKinds {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   private readonly pages = outcomes('open-text-ref', {
-    releaseRequest: exit('projects/:slug/releases/requests/:requestId'),
+    releaseRequest: exit('releases/requests/:requestId'),
     idea: exit('projects/:slug/ideas/detail/:ideaId'),
     desk: exit('desk'),
     repository: exit('projects/:slug/components/:repo'),

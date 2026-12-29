@@ -35,7 +35,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
           <a
             class="text-accent"
             [qitsExit]="opening.releaseRequest"
-            [exitParams]="{ slug: subject().project!, requestId: subject().id! }"
+            [exitParams]="{ requestId: subject().id! }"
             [fieldOf]="wait()"
             [qitsField]="{
               derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
@@ -47,7 +47,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
           <a
             class="text-accent"
             [qitsExit]="opening.workItem"
-            [exitParams]="{ slug: subject().project!, id: subject().id! }"
+            [exitParams]="{ id: subject().id! }"
             [fieldOf]="wait()"
             [qitsField]="{
               derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
@@ -59,7 +59,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
           <a
             class="text-accent"
             [qitsExit]="opening.step"
-            [exitParams]="{ slug: subject().project!, stepRunId: subject().id! }"
+            [exitParams]="{ stepRunId: subject().id! }"
             [fieldOf]="wait()"
             [qitsField]="{ derived: ['subjectKind', 'subjectRef', 'label'] }"
             >{{ subject().text }}</a
@@ -69,7 +69,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
           <a
             class="text-accent"
             [qitsExit]="opening.comments"
-            [exitParams]="{ slug: subject().project!, id: subject().id! }"
+            [exitParams]="{ id: subject().id! }"
             [fieldOf]="wait()"
             [qitsField]="{
               derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
@@ -120,10 +120,10 @@ export class AgentWaitLine {
 
   /** A wait's subject, one exit per kind that has a page here (epic qits-2000). */
   protected readonly opening = outcomes('open-agent-wait', {
-    releaseRequest: exit('projects/:slug/releases/requests/:requestId'),
-    workItem: exit('projects/:slug/work/detail/:id'),
-    comments: exit('projects/:slug/work/detail/:id'),
-    step: exit('projects/:slug/releases/builds/:stepRunId'),
+    releaseRequest: exit('releases/requests/:requestId'),
+    workItem: exit('work/detail/:id'),
+    comments: exit('work/detail/:id'),
+    step: exit('releases/builds/:stepRunId'),
   });
 
   protected readonly subject = computed(() => waitSubject(this.wait(), this.waits.context()));

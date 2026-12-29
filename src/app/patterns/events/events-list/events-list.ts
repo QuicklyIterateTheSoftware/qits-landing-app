@@ -289,7 +289,7 @@ const NO_NAMES: EventNames = { names: [] };
                         <a
                           class="font-mono text-accent no-underline hover:underline"
                           [qitsExit]="opening.releaseRequest"
-                          [exitParams]="{ slug: slug(), requestId: requestIdOf(subject) }"
+                          [exitParams]="{ requestId: requestIdOf(subject) }"
                           >{{ subject.label }}</a
                         >
                       }
@@ -297,7 +297,7 @@ const NO_NAMES: EventNames = { names: [] };
                         <a
                           class="font-mono text-accent no-underline hover:underline"
                           [qitsExit]="opening.workItem"
-                          [exitParams]="{ slug: slug(), id: workIdOf(subject) }"
+                          [exitParams]="{ id: workIdOf(subject) }"
                           >{{ subject.label }}</a
                         >
                       }
@@ -360,8 +360,8 @@ export class EventsList {
 
   /** A release request or a work item a row names: its page. */
   protected readonly opening = outcomes('open-project-event-subject', {
-    releaseRequest: exit('projects/:slug/releases/requests/:requestId'),
-    workItem: exit('projects/:slug/work/detail/:id'),
+    releaseRequest: exit('releases/requests/:requestId'),
+    workItem: exit('work/detail/:id'),
   });
 
   /** A row's event: its own page (qits-2338). */

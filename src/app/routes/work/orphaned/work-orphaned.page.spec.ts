@@ -33,7 +33,7 @@ describe('WorkOrphanedPage', () => {
     events = new Subject<DomainEvent>();
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'projects/:slug/work/orphaned', component: WorkOrphanedPage }]),
+        provideRouter([{ path: 'work/orphaned', component: WorkOrphanedPage }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),

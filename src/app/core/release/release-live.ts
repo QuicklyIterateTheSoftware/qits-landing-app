@@ -1,5 +1,6 @@
 import { computed, signal, type Signal } from '@angular/core';
 import type { LiveFrame, LiveReader } from '$core/events/live-stream';
+import { projectQuery, type ProjectSet } from '$core/projects/project-scope';
 import { followSubject, idsOf, LiveChanges, type Followed } from '$core/events/live-subjects';
 import type {
   ReleaseRequestAutomationDto,
@@ -108,7 +109,8 @@ const isLiveKind = (kind: string): kind is LiveKind =>
   kind === 'request' || kind === 'step' || kind === 'automation';
 
 /**
- * Which of a project's release requests changed, as its live stream tells it (`?project=`): the
+ * Which release requests of some projects changed, as one live stream tells it (`?project=`,
+ * repeated; without it, of all): the
  * qualified ids of the requests that changed, or whose place in the queue moved.
  */
 export type ProjectLive = LiveChanges<string>;
@@ -130,15 +132,22 @@ export function followRequest(
   );
 }
 
-/** Follows the project `slug` names, as {@link followRequest} does a request. */
-export function followProject(
-  slug: () => string | undefined,
+/**
+ * Follows the requests of `projects` (none named: of all) on one stream, as {@link followRequest} does
+ * a request. Readers of the same projects share it.
+ */
+export function followProjects(
+  projects: () => ProjectSet | undefined,
 ): Signal<Followed<ProjectLive> | undefined> {
-  return followSubject(slug, (streams, name) =>
-    streams.subject(
-      'release',
-      `${RELEASE_LIVE_PATH}?project=${encodeURIComponent(name)}`,
-      () => new LiveChanges(idsOf('requests')),
-    ),
+  const path = () => {
+    const named = projects();
+    if (!named) return undefined;
+    const query = new URLSearchParams(
+      (projectQuery(named).project ?? []).map((slug) => ['project', slug]),
+    );
+    return query.size ? `${RELEASE_LIVE_PATH}?${query}` : RELEASE_LIVE_PATH;
+  };
+  return followSubject(path, (streams, address) =>
+    streams.subject('release', address, () => new LiveChanges(idsOf('requests'))),
   );
 }

@@ -63,9 +63,9 @@ describe('ProjectBuildsPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
-          { path: 'projects/:slug/releases/builds', component: ProjectBuildsPage },
-          { path: 'projects/:slug/releases/builds/:stepRunId', children: [] },
-          { path: 'projects/:slug/releases/requests/:requestId', children: [] },
+          { path: 'releases/builds', component: ProjectBuildsPage },
+          { path: 'releases/builds/:stepRunId', children: [] },
+          { path: 'releases/requests/:requestId', children: [] },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),

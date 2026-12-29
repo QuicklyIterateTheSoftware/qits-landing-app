@@ -1,18 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { sourceMark } from '@qits/angular';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { PROJECT_RELEASE_REQUESTS } from '$core/projects/projects.operations';
 import { liveStepTests, readRunningSteps } from '$core/release/live-step-tests';
 import { placementCountsTests } from '$core/release/step-tests';
+import { ProjectScope } from '$core/projects/project-scope';
 import { SelectedProject } from '$core/projects/selected-project';
+import { ProjectFilter } from '$patterns/projects/project-filter/project-filter';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner } from '$ui/components/spinner/spinner';
 import { ReleaseRequestRow } from '$patterns/release-requests/release-request-row/release-request-row';
 
 /**
- * The open project's release requests, at `/projects/<slug>/releases/requests`: everything still
- * open across its repositories, then the last few finalized, in the order qits-release answers them
+ * The release requests of all projects, or of those "Project" (`app-project-filter`, qits-5892)
+ * chooses, at `/releases/requests`: everything still open across their repositories, then the last few finalized, in the order qits-release answers them
  * (qits-3953): what runs now, what runs next, what waits, then the ended ones, newest first. The
  * page keeps that order and never sorts. A request is open until its release is finalized, so a
  * released row is still in flight.
@@ -32,24 +34,25 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
  * live stream (the page asks for their places, `showPlaces`), or by events without one. The page
  * subscribes no second time. A refresh keeps
  * the rows on show (no spinner). No event tells how many tests a running step ran (qits-5228): while
- * a request runs a step that may have tests, the page reads the project's running steps alone every
+ * a request runs a step that may have tests, the page reads the running steps alone every
  * 10 s for it (`liveStepTests`), never the requests.
  */
 @Component({
   selector: 'app-release-requests-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LoadFailure, PageLayoutComponent, ReleaseRequestRow, Spinner],
+  imports: [LoadFailure, PageLayoutComponent, ProjectFilter, ReleaseRequestRow, Spinner],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Release Requests">
         <p class="mt-0 mb-4 text-sm text-fg-soft">
-          The open requests plus the last finalized ones, across all of this project’s repositories,
-          in the order they run. A request stays open until its release is finalized.
+          The open requests plus the last finalized ones, across all repositories, in the order they
+          run. A request stays open until its release is finalized.
         </p>
+        <app-project-filter class="mb-4" />
         <ui-load-failure
-          message="This project’s release requests could not be read."
-          [class.hidden]="state() !== 'error'"
+          message="The release requests could not be read."
+          [class.hidden]="state() !== 'error' || scope.unknown().length"
           (retry)="retry()"
         />
         <ui-spinner [state]="state()" class="min-h-48" [class.hidden]="state() === 'error'">
@@ -58,7 +61,6 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
               <li
                 app-release-request-row
                 [request]="request"
-                [slug]="slug()"
                 [liveTests]="liveTests().get(request.placement?.stepRunId ?? 0)"
               ></li>
             }
@@ -67,7 +69,7 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
             class="m-0 px-3 py-8 text-center text-sm text-fg-muted"
             [class]="state() === 'loaded' && requests().length === 0 ? 'block' : 'hidden'"
           >
-            Nothing is open in this project, and no release has been finalized recently.
+            Nothing is open, and no release has been finalized recently.
           </p>
         </ui-spinner>
       </app-page-layout>
@@ -76,9 +78,8 @@ import { ReleaseRequestRow } from '$patterns/release-requests/release-request-ro
 })
 export class ReleaseRequestsPage {
   private readonly selected = inject(SelectedProject);
+  protected readonly scope = inject(ProjectScope);
   private readonly shared = inject(ProjectReleaseRequests);
-
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
 
   /** The read the list shows, as its data mark names it. */
   protected readonly source = sourceMark(PROJECT_RELEASE_REQUESTS);
@@ -92,8 +93,8 @@ export class ReleaseRequestsPage {
     shown: this.requests,
     active: () => this.requests().some((request) => placementCountsTests(request.placement)),
     read: async () => {
-      const projectId = this.selected.project()?.slug;
-      return projectId ? readRunningSteps(projectId) : undefined;
+      const projects = this.scope.asked();
+      return projects && readRunningSteps(projects);
     },
   });
 
@@ -101,8 +102,9 @@ export class ReleaseRequestsPage {
     inject(DestroyRef).onDestroy(this.shared.showPlaces());
   }
 
-  /** Reads the list again after a failed read. */
+  /** Reads again what failed: the project list, which the read waits for, or the requests. */
   protected retry(): void {
-    this.shared.resource.reload();
+    if (this.selected.listState() === 'error') this.selected.projects.reload();
+    else this.shared.resource.reload();
   }
 }

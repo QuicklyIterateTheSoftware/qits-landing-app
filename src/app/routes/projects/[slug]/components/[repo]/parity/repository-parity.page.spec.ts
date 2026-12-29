@@ -42,8 +42,8 @@ describe('RepositoryParityPage', () => {
       providers: [
         provideRouter([
           { path: 'projects/:slug/components/:repo/parity', component: RepositoryParityPage },
-          { path: 'projects/:slug/work/detail/:id', component: Stub },
-          { path: 'projects/:slug/releases/requests/:requestId', component: Stub },
+          { path: 'work/detail/:id', component: Stub },
+          { path: 'releases/requests/:requestId', component: Stub },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),

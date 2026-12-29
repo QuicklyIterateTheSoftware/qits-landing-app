@@ -296,7 +296,7 @@ const FIELD =
           <a
             class="inline-block max-w-full font-mono break-words text-accent hover:underline"
             [qitsExit]="opening.releaseRequest"
-            [exitParams]="{ slug: project, requestId: counting(set) }"
+            [exitParams]="{ requestId: counting(set) }"
             >{{ counting(set) }}</a
           >
           @if (project !== request().projectSlug) {
@@ -345,7 +345,7 @@ export class DeploymentAutoStart {
 
   /** Where what it waits for is shown. */
   protected readonly opening = outcomes('open-auto-resolve-condition', {
-    releaseRequest: exit('projects/:slug/releases/requests/:requestId'),
+    releaseRequest: exit('releases/requests/:requestId'),
     toggle: exit('toggles/:slug'),
   });
 

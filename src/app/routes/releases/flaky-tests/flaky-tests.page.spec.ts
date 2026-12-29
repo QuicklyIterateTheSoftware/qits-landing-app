@@ -32,9 +32,9 @@ describe('FlakyTestsPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
-          { path: 'projects/:slug/releases/flaky-tests', component: FlakyTestsPage },
-          { path: 'projects/:slug/work/detail/:id', component: Stub },
-          { path: 'projects/:slug/releases/requests/:requestId', component: Stub },
+          { path: 'releases/flaky-tests', component: FlakyTestsPage },
+          { path: 'work/detail/:id', component: Stub },
+          { path: 'releases/requests/:requestId', component: Stub },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),

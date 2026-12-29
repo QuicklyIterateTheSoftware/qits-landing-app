@@ -53,7 +53,7 @@ import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 
 /**
- * The Workers tab, at `/projects/<slug>/work/workers` (qits-5552): the platform's workers, the agents
+ * The Workers tab, at `/work/workers` (qits-5552): the platform's workers, the agents
  * that do tickets by themselves, and the queue that gives them tickets. Both serve every project, so
  * the page is the same below each one.
  *

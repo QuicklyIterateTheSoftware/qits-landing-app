@@ -1,5 +1,6 @@
-import { mayBeProject } from '$core/events/project-ref';
+import { someMayBeIn } from '$core/events/project-ref';
 import { payloadField, payloadIds, type WithPayload } from '$core/events/refresh-on';
+import type { ProjectSet } from '$core/projects/project-scope';
 import { mayNameRequest } from '$core/projects/release-request-events';
 
 /**
@@ -39,13 +40,13 @@ export function isStepChange(event: WithPayload): boolean {
 }
 
 /**
- * Whether `event` is one of {@link RELEASE_STEP_EVENTS} and is, or may be, about `project` (its
- * slug): a step's event whose publisher could not read its request names no project, and counts.
+ * Whether `event` is one of {@link RELEASE_STEP_EVENTS} and is, or may be, about one of `projects`
+ * (none named: any; undefined: nothing is read): a step's event whose publisher could not read its request names no project, and counts.
  */
-export function aboutProjectSteps(event: WithPayload, project: string | undefined): boolean {
-  if (!project || !RELEASE_STEP_EVENTS.includes(event.name ?? '')) return false;
+export function aboutProjectSteps(event: WithPayload, projects: ProjectSet | undefined): boolean {
+  if (!projects || !RELEASE_STEP_EVENTS.includes(event.name ?? '')) return false;
   const named = payloadIds(event).project;
-  return named === undefined || mayBeProject(named, project);
+  return named === undefined || someMayBeIn([named], projects);
 }
 
 /**

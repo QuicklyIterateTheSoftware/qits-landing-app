@@ -1,6 +1,7 @@
 import { QitsApiError } from '@qits/angular';
-import { mayNameProject } from '$core/events/project-ref';
+import { mayNameOneOf } from '$core/events/project-ref';
 import type { WithPayload } from '$core/events/refresh-on';
+import type { ProjectSet } from '$core/projects/project-scope';
 
 /** qits-projects' events that can change which work is orphaned: each names the item's project. */
 const WORK_ITEM_EVENTS: readonly string[] = [
@@ -16,12 +17,12 @@ const HOLDER_EVENTS: readonly string[] = ['AgentObsolete', 'AgentRemoved', 'User
 export const ORPHANED_WORK_EVENTS: readonly string[] = [...WORK_ITEM_EVENTS, ...HOLDER_EVENTS];
 
 /**
- * Whether one of {@link ORPHANED_WORK_EVENTS} can change the orphaned work of `project` (its slug). The end of
- * a holder names no project, so it counts for every one.
+ * Whether one of {@link ORPHANED_WORK_EVENTS} can change the orphaned work of `projects` (none named: of all;
+ * undefined: nothing is read). The end of a holder names no project, so it counts for every one.
  */
-export function changesOrphanedWork(event: WithPayload, project: string | undefined): boolean {
-  if (!project) return false;
-  return HOLDER_EVENTS.includes(event.name ?? '') || mayNameProject(event, project);
+export function changesOrphanedWork(event: WithPayload, projects: ProjectSet | undefined): boolean {
+  if (!projects) return false;
+  return HOLDER_EVENTS.includes(event.name ?? '') || mayNameOneOf(event, projects);
 }
 
 /**

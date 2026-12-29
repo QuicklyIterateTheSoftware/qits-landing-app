@@ -6,7 +6,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { WorkList } from '$patterns/work/work-list/work-list';
 
 /**
- * A project's finished work, at `/projects/<slug>/work/archive`: everything in a final state (Done
+ * A project's finished work, at `/work/archive`: everything in a final state (Done
  * or Dropped), nested as on the board, in the same groups the backlog uses. The one work page that
  * reads the closed items (`SelectedWork.wantClosed`, the whole list, qits-5108), while it shows.
  */

@@ -15,7 +15,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { exit, outcomes, QitsExit, type ExitOutcome } from '@qits/angular';
-import { SelectedProject } from '$core/projects/selected-project';
+import { ProjectScope } from '$core/projects/project-scope';
 import { AssigneeFilter } from '$core/work/assignee-filter';
 import { InProgressViewStore, type InProgressView } from '$core/work/in-progress-view';
 import { SelectedWork } from '$core/work/selected-work';
@@ -24,6 +24,8 @@ import { WORK_SOURCE } from '$core/work/work-marks';
 import { WORK_TABS } from '$core/work/work-tabs';
 import { WorkspaceActivity } from '$core/workspaces/workspace-activity';
 import { AssigneeToggles } from '$patterns/work/assignee-toggles/assignee-toggles';
+import { NewWorkItem } from '$patterns/work/new-work-item/new-work-item';
+import { ProjectFilter } from '$patterns/projects/project-filter/project-filter';
 import { Dropdown } from '$ui/components/dropdown/dropdown';
 
 /** A gear's outline on a 24×24 grid, as `ui-automation-cog` draws its cog. */
@@ -37,7 +39,7 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
 ];
 
 /**
- * A project's work section, at `/projects/<slug>/work/…`: its pages (Refinement, Schedule,
+ * The work of all projects, at `/work/…`: its pages (Refinement, Schedule,
  * In Progress, Acceptance, Archive, in the order work moves through them), each with its count once
  * the work is loaded (epics and tickets; on Schedule both its lists, REFINED and READY_FOR_DEV), then
  * Orphaned (qits-5036) and Workers (qits-5552), without a count, and the page below. `/work` opens In Progress. Each page's link is a declared exit (`switch-work-tab`,
@@ -59,11 +61,15 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
  * value as `--work-pin-base`, and the box around the outlet (and the page the outlet renders beside
  * it) sets `--app-pin-top` to that plus the tabs' height, measured in the browser (0 on the server).
  *
- * The pages share the open project's work (`SelectedWork`, one root `qitsResource`, one request
- * per project), so moving between them fetches nothing. The layout keeps that work current while
+ * Above every page but Workers, "Project" (`app-project-filter`, qits-5892) chooses whose work they
+ * show, all projects' by default: the address's repeated `project` parameter, which the tabs' links
+ * keep. Beside it, "New work item" (`app-new-work-item`).
+ *
+ * The pages share the work read (`SelectedWork`, root `qitsResource`s, one request per list however
+ * many projects are chosen), so moving between them fetches nothing. The layout keeps that work current while
  * any of them is open. It also wants the platform's open workspaces (`WorkspaceActivity`, a root
  * `qitsResource` read once), for the cards' Workspace links, and keeps them current the same way.
- * The VERIFIED tickets' lines read the project's wrapper closings (`app-wrapper-closing`,
+ * The VERIFIED tickets' lines read the wrapper closings (`app-wrapper-closing`,
  * qits-1873); the layout keeps those current too, once read (`WrapperClosings.follow`).
  *
  * While In Progress is the open page, a gear opens that page's view setting (qits-2051,
@@ -80,7 +86,15 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
 @Component({
   selector: 'app-work-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AssigneeToggles, Dropdown, NgTemplateOutlet, QitsExit, RouterOutlet],
+  imports: [
+    AssigneeToggles,
+    Dropdown,
+    NewWorkItem,
+    NgTemplateOutlet,
+    ProjectFilter,
+    QitsExit,
+    RouterOutlet,
+  ],
   host: { class: 'block md:pt-4 [--work-pin-base:var(--app-pin-top,0px)]' },
   template: `
     <div #pinned class="sticky top-[var(--app-pin-top,0px)] z-45 bg-surface" data-work-tabs>
@@ -105,7 +119,7 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
                 <a
                   class="flex items-center justify-between gap-4 px-4 py-2 text-sm text-fg-soft no-underline hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
                   [qitsExit]="tab.exit"
-                  [exitParams]="{ slug: slug() }"
+                  [exitQueryParams]="scope.query()"
                   (click)="menu.close()"
                   >{{ tab.label }}
                   <span
@@ -147,7 +161,7 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
                 #active="qitsExit"
                 class="flex items-center gap-2 px-3 py-2 text-sm text-fg-soft no-underline hover:text-fg aria-[current=page]:font-semibold aria-[current=page]:text-fg"
                 [qitsExit]="tab.exit"
-                [exitParams]="{ slug: slug() }"
+                [exitQueryParams]="scope.query()"
                 >{{ tab.label }}
                 <span
                   class="box-border rounded-full bg-surface-muted px-1.5 text-center text-xs font-normal text-fg-soft tabular-nums"
@@ -174,11 +188,22 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
     <!-- The page renders beside the outlet, so this box holds both: what pins in it pins below the
          tabs. -->
     <div [style.--app-pin-top]="'calc(var(--work-pin-base) + ' + pinnedHeight() + 'px)'">
-      <!-- Hidden by class: one markup on the server and in the browser. -->
-      <div class="mx-auto max-w-[72rem] px-6 pt-4" [class.hidden]="!filterable()" data-assigned-to>
+      <div
+        class="mx-auto flex max-w-[72rem] flex-wrap items-start justify-between gap-x-6 gap-y-3 px-6 pt-4"
+        data-work-head
+      >
+        <!-- Workers are the platform's, of no project: hidden by class, one markup on the server
+             and in the browser. -->
+        <app-project-filter [class.hidden]="current() === 'workers'" />
+        <app-new-work-item class="ml-auto" />
+      </div>
+      <div class="mx-auto max-w-[72rem] px-6 pt-3" [class.hidden]="!filterable()" data-assigned-to>
         <app-assignee-toggles [tab]="current()" />
       </div>
-      <router-outlet />
+      <!-- A project that does not exist has no list: the filter says so. -->
+      <div [class.hidden]="current() !== 'workers' && scope.unknown().length">
+        <router-outlet />
+      </div>
     </div>
 
     <!-- The In Progress view's gear; \`group\` names its radio group, one per gear. -->
@@ -225,7 +250,7 @@ export class WorkLayout {
 
   private readonly assignees = inject(AssigneeFilter);
 
-  private readonly selected = inject(SelectedProject);
+  protected readonly scope = inject(ProjectScope);
   private readonly route = inject(ActivatedRoute);
 
   protected readonly choices = VIEW_CHOICES;
@@ -234,13 +259,13 @@ export class WorkLayout {
   protected readonly cog = COG;
 
   private readonly switching = outcomes('switch-work-tab', {
-    refinement: exit('projects/:slug/work/refinement'),
-    schedule: exit('projects/:slug/work/schedule'),
-    inProgress: exit('projects/:slug/work/in-progress'),
-    acceptance: exit('projects/:slug/work/acceptance'),
-    archive: exit('projects/:slug/work/archive'),
-    orphaned: exit('projects/:slug/work/orphaned'),
-    workers: exit('projects/:slug/work/workers'),
+    refinement: exit('work/refinement'),
+    schedule: exit('work/schedule'),
+    inProgress: exit('work/in-progress'),
+    acceptance: exit('work/acceptance'),
+    archive: exit('work/archive'),
+    orphaned: exit('work/orphaned'),
+    workers: exit('work/workers'),
   });
 
   /** Each tab's exit, by its segment (`WORK_TABS`). */
@@ -253,9 +278,6 @@ export class WorkLayout {
     orphaned: this.switching.orphaned,
     workers: this.switching.workers,
   };
-
-  /** The open project's slug, the tabs' exits' param. */
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
 
   /**
    * The tabs, each with its exit and its count (0 until the work is loaded, and hidden until then);

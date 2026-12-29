@@ -7,7 +7,6 @@ import {
   input,
 } from '@angular/core';
 import { exit, outcomes, QitsExit } from '@qits/angular';
-import { SelectedProject } from '$core/projects/selected-project';
 import { movable, WorkReorders } from '$core/work/work-reorder';
 import type { WorkNode } from '$core/work/work-tree';
 import { BoardCard } from '$ui/components/board/board-card';
@@ -27,7 +26,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
  * While the feature or a task has an
  * ACTIVE workspace, a Workspace link (`app-workspace-link`): at the right end of the title's line,
  * in the card's bottom-right corner. Every item links to its page,
- * `/projects/<slug>/work/detail/<qualified id>`, through a declared exit (`open-feature-list-row`,
+ * `/work/detail/<qualified id>`, through a declared exit (`open-feature-list-row`,
  * epic qits-2000): `feature` (its title) and `task` (a card). `display: contents`, so the row is itself the list's item.
  *
  * The row is an item (`uiReorderItem`) of the list it is drawn in, which must be a
@@ -76,7 +75,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
               [title]="task.entry.title ?? ''"
               [kind]="task.entry.archetype?.toLowerCase() ?? ''"
               [exit]="opening.task"
-              [exitParams]="{ slug: slug(), id: task.entry.qualifiedId ?? '' }"
+              [exitParams]="{ id: task.entry.qualifiedId ?? '' }"
               uiReorderItem
               [reorderItemLabel]="task.entry.qualifiedId ?? ''"
             >
@@ -115,7 +114,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
         row-footer
         data-qits-field="title"
         [qitsExit]="opening.feature"
-        [exitParams]="{ slug: slug(), id: feature.entry.qualifiedId ?? '' }"
+        [exitParams]="{ id: feature.entry.qualifiedId ?? '' }"
         >{{ feature.entry.title }}</a
       >
       @if (status(feature); as featureStatus) {
@@ -149,13 +148,9 @@ export class FeatureListRow {
   protected readonly movable = movable;
 
   protected readonly opening = outcomes('open-feature-list-row', {
-    feature: exit('projects/:slug/work/detail/:id'),
-    task: exit('projects/:slug/work/detail/:id'),
+    feature: exit('work/detail/:id'),
+    task: exit('work/detail/:id'),
   });
-
-  private readonly selected = inject(SelectedProject);
-  /** The open project's slug, for the items' pages. */
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
 
   /** `node`'s own status, lower case, with `statuses` and unless it is only context. */
   protected status(node: WorkNode): string | undefined {

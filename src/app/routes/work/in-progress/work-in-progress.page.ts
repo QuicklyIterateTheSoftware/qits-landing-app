@@ -11,7 +11,7 @@ import { WorkList } from '$patterns/work/work-list/work-list';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 
 /**
- * The work being worked on, at `/projects/<slug>/work/in-progress`, in one of two views (qits-2051,
+ * The work being worked on, at `/work/in-progress`, in one of two views (qits-2051,
  * `InProgressViewStore`, switched by the gear on the In Progress tab):
  *
  * - **Epic boards** (the default): first each root epic on the board (READY_FOR_DEV to VERIFYING)

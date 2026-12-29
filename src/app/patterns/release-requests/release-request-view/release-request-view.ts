@@ -64,6 +64,7 @@ import {
   requestBadge,
   requestItems,
 } from '$core/projects/release-requests';
+import { ProjectScope } from '$core/projects/project-scope';
 import { SelectedProject } from '$core/projects/selected-project';
 import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
@@ -358,7 +359,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                     <a
                       class="font-mono text-xl wrap-anywhere text-accent no-underline hover:underline"
                       [qitsExit]="work.item"
-                      [exitParams]="{ slug: itemSlug(item.qualifiedId), id: item.qualifiedId }"
+                      [exitParams]="{ id: item.qualifiedId }"
                       data-work-item
                       >{{ item.text }}</a
                     >
@@ -387,14 +388,14 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
             <a
               class="text-accent no-underline hover:underline"
               [qitsExit]="leaving.list"
-              [exitParams]="{ slug: slug() }"
+              [exitQueryParams]="scope.query()"
               [exitCurrent]="null"
               >← Release requests</a
             >
           }
         </p>
         <p class="m-0 text-sm text-fg-soft" [class.hidden]="!missing()">
-          This project has no release request {{ requestId() }}.
+          There is no release request {{ requestId() }}{{ slugOfPage() ? ' in this project' : '' }}.
         </p>
         <ui-load-failure
           message="This release request could not be read."
@@ -463,7 +464,6 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                 <a
                   class="text-sm text-accent no-underline hover:underline"
                   [qitsExit]="builds.request"
-                  [exitParams]="{ slug: slug() }"
                   [exitQueryParams]="{ request: request.qualifiedId }"
                   [fieldOf]="request"
                   [qitsField]="marks.builds"
@@ -497,7 +497,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                     <a
                       class="font-semibold text-success-strong no-underline hover:underline"
                       [qitsExit]="steps.step"
-                      [exitParams]="{ slug: slug(), stepRunId: '' + request.placement?.stepRunId }"
+                      [exitParams]="{ stepRunId: '' + request.placement?.stepRunId }"
                       title="The step it runs now, with its terminal output"
                       data-now
                       >{{ now.label }}</a
@@ -562,7 +562,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                       <a
                         class="text-accent no-underline hover:underline"
                         [qitsExit]="related.supersededBy"
-                        [exitParams]="{ slug: slug(), requestId: replacement }"
+                        [exitParams]="{ requestId: replacement }"
                         >Open the request that superseded it</a
                       >
                     }
@@ -724,7 +724,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                       <a
                         class="text-accent no-underline hover:underline"
                         [qitsExit]="steps.step"
-                        [exitParams]="{ slug: slug(), stepRunId: '' + failed.id }"
+                        [exitParams]="{ stepRunId: '' + failed.id }"
                         data-failed-step-link
                         >Open step {{ failed.id }}</a
                       >
@@ -841,7 +841,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                       <a
                         class="text-accent no-underline hover:underline"
                         [qitsExit]="related.queuedBehind"
-                        [exitParams]="{ slug: slug(), requestId: ahead }"
+                        [exitParams]="{ requestId: ahead }"
                         title="Held back by the feature freeze: this request folds and gates nothing until the one ahead of it has released or been withdrawn"
                         [fieldOf]="request"
                         [qitsField]="{ derived: ['queuedBehindQualifiedId'] }"
@@ -864,7 +864,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                       <a
                         class="text-accent no-underline hover:underline"
                         [qitsExit]="related.queuedNext"
-                        [exitParams]="{ slug: slug(), requestId: after }"
+                        [exitParams]="{ requestId: after }"
                         title="The request queued behind this one: new asks land there while this one is frozen"
                         [fieldOf]="request"
                         [qitsField]="{ derived: ['queuedNextQualifiedId'] }"
@@ -926,7 +926,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                                 <a
                                   class="font-mono text-accent no-underline hover:underline"
                                   [qitsExit]="related.movedFrom"
-                                  [exitParams]="{ slug: slug(), requestId: move.fromQualifiedId }"
+                                  [exitParams]="{ requestId: move.fromQualifiedId }"
                                   [fieldOf]="move"
                                   qitsField="fromQualifiedId"
                                   >{{ move.fromQualifiedId }}</a
@@ -954,7 +954,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                                 <a
                                   class="font-mono text-accent no-underline hover:underline"
                                   [qitsExit]="related.movedTo"
-                                  [exitParams]="{ slug: slug(), requestId: move.toQualifiedId }"
+                                  [exitParams]="{ requestId: move.toQualifiedId }"
                                   [fieldOf]="move"
                                   qitsField="toQualifiedId"
                                   >{{ move.toQualifiedId }}</a
@@ -1234,6 +1234,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
 })
 export class ReleaseRequestView implements OpenReleaseRequest {
   private readonly selected = inject(SelectedProject);
+  protected readonly scope = inject(ProjectScope);
 
   /**
    * The repository whose route mounts the view (qits-2506), by name: its back link and the other
@@ -1290,24 +1291,20 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     { initialValue: '' },
   );
 
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
+  /** The project the address names: under a repository's pages only. */
+  protected readonly slugOfPage = this.selected.slug;
 
-  /** The slug of the item's own project, for its link; the open one's when the id names none. */
-  protected itemSlug(qualifiedId: string): string {
-    return projectOfItem(qualifiedId) ?? this.slug();
-  }
-
-  /** The open project's slug, in the browser only (the server render holds no token). */
-  private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.slug : undefined,
-  );
+  /** The slug of the request's own project (qits-5892): the address's until the request says it. */
+  protected readonly slug = computed(() => this.row()?.projectSlug ?? this.slugOfPage() ?? '');
 
   /** The live stream of the request the URL names. */
-  private readonly live = followRequest(() => (this.projectId() ? this.requestId() : undefined));
+  private readonly live = followRequest(() =>
+    this.browser ? this.requestId() || undefined : undefined,
+  );
 
   /**
-   * The request, by the reference the URL names, from its live stream, or without one read through
-   * its project (`RELEASE_REQUEST`) and again after an event about it (`affectsReleaseRequest`, see
+   * The request, by the reference the URL names, from its live stream, or without one read by
+   * that reference alone (`RELEASE_REQUEST`) and again after an event about it (`affectsReleaseRequest`, see
    * the staleness note).
    */
   protected readonly read = qitsResource(
@@ -1320,9 +1317,8 @@ export class ReleaseRequestView implements OpenReleaseRequest {
       },
     ),
     () => {
-      const projectId = this.projectId();
       const ref = this.requestId();
-      return projectId && ref ? { path: { projectId, ref } } : undefined;
+      return this.browser && ref ? { path: { ref } } : undefined;
     },
     {
       showsReloadError: true,
@@ -1341,8 +1337,14 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     this.read.hasValue() ? this.read.value() : undefined,
   );
 
-  /** The request, once read. */
-  protected readonly row = computed(() => this.answer()?.request);
+  /** The request, once read; none under a repository of another project than the request's. */
+  protected readonly row = computed(() => (this.foreign() ? undefined : this.answer()?.request));
+
+  /** Whether the address names another project than the request's. */
+  private readonly foreign = computed(() => {
+    const [asked, own] = [this.slugOfPage(), this.answer()?.request?.projectSlug];
+    return !!asked && !!own && asked !== own;
+  });
 
   /**
    * The running steps' test counts, by step run id (qits-5228): read again while the request runs a
@@ -1352,9 +1354,8 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     shown: this.row,
     active: () => placementCountsTests(this.row()?.placement),
     read: async () => {
-      const projectId = this.projectId();
-      const request = this.row()?.qualifiedId;
-      return projectId && request ? readRunningSteps(projectId, { request }) : undefined;
+      const { projectSlug, qualifiedId: request } = this.row() ?? {};
+      return projectSlug && request ? readRunningSteps([projectSlug], { request }) : undefined;
     },
   });
 
@@ -1512,7 +1513,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   private readonly repositories = qitsResource(
     PROJECT_REPOSITORIES,
     () => {
-      const project = this.browser ? this.selected.project()?.slug : undefined;
+      const project = this.browser ? this.slug() : undefined;
       return project ? { path: { project } } : undefined;
     },
     {
@@ -1600,13 +1601,12 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     this.following.holding = holdingUpstreams(request);
     if (!before) return;
     const following = this.following;
-    const projectId = this.slug() || (request.projectSlug ?? '');
     for (const upstream of goneUpstreams(before, request)) {
       if (this.overriddenHere.has(upstream)) {
         this.depart(upstream, departureReason(undefined, true));
         continue;
       }
-      void RELEASE_REQUEST.fetch({ path: { projectId, ref: upstream } }).then(
+      void RELEASE_REQUEST.fetch({ path: { ref: upstream } }).then(
         ({ data }) => {
           if (this.following === following) {
             this.depart(upstream, departureReason(data?.request, false));
@@ -1633,7 +1633,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
    * The work the page links (epic qits-2000): the work item an item of the head names.
    */
   protected readonly work = outcomes('open-release-request-work', {
-    item: exit('projects/:slug/work/detail/:id'),
+    item: exit('work/detail/:id'),
   });
 
   /** "The deployment of this release": its deployment requests in this app (qits-2323). */
@@ -1668,14 +1668,14 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   /** "← Release requests": back to the project's release requests (epic qits-2000). */
   /** Builds: the project's Builds page, narrowed to this request (qits-3953). */
   protected readonly builds = outcomes('open-request-builds', {
-    request: exit('projects/:slug/releases/builds'),
+    request: exit('releases/builds'),
   });
   /**
    * A step of the request opens its page, with its terminal output (qits-4008): the step it runs
    * now (the placement line), and the step whose failure made the build red.
    */
   protected readonly steps = outcomes('open-request-step', {
-    step: exit('projects/:slug/releases/builds/:stepRunId'),
+    step: exit('releases/builds/:stepRunId'),
   });
 
   /** The step whose failure made the request's build red, for its output; null otherwise. */
@@ -1698,7 +1698,7 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   /** Whether the failed step's output is open: open at first, as the reader leaves it after. */
   protected readonly failedOpen = signal(true);
   protected readonly leaving = outcomes('leave-release-request', {
-    list: exit('projects/:slug/releases/requests'),
+    list: exit('releases/requests'),
   });
 
   /** "← Release requests" under a repository: back to the repository's (qits-2506). */
@@ -1712,11 +1712,11 @@ export class ReleaseRequestView implements OpenReleaseRequest {
    * the requests a moved source left and joined.
    */
   protected readonly related = outcomes('open-related-release-request', {
-    supersededBy: exit('projects/:slug/releases/requests/:requestId'),
-    queuedBehind: exit('projects/:slug/releases/requests/:requestId'),
-    queuedNext: exit('projects/:slug/releases/requests/:requestId'),
-    movedFrom: exit('projects/:slug/releases/requests/:requestId'),
-    movedTo: exit('projects/:slug/releases/requests/:requestId'),
+    supersededBy: exit('releases/requests/:requestId'),
+    queuedBehind: exit('releases/requests/:requestId'),
+    queuedNext: exit('releases/requests/:requestId'),
+    movedFrom: exit('releases/requests/:requestId'),
+    movedTo: exit('releases/requests/:requestId'),
   });
 
   /** The same requests, opened under the repository the view is mounted in (qits-2506). */
@@ -1728,11 +1728,11 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     movedTo: exit('projects/:slug/components/:repo/release-requests/:requestId'),
   });
 
-  /** The project has no such request: qits-projects answered 404. */
-  protected readonly missing = computed(() => isMissing(this.read));
+  /** There is no such request (a 404), or it is another project's than the address names. */
+  protected readonly missing = computed(() => isMissing(this.read) || this.foreign());
 
   protected readonly state = computed((): LoadState =>
-    this.missing() ? 'loading' : loadState(this.read),
+    isMissing(this.read) ? 'loading' : loadState(this.read),
   );
 
   /** Reads the request again after a failed read. */

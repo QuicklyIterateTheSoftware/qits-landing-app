@@ -38,9 +38,7 @@ describe('ReleaseRequestsPage', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([
-          { path: 'projects/:slug/releases/requests', component: ReleaseRequestsPage },
-        ]),
+        provideRouter([{ path: 'releases/requests', component: ReleaseRequestsPage }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),

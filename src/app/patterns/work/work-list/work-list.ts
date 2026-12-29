@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { hasEpicBoard } from '$core/work/epic-board';
 import { withLeaving, type RowState } from '$core/work/leaving';
-import { WorkReorders, type WorkMove } from '$core/work/work-reorder';
+import { workAnchor, WorkReorders, type WorkMove } from '$core/work/work-reorder';
 import type { WorkNode } from '$core/work/work-tree';
 import { SelectionHighlight } from '$ui/components/highlight/highlight';
 import { ReorderList } from '$ui/components/reorder/reorder';
@@ -63,6 +63,7 @@ import { EmptyText } from '$ui/components/spinner/empty-text';
       uiReorderList
       reorderLabel="Work"
       [reorderDisabled]="!reorderable()"
+      [reorderAllows]="allows"
       (reordered)="move($event)"
     >
       @for (row of rows(); track row.node.entry.qualifiedId) {
@@ -117,6 +118,13 @@ export class WorkList {
   protected readonly reorderable = computed(
     () => this.view() === 'backlog' || this.view() === 'board',
   );
+
+  /** Whether a drop is offered: only next to an item of the same project (`workAnchor`, qits-5892). */
+  protected readonly allows = (from: number, to: number): boolean =>
+    !!workAnchor(
+      this.rows().map((row) => row.node),
+      { from, to },
+    );
 
   /** A drop among the drawn items, the leaving ones included: they are still in the list. */
   protected move(move: WorkMove): void {

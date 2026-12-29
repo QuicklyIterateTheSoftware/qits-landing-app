@@ -58,7 +58,7 @@ describe('ReleaseMenu (screenshots)', () => {
       providers: [
         provideRouter([
           { path: 'projects/:slug', component: TestPage },
-          { path: 'projects/:slug/releases/requests/:requestId', component: TestPage },
+          { path: 'releases/requests/:requestId', component: TestPage },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),

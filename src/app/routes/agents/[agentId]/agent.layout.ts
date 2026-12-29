@@ -159,7 +159,7 @@ import { projectOfItem } from '$core/work/work-ids';
                       <a
                         class="font-semibold text-accent no-underline hover:underline"
                         [qitsExit]="item.open"
-                        [exitParams]="{ slug: project() ?? '', id }"
+                        [exitParams]="{ id }"
                         [fieldOf]="agent"
                         qitsField="entityId"
                         >{{ agent.entityId }}</a
@@ -368,7 +368,7 @@ export class AgentLayout implements OpenAgentRead {
 
   /** The header's item, linked to its page (epic qits-2000). */
   protected readonly item = outcomes('open-agent-item', {
-    open: exit('projects/:slug/work/detail/:id'),
+    open: exit('work/detail/:id'),
   });
 
   /** The agent's slot, linked to its page (epic qits-2000). */

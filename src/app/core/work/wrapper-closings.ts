@@ -1,10 +1,9 @@
-import { someMayBeProject } from '$core/events/project-ref';
-import { isPlatformBrowser } from '@angular/common';
-import { computed, type DestroyRef, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+import { someMayBeIn } from '$core/events/project-ref';
+import { computed, type DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { qitsResource } from '@qits/angular';
 import { injectRefreshOn } from '$core/events/refresh-on';
 import { owedReload } from '$core/resources/owed-reload';
-import { SelectedProject } from '$core/projects/selected-project';
+import { projectQuery, ProjectScope, sameProjects } from '$core/projects/project-scope';
 import type { WrapperClosing } from './work.consumes';
 import { WRAPPER_CLOSINGS } from './wrapper-closings.operations';
 
@@ -16,21 +15,21 @@ export const WRAPPER_CLOSING_EVENTS = [
 ] as const;
 
 /**
- * Where each VERIFIED ticket of the open project stands on its way to DONE (qits-1873; qits-2146, in
+ * Where each VERIFIED ticket of the page's projects (`ProjectScope`) stands on its way to DONE (qits-1873; qits-2146, in
  * place of `WrapperClosingsStore`): one root `qitsResource` over `WRAPPER_CLOSINGS`
- * (`listWrapperClosings`), one row per ticket, with the verdict of the platform's close rules and
+ * (`listAllWrapperClosings`), one row per ticket, with the verdict of the platform's close rules and
  * the wrapper release request its ledger row names. A VERIFIED ticket's line
  * (`app-wrapper-closing`, in the lists and on its page) reads it by the ticket's qualified id.
  *
- * - `want()`: read the open project's closings from now on, in the browser only. The line calls it:
- *   only a page drawing a VERIFIED ticket asks, once per project however many lines show.
+ * - `want()`: read the projects' closings from now on, in the browser only. The line calls it:
+ *   only a page drawing a VERIFIED ticket asks, once however many projects and lines show.
  * - `closingOf(qualifiedId)`: the ticket's row; undefined while not read, after an error, or when
  *   the ticket has none. A failed read again keeps the rows.
  * - `follow(destroy)`: keeps the closings current while `destroy` lives.
  *
- * Staleness (qits-1270): `EntityTransitioned` whose `entities[].projectId` names the open project
+ * Staleness (qits-1270): `EntityTransitioned` whose `entities[].projectId` names one of the projects
  * (a ticket reaching VERIFIED gets a row, one leaving it loses it), and `ReleaseRequestStateChanged`
- * or `ReleaseRequestChanged` whose `projectId` is the open project (the wrapper request joined,
+ * or `ReleaseRequestChanged` whose `projectId` is one of them (the wrapper request joined,
  * moved, approved, finalized or withdrawn) → the closings (`reload()`), debounced 1 s, and only once
  * they were read; through `follow`, which the work layout and the work item page call, rather than
  * the resource's own `refreshOn`, since the resource is the app's and its events are wanted only
@@ -39,20 +38,20 @@ export const WRAPPER_CLOSING_EVENTS = [
  */
 @Injectable({ providedIn: 'root' })
 export class WrapperClosings {
-  private readonly selected = inject(SelectedProject);
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly scope = inject(ProjectScope);
   private readonly refreshOn = injectRefreshOn();
   private readonly wanted = signal(false);
 
-  /** The open project's slug, once a line wants the closings, in the browser only. */
-  private readonly projectId = computed(() =>
-    this.browser && this.wanted() ? this.selected.project()?.slug : undefined,
+  /** The projects whose closings are read (none named: all), once a line wants them, on `/work`. */
+  private readonly projects = computed(
+    () => (this.wanted() && this.scope.section() === 'work' ? this.scope.asked() : undefined),
+    { equal: sameProjects },
   );
 
-  /** The open project's wrapper closings. */
+  /** The projects' wrapper closings. */
   readonly resource = qitsResource(WRAPPER_CLOSINGS, () => {
-    const project = this.projectId();
-    return project ? { path: { project } } : undefined;
+    const projects = this.projects();
+    return projects && { query: projectQuery(projects) };
   });
 
   private readonly reload = owedReload(this.resource);
@@ -67,7 +66,7 @@ export class WrapperClosings {
       ),
   );
 
-  /** Reads the open project's closings from now on. */
+  /** Reads the projects' closings from now on. */
   want(): void {
     this.wanted.set(true);
   }
@@ -77,13 +76,13 @@ export class WrapperClosings {
     return this.byTicket().get(qualifiedId);
   }
 
-  /** Keeps the read closings of the open project current while `destroy` lives. */
+  /** Keeps the read closings current while `destroy` lives. */
   follow(destroy: DestroyRef): void {
     this.refreshOn(
       {
         names: WRAPPER_CLOSING_EVENTS,
         when: (_, ids) => {
-          return this.resource.hasValue() && someMayBeProject(ids.projects, this.projectId());
+          return this.resource.hasValue() && someMayBeIn(ids.projects, this.projects());
         },
         refresh: () => this.reload(),
       },

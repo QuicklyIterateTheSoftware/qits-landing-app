@@ -228,7 +228,7 @@ export type ReleaseAutomationFailureDto = {
     exitCode: number | null;
     excerpt: string;
     /**
-     * MEMORY when the kernel killed it for its memory; absent otherwise.
+     * MEMORY when the kernel killed it for its memory, or when node ran out of its own JavaScript heap; absent otherwise.
      */
     reason?: string;
 };
@@ -270,7 +270,6 @@ export type ReleaseQueueDto = {
  * Where an open release request runs and what it does there (qits-3961). Flat: every field a value or null; every field is null once the request ended. The node is the qits-system target that holds its work volume, else the one its running step or container runs on. While a step runs, wait is null and phase, step and since name it; while the request waits, wait is the kind of what it waits for and detail says it, and phase and step name the step that waits, if one does. While a release image builds, step names that build and stepRunId the publish artifacts step that waits for it, whose log read answers the build's log (qits-5234). wait: MEMORY (release memory on waitNode, or on any node when it is null), NODE (a node to hold its volume, place its container or start its command), BUILDER (an image builder), PREPARER (its node's preparer), TURN (its turn in the scheduler's queue), STEP (the step before it), REQUEST (a request it is queued behind), FOLD, SOURCES (a source conflicts or is missing), BUILD (its build has not started), GATE (a gate pending or failed), UPSTREAM (an upstream request in flight), APPROVAL (a person), RELEASE, DEPLOY, PUSH (a push or rerun after a failure), RETRY (a failed release tried again).
  */
 export type ReleasePlacementDto = {
-    targetId: string | null;
     /**
      * The target's name at qits-system; null when not placed or not known.
      */
@@ -346,7 +345,7 @@ export type RelocateReleaseRequest = {
      */
     target?: string;
     /**
-     * Wait for a step that runs to end, instead of refusing; with target, also move there when that node holds as many requests as it builds at once (qits-4022), which only a person's own sign-in may ask (403 otherwise).
+     * Wait for a step that runs to end, instead of refusing; with target, also move there when that node holds as many requests as it builds at once (qits-4022), which only a person's own sign-in or an admin agent may ask (403 otherwise).
      */
     force?: boolean;
 };
@@ -380,7 +379,6 @@ export type CancelReleaseStep = {
  */
 export type ReleaseProjectStepRunDto = {
     id: number;
-    requestId: string;
     requestQualifiedId: string;
     /**
      * The request's state: a STOPPED step's request is one that does not move by itself (qits-3973).
@@ -390,7 +388,6 @@ export type ReleaseProjectStepRunDto = {
      * The project's slug; null when it is not known.
      */
     projectSlug: string | null;
-    repoId: string;
     /**
      * The repository's name as its request has it; empty when it had none at the githost.
      */
@@ -418,7 +415,6 @@ export type ReleaseProjectStepRunDto = {
     state: ReleaseStepState;
     attempt: number;
     queue: ReleaseQueueDto;
-    targetId: string | null;
     /**
      * The target's name as qits-system names it; null when not placed or not known.
      */
@@ -446,9 +442,62 @@ export type ReleaseProjectStepRunDto = {
     durationSeconds: number | null;
     expectedSeconds: number | null;
     /**
-     * The path of the step's log read (getReleaseRequestStepLog).
+     * The path of the step's log read (getReleaseRequestStepLog), by the request's readable id.
      */
     logPath: string;
+};
+
+export type ReleaseNodesDto = {
+    /**
+     * The release requests that wait for a node and have none yet. They wait for any of them, so no node counts them.
+     */
+    waiting: number;
+    /**
+     * Every node that is known, by name, also one that takes no release request.
+     */
+    nodes: Array<ReleaseNodeDto>;
+};
+
+/**
+ * Whether one node takes one more release request now, and about how many more fit (qits-5764). A request counts in whichever home its containers are.
+ */
+export type ReleaseNodeDto = {
+    /**
+     * The node's name.
+     */
+    node: string;
+    /**
+     * Who gives a new release request its containers there: qits-system as leases, or nodes-control.
+     */
+    home: 'QITS_SYSTEM' | 'NODES_CONTROL';
+    /**
+     * One more release request fits now: fits is not 0.
+     */
+    takesRequests: boolean;
+    /**
+     * Why it takes none; null while it takes one. AWAY: it is not there, or takes no container now. NOT_OFFERED: it has no memory for releases. FULL: its requests, or its memory, leave no room. BUSY: its CPUs or its disk are overloaded, or, at qits-system, its memory or its CPUs take no more. UNKNOWN: a figure that decides it is not known or too old, which never counts as room.
+     */
+    reason: 'AWAY' | 'QUARANTINED' | 'MAINTENANCE' | 'NOT_OFFERED' | 'FULL' | 'BUSY' | 'UNKNOWN' | null;
+    /**
+     * The reason in words.
+     */
+    detail: string | null;
+    /**
+     * The release requests that have a place there now, of both homes, those that wait there for memory included.
+     */
+    running: number;
+    /**
+     * The release requests of the node that do nothing but wait for it now: for its memory, or for their turn there.
+     */
+    waiting: number;
+    /**
+     * About how many it has room for at once, those that run included; 0 while it takes none however few run (AWAY, QUARANTINED, MAINTENANCE, NOT_OFFERED, UNKNOWN). At qits-system a fixed number; at nodes-control those that run and those that its free memory still fits.
+     */
+    atMost: number;
+    /**
+     * About how many more it takes now. At qits-system what its placement would admit; at nodes-control the free memory that this service may use there, less what the requests there are still expected to take, by the memory of a typical request.
+     */
+    fits: number;
 };
 
 export type ReleasePreparersDto = {
@@ -459,10 +508,6 @@ export type ReleasePreparersDto = {
  * One target's standing release preparer (qits-4253): the container that checks out code and runs the platform's own steps for every request there. An idle one is RUNNING, holds 0 MB and has no commands.
  */
 export type ReleasePreparerDto = {
-    /**
-     * The target it runs on, or is pinned to while it waits; empty while it waits for a target qits-system does not name (gone, or not known just now).
-     */
-    targetId: string;
     /**
      * The target's name as qits-system names it; null when the target is gone or not known.
      */
@@ -936,7 +981,6 @@ export type BranchDelivery = {
      * The project's slug; null when it is not known.
      */
     projectSlug: string | null;
-    repoId: string;
     /**
      * The repository's name when the step was written; its id when it had none then.
      */
@@ -946,11 +990,7 @@ export type BranchDelivery = {
      */
     step: string;
     /**
-     * The request carrying the branch; null on PUSHED
-     */
-    requestId: string | null;
-    /**
-     * That request's qualified id; null exactly when requestId is
+     * The qualified id of the request carrying the branch; null on PUSHED
      */
     qualifiedId: string | null;
     /**
@@ -973,6 +1013,10 @@ export type BranchDelivery = {
      * The branch was given up after this step: qits-githost deleted it and keeps this commit, its last. The step stays what it was. Null for every other branch, also for one that was pushed again
      */
     givenUpCommit: string | null;
+    /**
+     * The commit the branch stood at when qits-githost last deleted it; null when it was not deleted since it was last pushed, or when its deletion was not recorded
+     */
+    deletedCommit: string | null;
 };
 
 /**
@@ -998,7 +1042,6 @@ export type FamilyDelivery = {
      * The project's slug; null when it is not known.
      */
     projectSlug: string | null;
-    repoId: string;
     /**
      * The repository's name when the step was written; its id when it had none then.
      */
@@ -1547,7 +1590,6 @@ export type ContractLeftOutDto = {
 export type ContractLeftOutReason = 'TOO_LARGE' | 'NOT_JSON' | 'NOT_A_CONTRACT' | 'TOO_MANY_FILES' | 'TIME' | 'TOO_MANY_STATES' | 'CHANGES_CUT';
 
 export type RepositoryParityDto = {
-    repoId: string;
     /**
      * The repository's name as the release that wrote the report has it; null when it had none at the githost.
      */
@@ -1639,6 +1681,10 @@ export type ProjectFlakyTestsDto = {
 };
 
 export type FlakyTestDto = {
+    /**
+     * The project of the test's repository (qits-5892).
+     */
+    projectSlug: string | null;
     repoName: string | null;
     name: string;
     failures: number;
@@ -1821,13 +1867,11 @@ export type ReleaseRequestDependencyChangesDto = {
 export type ReleaseRequestState = 'QUEUED' | 'PENDING' | 'FOLDED' | 'CONFLICTED' | 'SOURCE_MISSING' | 'REJECTED' | 'READY' | 'FAILED' | 'RELEASED' | 'FINALIZED' | 'OBSOLETE' | 'WITHDRAWN';
 
 export type ReleaseRequestDto = {
-    id: string;
     qualifiedId: string;
     /**
      * The slug of the repository's project; null for an old request that does not have it.
      */
     projectSlug: string | null;
-    repoId: string;
     /**
      * The repository's name at the githost, followed when it is renamed or archived; a deleted repository keeps its last one. Null when it had none.
      */
@@ -1839,14 +1883,12 @@ export type ReleaseRequestDto = {
     state: ReleaseRequestState;
     detail: string | null;
     conflict: MergeConflictDto | null;
-    queuedBehind: string | null;
     /**
-     * The qualified id of the request queuedBehind names; null when that is.
+     * The qualified id of the request it waits behind, frozen before it; null when it waits behind none.
      */
     queuedBehindQualifiedId: string | null;
-    queuedNext: string | null;
     /**
-     * The qualified id of the request queuedNext names; null when that is.
+     * The qualified id of the request that waits behind this one; null when none does.
      */
     queuedNextQualifiedId: string | null;
     /**
@@ -2321,16 +2363,16 @@ export type StreamReleaseRequestsData = {
          */
         request?: string;
         /**
-         * The project whose release requests to follow: its slug, name or id.
+         * The project whose release requests to follow: its slug, name or id. Repeatable, for several together. Left out: every project. One that nobody knows is a 404, also beside known ones; a blank one is a 400.
          */
-        project?: string;
+        project?: Array<string>;
     };
     url: '/release/api/live';
 };
 
 export type StreamReleaseRequestsErrors = {
     /**
-     * Neither request nor project, or both
+     * Both request and project, or a blank project
      */
     400: ApiError;
     /**
@@ -2365,6 +2407,39 @@ export type StreamReleaseRequestsResponses = {
 };
 
 export type StreamReleaseRequestsResponse = StreamReleaseRequestsResponses[keyof StreamReleaseRequestsResponses];
+
+export type ListReleaseNodesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/release/api/nodes';
+};
+
+export type ListReleaseNodesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * NODES_UNAVAILABLE: qits-system could not be read
+     */
+    503: ApiError;
+};
+
+export type ListReleaseNodesError = ListReleaseNodesErrors[keyof ListReleaseNodesErrors];
+
+export type ListReleaseNodesResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseNodesDto;
+};
+
+export type ListReleaseNodesResponse = ListReleaseNodesResponses[keyof ListReleaseNodesResponses];
 
 export type GetReleasePreparersData = {
     body?: never;
@@ -2592,7 +2667,11 @@ export type ListReleaseRequestsData = {
     path?: never;
     query?: {
         /**
-         * Required: only the requests this agent takes part in: it opened or joined them, or added a branch. The agent's id at qits-workspaces, or the name of a long-running agent, of any project. An agent that takes part in none, or that nobody knows, has an empty list.
+         * Only this project: its slug, name or id. Repeatable, for several together. Left out: every project. One that nobody knows is a 404, also beside known ones; a blank one is a 400.
+         */
+        project?: Array<string>;
+        /**
+         * Only the requests this agent takes part in: it opened or joined them, or added a branch. The agent's id at qits-workspaces, or the name of a long-running agent, of any project. An agent that takes part in none, or that nobody knows, has an empty list. Left out: every request.
          */
         agent?: string;
         /**
@@ -2609,7 +2688,7 @@ export type ListReleaseRequestsData = {
 
 export type ListReleaseRequestsErrors = {
     /**
-     * No agent, or a malformed state or limit
+     * A blank project, or a malformed state or limit
      */
     400: ApiError;
     /**
@@ -2620,6 +2699,18 @@ export type ListReleaseRequestsErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
 };
 
 export type ListReleaseRequestsError = ListReleaseRequestsErrors[keyof ListReleaseRequestsErrors];
@@ -2632,6 +2723,256 @@ export type ListReleaseRequestsResponses = {
 };
 
 export type ListReleaseRequestsResponse = ListReleaseRequestsResponses[keyof ListReleaseRequestsResponses];
+
+export type ListPlacesOfReleaseRequestsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Only this project: its slug, name or id. Repeatable, for several together. Left out: every project. One that nobody knows is a 404, also beside known ones; a blank one is a 400.
+         */
+        project?: Array<string>;
+        /**
+         * The requests' qualified ids, separated by commas, at most 200.
+         */
+        requests: string;
+    };
+    url: '/release/api/release-requests/places';
+};
+
+export type ListPlacesOfReleaseRequestsErrors = {
+    /**
+     * No request is named, or more than 200, or a blank project
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type ListPlacesOfReleaseRequestsError = ListPlacesOfReleaseRequestsErrors[keyof ListPlacesOfReleaseRequestsErrors];
+
+export type ListPlacesOfReleaseRequestsResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseRequestPlacesDto;
+};
+
+export type ListPlacesOfReleaseRequestsResponse = ListPlacesOfReleaseRequestsResponses[keyof ListPlacesOfReleaseRequestsResponses];
+
+export type GetReleaseRequestByRefData = {
+    body?: never;
+    path: {
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, or its id.
+         */
+        ref: string;
+    };
+    query?: never;
+    url: '/release/api/release-requests/{ref}';
+};
+
+export type GetReleaseRequestByRefErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * NO_SUCH_RELEASE_REQUEST: no such request
+     */
+    404: ApiError;
+    /**
+     * The reference names several
+     */
+    409: ApiError;
+};
+
+export type GetReleaseRequestByRefError = GetReleaseRequestByRefErrors[keyof GetReleaseRequestByRefErrors];
+
+export type GetReleaseRequestByRefResponses = {
+    /**
+     * OK
+     */
+    200: ProjectReleaseRequest;
+};
+
+export type GetReleaseRequestByRefResponse = GetReleaseRequestByRefResponses[keyof GetReleaseRequestByRefResponses];
+
+export type ListFlakyTestsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only this project: its slug, name or id. Repeatable, for several together. Left out: every project. One that nobody knows is a 404, also beside known ones; a blank one is a 400.
+         */
+        project?: Array<string>;
+    };
+    url: '/release/api/flaky-tests';
+};
+
+export type ListFlakyTestsErrors = {
+    /**
+     * A blank project
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type ListFlakyTestsError = ListFlakyTestsErrors[keyof ListFlakyTestsErrors];
+
+export type ListFlakyTestsResponses = {
+    /**
+     * OK
+     */
+    200: ProjectFlakyTestsDto;
+};
+
+export type ListFlakyTestsResponse = ListFlakyTestsResponses[keyof ListFlakyTestsResponses];
+
+export type ListReleaseStepsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only this project: its slug, name or id. Repeatable, for several together. Left out: every project. One that nobody knows is a 404, also beside known ones; a blank one is a 400.
+         */
+        project?: Array<string>;
+        /**
+         * Only these groups or step states, comma separated and in any case: RUNNING, NEXT, WAITING, STOPPED, FINISHED, LIVE, or QUEUED, LEASED, FAILED and the other step states. Left out: every live step and the newest ended ones.
+         */
+        state?: string;
+        /**
+         * Only the steps of this repository: its name or id.
+         */
+        repository?: string;
+        /**
+         * Only the steps of this release request: its qualified id in any case, or its id.
+         */
+        request?: string;
+        /**
+         * At most this many ended steps, the newest, from 1 to 500. Live steps are always all listed. Left out: 50.
+         */
+        limit?: number;
+    };
+    url: '/release/api/steps';
+};
+
+export type ListReleaseStepsErrors = {
+    /**
+     * A state or limit this API does not know, or a blank project
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now, or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type ListReleaseStepsError = ListReleaseStepsErrors[keyof ListReleaseStepsErrors];
+
+export type ListReleaseStepsResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseProjectStepRunsDto;
+};
+
+export type ListReleaseStepsResponse = ListReleaseStepsResponses[keyof ListReleaseStepsResponses];
+
+export type GetReleaseStepData = {
+    body?: never;
+    path: {
+        /**
+         * The step: its id, as `release-request steps` shows it.
+         */
+        stepRunId: number;
+    };
+    query?: never;
+    url: '/release/api/steps/{stepRunId}';
+};
+
+export type GetReleaseStepErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * NO_SUCH_STEP_RUN: no such step run
+     */
+    404: ApiError;
+};
+
+export type GetReleaseStepError = GetReleaseStepErrors[keyof GetReleaseStepErrors];
+
+export type GetReleaseStepResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseProjectStepRunAnswerDto;
+};
+
+export type GetReleaseStepResponse = GetReleaseStepResponses[keyof GetReleaseStepResponses];
 
 export type ListProjectLastReleasesData = {
     body?: never;
@@ -3327,7 +3668,7 @@ export type ApproveReleaseRequestErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also a caller that is neither a person's own sign-in, the delivery desk nor a workspace agent; an agent, or a desk that is not the platform's, outside its own project; an agent without a project claim, when the request carries no branch in its git_refs; a caller that meets none of the open requirements
+     * Not Allowed; also a caller that is neither a person's own sign-in, an admin agent, the delivery desk nor a workspace agent; an agent, or a desk that is not the platform's, outside its own project; an agent without a project claim, when the request carries no branch in its git_refs; a caller that meets none of the open requirements
      */
     403: ApiError;
     /**
@@ -3878,7 +4219,7 @@ export type WaiveReleaseRequestAutomationsErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also a caller that is neither a person's own sign-in nor the platform's delivery desk
+     * Not Allowed; also a caller that is neither a person's own sign-in, an admin agent nor the platform's delivery desk
      */
     403: ApiError;
     /**
@@ -4669,7 +5010,7 @@ export type RelocateReleaseRequestErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project; an agent without a project claim, when the request carries no branch in its git_refs, and force with a node named by a caller that is no person (qits-4022)
+     * Not Allowed; also an agent, or a desk that is not the platform's, outside its own project; an agent without a project claim, when the request carries no branch in its git_refs, and force with a node named by a caller that is neither a person nor an admin agent (qits-4022)
      */
     403: ApiError;
     /**
@@ -4756,7 +5097,7 @@ export type GetReleaseRequestStepLogErrors = {
      */
     410: ApiError;
     /**
-     * LOG_UNAVAILABLE: qits-system cannot be read, or withholds the log of a step that still runs; the message says which
+     * LOG_UNAVAILABLE: the step's log cannot be read now and the step still runs or no log of the step is kept, or the log of a step that still runs is withheld; the message says which
      */
     503: ApiError;
 };
@@ -4929,7 +5270,7 @@ export type DeclineReleaseRequestErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also a caller that is neither a person's own sign-in nor a workspace agent; an agent outside its own project; an agent without a project claim, when the request carries no branch in its git_refs; a caller that meets none of the requirements. The delivery desk does not decline
+     * Not Allowed; also a caller that is neither a person's own sign-in, an admin agent nor a workspace agent; an agent outside its own project; an agent without a project claim, when the request carries no branch in its git_refs; a caller that meets none of the requirements. The delivery desk does not decline
      */
     403: ApiError;
     /**
@@ -5602,7 +5943,7 @@ export type SetReleaseRequestThreadResolvedErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also anyone but a person, the platform's delivery desk or the thread's starter
+     * Not Allowed; also anyone but a person, an admin agent, the platform's delivery desk or the thread's starter
      */
     403: ApiError;
     /**
@@ -5661,7 +6002,7 @@ export type OverrideReleaseRequestUpstreamErrors = {
      */
     401: unknown;
     /**
-     * Not Allowed; also a caller that is neither a person's own sign-in nor the platform's delivery desk
+     * Not Allowed; also a caller that is neither a person's own sign-in, an admin agent nor the platform's delivery desk
      */
     403: ApiError;
     /**

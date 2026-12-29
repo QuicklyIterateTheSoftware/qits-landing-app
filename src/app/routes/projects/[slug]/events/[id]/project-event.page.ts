@@ -179,7 +179,7 @@ const MARKS = {
                           <a
                             class="font-mono text-accent no-underline hover:underline"
                             [qitsExit]="opening.releaseRequest"
-                            [exitParams]="{ slug: slug(), requestId: requestIdOf(subject) }"
+                            [exitParams]="{ requestId: requestIdOf(subject) }"
                             >{{ subject.label }}</a
                           >
                         } @else {
@@ -320,7 +320,7 @@ export class ProjectEventPage {
   });
   /** A release request the event names: its page. */
   protected readonly opening = outcomes('open-project-event-subject', {
-    releaseRequest: exit('projects/:slug/releases/requests/:requestId'),
+    releaseRequest: exit('releases/requests/:requestId'),
   });
 
   private readonly params = toSignal(this.route.paramMap, {

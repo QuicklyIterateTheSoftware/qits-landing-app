@@ -22,6 +22,7 @@ import {
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { PROJECT_LIST, PROJECT_RELEASE_REQUESTS } from '$core/projects/projects.operations';
 import { latestReleaseRequest, requestBadge, requestTitle } from '$core/projects/release-requests';
+import { ProjectScope } from '$core/projects/project-scope';
 import { SelectedProject } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
 import { WORK_TABS } from '$core/work/work-tabs';
@@ -54,24 +55,11 @@ export interface NavPage {
 /**
  * The shell's sections: one per sidebar entry, and Setup from the sidebar's Settings.
  */
-type SectionKey =
-  'work' | 'releases' | 'components' | 'deployments' | 'observability' | 'events' | 'setup';
+type SectionKey = 'ideas' | 'components' | 'deployments' | 'observability' | 'events' | 'setup';
 
 /** A page of the open project the sidebar leads to: its exit takes the slug alone. */
 type ProjectPageExit = ExitOutcome<`projects/:slug/${
-  | 'work'
-  | 'work/refinement'
-  | 'work/schedule'
-  | 'work/in-progress'
-  | 'work/acceptance'
-  | 'work/archive'
-  | 'work/orphaned'
-  | 'work/workers'
   | 'ideas'
-  | 'releases'
-  | 'releases/requests'
-  | 'releases/builds'
-  | 'releases/flaky-tests'
   | 'components'
   | 'deployments'
   | 'deployments/requests'
@@ -92,8 +80,6 @@ export interface NavLink extends NavPage {
   readonly exit: ProjectPageExit;
   /** The section's own pages, listed below it in the sidebar while the section is open. */
   readonly children?: readonly NavChild[];
-  /** A line below the label: what is newest in the section, with a chip. */
-  readonly note?: NavNote;
   /** A search field as the section's first entry while it is open (Components, qits-2491). */
   readonly search?: boolean;
 }
@@ -101,8 +87,6 @@ export interface NavLink extends NavPage {
 /** One of a section's own pages, below it in the sidebar. */
 export interface NavChild extends NavPage {
   readonly exit: ProjectPageExit;
-  /** A gap below it, setting it apart from the pages after it (Ideas above the work pages). */
-  readonly apart?: boolean;
 }
 
 /**
@@ -110,6 +94,18 @@ export interface NavChild extends NavPage {
  * the Orchestrator's, by its kind (qits-2480).
  */
 export type GlobalPath =
+  | 'work'
+  | 'work/refinement'
+  | 'work/schedule'
+  | 'work/in-progress'
+  | 'work/acceptance'
+  | 'work/archive'
+  | 'work/orphaned'
+  | 'work/workers'
+  | 'releases'
+  | 'releases/requests'
+  | 'releases/builds'
+  | 'releases/flaky-tests'
   | 'agents'
   | 'projects'
   | 'events'
@@ -139,6 +135,9 @@ export type GlobalPath =
 /** A global section's own page: a route that takes no params (the sidebar's entry). */
 type GlobalSectionPath = Exclude<GlobalPath, 'orchestrator/processes/:kind'>;
 
+/** A global link's query (`ProjectScope.query`). */
+type GlobalQuery = ProjectScope['query'] extends () => infer Q ? Q : never;
+
 /** One of a global section's own pages, below it in the sidebar while the section is open. */
 export interface GlobalChild {
   readonly label: string;
@@ -148,6 +147,10 @@ export interface GlobalChild {
   readonly path: string;
   /** Its exit's params, for a page that takes some (an Orchestrator process's `kind`). */
   readonly params?: Readonly<Record<string, string>>;
+  /** Its link's query: the chosen projects, which the Work and Releases pages keep (qits-5892). */
+  readonly query?: GlobalQuery;
+  /** A page below it has no name of its own for the trail (a build step's number). */
+  readonly unnamed?: boolean;
   /**
    * Other URLs (absolute) whose pages it stays current on, though they are not below `path`: Nodes
    * on a terminal's page, `/system/terminals` (qits-2356), opened from a node's Containers tab.
@@ -173,6 +176,10 @@ export type GlobalLink =
       readonly exit: ExitOutcome<GlobalSectionPath>;
       /** Its `aria-current`, where the path rule does not say it (the Nodes UI's Overview). */
       readonly current?: 'page' | 'true' | null;
+      /** Its link's query, as {@link GlobalChild.query}. */
+      readonly query?: GlobalQuery;
+      /** A line below the label: what is newest in the section, with a chip. */
+      readonly note?: NavNote;
       /** The section's own pages, listed below it in the sidebar while the section is open. */
       readonly children?: readonly GlobalChild[];
     }
@@ -209,7 +216,7 @@ export interface NavNote {
  *
  * Below 768px the top bar's padding and gaps tighten, so on a phone the trail keeps room for its
  * "…" and the current page beside the burger and the bar's five menus (qits-2792): the nodes
- * (qits-3963), version bumps, notifications, the open project's release requests and the Desk. The
+ * (qits-3963), version bumps, notifications, the release requests of the page's projects and the Desk. The
  * bar holds those five at
  * every width; the desk icon (qits-2484) shows on phones too since the agents menu and the gear
  * left it for the sidebar, so no burger entry stands in for it any more. The active agents of all
@@ -241,10 +248,10 @@ export interface NavNote {
  * the server render shows the repository sidebar.
  *
  * Shell navigation is declared once, here (epic qits-2000, owner decision 3), and app-wide: the
- * sidebar's sections (`open-sidebar-section`), the work pages below Work
- * (`open-sidebar-work-page`, Ideas and one exit per `WORK_TABS` entry), the Releases pages
- * (`open-sidebar-releases-page`), the global sections shown with no project open
- * (Agents, `open-sidebar-agents`, qits-5418, System, `open-sidebar-system`, Mirror,
+ * sidebar's sections of a project (`open-sidebar-section`), the global sections shown with no
+ * project open (Work and Releases, `open-sidebar-all-projects`, with their pages below them,
+ * `open-sidebar-work-page`, one exit per `WORK_TABS` entry, and `open-sidebar-releases-page`,
+ * qits-5892: their links keep the chosen projects, `ProjectScope.query`; Agents, `open-sidebar-agents`, qits-5418, System, `open-sidebar-system`, Mirror,
  * `open-sidebar-mirror`, and Orchestrator, `open-sidebar-orchestrator`, in-app sections, with
  * System's own pages below it while it is open, `open-sidebar-system-page`, and Mirror's,
  * `open-sidebar-mirror-page`; IdP admin, `open-sidebar-idp`, with its pages below it,
@@ -263,7 +270,7 @@ export interface NavNote {
  *
  * What the shell shows of the platform comes from root services, each one `qitsResource` the shell
  * and the project pages share (qits-2146), never a store: the open project (`SelectedProject`),
- * its release requests (`ProjectReleaseRequests`: the sidebar's Releases line and the lightning
+ * the release requests of the page's projects (`ProjectReleaseRequests`: the sidebar's Releases line and the lightning
  * menu, which the shell hands that resource), the ACTIVE agents of all projects (`ActiveAgents`: the
  * sidebar's agents menu, which the shell hands that resource), and the OPEN issues of all projects
  * (`AllOpenIssues`: the desk icon's badge, qits-2976, qits-5417). Their staleness is each resource's `refreshOn` (see each
@@ -331,8 +338,8 @@ export interface NavNote {
           [ui]="ui()"
         />
         <!-- The menus at the right end, the same five at every width (qits-2792): the nodes
-             (qits-3963), version bumps and notifications (always), then the open project's release requests
-             (hidden while no project is open) and the Desk (always: it is no project's, qits-5417).
+             (qits-3963), version bumps and notifications (always), then the release requests of the page's
+             projects (on a project's pages, Work and Releases only) and the Desk (always: it is no project's, qits-5417).
              The agents menu and Settings are the sidebar's, the theme the Setup page's or the
              root sidebar's. Network access is no project's concern: only the sidebar without a
              project links it (qits-2485). -->
@@ -405,11 +412,28 @@ export interface NavNote {
             @if (link.kind === 'exit') {
               <li>
                 <a
-                  class="block rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg aria-[current=true]:font-semibold aria-[current=true]:text-fg"
+                  class="group block rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg aria-[current=true]:font-semibold aria-[current=true]:text-fg"
                   [qitsExit]="link.exit"
+                  [exitQueryParams]="link.query"
                   [exitCurrent]="globalCurrentOf(link)"
                   (click)="closeNav()"
-                  >{{ link.label }}</a
+                  >{{ link.label }}
+                  <!-- The section's newest item, below the label; switched by class. -->
+                  <span
+                    class="mt-0.5 items-center gap-1.5 text-xs font-normal text-fg-muted group-aria-[current=page]:text-fg-soft"
+                    [class]="link.note ? 'flex' : 'hidden'"
+                    [attr.title]="link.note?.title"
+                    [attr.data-qits-source]="link.note?.marks?.source"
+                    [attr.data-qits-item]="link.note?.marks?.item"
+                    [attr.data-qits-derived]="link.note?.marks?.derived"
+                  >
+                    <span class="min-w-0 truncate">{{ link.note?.text }}</span>
+                    <span
+                      class="shrink-0 rounded px-1.5 text-[0.6875rem] leading-4 font-semibold"
+                      [class]="chip(link.note?.tone)"
+                      >{{ link.note?.chip }}</span
+                    >
+                  </span></a
                 >
                 <!-- The open global section's pages, indented below it, as a project section's
                      (qits-2346): the list switched by class, its links rendered only while the
@@ -424,6 +448,7 @@ export interface NavNote {
                         class="block rounded-md px-3 py-[0.3rem] text-sm text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
                         [qitsExit]="child.exit"
                         [exitParams]="child.params"
+                        [exitQueryParams]="child.query"
                         [exitCurrent]="globalChildCurrent(child)"
                         (click)="closeNav()"
                         >{{ child.label }}</a
@@ -506,23 +531,7 @@ export interface NavNote {
                 [exitParams]="{ slug: slug() }"
                 [exitCurrent]="currentOf(link)"
                 (click)="closeNav()"
-                >{{ link.label }}
-                <!-- The section's newest item, below the label; switched by class. -->
-                <span
-                  class="mt-0.5 items-center gap-1.5 text-xs font-normal text-fg-muted group-aria-[current=page]:text-fg-soft"
-                  [class]="link.note ? 'flex' : 'hidden'"
-                  [attr.title]="link.note?.title"
-                  [attr.data-qits-source]="link.note?.marks?.source"
-                  [attr.data-qits-item]="link.note?.marks?.item"
-                  [attr.data-qits-derived]="link.note?.marks?.derived"
-                >
-                  <span class="min-w-0 truncate">{{ link.note?.text }}</span>
-                  <span
-                    class="shrink-0 rounded px-1.5 text-[0.6875rem] leading-4 font-semibold"
-                    [class]="chip(link.note?.tone)"
-                    >{{ link.note?.chip }}</span
-                  >
-                </span></a
+                >{{ link.label }}</a
               >
               <!-- The open section's pages, indented below it; the list switched by class, so the
                    server render hydrates as is, its links rendered only while the section is open
@@ -540,7 +549,7 @@ export interface NavNote {
                   </li>
                 }
                 @for (child of openChildren(link); track child.path) {
-                  <li [class.mb-3]="child.apart">
+                  <li>
                     <a
                       class="block rounded-md px-3 py-[0.3rem] text-sm text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
                       [qitsExit]="child.exit"
@@ -647,6 +656,7 @@ export interface NavNote {
 })
 export class ShellLayout {
   private readonly selected = inject(SelectedProject);
+  private readonly scope = inject(ProjectScope);
   protected readonly releaseRequests = inject(ProjectReleaseRequests);
   protected readonly activeAgents = inject(ActiveAgents);
 
@@ -655,8 +665,7 @@ export class ShellLayout {
 
   /** The sidebar's sections, one exit each (epic qits-2000). */
   private readonly sections = outcomes('open-sidebar-section', {
-    work: exit('projects/:slug/work'),
-    releases: exit('projects/:slug/releases'),
+    ideas: exit('projects/:slug/ideas'),
     components: exit('projects/:slug/components'),
     deployments: exit('projects/:slug/deployments'),
     observability: exit('projects/:slug/observability'),
@@ -664,28 +673,33 @@ export class ShellLayout {
   });
 
   /**
-   * The work pages below Work in the sidebar, one exit per page (epic qits-2000): Ideas first
-   * (qits-2483, not a work entity, so not one of the Work page's tabs), then one per `WORK_TABS`
-   * entry.
+   * The sidebar's Work and Releases (qits-5892): the work and the releases of all projects, or of
+   * those the filter there chose, which their links keep. `work` opens In Progress and `releases`
+   * the requests (redirects).
    */
+  private readonly allProjects = outcomes('open-sidebar-all-projects', {
+    work: exit('work'),
+    releases: exit('releases'),
+  });
+
+  /** The work pages below Work in the sidebar, one exit per `WORK_TABS` entry (epic qits-2000). */
   private readonly workPages = outcomes('open-sidebar-work-page', {
-    ideas: exit('projects/:slug/ideas'),
-    refinement: exit('projects/:slug/work/refinement'),
-    schedule: exit('projects/:slug/work/schedule'),
-    inProgress: exit('projects/:slug/work/in-progress'),
-    acceptance: exit('projects/:slug/work/acceptance'),
-    archive: exit('projects/:slug/work/archive'),
-    orphaned: exit('projects/:slug/work/orphaned'),
-    workers: exit('projects/:slug/work/workers'),
+    refinement: exit('work/refinement'),
+    schedule: exit('work/schedule'),
+    inProgress: exit('work/in-progress'),
+    acceptance: exit('work/acceptance'),
+    archive: exit('work/archive'),
+    orphaned: exit('work/orphaned'),
+    workers: exit('work/workers'),
   });
 
   /**
    * The Releases pages below Releases in the sidebar, one exit per page (qits-2482).
    */
   private readonly releasesPages = outcomes('open-sidebar-releases-page', {
-    requests: exit('projects/:slug/releases/requests'),
-    builds: exit('projects/:slug/releases/builds'),
-    'flaky-tests': exit('projects/:slug/releases/flaky-tests'),
+    requests: exit('releases/requests'),
+    builds: exit('releases/builds'),
+    'flaky-tests': exit('releases/flaky-tests'),
   });
 
   /** The Deployments pages below Deployments in the sidebar, one exit per page (qits-2315). */
@@ -749,7 +763,7 @@ export class ShellLayout {
   });
 
   /** Each work page's exit, by its segment (`WORK_TABS`). */
-  private readonly workPageExits: Readonly<Record<string, ProjectPageExit>> = {
+  private readonly workPageExits: Readonly<Record<string, ExitOutcome<GlobalSectionPath>>> = {
     refinement: this.workPages.refinement,
     schedule: this.workPages.schedule,
     'in-progress': this.workPages.inProgress,
@@ -941,7 +955,7 @@ export class ShellLayout {
   /**
    * The sidebar's global sections: where the sections that belong to no project go, shown in the
    * project's sections' place while no project is open, and not at all while one is: Projects
-   * (qits-2532), Events (qits-2906: events across every project, which belong here only), Agents (qits-5418), System (qits-2344; the root Artifacts of
+   * (qits-2532), Work and Releases (qits-5892, of all projects), Events (qits-2906: events across every project, which belong here only), Agents (qits-5418), System (qits-2344; the root Artifacts of
    * qits-2316 is gone, qits-2477), Mirror (qits-2357), Orchestrator (qits-2359) and IdP admin
    * (qits-2481), in-app sections. An in-app section may list its own pages
    * below it (`children`, qits-2346): System's Services, Nodes, Configs (qits-2348), Secrets
@@ -974,12 +988,47 @@ export class ShellLayout {
     if (this.ui() === 'public') {
       return [{ kind: 'exit', label: 'Overview', exit: this.publicPages.overview }];
     }
+    const query = this.scope.query();
+    const releases = this.releasesPages;
     const system = this.systemPages;
     const mirror = this.mirrorPages;
     const idp = this.idpPages;
     const orchestrator = this.orchestratorPages;
     return [
       { kind: 'exit', label: 'Projects', exit: this.projects.open },
+      {
+        kind: 'exit',
+        label: 'Work',
+        exit: this.allProjects.work,
+        query,
+        children: WORK_TABS.flatMap((tab) => {
+          const to = this.workPageExits[tab.segment];
+          return to ? [{ label: tab.label, exit: to, path: to.url(), query }] : [];
+        }),
+      },
+      {
+        kind: 'exit',
+        label: 'Releases',
+        exit: this.allProjects.releases,
+        query,
+        note: this.latestRelease(),
+        children: [
+          { label: 'Requests', exit: releases.requests, path: releases.requests.url(), query },
+          {
+            label: 'Builds',
+            exit: releases.builds,
+            path: releases.builds.url(),
+            query,
+            unnamed: true,
+          },
+          {
+            label: 'Flaky tests',
+            exit: releases['flaky-tests'],
+            path: releases['flaky-tests'].url(),
+            query,
+          },
+        ],
+      },
       { kind: 'exit', label: 'Events', exit: this.events.open },
       {
         kind: 'exit',
@@ -1112,10 +1161,10 @@ export class ShellLayout {
   protected readonly slug = computed(() => this.selected.slug() ?? '');
 
   /**
-   * The open project's newest release request (`latestReleaseRequest`), as the line below the
-   * sidebar's Releases entry: its repository and version, and its state. The requests are
-   * `ProjectReleaseRequests`', read when the project opens; until they are there, and for a project
-   * without any, there is no line.
+   * The newest release request (`latestReleaseRequest`) of the projects the page shows, as the line
+   * below the sidebar's Releases entry: its repository and version, and its state. The requests are
+   * `ProjectReleaseRequests`', read on the pages of Work and Releases; until they are there, without
+   * any, and on another global page, there is no line.
    *
    * Staleness (qits-1270): that resource's `RELEASE_REQUEST_EVENTS` `refreshOn` reads the answer
    * again, so a request FINALIZED by `ReleaseRequestStateChanged` moves this line too.
@@ -1155,43 +1204,7 @@ export class ShellLayout {
     });
     const sections = this.sections;
     return [
-      {
-        ...link('work', 'Work', sections.work),
-        children: [
-          // Ideas are not work items: first, and set apart from the work pages (qits-2483).
-          {
-            label: 'Ideas',
-            exit: this.workPages.ideas,
-            path: this.workPages.ideas.url(params),
-            apart: true,
-          },
-          ...WORK_TABS.flatMap((tab) => {
-            const to = this.workPageExits[tab.segment];
-            return to ? [{ label: tab.label, exit: to, path: to.url(params) }] : [];
-          }),
-        ],
-      },
-      {
-        ...link('releases', 'Releases', sections.releases),
-        note: this.latestRelease(),
-        children: [
-          {
-            label: 'Requests',
-            exit: this.releasesPages.requests,
-            path: this.releasesPages.requests.url(params),
-          },
-          {
-            label: 'Builds',
-            exit: this.releasesPages.builds,
-            path: this.releasesPages.builds.url(params),
-          },
-          {
-            label: 'Flaky tests',
-            exit: this.releasesPages['flaky-tests'],
-            path: this.releasesPages['flaky-tests'].url(params),
-          },
-        ],
-      },
+      link('ideas', 'Ideas', sections.ideas),
       { ...link('components', 'Components', sections.components), search: true },
       {
         ...link('deployments', 'Deployments', sections.deployments),
@@ -1296,7 +1309,7 @@ export class ShellLayout {
    * - the Public UI (qits-5261): `Public`;
    * - no project open: the brand alone (Projects, System, Mirror, Orchestrator, IdP admin), but for
    *   a page below a global section's page (qits-2533), which names its thing by its decoded id
-   *   (`globalLeaf`): `Qits › <service id>`, `Qits › <cache repository>`, `Qits › <node id>`;
+   *   (`globalLeaf`): `Qits › <work item id>`, `Qits › <release request id>`, `Qits › <service id>`, `Qits › <cache repository>`, `Qits › <node id>`;
    * - a project's page outside any repository: `Qits › <project>`;
    * - a repository's page (qits-2492): `Qits › <project> › <repo>`;
    * - the UI builder (qits-2493, whose own navigation replaces the repository sidebar):
@@ -1317,21 +1330,22 @@ export class ShellLayout {
     }
     if (this.ui() === 'public') return { crumbs: [], landing: true };
     if (slug === undefined) {
-      for (const link of this.globalLinks()) {
-        if (link.kind !== 'exit') continue;
-        for (const child of link.children ?? []) {
-          for (const page of [child.path, ...(child.alsoOn ?? [])]) {
-            const leaf = globalLeaf(url, page);
-            if (leaf === undefined) continue;
-            // The thing's own page is its landing page; its tabs are pages within it.
-            const landing =
-              path
-                .slice(page.length + 1)
-                .split('/')
-                .filter(Boolean).length === 1;
-            return { crumbs: [{ label: leaf }], landing };
-          }
-        }
+      const pages = this.globalLinks().flatMap((link) =>
+        link.kind === 'exit' ? (link.children ?? []) : [],
+      );
+      const named = pages.flatMap((page) =>
+        page.unnamed ? [] : [page.path, ...(page.alsoOn ?? [])],
+      );
+      for (const page of [WORK_DETAIL, ...named]) {
+        const leaf = globalLeaf(url, page);
+        if (leaf === undefined) continue;
+        // The thing's own page is its landing page; its tabs are pages within it.
+        const landing =
+          path
+            .slice(page.length + 1)
+            .split('/')
+            .filter(Boolean).length === 1;
+        return { crumbs: [{ label: leaf }], landing };
       }
       return { crumbs: [], landing: path === '/' || path === '' || path === '/projects' };
     }
@@ -1377,15 +1391,11 @@ export class ShellLayout {
 
   /**
    * The section the URL is in (its page or one below it): a sidebar link, or Setup from the sidebar's Settings.
-   * An idea's page (`ideas/…`) is in Work (qits-2483).
    */
   protected readonly section = computed((): NavLink | undefined => {
     const slug = this.selected.slug();
     if (slug === undefined) return undefined;
     const url = this.selected.url();
-    if (within(url, `/projects/${slug}/${IDEAS}`)) {
-      return this.links().find((link) => link.key === 'work');
-    }
     const setup: NavLink = {
       key: 'setup',
       label: 'Setup',
@@ -1507,11 +1517,8 @@ export class ShellLayout {
   }
 }
 
-/**
- * The ideas' segment below a project: `/projects/<slug>/ideas` (epic qits-888), Work's first page
- * in the sidebar (qits-2483).
- */
-export const IDEAS = 'ideas';
+/** Where a work item's page is (`work/detail/:id`): the trail names the item. */
+const WORK_DETAIL = '/work/detail';
 
 /** True when `url` is `path` or a page below it, query and fragment ignored. */
 function within(url: string, path: string): boolean {

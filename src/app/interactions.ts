@@ -78,7 +78,7 @@ export const INTERACTIONS = {
    */
   'show-project-work': 'A project card shows how much work the project has',
   /**
-   * The work section's pages (`routes/projects/[slug]/work/`) via `SelectedWork` (`PROJECT_WORK`,
+   * The work section's pages (`routes/work/`) via `SelectedWork` (`PROJECT_WORK`,
    * qits-2146): they lay the project's work out on the board, the backlog, Acceptance and the
    * archive, nested, each item with the needs it has not met yet (epic qits-1899). This is the whole
    * list, unfiltered: since qits-5108 only the Archive and a page of an item the open reads do not
@@ -823,6 +823,16 @@ export const INTERACTIONS = {
    * (epic qits-2000).
    */
   'open-scheduled-item': 'An item’s title on the Schedule tab opens the item’s page',
+  /**
+   * `new-work-item.ts` (qits-5892): "New work item" above the work lists opens the create form of
+   * the one chosen project, or of the one picked in its menu. Navigates only.
+   */
+  'open-work-create': '“New work item” above the work lists opens a project’s create form',
+  /**
+   * `project-not-found.page.ts` (qits-5892): an address below a project that no page has links to
+   * Work and Releases. Navigates only.
+   */
+  'leave-missing-page': 'The page of an address that does not exist leads to Work or Releases',
   /** `work-orphaned.page.ts`: an item on the Orphaned tab opens its page. Navigates only. */
   'open-orphaned-item': 'An item on the Orphaned tab opens the item’s page',
   /** `queue-items.ts`: a ticket on the Workers tab opens its page. Navigates only. */
@@ -2389,15 +2399,19 @@ export const INTERACTIONS = {
    */
   'leave-add-node': 'The page to add a node leads back to the overview',
   /**
-   * `shell.layout.ts`: a section in the sidebar opens it, one exit per section (Work, Releases,
+   * `shell.layout.ts`: a section in the sidebar of a project opens it, one exit per section (Ideas,
    * Components, Deployments, Observability, Events). Navigates only, and
    * names no pact (epic qits-2000).
    */
   'open-sidebar-section': 'A section in the sidebar opens the section’s page',
   /**
+   * `shell.layout.ts` (qits-5892): Work and Releases in the sidebar with no project open, the work
+   * and the releases of all projects, or of those the filter there chose. Navigates only.
+   */
+  'open-sidebar-all-projects': 'Work or Releases in the root sidebar opens all projects’ pages',
+  /**
    * `shell.layout.ts`: a work section's page listed below Work in the sidebar opens it, one exit
-   * per page: Ideas first (qits-2483), then one per `WORK_TABS` entry. Navigates only, and names
-   * no pact (epic qits-2000).
+   * per `WORK_TABS` entry. Navigates only, and names no pact (epic qits-2000).
    */
   'open-sidebar-work-page': 'A work page below Work in the sidebar opens that page',
   /**

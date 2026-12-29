@@ -146,7 +146,7 @@ interface Section {
                         <a
                           class="font-mono text-accent no-underline hover:underline"
                           [qitsExit]="work.item"
-                          [exitParams]="{ slug: slug(), id: ticket }"
+                          [exitParams]="{ id: ticket }"
                           >{{ ticket }}</a
                         >
                       }
@@ -223,7 +223,7 @@ export class ReleaseParity {
 
   /** A ticket of an entry: its work item. */
   protected readonly work = outcomes('open-parity-work', {
-    item: exit('projects/:slug/work/detail/:id'),
+    item: exit('work/detail/:id'),
   });
 
   protected readonly marks = MARKS;

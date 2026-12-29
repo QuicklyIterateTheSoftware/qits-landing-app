@@ -33,7 +33,7 @@ describe('releaseRequestIdToQualifiedId', () => {
         { provide: PLATFORM_ID, useValue: platform },
         provideRouter([
           {
-            path: 'projects/:slug/releases',
+            path: 'releases',
             children: [
               {
                 path: 'requests/:requestId',

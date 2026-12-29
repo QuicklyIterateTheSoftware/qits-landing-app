@@ -420,10 +420,7 @@ interface AgentMenuRow {
                           <a
                             class="min-w-0 truncate text-fg"
                             [qitsExit]="waiting.releaseRequest"
-                            [exitParams]="{
-                              slug: wait.subject.project!,
-                              requestId: wait.subject.id!,
-                            }"
+                            [exitParams]="{ requestId: wait.subject.id! }"
                             (click)="choose(menu)"
                             [fieldOf]="source"
                             [qitsField]="marks.subject"
@@ -434,10 +431,7 @@ interface AgentMenuRow {
                           <a
                             class="min-w-0 truncate text-fg"
                             [qitsExit]="waiting.workItem"
-                            [exitParams]="{
-                              slug: wait.subject.project!,
-                              id: wait.subject.id!,
-                            }"
+                            [exitParams]="{ id: wait.subject.id! }"
                             (click)="choose(menu)"
                             [fieldOf]="source"
                             [qitsField]="marks.subject"
@@ -448,10 +442,7 @@ interface AgentMenuRow {
                           <a
                             class="min-w-0 truncate text-fg"
                             [qitsExit]="waiting.step"
-                            [exitParams]="{
-                              slug: wait.subject.project!,
-                              stepRunId: wait.subject.id!,
-                            }"
+                            [exitParams]="{ stepRunId: wait.subject.id! }"
                             (click)="choose(menu)"
                             [fieldOf]="source"
                             [qitsField]="marks.run"
@@ -462,10 +453,7 @@ interface AgentMenuRow {
                           <a
                             class="min-w-0 truncate text-fg"
                             [qitsExit]="waiting.comments"
-                            [exitParams]="{
-                              slug: wait.subject.project!,
-                              id: wait.subject.id!,
-                            }"
+                            [exitParams]="{ id: wait.subject.id! }"
                             (click)="choose(menu)"
                             [fieldOf]="source"
                             [qitsField]="marks.subject"
@@ -550,7 +538,7 @@ interface AgentMenuRow {
                         <a
                           class="font-semibold text-fg"
                           [qitsExit]="acting.openItem"
-                          [exitParams]="{ slug: itemSlug(id)!, id }"
+                          [exitParams]="{ id }"
                           (click)="choose(menu)"
                           [fieldOf]="agent"
                           [qitsField]="marks.openItem"
@@ -569,7 +557,7 @@ interface AgentMenuRow {
                         <a
                           class="font-semibold text-fg"
                           [qitsExit]="acting.overdueRequest"
-                          [exitParams]="{ slug: action.subject.project!, requestId }"
+                          [exitParams]="{ requestId }"
                           (click)="choose(menu)"
                           [fieldOf]="agent"
                           [qitsField]="marks.prompt"
@@ -584,10 +572,7 @@ interface AgentMenuRow {
                         <a
                           class="font-semibold text-fg"
                           [qitsExit]="acting.overdueStep"
-                          [exitParams]="{
-                            slug: action.subject.project,
-                            stepRunId: action.subject.id,
-                          }"
+                          [exitParams]="{ stepRunId: action.subject.id }"
                           (click)="choose(menu)"
                           [fieldOf]="agent"
                           [qitsField]="marks.prompt"
@@ -653,18 +638,18 @@ export class AgentsMenu {
 
   /** A wait's subject, one exit per kind that has a page here (epic qits-2000). */
   protected readonly waiting = outcomes('open-menu-agent-wait', {
-    releaseRequest: exit('projects/:slug/releases/requests/:requestId'),
-    workItem: exit('projects/:slug/work/detail/:id'),
-    comments: exit('projects/:slug/work/detail/:id'),
-    step: exit('projects/:slug/releases/builds/:stepRunId'),
+    releaseRequest: exit('releases/requests/:requestId'),
+    workItem: exit('work/detail/:id'),
+    comments: exit('work/detail/:id'),
+    step: exit('releases/builds/:stepRunId'),
   });
 
   /** What to do about an agent's attention, one exit per action (epic qits-2000). */
   protected readonly acting = outcomes('act-on-menu-agent-attention', {
     prompt: exit('agents/:agentId/chat'),
-    openItem: exit('projects/:slug/work/detail/:id'),
-    overdueRequest: exit('projects/:slug/releases/requests/:requestId'),
-    overdueStep: exit('projects/:slug/releases/builds/:stepRunId'),
+    openItem: exit('work/detail/:id'),
+    overdueRequest: exit('releases/requests/:requestId'),
+    overdueStep: exit('releases/builds/:stepRunId'),
   });
 
   /** The footer's "All agents" (epic qits-2000). */

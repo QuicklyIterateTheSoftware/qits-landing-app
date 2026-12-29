@@ -186,7 +186,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                     <a
                       class="font-mono font-semibold text-accent no-underline hover:underline"
                       [qitsExit]="issuing.issue"
-                      [exitParams]="{ slug: slug(), id: rule.openIssue }"
+                      [exitParams]="{ id: rule.openIssue }"
                       [fieldOf]="rule"
                       qitsField="openIssue"
                       data-open-issue
@@ -392,7 +392,7 @@ export class ObservabilityRulePage {
 
   /** The rule's open issue: its work item's page (qits-3215), a declared exit (epic qits-2000). */
   protected readonly issuing = outcomes('open-metric-rule-issue', {
-    issue: exit('projects/:slug/work/detail/:id'),
+    issue: exit('work/detail/:id'),
   });
 
   /** Refresh: the points move without an event (qits-1270), so it reads the rule again. */

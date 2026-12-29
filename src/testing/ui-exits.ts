@@ -17,8 +17,8 @@ export function uiSpecExits() {
     home: exit(''),
     projects: exit('projects'),
     project: exit('projects/:slug'),
-    work: exit('projects/:slug/work'),
-    item: exit('projects/:slug/work/detail/:id'),
-    agent: exit('projects/:slug/work/detail/:id/agent'),
+    work: exit('work'),
+    item: exit('work/detail/:id'),
+    agent: exit('work/detail/:id/agent'),
   });
 }

@@ -3,7 +3,7 @@ import type {
   ListReleaseRequestAutomationsResponses,
   ListReleaseRequestCommitsResponses,
   GetReleaseRequestResponses,
-  GetProjectReleaseRequestResponses,
+  GetReleaseRequestByRefResponses,
   GetReleaseRequestApprovalEligibilityResponses,
   MoveReleaseRequestSourceResponses,
 } from '../../api/release';
@@ -224,7 +224,7 @@ export type ReleaseRequest = NonNullable<
 
 /** One release request as its project answers it. */
 export type ProjectReleaseRequest = NonNullable<
-  Consumed<GetProjectReleaseRequestResponses[200], typeof GET_PROJECT_RELEASE_REQUEST>['request']
+  Consumed<GetReleaseRequestByRefResponses[200], typeof GET_PROJECT_RELEASE_REQUEST>['request']
 >;
 
 /**

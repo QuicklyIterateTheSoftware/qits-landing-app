@@ -264,7 +264,7 @@ export class QitsWorkRef {
   });
   protected readonly href = computed(() => {
     const link = this.link();
-    return 'href' in link ? link.href : qitsWorkDetailPath(this.linkProject(), this.qualifiedId());
+    return 'href' in link ? link.href : qitsWorkDetailPath(this.qualifiedId());
   });
   protected readonly statusLabel = computed(() =>
     (this.shown()?.status ?? '').toLowerCase().replace(/_/g, ' '),

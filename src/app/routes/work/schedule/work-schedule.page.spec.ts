@@ -27,7 +27,7 @@ describe('WorkSchedulePage', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'projects/:slug/work/schedule', component: WorkSchedulePage }]),
+        provideRouter([{ path: 'work/schedule', component: WorkSchedulePage }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),

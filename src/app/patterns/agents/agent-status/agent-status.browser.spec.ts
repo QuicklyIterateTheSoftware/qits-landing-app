@@ -64,10 +64,10 @@ describe('AgentStatus (screenshots)', () => {
       providers: [
         provideRouter([
           { path: 'projects/:slug', children: [] },
-          { path: 'projects/:slug/releases/requests/:requestId', children: [] },
-          { path: 'projects/:slug/work/detail/:id', children: [] },
+          { path: 'releases/requests/:requestId', children: [] },
+          { path: 'work/detail/:id', children: [] },
           { path: 'agents/:agentId/chat', children: [] },
-          { path: 'projects/:slug/releases/builds/:stepRunId', children: [] },
+          { path: 'releases/builds/:stepRunId', children: [] },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),

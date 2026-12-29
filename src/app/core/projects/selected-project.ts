@@ -15,8 +15,8 @@ export function projectSlugOf(url: string): string | undefined {
   return match ? decodeURIComponent(match[1]) : undefined;
 }
 
-/** The Desk's URL. */
-const DESK = /^\/desk(?:[/?#]|$)/;
+/** The pages of all projects that need the list: the Desk, and the Work and Releases sections. */
+const OF_ALL_PROJECTS = /^\/(?:desk|work|releases)(?:[/?#]|$)/;
 
 /**
  * A project as the app keeps it: only the fields it reads (`projects.consumes.ts`), its slug among
@@ -35,8 +35,9 @@ export const hasSlug = (project: ListedProject | undefined): project is Project 
  *
  * The list is this root service's own `qitsResource` over `PROJECT_LIST` (qits-2146; it was
  * a store's): the shell and every project page share it, one request. It is read once a URL
- * names a project or is the Desk's, whose texts name items of every project, and kept from then on, in the browser only (the server render has no session to
- * send). The picker reads the list on its own, so a visit to the picker alone reads it once.
+ * names a project, or is a page of all projects (the Desk, `/work`, `/releases`: their filter offers
+ * them, their texts name items of each), and kept from then on, in the browser only (the server
+ * render has no session to send). The picker reads the list on its own, so a visit to the picker alone reads it once.
  *
  * Staleness (qits-1270): no event. qits-projects emits none for a project created, renamed or
  * deleted, so the list is read once.
@@ -60,7 +61,7 @@ export class SelectedProject {
 
   /** Whether a URL has asked for the list yet: it is read from then on, and kept. */
   private readonly wanted = linkedSignal<boolean, boolean>({
-    source: () => this.slug() !== undefined || DESK.test(this.url()),
+    source: () => this.slug() !== undefined || OF_ALL_PROJECTS.test(this.url()),
     computation: (asks, previous) => (previous?.value ?? false) || asks,
   });
 
@@ -70,7 +71,7 @@ export class SelectedProject {
   );
 
   /** The projects the list holds, each with a slug. */
-  private readonly listed = computed((): readonly Project[] =>
+  readonly listed = computed((): readonly Project[] =>
     this.projects.hasValue()
       ? (this.projects.value()?.entries ?? []).map((entry) => entry.project).filter(hasSlug)
       : [],

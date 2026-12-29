@@ -73,9 +73,7 @@ describe('ReleaseRequestView', () => {
     streams.exist = false;
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([
-          { path: 'projects/:slug/releases/requests/:requestId', component: ReleaseRequestView },
-        ]),
+        provideRouter([{ path: 'releases/requests/:requestId', component: ReleaseRequestView }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),

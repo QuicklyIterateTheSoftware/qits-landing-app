@@ -6,23 +6,23 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS, qitsAuthCallbackRoute } from '@qits/angular';
 import { routes } from './app.routes';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
-import { WorkAcceptancePage } from './routes/projects/[slug]/work/acceptance/work-acceptance.page';
-import { WorkOrphanedPage } from './routes/projects/[slug]/work/orphaned/work-orphaned.page';
-import { WorkWorkersPage } from './routes/projects/[slug]/work/workers/work-workers.page';
-import { WorkArchivePage } from './routes/projects/[slug]/work/archive/work-archive.page';
-import { WorkItemPage } from './routes/projects/[slug]/work/detail/[id]/work-item.page';
-import { WorkInProgressPage } from './routes/projects/[slug]/work/in-progress/work-in-progress.page';
-import { WorkRefinementPage } from './routes/projects/[slug]/work/refinement/work-refinement.page';
-import { WorkLayout } from './routes/projects/[slug]/work/work.layout';
+import { WorkAcceptancePage } from './routes/work/acceptance/work-acceptance.page';
+import { WorkOrphanedPage } from './routes/work/orphaned/work-orphaned.page';
+import { WorkWorkersPage } from './routes/work/workers/work-workers.page';
+import { WorkArchivePage } from './routes/work/archive/work-archive.page';
+import { WorkItemPage } from './routes/work/detail/[id]/work-item.page';
+import { WorkInProgressPage } from './routes/work/in-progress/work-in-progress.page';
+import { WorkRefinementPage } from './routes/work/refinement/work-refinement.page';
+import { WorkLayout } from './routes/work/work.layout';
 import { AgentChatPage } from './routes/agents/[agentId]/chat/agent-chat.page';
 import { AgentFilesPage } from './routes/agents/[agentId]/files/agent-files.page';
 import { AgentLayout } from './routes/agents/[agentId]/agent.layout';
 import { AgentTerminalPage } from './routes/agents/[agentId]/terminal/agent-terminal.page';
 import { AgentsPage } from './routes/agents/agents.page';
-import { ProjectBuildsPage } from './routes/projects/[slug]/releases/builds/project-builds.page';
-import { FlakyTestsPage } from './routes/projects/[slug]/releases/flaky-tests/flaky-tests.page';
-import { BuildStepPage } from './routes/projects/[slug]/releases/builds/[stepRunId]/build-step.page';
-import { WorkAgentLayout } from './routes/projects/[slug]/work/detail/[id]/agent/work-agent.layout';
+import { ProjectBuildsPage } from './routes/releases/builds/project-builds.page';
+import { FlakyTestsPage } from './routes/releases/flaky-tests/flaky-tests.page';
+import { BuildStepPage } from './routes/releases/builds/[stepRunId]/build-step.page';
+import { WorkAgentLayout } from './routes/work/detail/[id]/agent/work-agent.layout';
 import { WorkspaceSlotPage } from './routes/workspaces/[slotId]/workspace-slot.page';
 import { ProjectPickerPage } from './routes/projects/project-picker.page';
 import { WorkCreatePage } from './routes/projects/[slug]/work/create/work-create.page';
@@ -700,12 +700,12 @@ describe('entry points (qits-2049)', () => {
     // `''` and `processes/:kind` do (qits-2359), and the old Onboarding page (qits-5483).
     expect(entries(routes).filter((path) => path !== qitsAuthCallbackRoute.path)).toEqual([
       '',
-      'projects/:slug/work/detail/:id/agent/:tab',
+      'work/detail/:id/agent/:tab',
       'projects/:slug/release-requests',
       'projects/:slug/release-requests/:requestId',
-      'projects/:slug/releases/agents',
-      'projects/:slug/releases/agents/:agentId',
-      'projects/:slug/releases/agents/:agentId/:tab',
+      'releases/agents',
+      'releases/agents/:agentId',
+      'releases/agents/:agentId/:tab',
       'projects/:slug/agents',
       'projects/:slug/agents/:agentId',
       'projects/:slug/agents/:agentId/:tab',

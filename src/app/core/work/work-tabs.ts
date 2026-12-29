@@ -1,7 +1,7 @@
 import type { WorkEntry } from './work.consumes';
 import type { WorkGraph } from './work-tree';
 
-/** One page of the work section, below `/projects/<slug>/work`. */
+/** One page of the work section, below `/work`. */
 export interface WorkTab {
   /** The URL segment after `work/`. */
   readonly segment: string;

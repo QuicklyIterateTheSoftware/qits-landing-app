@@ -2,10 +2,10 @@ import { NOTHING, qitsOperation } from '@qits/angular';
 import {
   approveReleaseRequest,
   declineReleaseRequest,
-  getProjectReleaseRequest,
   getReleaseRequestApprovalEligibility,
   getReleaseRequestArtifacts,
   getReleaseRequestBuilds,
+  getReleaseRequestByRef,
   listReleaseRequestAutomations,
   listReleaseRequestCommits,
   moveReleaseRequestSource,
@@ -37,14 +37,14 @@ import { RELOCATE_RELEASE_REQUEST } from './release-relocation.consumes';
  */
 
 /**
- * The request, read through its project by the reference the page's URL names, its uuid or its
- * logical id (`getProjectReleaseRequest`): the page's whole head, facts and lifecycle.
+ * The request, read by the reference the page's URL names, its uuid or its logical id, whatever its
+ * project (`getReleaseRequestByRef`, qits-5892): the page's whole head, facts and lifecycle.
  */
 export const RELEASE_REQUEST = qitsOperation({
   provider: 'qits-release-service',
-  operationId: 'getProjectReleaseRequest',
+  operationId: 'getReleaseRequestByRef',
   method: 'GET',
-  call: getProjectReleaseRequest,
+  call: getReleaseRequestByRef,
   consumes: GET_PROJECT_RELEASE_REQUEST,
 });
 

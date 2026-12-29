@@ -31,7 +31,7 @@ describe('WorkInProgressPage', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'projects/:slug/work/in-progress', component: WorkInProgressPage }]),
+        provideRouter([{ path: 'work/in-progress', component: WorkInProgressPage }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),

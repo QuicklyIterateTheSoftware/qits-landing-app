@@ -175,7 +175,7 @@ import { TestResultsView } from '$ui/components/test-results/test-results';
                   <a
                     class="text-accent no-underline hover:underline"
                     [qitsExit]="steps.step"
-                    [exitParams]="{ slug: slug(), stepRunId: '' + step.stepRunId }"
+                    [exitParams]="{ stepRunId: '' + step.stepRunId }"
                     >Open step {{ step.stepRunId }}</a
                   >
                 </div>
@@ -332,7 +332,7 @@ export class ReleaseTests {
 
   /** A step's page, with its log, as the request's Overview links the failed one. */
   protected readonly steps = outcomes('open-request-step', {
-    step: exit('projects/:slug/releases/builds/:stepRunId'),
+    step: exit('releases/builds/:stepRunId'),
   });
   /**
    * The step that made the build red although no test failed, of the report's own commit: without

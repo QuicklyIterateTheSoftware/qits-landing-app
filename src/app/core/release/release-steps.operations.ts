@@ -1,9 +1,9 @@
 import { qitsOperation } from '@qits/angular';
 import {
   cancelReleaseRequestStep,
-  getProjectReleaseStep,
   getReleaseRequestStepLog,
-  listProjectReleaseSteps,
+  getReleaseStep,
+  listReleaseSteps,
   rerunReleaseRequestStep,
 } from '../../api/release';
 import {
@@ -21,23 +21,24 @@ import {
  */
 
 /**
- * Every live step run of the project and the newest ended ones (`listProjectReleaseSteps`), in the
+ * Every live step run of the projects that `project` names, or of all, and the newest ended ones, in
+ * one queue (`listReleaseSteps`, qits-5892), in the
  * order the platform runs them: running, next (by position), waiting, finished. Never re-sorted.
  */
 export const PROJECT_RELEASE_STEPS = qitsOperation({
   provider: 'qits-release-service',
-  operationId: 'listProjectReleaseSteps',
+  operationId: 'listReleaseSteps',
   method: 'GET',
-  call: listProjectReleaseSteps,
+  call: listReleaseSteps,
   consumes: LIST_PROJECT_RELEASE_STEPS,
 });
 
-/** One step run of the project (`getProjectReleaseStep`): the step's page. */
+/** One step run of any project (`getReleaseStep`, qits-5892): the step's page. */
 export const PROJECT_RELEASE_STEP = qitsOperation({
   provider: 'qits-release-service',
-  operationId: 'getProjectReleaseStep',
+  operationId: 'getReleaseStep',
   method: 'GET',
-  call: getProjectReleaseStep,
+  call: getReleaseStep,
   consumes: GET_PROJECT_RELEASE_STEP,
 });
 

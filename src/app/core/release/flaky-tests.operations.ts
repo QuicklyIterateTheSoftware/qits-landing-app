@@ -1,12 +1,13 @@
 import { qitsOperation, type Consumed } from '@qits/angular';
-import { listProjectFlakyTests, type ListProjectFlakyTestsResponses } from '../../api/release';
+import { listFlakyTests, type ListFlakyTestsResponses } from '../../api/release';
 
 /**
- * What the Flaky tests page reads of `listProjectFlakyTests`: each test with how often it failed,
+ * What the Flaky tests page reads of `listFlakyTests`: each test with its project, how often it failed,
  * its newest failure (when, in which request, its error lines) and its ticket, null until it is
  * filed.
  */
 export const LIST_PROJECT_FLAKY_TESTS = [
+  'tests[].projectSlug',
   'tests[].repoName',
   'tests[].name',
   'tests[].failures',
@@ -18,7 +19,7 @@ export const LIST_PROJECT_FLAKY_TESTS = [
 
 /** The project's flaky tests, cut to what the page reads. */
 export type ProjectFlakyTests = Consumed<
-  ListProjectFlakyTestsResponses[200],
+  ListFlakyTestsResponses[200],
   typeof LIST_PROJECT_FLAKY_TESTS
 >;
 
@@ -26,14 +27,14 @@ export type ProjectFlakyTests = Consumed<
 export type FlakyTest = NonNullable<ProjectFlakyTests['tests']>[number];
 
 /**
- * The project's flaky tests (qits-4741, `listProjectFlakyTests`,
- * `GET /release/api/projects/{projectId}/flaky-tests`): the tests that passed, failed, and passed
+ * The flaky tests of the projects that `project` names, or of all (qits-4741, qits-5892,
+ * `listFlakyTests`, `GET /release/api/flaky-tests`): the tests that passed, failed, and passed
  * again on the commit they failed at, the newest failure first. The qits CLI reads the same.
  */
 export const PROJECT_FLAKY_TESTS = qitsOperation({
   provider: 'qits-release-service',
-  operationId: 'listProjectFlakyTests',
+  operationId: 'listFlakyTests',
   method: 'GET',
-  call: listProjectFlakyTests,
+  call: listFlakyTests,
   consumes: LIST_PROJECT_FLAKY_TESTS,
 });

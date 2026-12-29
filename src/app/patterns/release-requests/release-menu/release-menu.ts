@@ -12,7 +12,7 @@ import { exit, outcomes, QitsEntity, QitsEntityList, QitsExit, QitsField } from 
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
 import { isPendingRelease } from '$core/projects/projects.consumes';
-import { SelectedProject } from '$core/projects/selected-project';
+import { ProjectScope } from '$core/projects/project-scope';
 import { requestTone } from '$core/projects/release-request-states';
 import { releaseRequestRef, requestTitle } from '$core/projects/release-requests';
 import { queueChip } from '$core/release/release-steps';
@@ -39,7 +39,7 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
  * pending requests, in amber.
  *
  * The requests are the shell's (`ProjectReleaseRequests`, qits-2146), which hands the menu its
- * `qitsResource` (`requests`): read as soon as a project opens, so the button carries their count
+ * `qitsResource` (`requests`): read on a project's pages and those of `/work` and `/releases` (hidden elsewhere), so the button carries their count
  * right away (none when nothing is pending), one request for the shell, the menu and the Release
  * Requests page. An opening after a failed read reads them again.
  * Staleness (qits-5566): `ProjectReleaseRequests` keeps the requests by qits-release's live stream,
@@ -50,7 +50,7 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
  * request (`qitsEntity` by `qualifiedId`) with each value its field or the fields it is derived from; the
  * badge is derived from the answer's `requests`.
  * The button and the panel are `ui-dropdown`'s. Each request links to its page
- * (`/projects/<slug>/release-requests/<requestId>`); following the link closes the panel. The link
+ * (`/releases/requests/<requestId>`); following the link closes the panel. The link
  * is a declared exit (`open-menu-release-request`, epic qits-2000), declared here rather than
  * handed down from the shell that draws the menu: like the shell's, a pattern's declarations are
  * app-wide. A request needing a person carries its first check's anchor as the fragment.
@@ -62,7 +62,7 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
   // One display class or the other: a static display class would beat `hidden`. `ml-auto` pushes
   // the menu and the settings gear after it to the right end of the top bar.
   host: {
-    '[class]': "projectId() ? 'inline-flex' : 'hidden'",
+    '[class]': "shown() ? 'inline-flex' : 'hidden'",
   },
   template: `
     <ui-dropdown
@@ -115,7 +115,7 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
               <a
                 class="flex flex-col gap-1 px-3 py-2 no-underline hover:bg-surface-muted"
                 [qitsExit]="opening.request"
-                [exitParams]="{ slug: slug(), requestId: ref(request) }"
+                [exitParams]="{ requestId: ref(request) }"
                 [exitFragment]="row.attention[0]?.anchor"
                 [attr.title]="
                   row.attention[0] ? row.attention[0].action + ': ' + row.attention[0].label : null
@@ -176,27 +176,26 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
   `,
 })
 export class ReleaseMenu {
-  /** The open project's release requests: the shell's `ProjectReleaseRequests.resource`. */
+  /** The release requests of the page's projects (`ProjectScope`): the shell's `ProjectReleaseRequests.resource`. */
   readonly requests = input.required<ProjectReleaseRequests['resource']>();
 
   /** How the requests' read stands, as the shell's resource says it. */
   readonly state = input<LoadState>('loading');
 
-  private readonly selected = inject(SelectedProject);
+  private readonly scope = inject(ProjectScope);
   protected readonly requestTone = requestTone;
   protected readonly ref = releaseRequestRef;
   protected readonly title = requestTitle;
   protected readonly marks = MARKS;
 
-  /** The open project's slug, once the list holds it. */
-  protected readonly projectId = computed(() => this.selected.project()?.slug);
-
-  /** The open project's slug, the request links' param. */
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
+  /** Whether the page is of any projects: elsewhere the menu does not show. */
+  protected readonly shown = computed(
+    () => !!this.scope.projects() && !this.scope.unknown().length,
+  );
 
   /** A request's row, linked to the request's page (epic qits-2000). */
   protected readonly opening = outcomes('open-menu-release-request', {
-    request: exit('projects/:slug/releases/requests/:requestId'),
+    request: exit('releases/requests/:requestId'),
   });
 
   /** The requests' answer, once read; an empty one before. */
@@ -246,7 +245,7 @@ export class ReleaseMenu {
     });
   }
 
-  /** On each opening: the open project's requests again after a failed read. */
+  /** On each opening: the requests again after a failed read. */
   protected load(): void {
     untracked(() => {
       const requests = this.requests();

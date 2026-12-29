@@ -1,7 +1,12 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { qitsMutation } from '@qits/angular';
-import { reorderAnchor, type ReorderIndexMove } from '$core/reorder/reorder-anchor';
+import {
+  reorderAnchor,
+  type ReorderAnchor,
+  type ReorderIndexMove,
+} from '$core/reorder/reorder-anchor';
 import { SelectedWork } from './selected-work';
+import { projectOf } from './work-ids';
 import type { WorkNode } from './work-tree';
 import { reprioritizeParams, workWriteRunRefusal } from './work-writes';
 import { REPRIORITIZE_WORK } from './work-writes.operations';
@@ -27,9 +32,31 @@ export function movable(node: WorkNode): boolean {
 }
 
 /**
- * The drops of the open project's reorder lists, through `qitsMutation(REPRIORITIZE_WORK)`
+ * Where the item moved in `move` sits among `nodes` after it, as the service takes it: directly above
+ * or below the item next to it that is **of its own project**, the only ones it is ranked among
+ * (qits-5892: a merged list holds several projects' items). None, and so no such drop is offered,
+ * where both neighbours are of another project, or when the project's own order stays as it is.
+ */
+export function workAnchor(nodes: readonly WorkNode[], move: WorkMove): ReorderAnchor | undefined {
+  const project = projectOf(nodes[move.from]?.entry);
+  const own = new Set(
+    nodes.flatMap(({ entry }) =>
+      entry.qualifiedId && projectOf(entry) === project ? [entry.qualifiedId] : [],
+    ),
+  );
+  const ids = nodes.map((node) => node.entry.qualifiedId ?? '');
+  // The same order of the project's own items is no move.
+  if (!reorderAnchor(ids, move, (id) => own.has(id))) return undefined;
+  const others = ids.filter((_, index) => index !== move.from);
+  const [above, below] = [others[move.to - 1], others[move.to]];
+  if (own.has(below)) return { above: below };
+  return own.has(above) ? { below: above } : undefined;
+}
+
+/**
+ * The drops of the work's reorder lists, through `qitsMutation(REPRIORITIZE_WORK)`
  * (`reprioritizeWork`, qits-2146): the service renumbers, and its answered priorities go into the
- * open project's work at once (`SelectedWork.putPriorities`), so the item stays where it was
+ * work read at once (`SelectedWork.putPriorities`), so the item stays where it was
  * dropped; a refusal (400 for an anchor that is no open sibling, 409 for a DONE or DROPPED item)
  * reads the work again (`SelectedWork.reload`), so the item goes back, and is kept in `refusal` for
  * the page to show. One for the app, so a refusal from any list (the roots', an epic's features', a
@@ -48,10 +75,9 @@ export class WorkReorders {
 
   /** Sends `move` among `nodes` (the list's drawn items, in order) as an anchor; nothing for none. */
   move(nodes: readonly WorkNode[], move: WorkMove): void {
-    const ids = nodes.map((node) => node.entry.qualifiedId ?? '');
-    const moved = ids[move.from];
-    const anchor = reorderAnchor(ids, move);
-    if (!moved || !anchor || !this.work.projectId() || !Object.values(anchor)[0]) return;
+    const moved = nodes[move.from]?.entry.qualifiedId;
+    const anchor = workAnchor(nodes, move);
+    if (!moved || !anchor) return;
     this.refused.set(undefined);
     this.reprioritize.run(reprioritizeParams(moved, anchor)).then(
       (answer) => this.work.putPriorities(answer?.items ?? []),

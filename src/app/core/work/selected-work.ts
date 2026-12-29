@@ -1,5 +1,4 @@
-import { someMayBeProject } from '$core/events/project-ref';
-import { isPlatformBrowser } from '@angular/common';
+import { someMayBeIn } from '$core/events/project-ref';
 import {
   computed,
   DestroyRef,
@@ -7,7 +6,6 @@ import {
   Injector,
   inject,
   Injectable,
-  PLATFORM_ID,
   signal,
   untracked,
 } from '@angular/core';
@@ -16,7 +14,7 @@ import type { Subscription } from 'rxjs';
 import { injectRefreshOn, REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { loadState, type ReadProgress } from '$core/resources/load-state';
 import { owedReload } from '$core/resources/owed-reload';
-import { SelectedProject } from '$core/projects/selected-project';
+import { projectQuery, ProjectScope, sameProjects } from '$core/projects/project-scope';
 import type { LoadState } from '$ui/components/spinner/spinner';
 import { PendingFinishes } from './pending-finishes';
 import { PROJECT_WORK } from './project-work.operations';
@@ -46,13 +44,17 @@ export const NEED_EVENTS = ['WorkNeedMet'];
 /** qits-projects' event for a changed holder (qits-5498): it names the item's project. */
 export const ASSIGNED_EVENTS = ['EntityAssigned'];
 
+/** The order of a planning tree, which every read asks for (`listWork`). */
+const TREE = { order: 'tree' } as const;
+
 /** How long a burst of transitions waits before the work is fetched again. */
 export const WORK_REFRESH_DEBOUNCE_MS = REFRESH_DEBOUNCE_MS;
 
 /**
- * The open project's work, for the work section's pages (qits-2146, in place of `WorkStore`): root
- * `qitsResource`s over `PROJECT_WORK` (`listProjectWork`), one set of requests per project however
- * many pages, cards and lines read them, so moving between the pages fetches nothing. It reads in
+ * The work of the projects the page is of (`ProjectScope`, qits-5892: those the filter chose, or
+ * all), for the work section's pages (qits-2146, in place of `WorkStore`): root `qitsResource`s over
+ * `PROJECT_WORK` (`listWork`, `order=tree`), one set of requests however many projects are chosen and
+ * however many pages, cards and lines read them, so moving between the pages fetches nothing. It reads in
  * the browser only (the server render holds no token to send), and only once something wants the
  * work (`want()`: the work pages, the work item page and its agent page); `OpenProjectWaits` reads
  * what it holds without asking for it, as it read `WorkStore`.
@@ -77,7 +79,7 @@ export const WORK_REFRESH_DEBOUNCE_MS = REFRESH_DEBOUNCE_MS;
  * everything below it (`withoutHidden`): it has left its list already.
  *
  * Staleness (qits-1270): `followTransitions(destroy)`, while a page following it lives:
- * `EntityTransitioned` whose `entities[].projectId` names the open project → the work (each read's
+ * `EntityTransitioned` whose `entities[].projectId` names one of the projects (any, for all) → the work (each read's
  * `reload()`), at most once a second, and once more after a read still on its way (as
  * `WorkStore.refresh` queued one, qits-1684); in a hidden tab, once it is shown again
  * (`refreshOn`, qits-5108). Not the resources' own `refreshOn`: the resources are the app's
@@ -93,9 +95,8 @@ export const WORK_REFRESH_DEBOUNCE_MS = REFRESH_DEBOUNCE_MS;
  */
 @Injectable({ providedIn: 'root' })
 export class SelectedWork {
-  private readonly selected = inject(SelectedProject);
+  private readonly scope = inject(ProjectScope);
   private readonly pending = inject(PendingFinishes);
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly refreshOn = injectRefreshOn();
   private readonly injector = inject(Injector);
   private readonly wanted = signal(false);
@@ -111,23 +112,29 @@ export class SelectedWork {
   /** Whether a page wants the closed items too: the Archive, a closed item's page. */
   readonly closedWanted = computed(() => this.closedHolders() > 0);
 
-  /** The open project's slug, once the work is wanted, in the browser only: the reads wait for it. */
-  readonly projectId = computed(() =>
-    this.browser && this.wanted() ? this.selected.project()?.slug : undefined,
+  /**
+   * The projects whose work is read (none named: all), once it is wanted and only on the pages of
+   * `/work`: the reads wait for them. Another page has no use for it, and coming back reads it again.
+   */
+  readonly projects = computed(
+    () => (this.wanted() && this.scope.section() === 'work' ? this.scope.asked() : undefined),
+    { equal: sameProjects },
   );
 
-  /** The open project's work outside the Archive: one read per `OPEN_WORK_QUERIES` entry. */
+  /** The projects' work outside the Archive: one read per `OPEN_WORK_QUERIES` entry. */
   readonly openReads = OPEN_WORK_QUERIES.map((query) =>
     qitsResource(PROJECT_WORK, () => {
-      const project = this.projectId();
-      return project ? { path: { project }, query } : undefined;
+      const projects = this.projects();
+      return projects && { query: { ...query, ...TREE, ...projectQuery(projects) } };
     }),
   );
 
-  /** The open project's whole work, closed items included: read while `closedWanted`. */
+  /** The projects' whole work, closed items included: read while `closedWanted`. */
   readonly wholeRead = qitsResource(PROJECT_WORK, () => {
-    const project = this.projectId();
-    return project && this.closedWanted() ? { path: { project } } : undefined;
+    const projects = this.projects();
+    return projects && this.closedWanted()
+      ? { query: { ...TREE, ...projectQuery(projects) } }
+      : undefined;
   });
 
   /** Every read the work is made of now. */
@@ -148,7 +155,7 @@ export class SelectedWork {
     return eachOnce(this.openReads.map((read) => read.value()?.entities ?? []));
   });
 
-  /** The open project's work entities without the finishes waiting or sent; empty until read. */
+  /** The projects' work entities without the finishes waiting or sent; empty until read. */
   readonly entries = computed(() => withoutHidden(this.loaded(), this.pending.hidden()));
 
   /**
@@ -160,23 +167,20 @@ export class SelectedWork {
     return id ? this.loaded().find((e) => e.qualifiedId === id) : undefined;
   }
 
-  /** The open project's work as a tree: phases, columns and spans (`work-tree.ts`). */
+  /** The projects' work as a tree: phases, columns and spans (`work-tree.ts`). */
   readonly graph = computed(() => new WorkGraph(this.entries()));
 
   /** Whether the work holds the closed epics and tickets: the whole list answered (`wantClosed`). */
   readonly holdsClosed = computed(() => this.closedWanted() && this.wholeRead.hasValue());
 
-  /** Loading until the project is known and its work answered; an error if either failed. */
+  /** Loading until the projects are known and their work answered; an error if either failed. */
   readonly state = computed((): LoadState => {
-    const list = this.selected.listState();
-    if (list === 'error') return 'error';
-    const work = this.closedWanted() ? loadState(this.wholeRead) : loadStateOfAll(this.openReads);
-    if (work !== 'loading') return work;
-    if (list === 'loaded' && !this.selected.project()) return 'error';
-    return 'loading';
+    const scope = this.scope.state();
+    if (scope !== 'loaded') return scope;
+    return this.closedWanted() ? loadState(this.wholeRead) : loadStateOfAll(this.openReads);
   });
 
-  /** Reads the open project's work from now on (the work pages call it as they open). */
+  /** Reads the projects' work from now on (the work pages call it as they open). */
   want(): void {
     this.wanted.set(true);
   }
@@ -222,32 +226,8 @@ export class SelectedWork {
   }
 
   /**
-   * Reads the work again and settles once that read has answered (or failed): the create form waits
-   * for it before it opens the new item's page, as it awaited `WorkStore.refresh`. Work nobody
-   * wanted yet is read now (`want`), as `WorkStore.refresh` read it.
-   */
-  refreshed(): Promise<void> {
-    const read = untracked(this.wanted);
-    this.want();
-    if (!this.browser || !untracked(this.selected.project)) return Promise.resolve();
-    // Wanted only now, the first read is the read again.
-    if (read) this.reload();
-    return new Promise((resolve) => {
-      const watch = effect(
-        () => {
-          const reads = this.reads();
-          if (reads.some((read) => read.status() === 'idle' || read.isLoading())) return;
-          watch.destroy();
-          resolve();
-        },
-        { injector: this.injector },
-      );
-    });
-  }
-
-  /**
-   * Keeps the open project's work current while `destroy` lives: on `EntityTransitioned` naming
-   * the open project in one of its `entities[]`, or `EntityCreated` (qits-2976) or `WorkNeedMet`
+   * Keeps the projects' work current while `destroy` lives: on `EntityTransitioned` naming
+   * one of them in one of its `entities[]`, or `EntityCreated` (qits-2976) or `WorkNeedMet`
    * (qits-5194) naming it itself, or one naming an item that the work needs (it may be of another
    * project, qits-5428), the work is read again, at most once a second. Nothing else of the
    * payload is relied on: the read is what tells which items moved or arrived. However many follow
@@ -262,10 +242,7 @@ export class SelectedWork {
         names: [...WORK_EVENTS, ...WORK_CREATED_EVENTS, ...NEED_EVENTS, ...ASSIGNED_EVENTS],
         debounceMs: WORK_REFRESH_DEBOUNCE_MS,
         when: (_, ids) => {
-          return (
-            someMayBeProject(ids.projects, this.selected.project()?.slug) ||
-            this.needsOneOf(ids.qualifiedIds)
-          );
+          return someMayBeIn(ids.projects, this.scope.asked()) || this.needsOneOf(ids.qualifiedIds);
         },
         refresh: () => this.reload(),
       },
@@ -287,11 +264,13 @@ export class SelectedWork {
 
   /**
    * Writes `status` into the entry with the qualified id `qualifiedId`, as a move answered it: into every read that
-   * answered, each a local value now, so a read of any of them on its way is dropped (qits-1223).
+   * answered and holds it, each a local value now, so a read of any of them on its way is dropped
+   * (qits-1223).
    */
   put(qualifiedId: string, status: string): void {
     for (const read of this.everyRead()) {
       if (!read.hasValue()) continue;
+      if (!read.value()?.entities?.some((e) => e.qualifiedId === qualifiedId)) continue;
       read.update(
         (work) =>
           work && {

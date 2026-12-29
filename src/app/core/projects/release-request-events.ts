@@ -1,5 +1,6 @@
 import type { DomainEvent } from '$core/events/domain-events';
-import { mayBeProject } from '$core/events/project-ref';
+import { mayBeProject, someMayBeIn } from '$core/events/project-ref';
+import type { ProjectSet } from './project-scope';
 import { payloadField, payloadIds, payloadOf, type WithPayload } from '$core/events/refresh-on';
 import { repositoryEntry } from '$core/events/project-event';
 import type { ReleaseRequestEntry } from './projects.consumes';
@@ -50,23 +51,23 @@ const THREAD_EVENTS: ReadonlySet<string> = new Set(RELEASE_THREAD_EVENTS);
 const DEPLOYMENT_EVENTS = new Set(['DeploymentActive', 'DeploymentFailed', 'DeploymentSkipped']);
 
 /**
- * Whether `event` may have changed the release requests of `project` (its slug), whose pending
- * requests are `pending`. An event that names a project counts when it is that one, or may be
- * (`mayBeProject`); one that leaves its project out (a step's or an artifact's, whose publisher did
+ * Whether `event` may have changed the release requests of `projects` (none named: of all), whose
+ * pending requests are `pending`. An event that names a project counts when it is one of them, or may
+ * be (`someMayBeIn`); one that leaves its project out (a step's or an artifact's, whose publisher did
  * not know it) may be about any, so it counts too. A deployment event
  * names no project; it counts while one of the project's requests is RELEASED and waiting for its
  * deployment, and is ignored otherwise.
  */
 export function affectsReleaseRequests(
   event: WithPayload,
-  project: string,
+  projects: ProjectSet,
   pending: readonly Pick<ReleaseRequestEntry, 'state'>[],
 ): boolean {
   if (DEPLOYMENT_EVENTS.has(event.name ?? '')) {
     return pending.some((request) => request.state === 'RELEASED');
   }
   const named = payloadIds(event).project;
-  return named === undefined || mayBeProject(named, project);
+  return named === undefined || someMayBeIn([named], projects);
 }
 
 /**

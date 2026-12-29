@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { hasEpicBoard } from '$core/work/epic-board';
 import { SelectedWork } from '$core/work/selected-work';
-import { SelectedProject } from '$core/projects/selected-project';
 import { QitsEntity, QitsField, type QitsResourceRef } from '@qits/angular';
 import type { DossierPages, EntityDetail, WorkThread } from '$core/work/work-detail.consumes';
 import type { WorkEntry } from '$core/work/work.consumes';
@@ -87,8 +86,8 @@ export class EpicDetail {
   /** Where each of its figures loads from, by the figure's id (`figuresOf`). */
   readonly figures = input<Readonly<Record<string, string>>>({});
 
-  /** The project's slug: the work ids the text names link with their briefs (qits-1898). */
-  protected readonly slug = inject(SelectedProject).slug;
+  /** The item's own project's slug: the work ids the text names link with their briefs (qits-1898). */
+  readonly slug = input.required<string>();
 
   private readonly work = inject(SelectedWork);
 

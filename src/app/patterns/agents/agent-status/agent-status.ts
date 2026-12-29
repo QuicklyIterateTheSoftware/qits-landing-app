@@ -100,7 +100,7 @@ import { projectOfItem } from '$core/work/work-ids';
                 <a
                   class="font-semibold text-fg"
                   [qitsExit]="acting.openItem"
-                  [exitParams]="{ slug: itemSlug(id)!, id }"
+                  [exitParams]="{ id }"
                   [fieldOf]="agent()"
                   [qitsField]="{ derived: ['attention.code', 'entityId'] }"
                   data-action
@@ -118,7 +118,7 @@ import { projectOfItem } from '$core/work/work-ids';
                 <a
                   class="font-semibold text-fg"
                   [qitsExit]="acting.overdueRequest"
-                  [exitParams]="{ slug: action.subject.project!, requestId }"
+                  [exitParams]="{ requestId }"
                   [fieldOf]="agent()"
                   [qitsField]="{ derived: ['attention.code', 'attention.waitId', 'waits'] }"
                   data-action
@@ -130,7 +130,7 @@ import { projectOfItem } from '$core/work/work-ids';
                 <a
                   class="font-semibold text-fg"
                   [qitsExit]="acting.overdueStep"
-                  [exitParams]="{ slug: action.subject.project, stepRunId: action.subject.id }"
+                  [exitParams]="{ stepRunId: action.subject.id }"
                   [fieldOf]="agent()"
                   [qitsField]="{ derived: ['attention.code', 'attention.waitId', 'waits'] }"
                   data-action
@@ -165,9 +165,9 @@ export class AgentStatus {
   /** What to do about the agent's attention, one exit per action (epic qits-2000). */
   protected readonly acting = outcomes('act-on-agent-attention', {
     prompt: exit('agents/:agentId/chat'),
-    openItem: exit('projects/:slug/work/detail/:id'),
-    overdueRequest: exit('projects/:slug/releases/requests/:requestId'),
-    overdueStep: exit('projects/:slug/releases/builds/:stepRunId'),
+    openItem: exit('work/detail/:id'),
+    overdueRequest: exit('releases/requests/:requestId'),
+    overdueStep: exit('releases/builds/:stepRunId'),
   });
 
   /** The slug of the item's own project, for its link. */

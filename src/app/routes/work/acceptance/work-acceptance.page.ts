@@ -7,7 +7,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { WorkList } from '$patterns/work/work-list/work-list';
 
 /**
- * The work waiting to be accepted, at `/projects/<slug>/work/acceptance`: VERIFIED epics and
+ * The work waiting to be accepted, at `/work/acceptance`: VERIFIED epics and
  * tickets. An epic carries its finish button (the finish waits for its Undo in a toast); a ticket
  * carries no such button — qits-projects-service refuses any caller's move of a TICKET to DONE
  * (qits-150), and the platform sets it itself once the workspace's wrapper release request is

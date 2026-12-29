@@ -1,4 +1,5 @@
 import { isUuid } from './event-ids';
+import type { ProjectSet } from '$core/projects/project-scope';
 import { payloadIds, type WithPayload } from './refresh-on';
 
 /**
@@ -50,4 +51,18 @@ export function namesProject(event: WithPayload, slug: string | undefined | null
 /** Whether `event` names the project `slug`, or may ({@link mayBeProject}), anywhere. */
 export function mayNameProject(event: WithPayload, slug: string | undefined | null): boolean {
   return someMayBeProject(payloadIds(event).projects, slug);
+}
+
+/**
+ * Whether one of `named` is or may be one of `projects` ({@link someMayBeProject}). All of them
+ * (`projects` empty) are changed by whatever happened; none (`undefined`) by nothing.
+ */
+export function someMayBeIn(named: readonly string[], projects: ProjectSet | undefined): boolean {
+  if (!projects) return false;
+  return !projects.length || projects.some((slug) => someMayBeProject(named, slug));
+}
+
+/** Whether `event` names one of `projects`, or may ({@link someMayBeIn}), anywhere. */
+export function mayNameOneOf(event: WithPayload, projects: ProjectSet | undefined): boolean {
+  return someMayBeIn(payloadIds(event).projects, projects);
 }

@@ -1,8 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { exit, outcomes, QitsExit } from '@qits/angular';
-import { SelectedProject } from '$core/projects/selected-project';
 import { SelectedWork } from '$core/work/selected-work';
-import { projectOfItem } from '$core/work/work-ids';
 import { WORK_MARKS } from '$core/work/work-marks';
 import { Popover } from '$ui/components/popover/popover';
 import { Tag } from '$ui/components/tag/tag';
@@ -11,7 +9,7 @@ import { TagLink } from '$ui/components/tag-link/tag-link';
 /**
  * A reference to a work item by its qualified id: a tag "<Archetype>: <id>" (e.g. "Ticket:
  * qits-622"; just the id while the item is not known) that links to the item's page,
- * `/projects/<slug>/work/detail/<id>`, in the item's own project (qits-5428). An id rather than a title, because titles are often too
+ * `/work/detail/<id>`, in the item's own project (qits-5428). An id rather than a title, because titles are often too
  * long for a tag.
  *
  * While the pointer or the focus is on it, a popover previews the item: its id, archetype and
@@ -73,7 +71,6 @@ export class WorkRef {
   readonly qualifiedId = input.required<string>();
 
   private readonly work = inject(SelectedWork);
-  private readonly selected = inject(SelectedProject);
 
   protected readonly entry = computed(() =>
     this.work.entries().find((e) => e.qualifiedId === this.qualifiedId()),
@@ -90,13 +87,12 @@ export class WorkRef {
   );
 
   protected readonly opening = outcomes('open-work-ref-tag', {
-    open: exit('projects/:slug/work/detail/:id'),
-    openFromPreview: exit('projects/:slug/work/detail/:id'),
+    open: exit('work/detail/:id'),
+    openFromPreview: exit('work/detail/:id'),
   });
 
-  /** The item's page's params: its id names its project. */
+  /** The item's page's params. */
   protected readonly params = computed(() => ({
-    slug: projectOfItem(this.qualifiedId()) ?? this.selected.slug() ?? '',
     id: this.qualifiedId(),
   }));
 

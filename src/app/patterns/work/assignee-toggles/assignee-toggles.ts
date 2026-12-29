@@ -174,7 +174,7 @@ export class AssigneeToggles {
     readonly WorkHolder[]
   >({
     source: () => ({
-      place: `${this.work.projectId()} ${this.tab()}`,
+      place: `${this.work.projects()?.join(',')} ${this.tab()}`,
       chosen: this.filter.chosenHolders(),
     }),
     computation: ({ place, chosen }, previous) => {

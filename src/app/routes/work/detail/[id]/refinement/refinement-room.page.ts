@@ -42,7 +42,7 @@ import {
   ROOM_LIVE,
 } from '$core/refinement/room-live';
 import { PlatformOrigins } from '$core/platform/platform-origins';
-import { SelectedProject } from '$core/projects/selected-project';
+import { projectOf, projectOfItem } from '$core/work/work-ids';
 import type { PeerRoom } from '$core/refinement/refinement.consumes';
 import {
   ENSURE_REFINEMENT,
@@ -89,7 +89,7 @@ const PEER_CHANGES: readonly RoomChangeKind[] = ['ROOM', 'SESSION'];
 
 /**
  * A work item's refinement room (qits-3086, ported from qits-projects-frontend's room at
- * `:project/work/:number/refinement`), at `/projects/<slug>/work/detail/<qualified id>/refinement`.
+ * `:project/work/:number/refinement`), at `/work/detail/<qualified id>/refinement`.
  * The address names the item, never the room: the room is looked up by it (`WORK_REFINEMENT`), so
  * an address outlives a room discarded and opened again. A room is a session of the
  * front desk (epic qits-770; its agent is one of the project `qits`, qits-5404), addressed by its
@@ -164,7 +164,7 @@ const PEER_CHANGES: readonly RoomChangeKind[] = ['ROOM', 'SESSION'];
           <a
             class="font-mono text-xs font-semibold text-accent no-underline hover:underline"
             [qitsExit]="leaving.item"
-            [exitParams]="{ slug: slug(), id: id() }"
+            [exitParams]="{ id: id() }"
             >{{ id() }}</a
           >
           <span>· Refinement room</span>
@@ -175,7 +175,6 @@ const PEER_CHANGES: readonly RoomChangeKind[] = ['ROOM', 'SESSION'];
         @if (dropping(); as entry) {
           <app-work-drop
             class="mb-6"
-            [projectId]="projectId()"
             [entry]="entry"
             (dropped)="moved()"
             (cancelled)="dropping.set(null)"
@@ -198,7 +197,7 @@ const PEER_CHANGES: readonly RoomChangeKind[] = ['ROOM', 'SESSION'];
                     <a
                       class="-mb-px flex items-center border-b-2 border-transparent px-3 py-2 text-sm text-fg-soft no-underline hover:text-fg aria-[current=page]:border-fg aria-[current=page]:font-semibold aria-[current=page]:text-fg"
                       [qitsExit]="switching.open"
-                      [exitParams]="{ slug: slug(), id: id() }"
+                      [exitParams]="{ id: id() }"
                       [exitQueryParams]="{ tab: each.slug === 'item' ? null : each.slug }"
                       [exitCurrent]="tab() === each.slug ? 'page' : null"
                       >{{ each.label }}</a
@@ -244,7 +243,7 @@ const PEER_CHANGES: readonly RoomChangeKind[] = ['ROOM', 'SESSION'];
                             <a
                               class="font-mono text-xs font-semibold text-accent no-underline hover:underline"
                               [qitsExit]="peering.room"
-                              [exitParams]="{ slug: slug(), id: peer.qualifiedId ?? '' }"
+                              [exitParams]="{ id: peer.qualifiedId ?? '' }"
                               [exitQueryParams]="{ tab: 'chat' }"
                               [exitCurrent]="peer.id === room.id ? 'page' : null"
                               [fieldOf]="peer"
@@ -318,7 +317,6 @@ const PEER_CHANGES: readonly RoomChangeKind[] = ['ROOM', 'SESSION'];
   `,
 })
 export class RefinementRoomPage {
-  private readonly selected = inject(SelectedProject);
   protected readonly work = inject(SelectedWork);
   private readonly archetypes = inject(Archetypes);
   private readonly workMoves = inject(WorkMoves);
@@ -331,13 +329,13 @@ export class RefinementRoomPage {
   protected readonly tabs = ROOM_TABS;
 
   protected readonly switching = outcomes('switch-refinement-tab', {
-    open: exit('projects/:slug/work/detail/:id/refinement'),
+    open: exit('work/detail/:id/refinement'),
   });
   protected readonly leaving = outcomes('leave-refinement-room', {
-    item: exit('projects/:slug/work/detail/:id'),
+    item: exit('work/detail/:id'),
   });
   protected readonly peering = outcomes('open-refinement-peer', {
-    room: exit('projects/:slug/work/detail/:id/refinement'),
+    room: exit('work/detail/:id/refinement'),
   });
 
   /** The qualified id in the URL. */
@@ -351,8 +349,10 @@ export class RefinementRoomPage {
     { initialValue: roomTab(null) },
   );
 
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
-  protected readonly projectId = computed(() => this.selected.project()?.slug ?? '');
+  /** The slug of the item's own project (qits-5892). */
+  protected readonly slug = computed(
+    () => projectOf(this.entry()) ?? projectOfItem(this.id()) ?? '',
+  );
 
   /**
    * The item, once the project's work is loaded. The URL names it by qualified id; an old address
@@ -367,7 +367,7 @@ export class RefinementRoomPage {
   protected readonly title = computed(() => this.entry()?.title ?? this.id());
   /** Whose text the title is, for the ids in it; none while it is only the item's own id. */
   protected readonly titleProject = computed(() =>
-    this.entry()?.title != null ? this.selected.slug() : undefined,
+    this.entry()?.title != null ? this.slug() : undefined,
   );
   protected readonly facts = computed(() => {
     const entry = this.entry();
@@ -434,7 +434,7 @@ export class RefinementRoomPage {
   protected readonly peers = qitsResource(
     readSettled(PROJECT_REFINEMENTS, () => this.live()),
     () => {
-      const projectId = this.projectId();
+      const projectId = this.slug();
       return this.browser && projectId && this.roomId() != null
         ? { path: { projectId } }
         : undefined;
@@ -446,7 +446,7 @@ export class RefinementRoomPage {
           ['ROOM', 'SESSION'].includes(roomChangeKind(event) ?? '') &&
           (isAway(this.live()) ||
             !isRoomChange(event, PEER_CHANGES, this.roomId(), this.itemRef())) &&
-          mayNameProject(event, this.projectId()),
+          mayNameProject(event, this.slug()),
       },
     },
   );
@@ -578,17 +578,16 @@ export class RefinementRoomPage {
   /** A Drop went through: the item has left the room's walk, so its page opens. */
   protected moved(): void {
     this.dropping.set(null);
-    void this.leaving.item.go({ slug: this.slug(), id: this.id() });
+    void this.leaving.item.go({ id: this.id() });
   }
 
   private async move(entry: WorkEntry, to: string | undefined, drop: boolean): Promise<void> {
-    const projectId = this.projectId();
-    if (!projectId || !to) return;
+    if (!to) return;
     if (drop) {
       this.dropping.set(entry);
       return;
     }
-    await this.workMoves.transition(projectId, entry, to as WorkStatus);
+    await this.workMoves.transition(entry, to as WorkStatus);
     if (!this.moveRefusal()) this.moved();
   }
 

@@ -203,7 +203,7 @@ interface Row {
                           <a
                             class="font-mono text-accent no-underline hover:underline"
                             [qitsExit]="work.item"
-                            [exitParams]="{ slug: slug(), id: ticket }"
+                            [exitParams]="{ id: ticket }"
                             >{{ ticket }}</a
                           >
                         }
@@ -222,7 +222,7 @@ interface Row {
                               <a
                                 class="font-mono text-accent no-underline hover:underline"
                                 [qitsExit]="work.item"
-                                [exitParams]="{ slug: slug(), id: added }"
+                                [exitParams]="{ id: added }"
                                 >{{ added }}</a
                               >
                               filed</span
@@ -246,7 +246,7 @@ interface Row {
                               <a
                                 class="font-mono text-accent no-underline hover:underline"
                                 [qitsExit]="work.item"
-                                [exitParams]="{ slug: slug(), id: removed }"
+                                [exitParams]="{ id: removed }"
                                 >{{ removed }}</a
                               >
                               filed</span
@@ -270,7 +270,7 @@ interface Row {
                               <a
                                 class="font-mono text-accent no-underline hover:underline"
                                 [qitsExit]="work.request"
-                                [exitParams]="{ slug: slug(), requestId: ignored.request }"
+                                [exitParams]="{ requestId: ignored.request }"
                                 >{{ ignored.request }}</a
                               ></span
                             >
@@ -413,8 +413,8 @@ export class RepositoryParityPage {
 
   /** A ticket or a request an entry names. */
   protected readonly work = outcomes('open-parity-work', {
-    item: exit('projects/:slug/work/detail/:id'),
-    request: exit('projects/:slug/releases/requests/:requestId'),
+    item: exit('work/detail/:id'),
+    request: exit('releases/requests/:requestId'),
   });
 
   /** Add / Remove: the ticket filed, or the refusal. */

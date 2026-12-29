@@ -2,8 +2,8 @@ import { projectOfItem } from '$core/work/work-ids';
 
 /**
  * What agents need a person for, and what each of their waits waits on (epic qits-1681).
- * Pure: the caller hands in what the functions would otherwise inject: the open project's slug, its
- * release requests (`ProjectReleaseRequests`) and its work; `OpenProjectWaits` gathers them. A wait's
+ * Pure: the caller hands in what the functions would otherwise inject: the release
+ * requests (`ProjectReleaseRequests`) and the work the page has read; `OpenProjectWaits` gathers them. A wait's
  * subject may be of any project (qits-5418): then the wait's own fields say all there is to say.
  *
  * The shapes are structural, so any cut of qits-workspaces' `AgentDto` and `WaitView`, and of
@@ -64,6 +64,8 @@ export interface GateLike {
 
 /** A release request of the project, cut to what a wait's line reads. */
 export interface ReleaseRequestLike {
+  /** The project the request is of. */
+  readonly projectSlug?: string | null;
   readonly id?: string;
   readonly qualifiedId?: string;
   readonly state?: string;
@@ -77,16 +79,14 @@ export interface WorkLike {
   readonly status?: string;
 }
 
-/** What `waitSubject` and `attentionAction` need beside the wait: the open project's context. */
+/**
+ * What `waitSubject` and `attentionAction` need beside the wait: what the page has read. The functions
+ * build no link: the callers pick a declared exit by the subject's `kind` and `id` (epic qits-2000).
+ */
 export interface WaitContext {
-  /**
-   * The open project's slug, empty with none open. The functions build no link: the callers pick a
-   * declared exit by the subject's `kind`, `project` and `id` (epic qits-2000).
-   */
-  readonly slug: string;
-  /** The project's release requests, matched by `subjectQualifiedId` or `subjectRef`. */
+  /** The page's release requests (`ProjectReleaseRequests`), matched by `subjectQualifiedId` or `subjectRef`. */
   readonly releaseRequests?: readonly ReleaseRequestLike[];
-  /** The open project's work, matched by `subjectQualifiedId` or `subjectRef`. */
+  /** The page's work (`SelectedWork`), matched by `subjectQualifiedId` or `subjectRef`. */
   readonly work?: readonly WorkLike[];
 }
 
@@ -101,9 +101,9 @@ export interface WaitSubject {
   readonly gates?: readonly GateLike[];
   /**
    * The id the subject's page in this app is addressed by: a release request's qualified id (its
-   * page, `projects/:slug/releases/requests/:requestId`), a work item's, for a `WORK_ITEM` or
-   * `COMMENTS` wait (`projects/:slug/work/detail/:id`), or a CI_RUN's step run id (the step's page,
-   * `projects/:slug/releases/builds/:stepRunId`: a CI run is a qits-release step run since qits-ci
+   * page, `releases/requests/:requestId`), a work item's, for a `WORK_ITEM` or
+   * `COMMENTS` wait (`work/detail/:id`), or a CI_RUN's step run id (the step's page,
+   * `releases/builds/:stepRunId`: a CI run is a qits-release step run since qits-ci
    * was retired, qits-4063). The caller picks
    * the declared exit by `kind` (epic qits-2000). Null for OTHER, or an unresolved subject.
    */
@@ -170,8 +170,8 @@ export function waitSubject(wait: WaitLike, ctx: WaitContext): WaitSubject {
         state: request?.state ?? wait.subjectState ?? undefined,
         gates: request?.gates ?? [],
         id: qualifiedId ?? null,
-        // Its id does not name its project: only the wait does, or the open project's own list.
-        project: wait.subjectProjectSlug ?? ((request && ctx.slug) || null),
+        // Its id does not name its project: only the wait does, or the request itself.
+        project: wait.subjectProjectSlug ?? request?.projectSlug ?? null,
       };
     }
     case 'CI_RUN': {

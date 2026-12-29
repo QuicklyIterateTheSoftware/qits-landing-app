@@ -1,5 +1,5 @@
 import type { Consumed } from '@qits/angular';
-import type { ListReleaseRequestPlacesResponses } from '../../api/release';
+import type { ListPlacesOfReleaseRequestsResponses } from '../../api/release';
 
 /**
  * `RELEASE_REQUEST_PLACES` (`listReleaseRequestPlaces`, qits-5566): where some of the project's
@@ -30,5 +30,8 @@ export const LIST_RELEASE_REQUEST_PLACES = [
 
 /** One request's place. */
 export type ReleasePlace = NonNullable<
-  Consumed<ListReleaseRequestPlacesResponses[200], typeof LIST_RELEASE_REQUEST_PLACES>['requests']
+  Consumed<
+    ListPlacesOfReleaseRequestsResponses[200],
+    typeof LIST_RELEASE_REQUEST_PLACES
+  >['requests']
 >[number];

@@ -8,10 +8,11 @@ import {
   output,
 } from '@angular/core';
 import { exit, outcomes, QitsExit } from '@qits/angular';
-import { SelectedProject } from '$core/projects/selected-project';
+import { projectOf } from '$core/work/work-ids';
 import { epicBoardCounts, epicBoardRows } from '$core/work/epic-board';
 import { EPIC_BOARD_COLUMNS } from '$core/work/work-statuses';
 import type { WorkNode } from '$core/work/work-tree';
+import { ProjectTag } from '$patterns/projects/project-tag/project-tag';
 import { Board, type BoardColumnSpec } from '$ui/components/board/board';
 import { BoardCard } from '$ui/components/board/board-card';
 import { BoardRow } from '$ui/components/board/board-row';
@@ -39,18 +40,17 @@ import { WORK_MARKS } from '$core/work/work-marks';
  *
  * With no feature, the board says "No features". When `leaving` is set, the whole shrinks away
  * (`uiLeave`), then emits `left`. Every item links to its page,
- * `/projects/<slug>/work/detail/<qualified id>`, through a declared exit (`open-epic-board`, epic
+ * `/work/detail/<qualified id>`, through a declared exit (`open-epic-board`, epic
  * qits-2000): `epic` (the bar's title and the strip's id), `feature` (a row's title) and `task` (a
  * card).
  */
 @Component({
   selector: 'app-epic-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QitsExit, Board, BoardRow, BoardCard, Leave, Tag, WorkspaceLink],
+  imports: [ProjectTag, QitsExit, Board, BoardRow, BoardCard, Leave, Tag, WorkspaceLink],
   host: { class: 'block' },
   template: `
     @let n = node();
-    @let s = slug();
     <article
       [attr.data-qits-source]="marks.source"
       [attr.data-qits-item]="marks.item(n.entry)"
@@ -71,7 +71,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
             data-qits-field="qualifiedId"
             class="rotate-180 font-mono text-[0.6875rem] whitespace-nowrap text-inherit no-underline [writing-mode:vertical-rl] hover:underline"
             [qitsExit]="opening.epic"
-            [exitParams]="{ slug: s, id: n.entry.qualifiedId ?? '' }"
+            [exitParams]="{ id: n.entry.qualifiedId ?? '' }"
             >{{ n.entry.qualifiedId }}</a
           >
         </div>
@@ -83,9 +83,13 @@ import { WORK_MARKS } from '$core/work/work-marks';
             class="order-last ml-auto text-right text-sm font-semibold"
             data-qits-field="title"
             [qitsExit]="opening.epic"
-            [exitParams]="{ slug: s, id: n.entry.qualifiedId ?? '' }"
+            [exitParams]="{ id: n.entry.qualifiedId ?? '' }"
             >{{ n.entry.title }}</a
           >
+          <app-project-tag
+            data-qits-derived="projectSlug qualifiedId"
+            [slug]="projectOf(n.entry)"
+          />
           <ui-tag data-qits-derived="status" [label]="status()" [class.hidden]="!status()" />
           <app-workspace-link [qualifiedId]="n.entry.qualifiedId" />
         </header>
@@ -121,7 +125,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
                 [kind]="card.node.entry.archetype?.toLowerCase() ?? ''"
                 [border]="borders[card.column]"
                 [exit]="opening.task"
-                [exitParams]="{ slug: s, id: card.node.entry.qualifiedId ?? '' }"
+                [exitParams]="{ id: card.node.entry.qualifiedId ?? '' }"
               >
                 <app-workspace-link
                   card-corner
@@ -137,7 +141,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
               row-footer
               data-qits-field="title"
               [qitsExit]="opening.feature"
-              [exitParams]="{ slug: s, id: row.node.entry.qualifiedId ?? '' }"
+              [exitParams]="{ id: row.node.entry.qualifiedId ?? '' }"
               >{{ row.node.entry.title }}</a
             >
             <app-workspace-link row-footer-end [qualifiedId]="row.node.entry.qualifiedId" />
@@ -159,6 +163,9 @@ export class EpicBoard {
 
   /** The epic's node: its children are its features, theirs its tasks. */
   readonly node = input.required<WorkNode>();
+
+  protected readonly projectOf = projectOf;
+
   /** Shows the epic's own bar; off on the epic's page, which names it already. */
   readonly header = input(true, { transform: booleanAttribute });
   /** The epic is leaving the list: it shrinks away, then emits `left`. */
@@ -166,14 +173,10 @@ export class EpicBoard {
   readonly left = output<void>();
 
   protected readonly opening = outcomes('open-epic-board', {
-    epic: exit('projects/:slug/work/detail/:id'),
-    feature: exit('projects/:slug/work/detail/:id'),
-    task: exit('projects/:slug/work/detail/:id'),
+    epic: exit('work/detail/:id'),
+    feature: exit('work/detail/:id'),
+    task: exit('work/detail/:id'),
   });
-
-  private readonly selected = inject(SelectedProject);
-  /** The open project's slug, for the items' pages. */
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
 
   protected readonly borders = EPIC_BOARD_COLUMNS.map((column) => column.cardBorder);
 

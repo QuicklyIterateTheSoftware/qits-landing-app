@@ -95,6 +95,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
       }
       @if (shown().assignee) {
         <app-assignee-picker
+          [project]="project()"
           [(value)]="assignee"
           [present]="opened().assignee"
           [refusal]="assigneeFailure()"
@@ -115,6 +116,8 @@ export class WorkEdit {
   private readonly editing = qitsMutation(EDIT_WORK);
 
   readonly qualifiedId = input.required<string>();
+  /** The slug of the item's project, for the picker. */
+  readonly project = input.required<string>();
   readonly archetype = input.required<string | undefined>();
   /** The fields as the page read them. */
   readonly before = input.required<EditFields>();

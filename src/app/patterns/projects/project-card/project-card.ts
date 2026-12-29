@@ -106,7 +106,6 @@ import { refOf } from '$core/repositories/repository-ref';
               <a
                 class="work-link block text-inherit no-underline -outline-offset-1 outline-line-strong hover:outline-1 focus-visible:outline-2"
                 [qitsExit]="opening.work"
-                [exitParams]="{ slug: project().slug ?? '' }"
               >
                 <ui-spinner [state]="workState()" [qitsEntityList]="work">
                   <ui-stat
@@ -163,7 +162,7 @@ export class ProjectCard {
   /** What the card opens (`open-project-card`, epic qits-2000): the project, its Work, its Components. */
   protected readonly opening = outcomes('open-project-card', {
     project: exit('projects/:slug'),
-    work: exit('projects/:slug/work'),
+    work: exit('work'),
     components: exit('projects/:slug/components'),
   });
 

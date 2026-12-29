@@ -12,6 +12,7 @@ import { EMPTY, switchMap } from 'rxjs';
 import { PageVisibility } from '$core/events/page-visibility';
 import { onMissedOrMoved } from '$core/events/live-changes';
 import type { Followed } from '$core/events/live-subjects';
+import { projectQuery, type ProjectSet } from '$core/projects/project-scope';
 import { owedReload, type Reloadable } from '$core/resources/owed-reload';
 import { RELEASE_REQUEST_PLACES } from './release-places.operations';
 import type { ReleasePlace } from './release-places.consumes';
@@ -58,8 +59,8 @@ export function withPlaces<R extends PlacedRow>(
 
 /** A list of release requests whose places {@link followPlaces} keeps. */
 export interface PlacedList<R extends PlacedRow> {
-  /** The open project's slug. */
-  readonly project: () => string | undefined;
+  /** The projects the list was read with (none named: all): a place counts among theirs. */
+  readonly projects: () => ProjectSet | undefined;
   readonly resource: Reloadable;
   /** The rows of the answer on show; undefined before one. */
   readonly rows: () => readonly R[] | undefined;
@@ -72,7 +73,7 @@ export interface PlacedList<R extends PlacedRow> {
 }
 
 /**
- * Keeps a list of a project's release requests by its live stream (qits-5566): of the requests the
+ * Keeps a list of release requests by its projects' live stream (qits-5566): of the requests the
  * stream names it reads the places alone, one read at a time and none in a hidden tab, and puts
  * them on the rows. The list itself is read again when a request is new to it (`takesNew`), when
  * one of its requests ended, and after the stream was away. Its state moves come by event.
@@ -94,11 +95,11 @@ export function followPlaces<R extends PlacedRow>(
   const read = async (): Promise<void> => {
     if (reading || destroyed) return;
     const subject = untracked(followed);
-    const project = untracked(list.project);
+    const projects = untracked(list.projects);
     const rows = untracked(list.rows);
     // A read on its way is waited for: showing places meanwhile would cancel it.
     const ready = untracked(() => isLive() && shown() && !list.resource.isLoading());
-    if (!project || !rows || !changed.size || !ready || page.hidden()) return;
+    if (!projects || !rows || !changed.size || !ready || page.hidden()) return;
     const listed = new Set(rows.map((row) => row.qualifiedId));
     const isNew = [...changed].some((id) => !listed.has(id));
     const ids = [...changed].filter((id) => listed.has(id)).slice(0, PLACES_AT_ONCE);
@@ -112,8 +113,7 @@ export function followPlaces<R extends PlacedRow>(
     reading = true;
     try {
       const { data, error } = await RELEASE_REQUEST_PLACES.fetch({
-        path: { projectId: project },
-        query: { requests: ids.join(',') },
+        query: { ...projectQuery(projects), requests: ids.join(',') },
       });
       if (destroyed || untracked(followed) !== subject) return;
       const places = data?.requests;

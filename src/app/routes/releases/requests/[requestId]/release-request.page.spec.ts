@@ -111,9 +111,7 @@ describe('ReleaseRequestPage', () => {
     sources = [];
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([
-          { path: 'projects/:slug/releases/requests/:requestId', component: ReleaseRequestPage },
-        ]),
+        provideRouter([{ path: 'releases/requests/:requestId', component: ReleaseRequestPage }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),

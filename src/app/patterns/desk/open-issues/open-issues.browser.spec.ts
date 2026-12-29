@@ -37,7 +37,7 @@ describe('OpenIssues (screenshots)', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'projects/:slug/work/detail/:id', children: [] }]),
+        provideRouter([{ path: 'work/detail/:id', children: [] }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),

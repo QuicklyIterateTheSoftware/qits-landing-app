@@ -23,7 +23,6 @@ export { FINISH_DELAY_MS };
  * - `failed`: the move failed; the item is back in the list until this is dismissed.
  */
 export interface PendingFinish {
-  readonly projectId: string;
   readonly entry: WorkEntry;
   readonly phase: 'waiting' | 'sending' | 'failed';
 }

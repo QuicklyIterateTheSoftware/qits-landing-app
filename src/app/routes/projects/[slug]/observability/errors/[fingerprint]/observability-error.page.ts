@@ -364,7 +364,7 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
                       <a
                         class="font-mono text-xs font-semibold text-accent no-underline hover:underline"
                         [qitsExit]="ticketing.open"
-                        [exitParams]="{ slug: slug(), id: ticket.qualifiedId ?? '' }"
+                        [exitParams]="{ id: ticket.qualifiedId ?? '' }"
                         [fieldOf]="ticket"
                         qitsField="qualifiedId"
                         >{{ ticket.qualifiedId }}</a
@@ -503,7 +503,7 @@ export class ObservabilityErrorPage {
 
   /** A ticket made from the issue: its page. */
   protected readonly ticketing = outcomes('open-error-issue-ticket', {
-    open: exit('projects/:slug/work/detail/:id'),
+    open: exit('work/detail/:id'),
   });
 
   /** Make ticket's query: a new ticket naming the issue, filled from it (`ticketDraft`). */

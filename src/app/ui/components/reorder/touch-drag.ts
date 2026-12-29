@@ -275,12 +275,13 @@ export class TouchDrag implements DragEngine {
 
   /**
    * Draws the marker in the gap under the middle of the clone's visible part; hidden over its own
-   * slot or armed.
+   * slot, one the list does not allow, or armed.
    */
   private draw(): void {
     const rects = this.context.rects();
     const slot = slotAt(rects, this.lineY);
-    if (this.armed || targetIndex(this.context.from, slot) === this.context.from) {
+    const to = targetIndex(this.context.from, slot);
+    if (this.armed || to === this.context.from || !this.context.allows(to)) {
       this.marker!.hide();
       return;
     }
@@ -304,7 +305,7 @@ export class TouchDrag implements DragEngine {
     if (this.armed) return undefined;
     const { from } = this.context;
     const to = targetIndex(from, slotAt(this.context.rects(), this.lineY));
-    return to === from ? undefined : to;
+    return to === from || !this.context.allows(to) ? undefined : to;
   }
 
   private swallowClick(): void {

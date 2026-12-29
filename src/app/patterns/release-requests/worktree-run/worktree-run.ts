@@ -128,7 +128,7 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
                   <a
                     class="no-underline hover:underline"
                     [qitsExit]="opening.step"
-                    [exitParams]="{ slug: slug(), stepRunId: '' + step.id }"
+                    [exitParams]="{ stepRunId: '' + step.id }"
                     [title]="'Step ' + step.id + ': its terminal output'"
                     data-step-link
                   >
@@ -170,7 +170,7 @@ const TONES: Readonly<Record<StepState, ChipTone>> = {
                         <a
                           class="text-accent no-underline hover:underline"
                           [qitsExit]="opening.step"
-                          [exitParams]="{ slug: slug(), stepRunId: '' + step.id }"
+                          [exitParams]="{ stepRunId: '' + step.id }"
                           [title]="'Step ' + step.id + ': why it was skipped'"
                           [fieldOf]="run()"
                           [qitsField]="marks.jobs"
@@ -215,7 +215,7 @@ export class WorktreeRun {
 
   /** A step chip opens the step's page, with its terminal output (qits-4009). */
   protected readonly opening = outcomes('open-fold-step', {
-    step: exit('projects/:slug/releases/builds/:stepRunId'),
+    step: exit('releases/builds/:stepRunId'),
   });
 
   /** The run's jobs, as the tab reads them. */

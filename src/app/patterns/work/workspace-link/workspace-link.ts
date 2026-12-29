@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { exit, outcomes } from '@qits/angular';
-import { SelectedProject } from '$core/projects/selected-project';
 import { WorkspaceActivity } from '$core/workspaces/workspace-activity';
 import { TagLink, type TagLinkVariant } from '$ui/components/tag-link/tag-link';
 
 /**
- * A "Workspace" link to a work item's agent, `/projects/<slug>/work/detail/<qualified id>/agent`
+ * A "Workspace" link to a work item's agent, `/work/detail/<qualified id>/agent`
  * (epic qits-1230), which leads on to its ACTIVE agent's page (`agents/<agent id>`, epic
  * qits-1681): the link knows the item, not its agent. It is the declared exit `open-item-workspace`
  * `open` (epic qits-2000). Shown only while the item has an ACTIVE workspace (`WorkspaceActivity.hasOpen`); otherwise
@@ -44,7 +43,6 @@ export class WorkspaceLink {
   readonly variant = input<TagLinkVariant>('tag');
 
   private readonly workspaces = inject(WorkspaceActivity);
-  private readonly selected = inject(SelectedProject);
 
   protected readonly shown = computed(() => this.workspaces.hasOpen(this.qualifiedId()));
 
@@ -54,11 +52,10 @@ export class WorkspaceLink {
   });
 
   protected readonly opening = outcomes('open-item-workspace', {
-    open: exit('projects/:slug/work/detail/:id/agent'),
+    open: exit('work/detail/:id/agent'),
   });
 
   protected readonly params = computed(() => ({
-    slug: this.selected.slug() ?? '',
     id: this.qualifiedId() ?? '',
   }));
 }

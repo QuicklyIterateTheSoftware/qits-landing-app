@@ -19,9 +19,9 @@ import {
   stay,
 } from '@qits/angular';
 import { IDEA } from '$core/ideas/ideas.operations';
+import { PROJECT_PARAM } from '$core/projects/project-scope';
 import { SelectedProject } from '$core/projects/selected-project';
 import type { Assignee } from '$core/work/assignees';
-import { SelectedWork } from '$core/work/selected-work';
 import {
   assigneeRefusal,
   createWorkParams,
@@ -180,6 +180,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
             </label>
           }
           <app-assignee-picker
+            [project]="slug()"
             [(value)]="assignee"
             [refusal]="assigneeRefusal()"
             (valueChange)="assigneeRefusal.set(null)"
@@ -200,17 +201,16 @@ export class WorkCreatePage {
   private readonly selected = inject(SelectedProject);
   private readonly platform = inject(PLATFORM_ID);
   private readonly creating = qitsMutation(CREATE_WORK);
-  private readonly work = inject(SelectedWork);
 
   /** Create: the new item's page, or the form kept with the refusal. */
   private readonly creation = outcomes('create-work-item', {
-    created: exit('projects/:slug/work/detail/:id'),
+    created: exit('work/detail/:id'),
     refused: stay(),
   });
-  /** Cancel: back to the idea the form was opened from, or to the project's work. */
+  /** Cancel: back to the idea the form was opened from, or to the project's work (`/work?project=<slug>`). */
   private readonly cancelling = outcomes('cancel-work-create', {
     toIdea: exit('projects/:slug/ideas/detail/:ideaId'),
-    toWork: exit('projects/:slug/work'),
+    toWork: exit('work'),
   });
   /** The "Inspired by" link: the idea's page. */
   protected readonly inspiring = outcomes('open-inspiring-idea', {
@@ -290,7 +290,7 @@ export class WorkCreatePage {
     const ideaId = this.inspiredBy();
     void (ideaId
       ? this.cancelling.toIdea.go({ slug, ideaId })
-      : this.cancelling.toWork.go({ slug }));
+      : this.cancelling.toWork.go(undefined, { queryParams: { [PROJECT_PARAM]: slug } }));
   }
 
   protected async create(): Promise<void> {
@@ -327,8 +327,7 @@ export class WorkCreatePage {
       (ofAssignee ? this.assigneeRefusal : this.refusal).set(outcome.refusal);
       return;
     }
-    await this.work.refreshed();
     this.busy.set(false);
-    void this.creation.created.go({ slug: this.slug(), id: outcome.qualifiedId ?? '' });
+    void this.creation.created.go({ id: outcome.qualifiedId ?? '' });
   }
 }

@@ -38,7 +38,7 @@ describe('WorkAgentLayout', () => {
       providers: [
         provideRouter([
           {
-            path: 'projects/:slug/work/detail/:id/agent',
+            path: 'work/detail/:id/agent',
             component: WorkAgentLayout,
             children: [
               { path: '', children: [] },
@@ -49,7 +49,7 @@ describe('WorkAgentLayout', () => {
             path: 'agents/:agentId',
             children: [{ path: '**', children: [] }],
           },
-          { path: 'projects/:slug/work/detail/:id', children: [] },
+          { path: 'work/detail/:id', children: [] },
         ]),
         { provide: SelectedProject, useValue: { slug: signal('qits') } },
         {

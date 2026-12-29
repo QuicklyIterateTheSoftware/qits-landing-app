@@ -9,7 +9,7 @@ import { goldenMaster } from './golden-master';
  */
 
 const FOLD = 'a folded release request on a released version';
-const WORK = 'src/app/routes/projects/[slug]/work';
+const WORK = 'src/app/routes/work';
 const CHIP = 'src/app/ui/components/chip';
 
 const shot = (directory: string, spec: string, name: string) =>

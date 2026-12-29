@@ -142,9 +142,9 @@ export async function openWorkspaces(
  * on a link navigates and renders nothing, reading no data.
  */
 export const WORK_LINK_TARGETS: Routes = [
-  { path: 'projects/:slug/work/detail/:id', children: [] },
-  { path: 'projects/:slug/work/detail/:id/agent', children: [] },
-  { path: 'projects/:slug/releases/requests/:requestId', children: [] },
+  { path: 'work/detail/:id', children: [] },
+  { path: 'work/detail/:id/agent', children: [] },
+  { path: 'releases/requests/:requestId', children: [] },
 ];
 
 /**

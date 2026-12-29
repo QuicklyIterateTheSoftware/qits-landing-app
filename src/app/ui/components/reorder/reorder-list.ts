@@ -86,6 +86,11 @@ let nextReorderListId = 0;
 export class ReorderList {
   /** Whether the handles are ignored. */
   readonly reorderDisabled = input(false, { transform: booleanAttribute });
+  /**
+   * Whether the item at `from` may land at `to` (indexes as in {@link ReorderMove}): a gap it may not
+   * is never offered. The pointer shows no marker there and a release cancels; the keys pass it.
+   */
+  readonly reorderAllows = input<(from: number, to: number) => boolean>(() => true);
   /** The list's name in announcements. */
   readonly reorderLabel = input('list');
   /** An item was dropped at a new index. */
@@ -155,6 +160,7 @@ export class ReorderList {
         from,
         rects: () => this.items().map((each) => each.element.getBoundingClientRect()),
         items: () => this.items().map((each) => each.element),
+        allows: (to) => this.reorderAllows()(from, to),
         started: () => this.moving.set(item),
         end: (outcome) => {
           this.gesture = undefined;
@@ -182,13 +188,13 @@ export class ReorderList {
     const last = this.registered.size - 1;
     switch (event.key) {
       case 'ArrowUp':
-        return this.moveTo(event, move.to - 1);
+        return this.moveTo(event, move.to - 1, -1);
       case 'ArrowDown':
-        return this.moveTo(event, move.to + 1);
+        return this.moveTo(event, move.to + 1, 1);
       case 'Home':
-        return this.moveTo(event, 0);
+        return this.moveTo(event, 0, 1);
       case 'End':
-        return this.moveTo(event, last);
+        return this.moveTo(event, last, -1);
       case 'Escape':
         event.preventDefault();
         return this.cancelKeyboard();
@@ -228,11 +234,16 @@ export class ReorderList {
     );
   }
 
-  private moveTo(event: KeyboardEvent, to: number): void {
+  /** Moves the marker to `to`, or in the direction `step` to the first place the list allows. */
+  private moveTo(event: KeyboardEvent, to: number, step: 1 | -1): void {
     event.preventDefault();
     const move = this.keyboard!;
     const items = this.items();
-    move.to = Math.max(0, Math.min(items.length - 1, to));
+    const allowed = (index: number) =>
+      index === move.from || this.reorderAllows()(move.from, index);
+    let landing = to;
+    while (landing >= 0 && landing < items.length && !allowed(landing)) landing += step;
+    if (landing >= 0 && landing < items.length) move.to = landing;
     // The item just past the marker's gap, so the marker comes into view with it.
     const next = items[Math.min(slotFor(move.from, move.to), items.length - 1)];
     next?.element.scrollIntoView?.({ block: 'nearest' });

@@ -89,9 +89,9 @@ describe('WorkItemPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
-          { path: 'projects/:slug/work/detail/:id', component: WorkItemPage },
+          { path: 'work/detail/:id', component: WorkItemPage },
           // Where the Refinement room action leads (qits-3086): the room page, not this spec's.
-          { path: 'projects/:slug/work/detail/:id/refinement', children: [] },
+          { path: 'work/detail/:id/refinement', children: [] },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),

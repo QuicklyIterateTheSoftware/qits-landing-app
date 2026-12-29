@@ -6,7 +6,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { WorkList } from '$patterns/work/work-list/work-list';
 
 /**
- * The backlog, at `/projects/<slug>/work/refinement`: work not refined yet (REPORTED), nested
+ * The backlog, at `/work/refinement`: work not refined yet (REPORTED), nested
  * epic › feature › task.
  */
 @Component({

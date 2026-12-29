@@ -19,7 +19,7 @@ import {
   sourceMark,
   type QitsDomainEvent,
 } from '@qits/angular';
-import { SelectedProject } from '$core/projects/selected-project';
+import { projectOf, projectOfItem } from '$core/work/work-ids';
 import { payloadField, payloadIds } from '$core/events/refresh-on';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { loadState } from '$core/resources/load-state';
@@ -98,7 +98,7 @@ type WorkForm = 'block' | 'edit' | 'reshape';
 const notBuiltYet = (): void => undefined;
 
 /**
- * One work item's page, at `/projects/<slug>/work/detail/<qualified id>`, reached from any card on
+ * One work item's page, at `/work/detail/<qualified id>`, reached from any card on
  * the board or in a list. Its title (the ids in it references, qits-5272), and its actions by archetype and status, from qits-projects'
  * archetype registry (`Archetypes`, `workActions` in `$core/work/work-actions.ts`). Below, a
  * body of its own per archetype (`$patterns/work/detail/`): the description (Markdown), the
@@ -138,11 +138,11 @@ const notBuiltYet = (): void => undefined;
  * work are read again. The Item group: Reserve for a person or Unreserve (a patch of the tags; a
  * "Reserved for a person" badge beside the facts), Supersede an epic and Delete a ticket, both
  * asking twice. A superseded epic says so and its successor shows in the project's work; a deleted
- * ticket leaves "This project has no work item …". A refusal shows under the title. The Refinement
+ * ticket leaves "There is no work item …". A refusal shows under the title. The Refinement
  * room action opens the item's room page (`open-refinement-room`, qits-3086), which finds the room
  * or offers to open one.
  *
- * Staleness (qits-1270): `EntityTransitioned` naming the open project → the project's work
+ * Staleness (qits-1270): `EntityTransitioned` naming one of the projects read (`ProjectScope`) → the work
  * (`SelectedWork.followTransitions`: the item's status, its children, its actions); naming this
  * item among its `entities[].qualifiedId` → the item's own reads (each resource's `refreshOn`: its
  * started/implemented times move with its status). `EntityCommented` naming this item as its
@@ -196,7 +196,6 @@ const notBuiltYet = (): void => undefined;
         @if (dropping(); as entry) {
           <app-work-drop
             class="mb-6"
-            [projectId]="projectId()"
             [entry]="entry"
             (dropped)="dropping.set(null)"
             (cancelled)="dropping.set(null)"
@@ -218,6 +217,7 @@ const notBuiltYet = (): void => undefined;
                 <app-work-edit
                   class="mb-6"
                   [qualifiedId]="id()"
+                  [project]="slug()"
                   [archetype]="entry.archetype"
                   [before]="before"
                   (saved)="formDone()"
@@ -280,13 +280,14 @@ const notBuiltYet = (): void => undefined;
             class="m-0 text-sm text-fg-soft"
             [class.hidden]="work.state() !== 'loaded' || !!entry()"
           >
-            This project has no work item {{ id() }}.
+            There is no work item {{ id() }}.
           </p>
           <ui-spinner [state]="detailState()" class="mt-6 min-h-24" [class.hidden]="!entry()">
             @if (entry(); as entry) {
               @switch (entry.archetype) {
                 @case ('EPIC') {
                   <app-epic-detail
+                    [slug]="slug()"
                     [entry]="entry"
                     [item]="item"
                     [comments]="comments"
@@ -295,13 +296,24 @@ const notBuiltYet = (): void => undefined;
                   />
                 }
                 @case ('FEATURE') {
-                  <app-feature-detail [entry]="entry" [item]="item" [comments]="comments" />
+                  <app-feature-detail
+                    [slug]="slug()"
+                    [entry]="entry"
+                    [item]="item"
+                    [comments]="comments"
+                  />
                 }
                 @case ('TASK') {
-                  <app-task-detail [entry]="entry" [item]="item" [comments]="comments" />
+                  <app-task-detail
+                    [slug]="slug()"
+                    [entry]="entry"
+                    [item]="item"
+                    [comments]="comments"
+                  />
                 }
                 @case ('TICKET') {
                   <app-ticket-detail
+                    [slug]="slug()"
                     [entry]="entry"
                     [item]="item"
                     [comments]="comments"
@@ -310,6 +322,7 @@ const notBuiltYet = (): void => undefined;
                 }
                 @case ('ISSUE') {
                   <app-ticket-detail
+                    [slug]="slug()"
                     [entry]="entry"
                     [item]="item"
                     [comments]="comments"
@@ -360,7 +373,6 @@ const notBuiltYet = (): void => undefined;
 })
 export class WorkItemPage {
   protected readonly work = inject(SelectedWork);
-  private readonly selected = inject(SelectedProject);
   private readonly moves = inject(WorkMoves);
   private readonly archetypes = inject(Archetypes);
   private readonly origins = inject(PlatformOrigins);
@@ -485,7 +497,7 @@ export class WorkItemPage {
   });
   /** Whose text the title is, for the ids in it; none while it is only the item's own id. */
   protected readonly titleProject = computed(() =>
-    this.entry()?.title != null ? this.selected.slug() : undefined,
+    this.entry()?.title != null ? this.slug() : undefined,
   );
 
   protected readonly facts = computed(() => {
@@ -504,8 +516,10 @@ export class WorkItemPage {
     return entry?.archetype === 'TICKET' && entry.status === 'VERIFIED';
   });
 
-  /** The open project's slug, for the inspiration's link to its idea and the workspaces' links. */
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
+  /** The slug of the item's own project (qits-5892), for its links and the ids its text names. */
+  protected readonly slug = computed(
+    () => projectOf(this.entry()) ?? projectOfItem(this.id()) ?? '',
+  );
 
   /**
    * What the item needs: its own read's once read (it follows the panel's edits at once), else the
@@ -546,9 +560,6 @@ export class WorkItemPage {
   protected inspirationChanged(): void {
     this.item.reload();
   }
-
-  /** The open project's slug, for `WorkMoves.drop` (and every other write the page makes). */
-  protected readonly projectId = computed(() => this.selected.project()?.slug ?? '');
 
   /** The item the Drop form is open for; null while it is closed. */
   protected readonly dropping = signal<WorkEntry | null>(null);
@@ -645,7 +656,7 @@ export class WorkItemPage {
 
   /** The Refinement room action: the item's room page (qits-3086), which opens or finds it. */
   protected readonly refining = outcomes('open-refinement-room', {
-    room: exit('projects/:slug/work/detail/:id/refinement'),
+    room: exit('work/detail/:id/refinement'),
   });
 
   private action(action: WorkAction, entry: WorkEntry): Action {
@@ -728,15 +739,14 @@ export class WorkItemPage {
   }
 
   private callbackOf(action: WorkAction, entry: WorkEntry): () => void {
-    const projectId = this.selected.project()?.slug;
     switch (action.kind) {
       case 'move': {
         const target = action.move.to as WorkStatus | undefined;
-        if (!projectId || !target) return notBuiltYet;
+        if (!target) return notBuiltYet;
         // DROP opens its own form (the outcome, and its reference) instead of moving at once;
         // `app-work-drop` sends it (qits-248).
         if (action.move.kind === 'DROP') return () => this.dropping.set(entry);
-        return () => void this.moves.transition(projectId, entry, target);
+        return () => void this.moves.transition(entry, target);
       }
       case 'block':
       case 'unblock':
@@ -752,7 +762,7 @@ export class WorkItemPage {
       case 'delete':
         return () => this.remove();
       case 'refine':
-        return () => void this.refining.room.go({ slug: this.slug(), id: this.id() });
+        return () => void this.refining.room.go({ id: this.id() });
     }
   }
 }

@@ -26,16 +26,17 @@ import type { StepTests } from '$core/release/step-tests';
 import { ticking } from '$core/time/clock';
 import { formatSeconds } from '$core/time/duration';
 import { attentionOf, lifecycleSummary } from '$core/release-requests/release-lifecycle';
+import { ProjectTag } from '$patterns/projects/project-tag/project-tag';
 import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { Chip, chipClass } from '$ui/components/chip/chip';
 import { LifecycleLine } from '$ui/components/lifecycle-line/lifecycle-line';
 import { TestCountView } from '$ui/components/test-count/test-count';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
-import { projectOfItem } from '$core/work/work-ids';
 
 /**
  * One row of the Release Requests page (`li[app-release-request-row]`, qits-2146): a request of
- * the open project's list, as `ProjectReleaseRequests` read it, which the page hands each row.
+ * the list, as `ProjectReleaseRequests` read it, which the page hands each row. It says its project
+ * while the page shows several (`app-project-tag`, qits-5892).
  *
  * It shows the request's state (or "awaiting approval"), its priority, "nobody watching" for a
  * stopped request the platform opened by itself, its logical id (`<repository>-rr-<n>`; the repository where
@@ -66,6 +67,7 @@ import { projectOfItem } from '$core/work/work-ids';
     AgentName,
     Chip,
     LifecycleLine,
+    ProjectTag,
     QitsEntity,
     QitsExit,
     QitsField,
@@ -89,6 +91,7 @@ import { projectOfItem } from '$core/work/work-ids';
           [fieldOf]="row"
           [qitsField]="{ derived: ['state', 'approvalRequired', 'approvalState'] }"
         />
+        <app-project-tag [fieldOf]="row" qitsField="projectSlug" [slug]="row.projectSlug" />
         @if (place(row.queue); as place) {
           <ui-chip
             [label]="place.label"
@@ -128,7 +131,7 @@ import { projectOfItem } from '$core/work/work-ids';
             class="shrink-0 rounded px-1.5 text-[0.6875rem] leading-4 font-semibold whitespace-nowrap no-underline hover:underline"
             [class]="queuedTone"
             [qitsExit]="opening.queuedBehind"
-            [exitParams]="{ slug: slug(), requestId: ahead }"
+            [exitParams]="{ requestId: ahead }"
             title="Held back by the feature freeze: this request folds and gates nothing until the one ahead of it has released or been withdrawn"
             [fieldOf]="row"
             [qitsField]="{ derived: ['queuedBehindQualifiedId'] }"
@@ -138,7 +141,7 @@ import { projectOfItem } from '$core/work/work-ids';
         <a
           class="font-semibold break-all text-accent no-underline hover:underline"
           [qitsExit]="opening.request"
-          [exitParams]="{ slug: slug(), requestId: ref(row) }"
+          [exitParams]="{ requestId: ref(row) }"
           [fieldOf]="row"
           [qitsField]="{ derived: ['qualifiedId', 'repoName'] }"
           >{{ row.qualifiedId ?? row.repoName }}</a
@@ -155,7 +158,7 @@ import { projectOfItem } from '$core/work/work-ids';
                 <a
                   class="font-mono text-sm wrap-anywhere text-accent no-underline hover:underline"
                   [qitsExit]="opening.workItem"
-                  [exitParams]="{ slug: itemSlug(item.qualifiedId), id: item.qualifiedId }"
+                  [exitParams]="{ id: item.qualifiedId }"
                   data-work-item
                   >{{ item.text }}</a
                 >
@@ -163,7 +166,7 @@ import { projectOfItem } from '$core/work/work-ids';
                 <a
                   class="wrap-anywhere text-fg no-underline hover:underline"
                   [qitsExit]="opening.request"
-                  [exitParams]="{ slug: slug(), requestId: ref(row) }"
+                  [exitParams]="{ requestId: ref(row) }"
                   >{{ item.text }}</a
                 >
               }
@@ -248,7 +251,7 @@ import { projectOfItem } from '$core/work/work-ids';
           <a
             class="inline-flex items-center gap-1 font-semibold text-warning no-underline hover:underline"
             [qitsExit]="opening.attention"
-            [exitParams]="{ slug: slug(), requestId: ref(row) }"
+            [exitParams]="{ requestId: ref(row) }"
             [exitFragment]="first.anchor"
             [fieldOf]="row"
             [qitsField]="{ derived: ['pipeline', 'qualityGates', 'state'] }"
@@ -333,8 +336,6 @@ import { projectOfItem } from '$core/work/work-ids';
 export class ReleaseRequestRow {
   /** The request, as the project's list answered it. */
   readonly request = input.required<ReleaseRequestEntry>();
-  /** The open project's slug, the links' param; a work item's link takes its own project's. */
-  readonly slug = input.required<string>();
 
   /** The running step's test count, where the page has a newer one than the request (qits-5228). */
   readonly liveTests = input<StepTests | undefined>();
@@ -379,16 +380,11 @@ export class ReleaseRequestRow {
    * anchor), and the work item an item names.
    */
   protected readonly opening = outcomes('open-listed-release-request', {
-    request: exit('projects/:slug/releases/requests/:requestId'),
-    queuedBehind: exit('projects/:slug/releases/requests/:requestId'),
-    attention: exit('projects/:slug/releases/requests/:requestId'),
-    workItem: exit('projects/:slug/work/detail/:id'),
+    request: exit('releases/requests/:requestId'),
+    queuedBehind: exit('releases/requests/:requestId'),
+    attention: exit('releases/requests/:requestId'),
+    workItem: exit('work/detail/:id'),
   });
-
-  /** The slug of the item's own project, for its link; the open one's when the id names none. */
-  protected itemSlug(qualifiedId: string): string {
-    return projectOfItem(qualifiedId) ?? this.slug();
-  }
 
   protected watched(request: ReleaseRequestEntry): boolean {
     return !nobodyWatching(request);

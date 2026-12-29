@@ -1,6 +1,7 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { qitsResource } from '@qits/angular';
 import { injectRefreshOn } from '$core/events/refresh-on';
+import { projectQuery } from '$core/projects/project-scope';
 import { owedReload } from '$core/resources/owed-reload';
 import { changesOrphanedWork, ORPHANED_WORK_EVENTS } from './orphaned-work';
 import { ORPHANED_WORK } from './orphaned-work.operations';
@@ -114,8 +115,8 @@ export function holdersOf(
 /**
  * The work pages' filter by holder (qits-5498): any number of holders, and the work nobody holds
  * (qits-5519); nothing chosen keeps everything. One selection for all tabs, kept while a person moves
- * between them, and empty in another project. The pages draw {@link graph}, the open
- * project's work (`SelectedWork`) without what the choice leaves out; an item's own page and the
+ * between them and chooses other projects (qits-5892). The pages draw {@link graph}, the
+ * work read (`SelectedWork`) without what the choice leaves out; an item's own page and the
  * moves read `SelectedWork`, whatever is chosen.
  *
  * The page never decides who is gone. qits-projects does (`ORPHANED_WORK`, qits-5036): it asks
@@ -134,19 +135,15 @@ export class AssigneeFilter {
   private readonly offered = signal<() => boolean>(() => false);
 
   private readonly orphans = qitsResource(ORPHANED_WORK, () => {
-    const project = this.offered()() ? this.work.projectId() : undefined;
-    return project ? { path: { project } } : undefined;
+    const projects = this.offered()() ? this.work.projects() : undefined;
+    return projects && { query: projectQuery(projects) };
   });
   private readonly reload = owedReload(this.orphans);
 
-  /** What was chosen, in which project. */
-  private readonly chosen = signal<{
-    readonly project: string | undefined;
-    readonly holders: readonly WorkHolder[];
-  }>({ project: undefined, holders: [] });
+  /** What was chosen. It stays when other projects are chosen: a holder can work in several. */
+  private readonly chosen = signal<readonly WorkHolder[]>([]);
   private readonly current = computed((): readonly WorkHolder[] => {
-    const { project, holders } = this.chosen();
-    if (project !== this.work.projectId()) return [];
+    const holders = this.chosen();
     const keyOf = holderKeys(this.work.entries(), holders);
     return holders.map((holder) => ({ ...holder, key: keyOf(holder.key) }));
   });
@@ -179,7 +176,7 @@ export class AssigneeFilter {
     return this.current().map((holder) => listed.get(holder.key) ?? { ...holder, orphaned: false });
   });
 
-  /** The open project's work that the choices keep. */
+  /** The work read that the choices keep. */
   readonly graph = computed(() =>
     this.choices().size
       ? new WorkGraph(assignedTo(this.work.entries(), this.choices(), this.keyOf()))
@@ -194,17 +191,16 @@ export class AssigneeFilter {
   /** Chooses `holder` (or {@link NOBODY}) too, or no longer. */
   toggle(holder: WorkHolder): void {
     const current = this.current();
-    this.chosen.set({
-      project: this.work.projectId(),
-      holders: this.choices().has(holder.key)
+    this.chosen.set(
+      this.choices().has(holder.key)
         ? current.filter((one) => one.key !== holder.key)
         : [...current, holder],
-    });
+    );
   }
 
   /** Chooses nothing: everything shows. */
   clear(): void {
-    this.chosen.set({ project: undefined, holders: [] });
+    this.chosen.set([]);
   }
 
   /** Reads who is gone, and keeps it current, while `destroy` lives and `offered` holds. */
@@ -216,7 +212,7 @@ export class AssigneeFilter {
     this.refreshOn(
       {
         names: ORPHANED_WORK_EVENTS,
-        when: (event) => offered() && changesOrphanedWork(event, this.work.projectId()),
+        when: (event) => offered() && changesOrphanedWork(event, this.work.projects()),
         refresh: () => this.reload(),
       },
       destroy,

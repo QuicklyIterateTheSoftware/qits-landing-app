@@ -8,7 +8,7 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
 /**
  * Routes live on the filesystem: `routes/` mirrors the URL. A route's full path (its parents'
  * paths joined, `''` skipped, `:param` as `[param]`) is the directory of its component's file
- * under `routes/`, so `projects/:slug/work` renders `routes/projects/[slug]/work/*.page.ts`. A
+ * under `routes/`, so `work` renders `routes/work/*.page.ts`. A
  * routed component is a page (`<name>.page.ts`, class `<Name>Page`), or a layout when it has
  * children (`<name>.layout.ts`, class `<Name>Layout`). A layout shared by many routes, such as
  * the shell, lives in `layout/` (the `$layout` alias) instead. Components that are not routed live
@@ -56,15 +56,15 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * work section's `detail` scheme so an id can never be taken for `create`) and its edit at
  * `ideas/detail/<idea id>/edit` (`IdeaEditPage`).
  *
- * The Releases section (qits-2482): `projects/<slug>/releases` is a parent with no component, its
+ * The Releases section (qits-2482): `releases` is a parent with no component, its
  * pages its children: Requests, Builds and Flaky tests. `/releases` opens `requests` by a relative
  * `redirectTo`. The old addresses (`release-requests/…`, `ci/…`) redirect to theirs below
  * `releases/`, one redirect per page (`movedTo`), so the child path and the query are kept.
  *
- * A project's release requests are at `projects/<slug>/releases/requests` (`ReleaseRequestsPage`),
+ * A project's release requests are at `releases/requests` (`ReleaseRequestsPage`),
  * one request at `releases/requests/<requestId>` (`ReleaseRequestPage`).
  *
- * A project's builds are at `projects/<slug>/releases/builds` (`ProjectBuildsPage`, qits-3953): every
+ * A project's builds are at `releases/builds` (`ProjectBuildsPage`, qits-3953): every
  * step run of its release requests in the order they run, filtered by `?state=`, `?repository=` and
  * `?request=`; one step with its log at `releases/builds/<stepRunId>` (`BuildStepPage`).
  *
@@ -249,7 +249,7 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * and fragment kept (qits-2567). A function, not a string: the server renderer resolves a string
  * `redirectTo` on its own, and for a route path of more than one segment it joins the target to
  * the route's parent and leaves its `:param`s as they are, so `projects/:slug/agents` answered
- * `/projects/qits/projects/:slug/releases/agents`. A function runs in the router on both sides.
+ * `/projects/qits/releases/agents`. A function runs in the router on both sides.
  */
 export function movedTo(path: string): RedirectFunction {
   return ({ params, queryParams, fragment }) =>
@@ -352,25 +352,23 @@ export const routes: Routes = [
           import('./routes/projects/[slug]/project.page').then((m) => m.ProjectPage),
       },
       {
-        path: 'projects/:slug/work/detail/:id',
+        path: 'work/detail/:id',
         loadComponent: () =>
-          import('./routes/projects/[slug]/work/detail/[id]/work-item.page').then(
-            (m) => m.WorkItemPage,
-          ),
+          import('./routes/work/detail/[id]/work-item.page').then((m) => m.WorkItemPage),
       },
       {
         // The item's refinement room (qits-3086): the address names the item, never the room.
-        path: 'projects/:slug/work/detail/:id/refinement',
+        path: 'work/detail/:id/refinement',
         loadComponent: () =>
-          import('./routes/projects/[slug]/work/detail/[id]/refinement/refinement-room.page').then(
+          import('./routes/work/detail/[id]/refinement/refinement-room.page').then(
             (m) => m.RefinementRoomPage,
           ),
       },
       {
         // The item's old agent address: leads to its ACTIVE agent's page, on the same tab.
-        path: 'projects/:slug/work/detail/:id/agent',
+        path: 'work/detail/:id/agent',
         loadComponent: () =>
-          import('./routes/projects/[slug]/work/detail/[id]/agent/work-agent.layout').then(
+          import('./routes/work/detail/[id]/agent/work-agent.layout').then(
             (m) => m.WorkAgentLayout,
           ),
         children: [
@@ -421,75 +419,66 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'projects/:slug/work',
-        loadComponent: () =>
-          import('./routes/projects/[slug]/work/work.layout').then((m) => m.WorkLayout),
+        path: 'work',
+        loadComponent: () => import('./routes/work/work.layout').then((m) => m.WorkLayout),
         children: [
           // A redirect, not a page like the root's `RootPage`: see "The work section" above.
           { path: '', pathMatch: 'full', redirectTo: 'in-progress' },
           {
             path: 'refinement',
             loadComponent: () =>
-              import('./routes/projects/[slug]/work/refinement/work-refinement.page').then(
+              import('./routes/work/refinement/work-refinement.page').then(
                 (m) => m.WorkRefinementPage,
               ),
           },
           {
             path: 'schedule',
             loadComponent: () =>
-              import('./routes/projects/[slug]/work/schedule/work-schedule.page').then(
-                (m) => m.WorkSchedulePage,
-              ),
+              import('./routes/work/schedule/work-schedule.page').then((m) => m.WorkSchedulePage),
           },
           {
             path: 'in-progress',
             loadComponent: () =>
-              import('./routes/projects/[slug]/work/in-progress/work-in-progress.page').then(
+              import('./routes/work/in-progress/work-in-progress.page').then(
                 (m) => m.WorkInProgressPage,
               ),
           },
           {
             path: 'acceptance',
             loadComponent: () =>
-              import('./routes/projects/[slug]/work/acceptance/work-acceptance.page').then(
+              import('./routes/work/acceptance/work-acceptance.page').then(
                 (m) => m.WorkAcceptancePage,
               ),
           },
           {
             path: 'archive',
             loadComponent: () =>
-              import('./routes/projects/[slug]/work/archive/work-archive.page').then(
-                (m) => m.WorkArchivePage,
-              ),
+              import('./routes/work/archive/work-archive.page').then((m) => m.WorkArchivePage),
           },
           {
             // qits-projects' issue about orphaned work links to this address (qits-5036).
             path: 'orphaned',
             loadComponent: () =>
-              import('./routes/projects/[slug]/work/orphaned/work-orphaned.page').then(
-                (m) => m.WorkOrphanedPage,
-              ),
+              import('./routes/work/orphaned/work-orphaned.page').then((m) => m.WorkOrphanedPage),
           },
           {
-            // The platform's workers and their queue (qits-5552): the same below every project.
+            // The platform's workers and their queue (qits-5552): the same whatever project is chosen.
             path: 'workers',
             loadComponent: () =>
-              import('./routes/projects/[slug]/work/workers/work-workers.page').then(
-                (m) => m.WorkWorkersPage,
-              ),
+              import('./routes/work/workers/work-workers.page').then((m) => m.WorkWorkersPage),
           },
         ],
       },
       {
         // The Releases section (qits-2482): no component of its own, one route per page. Its own
         // address opens Requests by a relative `redirectTo`, which keeps the query.
-        path: 'projects/:slug/releases',
+        path: 'releases',
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'requests' },
           {
             path: 'requests',
             loadComponent: () =>
-              import('./routes/projects/[slug]/releases/requests/release-requests.page').then(
+              import('./routes/releases/requests/release-requests.page').then(
                 (m) => m.ReleaseRequestsPage,
               ),
           },
@@ -498,39 +487,33 @@ export const routes: Routes = [
             // A request's UUID in place of its qualified id (older links) is replaced.
             canActivate: [releaseRequestIdToQualifiedId],
             loadComponent: () =>
-              import('./routes/projects/[slug]/releases/requests/[requestId]/release-request.page').then(
+              import('./routes/releases/requests/[requestId]/release-request.page').then(
                 (m) => m.ReleaseRequestPage,
               ),
           },
           {
             path: 'builds',
             loadComponent: () =>
-              import('./routes/projects/[slug]/releases/builds/project-builds.page').then(
+              import('./routes/releases/builds/project-builds.page').then(
                 (m) => m.ProjectBuildsPage,
               ),
           },
           {
             path: 'builds/:stepRunId',
             loadComponent: () =>
-              import('./routes/projects/[slug]/releases/builds/[stepRunId]/build-step.page').then(
+              import('./routes/releases/builds/[stepRunId]/build-step.page').then(
                 (m) => m.BuildStepPage,
               ),
           },
           {
             path: 'flaky-tests',
             loadComponent: () =>
-              import('./routes/projects/[slug]/releases/flaky-tests/flaky-tests.page').then(
+              import('./routes/releases/flaky-tests/flaky-tests.page').then(
                 (m) => m.FlakyTestsPage,
               ),
           },
         ],
       },
-      // The old addresses before the Releases section (qits-2482): one redirect per depth, so
-      // child paths and the query are kept.
-      ...redirects('projects/:slug/release-requests', 'projects/:slug/releases/requests', [
-        '',
-        ':requestId',
-      ]),
       // The agents and their workspaces are no project's (qits-5418): every address they had below one.
       ...redirects('projects/:slug/releases/agents', 'agents', ['', ':agentId', ':agentId/:tab']),
       ...redirects('projects/:slug/agents', 'agents', ['', ':agentId', ':agentId/:tab']),
@@ -1065,6 +1048,17 @@ export const routes: Routes = [
       // repository that publishes it. qits-artifacts-frontend still hands its old pages off to
       // `artifacts/repositories/<store>/<kind>/<name>`, so those stay entries of the same pages
       // (no repository named, so no back link); every other old address opens the front door.
+      {
+        // An address below a project that no route above has (qits-5892), such as the old
+        // `projects/<slug>/work/…` and `…/releases/…`: a page that says so. Without it the catch-all
+        // would show the list of projects under the project's sidebar.
+        path: 'projects/:slug/**',
+        data: { qitsEntry: true },
+        loadComponent: () =>
+          import('./routes/projects/[slug]/project-not-found.page').then(
+            (m) => m.ProjectNotFoundPage,
+          ),
+      },
       {
         path: 'artifacts/repositories/:store/images/:image',
         data: { qitsEntry: true },

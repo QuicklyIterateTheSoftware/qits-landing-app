@@ -16,7 +16,7 @@ import { Tag } from '$ui/components/tag/tag';
 /**
  * A work item's workspaces in every state (active, integrated, abandoned), newest first: each with
  * its state, its branch, when it was opened and, once resolved, when it was closed (UTC). Each
- * links to the item's agent, `/projects/<slug>/work/detail/<qualified id>/agent` (the declared exit
+ * links to the item's agent, `/work/detail/<qualified id>/agent` (the declared exit
  * `open-workspace-agent` `open`, epic qits-2000), which leads on to its ACTIVE agent's page: a
  * workspace names no agent. "No workspaces yet" for none. A region named
  * "Workspaces"; `workspaces` is the work item page's read (`WORK_ITEM_WORKSPACES`, qits-2146), and
@@ -39,7 +39,7 @@ import { Tag } from '$ui/components/tag/tag';
                 <a
                   class="flex items-center gap-3 gap-y-1 rounded-md border border-line px-4 py-2 text-sm text-fg no-underline transition-shadow duration-150 hover:shadow-md max-sm:flex-wrap"
                   [qitsExit]="opening.open"
-                  [exitParams]="{ slug: slug(), id: qualifiedId() }"
+                  [exitParams]="{ id: qualifiedId() }"
                 >
                   <!-- A fixed width, so the branches line up. -->
                   <span class="w-20 shrink-0">
@@ -103,6 +103,6 @@ export class WorkWorkspaces {
   readonly qualifiedId = input.required<string>();
 
   protected readonly opening = outcomes('open-workspace-agent', {
-    open: exit('projects/:slug/work/detail/:id/agent'),
+    open: exit('work/detail/:id/agent'),
   });
 }

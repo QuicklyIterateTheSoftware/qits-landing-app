@@ -20,6 +20,7 @@ import { isAway } from '$core/events/live-subjects';
 import { LinesOfCode, type LineTotals } from '$core/loc/lines-of-code';
 import { ADOPTION_EVENTS } from '$core/maintenance/adoption-events';
 import { ARTIFACT_PUBLISHERS, LIBRARY_ADOPTION } from '$core/maintenance/maintenance.operations';
+import { sameProjects } from '$core/projects/project-scope';
 import { SelectedProject } from '$core/projects/selected-project';
 import {
   lastRelease,
@@ -27,7 +28,7 @@ import {
   RELEASE_STATE_EVENTS,
   type LastRelease,
 } from '$core/release/last-release';
-import { followProject } from '$core/release/release-live';
+import { followProjects } from '$core/release/release-live';
 import { releaseEventName } from '$core/release/release-step-events';
 import { PROJECT_RELEASES } from '$core/release/project-releases.operations';
 import { unmatchedCounts } from '$core/release/parity';
@@ -157,8 +158,17 @@ export class ComponentFacts {
     refreshOn: { names: DEPLOYMENT_EVENTS, debounceMs: DEPLOYMENT_DEBOUNCE_MS },
   });
 
+  /** The open project, as a live stream of several takes it. */
+  private readonly projects = computed(
+    () => {
+      const projectId = this.projectId();
+      return projectId ? [projectId] : undefined;
+    },
+    { equal: sameProjects },
+  );
+
   /** The open project's live stream. */
-  private readonly live = followProject(() => this.projectId());
+  private readonly live = followProjects(this.projects);
 
   /** Each repository's last release request in the open project. */
   private readonly releases = qitsResource(

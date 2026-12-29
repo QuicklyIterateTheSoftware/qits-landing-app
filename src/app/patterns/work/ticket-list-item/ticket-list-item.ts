@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { exit, outcomes } from '@qits/angular';
-import { SelectedProject } from '$core/projects/selected-project';
+import { projectOf } from '$core/work/work-ids';
+import { ProjectScope } from '$core/projects/project-scope';
 import { movable } from '$core/work/work-reorder';
 import type { WorkNode } from '$core/work/work-tree';
+import { ProjectTag } from '$patterns/projects/project-tag/project-tag';
 import { BoardCard } from '$ui/components/board/board-card';
 import { DragHandle } from '$ui/components/drag-handle/drag-handle';
 import { Leave } from '$ui/components/leave/leave';
@@ -43,6 +45,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
   selector: 'app-ticket-list-item',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ProjectTag,
     BoardCard,
     DragHandle,
     Leave,
@@ -63,14 +66,18 @@ import { WORK_MARKS } from '$core/work/work-marks';
       [title]="n.entry.title ?? ''"
       [kind]="n.entry.archetype?.toLowerCase() ?? ''"
       [exit]="opening.open"
-      [exitParams]="{ slug: slug(), id: n.entry.qualifiedId ?? '' }"
+      [exitParams]="{ id: n.entry.qualifiedId ?? '' }"
       uiReorderItem
       [reorderItemLabel]="n.entry.qualifiedId ?? ''"
       [uiLeave]="leaving()"
       (left)="left.emit()"
     >
-      @if (status() || needs() || closesAutomatically()) {
+      @if (scope.showsProject() || status() || needs() || closesAutomatically()) {
         <div class="mt-1 flex flex-wrap gap-1">
+          <app-project-tag
+            data-qits-derived="projectSlug qualifiedId"
+            [slug]="projectOf(n.entry)"
+          />
           @if (status(); as status) {
             <ui-tag data-qits-derived="status" [label]="status" />
           }
@@ -102,18 +109,18 @@ export class TicketListItem {
   protected readonly marks = WORK_MARKS;
 
   readonly node = input.required<WorkNode>();
+
+  protected readonly projectOf = projectOf;
+  protected readonly scope = inject(ProjectScope);
+
   readonly view = input.required<WorkListView>();
   /** The ticket is leaving the list: it shrinks away, then emits `left`. */
   readonly leaving = input(false);
   readonly left = output<void>();
 
   protected readonly opening = outcomes('open-ticket-list-item', {
-    open: exit('projects/:slug/work/detail/:id'),
+    open: exit('work/detail/:id'),
   });
-
-  private readonly selected = inject(SelectedProject);
-  /** The open project's slug, for the ticket's page. */
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
 
   /** Whether it needs an item not at its status yet: its badge then shows in the tag row. */
   protected readonly needs = computed(() => hasUnmetNeeds(this.node().entry));

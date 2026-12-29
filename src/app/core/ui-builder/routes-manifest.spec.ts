@@ -42,8 +42,8 @@ const RECORDED = masters.body<RoutesManifest>('a published routes bundle', 'getD
 const REPOSITORIES = 'projects/:slug/repositories';
 
 const CREATE = 'projects/:slug/work/create';
-const DETAIL = 'projects/:slug/work/detail/:id';
-const WORK = 'projects/:slug/work';
+const DETAIL = 'work/detail/:id';
+const WORK = 'work';
 const SPEC = 'src/app/routes/projects/[slug]/work/create/work-create.page.browser.spec.ts';
 
 /** A freeze of the outcomes manifest, by its route and name. */
@@ -110,7 +110,7 @@ const SWITCHED: DeclaredOutcome = {
   kind: 'stay',
   to: null,
   global: true,
-  file: 'src/app/routes/projects/[slug]/work/work.layout.ts',
+  file: 'src/app/routes/work/work.layout.ts',
 };
 
 const OUTCOMES_SECTION = {
@@ -368,7 +368,7 @@ const follow = (outcome: string, to: string): DeclaredOutcome => ({
   to,
   global: true,
   triggered: false,
-  file: 'src/app/routes/projects/[slug]/work/detail/[id]/agent/work-agent.layout.ts',
+  file: 'src/app/routes/work/detail/[id]/agent/work-agent.layout.ts',
 });
 
 const WAITING = shot(AGENT, 'waiting');
@@ -647,7 +647,7 @@ describe('the selected freeze’s calls and results (qits-2080)', () => {
 });
 
 describe('routeStates and stateFreeze (qits-2047)', () => {
-  const ROUTE = 'projects/:slug/work';
+  const ROUTE = 'work';
   const VIEWPORTS = ['PHONE', 'TABLET', 'DESKTOP'] as const;
 
   /** A freeze on the work route; with `viewports`, one per width under one name. */
@@ -764,7 +764,7 @@ describe('routeStates and stateFreeze (qits-2047)', () => {
 });
 
 describe('colour schemes (qits-2086)', () => {
-  const ROUTE = 'projects/:slug/work';
+  const ROUTE = 'work';
 
   /** A freeze of `name` on the work route, at `viewport`, in `scheme`, as the library names it. */
   const freeze = (
@@ -1008,21 +1008,21 @@ describe('matchRoute', () => {
           { path: '', fullPath: '' },
           { path: 'projects', fullPath: 'projects' },
           { path: 'projects/:slug', fullPath: 'projects/:slug' },
-          { path: 'projects/:slug/work/detail/:id', fullPath: 'projects/:slug/work/detail/:id' },
+          { path: 'work/detail/:id', fullPath: 'work/detail/:id' },
           {
-            path: 'projects/:slug/work/detail/:id/agent',
-            fullPath: 'projects/:slug/work/detail/:id/agent',
+            path: 'work/detail/:id/agent',
+            fullPath: 'work/detail/:id/agent',
             children: [
-              { path: '', fullPath: 'projects/:slug/work/detail/:id/agent' },
-              { path: ':tab', fullPath: 'projects/:slug/work/detail/:id/agent/:tab' },
+              { path: '', fullPath: 'work/detail/:id/agent' },
+              { path: ':tab', fullPath: 'work/detail/:id/agent/:tab' },
             ],
           },
           {
-            path: 'projects/:slug/work',
-            fullPath: 'projects/:slug/work',
+            path: 'work',
+            fullPath: 'work',
             children: [
-              { path: '', fullPath: 'projects/:slug/work', redirectTo: 'in-progress' },
-              { path: 'in-progress', fullPath: 'projects/:slug/work/in-progress' },
+              { path: '', fullPath: 'work', redirectTo: 'in-progress' },
+              { path: 'in-progress', fullPath: 'work/in-progress' },
             ],
           },
           { path: 'projects/:slug/agents', fullPath: 'projects/:slug/agents' },
@@ -1059,13 +1059,13 @@ describe('matchRoute', () => {
     expect(match('/projects')).toEqual(route('projects'));
     expect(match('/projects/contract-00000001')).toEqual(route('projects/:slug'));
     expect(match('/projects/contract-00000001/work/detail/contract-00000001-1')).toEqual(
-      route('projects/:slug/work/detail/:id'),
+      route('work/detail/:id'),
     );
     expect(match('/projects/contract-00000001/work/detail/contract-00000001-1/agent')).toEqual(
-      route('projects/:slug/work/detail/:id/agent'),
+      route('work/detail/:id/agent'),
     );
     expect(match('/projects/contract-00000001/work/detail/contract-00000001-1/agent/chat')).toEqual(
-      route('projects/:slug/work/detail/:id/agent/:tab'),
+      route('work/detail/:id/agent/:tab'),
     );
     expect(match(`/projects/x/agents/${UUID}`)).toEqual(route('projects/:slug/agents/:agentId'));
     expect(match(`/projects/x/agents/${UUID}/chat`)).toEqual(
@@ -1085,7 +1085,7 @@ describe('matchRoute', () => {
   });
 
   it('follows a redirect, relative to its parent or from the root, with the link’s params', () => {
-    expect(match('/projects/x/work')).toEqual(route('projects/:slug/work/in-progress'));
+    expect(match('/projects/x/work')).toEqual(route('work/in-progress'));
     expect(match('/projects/x/workspaces')).toEqual(route('projects/:slug/agents'));
     expect(
       matchRoute(

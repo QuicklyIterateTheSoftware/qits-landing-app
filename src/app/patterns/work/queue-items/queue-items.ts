@@ -32,7 +32,7 @@ export type QueueItem = Pick<WorkQueueItem, 'qualifiedId' | 'title' | 'status'> 
           <a
             class="min-w-0 text-fg no-underline wrap-anywhere hover:underline"
             [qitsExit]="opening.open"
-            [exitParams]="{ slug: projectOf(item.qualifiedId), id: item.qualifiedId }"
+            [exitParams]="{ id: item.qualifiedId }"
           >
             <span
               class="mr-1 font-mono text-xs text-fg-muted"
@@ -105,7 +105,7 @@ export class QueueItems {
   );
 
   protected readonly opening = outcomes('open-queue-item', {
-    open: exit('projects/:slug/work/detail/:id'),
+    open: exit('work/detail/:id'),
   });
 
   protected readonly marks = {

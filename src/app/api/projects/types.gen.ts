@@ -711,7 +711,7 @@ export type ChooseFrontDeskHarness = {
 
 export type RequestFrontDeskConversation = {
     /**
-     * Begin the new conversation at once, whatever the desk does: a running turn, its subagents and background commands, a half-typed prompt and an open dialog are lost
+     * Begin the new conversation at once. It cuts off everything: the running turn, the desk's subagents and background commands, an open dialog, and a prompt that a person has half typed
      */
     force?: boolean;
 };
@@ -6475,13 +6475,13 @@ export type ListWorkData = {
          */
         errorIssue?: string;
         /**
-         * At most this many items (1 to 200, by default 200, and all with assigneeId), the first after filtering and ordering.
+         * At most this many items (1 to 200, by default 200, and all with assigneeId or order=tree), the first after filtering and ordering.
          */
         limit?: number;
         /**
-         * priority: the backlog order instead of newest first — bugs first, then priority (highest first), then oldest by createdAt, then id.
+         * priority: the backlog order instead of newest first — bugs first, then priority (highest first), then oldest by createdAt, then id. tree: the order of one project's list, over the projects together.
          */
-        order?: 'priority';
+        order?: 'priority' | 'tree';
         /**
          * Only the DROPPED items closed with this outcome: DUPLICATE, RESOLVED_ELSEWHERE, SUPERSEDED, OBSOLETE, INVALID or WONT_DO.
          */
@@ -6490,6 +6490,10 @@ export type ListWorkData = {
          * Only the children of this entity (qualified id or UUID).
          */
         parent?: string;
+        /**
+         * Only the work of these projects, each its slug, its name or its id; repeat the parameter for more than one. Without it, of all.
+         */
+        project?: Array<string>;
         status?: string;
         /**
          * Only the items naming this entity (qualified id or UUID) as their supersededBy.
@@ -6509,7 +6513,7 @@ export type ListWorkData = {
 
 export type ListWorkErrors = {
     /**
-     * None of archetype, status and assigneeId, or a value the list of one project refuses too
+     * None of archetype, status, assigneeId and order=tree, a blank project, or a value the list of one project refuses too
      */
     400: Refusal;
     /**
@@ -6521,9 +6525,13 @@ export type ListWorkErrors = {
      */
     403: unknown;
     /**
-     * No such parent, or no such supersededBy entity
+     * No such project, no such parent, or no such supersededBy entity
      */
     404: Refusal;
+    /**
+     * A project's name names several
+     */
+    409: Refusal;
 };
 
 export type ListWorkError = ListWorkErrors[keyof ListWorkErrors];
@@ -6585,6 +6593,110 @@ export type CreateWorkResponses = {
 };
 
 export type CreateWorkResponse = CreateWorkResponses[keyof CreateWorkResponses];
+
+export type ListAllOrphanedWorkData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only the work of these projects, each its slug, its name or its id; repeat the parameter for more than one. Without it, of all.
+         */
+        project?: Array<string>;
+    };
+    url: '/projects/api/work/orphaned';
+};
+
+export type ListAllOrphanedWorkErrors = {
+    /**
+     * A blank project
+     */
+    400: Refusal;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such project, also when others that are named exist
+     */
+    404: Refusal;
+    /**
+     * A project's name names several
+     */
+    409: Refusal;
+    /**
+     * qits-idp, qits-workspaces or qits-release does not answer, so it is not known which work is orphaned
+     */
+    503: Refusal;
+};
+
+export type ListAllOrphanedWorkError = ListAllOrphanedWorkErrors[keyof ListAllOrphanedWorkErrors];
+
+export type ListAllOrphanedWorkResponses = {
+    /**
+     * The orphaned items, the newest change first; empty when there are none
+     */
+    200: OrphanedWorkList;
+};
+
+export type ListAllOrphanedWorkResponse = ListAllOrphanedWorkResponses[keyof ListAllOrphanedWorkResponses];
+
+export type ListAllWrapperClosingsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only the work of these projects, each its slug, its name or its id; repeat the parameter for more than one. Without it, of all.
+         */
+        project?: Array<string>;
+    };
+    url: '/projects/api/wrapper-closings';
+};
+
+export type ListAllWrapperClosingsErrors = {
+    /**
+     * A blank project
+     */
+    400: Refusal;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such project, also when others that are named exist
+     */
+    404: Refusal;
+    /**
+     * A project's name names several
+     */
+    409: Refusal;
+    /**
+     * qits-release or the git host could not be read
+     */
+    502: Refusal;
+    /**
+     * A service this one needs is not there
+     */
+    503: Refusal;
+};
+
+export type ListAllWrapperClosingsError = ListAllWrapperClosingsErrors[keyof ListAllWrapperClosingsErrors];
+
+export type ListAllWrapperClosingsResponses = {
+    /**
+     * OK
+     */
+    200: WrapperClosings;
+};
+
+export type ListAllWrapperClosingsResponse = ListAllWrapperClosingsResponses[keyof ListAllWrapperClosingsResponses];
 
 export type ListWorkArchetypesData = {
     body?: never;

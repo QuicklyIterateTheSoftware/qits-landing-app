@@ -21,7 +21,7 @@ describe('WorkArchivePage', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'projects/:slug/work/archive', component: WorkArchivePage }]),
+        provideRouter([{ path: 'work/archive', component: WorkArchivePage }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),

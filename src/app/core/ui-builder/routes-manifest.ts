@@ -13,7 +13,7 @@ import { readDataMarks, type DataMark } from './data-marks';
 
 /** One route of the app's route tree, as `describeRoutes` wrote it. */
 export interface ManifestRoute {
-  /** The route's own path (`projects/:slug/work`, `''`, `**`). */
+  /** The route's own path (`work`, `''`, `**`). */
   readonly path: string;
   /** Its full path: its parents' paths joined, `''` skipped. */
   readonly fullPath: string;
@@ -563,7 +563,7 @@ interface Node {
 /**
  * The manifest's routes as a tree of path segments, flattened in tree order (the manifest's order,
  * depth first). Routes that share a full path (a layout and its `''` child) are one row, and the
- * child decides what it is: the layout `projects/:slug/work` with a `''` child redirecting to
+ * child decides what it is: the layout `work` with a `''` child redirecting to
  * `in-progress` is a redirect. A segment no route sits at (`projects/:slug`'s `work/detail`) is a
  * row of kind `segment`. `**` is a `wildcard` row.
  *
@@ -977,8 +977,8 @@ function decoded(segment: string): string {
  * a leading `/` is read from the root, as the app writes every link absolute.
  *
  * A redirect is followed: an absolute `redirectTo` (`/…`) from the root, any other from the full
- * path of the redirecting route's parent (the `''` child of `projects/:slug/work` goes to
- * `projects/:slug/work/in-progress`), its `:params` replaced by the values the link gave them, and
+ * path of the redirecting route's parent (the `''` child of `work` goes to
+ * `work/in-progress`), its `:params` replaced by the values the link gave them, and
  * the result matched again, up to {@link MAX_REDIRECTS} times. Matching `**`, nothing, or too many
  * redirects is `unmatched`.
  */

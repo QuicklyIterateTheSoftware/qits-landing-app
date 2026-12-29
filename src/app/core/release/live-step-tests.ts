@@ -1,5 +1,6 @@
 import { linkedSignal, untracked, type Signal } from '@angular/core';
 import { pollWhile } from '$core/events/poll-while';
+import { projectQuery, type ProjectSet } from '$core/projects/project-scope';
 import { PROJECT_RELEASE_STEP, PROJECT_RELEASE_STEPS } from './release-steps.operations';
 import type { StepTests } from './step-tests';
 
@@ -72,25 +73,21 @@ export function liveStepTests(options: {
   return counts.asReadonly();
 }
 
-/** The project's running steps alone, narrowed to a repository or a request. */
+/** The running steps of `projects` (none named: of all) alone, narrowed to a repository or a request. */
 export async function readRunningSteps(
-  projectId: string,
+  projects: ProjectSet,
   narrowed: { readonly repository?: string; readonly request?: string } = {},
 ): Promise<readonly CountedStep[] | undefined> {
   // eslint-disable-next-line app/failed-read-says-so -- an extra beside the page's own read, asked again in 10 s
   const { data } = await PROJECT_RELEASE_STEPS.fetch({
-    path: { projectId },
-    query: { ...narrowed, state: 'RUNNING' },
+    query: { ...projectQuery(projects), ...narrowed, state: 'RUNNING' },
   });
   return data?.steps ?? undefined;
 }
 
 /** One step alone. */
-export async function readStep(
-  projectId: string,
-  stepRunId: number,
-): Promise<readonly CountedStep[] | undefined> {
+export async function readStep(stepRunId: number): Promise<readonly CountedStep[] | undefined> {
   // eslint-disable-next-line app/failed-read-says-so -- an extra beside the page's own read, asked again in 10 s
-  const { data } = await PROJECT_RELEASE_STEP.fetch({ path: { projectId, stepRunId } });
+  const { data } = await PROJECT_RELEASE_STEP.fetch({ path: { stepRunId } });
   return data?.step ? [data.step] : undefined;
 }

@@ -7,9 +7,9 @@ import {
   generatedName,
 } from './changed-files';
 
-const PAGE = 'src/app/routes/projects/[slug]/work/work.page.browser.spec.ts';
+const PAGE = 'src/app/routes/work/work.page.browser.spec.ts';
 const SHOT =
-  '.baselines/src/app/routes/projects/[slug]/work/__screenshots__/work.page.browser.spec.ts/menu-open-phone-dark-chromium-linux.png.ref';
+  '.baselines/src/app/routes/work/__screenshots__/work.page.browser.spec.ts/menu-open-phone-dark-chromium-linux.png.ref';
 const FREEZE = `.baselines/src/testing/browser/freezes/${PAGE}/menu-open-phone-dark.html.ref`;
 
 describe('changed files', () => {
@@ -47,7 +47,7 @@ describe('changed files', () => {
   });
 
   it('names a generated file by its route or component, its test, viewport and theme', () => {
-    const page = { subject: '/projects/:slug/work', name: 'menu-open, phone, dark' };
+    const page = { subject: '/work', name: 'menu-open, phone, dark' };
     expect(generatedName(SHOT)).toEqual(page);
     expect(generatedName(FREEZE)).toEqual(page);
     expect(

@@ -1,7 +1,7 @@
 import type {
+  ListAllWrapperClosingsResponses,
   ListProjectWorkResponses,
   ListWorkResponses,
-  ListWrapperClosingsResponses,
   SetWorkStatusResponses,
 } from '../../api/projects';
 import type { Consumed } from '@qits/angular';
@@ -25,6 +25,7 @@ import type { Consumed } from '@qits/angular';
  */
 export const LIST_PROJECT_WORK = [
   'entities[].qualifiedId',
+  'entities[].projectSlug',
   'entities[].title',
   'entities[].archetype',
   'entities[].status',
@@ -86,7 +87,7 @@ export type OpenIssue = NonNullable<OpenIssueList['entities']>[number];
 
 /** One work entity, cut to what the store reads. */
 export type WorkEntry = NonNullable<
-  Consumed<ListProjectWorkResponses[200], typeof LIST_PROJECT_WORK>['entities']
+  Consumed<ListWorkResponses[200], typeof LIST_PROJECT_WORK>['entities']
 >[number];
 
 /**
@@ -127,7 +128,7 @@ export const LIST_WRAPPER_CLOSINGS = [
 
 /** One VERIFIED ticket's wrapper closing, cut to what the store reads. */
 export type WrapperClosing = NonNullable<
-  Consumed<ListWrapperClosingsResponses[200], typeof LIST_WRAPPER_CLOSINGS>['closings']
+  Consumed<ListAllWrapperClosingsResponses[200], typeof LIST_WRAPPER_CLOSINGS>['closings']
 >[number];
 
 /**

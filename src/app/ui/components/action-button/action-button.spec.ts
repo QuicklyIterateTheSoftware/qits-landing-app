@@ -65,7 +65,7 @@ describe('ActionButton', () => {
     expect(button.hasAttribute('data-qits-outcome')).toBe(false);
     const create = TestBed.runInInjectionContext(() =>
       outcomes('create-work-item', {
-        created: exit('projects/:slug/work/detail/:id'),
+        created: exit('work/detail/:id'),
         refused: stay(),
       }),
     );

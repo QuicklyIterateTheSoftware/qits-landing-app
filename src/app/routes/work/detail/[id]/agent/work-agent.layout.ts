@@ -11,14 +11,13 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { exit, outcomes, qitsResource } from '@qits/angular';
-import { SelectedProject } from '$core/projects/selected-project';
 import { SelectedWork } from '$core/work/selected-work';
 import { AGENT_TABS } from '$core/workspaces/agent-tabs';
 import { ITEM_AGENTS } from '$core/workspaces/agents.operations';
 import { Spinner } from '$ui/components/spinner/spinner';
 
 /**
- * Where a work item's agent used to live, `/projects/<slug>/work/detail/<qualified id>/agent` and
+ * Where a work item's agent used to live, `/work/detail/<qualified id>/agent` and
  * its tabs (`…/agent/chat`, `/files`, `/terminal`), now that an agent's page is addressed by the
  * agent (`/projects/<slug>/agents/<agent id>`, epic qits-1681). It finds the item's ACTIVE agent
  * (its own `qitsResource` over `ITEM_AGENTS`, qits-2146: `listAgents?workId=&state=ACTIVE` by the
@@ -46,7 +45,6 @@ import { Spinner } from '$ui/components/spinner/spinner';
   `,
 })
 export class WorkAgentLayout {
-  private readonly selected = inject(SelectedProject);
   private readonly work = inject(SelectedWork);
   private readonly route = inject(ActivatedRoute);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -58,7 +56,7 @@ export class WorkAgentLayout {
       toAgentChat: exit('agents/:agentId/chat'),
       toAgentFiles: exit('agents/:agentId/files'),
       toAgentTerminal: exit('agents/:agentId/terminal'),
-      toItem: exit('projects/:slug/work/detail/:id'),
+      toItem: exit('work/detail/:id'),
     },
     { triggered: false },
   );
@@ -87,10 +85,8 @@ export class WorkAgentLayout {
    * that is not known yet.
    */
   private readonly target = computed((): (() => Promise<boolean>) | undefined => {
-    const slug = this.selected.slug();
-    if (!slug) return undefined;
     const replaceUrl = { replaceUrl: true };
-    const item = () => this.following.toItem.go({ slug, id: this.qualifiedId }, replaceUrl);
+    const item = () => this.following.toItem.go({ id: this.qualifiedId }, replaceUrl);
     const state = this.work.state();
     if (state === 'error') return item;
     const workId = this.workId();

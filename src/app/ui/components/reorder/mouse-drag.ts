@@ -177,7 +177,7 @@ export class MouseDrag implements DragEngine {
       referenceY(top, top + itemRect.height, this.area!.top, this.area!.bottom),
     );
     const to = targetIndex(from, slot);
-    if (to === from) {
+    if (to === from || !this.context.allows(to)) {
       this.marker!.hide();
       return undefined;
     }

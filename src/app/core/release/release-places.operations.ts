@@ -1,16 +1,17 @@
 import { qitsOperation } from '@qits/angular';
-import { listReleaseRequestPlaces } from '../../api/release';
+import { listPlacesOfReleaseRequests } from '../../api/release';
 import { LIST_RELEASE_REQUEST_PLACES } from './release-places.consumes';
 
 /**
- * Where the named requests of a project stand and run (`listReleaseRequestPlaces`, qits-5566), at
+ * Where the named requests stand and run (`listPlacesOfReleaseRequests`, qits-5566, qits-5892), in the
+ * queue of the projects that `project` names (those the list was read with), or of all, at
  * most 200: what a list reads again when the live stream names them, without the list.
  * `release-places.operations.pact.spec.ts` binds it.
  */
 export const RELEASE_REQUEST_PLACES = qitsOperation({
   provider: 'qits-release-service',
-  operationId: 'listReleaseRequestPlaces',
+  operationId: 'listPlacesOfReleaseRequests',
   method: 'GET',
-  call: listReleaseRequestPlaces,
+  call: listPlacesOfReleaseRequests,
   consumes: LIST_RELEASE_REQUEST_PLACES,
 });

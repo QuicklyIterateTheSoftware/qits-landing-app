@@ -53,7 +53,7 @@ describe('WorkLayout', () => {
       providers: [
         provideRouter([
           {
-            path: 'projects/:slug/work',
+            path: 'work',
             component: WorkLayout,
             children: [
               'refinement',

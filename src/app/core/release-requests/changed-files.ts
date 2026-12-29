@@ -72,7 +72,7 @@ export function changeCounts(files: readonly ChangedFile[], kind: FileKind): str
 
 /** What a generated file's path says of it. */
 export interface GeneratedName {
-  /** The route of the page it shows (`/projects/:slug/work`), or its component. */
+  /** The route of the page it shows (`/work`), or its component. */
   readonly subject: string;
   /** Its test's name for it, then the viewport and the theme: `menu-open, phone, dark`. */
   readonly name: string;

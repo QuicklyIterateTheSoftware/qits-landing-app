@@ -1,5 +1,5 @@
 import type { GetProjectResponses, ListProjectsResponses } from '../../api/projects';
-import type { ListProjectReleaseRequestsResponses } from '../../api/release';
+import type { ListReleaseRequestsResponses } from '../../api/release';
 import type { Consumed } from '@qits/angular';
 import { isUnfinishedState } from './release-request-states';
 
@@ -39,6 +39,7 @@ export const GET_PROJECT = ['project.name', 'project.slug'] as const;
  * (`placement.tests`, qits-5228).
  */
 export const LIST_PROJECT_RELEASE_REQUESTS = [
+  'requests[].projectSlug',
   'requests[].qualifiedId',
   'requests[].repoName',
   'requests[].state',
@@ -109,10 +110,7 @@ export const LIST_PROJECT_RELEASE_REQUESTS = [
 
 /** One release request, cut to what the menu, the sidebar and the page read. */
 export type ReleaseRequestEntry = NonNullable<
-  Consumed<
-    ListProjectReleaseRequestsResponses[200],
-    typeof LIST_PROJECT_RELEASE_REQUESTS
-  >['requests']
+  Consumed<ListReleaseRequestsResponses[200], typeof LIST_PROJECT_RELEASE_REQUESTS>['requests']
 >[number];
 
 /**

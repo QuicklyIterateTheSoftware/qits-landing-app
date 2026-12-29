@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { exit, itemMark, outcomes, QitsExit, sourceMark } from '@qits/angular';
-import { SelectedProject } from '$core/projects/selected-project';
 import { closingLineOf } from '$core/work/wrapper-closing';
 import { WrapperClosings } from '$core/work/wrapper-closings';
 import { WRAPPER_CLOSINGS } from '$core/work/wrapper-closings.operations';
@@ -56,7 +55,6 @@ export class WrapperClosingLine {
   /** The ticket's qualified id, e.g. `qits-1873`. */
   readonly qualifiedId = input.required<string>();
 
-  private readonly selected = inject(SelectedProject);
   private readonly closings = inject(WrapperClosings);
 
   protected readonly line = computed(() =>
@@ -71,12 +69,11 @@ export class WrapperClosingLine {
   protected readonly item = computed(() => itemMark('ticket', this.qualifiedId()));
 
   protected readonly opening = outcomes('open-closing-request', {
-    open: exit('projects/:slug/releases/requests/:requestId'),
+    open: exit('releases/requests/:requestId'),
   });
 
   /** The request's page's params; the link is hidden while the line names no request. */
   protected readonly params = computed(() => ({
-    slug: this.selected.slug() ?? '',
     requestId: this.line().request ?? '',
   }));
 

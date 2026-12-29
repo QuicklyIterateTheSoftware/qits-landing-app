@@ -1572,14 +1572,14 @@ describe('UiBuilderPage', () => {
   });
 
   describe('forwards (qits-2076)', () => {
-    const DETAIL = 'projects/:slug/work/detail/:id';
+    const DETAIL = 'work/detail/:id';
     const AGENT = `${DETAIL}/agent`;
     const TAB = `${AGENT}/:tab`;
     const AGENT_PAGE = 'projects/:slug/agents/:agentId';
 
     /** The agent layout's one state: its spinner, shown while it forwards. */
     const WAITING: Freeze = {
-      file: 'src/app/routes/projects/[slug]/work/detail/[id]/agent/work-agent.layout.browser.spec.ts/waiting.html',
+      file: 'src/app/routes/work/detail/[id]/agent/work-agent.layout.browser.spec.ts/waiting.html',
       name: 'waiting',
       route: AGENT,
       records: [],
@@ -1595,7 +1595,7 @@ describe('UiBuilderPage', () => {
       to,
       global: true,
       triggered: false,
-      file: 'src/app/routes/projects/[slug]/work/detail/[id]/agent/work-agent.layout.ts',
+      file: 'src/app/routes/work/detail/[id]/agent/work-agent.layout.ts',
     });
 
     /**

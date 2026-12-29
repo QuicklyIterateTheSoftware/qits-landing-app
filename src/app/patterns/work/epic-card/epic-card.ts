@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { exit, outcomes, QitsExit } from '@qits/angular';
-import { SelectedProject } from '$core/projects/selected-project';
+import { projectOf } from '$core/work/work-ids';
 import { BOARD_COLUMNS } from '$core/work/work-statuses';
 import { movable } from '$core/work/work-reorder';
 import { taskDistribution, type WorkNode } from '$core/work/work-tree';
+import { ProjectTag } from '$patterns/projects/project-tag/project-tag';
 import { BoardCard } from '$ui/components/board/board-card';
 import { BoardCount } from '$ui/components/board/board-count';
 import { BoardLane } from '$ui/components/board/board-lane';
@@ -39,7 +40,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
  *
  * A VERIFIED epic is not on the board: it waits in the Acceptance list (`epic-list-item`), with
  * its finish button. When `leaving` is set (the epic left the board), the lane shrinks away
- * (`uiLeave`), then emits `left`. Every item links to its page, `/projects/<slug>/work/detail/<qualified id>`, through a declared
+ * (`uiLeave`), then emits `left`. Every item links to its page, `/work/detail/<qualified id>`, through a declared
  * exit (`open-epic-card`, epic qits-2000): `epic` (its title and its id), `feature` (a row's title)
  * and `task` (a card). `display: contents`, so the lane
  * is itself the grid item of the board.
@@ -48,6 +49,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
   selector: 'app-epic-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ProjectTag,
     QitsExit,
     BoardLane,
     BoardRow,
@@ -62,7 +64,6 @@ import { WORK_MARKS } from '$core/work/work-marks';
   host: { class: 'contents' },
   template: `
     @let n = node();
-    @let s = slug();
     <ui-board-lane
       [attr.data-qits-source]="marks.source"
       [attr.data-qits-item]="marks.item(n.entry)"
@@ -94,9 +95,14 @@ import { WORK_MARKS } from '$core/work/work-marks';
         class="font-semibold"
         data-qits-field="title"
         [qitsExit]="opening.epic"
-        [exitParams]="{ slug: s, id: n.entry.qualifiedId ?? '' }"
+        [exitParams]="{ id: n.entry.qualifiedId ?? '' }"
         >{{ n.entry.title }}</a
       >
+      <app-project-tag
+        lane-tags
+        data-qits-derived="projectSlug qualifiedId"
+        [slug]="projectOf(n.entry)"
+      />
       <app-work-needs
         lane-tags
         data-qits-derived="needs unmetNeeds"
@@ -109,7 +115,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
         class="font-mono"
         data-qits-field="qualifiedId"
         [qitsExit]="opening.epic"
-        [exitParams]="{ slug: s, id: n.entry.qualifiedId ?? '' }"
+        [exitParams]="{ id: n.entry.qualifiedId ?? '' }"
         >{{ n.entry.qualifiedId }}</a
       >
       @for (feature of n.children; track feature.entry.qualifiedId) {
@@ -129,7 +135,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
               [kind]="task.entry.archetype?.toLowerCase() ?? ''"
               [border]="border(task)"
               [exit]="opening.task"
-              [exitParams]="{ slug: s, id: task.entry.qualifiedId ?? '' }"
+              [exitParams]="{ id: task.entry.qualifiedId ?? '' }"
             >
               @if (hasUnmetNeeds(task.entry)) {
                 <div class="mt-1 flex flex-wrap gap-1">
@@ -163,7 +169,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
             row-footer
             data-qits-field="title"
             [qitsExit]="opening.feature"
-            [exitParams]="{ slug: s, id: feature.entry.qualifiedId ?? '' }"
+            [exitParams]="{ id: feature.entry.qualifiedId ?? '' }"
             >{{ feature.entry.title }}</a
           >
           <app-workspace-link row-footer-end [qualifiedId]="feature.entry.qualifiedId" />
@@ -181,6 +187,9 @@ export class EpicCard {
 
   /** The epic's node: its children are its features, theirs its tasks. */
   readonly node = input.required<WorkNode>();
+
+  protected readonly projectOf = projectOf;
+
   /** The epic is leaving the board: it shrinks away, then emits `left`. */
   readonly leaving = input(false);
   readonly left = output<void>();
@@ -188,14 +197,10 @@ export class EpicCard {
   protected readonly movable = movable;
 
   protected readonly opening = outcomes('open-epic-card', {
-    epic: exit('projects/:slug/work/detail/:id'),
-    feature: exit('projects/:slug/work/detail/:id'),
-    task: exit('projects/:slug/work/detail/:id'),
+    epic: exit('work/detail/:id'),
+    feature: exit('work/detail/:id'),
+    task: exit('work/detail/:id'),
   });
-
-  private readonly selected = inject(SelectedProject);
-  /** The open project's slug, for the items' pages. */
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
 
   /** The collapsed lane's tiles: one per column with tasks, then the verified ones' in the gutter. */
   protected readonly tiles = computed(() => {

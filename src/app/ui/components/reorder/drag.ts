@@ -29,6 +29,8 @@ export interface DragContext {
   rects(): readonly DOMRect[];
   /** The list's items' elements in index order. */
   items(): readonly HTMLElement[];
+  /** Whether the item may land at the index `to`: another is as its own place, a cancel. */
+  allows(to: number): boolean;
   /** The press became a drag (past the engine's threshold). */
   started(): void;
   /** The gesture is over and everything it drew is gone. Called exactly once. */

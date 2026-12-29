@@ -86,7 +86,7 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
               <a
                 class="font-mono text-sm text-accent no-underline hover:underline"
                 [qitsExit]="opening.issue"
-                [exitParams]="{ slug: slugOf(issue), id: ref(issue) }"
+                [exitParams]="{ id: ref(issue) }"
                 [fieldOf]="issue"
                 qitsField="qualifiedId"
                 >{{ issue.qualifiedId }}</a
@@ -146,7 +146,7 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
 export class OpenIssues {
   /** An issue's id opens its page (`open-open-issue`, epic qits-2000). */
   protected readonly opening = outcomes('open-open-issue', {
-    issue: exit('projects/:slug/work/detail/:id'),
+    issue: exit('work/detail/:id'),
   });
 
   /** The OPEN issues' read: `AllOpenIssues`', which the desk icon counts too (qits-5417). */

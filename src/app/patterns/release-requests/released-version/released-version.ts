@@ -25,7 +25,7 @@ import { ProjectReleaseRequests } from '$core/projects/project-release-requests'
         <a
           class="text-accent no-underline hover:underline"
           [qitsExit]="related.comparedWith"
-          [exitParams]="{ slug: slug(), requestId: requestId }"
+          [exitParams]="{ requestId: requestId }"
           >{{ version() }}</a
         >
       }
@@ -54,7 +54,7 @@ export class ReleasedVersion {
   );
 
   protected readonly related = outcomes('open-related-release-request', {
-    comparedWith: exit('projects/:slug/releases/requests/:requestId'),
+    comparedWith: exit('releases/requests/:requestId'),
   });
 
   protected readonly relatedInRepository = outcomes('open-related-repository-release-request', {
