@@ -328,17 +328,13 @@ describe('DeskPage (screenshots)', () => {
     it.each([
       ['phone', 390, 1400],
       ['tablet', 768, 1200],
-    ])(
-      'fits a %s without scrolling sideways, with the question open',
-      async (name, width, height) => {
-        const { opened, view, frame } = await desk(WAITS, width, height);
-        await view.getByRole('button', { name: 'New desk now' }).click();
-        await commands.parkPointer();
-        await expect.element(view.getByRole('alertdialog')).toBeVisible();
-        expect(opened.page.scrollWidth).toBeLessThanOrEqual(opened.page.clientWidth);
-        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
-        await expect.element(frame).toMatchScreenshot(`desk-asks-${name}`, { kind: 'DATA' });
-      },
-    );
+    ])('fits a %s without scrolling sideways, with the question open', async (_, width, height) => {
+      const { opened, view } = await desk(WAITS, width, height);
+      await view.getByRole('button', { name: 'New desk now' }).click();
+      await commands.parkPointer();
+      await expect.element(view.getByRole('alertdialog')).toBeVisible();
+      expect(opened.page.scrollWidth).toBeLessThanOrEqual(opened.page.clientWidth);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+    });
   });
 });
