@@ -143,9 +143,10 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  *
  * The Nodes pages (qits-5015, epic qits-4986) are a UI of their own in the heading's menu, with their
  * own sidebar: `nodes` (`NodesPage`) the private network's nodes and connections, `nodes/<node>`
- * (`NodePage`) one of them, `nodes/-/add` (`NodeAddPage`) the invite of a new one and
- * `nodes/-/orphans` (`NodeOrphansPage`, qits-5341) the containers and volumes nobody has a placement
- * for. `-` can be no node's name, and the routes are declared before `nodes/:node`.
+ * (`NodePage`) one of them, `nodes/-/add` (`NodeAddPage`) the invite of a new one,
+ * `nodes/-/services` (`NodeServicesPage`, qits-5769) the services in the Docker swarms of the nodes,
+ * `nodes/-/services/<id>` (`NodeServicePage`) one of them and `nodes/-/orphans` (`NodeOrphansPage`,
+ * qits-5341) the containers, volumes and services nobody has a placement for. `-` can be no node's name, and the routes are declared before `nodes/:node`.
  *
  * The Public page (qits-5261) is a UI of its own in the same menu: `public` (`PublicPage`), what the
  * platform's public ingress serves, by public host.
@@ -1413,6 +1414,18 @@ export const routes: Routes = [
         path: 'nodes/-/orphans',
         loadComponent: () =>
           import('./routes/nodes/-/orphans/node-orphans.page').then((m) => m.NodeOrphansPage),
+      },
+      {
+        path: 'nodes/-/services',
+        loadComponent: () =>
+          import('./routes/nodes/-/services/node-services.page').then((m) => m.NodeServicesPage),
+      },
+      {
+        path: 'nodes/-/services/:service',
+        loadComponent: () =>
+          import('./routes/nodes/-/services/[service]/node-service.page').then(
+            (m) => m.NodeServicePage,
+          ),
       },
       {
         path: 'nodes/:node',

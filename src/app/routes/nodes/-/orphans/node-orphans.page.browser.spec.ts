@@ -14,12 +14,13 @@ const PROVIDER = 'nodes-control';
 const GIVEN_UP = 'a container that was given up, asked by an admin';
 const ORPHAN = 'an orphan that nobody gave up, asked by an admin';
 const DOCKER = 'a node with Docker, asked by an admin';
+const SERVICE = 'a service that nobody requested, asked by an admin';
 const API = '/nodes/api';
 
 /**
  * Screenshots of the Orphans page inside the shell ("Nodes › Orphans"), from nodes-control's golden
  * masters: the volume of a container that was given up (removed by itself a week later), one that
- * nobody gave up (never), none at all, and a viewer without a reading role.
+ * nobody gave up (never), a swarm service that runs without a request (qits-5769), none at all, and a viewer without a reading role.
  */
 describe('NodeOrphansPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -100,6 +101,39 @@ describe('NodeOrphansPage (screenshots)', () => {
         expect(button.right).toBeLessThanOrEqual(window.innerWidth);
       }
     }
+  });
+
+  it('asks to type the name of a service that runs, and says what stays (qits-5769)', async () => {
+    const opened = await render(SERVICE);
+    const view = page.elementLocator(opened.page);
+    await userEvent.click(view.getByRole('button', { name: 'Remove service dev-example' }));
+    await expect.element(view.getByText('Its volumes and networks stay.')).toBeVisible();
+    const remove = view.getByRole('button', { name: 'Remove it' });
+    await expect.element(remove).toBeDisabled();
+    await userEvent.fill(view.getByRole('textbox'), 'dev-example');
+    await expect.element(remove).toBeEnabled();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('confirming-service', { kind: 'DATA' });
+  });
+
+  it('asks about a service inside the screen on a phone (qits-5769)', async () => {
+    const opened = await render(SERVICE);
+    await page.viewport(390, 844);
+    const view = page.elementLocator(opened.page);
+    await userEvent.click(view.getByRole('button', { name: 'Remove service dev-example' }));
+    const box = view.getByRole('table').element().parentElement!;
+    expect(box.scrollWidth).toBeGreaterThan(box.clientWidth);
+    const question = opened.page.querySelector('[data-service-question]')!;
+    for (const scrolled of [0, box.scrollWidth]) {
+      box.scrollLeft = scrolled;
+      for (const part of [question, ...question.querySelectorAll('p, input, button')]) {
+        const { left, right } = part.getBoundingClientRect();
+        expect(left).toBeGreaterThanOrEqual(0);
+        expect(right).toBeLessThanOrEqual(window.innerWidth);
+      }
+    }
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
   });
 
   it('scrolls to the question of a row at the lower edge of the screen (qits-5551)', async () => {

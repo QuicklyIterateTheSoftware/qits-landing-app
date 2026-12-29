@@ -473,6 +473,12 @@ export const INTERACTIONS = {
    */
   'leave-deployment-request': '“← Deployment requests” on a request’s page goes back to the list',
   /**
+   * `deployment-container.ts` (qits-5769): a deployment's container opens the page of its service,
+   * the Nodes UI's for one that nodes-control runs (`service`), else the old one under System
+   * (`old`). Navigates only, and names no pact.
+   */
+  'open-deployment-container': 'A deployment’s container opens the page of its service',
+  /**
    * `deployment-requests-by-release.page.ts` via `RELEASE_DEPLOYMENT_REQUESTS` (qits-2323): the
    * page of one release's deployment requests reads them, its variants' included.
    */
@@ -1538,7 +1544,8 @@ export const INTERACTIONS = {
   'open-repository-docs': 'A repository’s card or page opens its Docs page',
   /**
    * `repository-card.ts`: a tile's `Artifacts <n> →` opens the repository's Artifacts page, its
-   * pipeline its CI runs, its deployment's state the swarm service's page, its release the
+   * pipeline its CI runs, its deployment's state the page of its service (`nodesService`
+   * for one that nodes-control runs, qits-5769, else `service`), its release the
    * repository's release requests, a library's adoption count its newest release's adoption page
    * (qits-3653). Navigates only, and names no pact.
    */
@@ -2354,13 +2361,27 @@ export const INTERACTIONS = {
    */
   'show-node-cleanup': 'A node’s page shows what its agent removed, and what it could not',
   /**
-   * `node-orphans.page.ts` via `ORPHAN_LIST` (qits-5341): the containers and volumes of every node that
-   * nobody has a placement for.
+   * `node-orphans.page.ts` via `ORPHAN_LIST` (qits-5341): the containers, volumes and services of every
+   * node that nobody has a placement for.
    */
   'show-node-orphans':
-    'The Orphans page lists the containers and volumes nobody has a placement for',
+    'The Orphans page lists the containers, volumes and services nobody has a placement for',
   /** `node-orphans.page.ts` via `ORPHAN_REMOVE` (qits-5341): Remove on an orphan, asked first. */
-  'remove-node-orphan': 'Removing an orphaned container or volume of a node for good',
+  'remove-node-orphan': 'Removing an orphaned container, volume or service of a node for good',
+  /**
+   * `node-services.page.ts` via `SERVICE_LIST`, `SWARM_LIST` and `NODE_SWARM_ROLES` (qits-5769): the
+   * services in the Docker swarms of the nodes, and the nodes whose agent reports no swarm.
+   */
+  'list-node-services': 'The Services page lists the services in every swarm of the nodes',
+  /** `node-service.page.ts` via `SERVICE_READ` and `SWARM_STATES` (qits-5769). */
+  'show-node-service': 'A service’s page shows its state, its last change and its tasks',
+  /** `service-results.ts` via `SERVICE_RESULTS` (qits-5769): its fold opened. */
+  'show-node-service-results': 'A service’s page shows what became of its earlier changes',
+  /**
+   * `deployed-services.ts` via `SERVICE_NAMES` (qits-5769): which services of the deployments have a
+   * page in the Nodes UI, for the links of a deployment request and of a component.
+   */
+  'find-deployed-services': 'A deployment’s container and a component’s service find their page',
   /**
    * `node-subnets-read.ts` via `SUBNET_LIST` (qits-5336): the Docker subnets of the nodes, their
    * conflicts and the state of a switch to a swarm.
@@ -2384,8 +2405,9 @@ export const INTERACTIONS = {
   /** `node-list.ts` (qits-5015): a listed node’s name opens its page. Navigates only, and names no pact. */
   'open-listed-node': 'A node in the Nodes overview’s lists opens its page',
   /**
-   * `node.page.ts` (qits-5015): back to the overview from a node that is none (`overview`), and from a
-   * target that has not joined to its invite (`add`). Navigates only, and names no pact.
+   * `node.page.ts` (qits-5015): back to the overview from a node that is none (`overview`), from a
+   * target that has not joined to its invite (`add`), and from a machine of a swarm to the services
+   * (`services`, qits-5769). Navigates only, and names no pact.
    */
   'leave-node': 'A node’s page leads to the overview or to its invite',
   /**
@@ -2393,6 +2415,29 @@ export const INTERACTIONS = {
    * pact.
    */
   'leave-node-orphans': 'An orphan’s node opens the node’s page',
+  /**
+   * `unreported-node.ts` (qits-5769): a node that reports no swarm opens its page. Navigates only,
+   * and names no pact.
+   */
+  'open-unreported-node': 'A node named on the Services page opens its page',
+  /**
+   * `swarm-services.ts` (qits-5769): a service opens its page (`service`), one that is not taken over
+   * the swarm's old page (`old`), a machine its node's (`node`), and the number of orphans the Orphans
+   * page (`orphans`). Navigates only, and names no pact.
+   */
+  'open-node-service': 'A service in the list of a swarm opens its page',
+  /**
+   * `node-service.page.ts` (qits-5769): back to the services (`list`), and a task's node (`node`).
+   * Navigates only, and names no pact.
+   */
+  'leave-node-service': 'A service’s page leads back to the services and to its tasks’ nodes',
+  /** `service-result.ts` (qits-5769): a failed task's node. Navigates only, and names no pact. */
+  'open-failed-task-node': 'The node of a failed task opens its page',
+  /**
+   * `service-links.ts` (qits-5769): the component a service is built from (`component`), and its
+   * project's deployment requests (`requests`). Navigates only, and names no pact.
+   */
+  'open-service-application': 'A service’s page leads to its component and deployment requests',
   /**
    * `node-add.page.ts` (qits-5015): Done and the way back open the overview. Navigates only, and names
    * no pact.

@@ -37,7 +37,9 @@ export interface PollWhileOptions {
  * worker that ends (`work-workers.page.ts`, qits-5552), and what qits-5566 took off the events as
  * measurement or progress: the use of the targets (`nodes-menu.ts`) and the steps of a running
  * process run (`orchestrator-process.page.ts`) and what a target's release preparer runs
- * (`target-preparer.ts`), and the leases as they are granted and run (`TARGETS_POLL_MS`). So while `active()` holds AND the document is visible,
+ * (`target-preparer.ts`), and the leases as they are granted and run (`TARGETS_POLL_MS`), and the
+ * services in the Docker swarms of the nodes with the orphans (`pollServices`, qits-5769), as
+ * nodes-control announces neither. So while `active()` holds AND the document is visible,
  * `refresh` runs every `everyMs`; it stops as soon as either ends (a finished flow, a hidden tab)
  * and starts again when both hold. Everything an event does announce still follows the event
  * (`refreshOn`), never this.

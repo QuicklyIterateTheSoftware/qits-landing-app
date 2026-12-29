@@ -200,6 +200,8 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'nodes', component: TestPage },
           { path: 'nodes/-/add', component: TestPage },
           { path: 'nodes/-/orphans', component: TestPage },
+          { path: 'nodes/-/services', component: TestPage },
+          { path: 'nodes/-/services/:service', component: TestPage },
           { path: 'nodes/:node', component: TestPage },
           { path: 'public', component: TestPage },
           { path: 'mirror/repositories', component: TestPage },
@@ -1492,7 +1494,7 @@ describe('ShellLayout (screenshots)', () => {
         .getByRole('link')
         .elements()
         .map((link) => link.textContent?.trim()),
-    ).toEqual(['Overview', 'Orphans', 'Add a node']);
+    ).toEqual(['Overview', 'Services', 'Orphans', 'Add a node']);
     await expect.element(sidebar.getByRole('group', { name: 'Theme' })).toBeVisible();
     await userEvent.click(button);
     fixture.detectChanges();
@@ -1500,7 +1502,7 @@ describe('ShellLayout (screenshots)', () => {
     expect(reached()).toEqual(['switch-ui:nodes', 'switch-ui:qits']);
   });
 
-  it('open-sidebar-nodes-page: Overview, Orphans and Add a node, the open one marked current (qits-5015)', async () => {
+  it('open-sidebar-nodes-page: Overview, Services, Orphans and Add a node, the open one marked current (qits-5015)', async () => {
     await page.viewport(1280, 800);
     const { fixture, layout } = await render('/nodes');
     const sidebar = page.getByRole('navigation', { name: 'qits' });
@@ -1514,12 +1516,28 @@ describe('ShellLayout (screenshots)', () => {
       '/nodes/-/orphans',
     );
     expect(markedOf(fixture)).toEqual(['Orphans']);
+    expect(await follow(fixture, sidebar.getByRole('link', { name: 'Services' }))).toBe(
+      '/nodes/-/services',
+    );
+    expect(markedOf(fixture)).toEqual(['Services']);
     expect(await follow(fixture, sidebar.getByRole('link', { name: 'Overview' }))).toBe('/nodes');
     expect(reached()).toEqual([
       'open-sidebar-nodes-page:add',
       'open-sidebar-nodes-page:orphans',
+      'open-sidebar-nodes-page:services',
       'open-sidebar-nodes-page:overview',
     ]);
+  });
+
+  it('keeps Services current on the page of a service (qits-5769)', async () => {
+    await page.viewport(1280, 800);
+    await render('/nodes/-/services/a-service');
+    // The rule of every section: `page` on its own page, `true` on a page below it.
+    await expect
+      .element(
+        page.getByRole('navigation', { name: 'qits' }).getByRole('link', { name: 'Services' }),
+      )
+      .toHaveAttribute('aria-current', 'true');
   });
 
   it('switch-ui public: the menu leads to Public, whose sidebar has its Overview (qits-5261)', async () => {

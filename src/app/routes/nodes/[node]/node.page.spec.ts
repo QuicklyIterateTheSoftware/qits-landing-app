@@ -228,6 +228,18 @@ describe('NodePage', () => {
     expect(element().textContent!.replace(/\s+/g, ' ')).toContain('Architecture amd64');
   });
 
+  it.each([
+    ['none', undefined],
+    ['worker', '/nodes/-/services'],
+    ['manager', '/nodes/-/services'],
+  ])('leads to the services when it is in a swarm: %s (qits-5769)', async (dockerSwarm, href) => {
+    await open('laptop');
+    const node = nodesGoldenMaster<{ capabilities: object }>(DOCKER, 'getNode');
+    // Derived: the recorded node is a worker.
+    await answer({ ...node, capabilities: { ...node.capabilities, dockerSwarm } });
+    expect(element().querySelector('[data-in-swarm] a')?.getAttribute('href')).toBe(href);
+  });
+
   it('says "no swarm" once of a node without a swarm (qits-5493)', async () => {
     await open('laptop');
     await answer(laptop());

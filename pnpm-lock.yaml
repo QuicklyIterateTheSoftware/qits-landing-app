@@ -147,8 +147,8 @@ importers:
         specifier: 2026.1224.41105
         version: 2026.1224.41105
       '@qits/network-access-golden-masters':
-        specifier: 2026.1228.175316
-        version: 2026.1228.175316
+        specifier: 2026.1229.115509
+        version: 2026.1229.115509
       '@qits/observability-golden-masters':
         specifier: 2026.1225.61424
         version: 2026.1225.61424
@@ -1655,8 +1655,8 @@ packages:
   '@qits/maintenance-golden-masters@2026.1224.41105':
     resolution: {integrity: sha512-CIAkMjPuqzhxZp+PsYKnX8sAEgoRrXvq+TxfuxOBMR+vJMq31JfVaBLW7wvjd3nb565LF/JYHZhLuI62zLV7Aw==}
 
-  '@qits/network-access-golden-masters@2026.1228.175316':
-    resolution: {integrity: sha512-yDco0MwDzJ+TRvqZ+mUb3TAQ0VHA7zGOpvARo8wUMO3L4N0RoaxctJrBIZu6wfBxzltuGVGUoOKqM9S/ZCZcow==}
+  '@qits/network-access-golden-masters@2026.1229.115509':
+    resolution: {integrity: sha512-DtU+3/sUAMbGXql37gifs/pxEVppPeI6b/GA3Lrl1vn1I1p7ooZwKHJbBUcbXzI5Zqz+NBESQYKJTiL/+kc4pg==}
 
   '@qits/observability-golden-masters@2026.1225.61424':
     resolution: {integrity: sha512-CtOsY68TJvNGbXKSxwS1tYVfkE9dwL6LVJnwdSnEuXkuPfdNoKstATrTH6m7axexwGcVkq9LoVpxQnCPViyvAg==}
@@ -5629,7 +5629,7 @@ snapshots:
 
   '@qits/maintenance-golden-masters@2026.1224.41105': {}
 
-  '@qits/network-access-golden-masters@2026.1228.175316': {}
+  '@qits/network-access-golden-masters@2026.1229.115509': {}
 
   '@qits/observability-golden-masters@2026.1225.61424': {}
 

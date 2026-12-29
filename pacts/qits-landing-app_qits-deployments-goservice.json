@@ -836,7 +836,7 @@
             "app": "qits-landing-app",
             "interaction": "link-metric-application",
             "kind": "ui",
-            "route": "projects/:slug/components"
+            "route": "nodes/-/services/:service, projects/:slug/components"
           }
         }
       },
@@ -2431,7 +2431,7 @@
             "app": "qits-landing-app",
             "interaction": "show-component-facts",
             "kind": "ui",
-            "route": "projects/:slug/components"
+            "route": "nodes/-/services/:service, projects/:slug/components"
           }
         }
       },
@@ -2548,7 +2548,7 @@
             "app": "qits-landing-app",
             "interaction": "show-component-facts",
             "kind": "ui",
-            "route": "projects/:slug/components, projects/:slug/deployments/requests/:requestId"
+            "route": "nodes/-/services/:service, projects/:slug/components, projects/:slug/deployments/requests/:requestId"
           }
         }
       },
@@ -5382,7 +5382,7 @@
             "app": "qits-landing-app",
             "interaction": "show-deployment-request",
             "kind": "ui",
-            "route": "projects/:slug/components, projects/:slug/deployments/requests/:requestId"
+            "route": "nodes/-/services/:service, projects/:slug/components, projects/:slug/deployments/requests/:requestId"
           }
         }
       },

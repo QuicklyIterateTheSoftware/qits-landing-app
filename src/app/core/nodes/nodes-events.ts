@@ -1,3 +1,5 @@
+import { DEPLOYMENT_EVENTS } from '$core/updates/app-updates';
+
 /**
  * The events after which the Nodes pages read again everything they show (qits-5015).
  *
@@ -20,3 +22,10 @@ export const NODES_EVENTS = [
  * `NodesChanged` for the entrance and for a device just seen.
  */
 export const DEVICE_EVENTS = ['NodesChanged', 'DeviceRemoved', 'PeerRevoked'] as const;
+
+/**
+ * The events after which the pages of the swarm services read again (qits-5769). None tells of a
+ * service itself, so these pages poll too (`pollServices`): a deployment that ended has just changed
+ * one (`DeploymentActive`, `DeploymentFailed`), and a node may have joined or left a swarm.
+ */
+export const SERVICE_EVENTS = [...DEPLOYMENT_EVENTS, ...NODES_EVENTS] as const;

@@ -22,6 +22,7 @@ const WITH_SUBNET = 'a node with a subnet for a swarm, asked by an admin';
 const CONFLICTING = 'a node whose subnet for a swarm conflicts, asked by an admin';
 const SWITCH_FAILED = 'a node whose switch to a swarm failed, asked by an admin';
 const UNREPORTED = 'a node beside one whose agent does not report its subnets, asked by an admin';
+const IN_SWARM = 'a node with allotments, asked by an admin';
 const API = '/nodes/api';
 
 /**
@@ -107,6 +108,19 @@ describe('NodePage (screenshots)', () => {
     await page.viewport(390, 844);
     expect(opened.page.querySelector('table')).not.toBeNull();
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+  });
+
+  it('leave-node services: a machine of a swarm leads to the services (qits-5769)', async () => {
+    // The one recorded node in a swarm is the answer of the switch of its allotments.
+    const opened = await render(
+      'laptop',
+      async (read) => read.flush(await goldenMaster(IN_SWARM, 'putAllotmentsState', PROVIDER)),
+      TWO_SWARMS,
+    );
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('in-swarm', { kind: 'DATA' });
+    await follow(opened, 'See the services of the swarms', '/nodes/-/services');
   });
 
   it('edits a setting in place, and says what Remove does before it does it', async () => {

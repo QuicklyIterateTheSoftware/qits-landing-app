@@ -3500,6 +3500,1147 @@
       ]
     },
     {
+      "name": "a swarm without services, asked by an admin",
+      "slug": "a-swarm-without-services-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listServices",
+          "method": "GET",
+          "path": "/nodes/api/services",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-swarm-without-services-asked-by-an-admin/listServices.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listSwarms",
+          "method": "GET",
+          "path": "/nodes/api/swarms",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-swarm-without-services-asked-by-an-admin/listSwarms.json",
+          "frozen": {
+            "ids": [
+              "$[*].actingManager.id",
+              "$[*].nodes[*].node.id"
+            ],
+            "instants": [
+              "$[*].liveAt",
+              "$[*].nodes[*].changedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a healthy service, asked by an admin",
+      "slug": "a-healthy-service-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getService",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-healthy-service-asked-by-an-admin/getService.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.inspect.Spec.Labels['qits.nodes.id']",
+              "$.requestedBy",
+              "$.result.requestedBy"
+            ],
+            "instants": [
+              "$.live.updatedAt",
+              "$.reportedAt",
+              "$.requestedAt",
+              "$.result.at",
+              "$.result.healthySince",
+              "$.result.requestedAt",
+              "$.stateSince",
+              "$.tasks[*].since"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listServices",
+          "method": "GET",
+          "path": "/nodes/api/services",
+          "query": {
+            "swarm": "{swarm}",
+            "consumer": "qits-deployments"
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-healthy-service-asked-by-an-admin/listServices.json",
+          "frozen": {
+            "ids": [
+              "$[*].id",
+              "$[*].requestedBy",
+              "$[*].result.requestedBy"
+            ],
+            "instants": [
+              "$[*].live.updatedAt",
+              "$[*].reportedAt",
+              "$[*].requestedAt",
+              "$[*].result.at",
+              "$[*].result.healthySince",
+              "$[*].result.requestedAt",
+              "$[*].stateSince"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listServiceResults",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/results",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-healthy-service-asked-by-an-admin/listServiceResults.json",
+          "frozen": {
+            "ids": [
+              "$[*].requestedBy"
+            ],
+            "instants": [
+              "$[*].at",
+              "$[*].healthySince",
+              "$[*].requestedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listSwarms",
+          "method": "GET",
+          "path": "/nodes/api/swarms",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-healthy-service-asked-by-an-admin/listSwarms.json",
+          "frozen": {
+            "ids": [
+              "$[*].actingManager.id",
+              "$[*].nodes[*].node.id"
+            ],
+            "instants": [
+              "$[*].liveAt",
+              "$[*].nodes[*].changedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a service that is being updated, asked by an admin",
+      "slug": "a-service-that-is-being-updated-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getService",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-that-is-being-updated-asked-by-an-admin/getService.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.inspect.Spec.Labels['qits.nodes.id']",
+              "$.requestedBy",
+              "$.result.requestedBy"
+            ],
+            "instants": [
+              "$.live.updatedAt",
+              "$.reportedAt",
+              "$.requestedAt",
+              "$.result.requestedAt",
+              "$.stateSince",
+              "$.tasks[*].since",
+              "$.update.startedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listServices",
+          "method": "GET",
+          "path": "/nodes/api/services",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-that-is-being-updated-asked-by-an-admin/listServices.json",
+          "frozen": {
+            "ids": [
+              "$[*].id",
+              "$[*].requestedBy",
+              "$[*].result.requestedBy"
+            ],
+            "instants": [
+              "$[*].live.updatedAt",
+              "$[*].reportedAt",
+              "$[*].requestedAt",
+              "$[*].result.requestedAt",
+              "$[*].stateSince",
+              "$[*].update.startedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listServiceResults",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/results",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-that-is-being-updated-asked-by-an-admin/listServiceResults.json",
+          "frozen": {
+            "ids": [
+              "$[*].requestedBy"
+            ],
+            "instants": [
+              "$[*].at",
+              "$[*].healthySince",
+              "$[*].requestedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a service whose tasks were kept, asked by an admin",
+      "slug": "a-service-whose-tasks-were-kept-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getService",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-whose-tasks-were-kept-asked-by-an-admin/getService.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.inspect.Spec.Labels['qits.nodes.id']",
+              "$.requestedBy",
+              "$.result.requestedBy"
+            ],
+            "instants": [
+              "$.live.updatedAt",
+              "$.reportedAt",
+              "$.requestedAt",
+              "$.result.at",
+              "$.result.healthySince",
+              "$.result.requestedAt",
+              "$.stateSince",
+              "$.tasks[*].since",
+              "$.update.startedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listServiceResults",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/results",
+          "query": {
+            "deployment": "deployment-2"
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-whose-tasks-were-kept-asked-by-an-admin/listServiceResults.json",
+          "frozen": {
+            "ids": [
+              "$[*].requestedBy"
+            ],
+            "instants": [
+              "$[*].at",
+              "$[*].healthySince",
+              "$[*].requestedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a service that was rolled back, asked by an admin",
+      "slug": "a-service-that-was-rolled-back-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getService",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-that-was-rolled-back-asked-by-an-admin/getService.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.inspect.Spec.Labels['qits.nodes.id']",
+              "$.requestedBy",
+              "$.result.requestedBy"
+            ],
+            "instants": [
+              "$.live.updatedAt",
+              "$.reportedAt",
+              "$.requestedAt",
+              "$.result.at",
+              "$.result.requestedAt",
+              "$.stateSince",
+              "$.tasks[*].since",
+              "$.update.startedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listServices",
+          "method": "GET",
+          "path": "/nodes/api/services",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-that-was-rolled-back-asked-by-an-admin/listServices.json",
+          "frozen": {
+            "ids": [
+              "$[*].id",
+              "$[*].requestedBy",
+              "$[*].result.requestedBy"
+            ],
+            "instants": [
+              "$[*].live.updatedAt",
+              "$[*].reportedAt",
+              "$[*].requestedAt",
+              "$[*].result.at",
+              "$[*].result.requestedAt",
+              "$[*].stateSince",
+              "$[*].update.startedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listServiceResults",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/results",
+          "query": {
+            "deployment": "deployment-2"
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-that-was-rolled-back-asked-by-an-admin/listServiceResults.json",
+          "frozen": {
+            "ids": [
+              "$[*].requestedBy"
+            ],
+            "instants": [
+              "$[*].at",
+              "$[*].requestedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a service whose version before was put back, asked by an admin",
+      "slug": "a-service-whose-version-before-was-put-back-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getService",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-whose-version-before-was-put-back-asked-by-an-admin/getService.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.inspect.Spec.Labels['qits.nodes.id']",
+              "$.requestedBy",
+              "$.result.requestedBy"
+            ],
+            "instants": [
+              "$.live.updatedAt",
+              "$.reportedAt",
+              "$.requestedAt",
+              "$.result.at",
+              "$.result.healthySince",
+              "$.result.requestedAt",
+              "$.stateSince",
+              "$.tasks[*].since",
+              "$.update.startedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listServiceResults",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/results",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-whose-version-before-was-put-back-asked-by-an-admin/listServiceResults.json",
+          "frozen": {
+            "ids": [
+              "$[*].requestedBy"
+            ],
+            "instants": [
+              "$[*].at",
+              "$[*].healthySince",
+              "$[*].requestedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a service whose image is missing, asked by an admin",
+      "slug": "a-service-whose-image-is-missing-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getService",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-whose-image-is-missing-asked-by-an-admin/getService.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.requestedBy",
+              "$.result.requestedBy"
+            ],
+            "instants": [
+              "$.reportedAt",
+              "$.requestedAt",
+              "$.result.at",
+              "$.result.requestedAt",
+              "$.stateSince"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listServiceResults",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/results",
+          "query": {
+            "deployment": "deployment-1"
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-whose-image-is-missing-asked-by-an-admin/listServiceResults.json",
+          "frozen": {
+            "ids": [
+              "$[*].requestedBy"
+            ],
+            "instants": [
+              "$[*].at",
+              "$[*].requestedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a stopped service, asked by an admin",
+      "slug": "a-stopped-service-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getService",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-stopped-service-asked-by-an-admin/getService.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.inspect.Spec.Labels['qits.nodes.id']",
+              "$.requestedBy",
+              "$.result.requestedBy"
+            ],
+            "instants": [
+              "$.live.updatedAt",
+              "$.reportedAt",
+              "$.requestedAt",
+              "$.result.at",
+              "$.result.healthySince",
+              "$.result.requestedAt",
+              "$.stateSince"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a service that nobody has taken over, asked by an admin",
+      "slug": "a-service-that-nobody-has-taken-over-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listSwarms",
+          "method": "GET",
+          "path": "/nodes/api/swarms",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-that-nobody-has-taken-over-asked-by-an-admin/listSwarms.json",
+          "frozen": {
+            "ids": [
+              "$[*].actingManager.id",
+              "$[*].nodes[*].node.id"
+            ],
+            "instants": [
+              "$[*].liveAt",
+              "$[*].nodes[*].changedAt",
+              "$[*].unmanaged[*].live.updatedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a service that is being taken over, asked by an admin",
+      "slug": "a-service-that-is-being-taken-over-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getService",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-that-is-being-taken-over-asked-by-an-admin/getService.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.requestedBy",
+              "$.result.requestedBy"
+            ],
+            "instants": [
+              "$.requestedAt",
+              "$.result.requestedAt",
+              "$.stateSince"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a service that was taken over, asked by an admin",
+      "slug": "a-service-that-was-taken-over-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getService",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-that-was-taken-over-asked-by-an-admin/getService.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.inspect.Spec.Labels['qits.nodes.id']",
+              "$.requestedBy",
+              "$.result.requestedBy"
+            ],
+            "instants": [
+              "$.live.updatedAt",
+              "$.reportedAt",
+              "$.requestedAt",
+              "$.result.at",
+              "$.result.healthySince",
+              "$.result.requestedAt",
+              "$.stateSince",
+              "$.tasks[*].since"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listServices",
+          "method": "GET",
+          "path": "/nodes/api/services",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-that-was-taken-over-asked-by-an-admin/listServices.json",
+          "frozen": {
+            "ids": [
+              "$[*].id",
+              "$[*].requestedBy",
+              "$[*].result.requestedBy"
+            ],
+            "instants": [
+              "$[*].live.updatedAt",
+              "$[*].reportedAt",
+              "$[*].requestedAt",
+              "$[*].result.at",
+              "$[*].result.healthySince",
+              "$[*].result.requestedAt",
+              "$[*].stateSince"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listServiceResults",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/results",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-that-was-taken-over-asked-by-an-admin/listServiceResults.json",
+          "frozen": {
+            "ids": [
+              "$[*].requestedBy"
+            ],
+            "instants": [
+              "$[*].at",
+              "$[*].healthySince",
+              "$[*].requestedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a service whose takeover failed, asked by an admin",
+      "slug": "a-service-whose-takeover-failed-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getService",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-whose-takeover-failed-asked-by-an-admin/getService.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.requestedBy",
+              "$.result.requestedBy"
+            ],
+            "instants": [
+              "$.reportedAt",
+              "$.requestedAt",
+              "$.result.at",
+              "$.result.requestedAt",
+              "$.stateSince"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listServiceResults",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/results",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-whose-takeover-failed-asked-by-an-admin/listServiceResults.json",
+          "frozen": {
+            "ids": [
+              "$[*].requestedBy"
+            ],
+            "instants": [
+              "$[*].at",
+              "$[*].requestedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a healthy service in a swarm that is away, asked by an admin",
+      "slug": "a-healthy-service-in-a-swarm-that-is-away-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getService",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-healthy-service-in-a-swarm-that-is-away-asked-by-an-admin/getService.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.inspect.Spec.Labels['qits.nodes.id']",
+              "$.requestedBy",
+              "$.result.requestedBy"
+            ],
+            "instants": [
+              "$.live.updatedAt",
+              "$.reportedAt",
+              "$.requestedAt",
+              "$.result.at",
+              "$.result.healthySince",
+              "$.result.requestedAt",
+              "$.stateSince",
+              "$.tasks[*].since"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listServices",
+          "method": "GET",
+          "path": "/nodes/api/services",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-healthy-service-in-a-swarm-that-is-away-asked-by-an-admin/listServices.json",
+          "frozen": {
+            "ids": [
+              "$[*].id",
+              "$[*].requestedBy",
+              "$[*].result.requestedBy"
+            ],
+            "instants": [
+              "$[*].live.updatedAt",
+              "$[*].reportedAt",
+              "$[*].requestedAt",
+              "$[*].result.at",
+              "$[*].result.healthySince",
+              "$[*].result.requestedAt",
+              "$[*].stateSince"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listSwarms",
+          "method": "GET",
+          "path": "/nodes/api/swarms",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-healthy-service-in-a-swarm-that-is-away-asked-by-an-admin/listSwarms.json",
+          "frozen": {
+            "ids": [
+              "$[*].actingManager.id",
+              "$[*].nodes[*].node.id"
+            ],
+            "instants": [
+              "$[*].liveAt",
+              "$[*].nodes[*].changedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a service that nobody requested, asked by an admin",
+      "slug": "a-service-that-nobody-requested-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "orphan": "00000000-0000-4000-8000-000000000001",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listOrphans",
+          "method": "GET",
+          "path": "/nodes/api/orphans",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-service-that-nobody-requested-asked-by-an-admin/listOrphans.json",
+          "frozen": {
+            "ids": [
+              "$[*].id",
+              "$[*].node.id"
+            ],
+            "instants": [
+              "$[*].since"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "removeOrphan",
+          "method": "DELETE",
+          "path": "/nodes/api/orphans/{node}/service/{orphan}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 202,
+          "file": "a-service-that-nobody-requested-asked-by-an-admin/removeOrphan.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.node.id"
+            ],
+            "instants": [
+              "$.since"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "no such service, asked by an admin",
+      "slug": "no-such-service-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "nowhere",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getService",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 404,
+          "file": "no-such-service-asked-by-an-admin/getService.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listServiceResults",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/results",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 404,
+          "file": "no-such-service-asked-by-an-admin/listServiceResults.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "no such swarm, asked by an admin",
+      "slug": "no-such-swarm-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listServices",
+          "method": "GET",
+          "path": "/nodes/api/services",
+          "query": {
+            "swarm": "{swarm}"
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 404,
+          "file": "no-such-swarm-asked-by-an-admin/listServices.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listSwarms",
+          "method": "GET",
+          "path": "/nodes/api/swarms",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "no-such-swarm-asked-by-an-admin/listSwarms.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "services, asked by somebody without a role",
+      "slug": "services-asked-by-somebody-without-a-role",
+      "params": {
+        "authorization": "Bearer contract-no-role",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listServices",
+          "method": "GET",
+          "path": "/nodes/api/services",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "getService",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listServiceResults",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/results",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listSwarms",
+          "method": "GET",
+          "path": "/nodes/api/swarms",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
       "name": "a node with a subnet for a swarm, asked by an admin",
       "slug": "a-node-with-a-subnet-for-a-swarm-asked-by-an-admin",
       "params": {

@@ -8,6 +8,7 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { filter, Subject } from 'rxjs';
 import { client as deploymentsClient } from '../../../../../../api/deployments/client.gen';
 import { provideHeyApiClient } from '../../../../../../api/deployments/client/client.gen';
+import { client as nodesClient } from '../../../../../../api/nodes/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
@@ -16,6 +17,7 @@ import {
   deploymentsGoldenMaster,
   deploymentsGoldenMasters,
   isRecorded,
+  nodesGoldenMaster,
 } from '../../../../../../../testing/golden-masters';
 import { FakeLiveStreams } from '../../../../../../../testing/live-release';
 import { DeploymentRequestPage } from './deployment-request.page';
@@ -40,6 +42,7 @@ const CIRCLE = 'a held deployment request that another one waits for';
 
 const REQUESTS = '/deployments/api/deployment-requests';
 const TIER = '/deployments/api/deployments';
+const SERVICES = '/nodes/api/services';
 
 /**
  * One deployment request's page (qits-2322) on qits-deployments' recordings, for what a screenshot
@@ -76,6 +79,7 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
           provideHttpClient(),
           provideHttpClientTesting(),
           provideHeyApiClient(deploymentsClient),
+          provideHeyApiClient(nodesClient),
           { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
           {
             provide: DomainEvents,
@@ -117,12 +121,18 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
       http.match((req) => req.urlWithParams.split('?')[0] === path && req.method === 'GET');
 
     /** The page at the request of `state`, the request read answered (and the side reads too). */
-    async function render(state: string, answerSides = true) {
+    async function render(state: string, answerSides = true, services: object[] | number = []) {
       const id = recorded(state).deploymentRequest.id as string;
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl(`/projects/p/deployments/requests/${id}`);
       await settle();
       http.expectOne(`${REQUESTS}/${id}`).flush(recorded(state));
+      await settle();
+      // Which services nodes-control runs: asked for a deployment with a container.
+      for (const read of reads(SERVICES)) {
+        if (typeof services === 'number') read.flush(null, { status: services, statusText: 'No' });
+        else read.flush(services);
+      }
       await settle();
       if (answerSides) {
         const [tier] = reads(TIER);
@@ -179,6 +189,38 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
       const commit = element.querySelector('code[title]');
       expect(commit?.getAttribute('title')).toBe(recorded(DEPLOYED).deployment.commitSha);
       expect(commit?.textContent?.trim()).toBe(recorded(DEPLOYED).deployment.commitSha.slice(0, 7));
+    });
+
+    it('leads from the container to the page of its service in Nodes (qits-5769)', async () => {
+      const name = recorded(DEPLOYED).deployment.containerName;
+      const [service] = nodesGoldenMaster(
+        'a service that was taken over, asked by an admin',
+        'listServices',
+      );
+      // Derived: the recorded service has another name than the recorded deployment.
+      const { element } = await render(DEPLOYED, true, [{ ...service, name }]);
+      const link = element.querySelector('[data-service]');
+      expect(link?.textContent?.trim()).toBe(name);
+      expect(link?.getAttribute('href')).toBe(`/nodes/-/services/${service.id}`);
+    });
+
+    it.each([
+      ['another consumer has one of that name', 'consumer'],
+      ['nodes-control does not run it', 'none'],
+      ['nodes-control does not answer', 'away'],
+    ])('leads to the old page of the service when %s (qits-5769)', async (_, why) => {
+      const name = recorded(DEPLOYED).deployment.containerName;
+      const [service] = nodesGoldenMaster(
+        'a service that was taken over, asked by an admin',
+        'listServices',
+      );
+      const services =
+        why === 'away' ? 503 : why === 'none' ? [] : [{ ...service, name, consumer: 'other' }];
+      const { element } = await render(DEPLOYED, true, services);
+      expect(element.querySelector('[data-service]')?.getAttribute('href')).toBe(
+        `/system/swarm/services/${name}`,
+      );
+      expect(alertText(element)).toEqual([]);
     });
 
     it('degrades only the tiles whose reads failed', async () => {
@@ -365,6 +407,8 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
       );
       expect(reads(`${REQUESTS}/${id}`)).toHaveLength(0);
       expect(reads(TIER)).toHaveLength(0);
+      // Any deployment may have moved a service to nodes-control.
+      reads(SERVICES).forEach((read) => read.flush([]));
       for (const sent of [
         event('DeploymentStarted', { applicationName: request.applicationName, version: '2' }),
         event('DeploymentRequestDeclined', { deploymentRequestId: id }),
@@ -392,6 +436,7 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
         const again = reads(`${REQUESTS}/${id}`);
         again.forEach((read) => read.flush(recorded(DEPLOYED)));
         await settle();
+        reads(SERVICES).forEach((read) => read.flush([]));
         const tier = reads(TIER);
         tier.forEach((read) => read.flush(deploymentsGoldenMaster(IN_TIER, 'listDeployments')));
         await settle();

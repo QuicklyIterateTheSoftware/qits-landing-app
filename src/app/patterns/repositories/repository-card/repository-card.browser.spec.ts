@@ -101,6 +101,7 @@ describe('RepositoryCard (screenshots)', () => {
           { path: 'projects/:slug/components/:repo/parity', children: [] },
           { path: 'projects/:slug/components/:repo/release-requests', children: [] },
           { path: 'system/swarm/services/:id', children: [] },
+          { path: 'nodes/-/services/:service', children: [] },
         ]),
       ],
     });
@@ -208,6 +209,16 @@ describe('RepositoryCard (screenshots)', () => {
     await settle();
     expect(TestBed.inject(Router).url).toBe('/system/swarm/services/qits-contract-service');
     expect(fired()).toEqual(['open-repository-facts:service']);
+  });
+
+  it('open-repository-facts nodesService: one that nodes-control runs opens its page in Nodes (qits-5769)', async () => {
+    const [service] = FACTS.services;
+    const locator = await shown([{ ...FACTS, services: [{ ...service, id: 'a-service' }] }]);
+    await expect.element(locator).toMatchScreenshot('nodes-service', { kind: 'DATA' });
+    await userEvent.click(locator.getByRole('link', { name: 'Running' }));
+    await settle();
+    expect(TestBed.inject(Router).url).toBe('/nodes/-/services/a-service');
+    expect(fired()).toEqual(['open-repository-facts:nodesService']);
   });
 
   it('open-repository-facts parity: the unmatched badge opens the Feature parity page', async () => {

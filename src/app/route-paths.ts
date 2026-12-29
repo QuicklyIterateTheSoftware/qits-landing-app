@@ -31,6 +31,8 @@ export type RoutePath =
   | 'nodes'
   | 'nodes/-/add'
   | 'nodes/-/orphans'
+  | 'nodes/-/services'
+  | 'nodes/-/services/:service'
   | 'nodes/:node'
   | 'orchestrator'
   | 'orchestrator/processes/:kind'

@@ -13,6 +13,7 @@ import {
   getDeviceEntrance,
   getNode,
   getNodeCleanup,
+  getService,
   giveUpContainer,
   listAllotments,
   listContainers,
@@ -22,8 +23,11 @@ import {
   listNodeResources,
   listNodes,
   listOrphans,
+  listServiceResults,
+  listServices,
   listSubnets,
   listSuggestions,
+  listSwarms,
   putAllotment,
   putAllotmentsState,
   putAllowedPorts,
@@ -51,18 +55,25 @@ import {
   LIST_DEVICES,
   LIST_DIRECT,
   LIST_NODE_NAMES,
+  LIST_NODE_SWARM_ROLES,
   LIST_NODES,
   LIST_ORPHANS,
   LIST_PATHS,
   LIST_RESOURCES,
+  LIST_SERVICE_NAMES,
+  LIST_SERVICE_RESULTS,
+  LIST_SERVICES,
   LIST_SUBNETS,
   LIST_SUGGESTED,
+  LIST_SWARM_STATES,
+  LIST_SWARMS,
   NODES_REFUSAL,
   READ_CONTAINER,
   READ_DEVICE_CONNECTION,
   READ_DEVICE_ENTRANCE,
   READ_NODE,
   READ_NODE_CLEANUP,
+  READ_SERVICE,
   REMOVED_DEVICE,
   REMOVED_ORPHAN,
   REQUESTED_SWITCH,
@@ -100,6 +111,15 @@ export const NODE_NAMES = qitsOperation({
   method: 'GET',
   call: listNodes,
   consumes: LIST_NODE_NAMES,
+});
+
+/** What each of the same targets' Docker is in a swarm (qits-5769), for the Services page. */
+export const NODE_SWARM_ROLES = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listNodes',
+  method: 'GET',
+  call: listNodes,
+  consumes: LIST_NODE_SWARM_ROLES,
 });
 
 /** One node, by name (`GET /nodes/api/nodes/{node}`); 404 `unknown-node`. */
@@ -397,7 +417,10 @@ export const NODE_CLEANUP = qitsOperation({
   errorConsumes: NODES_REFUSAL,
 });
 
-/** The containers and volumes of every node that nobody has a placement for (`GET /nodes/api/orphans`). */
+/**
+ * The containers, volumes and swarm services of every node that nobody has a placement for
+ * (`GET /nodes/api/orphans`).
+ */
 export const ORPHAN_LIST = qitsOperation({
   provider: 'nodes-control-goservice',
   operationId: 'listOrphans',
@@ -409,7 +432,8 @@ export const ORPHAN_LIST = qitsOperation({
 
 /**
  * Removes an orphan now, for ever, with everything in it (`DELETE /nodes/api/orphans/{node}/{kind}/{id}`):
- * 202, `removing` until its node has done so. 404 `unknown-node`, `unknown-orphan`.
+ * 202, `removing` until its node has done so. The volumes and networks of a service stay. 404
+ * `unknown-node`, `unknown-orphan`.
  */
 export const ORPHAN_REMOVE = qitsOperation({
   provider: 'nodes-control-goservice',
@@ -417,6 +441,84 @@ export const ORPHAN_REMOVE = qitsOperation({
   method: 'DELETE',
   call: removeOrphan,
   consumes: REMOVED_ORPHAN,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * The Docker swarms of the nodes (`GET /nodes/api/swarms`, qits-5769, contract §16), each with its
+ * machines and the services that nobody has taken over. No event announces a service: the pages poll
+ * (`pollServices`).
+ */
+export const SWARM_LIST = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listSwarms',
+  method: 'GET',
+  call: listSwarms,
+  consumes: LIST_SWARMS,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * The same swarms, for who manages each and whether it is away (qits-5769).
+ */
+export const SWARM_STATES = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listSwarms',
+  method: 'GET',
+  call: listSwarms,
+  consumes: LIST_SWARM_STATES,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * The swarm services that nodes-control runs, of every swarm and consumer (`GET /nodes/api/services`,
+ * qits-5769), without their tasks and inspect documents.
+ */
+export const SERVICE_LIST = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listServices',
+  method: 'GET',
+  call: listServices,
+  consumes: LIST_SERVICES,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * The same services, to find one by its name (qits-5769). It asks for those of every consumer and the
+ * caller picks (`serviceIds`): nodes-control records no answer for a consumer alone.
+ */
+export const SERVICE_NAMES = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listServices',
+  method: 'GET',
+  call: listServices,
+  consumes: LIST_SERVICE_NAMES,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * One service, with its tasks, its last result and Docker's inspect document
+ * (`GET /nodes/api/services/{service}`, qits-5769); 404 `unknown-service`.
+ */
+export const SERVICE_READ = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'getService',
+  method: 'GET',
+  call: getService,
+  consumes: READ_SERVICE,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * What became of the last 20 changes of a service, the newest first, with the failed tasks and the end
+ * of their logs (`GET /nodes/api/services/{service}/results`, qits-5769); 404 `unknown-service`.
+ */
+export const SERVICE_RESULTS = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listServiceResults',
+  method: 'GET',
+  call: listServiceResults,
+  consumes: LIST_SERVICE_RESULTS,
   errorConsumes: NODES_REFUSAL,
 });
 

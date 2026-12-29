@@ -2688,7 +2688,7 @@ export type ListReleaseRequestsData = {
 
 export type ListReleaseRequestsErrors = {
     /**
-     * A blank project, or a malformed state or limit
+     * A blank project or agent, or a malformed state or limit
      */
     400: ApiError;
     /**
