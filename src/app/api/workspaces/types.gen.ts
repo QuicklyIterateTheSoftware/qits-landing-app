@@ -63,6 +63,7 @@ export type AgentDto = {
     goalDueSince?: string;
     waitsForQuota?: WaitsForQuota;
     removal?: AgentRemoval;
+    tokenRenewal?: TokenRenewal;
     lastActivityAt: string | null;
     createdAt: Instant;
     obsoleteAt: string | null;
@@ -480,7 +481,7 @@ export type EndSession = {
 };
 
 /**
- * Why a session that shall end has not ended yet: a turn, background work, an open dialog, a half-typed prompt, a message the agent has not taken, idle for less than 5 minutes, the harness starts, the agent is not running, the daemon runs another session, a key or a command is on its way to the prompt, the daemon does not answer, the daemon is too old for it
+ * Why an agent is not at rest, so that its session has not ended yet or its token is not renewed yet: a turn, background work, an open dialog, a half-typed prompt, a message the agent has not taken, idle for too short (5 minutes for a new session, 90 seconds after an error for a new token), the harness starts, the agent is not running, the daemon runs another session, a key or a command is on its way to the prompt, the daemon does not answer, the daemon is too old for it
  */
 export type EndSessionWait = 'WORKING' | 'BACKGROUND_WORK' | 'DIALOG' | 'DRAFT' | 'UNHEARD_MESSAGE' | 'NOT_QUIET_YET' | 'STARTING' | 'NOT_RUNNING' | 'OTHER_SESSION' | 'LINE_BUSY' | 'DAEMON_UNREACHABLE' | 'DAEMON_TOO_OLD';
 
@@ -1020,17 +1021,48 @@ export type Reason = 'CONFLICT' | 'MERGE_CONFLICT' | 'NOT_FAST_FORWARD' | 'ALREA
 
 export type RenewAgentTokenRequest = {
     /**
-     * Renew even while a turn is running; the restart stops it.
+     * Renew at once, even while a turn is running; the restart stops it.
      */
     force?: boolean;
 };
 
 /**
- * The agent, as getAgent answers it, and whether its old token is gone at qits-idp.
+ * A token renewal that is noted, and done once the agent is at rest. Left out when none is.
+ */
+export type TokenRenewal = {
+    /**
+     * When it was asked for first.
+     */
+    requestedAt: string;
+    /**
+     * Who asked for it first.
+     */
+    requestedBy: string;
+    /**
+     * What keeps the agent from being at rest. Null when nothing does: it is about to be done, or waits for the next try after a failed one, or for the agent's next start.
+     */
+    waitsFor: EndSessionWait | null;
+    /**
+     * How many tries failed in a row. The next one comes 1, 2, 4 ... at most 30 minutes after the last, at a moment of rest. The agent goes on with its old token.
+     */
+    failures: number;
+    failedAt: string | null;
+    /**
+     * Why the last try failed.
+     */
+    error: string | null;
+};
+
+/**
+ * The agent, as getAgent answers it, whether its token was renewed or that is only noted, and whether its old token is gone at qits-idp.
  */
 export type RenewedToken = AgentDto & {
     /**
-     * qits-idp no longer holds the old token. Always true for a standing agent, whose token qits-idp rotates in place.
+     * True: the agent has its new token. False: the renewal is noted (`tokenRenewal`) and done once the agent is at rest.
+     */
+    renewed: boolean;
+    /**
+     * qits-idp no longer holds the old token. Always true for a standing agent whose token was renewed, as qits-idp rotates it in place; false while the renewal is only noted.
      */
     oldTokenDeleted: boolean;
 };
@@ -3490,6 +3522,48 @@ export type RestartAgentResponses = {
 
 export type RestartAgentResponse = RestartAgentResponses[keyof RestartAgentResponses];
 
+export type CancelAgentTokenRenewalData = {
+    body?: never;
+    path: {
+        /**
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/workspaces/api/agents/{id}/renew-token';
+};
+
+export type CancelAgentTokenRenewalErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A caller that holds only `qits:system`, or a `qits:desk` or `qits:desk-admin` caller, not the platform's delivery desk, whose token's `project` claim is not the agent's project. Nothing was changed.
+     */
+    403: ApiError;
+    /**
+     * No such agent.
+     */
+    404: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type CancelAgentTokenRenewalError = CancelAgentTokenRenewalErrors[keyof CancelAgentTokenRenewalErrors];
+
+export type CancelAgentTokenRenewalResponses = {
+    /**
+     * The agent, without a noted renewal.
+     */
+    200: AgentDto;
+};
+
+export type CancelAgentTokenRenewalResponse = CancelAgentTokenRenewalResponses[keyof CancelAgentTokenRenewalResponses];
+
 export type RenewAgentTokenData = {
     body?: RenewAgentTokenRequest;
     path: {
@@ -3520,7 +3594,7 @@ export type RenewAgentTokenErrors = {
      */
     404: ApiError;
     /**
-     * AGENT_REMOVED; AGENT_NO_TOKEN (the agent holds no token, it gets one on its next start); AGENT_BUSY (a turn is running or the harness works in the background: send `force: true` to stop it); AGENT_TOKEN_CHANGED (the agent's token changed meanwhile: renew again); ADHOC_LEADER_GONE (the person who leads the ad-hoc agent was deleted). Nothing was changed.
+     * AGENT_REMOVED; AGENT_NO_TOKEN (the agent holds no token, it gets one on its next start); AGENT_BUSY (an ad-hoc agent has a turn running or its harness works in the background: send `force: true` to stop it); AGENT_TOKEN_CHANGED (the agent's token changed meanwhile: renew again); ADHOC_LEADER_GONE (the person who leads the ad-hoc agent was deleted). Nothing was changed.
      */
     409: ApiError;
     /**
@@ -3541,7 +3615,7 @@ export type RenewAgentTokenError = RenewAgentTokenErrors[keyof RenewAgentTokenEr
 
 export type RenewAgentTokenResponses = {
     /**
-     * The new token is stored and a RUNNING agent's harness restarted on its session. `oldTokenDeleted` is false when qits-idp could not delete the old token; the commission reconcile deletes it later.
+     * `renewed` true: the new token is stored and a RUNNING agent's harness restarted on its session. `renewed` false: the renewal is noted, and `tokenRenewal` says what it waits for. `oldTokenDeleted` is false when qits-idp could not delete the old token; the commission reconcile deletes it later.
      */
     200: RenewedToken;
 };
