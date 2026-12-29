@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -270,7 +271,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
   it('says so when the project has none', async () => {
     const opened = await render('none');
     const view = page.elementLocator(opened.page);
-    await expect.element(view).toMatchTextContent('Nothing is open in this project');
+    await expect.element(view).toMatchTextContent('Nothing is open, and no release');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('empty', { kind: 'NO_DATA' });
@@ -295,7 +296,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
       await opened.settled();
       await expect
         .element(view.getByRole('alert'))
-        .toMatchTextContent('This project’s release requests could not be read.');
+        .toMatchTextContent('The release requests could not be read.');
       await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
       if (picture === 'error') {
         await expect
@@ -352,9 +353,9 @@ describe('ReleaseRequestsPage (screenshots)', () => {
       const row = opened.page
         .querySelector('a[href="/releases/requests/tel-rr-3"]')!
         .closest('li')!;
-      expect(
-        row.querySelector('app-project-tag')?.textContent?.includes('telemetry') ?? false,
-      ).toBe(projects.length !== 1);
+      const tag = row.querySelector('app-project-tag')!;
+      expect(tag.textContent).toContain(OTHER);
+      expect(tag.checkVisibility()).toBe(projects.length !== 1);
       await expect.element(frame).toMatchScreenshot(`projects-${chosen}`, { kind: 'DATA' });
       await page.viewport(390, 844);
       await opened.settled();
@@ -372,7 +373,9 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     const asked = await leftFor(opened);
     expect(TestBed.inject(Router).url).toBe('/releases/requests/tel-rr-3');
     expect(asked).toContain('/release/api/release-requests/tel-rr-3');
-    history.back();
+    // The harness navigates without listening to the history, as the running app does.
+    TestBed.inject(Router).setUpLocationChangeListener();
+    TestBed.inject(Location).back();
     await expect
       .poll(() => TestBed.inject(Router).url)
       .toBe(`/releases/requests${asking([OWN, OTHER])}`);

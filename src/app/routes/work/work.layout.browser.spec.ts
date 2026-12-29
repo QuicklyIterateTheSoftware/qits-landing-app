@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -14,7 +15,7 @@ import {
   TWO_PROJECTS,
   mergedWorkAnswer,
 } from '../../../testing/browser/two-projects';
-import { workListReads } from '../../../testing/browser/work-reads';
+import { isWorkListUrl, workListReads } from '../../../testing/browser/work-reads';
 
 /**
  * Screenshots of the work section's tabs inside the shell (`openRoute`), over the real tab pages
@@ -350,10 +351,11 @@ describe('WorkLayout (screenshots)', () => {
       work: 'unanswered',
       agents: 'a project with agents bound to work items',
     });
-    const reads = http.match(({ url }) => url === '/projects/api/work');
+    const reads = http.match(({ urlWithParams }) => isWorkListUrl(urlWithParams));
     expect(reads).toHaveLength(4);
     for (const { request } of reads) {
-      expect(request.params.getAll('project') ?? []).toEqual(projects);
+      const query = new URLSearchParams(request.urlWithParams.split('?')[1]);
+      expect(query.getAll('project')).toEqual(projects);
     }
     const work = await mergedWorkAnswer(projects, state);
     for (const read of reads) read.flush(work);
@@ -373,7 +375,10 @@ describe('WorkLayout (screenshots)', () => {
       // One epic board per project; a card names its project unless only one is shown.
       const boards = [...opened.page.querySelectorAll('app-epic-board')];
       expect(boards).toHaveLength(projects.length === 1 ? 1 : 2);
-      expect(boards.at(-1)!.textContent!.includes('telemetry')).toBe(projects.length !== 1);
+      const tags = [...boards.at(-1)!.querySelectorAll('app-project-tag')];
+      expect(tags.some((tag) => tag.textContent?.includes(OTHER) && tag.checkVisibility())).toBe(
+        projects.length !== 1,
+      );
       await expect.element(layout).toMatchScreenshot(`projects-${chosen}`, { kind: 'DATA' });
     },
   );
@@ -408,7 +413,9 @@ describe('WorkLayout (screenshots)', () => {
     expect(asked).toContain(`/projects/api/work/${id}`);
     // The list's reads stand: neither the item's page nor the way back reads the work again.
     expect(asked.filter((url) => /^\/projects\/api\/work\?.*order=tree/.test(url))).toEqual([]);
-    history.back();
+    // The harness navigates without listening to the history, as the running app does.
+    TestBed.inject(Router).setUpLocationChangeListener();
+    TestBed.inject(Location).back();
     await expect
       .poll(() => TestBed.inject(Router).url)
       .toBe(`/work/in-progress${asking([OWN, OTHER])}`);

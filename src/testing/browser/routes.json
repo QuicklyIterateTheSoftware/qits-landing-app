@@ -4093,6 +4093,32 @@
       "route": "projects/:slug/observability/traces"
     }
   ],
+  "src/app/routes/projects/[slug]/project-not-found.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/**"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects/:slug/**"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/**"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/**"
+    }
+  ],
   "src/app/routes/projects/[slug]/project.page.browser.spec.ts": [
     {
       "provider": "qits-projects-goservice",
@@ -4531,6 +4557,12 @@
       "route": "releases/builds"
     },
     {
+      "provider": "qits-projects-goservice",
+      "state": "two projects exist",
+      "operationId": "listProjects",
+      "route": "releases/builds"
+    },
+    {
       "provider": "qits-release-service",
       "state": "a project with steps running, next and waiting",
       "operationId": "listReleaseSteps",
@@ -4942,6 +4974,12 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
+      "route": "releases/requests"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "two projects exist",
+      "operationId": "listProjects",
       "route": "releases/requests"
     },
     {

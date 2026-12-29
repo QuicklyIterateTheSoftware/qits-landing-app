@@ -161,7 +161,7 @@ describe('ProjectBuildsPage (screenshots)', () => {
       await opened.settled();
       await expect
         .element(view.getByRole('alert'))
-        .toMatchTextContent('This project’s builds could not be read.');
+        .toMatchTextContent('The builds could not be read.');
       await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
       if (picture === 'error') {
         await expect
