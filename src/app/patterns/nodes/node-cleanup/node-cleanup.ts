@@ -196,7 +196,7 @@ const marks = {
                       <tbody [qitsEntityList]="read" listPath="removals">
                         @for (row of shownRemoved(); track row.id) {
                           <tr
-                            class="border-b border-line-subtle align-top"
+                            class="border-b border-line-subtle align-baseline"
                             [qitsEntity]="row"
                             entityKey="id"
                             [attr.data-removed]="row.id"
