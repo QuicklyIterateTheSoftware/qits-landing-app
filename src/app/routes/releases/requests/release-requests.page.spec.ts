@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
-import { EMPTY } from 'rxjs';
+import { NEVER } from 'rxjs';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../../api/release/client.gen';
@@ -47,7 +47,7 @@ describe('ReleaseRequestsPage', () => {
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(releaseClient),
         // The shell's requests (`ProjectReleaseRequests`) follow the domain events; none here.
-        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => EMPTY } },
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
