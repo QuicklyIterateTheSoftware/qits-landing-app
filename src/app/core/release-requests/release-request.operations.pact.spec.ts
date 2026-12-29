@@ -1,3 +1,4 @@
+import { mergedDoors } from '../../../testing/merged-doors';
 import { PLATFORM_ID } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -74,7 +75,7 @@ const STATES = {
 
 const RELEASE_OPERATIONS: readonly OwnedOperation[] = [
   'getReleaseRequestApprovalEligibility',
-  'getProjectReleaseRequest',
+  'getReleaseRequestByRef',
   'listReleaseRequestCommits',
   'listReleaseRequestAutomations',
   'getReleaseRequestArtifacts',
@@ -155,9 +156,11 @@ function atRelease<T>(url: string, call: () => Promise<T>): Promise<T> {
  * `ProviderState` generators (`${param}` with the recorded example), so the pact sends real
  * examples to the mock server and provider verification substitutes the runtime state values.
  */
+const recordings = mergedDoors(releaseGoldenMasters);
+
 const masters: GoldenMasters = {
   operation(state, operationId) {
-    const op = releaseGoldenMasters.operation(state, operationId);
+    const op = recordings.operation(state, operationId);
     if (!op.body || typeof op.body !== 'object' || Array.isArray(op.body)) return op;
     const body = Object.fromEntries(
       Object.entries(op.body as Record<string, unknown>).map(([key, value]) => {
@@ -168,12 +171,12 @@ const masters: GoldenMasters = {
     );
     return { ...op, body: body as typeof op.body };
   },
-  body: (state, operationId) => releaseGoldenMasters.body(state, operationId),
-  text: (state, operationId) => releaseGoldenMasters.text(state, operationId),
+  body: (state, operationId) => recordings.body(state, operationId),
+  text: (state, operationId) => recordings.text(state, operationId),
 };
 
 function recorded(state: string, operationId: string) {
-  const op = releaseGoldenMasters.operation(state, operationId);
+  const op = recordings.operation(state, operationId);
   const raw = (op.body ?? {}) as Record<string, string>;
   const body = Object.fromEntries(
     Object.entries(raw).map(([key, value]) => [
@@ -227,20 +230,18 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
 
   it('show-release-request: the request, read through its project by its logical id', () =>
     given('show-release-request', STATES.folded, RELEASE_REQUEST).executeTest(async (server) => {
-      const { params } = masters.operation(STATES.folded, 'getProjectReleaseRequest');
+      const { params } = masters.operation(STATES.folded, 'getReleaseRequestByRef');
       const ref = params['qualifiedId'];
-      const { data } = await atRelease(server.url, () =>
-        RELEASE_REQUEST.fetch({ path: { projectId: params['projectId'], ref } }),
-      );
+      const { data } = await atRelease(server.url, () => RELEASE_REQUEST.fetch({ path: { ref } }));
       expect(data?.request?.qualifiedId).toBe(ref);
     }));
 
   it('show-release-request: a branch merged into another keeps its own head (qits-5178)', () =>
     given('show-release-request', STATES.nested, RELEASE_REQUEST).executeTest(async (server) => {
-      const { params } = masters.operation(STATES.nested, 'getProjectReleaseRequest');
+      const { params } = masters.operation(STATES.nested, 'getReleaseRequestByRef');
       const { data } = await atRelease(server.url, () =>
         RELEASE_REQUEST.fetch({
-          path: { projectId: params['projectId'], ref: params['qualifiedId'] },
+          path: { ref: params['qualifiedId'] },
         }),
       );
       const sources = data?.request?.sources ?? [];
@@ -253,15 +254,15 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
   for (const state of [STATES.buildingOnMemory, STATES.waitingForMemory]) {
     it(`show-release-request: the request in "${state}", with its placement`, () =>
       given('show-release-request', state, RELEASE_REQUEST).executeTest(async (server) => {
-        const { params } = masters.operation(state, 'getProjectReleaseRequest');
+        const { params } = masters.operation(state, 'getReleaseRequestByRef');
         const ref = params['qualifiedId'];
         const { data } = await atRelease(server.url, () =>
-          RELEASE_REQUEST.fetch({ path: { projectId: params['projectId'], ref } }),
+          RELEASE_REQUEST.fetch({ path: { ref } }),
         );
         expect(data?.request?.qualifiedId).toBe(ref);
         const { request } = masters.body<{ request: { placement: { node: string } } }>(
           state,
-          'getProjectReleaseRequest',
+          'getReleaseRequestByRef',
         );
         expect(request.placement.node).toBeTruthy();
         expect(data?.request?.placement?.node).toBe(request.placement.node);
@@ -272,10 +273,10 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
   for (const state of [STATES.counted, STATES.countedFailed, STATES.countedFirst]) {
     it(`show-release-request: the running step's tests, in "${state}"`, () =>
       given('show-release-request', state, RELEASE_REQUEST).executeTest(async (server) => {
-        const { params } = masters.operation(state, 'getProjectReleaseRequest');
+        const { params } = masters.operation(state, 'getReleaseRequestByRef');
         const ref = params['qualifiedId'];
         const { data } = await atRelease(server.url, () =>
-          RELEASE_REQUEST.fetch({ path: { projectId: params['projectId'], ref } }),
+          RELEASE_REQUEST.fetch({ path: { ref } }),
         );
         const tests = data?.request?.placement?.tests;
         expect(tests?.run).toBeGreaterThan(0);

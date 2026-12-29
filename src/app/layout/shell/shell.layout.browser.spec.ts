@@ -437,7 +437,7 @@ describe('ShellLayout (screenshots)', () => {
     const answer = await projectReleaseRequests(requests);
     const workAnswer = await goldenMaster('a project with no work', 'listProjectWork');
     for (let round = 0; round < 2; round++) {
-      for (const read of http.match(`/release/api/projects/${project.slug}/release-requests`)) {
+      for (const read of http.match(`/release/api/release-requests?project=${project.slug}`)) {
         read.flush(answer);
       }
       // A page's own work reads (qits-5108).

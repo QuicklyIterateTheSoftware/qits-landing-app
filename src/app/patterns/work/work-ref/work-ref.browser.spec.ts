@@ -44,7 +44,7 @@ describe('WorkRef (screenshots)', () => {
       providers: [
         provideRouter([
           ...WORK_LINK_TARGETS,
-          { path: 'projects/:slug/:view/:qualifiedId', component: OneRef },
+          { path: 'work/:view/:qualifiedId', component: OneRef },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -81,7 +81,7 @@ describe('WorkRef (screenshots)', () => {
   it('open-work-ref-tag open: the tag opens the item’s page', async () => {
     const { tag } = await shown();
     const { url, reached } = await follow(tag);
-    expect(url).toBe(`/projects/contract-00000001/work/detail/${ITEM}`);
+    expect(url).toBe(`/work/detail/${ITEM}`);
     expect(reached).toEqual(['open-work-ref-tag:open']);
   });
 
@@ -91,7 +91,7 @@ describe('WorkRef (screenshots)', () => {
     const id = locator.getByRole('tooltip').getByRole('link', { name: ITEM, exact: true });
     await expect.element(id).toBeVisible();
     const { url, reached } = await follow(id);
-    expect(url).toBe(`/projects/contract-00000001/work/detail/${ITEM}`);
+    expect(url).toBe(`/work/detail/${ITEM}`);
     expect(reached).toEqual(['open-work-ref-tag:openFromPreview']);
   });
 });

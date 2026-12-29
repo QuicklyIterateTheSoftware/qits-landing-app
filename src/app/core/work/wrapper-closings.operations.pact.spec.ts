@@ -1,3 +1,4 @@
+import { mergedDoors } from '../../../testing/merged-doors';
 import { PLATFORM_ID } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -8,13 +9,15 @@ import { join, resolve } from 'node:path';
 import { addGoldenInteraction } from '@qits/angular/testing';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
-import { projectsGoldenMasters as masters } from '../../../testing/golden-masters';
+import { projectsGoldenMasters } from '../../../testing/golden-masters';
 import { assertPactPart } from '../../../testing/pact-part';
 import { WRAPPER_CLOSINGS } from './wrapper-closings.operations';
 
+const masters = mergedDoors(projectsGoldenMasters);
+
 /**
  * `WRAPPER_CLOSINGS`' part of qits-landing-app's pact with qits-projects-goservice (qits-1873;
- * `wrapper-closings.operations.ts`, qits-2146): the `listWrapperClosings` interaction, in the same
+ * `wrapper-closings.operations.ts`, qits-2146): the `listAllWrapperClosings` interaction, in the same
  * file as the other operations' (`pacts/qits-landing-app_qits-projects-goservice.json`, see
  * `src/testing/pact-part.ts`). It moved here from `wrapper-closings.store.pact.spec.ts` with
  * `WrapperClosingsStore` (qits-2146), unchanged: the same description, state, request and bound
@@ -29,7 +32,7 @@ import { WRAPPER_CLOSINGS } from './wrapper-closings.operations';
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-projects-goservice';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
-const OPERATIONS = ['listWrapperClosings'];
+const OPERATIONS = ['listAllWrapperClosings'];
 const STATE = 'a project with VERIFIED tickets in every wrapper verdict';
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-wrapper-closings-pact-'));
@@ -75,9 +78,9 @@ describe('qits-landing-app → qits-projects-goservice pact: the wrapper closing
       trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-wrapper-closings' },
       consumes: WRAPPER_CLOSINGS.consumes,
     }).executeTest(async (server) => {
-      const projectId = masters.operation(STATE, 'listWrapperClosings').params['projectId'];
+      const projectId = masters.operation(STATE, 'listAllWrapperClosings').params['projectId'];
       const { data, error } = await at(server.url, () =>
-        WRAPPER_CLOSINGS.fetch({ path: { project: projectId } }),
+        WRAPPER_CLOSINGS.fetch({ query: { project: [projectId] } }),
       );
       expect(error).toBeUndefined();
       // The rows differ in which fields are null (a NO_REQUEST row names no request), so the pact

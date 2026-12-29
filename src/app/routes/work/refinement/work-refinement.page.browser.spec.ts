@@ -1,10 +1,10 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { page } from 'vitest/browser';
-import { goldenMaster } from '../../../../../../testing/browser/golden-master';
-import { openRoute, provideAppRoute } from '../../../../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
-import { workListReads } from '../../../../../../testing/browser/work-reads';
+import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { openRoute, provideAppRoute } from '../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../testing/browser/shell-menus';
+import { workListReads } from '../../../../testing/browser/work-reads';
 
 /**
  * Screenshots of a project's Refinement page (the backlog) inside the shell and the work tabs
@@ -31,7 +31,7 @@ describe('WorkRefinementPage (screenshots)', () => {
 
   /** The page of the recorded project, with its work requested. */
   async function shown() {
-    const opened = await openRoute((project) => `/projects/${project.slug}/work/refinement`, {
+    const opened = await openRoute((project) => `/work/refinement?project=${project.slug}`, {
       work: 'unanswered',
     });
     const work = workListReads(http, opened.project.slug);

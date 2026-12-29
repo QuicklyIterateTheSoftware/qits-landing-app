@@ -227,7 +227,7 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
       page.elementLocator(reads.opened.page).getByRole('link', { name: 'qits-12' }).first(),
     );
     await leftFor(reads.opened);
-    expect(TestBed.inject(Router).url).toBe('/projects/qits/work/detail/qits-12');
+    expect(TestBed.inject(Router).url).toBe('/work/detail/qits-12');
     expect(reached()).toEqual(['open-repository-release-request:workItem']);
   });
 

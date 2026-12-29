@@ -111,7 +111,7 @@ describe('ReleaseRequestView', () => {
   async function open(request: ReleaseRequest, tab = '') {
     const harness = await RouterTestingHarness.create();
     const navigated = harness.navigateByUrl(
-      `/projects/${project.slug}/releases/requests/${request.qualifiedId}${tab && `?tab=${tab}`}`,
+      `/releases/requests/${request.qualifiedId}${tab && `?tab=${tab}`}`,
     );
     await settle();
     http.expectOne('/projects/api/projects').flush(projects);
@@ -126,7 +126,7 @@ describe('ReleaseRequestView', () => {
     await answered();
     const read = () =>
       http.expectOne(
-        `/release/api/projects/${project.slug}/release-requests/${request.qualifiedId}`,
+        `/release/api/release-requests/${request.qualifiedId}`,
       );
     read().flush({ request });
     await answered();
@@ -251,7 +251,7 @@ describe('ReleaseRequestView', () => {
     async function stream() {
       const harness = await RouterTestingHarness.create();
       const navigated = harness.navigateByUrl(
-        `/projects/${project.slug}/releases/requests/${pending.qualifiedId}`,
+        `/releases/requests/${pending.qualifiedId}`,
       );
       await settle();
       http.expectOne('/projects/api/projects').flush(projects);
@@ -387,7 +387,7 @@ describe('ReleaseRequestView', () => {
 
     /** The read of another request of the project, by its qualified id. */
     const upstreamRead = (qualifiedId: string) =>
-      http.expectOne(`/release/api/projects/${project.slug}/release-requests/${qualifiedId}`);
+      http.expectOne(`/release/api/release-requests/${qualifiedId}`);
 
     const departures = (element: HTMLElement) =>
       [...element.querySelectorAll('[data-departure]')].map((line) => line.textContent?.trim());
@@ -477,7 +477,7 @@ describe('ReleaseRequestView', () => {
     const items = [...element.querySelectorAll('h1 [data-item]')];
     expect(items.map(words)).toEqual(['qits-12', 'maintenance/dependencies']);
     expect(items.map((item) => item.querySelector('a')?.getAttribute('href') ?? null)).toEqual([
-      '/projects/qits/work/detail/qits-12',
+      '/work/detail/qits-12',
       null,
     ]);
   });

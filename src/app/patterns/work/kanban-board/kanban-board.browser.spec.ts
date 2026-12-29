@@ -42,7 +42,7 @@ describe('KanbanBoard (screenshots)', () => {
     await page.viewport(800, 1200);
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'projects/:slug/:view/:qualifiedId', component: WholeBoard }]),
+        provideRouter([{ path: 'work/:view/:qualifiedId', component: WholeBoard }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),

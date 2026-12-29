@@ -67,7 +67,7 @@ describe('WorkspaceLink', () => {
     const link = await render(params['bugTicketQualifiedId']);
     expect(link.classList.contains('hidden')).toBe(false);
     expect(link.querySelector('a')?.getAttribute('href')).toBe(
-      `/projects/qits/work/detail/${params['bugTicketQualifiedId']}/agent`,
+      `/work/detail/${params['bugTicketQualifiedId']}/agent`,
     );
     expect(link.textContent?.trim()).toBe('Workspace');
   });

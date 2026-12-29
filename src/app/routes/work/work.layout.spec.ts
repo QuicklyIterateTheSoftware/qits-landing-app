@@ -9,16 +9,16 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { filter, Subject } from 'rxjs';
-import { client as projectsClient } from '../../../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
-import { client as workspacesClient } from '../../../../api/workspaces/client.gen';
+import { client as projectsClient } from '../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../api/projects/client/client.gen';
+import { client as workspacesClient } from '../../api/workspaces/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { IN_PROGRESS_VIEW_KEY, InProgressViewStore } from '$core/work/in-progress-view';
 import { SelectedWork, WORK_REFRESH_DEBOUNCE_MS } from '$core/work/selected-work';
 import type { WorkEntry } from '$core/work/work.consumes';
-import { goldenMaster, workspacesGoldenMaster } from '../../../../../testing/golden-masters';
+import { goldenMaster, workspacesGoldenMaster } from '../../../testing/golden-masters';
 import { WorkLayout } from './work.layout';
-import { expectNoProjectWorkRead, flushProjectWork } from '../../../../../testing/project-work';
+import { expectNoProjectWorkRead, flushProjectWork } from '../../../testing/project-work';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -97,7 +97,7 @@ describe('WorkLayout', () => {
     orphans: Parameters<TestRequest['flush']> = [{ entities: [] }],
   ) {
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/projects/${project.slug}/work/${tab}`);
+    const navigated = harness.navigateByUrl(`/work/${tab}?project=${project.slug}`);
     await settle();
     http.expectOne('/projects/api/projects').flush(list);
     await navigated;
@@ -106,7 +106,7 @@ describe('WorkLayout', () => {
     await settle();
     TestBed.tick();
     await settle();
-    http.expectOne(`/projects/api/projects/${project.slug}/work/orphaned`).flush(...orphans);
+    http.expectOne(`/projects/api/work/orphaned?project=${project.slug}`).flush(...orphans);
     const element = harness.routeNativeElement as HTMLElement;
     const links = () => [...element.querySelectorAll<HTMLAnchorElement>('nav[aria-label=Work] a')];
     const counts = () =>
@@ -130,13 +130,13 @@ describe('WorkLayout', () => {
     await answered('a project with no work');
     expect(links().map((a) => [a.firstChild?.textContent?.trim(), a.getAttribute('href')])).toEqual(
       [
-        ['Refinement', `/projects/${project.slug}/work/refinement`],
-        ['Schedule', `/projects/${project.slug}/work/schedule`],
-        ['In Progress', `/projects/${project.slug}/work/in-progress`],
-        ['Acceptance', `/projects/${project.slug}/work/acceptance`],
-        ['Archive', `/projects/${project.slug}/work/archive`],
-        ['Orphaned', `/projects/${project.slug}/work/orphaned`],
-        ['Workers', `/projects/${project.slug}/work/workers`],
+        ['Refinement', `/work/refinement?project=${project.slug}`],
+        ['Schedule', `/work/schedule?project=${project.slug}`],
+        ['In Progress', `/work/in-progress?project=${project.slug}`],
+        ['Acceptance', `/work/acceptance?project=${project.slug}`],
+        ['Archive', `/work/archive?project=${project.slug}`],
+        ['Orphaned', `/work/orphaned?project=${project.slug}`],
+        ['Workers', `/work/workers?project=${project.slug}`],
       ],
     );
     expect(links().map((a) => a.getAttribute('aria-current'))).toEqual([
@@ -155,7 +155,7 @@ describe('WorkLayout', () => {
     await answered('a project with work in every status');
     const filter = harness.routeNativeElement!.querySelector('[data-assigned-to]')!;
     expect(filter.classList.contains('hidden')).toBe(false);
-    await harness.navigateByUrl(`/projects/${project.slug}/work/workers`);
+    await harness.navigateByUrl(`/work/workers?project=${project.slug}`);
     expect(filter.classList.contains('hidden')).toBe(true);
   });
 
@@ -249,7 +249,7 @@ describe('WorkLayout', () => {
       expect(allShows()).toBe(true);
       await click('dana.weber');
       // The choice stays on another tab, behind those who hold what that one shows.
-      await harness.navigateByUrl(`/projects/${project.slug}/work/acceptance`);
+      await harness.navigateByUrl(`/work/acceptance?project=${project.slug}`);
       expect(labels()).toEqual(['All', 'Unassigned', 'red-fox (Orphan)']);
       expect(pressed()).toEqual(['red-fox (Orphan)']);
       await click('red-fox (Orphan)');
@@ -257,7 +257,7 @@ describe('WorkLayout', () => {
       expect(counts()).toEqual([0, 7, 5, 2, undefined, undefined, undefined]);
       expect(hidden()).toBe(false);
       // Orphaned has none, and shows the others' counts unfiltered.
-      await harness.navigateByUrl(`/projects/${project.slug}/work/orphaned`);
+      await harness.navigateByUrl(`/work/orphaned?project=${project.slug}`);
       expect(hidden()).toBe(true);
       expect(counts()).toEqual([2, 7, 5, 2, undefined, undefined, undefined]);
     });
@@ -371,8 +371,8 @@ describe('WorkLayout', () => {
       await click('dana.weber');
       expect(pressed()).toEqual(['dana.weber', 'red-fox']);
       await click('dana.weber');
-      await harness.navigateByUrl(`/projects/${project.slug}/work/acceptance`);
-      await harness.navigateByUrl(`/projects/${project.slug}/work/archive`);
+      await harness.navigateByUrl(`/work/acceptance?project=${project.slug}`);
+      await harness.navigateByUrl(`/work/archive?project=${project.slug}`);
       expect(labels()).toEqual(['All', 'red-fox']);
     });
 
@@ -418,7 +418,7 @@ describe('WorkLayout', () => {
       } as DomainEvent);
       await new Promise((resolve) => setTimeout(resolve, WORK_REFRESH_DEBOUNCE_MS + 50));
       http
-        .expectOne(`/projects/api/projects/${project.slug}/work/orphaned`)
+        .expectOne(`/projects/api/work/orphaned?project=${project.slug}`)
         .flush({ entities: [] });
       await answer(harness, {
         entities: held.entities.map((e): WorkEntry =>
@@ -480,7 +480,7 @@ describe('WorkLayout', () => {
     expect(TestBed.inject(InProgressViewStore).view()).toBe('inline');
     expect(localStorage.getItem(IN_PROGRESS_VIEW_KEY)).toBe('inline');
     // Another tab open: no gear.
-    await harness.navigateByUrl(`/projects/${project.slug}/work/acceptance`);
+    await harness.navigateByUrl(`/work/acceptance?project=${project.slug}`);
     await settle();
     harness.fixture.detectChanges();
     expect(shownGear()).toBe(false);
@@ -520,13 +520,13 @@ describe('WorkLayout', () => {
         a.getAttribute('aria-current'),
       ]),
     ).toEqual([
-      ['Refinement', `/projects/${project.slug}/work/refinement`, '2', null],
-      ['Schedule', `/projects/${project.slug}/work/schedule`, '7', 'page'],
-      ['In Progress', `/projects/${project.slug}/work/in-progress`, '5', null],
-      ['Acceptance', `/projects/${project.slug}/work/acceptance`, '2', null],
-      ['Archive', `/projects/${project.slug}/work/archive`, '', null],
-      ['Orphaned', `/projects/${project.slug}/work/orphaned`, '', null],
-      ['Workers', `/projects/${project.slug}/work/workers`, '', null],
+      ['Refinement', `/work/refinement?project=${project.slug}`, '2', null],
+      ['Schedule', `/work/schedule?project=${project.slug}`, '7', 'page'],
+      ['In Progress', `/work/in-progress?project=${project.slug}`, '5', null],
+      ['Acceptance', `/work/acceptance?project=${project.slug}`, '2', null],
+      ['Archive', `/work/archive?project=${project.slug}`, '', null],
+      ['Orphaned', `/work/orphaned?project=${project.slug}`, '', null],
+      ['Workers', `/work/workers?project=${project.slug}`, '', null],
     ]);
     expect(links().every((a) => a.hasAttribute('data-qits-outcome'))).toBe(true);
     expect(name().textContent?.replace(/\s+/g, ' ').trim()).toBe('Schedule 7');
@@ -552,7 +552,7 @@ describe('WorkLayout', () => {
     await harness.fixture.whenStable();
     expect(burger.getAttribute('aria-expanded')).toBe('false');
     expect(panel().classList.contains('hidden')).toBe(true);
-    expect(TestBed.inject(Router).url).toBe(`/projects/${project.slug}/work/acceptance`);
+    expect(TestBed.inject(Router).url).toBe(`/work/acceptance?project=${project.slug}`);
     expect(name().textContent?.replace(/\s+/g, ' ').trim()).toBe('Acceptance 0');
     expect(links()[3].getAttribute('aria-current')).toBe('page');
   });
@@ -560,7 +560,7 @@ describe('WorkLayout', () => {
   it('asks for the work once while moving between the pages', async () => {
     const { harness, links, answered } = await shown('refinement');
     await answered('a project with work in every status');
-    await harness.navigateByUrl(`/projects/${project.slug}/work/archive`);
+    await harness.navigateByUrl(`/work/archive?project=${project.slug}`);
     await settle();
     expectNoProjectWorkRead(http, project.slug);
     http.expectNone(OPEN_WORKSPACES);
@@ -595,7 +595,7 @@ describe('WorkLayout', () => {
     // Who is gone may have changed too (`AssigneeFilter`, qits-5498).
     TestBed.tick();
     await settle();
-    http.expectOne(`/projects/api/projects/${project.slug}/work/orphaned`).flush({ entities: [] });
+    http.expectOne(`/projects/api/work/orphaned?project=${project.slug}`).flush({ entities: [] });
     await answered('a project with no work');
     expect(counts()).toEqual([0, 0, 0, 0, undefined, undefined, undefined]);
     // The open workspaces follow qits-workspaces' agent events, not a work item's move (qits-1270).

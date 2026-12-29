@@ -3,13 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page, userEvent } from 'vitest/browser';
-import { goldenMaster } from '../../../../../../testing/browser/golden-master';
+import { goldenMaster } from '../../../../testing/browser/golden-master';
 import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
+} from '../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 const QUEUE = '/projects/api/work/queue';
 const WORKERS = '/projects/api/workers';
@@ -52,7 +52,7 @@ describe('WorkWorkersPage (screenshots)', () => {
   /** The tab, with both reads requested. */
   async function start(width: number, height: number) {
     await page.viewport(width, height);
-    const opened = await openRoute((project) => `/projects/${project.slug}/work/workers`);
+    const opened = await openRoute((project) => `/work/workers?project=${project.slug}`);
     return {
       opened,
       queue: http.expectOne(QUEUE),
@@ -190,7 +190,7 @@ describe('WorkWorkersPage (screenshots)', () => {
       'open-queue-item:open',
     ]);
     expect(TestBed.inject(Router).url).toBe(
-      '/projects/contract-00000001/work/detail/contract-00000001-3',
+      '/work/detail/contract-00000001-3',
     );
   });
 });

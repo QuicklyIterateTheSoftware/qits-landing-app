@@ -1,3 +1,4 @@
+import { mergedDoors } from '../../../testing/merged-doors';
 import { PLATFORM_ID } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -9,7 +10,7 @@ import { addGoldenInteraction } from '@qits/angular/testing';
 import { client as releaseClient } from '../../api/release/client.gen';
 import { provideHeyApiClient } from '../../api/release/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
-import { heldBy, releaseGoldenMasters as masters } from '../../../testing/golden-masters';
+import { heldBy, releaseGoldenMasters } from '../../../testing/golden-masters';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import {
   CANCEL_RELEASE_STEP,
@@ -19,6 +20,8 @@ import {
   RERUN_RELEASE_STEP,
 } from './release-steps.operations';
 
+const masters = mergedDoors(releaseGoldenMasters);
+
 /**
  * The Builds pages' part of qits-landing-app's pact with qits-release-service (qits-3953): the
  * project's step runs, one step, its log, Cancel and Rerun, each from qits-release's golden masters.
@@ -27,8 +30,8 @@ const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-release-service';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const OPERATIONS: readonly OwnedOperation[] = [
-  'listProjectReleaseSteps',
-  'getProjectReleaseStep',
+  'listReleaseSteps',
+  'getReleaseStep',
   'getReleaseRequestStepLog',
   'cancelReleaseRequestStep',
   'rerunReleaseRequestStep',
@@ -109,9 +112,9 @@ describe('qits-landing-app → qits-release-service pact: the Builds pages', () 
 
   it('show-project-builds: the steps in the order they run, with their places and counts', () =>
     given('show-project-builds', STEPS, PROJECT_RELEASE_STEPS).executeTest(async (server) => {
-      const { projectId } = params(STEPS, 'listProjectReleaseSteps');
+      const { projectId } = params(STEPS, 'listReleaseSteps');
       const { data, error } = await at(server.url, () =>
-        PROJECT_RELEASE_STEPS.fetch({ path: { projectId } }),
+        PROJECT_RELEASE_STEPS.fetch({ query: { project: [projectId] } }),
       );
       expect(error).toBeUndefined();
       const groups = (data?.steps ?? []).map((step) => step.queue?.group);
@@ -130,10 +133,10 @@ describe('qits-landing-app → qits-release-service pact: the Builds pages', () 
 
   it('show-release-step: one step, its place in the queue and its facts', () =>
     given('show-release-step', STEPS, PROJECT_RELEASE_STEP).executeTest(async (server) => {
-      const { projectId } = params(STEPS, 'getProjectReleaseStep');
-      const stepRunId = stepRunIdOf(STEPS, 'getProjectReleaseStep');
+      const { projectId } = params(STEPS, 'getReleaseStep');
+      const stepRunId = stepRunIdOf(STEPS, 'getReleaseStep');
       const { data, error } = await at(server.url, () =>
-        PROJECT_RELEASE_STEP.fetch({ path: { projectId, stepRunId } }),
+        PROJECT_RELEASE_STEP.fetch({ path: { stepRunId } }),
       );
       expect(error).toBeUndefined();
       expect(data?.step?.id).toBe(stepRunId);
@@ -142,9 +145,9 @@ describe('qits-landing-app → qits-release-service pact: the Builds pages', () 
 
   it('show-project-builds: a running step with the tests it ran so far (qits-5228)', () =>
     given('show-project-builds', COUNTED, PROJECT_RELEASE_STEPS).executeTest(async (server) => {
-      const { projectId } = params(COUNTED, 'listProjectReleaseSteps');
+      const { projectId } = params(COUNTED, 'listReleaseSteps');
       const { data, error } = await at(server.url, () =>
-        PROJECT_RELEASE_STEPS.fetch({ path: { projectId } }),
+        PROJECT_RELEASE_STEPS.fetch({ query: { project: [projectId] } }),
       );
       expect(error).toBeUndefined();
       expect(data?.steps?.find((step) => step.tests)?.tests?.run).toBeGreaterThan(0);
@@ -154,10 +157,10 @@ describe('qits-landing-app → qits-release-service pact: the Builds pages', () 
   for (const state of [COUNTED_FAILED, COUNTED_FIRST]) {
     it(`show-release-step: the tests it ran, in "${state}" (qits-5228)`, () =>
       given('show-release-step', state, PROJECT_RELEASE_STEP).executeTest(async (server) => {
-        const { projectId } = params(state, 'getProjectReleaseStep');
-        const stepRunId = stepRunIdOf(state, 'getProjectReleaseStep');
+        const { projectId } = params(state, 'getReleaseStep');
+        const stepRunId = stepRunIdOf(state, 'getReleaseStep');
         const { data, error } = await at(server.url, () =>
-          PROJECT_RELEASE_STEP.fetch({ path: { projectId, stepRunId } }),
+          PROJECT_RELEASE_STEP.fetch({ path: { stepRunId } }),
         );
         expect(error).toBeUndefined();
         expect(data?.step?.tests?.run).toBeGreaterThan(0);
@@ -168,10 +171,10 @@ describe('qits-landing-app → qits-release-service pact: the Builds pages', () 
 
   it('show-release-step: a step of no request of the project is a 404', () =>
     given('show-release-step', MISSING, PROJECT_RELEASE_STEP).executeTest(async (server) => {
-      const { projectId } = params(MISSING, 'getProjectReleaseStep');
-      const stepRunId = stepRunIdOf(MISSING, 'getProjectReleaseStep');
+      const { projectId } = params(MISSING, 'getReleaseStep');
+      const stepRunId = stepRunIdOf(MISSING, 'getReleaseStep');
       const { response } = await at(server.url, () =>
-        PROJECT_RELEASE_STEP.fetch({ path: { projectId, stepRunId } }),
+        PROJECT_RELEASE_STEP.fetch({ path: { stepRunId } }),
       );
       expect(response?.status).toBe(404);
     }));

@@ -6,11 +6,11 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { NEVER } from 'rxjs';
-import { client as projectsClient } from '../../../../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
-import { client as releaseClient } from '../../../../../api/release/client.gen';
+import { client as projectsClient } from '../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
 import { DomainEvents } from '$core/events/domain-events';
-import { goldenMaster, releaseGoldenMasters } from '../../../../../../testing/golden-masters';
+import { goldenMaster, releaseGoldenMasters } from '../../../../testing/golden-masters';
 import { FlakyTestsPage } from './flaky-tests.page';
 
 /** The Flaky tests page (qits-4741), answered with qits-release-service's "a project with a flaky test". */
@@ -51,7 +51,7 @@ describe('FlakyTestsPage', () => {
 
   async function open(body: object | null, status = 200) {
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/projects/${project.slug}/releases/flaky-tests`);
+    const navigated = harness.navigateByUrl(`/releases/flaky-tests?project=${project.slug}`);
     const drawn = async () => {
       for (let i = 0; i < 3; i++) {
         await settle();
@@ -64,7 +64,7 @@ describe('FlakyTestsPage', () => {
     await navigated;
     await drawn();
     http
-      .expectOne(`/release/api/projects/${project.slug}/flaky-tests`)
+      .expectOne(`/release/api/flaky-tests?project=${project.slug}`)
       .flush(body, { status, statusText: status === 200 ? 'OK' : 'Error' });
     await drawn();
     return harness.routeNativeElement as HTMLElement;
@@ -80,8 +80,8 @@ describe('FlakyTestsPage', () => {
     expect(text).toContain('lease_test.go:27: got RUNNING, want QUEUED');
     const links = [...row.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     expect(links).toEqual([
-      `/projects/${project.slug}/releases/requests/csa-rr-1`,
-      `/projects/${project.slug}/work/detail/qits-900`,
+      `/releases/requests/csa-rr-1`,
+      `/work/detail/qits-900`,
     ]);
   });
 

@@ -49,7 +49,7 @@ describe('missingAssets', () => {
   });
 
   it('keeps the app for a deep link', async () => {
-    const response = await fetch(`${base}/projects/qits/work`);
+    const response = await fetch(`${base}/work?project=qits`);
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Type')).toContain('text/html');
     expect(await response.text()).toContain('<app-root>');

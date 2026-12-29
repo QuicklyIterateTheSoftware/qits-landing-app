@@ -109,7 +109,7 @@ describe('DeskPage (screenshots)', () => {
     for (const [i, issue] of entities.entries()) {
       await expect
         .element(view.getByRole('link', { name: issue.qualifiedId, exact: true }))
-        .toHaveAttribute('href', `/projects/${issue.projectSlug}/work/detail/${issue.qualifiedId}`);
+        .toHaveAttribute('href', `/work/detail/${issue.qualifiedId}`);
       expect(rows[i].textContent).toContain(issue.projectSlug);
     }
     await expect
@@ -208,7 +208,7 @@ describe('DeskPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-desk-line:workItem']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/contract-00000001/work/detail/contract-00000001-1#comment-${commentId}`,
+      `/work/detail/contract-00000001-1#comment-${commentId}`,
     );
   });
 

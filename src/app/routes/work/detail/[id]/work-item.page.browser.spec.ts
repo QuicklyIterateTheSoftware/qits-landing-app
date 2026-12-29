@@ -2,22 +2,22 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page, userEvent, type Locator } from 'vitest/browser';
-import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
-import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
-import { answerNamedRepositories } from '../../../../../../../testing/browser/named-repositories';
+import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
+import { goldenMaster } from '../../../../../testing/browser/golden-master';
+import { answerNamedRepositories } from '../../../../../testing/browser/named-repositories';
 import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
-import { shootWidth, WIDTHS } from '../../../../../../../testing/browser/shoot-width';
-import { shootWorkRefPreview } from '../../../../../../../testing/browser/work-ref-preview';
+} from '../../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
+import { shootWidth, WIDTHS } from '../../../../../testing/browser/shoot-width';
+import { shootWorkRefPreview } from '../../../../../testing/browser/work-ref-preview';
 import {
   answerWrapperClosings,
   WRAPPER_CLOSINGS,
-} from '../../../../../../../testing/browser/recorded-work';
-import { readsWorkList, workListReads } from '../../../../../../../testing/browser/work-reads';
+} from '../../../../../testing/browser/recorded-work';
+import { readsWorkList, workListReads } from '../../../../../testing/browser/work-reads';
 
 /**
  * Screenshots of one work item's page and its actions inside the shell (`openRoute`; the page sits
@@ -225,7 +225,7 @@ describe('WorkItemPage (screenshots)', () => {
     const work = await goldenMaster(state, 'listProjectWork');
     const entity = work.entities.find((e: { title: string }) => e.title === title);
     const opened = await openRoute(
-      (project) => `/projects/${project.slug}/work/detail/${entity.qualifiedId}`,
+      (project) => `/work/detail/${entity.qualifiedId}`,
       {
         workspaces: UNBOUND.has(state) ? 'no work item has an open workspace' : BOUND,
         agents: NONE,
@@ -442,7 +442,7 @@ describe('WorkItemPage (screenshots)', () => {
       .element(line.getByRole('link', { name: 'contract-00000001-contract-00000001-rr-1' }))
       .toHaveAttribute(
         'href',
-        '/projects/contract-00000001/releases/requests/contract-00000001-contract-00000001-rr-1',
+        '/releases/requests/contract-00000001-contract-00000001-rr-1',
       );
     await fitWholePage(opened);
     await expect
@@ -463,7 +463,7 @@ describe('WorkItemPage (screenshots)', () => {
       const panel = element.getByRole('region', { name: 'Needs' });
       await expect
         .element(panel.getByRole('link', { name: 'Ticket: contract-00000001-1' }))
-        .toHaveAttribute('href', '/projects/contract-00000001/work/detail/contract-00000001-1');
+        .toHaveAttribute('href', '/work/detail/contract-00000001-1');
       await expect.element(panel).toMatchTextContent('at verified');
       await expect.element(panel).toMatchTextContent('(now refined)');
       await expect.element(panel).toMatchTextContent('not met');
@@ -560,7 +560,7 @@ describe('WorkItemPage (screenshots)', () => {
     await leftFor(opened);
     expect(reached()).toEqual(['open-refinement-room:room']);
     expect(outcomeRecords()[0].url).toBe(
-      `/projects/${opened.project.slug}/work/detail/${qualifiedId}/refinement`,
+      `/work/detail/${qualifiedId}/refinement`,
     );
   });
 
@@ -583,7 +583,7 @@ describe('WorkItemPage (screenshots)', () => {
       // The agent address then leads on by itself (`follow-work-item-agent`, its own spec's).
       expect(reached()[0]).toBe('open-workspace-agent:open');
       expect(outcomeRecords()[0].url).toBe(
-        `/projects/${opened.project.slug}/work/detail/${qualifiedId}/agent`,
+        `/work/detail/${qualifiedId}/agent`,
       );
     });
 
@@ -606,7 +606,7 @@ describe('WorkItemPage (screenshots)', () => {
       await expect.element(rows.nth(2)).toMatchTextContent(/^abandoned.*Closed/);
       await expect
         .element(rows.nth(0).getByRole('link'))
-        .toHaveAttribute('href', `/projects/contract-00000001/work/detail/${qualifiedId}/agent`);
+        .toHaveAttribute('href', `/work/detail/${qualifiedId}/agent`);
       await fitWholePage(opened);
       await expect.element(frame).toMatchScreenshot('workspaces-history', { kind: 'DATA' });
     });

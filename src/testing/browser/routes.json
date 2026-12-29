@@ -4125,6 +4125,342 @@
       "route": "projects/:slug"
     }
   ],
+  "src/app/routes/projects/[slug]/setup/create-repository/create-repository.page.browser.spec.ts": [
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project whose wrapper can get a copy",
+      "operationId": "getProjectBackupAddress",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository",
+      "operationId": "createProjectRepository",
+      "route": "projects/:slug/setup/create-repository"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository, asked for by its slug",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/components"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository, asked for by its slug",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "getProject",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/setup/create-repository"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects/:slug/setup/create-repository"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/setup/create-repository"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/setup/create-repository"
+    }
+  ],
+  "src/app/routes/projects/[slug]/setup/orphaned-repositories/orphaned-repositories.page.browser.spec.ts": [
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows",
+      "operationId": "listRepositoryRecords",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "two repositories",
+      "operationId": "listRepositories",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "two repositories, one unreadable",
+      "operationId": "listRepositories",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    }
+  ],
+  "src/app/routes/projects/[slug]/setup/project-setup.page.browser.spec.ts": [
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project whose wrapper can get a copy",
+      "operationId": "getProjectBackupAddress",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project whose wrapper can get a copy",
+      "operationId": "setProjectBackupAddress",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project whose wrapper gets its copy",
+      "operationId": "setProjectBackupAddress",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project whose wrapper has a copy",
+      "operationId": "getProjectBackupAddress",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project whose wrapper has a copy",
+      "operationId": "removeProjectBackupAddress",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project whose wrapper loses its copy",
+      "operationId": "removeProjectBackupAddress",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository, asked for by its slug",
+      "operationId": "reconcileProjectRepositories",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows, asked for by its slug",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with a backup twin, asked for by its project's slug",
+      "operationId": "backupSyncProjectRepositories",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "getProject",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/setup"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/setup"
+    }
+  ],
+  "src/app/routes/projects/[slug]/work/create/work-create.page.browser.spec.ts": [
+    {
+      "provider": "qits-idp-service",
+      "state": "an admin signed in to the CLI",
+      "operationId": "listUserSubjects",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with ideas",
+      "operationId": "getIdea",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "createWork",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a ticket made from an error issue",
+      "operationId": "createWork",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a ticket made from an error issue",
+      "operationId": "listProjectWork",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a project with agents needing attention",
+      "operationId": "listAgents",
+      "route": "projects/:slug/work/create"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/work/create"
+    }
+  ],
+  "src/app/routes/projects/project-picker.page.browser.spec.ts": [
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with a wrapper repository, asked for by its slug",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a project with repository rows, asked for by its slug",
+      "operationId": "listProjectRepositoryRecords",
+      "route": "projects"
+    },
+    {
+      "provider": "qits-githost-goservice",
+      "state": "a repository with counted lines",
+      "operationId": "listLoc",
+      "route": "projects"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listProjectWork",
+      "route": "projects"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "no projects exist",
+      "operationId": "listProjects",
+      "route": "projects"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "two projects exist",
+      "operationId": "listProjectWork",
+      "route": "projects"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "two projects exist",
+      "operationId": "listProjects",
+      "route": "projects"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "projects"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects"
+    }
+  ],
+  "src/app/routes/public/public.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "public"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "public"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "public"
+    }
+  ],
   "src/app/routes/releases/builds/[stepRunId]/build-step.page.browser.spec.ts": [
     {
       "provider": "qits-projects-goservice",
@@ -4657,190 +4993,920 @@
       "route": "releases/requests"
     }
   ],
-  "src/app/routes/projects/[slug]/setup/create-repository/create-repository.page.browser.spec.ts": [
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project whose wrapper can get a copy",
-      "operationId": "getProjectBackupAddress",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository",
-      "operationId": "createProjectRepository",
-      "route": "projects/:slug/setup/create-repository"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository, asked for by its slug",
-      "operationId": "listProjectRepositoryRecords",
-      "route": "projects/:slug/components"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository, asked for by its slug",
-      "operationId": "listProjectRepositoryRecords",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "getProject",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/setup/create-repository"
-    },
+  "src/app/routes/root.page.browser.spec.ts": [
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
-      "route": "projects/:slug/setup/create-repository"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/setup/create-repository"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "projects/:slug/setup/create-repository"
+      "route": "projects"
     }
   ],
-  "src/app/routes/projects/[slug]/setup/orphaned-repositories/orphaned-repositories.page.browser.spec.ts": [
+  "src/app/routes/system/egress/secrets/system-egress-secrets.page.browser.spec.ts": [
     {
-      "provider": "qits-githost-goservice",
-      "state": "a project with repository rows",
-      "operationId": "listRepositoryRecords",
-      "route": "projects/:slug/setup/orphaned-repositories"
+      "provider": "qits-egress-service",
+      "state": "egress secrets are tracked",
+      "operationId": "listEgressSecrets",
+      "route": "system/egress/secrets"
     },
     {
-      "provider": "qits-githost-goservice",
-      "state": "two repositories",
-      "operationId": "listRepositories",
-      "route": "projects/:slug/setup/orphaned-repositories"
+      "provider": "qits-egress-service",
+      "state": "egress secrets are tracked",
+      "operationId": "testEgressSecret",
+      "route": "system/egress/secrets"
     },
     {
-      "provider": "qits-githost-goservice",
-      "state": "two repositories, one unreadable",
-      "operationId": "listRepositories",
-      "route": "projects/:slug/setup/orphaned-repositories"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/setup/orphaned-repositories"
+      "provider": "qits-egress-service",
+      "state": "no grant table is held",
+      "operationId": "listEgressSecrets",
+      "route": "system/egress/secrets"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
-      "route": "projects/:slug/setup/orphaned-repositories"
+      "route": "system/egress/secrets"
     },
     {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
-      "route": "projects/:slug/setup/orphaned-repositories"
+      "route": "system/egress/secrets"
     },
     {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
-      "route": "projects/:slug/setup/orphaned-repositories"
+      "route": "system/egress/secrets"
     }
   ],
-  "src/app/routes/projects/[slug]/setup/project-setup.page.browser.spec.ts": [
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project whose wrapper can get a copy",
-      "operationId": "getProjectBackupAddress",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project whose wrapper can get a copy",
-      "operationId": "setProjectBackupAddress",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project whose wrapper gets its copy",
-      "operationId": "setProjectBackupAddress",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project whose wrapper has a copy",
-      "operationId": "getProjectBackupAddress",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project whose wrapper has a copy",
-      "operationId": "removeProjectBackupAddress",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project whose wrapper loses its copy",
-      "operationId": "removeProjectBackupAddress",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository, asked for by its slug",
-      "operationId": "reconcileProjectRepositories",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project with repository rows, asked for by its slug",
-      "operationId": "listProjectRepositoryRecords",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a repository with a backup twin, asked for by its project's slug",
-      "operationId": "backupSyncProjectRepositories",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "getProject",
-      "route": "projects/:slug/setup"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/setup"
-    },
+  "src/app/routes/system/signing-keys/system-signing-keys.page.browser.spec.ts": [
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
-      "route": "projects/:slug/setup"
+      "route": "system/signing-keys"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a generated android signing key",
+      "operationId": "exportSigningKey",
+      "route": "system/signing-keys"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a generated android signing key",
+      "operationId": "getSigningKey",
+      "route": "system/signing-keys"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "no signing key",
+      "operationId": "createSigningKey",
+      "route": "system/signing-keys"
     },
     {
       "provider": "qits-system-goservice",
       "state": "a target reporting its usage",
       "operationId": "getTargetsUsage",
-      "route": "projects/:slug/setup"
+      "route": "system/signing-keys"
     },
     {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
-      "route": "projects/:slug/setup"
+      "route": "system/signing-keys"
+    }
+  ],
+  "src/app/routes/system/swarm/configs/[id]/swarm-config.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/configs/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "getSwarmConfig",
+      "route": "system/swarm/configs/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a swarm config holding binary data",
+      "operationId": "getSwarmConfig",
+      "route": "system/swarm/configs/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a swarm config holding no data",
+      "operationId": "getSwarmConfig",
+      "route": "system/swarm/configs/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/configs/:id"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/swarm/configs/:id"
+    }
+  ],
+  "src/app/routes/system/swarm/configs/swarm-configs.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/configs"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "getSwarmConfig",
+      "route": "system/swarm/configs/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listSwarmConfigs",
+      "route": "system/swarm/configs"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a swarm holding no configs",
+      "operationId": "listSwarmConfigs",
+      "route": "system/swarm/configs"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/configs"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/swarm/configs"
+    }
+  ],
+  "src/app/routes/system/swarm/nodes/[id]/containers/swarm-node-containers.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes/:id/containers"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a node running no containers",
+      "operationId": "listNodeContainers",
+      "route": "system/swarm/nodes/:id/containers"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "getContainerLogs",
+      "route": "system/swarm/nodes/:id/containers"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "getSwarmNode",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "getSwarmNode",
+      "route": "system/swarm/nodes/:id/containers"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listNodeContainers",
+      "route": "system/swarm/nodes/:id/containers"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listSwarmNodeTasks",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listSwarmNodeTasks",
+      "route": "system/swarm/nodes/:id/containers"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/nodes/:id/containers"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "no terminal",
+      "operationId": "openTerminal",
+      "route": "system/swarm/nodes/:id/containers"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/swarm/nodes/:id/containers"
+    }
+  ],
+  "src/app/routes/system/swarm/nodes/[id]/images/swarm-node-images.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes/:id/images"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "getSwarmNode",
+      "route": "system/swarm/nodes/:id/images"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listNodeImages",
+      "route": "system/swarm/nodes/:id/images"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listSwarmNodeTasks",
+      "route": "system/swarm/nodes/:id/images"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a swarm node holding no images",
+      "operationId": "listNodeImages",
+      "route": "system/swarm/nodes/:id/images"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/nodes/:id/images"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/swarm/nodes/:id/images"
+    }
+  ],
+  "src/app/routes/system/swarm/nodes/[id]/networks/swarm-node-networks.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes/:id/networks"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a node listing no networks",
+      "operationId": "listNodeNetworks",
+      "route": "system/swarm/nodes/:id/networks"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "getSwarmNode",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "getSwarmNode",
+      "route": "system/swarm/nodes/:id/networks"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listNodeNetworks",
+      "route": "system/swarm/nodes/:id/networks"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listSwarmNodeTasks",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listSwarmNodeTasks",
+      "route": "system/swarm/nodes/:id/networks"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/nodes/:id/networks"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/swarm/nodes/:id/networks"
+    }
+  ],
+  "src/app/routes/system/swarm/nodes/[id]/volumes/swarm-node-volumes.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes/:id/volumes"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a node holding no volumes",
+      "operationId": "listNodeVolumes",
+      "route": "system/swarm/nodes/:id/volumes"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "getSwarmNode",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "getSwarmNode",
+      "route": "system/swarm/nodes/:id/volumes"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listNodeVolumes",
+      "route": "system/swarm/nodes/:id/volumes"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listSwarmNodeTasks",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listSwarmNodeTasks",
+      "route": "system/swarm/nodes/:id/volumes"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/nodes/:id/volumes"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/swarm/nodes/:id/volumes"
+    }
+  ],
+  "src/app/routes/system/swarm/nodes/swarm-nodes.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/nodes"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "getSwarmNode",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listSwarmNodeTasks",
+      "route": "system/swarm/nodes/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listSwarmNodes",
+      "route": "system/swarm/nodes"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a swarm listing no nodes",
+      "operationId": "listSwarmNodes",
+      "route": "system/swarm/nodes"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/nodes"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/swarm/nodes"
+    }
+  ],
+  "src/app/routes/system/swarm/secrets/swarm-secrets.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/secrets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listSwarmSecrets",
+      "route": "system/swarm/secrets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a swarm holding no secrets",
+      "operationId": "listSwarmSecrets",
+      "route": "system/swarm/secrets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/secrets"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/swarm/secrets"
+    }
+  ],
+  "src/app/routes/system/swarm/services/[id]/swarm-service.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/services/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "getSwarmService",
+      "route": "system/swarm/services/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a swarm service with no tasks",
+      "operationId": "getSwarmService",
+      "route": "system/swarm/services/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/services/:id"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/swarm/services/:id"
+    }
+  ],
+  "src/app/routes/system/swarm/services/swarm-services.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/swarm/services"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "getSwarmService",
+      "route": "system/swarm/services/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a single-node swarm",
+      "operationId": "listSwarmServices",
+      "route": "system/swarm/services"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a swarm running no services",
+      "operationId": "listSwarmServices",
+      "route": "system/swarm/services"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/swarm/services"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/swarm/services"
+    }
+  ],
+  "src/app/routes/system/targets/system-targets.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release preparer with a command running and one waiting",
+      "operationId": "getReleasePreparers",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "an idle release preparer and one whose target is gone",
+      "operationId": "getReleasePreparers",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a connected target",
+      "operationId": "patchTarget",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a connected target",
+      "operationId": "requestTargetHealthCheck",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a connected target",
+      "operationId": "setTargetMaintenance",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a connected target",
+      "operationId": "startTargetSignIn",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a connected target with a claude sign-in awaiting its code",
+      "operationId": "cancelTargetSignIn",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a connected target with a claude sign-in awaiting its code",
+      "operationId": "getTargetSignIn",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a connected target with a claude sign-in awaiting its code",
+      "operationId": "submitTargetSignInCode",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a connected target with leases",
+      "operationId": "listLeases",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a connected target with leases",
+      "operationId": "listTargets",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a declared target",
+      "operationId": "getTargetHealth",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a declared target",
+      "operationId": "listTargets",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a declared target",
+      "operationId": "patchTarget",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a quarantined target",
+      "operationId": "greenlightTarget",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a quarantined target",
+      "operationId": "listTargets",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a registered runner",
+      "operationId": "rotateTargetRegistrationToken",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a running release lease",
+      "operationId": "getTargetCapacity",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target in maintenance",
+      "operationId": "addTargetMaintenanceSchedule",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target in maintenance",
+      "operationId": "clearTargetMaintenance",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target in maintenance",
+      "operationId": "listTargetMaintenanceSchedules",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target sized by its memory",
+      "operationId": "patchTarget",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target sized by its memory",
+      "operationId": "recalculateTargetSlots",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target with a maintenance schedule",
+      "operationId": "listTargetMaintenanceSchedules",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target with a maintenance schedule",
+      "operationId": "listTargets",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target with its own memory reserve",
+      "operationId": "listTargets",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target with its own memory reserve",
+      "operationId": "patchTarget",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target without a node mirror",
+      "operationId": "patchTarget",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target without a node mirror",
+      "operationId": "resetTargetNodeMirror",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target without an artifacts mirror",
+      "operationId": "patchTarget",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target without an artifacts mirror",
+      "operationId": "resetTargetNodeMirror",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target without an image mirror",
+      "operationId": "patchTarget",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target without an image mirror",
+      "operationId": "resetTargetNodeMirror",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "no target",
+      "operationId": "createTarget",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "no target",
+      "operationId": "listTargets",
+      "route": "system/targets"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/targets"
+    }
+  ],
+  "src/app/routes/system/terminals/[id]/system-terminal.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/terminals/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "system/terminals/:id"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "an open exec terminal",
+      "operationId": "getTerminal",
+      "route": "system/terminals/:id"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/terminals/:id"
+    }
+  ],
+  "src/app/routes/toggles/[slug]/toggle.page.browser.spec.ts": [
+    {
+      "provider": "qits-idp-service",
+      "state": "an admin signed in to the CLI",
+      "operationId": "listUserSubjects",
+      "route": "toggles/:slug"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "toggles/:slug"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "toggles/:slug"
+    },
+    {
+      "provider": "qits-toggles-service",
+      "state": "a toggle has an open removal ticket, asked by an admin",
+      "operationId": "getToggle",
+      "route": "toggles/:slug"
+    },
+    {
+      "provider": "qits-toggles-service",
+      "state": "a toggle is declared, asked by an admin",
+      "operationId": "getToggle",
+      "route": "toggles/:slug"
+    },
+    {
+      "provider": "qits-toggles-service",
+      "state": "a toggle is declared, asked by an admin",
+      "operationId": "putToggleRules",
+      "route": "toggles/:slug"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "toggles/:slug"
+    }
+  ],
+  "src/app/routes/toggles/toggles.page.browser.spec.ts": [
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "toggles"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "toggles"
+    },
+    {
+      "provider": "qits-toggles-service",
+      "state": "a toggle has an open removal ticket, asked by an admin",
+      "operationId": "getToggles",
+      "route": "toggles"
+    },
+    {
+      "provider": "qits-toggles-service",
+      "state": "a toggle is declared, asked by an admin",
+      "operationId": "getToggles",
+      "route": "toggles"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "toggles"
     }
   ],
   "src/app/routes/work/acceptance/work-acceptance.page.browser.spec.ts": [
@@ -4959,74 +6025,6 @@
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "work/archive"
-    }
-  ],
-  "src/app/routes/projects/[slug]/work/create/work-create.page.browser.spec.ts": [
-    {
-      "provider": "qits-idp-service",
-      "state": "an admin signed in to the CLI",
-      "operationId": "listUserSubjects",
-      "route": "projects/:slug/work/create"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/work/create"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with ideas",
-      "operationId": "getIdea",
-      "route": "projects/:slug/work/create"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "createWork",
-      "route": "projects/:slug/work/create"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/work/create"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "projects/:slug/work/create"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a ticket made from an error issue",
-      "operationId": "createWork",
-      "route": "projects/:slug/work/create"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a ticket made from an error issue",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/work/create"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/work/create"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a project with agents needing attention",
-      "operationId": "listAgents",
-      "route": "projects/:slug/work/create"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "projects/:slug/work/create"
     }
   ],
   "src/app/routes/work/detail/[id]/refinement/refinement-room.page.browser.spec.ts": [
@@ -5947,1004 +6945,6 @@
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "work/workers"
-    }
-  ],
-  "src/app/routes/projects/project-picker.page.browser.spec.ts": [
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project with a wrapper repository, asked for by its slug",
-      "operationId": "listProjectRepositoryRecords",
-      "route": "projects"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a project with repository rows, asked for by its slug",
-      "operationId": "listProjectRepositoryRecords",
-      "route": "projects"
-    },
-    {
-      "provider": "qits-githost-goservice",
-      "state": "a repository with counted lines",
-      "operationId": "listLoc",
-      "route": "projects"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "projects"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "projects"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "no projects exist",
-      "operationId": "listProjects",
-      "route": "projects"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "two projects exist",
-      "operationId": "listProjectWork",
-      "route": "projects"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "two projects exist",
-      "operationId": "listProjects",
-      "route": "projects"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "projects"
-    }
-  ],
-  "src/app/routes/public/public.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "public"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "public"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "public"
-    }
-  ],
-  "src/app/routes/root.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "projects"
-    }
-  ],
-  "src/app/routes/system/egress/secrets/system-egress-secrets.page.browser.spec.ts": [
-    {
-      "provider": "qits-egress-service",
-      "state": "egress secrets are tracked",
-      "operationId": "listEgressSecrets",
-      "route": "system/egress/secrets"
-    },
-    {
-      "provider": "qits-egress-service",
-      "state": "egress secrets are tracked",
-      "operationId": "testEgressSecret",
-      "route": "system/egress/secrets"
-    },
-    {
-      "provider": "qits-egress-service",
-      "state": "no grant table is held",
-      "operationId": "listEgressSecrets",
-      "route": "system/egress/secrets"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/egress/secrets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/egress/secrets"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/egress/secrets"
-    }
-  ],
-  "src/app/routes/system/signing-keys/system-signing-keys.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/signing-keys"
-    },
-    {
-      "provider": "qits-release-service",
-      "state": "a generated android signing key",
-      "operationId": "exportSigningKey",
-      "route": "system/signing-keys"
-    },
-    {
-      "provider": "qits-release-service",
-      "state": "a generated android signing key",
-      "operationId": "getSigningKey",
-      "route": "system/signing-keys"
-    },
-    {
-      "provider": "qits-release-service",
-      "state": "no signing key",
-      "operationId": "createSigningKey",
-      "route": "system/signing-keys"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/signing-keys"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/signing-keys"
-    }
-  ],
-  "src/app/routes/system/swarm/configs/[id]/swarm-config.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/swarm/configs/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "getSwarmConfig",
-      "route": "system/swarm/configs/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a swarm config holding binary data",
-      "operationId": "getSwarmConfig",
-      "route": "system/swarm/configs/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a swarm config holding no data",
-      "operationId": "getSwarmConfig",
-      "route": "system/swarm/configs/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/swarm/configs/:id"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/swarm/configs/:id"
-    }
-  ],
-  "src/app/routes/system/swarm/configs/swarm-configs.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/swarm/configs"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "getSwarmConfig",
-      "route": "system/swarm/configs/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listSwarmConfigs",
-      "route": "system/swarm/configs"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a swarm holding no configs",
-      "operationId": "listSwarmConfigs",
-      "route": "system/swarm/configs"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/swarm/configs"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/swarm/configs"
-    }
-  ],
-  "src/app/routes/system/swarm/nodes/[id]/containers/swarm-node-containers.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/swarm/nodes/:id/containers"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a node running no containers",
-      "operationId": "listNodeContainers",
-      "route": "system/swarm/nodes/:id/containers"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "getContainerLogs",
-      "route": "system/swarm/nodes/:id/containers"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "getSwarmNode",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "getSwarmNode",
-      "route": "system/swarm/nodes/:id/containers"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listNodeContainers",
-      "route": "system/swarm/nodes/:id/containers"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listSwarmNodeTasks",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listSwarmNodeTasks",
-      "route": "system/swarm/nodes/:id/containers"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/swarm/nodes/:id/containers"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "no terminal",
-      "operationId": "openTerminal",
-      "route": "system/swarm/nodes/:id/containers"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/swarm/nodes/:id/containers"
-    }
-  ],
-  "src/app/routes/system/swarm/nodes/[id]/images/swarm-node-images.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/swarm/nodes/:id/images"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "getSwarmNode",
-      "route": "system/swarm/nodes/:id/images"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listNodeImages",
-      "route": "system/swarm/nodes/:id/images"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listSwarmNodeTasks",
-      "route": "system/swarm/nodes/:id/images"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a swarm node holding no images",
-      "operationId": "listNodeImages",
-      "route": "system/swarm/nodes/:id/images"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/swarm/nodes/:id/images"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/swarm/nodes/:id/images"
-    }
-  ],
-  "src/app/routes/system/swarm/nodes/[id]/networks/swarm-node-networks.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/swarm/nodes/:id/networks"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a node listing no networks",
-      "operationId": "listNodeNetworks",
-      "route": "system/swarm/nodes/:id/networks"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "getSwarmNode",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "getSwarmNode",
-      "route": "system/swarm/nodes/:id/networks"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listNodeNetworks",
-      "route": "system/swarm/nodes/:id/networks"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listSwarmNodeTasks",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listSwarmNodeTasks",
-      "route": "system/swarm/nodes/:id/networks"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/swarm/nodes/:id/networks"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/swarm/nodes/:id/networks"
-    }
-  ],
-  "src/app/routes/system/swarm/nodes/[id]/volumes/swarm-node-volumes.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/swarm/nodes/:id/volumes"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a node holding no volumes",
-      "operationId": "listNodeVolumes",
-      "route": "system/swarm/nodes/:id/volumes"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "getSwarmNode",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "getSwarmNode",
-      "route": "system/swarm/nodes/:id/volumes"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listNodeVolumes",
-      "route": "system/swarm/nodes/:id/volumes"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listSwarmNodeTasks",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listSwarmNodeTasks",
-      "route": "system/swarm/nodes/:id/volumes"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/swarm/nodes/:id/volumes"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/swarm/nodes/:id/volumes"
-    }
-  ],
-  "src/app/routes/system/swarm/nodes/swarm-nodes.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/swarm/nodes"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "getSwarmNode",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listSwarmNodeTasks",
-      "route": "system/swarm/nodes/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listSwarmNodes",
-      "route": "system/swarm/nodes"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a swarm listing no nodes",
-      "operationId": "listSwarmNodes",
-      "route": "system/swarm/nodes"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/swarm/nodes"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/swarm/nodes"
-    }
-  ],
-  "src/app/routes/system/swarm/secrets/swarm-secrets.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/swarm/secrets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listSwarmSecrets",
-      "route": "system/swarm/secrets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a swarm holding no secrets",
-      "operationId": "listSwarmSecrets",
-      "route": "system/swarm/secrets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/swarm/secrets"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/swarm/secrets"
-    }
-  ],
-  "src/app/routes/system/swarm/services/[id]/swarm-service.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/swarm/services/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "getSwarmService",
-      "route": "system/swarm/services/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a swarm service with no tasks",
-      "operationId": "getSwarmService",
-      "route": "system/swarm/services/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/swarm/services/:id"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/swarm/services/:id"
-    }
-  ],
-  "src/app/routes/system/swarm/services/swarm-services.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/swarm/services"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "getSwarmService",
-      "route": "system/swarm/services/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listSwarmServices",
-      "route": "system/swarm/services"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a swarm running no services",
-      "operationId": "listSwarmServices",
-      "route": "system/swarm/services"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/swarm/services"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/swarm/services"
-    }
-  ],
-  "src/app/routes/system/targets/system-targets.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-release-service",
-      "state": "a release preparer with a command running and one waiting",
-      "operationId": "getReleasePreparers",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-release-service",
-      "state": "an idle release preparer and one whose target is gone",
-      "operationId": "getReleasePreparers",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a connected target",
-      "operationId": "patchTarget",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a connected target",
-      "operationId": "requestTargetHealthCheck",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a connected target",
-      "operationId": "setTargetMaintenance",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a connected target",
-      "operationId": "startTargetSignIn",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a connected target with a claude sign-in awaiting its code",
-      "operationId": "cancelTargetSignIn",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a connected target with a claude sign-in awaiting its code",
-      "operationId": "getTargetSignIn",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a connected target with a claude sign-in awaiting its code",
-      "operationId": "submitTargetSignInCode",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a connected target with leases",
-      "operationId": "listLeases",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a connected target with leases",
-      "operationId": "listTargets",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a declared target",
-      "operationId": "getTargetHealth",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a declared target",
-      "operationId": "listTargets",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a declared target",
-      "operationId": "patchTarget",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a quarantined target",
-      "operationId": "greenlightTarget",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a quarantined target",
-      "operationId": "listTargets",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a registered runner",
-      "operationId": "rotateTargetRegistrationToken",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a running release lease",
-      "operationId": "getTargetCapacity",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target in maintenance",
-      "operationId": "addTargetMaintenanceSchedule",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target in maintenance",
-      "operationId": "clearTargetMaintenance",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target in maintenance",
-      "operationId": "listTargetMaintenanceSchedules",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target sized by its memory",
-      "operationId": "patchTarget",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target sized by its memory",
-      "operationId": "recalculateTargetSlots",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target with a maintenance schedule",
-      "operationId": "listTargetMaintenanceSchedules",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target with a maintenance schedule",
-      "operationId": "listTargets",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target with its own memory reserve",
-      "operationId": "listTargets",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target with its own memory reserve",
-      "operationId": "patchTarget",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target without a node mirror",
-      "operationId": "patchTarget",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target without a node mirror",
-      "operationId": "resetTargetNodeMirror",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target without an artifacts mirror",
-      "operationId": "patchTarget",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target without an artifacts mirror",
-      "operationId": "resetTargetNodeMirror",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target without an image mirror",
-      "operationId": "patchTarget",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target without an image mirror",
-      "operationId": "resetTargetNodeMirror",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "no target",
-      "operationId": "createTarget",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "no target",
-      "operationId": "listTargets",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/targets"
-    }
-  ],
-  "src/app/routes/system/terminals/[id]/system-terminal.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "system/terminals/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/terminals/:id"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "an open exec terminal",
-      "operationId": "getTerminal",
-      "route": "system/terminals/:id"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "system/terminals/:id"
-    }
-  ],
-  "src/app/routes/toggles/[slug]/toggle.page.browser.spec.ts": [
-    {
-      "provider": "qits-idp-service",
-      "state": "an admin signed in to the CLI",
-      "operationId": "listUserSubjects",
-      "route": "toggles/:slug"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "toggles/:slug"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "toggles/:slug"
-    },
-    {
-      "provider": "qits-toggles-service",
-      "state": "a toggle has an open removal ticket, asked by an admin",
-      "operationId": "getToggle",
-      "route": "toggles/:slug"
-    },
-    {
-      "provider": "qits-toggles-service",
-      "state": "a toggle is declared, asked by an admin",
-      "operationId": "getToggle",
-      "route": "toggles/:slug"
-    },
-    {
-      "provider": "qits-toggles-service",
-      "state": "a toggle is declared, asked by an admin",
-      "operationId": "putToggleRules",
-      "route": "toggles/:slug"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "toggles/:slug"
-    }
-  ],
-  "src/app/routes/toggles/toggles.page.browser.spec.ts": [
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "toggles"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "toggles"
-    },
-    {
-      "provider": "qits-toggles-service",
-      "state": "a toggle has an open removal ticket, asked by an admin",
-      "operationId": "getToggles",
-      "route": "toggles"
-    },
-    {
-      "provider": "qits-toggles-service",
-      "state": "a toggle is declared, asked by an admin",
-      "operationId": "getToggles",
-      "route": "toggles"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "toggles"
     }
   ],
   "src/app/routes/workspaces/[slotId]/workspace-slot.page.browser.spec.ts": [

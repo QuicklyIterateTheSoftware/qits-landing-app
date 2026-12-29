@@ -3,13 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page } from 'vitest/browser';
-import { goldenMaster } from '../../../../../../../../testing/browser/golden-master';
+import { goldenMaster } from '../../../../../../testing/browser/golden-master';
 import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
+} from '../../../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 
 /**
  * Screenshots of a work item's refinement room (qits-3086) inside the shell (`openRoute`), answered
@@ -64,7 +64,7 @@ describe('RefinementRoomPage (screenshots)', () => {
   async function shown(room: string, query = '') {
     await page.viewport(1140, 900);
     const opened = await openRoute(
-      (project) => `/projects/${project.slug}/work/detail/${ID}/refinement${query}`,
+      (project) => `/work/detail/${ID}/refinement${query}`,
       { work: WORK },
     );
     await answer('/projects/api/work/archetypes', 'the archetype registry', 'listWorkArchetypes');
@@ -202,7 +202,7 @@ describe('RefinementRoomPage (screenshots)', () => {
     await leftFor(opened);
     expect(reached()).toEqual(['switch-refinement-tab:open']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/work/detail/${ID}/refinement?tab=designs`,
+      `/work/detail/${ID}/refinement?tab=designs`,
     );
   });
 
@@ -212,7 +212,7 @@ describe('RefinementRoomPage (screenshots)', () => {
     await view.getByRole('link', { name: ID, exact: true }).first().click();
     await leftFor(opened);
     expect(reached()).toEqual(['leave-refinement-room:item']);
-    expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/work/detail/${ID}`);
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${ID}`);
   });
 
   it('open-refinement-peer room: a room of the project opens its Chat', async () => {
@@ -225,7 +225,7 @@ describe('RefinementRoomPage (screenshots)', () => {
     await leftFor(opened);
     expect(reached()).toEqual(['open-refinement-peer:room']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/work/detail/${qualifiedId}/refinement?tab=chat`,
+      `/work/detail/${qualifiedId}/refinement?tab=chat`,
     );
   });
 });

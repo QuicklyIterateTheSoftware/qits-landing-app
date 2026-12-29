@@ -90,7 +90,7 @@ describe('AgentStatus', () => {
     });
     const link = element.querySelector('a[data-action]');
     expect(link?.textContent?.trim()).toBe('Open item');
-    expect(link?.getAttribute('href')).toBe('/projects/nodes/work/detail/nodes-32');
+    expect(link?.getAttribute('href')).toBe('/work/detail/nodes-32');
   });
 
   it('opens the request and the step of another project in that project (qits-5404)', () => {
@@ -106,11 +106,11 @@ describe('AgentStatus', () => {
       );
     };
     const request = { subjectKind: 'RELEASE_REQUEST', subjectQualifiedId: 'nctrl-rr-7' };
-    const nodes = '/projects/nodes/releases/requests/nctrl-rr-7';
+    const nodes = '/releases/requests/nctrl-rr-7';
     expect(hrefs({ ...request, subjectProjectSlug: 'nodes' })).toEqual([nodes, nodes]);
     // Its id does not name its project, so nothing links while the wait does not say it.
     expect(hrefs({ ...request, subjectProjectSlug: null })).toEqual([undefined, undefined]);
-    const step = '/projects/nodes/releases/builds/42';
+    const step = '/releases/builds/42';
     expect(hrefs({ subjectKind: 'CI_RUN', subjectRef: '42', subjectProjectSlug: 'nodes' })).toEqual(
       [step, step],
     );

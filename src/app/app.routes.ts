@@ -250,7 +250,7 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * and fragment kept (qits-2567). A function, not a string: the server renderer resolves a string
  * `redirectTo` on its own, and for a route path of more than one segment it joins the target to
  * the route's parent and leaves its `:param`s as they are, so `projects/:slug/agents` answered
- * `/projects/qits/releases/agents`. A function runs in the router on both sides.
+ * `/projects/qits/agents`. A function runs in the router on both sides.
  */
 export function movedTo(path: string): RedirectFunction {
   return ({ params, queryParams, fragment }) =>

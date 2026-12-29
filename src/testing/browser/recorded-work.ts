@@ -16,8 +16,8 @@ import { workListReads } from './work-reads';
  * `ticket-card`, `work-list` and its items): the work is real, built by the app from
  * qits-projects' golden masters.
  *
- * The spec routes `projects/:slug/:view/:qualifiedId` to a small host component. The host reads
- * the open project's work through `SelectedWork`, as the work section's pages do, and draws the
+ * The spec routes `work/:view/:qualifiedId` to a small host component. The host reads
+ * the chosen project's work through `SelectedWork`, as the work section's pages do, and draws the
  * one top-level node whose qualified id the URL names ({@link nodeOf}), or the whole tree. {@link openRecordedWork}
  * navigates there and answers every request with a recording: the project list from "a project
  * exists", the work from the case's state, and
@@ -46,7 +46,7 @@ export function routedQualifiedId(): string | null {
 }
 
 /**
- * Opens `/projects/<recorded slug>/<view>/<qualifiedId>` and answers the project list, then the
+ * Opens `/work/<view>/<qualifiedId>?project=<recorded slug>` and answers the project list, then the
  * project's work from `state`. Returns the host's element, its width fixed by the host.
  */
 export async function openRecordedWork(
@@ -58,7 +58,7 @@ export async function openRecordedWork(
   const list = await goldenMaster('a project exists', 'listProjects');
   const project = list.entries[0].project;
   const harness = await RouterTestingHarness.create();
-  const navigated = harness.navigateByUrl(`/projects/${project.slug}/${view}/${qualifiedId}`);
+  const navigated = harness.navigateByUrl(`/work/${view}/${qualifiedId}?project=${project.slug}`);
   await settle();
   http.expectOne('/projects/api/projects').flush(list);
   await navigated;
@@ -101,7 +101,7 @@ export async function answerWrapperClosings(
 ): Promise<boolean> {
   TestBed.tick();
   await settle();
-  const asked = http.match(`/projects/api/projects/${projectId}/wrapper-closings`);
+  const asked = http.match(`/projects/api/wrapper-closings?project=${projectId}`);
   if (!asked.length) return false;
   const closings = await goldenMaster(WRAPPER_CLOSINGS, 'listWrapperClosings');
   for (const request of asked) request.flush(closings);

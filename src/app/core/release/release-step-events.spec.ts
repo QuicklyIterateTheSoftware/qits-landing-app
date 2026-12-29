@@ -7,7 +7,7 @@ import {
 } from './release-step-events';
 
 const event = (name: string, payload: object) => ({ name, payload: JSON.stringify(payload) });
-const PROJECT = 'qits';
+const PROJECT = ['qits'];
 
 describe('release step events', () => {
   it('asks for each event with and without the shadow prefix', () => {

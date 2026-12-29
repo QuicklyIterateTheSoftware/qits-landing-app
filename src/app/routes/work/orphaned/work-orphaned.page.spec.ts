@@ -5,11 +5,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { filter, Subject } from 'rxjs';
-import { client as projectsClient } from '../../../../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
+import { client as projectsClient } from '../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
-import { goldenMaster } from '../../../../../../testing/golden-masters';
+import { goldenMaster } from '../../../../testing/golden-masters';
 import { WorkOrphanedPage } from './work-orphaned.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -17,7 +17,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const LIST = goldenMaster('a project exists', 'listProjects');
 const PROJECT = LIST.entries[0].project;
-const ORPHANED = `/projects/api/projects/${PROJECT.slug}/work/orphaned`;
+const ORPHANED = `/projects/api/work/orphaned?project=${PROJECT.slug}`;
 const RECORDED = goldenMaster('a project with orphaned work', 'listOrphanedWork');
 const NONE = { entities: [] };
 const NOT_KNOWN = 'qits-idp does not answer, so it is not known which work is orphaned. Try again.';
@@ -55,7 +55,7 @@ describe('WorkOrphanedPage', () => {
   /** The page as it opens, before the project list is answered. */
   async function open() {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl(`/projects/${PROJECT.slug}/work/orphaned`);
+    await harness.navigateByUrl(`/work/orphaned?project=${PROJECT.slug}`);
     const element = harness.routeNativeElement as HTMLElement;
     const settled = async () => {
       TestBed.tick();
@@ -125,7 +125,7 @@ describe('WorkOrphanedPage', () => {
       [`${unseen.qualifiedId} ${unseen.title}`, ...facts('old-helper')],
     ]);
     expect(page.links()).toEqual(
-      [seen, unseen].map((item) => `/projects/${PROJECT.slug}/work/detail/${item.qualifiedId}`),
+      [seen, unseen].map((item) => `/work/detail/${item.qualifiedId}`),
     );
     expect(page.none()).toBe(false);
     expect(page.alert()).toBeUndefined();

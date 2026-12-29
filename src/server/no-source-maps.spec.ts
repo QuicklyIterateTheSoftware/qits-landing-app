@@ -54,7 +54,7 @@ describe('noSourceMaps', () => {
   });
 
   it('keeps the app for a deep link', async () => {
-    const response = await fetch(`${base}/projects/qits/work`);
+    const response = await fetch(`${base}/work?project=qits`);
     expect(response.status).toBe(200);
     expect(await response.text()).toContain('<app-root>');
   });

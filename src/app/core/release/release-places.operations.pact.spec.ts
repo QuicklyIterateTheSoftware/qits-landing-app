@@ -1,3 +1,4 @@
+import { mergedDoors } from '../../../testing/merged-doors';
 import { PLATFORM_ID } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -8,13 +9,11 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { client as releaseClient } from '../../api/release/client.gen';
 import { provideHeyApiClient } from '../../api/release/client/client.gen';
-import {
-  heldBy,
-  isRecorded,
-  releaseGoldenMasters as masters,
-} from '../../../testing/golden-masters';
+import { heldBy, isRecorded, releaseGoldenMasters } from '../../../testing/golden-masters';
 import { assertPactPart } from '../../../testing/pact-part';
 import { RELEASE_REQUEST_PLACES } from './release-places.operations';
+
+const masters = mergedDoors(releaseGoldenMasters);
 
 /**
  * The places' part of `pacts/qits-landing-app_qits-release-service.json` (qits-5566,
@@ -79,8 +78,7 @@ describe.skipIf(!requests)(
         releaseClient.setConfig({ baseUrl: server.url });
         const { data, error } = await TestBed.runInInjectionContext(() =>
           RELEASE_REQUEST_PLACES.fetch({
-            path: { projectId: recorded.params['projectId'] },
-            query: { requests: requests ?? '' },
+            query: { project: [recorded.params['projectId']], requests: requests ?? '' },
           }),
         );
         expect(error).toBeUndefined();

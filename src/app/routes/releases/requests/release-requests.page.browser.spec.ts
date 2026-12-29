@@ -3,16 +3,16 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page } from 'vitest/browser';
-import type { ListProjectReleaseRequestsResponses } from '../../../../../api/release';
-import { answerActingAgents } from '../../../../../../testing/browser/acting-agents';
-import { goldenMaster } from '../../../../../../testing/browser/golden-master';
+import type { ListProjectReleaseRequestsResponses } from '../../../api/release';
+import { answerActingAgents } from '../../../../testing/browser/acting-agents';
+import { goldenMaster } from '../../../../testing/browser/golden-master';
 import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../testing/browser/app-route';
-import type { ReleaseRequestList } from '../../../../../../testing/browser/release-requests';
-import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
+} from '../../../../testing/browser/app-route';
+import type { ReleaseRequestList } from '../../../../testing/browser/release-requests';
+import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 /**
  * Screenshots of the Release Requests page inside the shell (`openRoute`), answered with
@@ -48,7 +48,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     // As wide as the page was, plus the sidebar; tall enough for every row, as the shell shows
     // only what is in the viewport.
     await page.viewport(1140, 1000);
-    const opened = await openRoute((project) => `/projects/${project.slug}/releases/requests`, {
+    const opened = await openRoute((project) => `/releases/requests?project=${project.slug}`, {
       releaseRequests,
     });
     await opened.settled();
@@ -99,7 +99,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-listed-release-request:request']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/requests/csa-rr-3`,
+      `/releases/requests/csa-rr-3`,
     );
   });
 
@@ -119,7 +119,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-listed-release-request:queuedBehind']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/requests/csa-rr-1`,
+      `/releases/requests/csa-rr-1`,
     );
   });
 
@@ -142,7 +142,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     expect(fired()).toEqual(['open-listed-release-request:attention']);
     const url = TestBed.inject(Router).url;
     expect(url).toMatch(
-      new RegExp(`^/projects/${opened.project.slug}/releases/requests/csa-rr-2#.+`),
+      new RegExp(`^/releases/requests/csa-rr-2#.+`),
     );
     expect(url).toBe(href);
   });
@@ -162,7 +162,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     await view.getByRole('link', { name: 'qits-13', exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-listed-release-request:workItem']);
-    expect(TestBed.inject(Router).url).toBe('/projects/qits/work/detail/qits-13');
+    expect(TestBed.inject(Router).url).toBe('/work/detail/qits-13');
   });
 
   /** The page of a request agents acted on, each agent named by qits-workspaces' recording of it. */
@@ -201,7 +201,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
   // read is left to the spec and answered with that recording, as it is.
   it('shows where an open request runs and what it does there', async () => {
     await page.viewport(1140, 1000);
-    const opened = await openRoute((project) => `/projects/${project.slug}/releases/requests`, {
+    const opened = await openRoute((project) => `/releases/requests?project=${project.slug}`, {
       releaseRequests: 'unanswered',
     });
     const answer = await goldenMaster<ListProjectReleaseRequestsResponses[200]>(
@@ -210,7 +210,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
       'qits-release',
     );
     for (const read of http.match(
-      `/release/api/projects/${opened.project.slug}/release-requests`,
+      `/release/api/release-requests?project=${opened.project.slug}`,
     )) {
       read.flush(answer);
     }
@@ -245,7 +245,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
   // How many tests the step a request runs ran so far (qits-5228), from qits-release's recording.
   it('counts the tests of the step an open request runs', async () => {
     await page.viewport(1140, 1000);
-    const opened = await openRoute((project) => `/projects/${project.slug}/releases/requests`, {
+    const opened = await openRoute((project) => `/releases/requests?project=${project.slug}`, {
       releaseRequests: 'unanswered',
     });
     const answer = await goldenMaster<ListProjectReleaseRequestsResponses[200]>(
@@ -254,7 +254,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
       'qits-release',
     );
     for (const read of http.match(
-      `/release/api/projects/${opened.project.slug}/release-requests`,
+      `/release/api/release-requests?project=${opened.project.slug}`,
     )) {
       read.flush(answer);
     }
@@ -287,7 +287,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
           .toMatchScreenshot('loading', { kind: 'PENDING' });
       }
       for (const read of http.match(
-        `/release/api/projects/${opened.project.slug}/release-requests`,
+        `/release/api/release-requests?project=${opened.project.slug}`,
       )) {
         read.flush(null, { status: 500, statusText: 'Server Error' });
       }
@@ -312,7 +312,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
   // golden master and the real CSS classes. At this width the shell folds its sidebar away.
   it('keeps a long unbroken item word on screen at 390px (qits-1864)', async () => {
     await page.viewport(390, 844);
-    const opened = await openRoute((project) => `/projects/${project.slug}/releases/requests`, {
+    const opened = await openRoute((project) => `/releases/requests?project=${project.slug}`, {
       releaseRequests: 'dependency bump',
     });
     const item = opened.page.querySelector('[data-item]')!;

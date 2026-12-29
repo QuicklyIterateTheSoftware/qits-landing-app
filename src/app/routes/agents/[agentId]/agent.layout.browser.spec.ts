@@ -144,7 +144,7 @@ describe('AgentLayout (screenshots)', () => {
     await expect.element(view.getByRole('heading', { name: `Agent ${ITEM}` })).toBeVisible();
     await expect
       .element(view.getByRole('link', { name: ITEM }))
-      .toHaveAttribute('href', `/projects/${project.slug}/work/detail/${ITEM}`);
+      .toHaveAttribute('href', `/work/detail/${ITEM}`);
     await expect.element(view).not.toMatchTextContent('waiting on you');
     await expect
       .element(view.getByRole('link', { name: `ws-${slot}` }))
@@ -184,7 +184,7 @@ describe('AgentLayout (screenshots)', () => {
     await page.elementLocator(layoutOf(opened)).getByRole('link', { name: ITEM }).click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-agent-item:open']);
-    expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/work/detail/${ITEM}`);
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${ITEM}`);
   });
 
   it('open-agent-workspace open: the agent’s workspace opens the slot’s page', async () => {

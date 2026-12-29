@@ -547,7 +547,7 @@ describe('ReleaseChangesView', () => {
     const panel = message.querySelector('[role="tooltip"]')!;
     expect(panel.textContent).toContain(ticket.title);
     expect(panel.querySelector('a')?.getAttribute('href')).toBe(
-      `/projects/${slug}/work/detail/${ticket.qualifiedId}`,
+      `/work/detail/${ticket.qualifiedId}`,
     );
     // The panel is in the DOM (for aria-describedby); without it, the text is the message.
     const shown = message.cloneNode(true) as Element;
@@ -671,7 +671,7 @@ describe('ReleaseChangesView', () => {
       http.expectOne(CHANGES).flush(releaseChanges([], { baseTag: '2026.1.1' }));
       await steps(2);
       const link = () => element.querySelector('[data-lede] a')?.getAttribute('href');
-      expect(link()).toBe('/projects/contract/releases/requests/csa-rr-9');
+      expect(link()).toBe('/releases/requests/csa-rr-9');
       fixture.componentRef.setInput('repo', 'contract-suite-app');
       await steps(1);
       expect(link()).toBe(

@@ -1,3 +1,4 @@
+import { mergedDoors } from '../../../testing/merged-doors';
 import { PLATFORM_ID } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -15,7 +16,7 @@ import {
   NEEDS_STATE,
   NEEDS_STATES,
   RELEASE_NEEDS_STATE,
-  projectsGoldenMasters as masters,
+  projectsGoldenMasters,
 } from '../../../testing/golden-masters';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import { numericPriority } from '../../../testing/numeric-priority';
@@ -34,9 +35,11 @@ import {
 } from './work-queries';
 import { keptBy, narrowedTo, wireQuery } from '../../../testing/project-work';
 
+const masters = mergedDoors(projectsGoldenMasters);
+
 /**
  * The project work operations' part of qits-landing-app's pact with qits-projects-goservice (epics
- * qits-112, qits-965; `project-work.operations.ts`, qits-2146): `PROJECT_WORK` (`listProjectWork`)
+ * qits-112, qits-965; `project-work.operations.ts`, qits-2146): `PROJECT_WORK` (`listWork`)
  * and the finish, drop and schedule moves through `MOVE_WORK`
  * (`setWorkStatus`, `work.operations.ts`), in the same file as the other operations'
  * (`pacts/qits-landing-app_qits-projects-goservice.json`, see `src/testing/pact-part.ts`). Every
@@ -70,7 +73,7 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
  * `OPEN_ISSUES`, `MOVE_WORK`; qits-2146).
  */
 const OPERATIONS: readonly OwnedOperation[] = [
-  { operationId: 'listProjectWork', interactions: ['show-project-work-board', 'show-open-work'] },
+  { operationId: 'listWork', interactions: ['show-project-work-board', 'show-open-work'] },
   {
     operationId: 'setWorkStatus',
     interactions: ['finish-epic', 'drop-work-item', 'schedule-work'],
@@ -134,7 +137,7 @@ const cut = (entity: Entity, like: Entity): Entity =>
   Object.fromEntries(Object.keys(like).map((key) => [key, entity[key]]));
 
 /**
- * Loosens what the committed pact asks of `listProjectWork` (epic qits-1899), between the mock
+ * Loosens what the committed pact asks of `listWork` (epic qits-1899), between the mock
  * server answering (with the real recording) and `assertPactPart`:
  *
  * - **No CAMPAIGN example.** Wherever an `entities` example element is a CAMPAIGN (the "… in
@@ -149,7 +152,7 @@ const cut = (entity: Entity, like: Entity): Entity =>
 function openEndedWork(generated: string): void {
   const written = JSON.parse(readFileSync(generated, 'utf8')) as WrittenPact;
   for (const interaction of written.interactions) {
-    if (interaction.comments?.references?.['qits-call']?.operationId !== 'listProjectWork') {
+    if (interaction.comments?.references?.['qits-call']?.operationId !== 'listWork') {
       continue;
     }
     const state = interaction.providerStates?.[0]?.name ?? '';
@@ -160,7 +163,7 @@ function openEndedWork(generated: string): void {
     const rule = rules['$.entities'];
     const contains = rule?.matchers.find((m) => m.match === 'arrayContains');
     const recorded = masters
-      .body<{ entities: Entity[] }>(state, 'listProjectWork')
+      .body<{ entities: Entity[] }>(state, 'listWork')
       .entities.filter((e) => e['archetype'] !== 'CAMPAIGN');
     for (let i = examples.length - 1; i >= 0; i--) {
       const example = examples[i];
@@ -304,14 +307,13 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-const projectOf = (state: string) =>
-  masters.operation(state, 'listProjectWork').params['projectId'];
+const projectOf = (state: string) => masters.operation(state, 'listWork').params['projectId'];
 
 /** `state`'s project work, read as `WorkStore.load` read it, or narrowed by `query` (qits-5108). */
 async function workOf(url: string, state: string, query?: WorkQuery) {
   const project = projectOf(state);
   const { data, error } = await at(url, () =>
-    PROJECT_WORK.fetch(query ? { path: { project }, query } : { path: { project } }),
+    PROJECT_WORK.fetch({ query: { order: 'tree', ...query, project: [project] } }),
   );
   expect(error).toBeUndefined();
   return data?.entities ?? [];
@@ -380,7 +382,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the project work op
   // the entities' shapes differ, so the count is the provider's business).
   it.each(OPEN_READS)('show-open-work: %o in %s', (query, state) =>
     givenOpen(query, state).executeTest(async (server) => {
-      const recorded = masters.body<{ entities: WorkEntry[] }>(state, 'listProjectWork').entities;
+      const recorded = masters.body<{ entities: WorkEntry[] }>(state, 'listWork').entities;
       expect(recorded.filter(keptBy(wireQuery(query))).length).toBeLessThan(recorded.length);
       const entries = await workOf(server.url, state, query);
       expect(entries.length).toBeGreaterThan(0);
@@ -449,7 +451,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the project work op
   // What an item needs (epic qits-1899): a ticket needing another ticket, not met, beside the work
   // it needs. Recorded by qits-projects from 2026.1106.140436 on: until the pin reaches it, the test
   // skips itself and the committed pact holds no such interaction.
-  it.skipIf(!isRecorded(NEEDS_STATE, 'listProjectWork'))(
+  it.skipIf(!isRecorded(NEEDS_STATE, 'listWork', masters))(
     'show-project-work-board: the needs of a ticket that needs another',
     () =>
       given('show-project-work-board', NEEDS_STATE).executeTest(async (server) => {

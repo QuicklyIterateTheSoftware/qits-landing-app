@@ -14,7 +14,6 @@ const ITEM_ID = '00000000-0000-4000-8000-000000000011';
 
 /** The shapes of state `a project with agents needing attention`, inline. */
 const ctx: WaitContext = {
-  slug: 'contract',
   releaseRequests: [
     {
       id: REQUEST_ID,
@@ -85,13 +84,13 @@ describe('agent attention', () => {
     it('matches the request by its qualified id too, and falls back to the listing’s state', () => {
       const byQualifiedId = { ...requestWait, subjectRef: undefined };
       expect(waitSubject(byQualifiedId, ctx).state).toBe('RELEASED');
-      const unknown = waitSubject(requestWait, { slug: 'contract' });
+      const unknown = waitSubject(requestWait, {});
       expect(unknown.state).toBe('FINALIZED');
       expect(unknown.gates).toEqual([]);
       expect(unknown.id).toBe('contract-qits-rr-368');
       const unresolved = waitSubject(
         { ...requestWait, subjectQualifiedId: undefined },
-        { slug: 'contract' },
+        {},
       );
       expect(unresolved.text).toBe('release request contract-qits-rr-368 to end');
       expect(unresolved.id).toBeNull();
@@ -105,7 +104,7 @@ describe('agent attention', () => {
         id: RUN_ID,
         project: null,
       });
-      expect(waitSubject(runWait, { slug: 'contract' }).id).toBe(RUN_ID);
+      expect(waitSubject(runWait, {}).id).toBe(RUN_ID);
     });
 
     it('links a work item to its page, with the open project’s status', () => {
@@ -116,7 +115,7 @@ describe('agent attention', () => {
         id: 'contract-5',
         project: 'contract',
       });
-      expect(waitSubject(itemWait, { slug: 'contract' }).state).toBe('IMPLEMENTING');
+      expect(waitSubject(itemWait, {}).state).toBe('IMPLEMENTING');
     });
 
     it('links an item’s comments to the item, resolving it from the open project’s work', () => {
@@ -134,7 +133,7 @@ describe('agent attention', () => {
     });
 
     it('says the subject’s own project, whichever is open (qits-5418)', () => {
-      const none: WaitContext = { slug: '' };
+      const none: WaitContext = {};
       const of = (wait: WaitLike, subjectProjectSlug: string | null, context = none) =>
         waitSubject({ ...wait, subjectProjectSlug }, context).project;
       expect(of(requestWait, 'ledger', ctx)).toBe('ledger');
@@ -144,7 +143,7 @@ describe('agent attention', () => {
       expect(of(itemWait, null)).toBe('contract');
       expect(of(commentsWait, null, ctx)).toBe('contract');
       expect(of(requestWait, null)).toBeNull();
-      expect(of(requestWait, null, { slug: 'another', releaseRequests: [] })).toBeNull();
+      expect(of(requestWait, null, { releaseRequests: [] })).toBeNull();
       expect(of(runWait, null, ctx)).toBeNull();
     });
 

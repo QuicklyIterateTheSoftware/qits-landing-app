@@ -132,7 +132,7 @@ describe('ObservabilityErrorPage (screenshots)', () => {
         .element(tickets.getByRole('link', { name: 'contract-00000001-1' }))
         .toHaveAttribute(
           'href',
-          `/projects/${opened.project.slug}/work/detail/contract-00000001-1`,
+          `/work/detail/contract-00000001-1`,
         );
       await expect.element(tickets).toMatchTextContent('Export answers 500 for an empty quarter');
       await expect.element(tickets).toMatchTextContent('reported');
@@ -231,7 +231,7 @@ describe('ObservabilityErrorPage (screenshots)', () => {
       'open-error-issue-ticket:open',
     ]);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/work/detail/contract-00000001-1`,
+      `/work/detail/contract-00000001-1`,
     );
   });
 

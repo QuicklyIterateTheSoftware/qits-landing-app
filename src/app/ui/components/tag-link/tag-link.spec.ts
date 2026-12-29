@@ -39,7 +39,7 @@ describe('TagLink', () => {
   it('links its label to the given exit, marked with it, and names its description', () => {
     const { link } = render();
     expect(link.textContent?.trim()).toBe('Workspace');
-    expect(link.getAttribute('href')).toBe('/projects/qits/work/detail/qits-111/agent');
+    expect(link.getAttribute('href')).toBe('/work/detail/qits-111/agent');
     expect(link.dataset['qitsOutcome']).toBe('ui-spec:agent');
     expect(link.getAttribute('aria-describedby')).toBe('preview');
   });

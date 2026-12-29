@@ -71,7 +71,7 @@ describe('EpicListItem (screenshots)', () => {
       providers: [
         provideRouter([
           ...WORK_LINK_TARGETS,
-          { path: 'projects/:slug/:view/:qualifiedId', component: OneEpic },
+          { path: 'work/:view/:qualifiedId', component: OneEpic },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -205,7 +205,7 @@ describe('EpicListItem (screenshots)', () => {
     await shown('backlog', TASKS_EVERY_STATUS, 'contract-00000001-1', 'Epic in flight');
     const link = page.getByRole('link', { name, exact: true });
     const { url, reached } = await follow(link, { keyboard });
-    expect(url).toBe(`/projects/contract-00000001/work/detail/${qualifiedId}`);
+    expect(url).toBe(`/work/detail/${qualifiedId}`);
     expect(reached).toEqual([outcome]);
   });
 });

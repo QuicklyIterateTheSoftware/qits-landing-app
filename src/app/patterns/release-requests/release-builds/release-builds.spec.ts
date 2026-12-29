@@ -204,7 +204,7 @@ describe('ReleaseBuilds', () => {
     );
     const steps = recorded.folds![0].pipelines![0].jobs!.flatMap((job) => job.steps ?? []);
     expect(links.map((link) => link.getAttribute('href'))).toEqual(
-      steps.map((step) => `/projects/qits/releases/builds/${step.id}`),
+      steps.map((step) => `/releases/builds/${step.id}`),
     );
     expect(links[0].getAttribute('title')).toBe(`Step ${steps[0].id}: its terminal output`);
   });

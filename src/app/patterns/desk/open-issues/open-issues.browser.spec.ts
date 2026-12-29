@@ -113,7 +113,7 @@ describe('OpenIssues (screenshots)', () => {
       .expectOne('/projects/api/projects')
       .flush(await goldenMaster('a project exists', 'listProjects'));
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/contract-00000001/work/detail/${issue.qualifiedId}`,
+      `/work/detail/${issue.qualifiedId}`,
     );
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-open-issue:issue',

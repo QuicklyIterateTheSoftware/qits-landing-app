@@ -76,7 +76,7 @@ describe('TicketListItem (screenshots)', () => {
       providers: [
         provideRouter([
           ...WORK_LINK_TARGETS,
-          { path: 'projects/:slug/:view/:qualifiedId', component: OneTicket },
+          { path: 'work/:view/:qualifiedId', component: OneTicket },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -144,7 +144,7 @@ describe('TicketListItem (screenshots)', () => {
   it('open-ticket-list-item open: the title opens the ticket’s page', async () => {
     await shown('backlog', EVERY_STATUS, 'contract-00000001-2', 'Reported ticket');
     const { url, reached } = await follow(page.getByRole('link', { name: 'Reported ticket' }));
-    expect(url).toBe('/projects/contract-00000001/work/detail/contract-00000001-2');
+    expect(url).toBe('/work/detail/contract-00000001-2');
     expect(reached).toEqual(['open-ticket-list-item:open']);
   });
 
@@ -165,7 +165,7 @@ describe('TicketListItem (screenshots)', () => {
   it('open-closing-request open: the closing line opens its wrapper release request', async () => {
     await shown('acceptance', WRAPPER_CLOSINGS, 'contract-00000001-2', 'Riding a pending');
     const { url, reached } = await follow(page.getByRole('link', { name: REQUEST }));
-    expect(url).toBe(`/projects/contract-00000001/releases/requests/${REQUEST}`);
+    expect(url).toBe(`/releases/requests/${REQUEST}`);
     expect(reached).toEqual(['open-closing-request:open']);
   });
 });

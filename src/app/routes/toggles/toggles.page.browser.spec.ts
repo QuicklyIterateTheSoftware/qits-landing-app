@@ -97,7 +97,7 @@ describe('TogglesPage (screenshots)', () => {
     await expect.element(table).toMatchTextContent('1 Jan 2026 00:00:00Z');
     await expect
       .element(table.getByRole('link', { name: 'qits-1' }))
-      .toHaveAttribute('href', '/projects/qits/work/detail/qits-1');
+      .toHaveAttribute('href', '/work/detail/qits-1');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('removal-ticket', { kind: 'DATA' });

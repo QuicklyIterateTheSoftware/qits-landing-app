@@ -66,7 +66,7 @@ describe('releaseRequestIdToQualifiedId', () => {
     await settle();
     if (body) {
       http
-        .expectOne(`/release/api/projects/qits/release-requests/${id}`)
+        .expectOne(`/release/api/release-requests/${id}`)
         .flush(body, { status, statusText: String(status) });
     }
     await navigation;
@@ -76,8 +76,8 @@ describe('releaseRequestIdToQualifiedId', () => {
 
   it('replaces the uuid of an old link with the qualified id, the tab kept', async () => {
     configure();
-    expect(await open(`/projects/qits/releases/requests/${id}?tab=commits`, answer)).toBe(
-      `/projects/qits/releases/requests/${qualifiedId}?tab=commits`,
+    expect(await open(`/releases/requests/${id}?tab=commits`, answer)).toBe(
+      `/releases/requests/${qualifiedId}?tab=commits`,
     );
   });
 
@@ -91,22 +91,22 @@ describe('releaseRequestIdToQualifiedId', () => {
   it('leaves no entry with the uuid to go back to', async () => {
     configure();
     await open('/start');
-    await open(`/projects/qits/releases/requests/${id}`, answer);
+    await open(`/releases/requests/${id}`, answer);
     const location = TestBed.inject(Location);
-    expect(location.path()).toBe(`/projects/qits/releases/requests/${qualifiedId}`);
+    expect(location.path()).toBe(`/releases/requests/${qualifiedId}`);
     location.back();
     expect(location.path()).toBe('/start');
   });
 
   it('asks nothing for a qualified id', async () => {
     configure();
-    const url = `/projects/qits/releases/requests/${qualifiedId}`;
+    const url = `/releases/requests/${qualifiedId}`;
     expect(await open(url)).toBe(url);
   });
 
   it('leaves the address alone when the project has no such request, or the read fails', async () => {
     configure();
-    const url = `/projects/qits/releases/requests/${id}`;
+    const url = `/releases/requests/${id}`;
     expect(await open(url, { message: 'none' }, 404)).toBe(url);
     await open('/start');
     expect(await open(url, { message: 'down' }, 500)).toBe(url);
@@ -114,7 +114,7 @@ describe('releaseRequestIdToQualifiedId', () => {
 
   it('asks nothing on the server, which has no session', async () => {
     configure('server');
-    const url = `/projects/qits/releases/requests/${id}`;
+    const url = `/releases/requests/${id}`;
     expect(await open(url)).toBe(url);
   });
 });

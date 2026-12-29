@@ -192,7 +192,7 @@ describe('ProjectCard (screenshots)', () => {
     const card = await shown('a repository with counted lines', undefined, false);
     await userEvent.click(card.getByRole('link', { name: /^Work/ }).getByText('3'));
     await settle();
-    expect(TestBed.inject(Router).url).toBe(`/projects/${project.slug}/work`);
+    expect(TestBed.inject(Router).url).toBe(`/work?project=${project.slug}`);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-project-card:work',
     ]);

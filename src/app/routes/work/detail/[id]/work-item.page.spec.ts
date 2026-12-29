@@ -1,14 +1,14 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { client as idpClient } from '../../../../../../api/idp/client.gen';
+import { client as idpClient } from '../../../../api/idp/client.gen';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
-import { client as projectsClient } from '../../../../../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../../../../../api/projects/client/client.gen';
-import { client as workspacesClient } from '../../../../../../api/workspaces/client.gen';
+import { client as projectsClient } from '../../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
+import { client as workspacesClient } from '../../../../api/workspaces/client.gen';
 import {
   DomainEvents,
   EVENT_SOURCE,
@@ -16,13 +16,13 @@ import {
   type DomainEvent,
   type EventSourceLike,
 } from '$core/events/domain-events';
-import { testWorkLink } from '../../../../../../../testing/work-link';
+import { testWorkLink } from '../../../../../testing/work-link';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import {
   goldenMaster,
   workspacesGoldenMaster,
   workspacesGoldenMasters,
-} from '../../../../../../../testing/golden-masters';
+} from '../../../../../testing/golden-masters';
 import {
   answerAgents,
   assigneeField,
@@ -30,7 +30,7 @@ import {
   openAssignees,
   USERS,
   USERS_URL,
-} from '../../../../../../../testing/assignee-picker';
+} from '../../../../../testing/assignee-picker';
 import { WorkItemPage } from './work-item.page';
 import {
   answerProjectWork,
@@ -38,7 +38,7 @@ import {
   flushEach,
   flushProjectWork,
   readsProjectWork,
-} from '../../../../../../../testing/project-work';
+} from '../../../../../testing/project-work';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -206,7 +206,7 @@ describe('WorkItemPage', () => {
     const entity = work.entities.find((e: { title: string }) => e.title === title);
     const harness = await RouterTestingHarness.create();
     const navigated = harness.navigateByUrl(
-      `/projects/${project.slug}/work/detail/${entity.qualifiedId}`,
+      `/work/detail/${entity.qualifiedId}`,
     );
     await settle();
     http.expectOne('/projects/api/projects').flush(list);
@@ -267,14 +267,14 @@ describe('WorkItemPage', () => {
     expect(facts()).toBe('Closes once its release lands');
     const project = goldenMaster('a project exists', 'listProjects').entries[0].project;
     http
-      .expectOne(`/projects/api/projects/${project.slug}/wrapper-closings`)
+      .expectOne(`/projects/api/wrapper-closings?project=${project.slug}`)
       .flush(goldenMaster(state, 'listWrapperClosings'));
     await settle();
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
     expect(facts()).toBe('Closes with contract-00000001-contract-00000001-rr-1, pending');
     expect(element.querySelector('app-wrapper-closing a')?.getAttribute('href')).toBe(
-      `/projects/${project.slug}/releases/requests/contract-00000001-contract-00000001-rr-1`,
+      `/releases/requests/contract-00000001-contract-00000001-rr-1`,
     );
   });
 
@@ -329,7 +329,7 @@ describe('WorkItemPage', () => {
     const ticket = goldenMaster('a bug ticket in detail', 'listProjectWork').entities.find(
       (e: { title: string }) => e.title === 'Invoice totals are off by one cent',
     );
-    const link = `/projects/contract-00000001/work/detail/${ticket.qualifiedId}/agent`;
+    const link = `/work/detail/${ticket.qualifiedId}/agent`;
     const branch = 'ticket/invoice-totals-are-off-by-one-cent';
     const opened = 'Opened 1 Jan 2026, 00:00';
     expect(history()).toEqual([
@@ -548,7 +548,7 @@ describe('WorkItemPage', () => {
     press('Refinement room');
     await settle();
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${goldenMaster('a project exists', 'listProjects').entries[0].project.slug}/work/detail/${entity.qualifiedId}/refinement`,
+      `/work/detail/${entity.qualifiedId}/refinement`,
     );
     http.expectNone(() => true);
   });
@@ -948,7 +948,7 @@ describe('WorkItemPage', () => {
     const list = goldenMaster('a project exists', 'listProjects');
     const project = list.entries[0].project;
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/projects/${project.slug}/work/detail/nothing-1`);
+    const navigated = harness.navigateByUrl(`/work/detail/nothing-1`);
     await settle();
     http.expectOne('/projects/api/projects').flush(list);
     await navigated;

@@ -3,13 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page } from 'vitest/browser';
-import { goldenMaster } from '../../../../../../../../testing/browser/golden-master';
+import { goldenMaster } from '../../../../../../testing/browser/golden-master';
 import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../../../testing/browser/app-route';
-import { workListReads } from '../../../../../../../../testing/browser/work-reads';
+} from '../../../../../../testing/browser/app-route';
+import { workListReads } from '../../../../../../testing/browser/work-reads';
 
 /**
  * A work item's old agent address inside the shell (`openRoute`), answered with golden masters: the
@@ -47,7 +47,7 @@ describe('WorkAgentLayout (screenshots)', () => {
   /** The item's old agent address (with `tab`), the project's work answered. */
   async function opened(qualifiedId: string, tab = '') {
     const opened = await openRoute(
-      (project) => `/projects/${project.slug}/work/detail/${qualifiedId}/agent${tab}`,
+      (project) => `/work/detail/${qualifiedId}/agent${tab}`,
       { work: 'unanswered' },
     );
     workListReads(http, opened.project.slug).flush(await goldenMaster(WORK, 'listProjectWork'));
@@ -122,7 +122,7 @@ describe('WorkAgentLayout (screenshots)', () => {
     const at = await opened(improvement.qualifiedId, '/chat');
     await answerAgents(at, improvement.qualifiedId, NO_AGENT);
     await leftFor(at);
-    const target = `/projects/${at.project.slug}/work/detail/${improvement.qualifiedId}`;
+    const target = `/work/detail/${improvement.qualifiedId}`;
     expect(first()).toEqual({ outcome: 'follow-work-item-agent:toItem', url: target });
     expect(TestBed.inject(Router).url).toBe(target);
   });

@@ -25,6 +25,7 @@ import { BuildStepPage } from './routes/releases/builds/[stepRunId]/build-step.p
 import { WorkAgentLayout } from './routes/work/detail/[id]/agent/work-agent.layout';
 import { WorkspaceSlotPage } from './routes/workspaces/[slotId]/workspace-slot.page';
 import { ProjectPickerPage } from './routes/projects/project-picker.page';
+import { ProjectNotFoundPage } from './routes/projects/[slug]/project-not-found.page';
 import { WorkCreatePage } from './routes/projects/[slug]/work/create/work-create.page';
 import { ProjectIdeasPage } from './routes/projects/[slug]/ideas/project-ideas.page';
 import { IdeaCreatePage } from './routes/projects/[slug]/ideas/create/idea-create.page';
@@ -102,8 +103,8 @@ describe('work routes', () => {
   );
 
   it('opens In Progress at work', async () => {
-    expect(await opened('/projects/qits/work')).toEqual([WorkLayout, WorkInProgressPage]);
-    expect(TestBed.inject(Router).url).toBe('/projects/qits/work/in-progress');
+    expect(await opened('/work')).toEqual([WorkLayout, WorkInProgressPage]);
+    expect(TestBed.inject(Router).url).toBe('/work/in-progress');
   });
 
   it.each([
@@ -114,7 +115,7 @@ describe('work routes', () => {
     ['orphaned', WorkOrphanedPage],
     ['workers', WorkWorkersPage],
   ])('opens work/%s in the work layout', async (tab, page) => {
-    expect(await opened(`/projects/qits/work/${tab}`)).toEqual([WorkLayout, page]);
+    expect(await opened(`/work/${tab}`)).toEqual([WorkLayout, page]);
   });
 
   // Campaigns and milestones are retired (epic qits-1899): their old tabs are no route of the work
@@ -122,20 +123,33 @@ describe('work routes', () => {
   it.each(['campaigns', 'milestones', 'milestones/00000000-0000-4000-8000-000000000002'])(
     'falls work/%s through to the catch-all',
     async (tab) => {
-      expect(await opened(`/projects/qits/work/${tab}`)).toEqual([ProjectPickerPage]);
+      expect(await opened(`/work/${tab}`)).toEqual([ProjectPickerPage]);
     },
   );
 
   it('opens an item’s page at work/detail/<qualified id>, without the tabs', async () => {
-    expect(await opened('/projects/qits/work/detail/qits-112')).toEqual([WorkItemPage]);
+    expect(await opened('/work/detail/qits-112')).toEqual([WorkItemPage]);
   });
 
   it('opens the create form at work/create, without the tabs', async () => {
     expect(await opened('/projects/qits/work/create?archetype=EPIC')).toEqual([WorkCreatePage]);
   });
 
-  it('has no archive at work-archive any more: the catch-all answers it', async () => {
-    expect(await opened('/projects/qits/work-archive')).toEqual([ProjectPickerPage]);
+  // qits-5892: Work and Releases left the project, with no redirect.
+  it.each([
+    'work',
+    'work/in-progress',
+    'work/detail/qits-112',
+    'work/detail/qits-112/agent/chat',
+    'work-archive',
+    'releases',
+    'releases/requests/qlana-rr-1',
+    'releases/builds/42',
+    'release-requests',
+    'release-requests/qlana-rr-1',
+  ])('says that the old address projects/qits/%s does not exist, and stays there', async (path) => {
+    expect(await opened(`/projects/qits/${path}`)).toEqual([ProjectNotFoundPage]);
+    expect(TestBed.inject(Router).url).toBe(`/projects/qits/${path}`);
   });
 });
 
@@ -165,9 +179,7 @@ describe('agents and workspaces routes', () => {
     ['/projects/qits/agents/a-1?y=1#c', '/agents/a-1?y=1#c'],
     ['/projects/qits/agents/a-1/chat?y=1#c', '/agents/a-1/chat?y=1#c'],
     ['/projects/qits/workspaces/7?y=1#c', '/workspaces/7?y=1#c'],
-    ['/projects/qits/release-requests', '/projects/qits/releases/requests'],
-    ['/projects/qits/release-requests/qits-rr-1#c', '/projects/qits/releases/requests/qits-rr-1#c'],
-    ['/projects/qits/releases', '/projects/qits/releases/requests'],
+    ['/releases?project=qits', '/releases/requests?project=qits'],
     ['/projects/qits/workspaces?y=1#c', '/agents?y=1#c'],
     ['/projects/qits/docs', '/projects/qits/components'],
     ['/projects/qits/docs/repositories/r#a', '/projects/qits/components/r/docs#a'],
@@ -266,15 +278,15 @@ describe('agents and workspaces routes', () => {
   });
 
   it('opens the project’s builds (qits-3953)', async () => {
-    expect(await opened('/projects/x/releases/builds?state=NEXT')).toEqual([ProjectBuildsPage]);
+    expect(await opened('/releases/builds?state=NEXT')).toEqual([ProjectBuildsPage]);
   });
 
   it('opens the project’s flaky tests (qits-4741)', async () => {
-    expect(await opened('/projects/x/releases/flaky-tests')).toEqual([FlakyTestsPage]);
+    expect(await opened('/releases/flaky-tests')).toEqual([FlakyTestsPage]);
   });
 
   it('opens one build step (qits-3953)', async () => {
-    expect(await opened('/projects/x/releases/builds/322')).toEqual([BuildStepPage]);
+    expect(await opened('/releases/builds/322')).toEqual([BuildStepPage]);
   });
 
   it('opens the agents at agents', async () => {
@@ -322,7 +334,7 @@ describe('agents and workspaces routes', () => {
   it.each(['', '/chat', '/files', '/terminal'])(
     'opens the item’s old agent address work/detail/<id>/agent%s on the redirect',
     async (tab) => {
-      expect((await opened(`/projects/x/work/detail/x-1/agent${tab}`))[0]).toBe(WorkAgentLayout);
+      expect((await opened(`/work/detail/x-1/agent${tab}`))[0]).toBe(WorkAgentLayout);
     },
   );
 
@@ -686,7 +698,7 @@ describe('entry points (qits-2049)', () => {
 
   it('marks the front door, the old agent address, the old section addresses, the docs reader’s split forms, the old Maintenance addresses, the System pages, the OCI upstreams, the cache roots, a cache root’s page and the orchestrator’s process, beside the library’s own', () => {
     // `qitsAuthCallbackRoute` is the library's to mark (its `auth/callback`), not this app's. The
-    // old addresses of moved sections (Releases, the Desk (qits-5417), Components, the Docs reader, Observability's slow
+    // old addresses of moved sections (the Desk (qits-5417), Components, the Docs reader, Observability's slow
     // spans) are reached only from bookmarks and outside links.
     // reader's `read/**` is where the docs app's redirect lands (qits-2337); the old Maintenance
     // addresses where qits-maintenance-frontend's `DependenciesRedirect` does (qits-2489); the swarm services,
@@ -701,11 +713,9 @@ describe('entry points (qits-2049)', () => {
     expect(entries(routes).filter((path) => path !== qitsAuthCallbackRoute.path)).toEqual([
       '',
       'work/detail/:id/agent/:tab',
-      'projects/:slug/release-requests',
-      'projects/:slug/release-requests/:requestId',
-      'releases/agents',
-      'releases/agents/:agentId',
-      'releases/agents/:agentId/:tab',
+      'projects/:slug/releases/agents',
+      'projects/:slug/releases/agents/:agentId',
+      'projects/:slug/releases/agents/:agentId/:tab',
       'projects/:slug/agents',
       'projects/:slug/agents/:agentId',
       'projects/:slug/agents/:agentId/:tab',

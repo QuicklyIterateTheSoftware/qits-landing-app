@@ -7,9 +7,9 @@ import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../testing/browser/app-route';
-import { goldenMaster } from '../../../../../../testing/browser/golden-master';
-import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
+} from '../../../../testing/browser/app-route';
+import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 /**
  * Screenshots of the Builds page inside the shell (qits-3953), its steps answered with
@@ -45,12 +45,12 @@ describe('ProjectBuildsPage (screenshots)', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     await page.viewport(1140, 2000);
     const opened = await openRoute(
-      (project) => `/projects/${project.slug}/releases/builds${query}`,
+      (project) => `/releases/builds?project=${project.slug}${query.replace('?', '&')}`,
     );
     const read = () =>
       http.expectOne(
         (request) =>
-          request.url.split('?')[0] === `/release/api/projects/${opened.project.slug}/steps`,
+          request.url.split('?')[0] === `/release/api/steps?project=${opened.project.slug}`,
       );
     return { opened, read };
   }
@@ -123,7 +123,7 @@ describe('ProjectBuildsPage (screenshots)', () => {
     await next.getByRole('link', { name: 'build · npm test' }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-release-step:step']);
-    expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/releases/builds/322`);
+    expect(TestBed.inject(Router).url).toBe(`/releases/builds/322`);
   });
 
   it('open-build-request request: a step’s request id opens the request', async () => {
@@ -133,7 +133,7 @@ describe('ProjectBuildsPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-build-request:request']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/requests/csa-rr-3`,
+      `/releases/requests/csa-rr-3`,
     );
   });
 

@@ -169,7 +169,7 @@ describe('WorkCreatePage', () => {
     flushProjectWork(http, project.slug, goldenMaster(NO_WORK, 'listProjectWork'));
     await ticked();
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${project.slug}/work/detail/${created.qualifiedId}`,
+      `/work/detail/${created.qualifiedId}`,
     );
   });
 

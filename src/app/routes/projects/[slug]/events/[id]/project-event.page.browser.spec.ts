@@ -315,7 +315,7 @@ describe('ProjectEventPage (screenshots)', () => {
     expect(reached()).toEqual(['open-project-event-subject:releaseRequest']);
     // By its qualified id, never its UUID (epic qits-2909).
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/requests/qits-ci-service-rr-12`,
+      `/releases/requests/qits-ci-service-rr-12`,
     );
   });
 });

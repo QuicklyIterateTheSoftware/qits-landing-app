@@ -133,7 +133,7 @@ describe('AgentLayout', () => {
       [...element.querySelectorAll('a')].find((a) => a.textContent?.trim() === name);
     expect(element.querySelector('h1')?.textContent).toContain('Agent contract-00000001-9');
     expect(link('contract-00000001-9')?.getAttribute('href')).toBe(
-      `/projects/${SLUG}/work/detail/contract-00000001-9`,
+      `/work/detail/contract-00000001-9`,
     );
     expect(element.textContent).toContain('Invoice totals are off by one cent');
     expect(element.querySelector('[data-wait]')?.textContent).toContain('contract-00000001-12');
@@ -328,7 +328,7 @@ describe('AgentLayout', () => {
     const link = [...element.querySelectorAll('a')].find(
       (a) => a.textContent?.trim() === 'nodes-32',
     );
-    expect(link?.getAttribute('href')).toBe('/projects/nodes/work/detail/nodes-32');
+    expect(link?.getAttribute('href')).toBe('/work/detail/nodes-32');
   });
 
   it('gives an agent with its configuration no such warning', async () => {

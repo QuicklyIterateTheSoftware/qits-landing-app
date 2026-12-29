@@ -85,7 +85,7 @@ describe('AgentsPage (screenshots)', () => {
       ]) {
         await expect
           .element(view.getByRole('link', { name: request }).first())
-          .toHaveAttribute('href', `/projects/${project}/releases/requests/${request}`);
+          .toHaveAttribute('href', `/releases/requests/${request}`);
       }
       for (const [name, id, project] of [
         [/^ws-contract contract-qits/, 1, 'contract-qits'],

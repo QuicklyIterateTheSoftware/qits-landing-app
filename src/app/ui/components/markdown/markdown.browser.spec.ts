@@ -146,7 +146,7 @@ const TEXT_REFS = [
   {
     text: 'qits-ci-service-rr-12',
     outcome: 'releaseRequest',
-    page: '/projects/qits/releases/requests/qits-ci-service-rr-12',
+    page: '/releases/requests/qits-ci-service-rr-12',
   },
   { text: `idea:${IDEA_ID}`, outcome: 'idea', page: `/projects/<project>/ideas/detail/${IDEA_ID}` },
   { text: '@desk', outcome: 'desk', page: '/desk' },
@@ -316,12 +316,12 @@ describe('Markdown with work references (browser)', () => {
     const link = view.getByRole('tooltip').getByRole('link', { name: ticket.qualifiedId });
     await expect
       .element(link)
-      .toHaveAttribute('href', `/projects/${project}/work/detail/${ticket.qualifiedId}`);
+      .toHaveAttribute('href', `/work/detail/${ticket.qualifiedId}`);
     await expect.element(link).toHaveAttribute('data-qits-outcome', 'open-work-ref:opened');
     await userEvent.click(link);
     await expect.poll(() => outcomeRecords().map((r) => r.outcome)).toEqual(['opened']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${project}/work/detail/${ticket.qualifiedId}`,
+      `/work/detail/${ticket.qualifiedId}`,
     );
   });
 

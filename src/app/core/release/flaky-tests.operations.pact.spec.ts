@@ -1,3 +1,4 @@
+import { mergedDoors } from '../../../testing/merged-doors';
 import { PLATFORM_ID } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -8,9 +9,11 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { client as releaseClient } from '../../api/release/client.gen';
 import { provideHeyApiClient } from '../../api/release/client/client.gen';
-import { releaseGoldenMasters as masters } from '../../../testing/golden-masters';
+import { heldBy, releaseGoldenMasters } from '../../../testing/golden-masters';
 import { assertPactPart } from '../../../testing/pact-part';
 import { PROJECT_FLAKY_TESTS } from './flaky-tests.operations';
+
+const masters = mergedDoors(releaseGoldenMasters);
 
 /**
  * The Flaky tests page's part of `pacts/qits-landing-app_qits-release-service.json` (qits-4741,
@@ -44,7 +47,13 @@ describe('qits-landing-app → qits-release-service pact: flaky tests', () => {
       state: FLAKY,
       operationId: PROJECT_FLAKY_TESTS.operationId,
       trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-flaky-tests' },
-      consumes: PROJECT_FLAKY_TESTS.consumes,
+      // `projectSlug` only once the recording of two projects is pinned (qits-5892).
+      consumes: heldBy(
+        masters,
+        FLAKY,
+        PROJECT_FLAKY_TESTS.operationId,
+        PROJECT_FLAKY_TESTS.consumes,
+      ),
     }).executeTest(async (server) => {
       TestBed.configureTestingModule({
         providers: [
@@ -56,7 +65,7 @@ describe('qits-landing-app → qits-release-service pact: flaky tests', () => {
       releaseClient.setConfig({ baseUrl: server.url });
       const { projectId } = masters.operation(FLAKY, PROJECT_FLAKY_TESTS.operationId).params;
       const { data, error } = await TestBed.runInInjectionContext(() =>
-        PROJECT_FLAKY_TESTS.fetch({ path: { projectId } }),
+        PROJECT_FLAKY_TESTS.fetch({ query: { project: [projectId] } }),
       );
       expect(error).toBeUndefined();
       expect(data?.tests?.[0]?.failures).toBe(2);

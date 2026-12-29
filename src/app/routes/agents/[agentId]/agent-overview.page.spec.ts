@@ -140,15 +140,15 @@ describe('AgentOverviewPage', () => {
     expect(rows(work)[0]).toMatch(/nodes-5 Current.*blocked/);
     // Each in its own project, not in the open one (qits-5428).
     expect([...work.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
-      '/projects/nodes/work/detail/nodes-5',
-      `/projects/${SLUG}/work/detail/${SLUG}-2`,
+      '/work/detail/nodes-5',
+      `/work/detail/${SLUG}-2`,
     ]);
     const requests = section(fixture, 'agent-requests');
     expect(rows(requests)[0]).toMatch(/qapp-rr-4\s*qits-app\s*tests/);
     expect(rows(requests)[1]).toContain('2026.1.1');
     expect([...requests.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
-      '/projects/nodes/releases/requests/qapp-rr-4',
-      `/projects/${SLUG}/releases/requests/qapp-rr-1`,
+      '/releases/requests/qapp-rr-4',
+      `/releases/requests/qapp-rr-1`,
     ]);
     const waits = section(fixture, 'agent-waits');
     expect(rows(waits)).toHaveLength(1);
@@ -192,9 +192,9 @@ describe('AgentOverviewPage', () => {
     await run(fixture);
     const links = [...section(fixture, 'agent-waits').querySelectorAll('a')];
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
-      '/projects/nodes/work/detail/nodes-32',
-      '/projects/nodes/work/detail/nodes-32',
-      '/projects/nodes/releases/requests/napp-rr-1',
+      '/work/detail/nodes-32',
+      '/work/detail/nodes-32',
+      '/releases/requests/napp-rr-1',
     ]);
   });
 

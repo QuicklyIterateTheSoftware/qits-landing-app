@@ -213,16 +213,16 @@ describe('DeskPage', () => {
     const workLink = lines[0].querySelector('a');
     expect(workLink?.textContent?.trim()).toBe('contract-00000001-1580');
     expect(workLink?.getAttribute('href')).toBe(
-      '/projects/contract-00000001/work/detail/contract-00000001-1580',
+      '/work/detail/contract-00000001-1580',
     ); // no comment, no fragment
     const requestLink = lines[1].querySelector('a');
     expect(requestLink?.textContent?.trim()).toBe('contract-service-rr-7');
     expect(requestLink?.getAttribute('href')).toBe(
-      '/projects/nodes/releases/requests/contract-service-rr-7',
+      '/releases/requests/contract-service-rr-7',
     );
     expect(lines[2].textContent).toContain('comment 00000000');
     expect(lines[2].querySelector('a')?.getAttribute('href')).toBe(
-      `/projects/contract-00000001/work/detail/contract-00000001-1660#comment-00000000-0000-4000-8000-000000000008`,
+      `/work/detail/contract-00000001-1660#comment-00000000-0000-4000-8000-000000000008`,
     );
     // Accepted: no attempts/refusal line shown.
     const attemptsLine = Array.from(row.querySelectorAll('span')).find((span) =>
@@ -284,10 +284,10 @@ describe('DeskPage', () => {
       { itemRef: 'qprgs-rr-277', projectSlug: 'qprgs' },
     );
     expect(item.querySelector('a')?.getAttribute('href')).toBe(
-      '/projects/qprgs/work/detail/qprgs-12',
+      '/work/detail/qprgs-12',
     );
     expect(releaseRequest.querySelector('a')?.getAttribute('href')).toBe(
-      '/projects/qprgs/releases/requests/qprgs-rr-277',
+      '/releases/requests/qprgs-rr-277',
     );
   });
 

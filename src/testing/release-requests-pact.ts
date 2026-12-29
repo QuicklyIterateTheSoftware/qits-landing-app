@@ -3,7 +3,7 @@ import type { ReleaseRequestDto } from '../app/api/release';
 import { LIST_PROJECT_RELEASE_REQUESTS } from '$core/projects/projects.consumes';
 
 /**
- * How the qits-projects pact holds `listProjectReleaseRequests` (qits-1075, qits-1673), as
+ * How the qits-projects pact holds `listReleaseRequests` (qits-1075, qits-1673), as
  * `projects.operations.pact.spec.ts` binds it (`PROJECT_RELEASE_REQUESTS`, qits-2146; the release
  * request pages' part was `projects.store.pact.spec.ts`'s until `ProjectsStore` went). It runs
  * {@link openEndedReleaseRequests} on the pact it generated, before `assertPactPart`.
@@ -39,7 +39,7 @@ const OPEN_ENDED: Rule = { combine: 'AND', matchers: [{ match: 'type', min: 0 }]
 const TYPE_OR_NULL: Rule = { combine: 'OR', matchers: [{ match: 'type' }, { match: 'null' }] };
 
 /**
- * What `listProjectReleaseRequests` asks of the one representative request, path by path (relative
+ * What `listReleaseRequests` asks of the one representative request, path by path (relative
  * to the request), made from the `paths` it consumes: the qualified id by its form, every other field
  * by type or null (most are null on some request: no version before the tag, no conflict, no
  * approver), and every array open-ended (`type`, min 0, no max). Arrays grow as qits-release learns
@@ -89,7 +89,7 @@ function representative(value: unknown, path: string, requestRules: Rules): unkn
 }
 
 /**
- * `addGoldenInteraction` pins every array of the `listProjectReleaseRequests` answer to the length
+ * `addGoldenInteraction` pins every array of the `listReleaseRequests` answer to the length
  * qits-projects recorded, and, because the recorded requests differ in which fields are null, turns
  * `requests` into one `arrayContaining` variant per shape, each pinning its own nulls and lengths.
  * That would fail the provider the moment it adds a gate, or fills
@@ -121,7 +121,7 @@ export function openEndedReleaseRequests(
   for (const interaction of written.interactions) {
     const call = interaction.comments?.references?.['qits-call']?.operationId;
     const content = interaction.response.body?.content;
-    if (call !== 'listProjectReleaseRequests' || !content?.requests.length) continue;
+    if (call !== 'listReleaseRequests' || !content?.requests.length) continue;
     const recorded =
       content.requests.find((request) => request.pipeline?.gates.length) ?? content.requests[0];
     content.requests = [representative(recorded, '$', requestRules) as ReleaseRequestDto];

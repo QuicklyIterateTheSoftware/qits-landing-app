@@ -7,7 +7,6 @@ import { WorkMoves } from '$core/work/work-moves';
 import { FinishToasts } from './finish-toasts';
 
 const pending = (qualifiedId: string, phase: PendingFinish['phase']): PendingFinish => ({
-  projectId: 'p-1',
   entry: { qualifiedId } as WorkEntry,
   phase,
 });

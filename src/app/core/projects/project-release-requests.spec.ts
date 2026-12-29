@@ -22,7 +22,7 @@ const settle = async () => {
   }
 };
 
-const LIST = '/release/api/projects/qits/release-requests';
+const LIST = '/release/api/release-requests?project=qits';
 
 describe('ProjectReleaseRequests and the live stream (qits-5566)', () => {
   let http: HttpTestingController;

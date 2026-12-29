@@ -131,7 +131,7 @@ describe('AgentStatus (screenshots)', () => {
     const { locator, agent } = await shown(NEEDING_ATTENTION);
     await expect
       .element(agent('contract-00000001-9').getByRole('link', { name: 'contract-qits-rr-368' }))
-      .toHaveAttribute('href', '/projects/contract-qits/releases/requests/contract-qits-rr-368');
+      .toHaveAttribute('href', '/releases/requests/contract-qits-rr-368');
     await expect
       .element(agent('contract-00000001-4'))
       .toMatchTextContent('Step run 00000000-0000-4000-8000-0000000000c2');
@@ -152,7 +152,7 @@ describe('AgentStatus (screenshots)', () => {
       await expect.element(action).toHaveAttribute('data-action');
       await expect
         .element(action)
-        .toHaveAttribute('href', `/projects/${project}/releases/requests/${request}`);
+        .toHaveAttribute('href', `/releases/requests/${request}`);
     }
     await commands.parkPointer();
     await expect.element(locator).toMatchScreenshot('overdue-on-a-request', { kind: 'DATA' });
@@ -174,7 +174,7 @@ describe('AgentStatus (screenshots)', () => {
     const { url, reached } = await follow(
       agent('contract-00000001-9').getByRole('link', { name: 'contract-qits-rr-368' }),
     );
-    expect(url).toBe('/projects/contract-qits/releases/requests/contract-qits-rr-368');
+    expect(url).toBe('/releases/requests/contract-qits-rr-368');
     expect(reached).toEqual(['open-agent-wait:releaseRequest']);
   });
 
@@ -183,7 +183,7 @@ describe('AgentStatus (screenshots)', () => {
     const { url, reached } = await follow(
       agent('contract-00000001-10').getByRole('link', { name: 'contract-00000001-4' }),
     );
-    expect(url).toBe(`/projects/${slug}/work/detail/contract-00000001-4`);
+    expect(url).toBe(`/work/detail/contract-00000001-4`);
     expect(reached).toEqual(['open-agent-wait:workItem']);
   });
 
@@ -192,7 +192,7 @@ describe('AgentStatus (screenshots)', () => {
     const { url, reached } = await follow(
       agent('contract-00000001-11').getByRole('link', { name: 'Comments on contract-00000001-11' }),
     );
-    expect(url).toBe(`/projects/${slug}/work/detail/contract-00000001-11`);
+    expect(url).toBe(`/work/detail/contract-00000001-11`);
     expect(reached).toEqual(['open-agent-wait:comments']);
   });
 
@@ -204,7 +204,7 @@ describe('AgentStatus (screenshots)', () => {
         .first(),
     );
     expect(url).toBe(
-      '/projects/contract-second/releases/builds/00000000-0000-4000-8000-0000000000c2',
+      '/releases/builds/00000000-0000-4000-8000-0000000000c2',
     );
     expect(reached).toEqual(['open-agent-wait:step']);
   });
@@ -224,7 +224,7 @@ describe('AgentStatus (screenshots)', () => {
     const { url, reached } = await follow(
       agent('contract-00000001-1').getByRole('link', { name: 'Open item' }),
     );
-    expect(url).toBe(`/projects/${slug}/work/detail/contract-00000001-1`);
+    expect(url).toBe(`/work/detail/contract-00000001-1`);
     expect(reached).toEqual(['act-on-agent-attention:openItem']);
   });
 
@@ -233,7 +233,7 @@ describe('AgentStatus (screenshots)', () => {
     const { url, reached } = await follow(
       agent('contract-00000001-11').getByRole('link', { name: 'ledger-rr-7' }).last(),
     );
-    expect(url).toBe('/projects/ledger/releases/requests/ledger-rr-7');
+    expect(url).toBe('/releases/requests/ledger-rr-7');
     expect(reached).toEqual(['act-on-agent-attention:overdueRequest']);
   });
 
@@ -245,7 +245,7 @@ describe('AgentStatus (screenshots)', () => {
         .last(),
     );
     expect(url).toBe(
-      '/projects/contract-second/releases/builds/00000000-0000-4000-8000-0000000000c2',
+      '/releases/builds/00000000-0000-4000-8000-0000000000c2',
     );
     expect(reached).toEqual(['act-on-agent-attention:overdueStep']);
   });

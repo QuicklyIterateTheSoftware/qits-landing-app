@@ -12,20 +12,20 @@ import {
 } from './release-request-events';
 
 describe('affectsReleaseRequests', () => {
-  const project = 'one';
+  const project = ['one'];
   const ofProject = (id: string) => JSON.stringify({ projectId: id, repoName: 'r' });
 
   it('counts an event whose payload names the project, and no other', () => {
     expect(
       affectsReleaseRequests(
-        { name: 'ReleaseRequestChanged', payload: ofProject(project) },
+        { name: 'ReleaseRequestChanged', payload: ofProject('one') },
         project,
         [],
       ),
     ).toBe(true);
     expect(
       affectsReleaseRequests(
-        { name: 'ReleaseRequestStateChanged', payload: ofProject(project) },
+        { name: 'ReleaseRequestStateChanged', payload: ofProject('one') },
         project,
         [],
       ),

@@ -39,25 +39,25 @@ describe('reloadOnFailedImport', () => {
 
   it('loads the target URL as a full page when a lazy file failed to load', () => {
     setUp();
-    fail('/projects/qits/work');
-    expect(assign).toHaveBeenCalledWith('/projects/qits/work');
-    expect(sessionStorage.getItem(CHUNK_RELOAD_KEY)).toBe('/projects/qits/work');
+    fail('/work?project=qits');
+    expect(assign).toHaveBeenCalledWith('/work?project=qits');
+    expect(sessionStorage.getItem(CHUNK_RELOAD_KEY)).toBe('/work?project=qits');
   });
 
   it('reloads only once for the same URL', () => {
     setUp();
-    fail('/projects/qits/work');
-    fail('/projects/qits/work');
+    fail('/work?project=qits');
+    fail('/work?project=qits');
     expect(assign).toHaveBeenCalledOnce();
   });
 
   it('may reload again after a navigation that worked', () => {
     setUp();
-    fail('/projects/qits/work');
+    fail('/work?project=qits');
     TestBed.inject(Router);
-    routerEvents.next(new NavigationEnd(2, '/projects/qits/work', '/projects/qits/work'));
+    routerEvents.next(new NavigationEnd(2, '/work?project=qits', '/work?project=qits'));
     expect(sessionStorage.getItem(CHUNK_RELOAD_KEY)).toBeNull();
-    fail('/projects/qits/work');
+    fail('/work?project=qits');
     expect(assign).toHaveBeenCalledTimes(2);
   });
 

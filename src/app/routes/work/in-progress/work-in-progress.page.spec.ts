@@ -3,13 +3,13 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { client as projectsClient } from '../../../../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
-import { client as workspacesClient } from '../../../../../api/workspaces/client.gen';
+import { client as projectsClient } from '../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
+import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
-import { goldenMaster, workspacesGoldenMaster } from '../../../../../../testing/golden-masters';
+import { goldenMaster, workspacesGoldenMaster } from '../../../../testing/golden-masters';
 import { WorkInProgressPage } from './work-in-progress.page';
-import { flushProjectWork } from '../../../../../../testing/project-work';
+import { flushProjectWork } from '../../../../testing/project-work';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -69,7 +69,7 @@ describe('WorkInProgressPage', () => {
       ),
     };
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/projects/${project.slug}/work/in-progress`);
+    const navigated = harness.navigateByUrl(`/work/in-progress?project=${project.slug}`);
     await settle();
     http.expectOne('/projects/api/projects').flush(list);
     await navigated;

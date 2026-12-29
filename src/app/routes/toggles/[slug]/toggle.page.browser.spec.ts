@@ -203,7 +203,7 @@ describe('TogglePage (screenshots)', () => {
     await expect.element(view).toMatchTextContent('Last used: 1 Jan 2026 00:00:00Z');
     await expect
       .element(view.getByRole('link', { name: 'qits-1' }))
-      .toHaveAttribute('href', '/projects/qits/work/detail/qits-1');
+      .toHaveAttribute('href', '/work/detail/qits-1');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('removal-ticket', { kind: 'DATA' });

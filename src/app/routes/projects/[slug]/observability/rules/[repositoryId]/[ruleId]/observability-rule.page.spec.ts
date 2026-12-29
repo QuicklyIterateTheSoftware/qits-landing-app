@@ -152,7 +152,7 @@ describe.skipIf(!isRecorded(RULES_STATE, 'getMetricRule', observabilityGoldenMas
         rule: { ...answer.rule, openIssue: 'qits-42' },
       });
       expect(element.querySelector('[data-open-issue]')?.getAttribute('href')).toBe(
-        '/projects/p/work/detail/qits-42',
+        '/work/detail/qits-42',
       );
     });
 

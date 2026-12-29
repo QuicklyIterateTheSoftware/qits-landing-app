@@ -2013,7 +2013,7 @@
             "app": "qits-landing-app",
             "interaction": "show-changed-image",
             "kind": "ui",
-            "route": "projects/:slug/releases/requests/:requestId"
+            "route": "releases/requests/:requestId"
           }
         }
       },

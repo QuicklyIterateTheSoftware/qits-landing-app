@@ -4,9 +4,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
-import { client as projectsClient } from '../../../../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
-import { client as releaseClient } from '../../../../../api/release/client.gen';
+import { client as projectsClient } from '../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
 import {
   DomainEvents,
   EVENT_SOURCE,
@@ -16,8 +16,8 @@ import {
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { STEP_TESTS_POLL_MS } from '$core/release/live-step-tests';
 import type { ProjectReleaseSteps } from '$core/release/release-steps.consumes';
-import { goldenMaster, releaseGoldenMasters } from '../../../../../../testing/golden-masters';
-import { FakeLiveStreams } from '../../../../../../testing/live-release';
+import { goldenMaster, releaseGoldenMasters } from '../../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../../testing/live-release';
 import { ProjectBuildsPage } from './project-builds.page';
 
 /** Runs the effects a read starts on, then the generated client's few awaits. */
@@ -54,7 +54,7 @@ describe('ProjectBuildsPage', () => {
   let streams: FakeLiveStreams;
   const projects = goldenMaster('a project exists', 'listProjects');
   const project = projects.entries[0].project;
-  const STEPS_URL = `/release/api/projects/${project.slug}/steps`;
+  const STEPS_URL = `/release/api/steps?project=${project.slug}`;
 
   beforeEach(() => {
     sources = [];
@@ -94,7 +94,7 @@ describe('ProjectBuildsPage', () => {
   /** The page at `query`, its project answered; the steps' read is left to the spec. */
   async function render(query = '') {
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/projects/${project.slug}/releases/builds${query}`);
+    const navigated = harness.navigateByUrl(`/releases/builds?project=${project.slug}${query.replace('?', '&')}`);
     await settle();
     http.expectOne('/projects/api/projects').flush(projects);
     await navigated;
@@ -221,8 +221,8 @@ describe('ProjectBuildsPage', () => {
     expect(worktrees).toContain('fold build · on the preparer');
     // Each row opens its step and its request.
     const links = Array.from(next.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(links).toContain(`/projects/${project.slug}/releases/builds/322`);
-    expect(links).toContain(`/projects/${project.slug}/releases/requests/csa-rr-3`);
+    expect(links).toContain(`/releases/builds/322`);
+    expect(links).toContain(`/releases/requests/csa-rr-3`);
   });
 
   it('sends the filters the query names, and says when no step matches', async () => {

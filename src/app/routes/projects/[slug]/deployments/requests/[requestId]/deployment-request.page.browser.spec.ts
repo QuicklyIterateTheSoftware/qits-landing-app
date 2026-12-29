@@ -200,7 +200,7 @@ describe('DeploymentRequestPage (screenshots)', () => {
       );
     await expect
       .element(autoStart(view).getByRole('link', { name: 'shop-web-rr-12' }))
-      .toHaveAttribute('href', '/projects/shop/releases/requests/shop-web-rr-12');
+      .toHaveAttribute('href', '/releases/requests/shop-web-rr-12');
     await shoot(opened, 'waits-for-another-project');
   });
 
@@ -355,7 +355,7 @@ describe('DeploymentRequestPage (screenshots)', () => {
       'open-auto-resolve-condition:releaseRequest',
     ]);
     // The release request's own project, not the open one.
-    expect(TestBed.inject(Router).url).toBe('/projects/qits/releases/requests/qprgs-rr-203');
+    expect(TestBed.inject(Router).url).toBe('/releases/requests/qprgs-rr-203');
   });
 
   it('open-auto-resolve-condition toggle: the toggle opens its page', async () => {

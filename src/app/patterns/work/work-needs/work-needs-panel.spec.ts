@@ -117,7 +117,7 @@ describe.skipIf(!isRecorded(NEEDS_STATE, 'getWork'))('WorkNeedsPanel', () => {
     ]);
     expect(element.querySelector('[data-work-need] a')?.getAttribute('href')).toBe(
       // In the needed item's own project, not in the open one, `contract` (qits-5428).
-      '/projects/contract-00000001/work/detail/contract-00000001-1',
+      '/work/detail/contract-00000001-1',
     );
   });
 

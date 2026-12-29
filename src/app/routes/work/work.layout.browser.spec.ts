@@ -4,13 +4,13 @@ import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page } from 'vitest/browser';
 import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
-import { goldenMaster } from '../../../../../testing/browser/golden-master';
+import { goldenMaster } from '../../../testing/browser/golden-master';
 import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../testing/browser/app-route';
-import { workListReads } from '../../../../../testing/browser/work-reads';
+} from '../../../testing/browser/app-route';
+import { workListReads } from '../../../testing/browser/work-reads';
 
 /**
  * Screenshots of the work section's tabs inside the shell (`openRoute`), over the real tab pages
@@ -51,7 +51,7 @@ describe('WorkLayout (screenshots)', () => {
 
   /** The section of the recorded project at `tab`, with its work requested. */
   async function shown(tab: string) {
-    const opened = await openRoute((project) => `/projects/${project.slug}/work/${tab}`, {
+    const opened = await openRoute((project) => `/work/${tab}?project=${project.slug}`, {
       work: 'unanswered',
       ...(tab === 'in-progress' ? { agents: 'a project with agents bound to work items' } : {}),
     });
@@ -87,13 +87,13 @@ describe('WorkLayout (screenshots)', () => {
       'Workers',
     ]);
     expect(tabs.elements().map((a) => a.getAttribute('href'))).toEqual([
-      `/projects/${project.slug}/work/refinement`,
-      `/projects/${project.slug}/work/schedule`,
-      `/projects/${project.slug}/work/in-progress`,
-      `/projects/${project.slug}/work/acceptance`,
-      `/projects/${project.slug}/work/archive`,
-      `/projects/${project.slug}/work/orphaned`,
-      `/projects/${project.slug}/work/workers`,
+      `/work/refinement?project=${project.slug}`,
+      `/work/schedule?project=${project.slug}`,
+      `/work/in-progress?project=${project.slug}`,
+      `/work/acceptance?project=${project.slug}`,
+      `/work/archive?project=${project.slug}`,
+      `/work/orphaned?project=${project.slug}`,
+      `/work/workers?project=${project.slug}`,
     ]);
     await expect.element(tabs.nth(2)).toHaveAttribute('aria-current', 'page');
     await expect.element(tabs.nth(0)).not.toHaveAttribute('aria-current');
@@ -294,7 +294,7 @@ describe('WorkLayout (screenshots)', () => {
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'switch-work-tab:archive',
     ]);
-    expect(TestBed.inject(Router).url).toBe(`/projects/${project.slug}/work/archive`);
+    expect(TestBed.inject(Router).url).toBe(`/work/archive?project=${project.slug}`);
     await expect.element(burger).toHaveAttribute('aria-expanded', 'false');
   });
 
@@ -334,7 +334,7 @@ describe('WorkLayout (screenshots)', () => {
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       `switch-work-tab:${outcome}`,
     ]);
-    expect(TestBed.inject(Router).url).toBe(`/projects/${project.slug}/work/${segment}`);
+    expect(TestBed.inject(Router).url).toBe(`/work/${segment}?project=${project.slug}`);
     await expect.element(tab).toHaveAttribute('aria-current', 'page');
   });
 });

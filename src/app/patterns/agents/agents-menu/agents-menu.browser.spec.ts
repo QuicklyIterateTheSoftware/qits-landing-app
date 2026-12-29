@@ -131,7 +131,7 @@ describe('AgentsMenu (screenshots)', () => {
     await settle();
     const agents = http.expectOne(`/workspaces/api/agents?state=ACTIVE`);
     http
-      .expectOne(`/release/api/projects/${projectId}/release-requests`)
+      .expectOne(`/release/api/release-requests?project=${projectId}`)
       .flush(await projectReleaseRequests('none'));
     return { fixture, frame: page.elementLocator(element.parentElement!), agents };
   }
@@ -250,7 +250,7 @@ describe('AgentsMenu (screenshots)', () => {
     const { url, reached } = await follow(
       panel.getByRole('link', { name: 'contract-qits-rr-368', exact: true }),
     );
-    expect(url).toBe('/projects/contract-qits/releases/requests/contract-qits-rr-368');
+    expect(url).toBe('/releases/requests/contract-qits-rr-368');
     expect(reached).toEqual(['open-menu-agent-wait:releaseRequest']);
   });
 
@@ -259,7 +259,7 @@ describe('AgentsMenu (screenshots)', () => {
     const { url, reached } = await follow(
       row('contract-00000001-10').getByRole('link', { name: 'contract-00000001-4', exact: true }),
     );
-    expect(url).toBe(`/projects/${slug}/work/detail/contract-00000001-4`);
+    expect(url).toBe(`/work/detail/contract-00000001-4`);
     expect(reached).toEqual(['open-menu-agent-wait:workItem']);
   });
 
@@ -268,7 +268,7 @@ describe('AgentsMenu (screenshots)', () => {
     const { url, reached } = await follow(
       row('contract-00000001-11').getByRole('link', { name: 'Comments on contract-00000001-11' }),
     );
-    expect(url).toBe(`/projects/${slug}/work/detail/contract-00000001-11`);
+    expect(url).toBe(`/work/detail/contract-00000001-11`);
     expect(reached).toEqual(['open-menu-agent-wait:comments']);
   });
 
@@ -280,7 +280,7 @@ describe('AgentsMenu (screenshots)', () => {
         .first(),
     );
     expect(url).toBe(
-      '/projects/contract-second/releases/builds/00000000-0000-4000-8000-0000000000c2',
+      '/releases/builds/00000000-0000-4000-8000-0000000000c2',
     );
     expect(reached).toEqual(['open-menu-agent-wait:step']);
   });
@@ -303,7 +303,7 @@ describe('AgentsMenu (screenshots)', () => {
     const { url, reached } = await follow(
       row('contract-00000001-1').getByRole('link', { name: 'Open item' }),
     );
-    expect(url).toBe(`/projects/${slug}/work/detail/contract-00000001-1`);
+    expect(url).toBe(`/work/detail/contract-00000001-1`);
     expect(reached).toEqual(['act-on-menu-agent-attention:openItem']);
   });
 
@@ -312,7 +312,7 @@ describe('AgentsMenu (screenshots)', () => {
     const { url, reached } = await follow(
       row('contract-00000001-11').getByRole('link', { name: 'ledger-rr-7' }).last(),
     );
-    expect(url).toBe('/projects/ledger/releases/requests/ledger-rr-7');
+    expect(url).toBe('/releases/requests/ledger-rr-7');
     expect(reached).toEqual(['act-on-menu-agent-attention:overdueRequest']);
   });
 
@@ -324,7 +324,7 @@ describe('AgentsMenu (screenshots)', () => {
         .last(),
     );
     expect(url).toBe(
-      '/projects/contract-second/releases/builds/00000000-0000-4000-8000-0000000000c2',
+      '/releases/builds/00000000-0000-4000-8000-0000000000c2',
     );
     expect(reached).toEqual(['act-on-menu-agent-attention:overdueStep']);
   });

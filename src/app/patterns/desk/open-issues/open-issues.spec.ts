@@ -141,8 +141,8 @@ describe('OpenIssues', () => {
     fixture.detectChanges();
     const rows = [...element.querySelectorAll('li')];
     expect(rows.map((row) => row.querySelector('a')?.getAttribute('href'))).toEqual([
-      '/projects/qits/work/detail/qits-7',
-      '/projects/nodes/work/detail/nodes-3',
+      '/work/detail/qits-7',
+      '/work/detail/nodes-3',
     ]);
     expect(rows.map((row) => row.querySelector('span')?.textContent?.trim())).toEqual([
       'qits',

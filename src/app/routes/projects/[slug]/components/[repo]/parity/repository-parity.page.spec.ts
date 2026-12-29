@@ -105,7 +105,7 @@ describe('RepositoryParityPage', () => {
     // Ignored entries stay listed, without actions.
     expect(ignored.querySelector('[data-parity-actions]')).toBeNull();
     const ticket = rows[0].querySelector<HTMLAnchorElement>('a[href*="/work/detail/"]');
-    expect(ticket?.getAttribute('href')).toBe(`/projects/${project.slug}/work/detail/qits-3830`);
+    expect(ticket?.getAttribute('href')).toBe(`/work/detail/qits-3830`);
   });
 
   it('shows the add ticket filed already in place of Add', async () => {

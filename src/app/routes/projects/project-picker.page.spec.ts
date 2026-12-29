@@ -100,8 +100,8 @@ describe('ProjectPickerPage', () => {
         ['.work-link', '.components-link'].map((a) => card.querySelector(a)?.getAttribute('href')),
       ),
     ).toEqual([
-      [`/projects/${project.slug}/work`, `/projects/${project.slug}/components`],
-      ['/projects/other/work', '/projects/other/components'],
+      [`/work?project=${project.slug}`, `/projects/${project.slug}/components`],
+      ['/work?project=other', '/projects/other/components'],
     ]);
     expect(cards.map((card) => card.querySelector('card-header')?.textContent?.trim())).toEqual([
       project.name,

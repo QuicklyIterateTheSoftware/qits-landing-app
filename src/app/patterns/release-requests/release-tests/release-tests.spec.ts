@@ -186,7 +186,7 @@ describe('ReleaseTests', () => {
       expect(words(note)).toContain(says);
       expect(words(note)).toContain('build/npm test failed: The kernel stopped the step');
       expect(note?.querySelector('a')?.getAttribute('href')).toBe(
-        '/projects/contract/releases/builds/104',
+        '/releases/builds/104',
       );
       expect(words(note?.querySelector('a'))).toBe('Open step 104');
     });

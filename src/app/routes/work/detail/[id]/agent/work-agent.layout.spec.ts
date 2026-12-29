@@ -7,8 +7,8 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import type { LoadState } from '$ui/components/spinner/spinner';
 import { SelectedProject } from '$core/projects/selected-project';
 import { SelectedWork } from '$core/work/selected-work';
-import { client as workspacesClient } from '../../../../../../../api/workspaces/client.gen';
-import { provideHeyApiClient } from '../../../../../../../api/workspaces/client/client.gen';
+import { client as workspacesClient } from '../../../../../api/workspaces/client.gen';
+import { provideHeyApiClient } from '../../../../../api/workspaces/client/client.gen';
 import { WorkAgentLayout } from './work-agent.layout';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -94,7 +94,7 @@ describe('WorkAgentLayout', () => {
   const ACTIVE = { agents: [{ agentId: AGENT_ID, state: 'ACTIVE' }] };
 
   it('goes to the item’s ACTIVE agent’s page, replacing the old address', async () => {
-    await open(`/projects/qits/work/detail/${ITEM}/agent`);
+    await open(`/work/detail/${ITEM}/agent`);
     const router = TestBed.inject(Router);
     const navigate = vi.spyOn(router, 'navigateByUrl');
     await answer(ACTIVE);
@@ -106,52 +106,52 @@ describe('WorkAgentLayout', () => {
   });
 
   it.each(['chat', 'files', 'terminal'])('keeps the %s tab', async (tab) => {
-    await open(`/projects/qits/work/detail/${ITEM}/agent/${tab}`);
+    await open(`/work/detail/${ITEM}/agent/${tab}`);
     await answer(ACTIVE);
     await settle();
     expect(TestBed.inject(Router).url).toBe(`/agents/${AGENT_ID}/${tab}`);
   });
 
   it('drops a segment that is not a tab', async () => {
-    await open(`/projects/qits/work/detail/${ITEM}/agent/nope`);
+    await open(`/work/detail/${ITEM}/agent/nope`);
     await answer(ACTIVE);
     await settle();
     expect(TestBed.inject(Router).url).toBe(`/agents/${AGENT_ID}`);
   });
 
   it('goes to the item when it has no ACTIVE agent', async () => {
-    await open(`/projects/qits/work/detail/${ITEM}/agent/chat`);
+    await open(`/work/detail/${ITEM}/agent/chat`);
     await answer({ agents: [{ agentId: AGENT_ID, state: 'OBSOLETE' }] });
     await settle();
-    expect(TestBed.inject(Router).url).toBe(`/projects/qits/work/detail/${ITEM}`);
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${ITEM}`);
   });
 
   it('goes to the item when the agents cannot be read', async () => {
-    await open(`/projects/qits/work/detail/${ITEM}/agent`);
+    await open(`/work/detail/${ITEM}/agent`);
     await answer('error');
     await settle();
-    expect(TestBed.inject(Router).url).toBe(`/projects/qits/work/detail/${ITEM}`);
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${ITEM}`);
   });
 
   it('goes to the item when the project’s work does not hold it, closed items included', async () => {
-    await open(`/projects/qits/work/detail/${ITEM}/agent`);
+    await open(`/work/detail/${ITEM}/agent`);
     state.set('loaded');
     TestBed.tick();
     await settle();
     // The open reads lack it: it waits for the whole list (qits-5108).
     expect(holds?.()).toBe(false);
-    expect(TestBed.inject(Router).url).toBe(`/projects/qits/work/detail/${ITEM}/agent`);
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${ITEM}/agent`);
     closedWanted.set(true);
     TestBed.tick();
     await settle();
     http.expectNone(() => true);
-    expect(TestBed.inject(Router).url).toBe(`/projects/qits/work/detail/${ITEM}`);
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${ITEM}`);
   });
 
   it('waits, reading nothing, while the work is loading', async () => {
-    await open(`/projects/qits/work/detail/${ITEM}/agent`);
+    await open(`/work/detail/${ITEM}/agent`);
     TestBed.tick();
     await settle();
-    expect(TestBed.inject(Router).url).toBe(`/projects/qits/work/detail/${ITEM}/agent`);
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${ITEM}/agent`);
   });
 });

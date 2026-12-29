@@ -62,7 +62,7 @@ describe('WorkList (screenshots)', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'projects/:slug/:view/:qualifiedId', component: WholeList }]),
+        provideRouter([{ path: 'work/:view/:qualifiedId', component: WholeList }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),

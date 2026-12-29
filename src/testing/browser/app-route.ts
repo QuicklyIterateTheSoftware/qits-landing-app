@@ -172,7 +172,7 @@ export interface FrameReads {
    */
   readonly projects?: string;
   /**
-   * qits-release's `listProjectReleaseRequests` of the open project: the shell's one read
+   * qits-release's `listReleaseRequests` of the page's projects, answered with a project's: the shell's one read
    * (`ProjectReleaseRequests`: the sidebar's Releases line, the agents' waits,
    * the lightning menu and the Release Requests page; qits-2146), as `release-requests.ts` names
    * the lists; default `'none'`.
@@ -191,14 +191,14 @@ export interface FrameReads {
    */
   readonly workspaces?: string;
   /**
-   * qits-projects' `listProjectWork` of the open project, each read `isWorkListUrl` names, all
+   * qits-projects' `listWork` of the page's projects, answered with a project's, each read `isWorkListUrl` names, all
    * with this one recording: `SelectedWork`'s reads for the work pages and the agent pages' needs
    * (qits-2494). Default `'a project with no work'`. A spec that answers them itself (the work
    * section's) passes `'unanswered'` (`workListReads`).
    */
   readonly work?: string;
   /**
-   * qits-projects' `listOrphanedWork` of the open project: whose holder is gone, for the work
+   * qits-projects' `listAllOrphanedWork` of the page's projects, answered with a project's: whose holder is gone, for the work
    * section's filter (`AssigneeFilter`, qits-5498). The Orphaned page's own spec passes
    * `'unanswered'`. Default `'a project with orphaned work'`: none of it is in the work above.
    */
@@ -242,7 +242,8 @@ const FRAME_READS: readonly FrameRead[] = [
   {
     key: 'releaseRequests',
     fallback: 'none',
-    matches: (url) => /^\/release\/api\/projects\/[^/?]+\/release-requests$/.test(url),
+    matches: (url) =>
+      /^\/release\/api\/release-requests(\?project=[^&]+(&project=[^&]+)*)?$/.test(url),
     answer: (name) => {
       if (!isReleaseRequestList(name)) throw new Error(`openRoute: no list of requests "${name}"`);
       return projectReleaseRequests(name);
@@ -270,7 +271,7 @@ const FRAME_READS: readonly FrameRead[] = [
   {
     key: 'orphans',
     fallback: 'a project with orphaned work',
-    matches: (url) => /^\/projects\/api\/projects\/[^/?]+\/work\/orphaned$/.test(url),
+    matches: (url) => /^\/projects\/api\/work\/orphaned(\?|$)/.test(url),
     answer: (state) => goldenMaster(state, 'listOrphanedWork'),
   },
   {

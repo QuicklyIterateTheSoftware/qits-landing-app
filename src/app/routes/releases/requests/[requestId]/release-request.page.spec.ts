@@ -1,20 +1,20 @@
-import { releaseUrl } from '../../../../../../../testing/release-url';
+import { releaseUrl } from '../../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
-import { client as projectsClient } from '../../../../../../api/projects/client.gen';
-import { client as githostClient } from '../../../../../../api/githost/client.gen';
-import { provideHeyApiClient } from '../../../../../../api/projects/client/client.gen';
-import { client as releaseClient } from '../../../../../../api/release/client.gen';
-import { client as workspacesClient } from '../../../../../../api/workspaces/client.gen';
+import { client as projectsClient } from '../../../../api/projects/client.gen';
+import { client as githostClient } from '../../../../api/githost/client.gen';
+import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
+import { client as releaseClient } from '../../../../api/release/client.gen';
+import { client as workspacesClient } from '../../../../api/workspaces/client.gen';
 import type {
   OverrideReleaseRequestUpstreamResponse,
   ReleaseRequestDto,
-} from '../../../../../../api/release/types.gen';
-import { client as systemClient } from '../../../../../../api/system/client.gen';
+} from '../../../../api/release/types.gen';
+import { client as systemClient } from '../../../../api/system/client.gen';
 import {
   DomainEvents,
   EVENT_SOURCE,
@@ -30,7 +30,7 @@ import {
   goldenMaster,
   releaseGoldenMasters,
   workspacesGoldenMaster,
-} from '../../../../../../../testing/golden-masters';
+} from '../../../../../testing/golden-masters';
 import {
   branchSource,
   frozenRequest,
@@ -39,7 +39,7 @@ import {
   queuedRequest,
   recordedMove,
   requestAwaitingApproval,
-} from '../../../../../../../testing/release-request';
+} from '../../../../../testing/release-request';
 import type {
   ApprovalRequirement,
   ReleaseRequest,
@@ -153,7 +153,7 @@ describe('ReleaseRequestPage', () => {
   async function render(ref: string, tab?: string) {
     const harness = await RouterTestingHarness.create();
     const navigated = harness.navigateByUrl(
-      `/projects/${project.slug}/releases/requests/${encodeURIComponent(ref)}${tab ? `?tab=${tab}` : ''}`,
+      `/releases/requests/${encodeURIComponent(ref)}${tab ? `?tab=${tab}` : ''}`,
     );
     await settle();
     http.expectOne('/projects/api/projects').flush(projects);
@@ -181,7 +181,7 @@ describe('ReleaseRequestPage', () => {
 
   /** The read of the one request, through its project, by the reference the URL names. */
   const read = (ref: string) =>
-    http.expectOne(`/release/api/projects/${project.slug}/release-requests/${ref}`);
+    http.expectOne(`/release/api/release-requests/${ref}`);
 
   it('reads a request by its logical id, alone, and names it so', async () => {
     expect(request.qualifiedId).toMatch(/-rr-\d+$/);
@@ -194,7 +194,7 @@ describe('ReleaseRequestPage', () => {
     expect(notFound(element)?.classList.contains('hidden')).toBe(true);
     expect(failure(element).classList.contains('hidden')).toBe(true);
     // The project's whole list is never read: the request's own answer names its repository.
-    expect(http.match(`/release/api/projects/${project.slug}/release-requests`)).toHaveLength(0);
+    expect(http.match(`/release/api/release-requests?project=${project.slug}`)).toHaveLength(0);
     // ...and the reads after it are addressed by the request's logical id and its project.
     http.expectOne(releaseUrl(request, '/commits'));
   });
@@ -305,7 +305,7 @@ describe('ReleaseRequestPage', () => {
       'listProjectReleaseSteps',
     );
     const ref = counted.request.qualifiedId;
-    const STEPS_URL = `/release/api/projects/${project.slug}/steps`;
+    const STEPS_URL = `/release/api/steps?project=${project.slug}`;
     const count = (element: HTMLElement, within = '[data-placement]') =>
       element.querySelector(`${within} [data-count]`)?.textContent?.trim();
     /** The poll's read, answered with step 104 running at `run` tests. */
@@ -414,7 +414,7 @@ describe('ReleaseRequestPage', () => {
       await answered();
       const now = element.querySelector<HTMLAnchorElement>('a[data-now]');
       expect(now?.getAttribute('href')).toBe(
-        `/projects/${project.slug}/releases/builds/${building.placement!.stepRunId}`,
+        `/releases/builds/${building.placement!.stepRunId}`,
       );
       expect(now?.textContent).toContain(`runs ${building.placement!.phase}/`);
     });
@@ -429,7 +429,7 @@ describe('ReleaseRequestPage', () => {
       expect(panel.open).toBe(true);
       const id = failed.buildVerdict!.stepRunId;
       expect(panel.querySelector('[data-failed-step-link]')?.getAttribute('href')).toBe(
-        `/projects/${project.slug}/releases/builds/${id}`,
+        `/releases/builds/${id}`,
       );
       http
         .expectOne(releaseUrl(request, `/steps/${id}/log`))
@@ -530,7 +530,7 @@ describe('ReleaseRequestPage', () => {
       expect(items).toHaveLength(2);
       const linked = items[0].querySelector('a[data-work-item]')!;
       expect(linked.textContent?.trim()).toBe('qits-1673');
-      expect(linked.getAttribute('href')).toBe('/projects/qits/work/detail/qits-1673');
+      expect(linked.getAttribute('href')).toBe('/work/detail/qits-1673');
       expect(items[1].querySelector('[data-work-item]')).toBeNull();
       expect(items[1].textContent?.trim()).toBe('bump/contract-service');
       expect(askedBy(element)).toBe('asked by agent@qits, dev');
@@ -642,7 +642,7 @@ describe('ReleaseRequestPage', () => {
         `queued behind ${frozen.request.qualifiedId}`,
       );
       expect(behind.getAttribute('href')).toBe(
-        `/projects/${project.slug}/releases/requests/${frozen.request.qualifiedId}`,
+        `/releases/requests/${frozen.request.qualifiedId}`,
       );
       expect(link(element, 'next:')).toBeUndefined();
     });
@@ -660,7 +660,7 @@ describe('ReleaseRequestPage', () => {
         `next: ${queued.request.qualifiedId}`,
       );
       expect(next.getAttribute('href')).toBe(
-        `/projects/${project.slug}/releases/requests/${queued.request.qualifiedId}`,
+        `/releases/requests/${queued.request.qualifiedId}`,
       );
       expect(link(element, 'queued behind')).toBeUndefined();
     });
@@ -700,8 +700,8 @@ describe('ReleaseRequestPage', () => {
         'It waits for its migration to be reviewed.',
       ]);
       expect([...line.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
-        `/projects/${project.slug}/releases/requests/${from.qualifiedId}`,
-        `/projects/${project.slug}/releases/requests/${to.qualifiedId}`,
+        `/releases/requests/${from.qualifiedId}`,
+        `/releases/requests/${to.qualifiedId}`,
       ]);
     });
 
@@ -1163,7 +1163,7 @@ describe('ReleaseRequestPage', () => {
         }),
       );
       expect(
-        http.match(`/release/api/projects/${project.slug}/release-requests/${request.qualifiedId}`),
+        http.match(`/release/api/release-requests/${request.qualifiedId}`),
       ).toHaveLength(0);
     });
 
@@ -1176,7 +1176,7 @@ describe('ReleaseRequestPage', () => {
         }),
       );
       expect(
-        http.match(`/release/api/projects/${project.slug}/release-requests/${request.qualifiedId}`),
+        http.match(`/release/api/release-requests/${request.qualifiedId}`),
       ).toHaveLength(0);
       await after(() =>
         source.push('ReleaseRequestThreadCommented', {

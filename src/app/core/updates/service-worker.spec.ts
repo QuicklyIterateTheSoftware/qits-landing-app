@@ -71,7 +71,7 @@ describe('the service worker wrapper (public/sw.js)', () => {
   });
 
   it('hands a same-origin request on to ngsw', () => {
-    for (const url of [`${ORIGIN}/main-1234.js`, `${ORIGIN}/projects/qits/work`]) {
+    for (const url of [`${ORIGIN}/main-1234.js`, `${ORIGIN}/work?project=qits`]) {
       const event = dispatch(url);
       expect(event.stopImmediatePropagation).not.toHaveBeenCalled();
       expect(ngsw).toHaveBeenLastCalledWith(event);

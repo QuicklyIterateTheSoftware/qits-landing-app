@@ -124,7 +124,7 @@ describe.skipIf(!isRecorded(STORED, 'getErrorIssue', observabilityGoldenMasters)
       expect(rows[0].textContent).toContain('Export answers 500 for an empty quarter');
       expect(rows[0].textContent).toContain('reported');
       expect(rows[0].querySelector('a')?.getAttribute('href')).toBe(
-        '/projects/p/work/detail/contract-00000001-1',
+        '/work/detail/contract-00000001-1',
       );
       expect(element.querySelector('[data-no-tickets]')?.classList).toContain('hidden');
     });

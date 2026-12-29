@@ -3,13 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page, userEvent } from 'vitest/browser';
-import { goldenMaster } from '../../../../../../testing/browser/golden-master';
+import { goldenMaster } from '../../../../testing/browser/golden-master';
 import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
+} from '../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 /**
  * Screenshots of a project's Orphaned tab (qits-5036) inside the shell and the work tabs
@@ -34,10 +34,10 @@ describe('WorkOrphanedPage (screenshots)', () => {
 
   /** The tab of the recorded project, with its orphaned work requested. */
   async function shown() {
-    const opened = await openRoute((project) => `/projects/${project.slug}/work/orphaned`, {
+    const opened = await openRoute((project) => `/work/orphaned?project=${project.slug}`, {
       orphans: 'unanswered',
     });
-    const read = http.expectOne(`/projects/api/projects/${opened.project.slug}/work/orphaned`);
+    const read = http.expectOne(`/projects/api/work/orphaned?project=${opened.project.slug}`);
     return {
       opened,
       read,
@@ -124,7 +124,7 @@ describe('WorkOrphanedPage (screenshots)', () => {
       'open-orphaned-item:open',
     ]);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/work/detail/${second.qualifiedId}`,
+      `/work/detail/${second.qualifiedId}`,
     );
   });
 });

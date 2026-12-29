@@ -3,11 +3,11 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { client as projectsClient } from '../../../../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
-import { goldenMaster } from '../../../../../../testing/golden-masters';
+import { client as projectsClient } from '../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
+import { goldenMaster } from '../../../../testing/golden-masters';
 import { WorkArchivePage } from './work-archive.page';
-import { flushProjectWork } from '../../../../../../testing/project-work';
+import { flushProjectWork } from '../../../../testing/project-work';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -37,7 +37,7 @@ describe('WorkArchivePage', () => {
     const list = goldenMaster('a project exists', 'listProjects');
     const project = list.entries[0].project;
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/projects/${project.slug}/work/archive`);
+    const navigated = harness.navigateByUrl(`/work/archive?project=${project.slug}`);
     await settle();
     http.expectOne('/projects/api/projects').flush(list);
     await navigated;

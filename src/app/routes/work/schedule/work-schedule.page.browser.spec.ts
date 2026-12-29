@@ -3,15 +3,15 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page } from 'vitest/browser';
-import { goldenMaster } from '../../../../../../testing/browser/golden-master';
+import { goldenMaster } from '../../../../testing/browser/golden-master';
 import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
-import { shootWorkRefPreview } from '../../../../../../testing/browser/work-ref-preview';
-import { workListReads } from '../../../../../../testing/browser/work-reads';
+} from '../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../testing/browser/shell-menus';
+import { shootWorkRefPreview } from '../../../../testing/browser/work-ref-preview';
+import { workListReads } from '../../../../testing/browser/work-reads';
 
 /**
  * Screenshots of a project's Schedule tab inside the shell and the work tabs (`openRoute`),
@@ -50,7 +50,7 @@ describe('WorkSchedulePage (screenshots)', () => {
 
   /** The page of the recorded project, with its work requested. */
   async function shown() {
-    const opened = await openRoute((project) => `/projects/${project.slug}/work/schedule`, {
+    const opened = await openRoute((project) => `/work/schedule?project=${project.slug}`, {
       work: 'unanswered',
     });
     const work = workListReads(http, opened.project.slug);
@@ -179,7 +179,7 @@ describe('WorkSchedulePage (screenshots)', () => {
       'open-scheduled-item:open',
     ]);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/work/detail/${item.qualifiedId}`,
+      `/work/detail/${item.qualifiedId}`,
     );
   });
 });

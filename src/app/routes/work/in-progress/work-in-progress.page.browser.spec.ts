@@ -2,10 +2,10 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { page } from 'vitest/browser';
 import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
-import { goldenMaster } from '../../../../../../testing/browser/golden-master';
-import { openRoute, provideAppRoute } from '../../../../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
-import { workListReads } from '../../../../../../testing/browser/work-reads';
+import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { openRoute, provideAppRoute } from '../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../testing/browser/shell-menus';
+import { workListReads } from '../../../../testing/browser/work-reads';
 
 /**
  * Screenshots of a project's In Progress page inside the shell and the work tabs (`openRoute`), in
@@ -46,7 +46,7 @@ describe('WorkInProgressPage (screenshots)', () => {
 
   /** The page of the recorded project, with its active agents answered and its work requested. */
   async function shown(answerWork = true, workState = EVERY_STATUS) {
-    const opened = await openRoute((project) => `/projects/${project.slug}/work/in-progress`, {
+    const opened = await openRoute((project) => `/work/in-progress?project=${project.slug}`, {
       work: 'unanswered',
       agents: 'a project with agents bound to work items',
     });
@@ -151,7 +151,7 @@ describe('WorkInProgressPage (screenshots)', () => {
       .filter((a) => a.closest('app-work-in-progress-page') && !a.closest('app-workspace-link'))
       .map((a) => a.getAttribute('href'));
     expect(hrefs.length).toBeGreaterThan(0);
-    for (const href of hrefs) expect(href).toMatch(`/projects/${project.slug}/work/detail/`);
+    for (const href of hrefs) expect(href).toMatch(`/work/detail/`);
     expect(epicBoards(element.element())).toEqual([]);
     await expect
       .element(page.elementLocator(opened.frame))

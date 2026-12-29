@@ -155,7 +155,7 @@ describe('AgentOverviewPage (screenshots)', () => {
     await leftFor(opened);
     expect(reached()).toEqual(['open-agent-assigned-item:open']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/work/detail/${item.qualifiedId}`,
+      `/work/detail/${item.qualifiedId}`,
     );
   });
 
@@ -167,7 +167,7 @@ describe('AgentOverviewPage (screenshots)', () => {
     await view.getByRole('link', { name: item.title }).click();
     await leftFor(opened);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${item.projectSlug}/work/detail/${item.qualifiedId}`,
+      `/work/detail/${item.qualifiedId}`,
     );
   });
 
@@ -178,7 +178,7 @@ describe('AgentOverviewPage (screenshots)', () => {
     await leftFor(opened);
     expect(reached()).toEqual(['open-agent-release-request:open']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${request.projectSlug}/releases/requests/${request.qualifiedId}`,
+      `/releases/requests/${request.qualifiedId}`,
     );
   });
 });

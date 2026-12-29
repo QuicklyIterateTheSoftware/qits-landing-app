@@ -42,12 +42,30 @@ export function answeredFor<T extends { readonly entities?: readonly Filtered[] 
   return { ...body, entities: body.entities?.filter(keeps) };
 }
 
-/** The path of the work list of the project `projectId`. */
-export const projectWorkPath = (projectId: string) => `/projects/api/projects/${projectId}/work`;
+/** The path of the project `projectId`'s own work list, which the project card and an error read. */
+const ownPath = (projectId: string) => `/projects/api/projects/${projectId}/work`;
 
-/** Whether `request` reads the work list of the project `projectId`, whatever its query. */
-export const readsProjectWork = (projectId: string) => (request: HttpRequest<unknown>) =>
-  request.method === 'GET' && request.url.split('?')[0] === projectWorkPath(projectId);
+/** The merged work list the work pages read (qits-5892), as a message names it. */
+export const projectWorkPath = (projectId: string | null) =>
+  `/projects/api/work${projectId === null ? '' : `?project=${projectId}`}`;
+
+/**
+ * Whether `request` reads the work of the project `projectId`, whatever else its query says: the
+ * merged list as the work pages read it (`order=tree`) for that one project, or the project's own
+ * list. **`null` is all projects**: the merged list with no project named. The shell's desk badge
+ * reads the same door without the order, and is neither.
+ */
+export const readsProjectWork = (projectId: string | null) => (request: HttpRequest<unknown>) => {
+  if (request.method !== 'GET') return false;
+  const [path, search] = request.urlWithParams.split('?');
+  if (projectId !== null && path === ownPath(projectId)) return true;
+  const query = new URLSearchParams(search ?? '');
+  return (
+    path === '/projects/api/work' &&
+    query.get('order') === 'tree' &&
+    query.getAll('project').join() === (projectId ?? '')
+  );
+};
 
 /** The query of a request's URL. */
 export const queryOf = (request: TestRequest) =>
@@ -59,7 +77,7 @@ export const queryOf = (request: TestRequest) =>
  */
 export function flushProjectWork<T extends { readonly entities?: readonly Filtered[] }>(
   http: HttpTestingController,
-  projectId: string,
+  projectId: string | null,
   body: T,
 ): number {
   const reads = http.match(readsProjectWork(projectId));
@@ -68,12 +86,15 @@ export function flushProjectWork<T extends { readonly entities?: readonly Filter
   return reads.length;
 }
 
+/** A query of the work list door, as a read passes it. */
+type Query = Readonly<Record<string, string | number | boolean | readonly string[] | undefined>>;
+
 /** A query of the work list door as the wire spells it: each value a string. */
-export const wireQuery = (query: Readonly<Record<string, string | number | boolean>>) =>
+export const wireQuery = (query: Query) =>
   Object.fromEntries(Object.entries(query).map(([key, value]) => [key, String(value)]));
 
 /**
- * `masters` with `state`'s `listProjectWork` narrowed by `query` (qits-5108), **which no golden
+ * `masters` with `state`'s work list narrowed by `query` (qits-5108), **which no golden
  * master records yet**: qits-projects-goservice records its work states unfiltered, and serves
  * these filters (`active`, `archetype`, `status`) on the same seed. So the request is the recorded
  * one with `query`, and the answer the recorded one with the entities the door keeps for it
@@ -81,14 +102,9 @@ export const wireQuery = (query: Readonly<Record<string, string | number | boole
  * interaction. A recording of the narrowed read replaces this once the provider records one.
  * Every other operation and state is `masters`' own.
  */
-export function narrowedTo(
-  masters: GoldenMasters,
-  state: string,
-  query: Readonly<Record<string, string | number | boolean>>,
-): GoldenMasters {
+export function narrowedTo(masters: GoldenMasters, state: string, query: Query): GoldenMasters {
   const wire = wireQuery(query);
-  const narrowed = (s: string, operationId: string) =>
-    s === state && operationId === 'listProjectWork';
+  const narrowed = (s: string, operationId: string) => s === state && (operationId === 'listWork' || operationId === 'listProjectWork');
   return {
     operation: (s, operationId) => {
       const op = masters.operation(s, operationId);
@@ -105,7 +121,10 @@ export function narrowedTo(
 }
 
 /** No read of the project `projectId`'s work list is open. */
-export function expectNoProjectWorkRead(http: HttpTestingController, projectId: string): void {
+export function expectNoProjectWorkRead(
+  http: HttpTestingController,
+  projectId: string | null,
+): void {
   const open = http.match(readsProjectWork(projectId));
   if (open.length) {
     throw new Error(
@@ -119,7 +138,7 @@ export function expectNoProjectWorkRead(http: HttpTestingController, projectId: 
 /** Fails every read of the project `projectId`'s work list now open with `status`. How many. */
 export function failProjectWork(
   http: HttpTestingController,
-  projectId: string,
+  projectId: string | null,
   status = 500,
   statusText = 'Server Error',
 ): number {
@@ -130,7 +149,10 @@ export function failProjectWork(
 }
 
 /** Every read of the project `projectId`'s work list now open, left for the spec to answer. */
-export function projectWorkReads(http: HttpTestingController, projectId: string): TestRequest[] {
+export function projectWorkReads(
+  http: HttpTestingController,
+  projectId: string | null,
+): TestRequest[] {
   const reads = http.match(readsProjectWork(projectId));
   if (!reads.length) throw new Error(`no open read of ${projectWorkPath(projectId)}`);
   return reads;
@@ -151,7 +173,7 @@ export function flushEach<T extends { readonly entities?: readonly Filtered[] }>
  */
 export async function answerProjectWork<T extends { readonly entities?: readonly Filtered[] }>(
   http: HttpTestingController,
-  projectId: string,
+  projectId: string | null,
   body: T,
 ): Promise<void> {
   const settle = () => new Promise((resolve) => setTimeout(resolve));

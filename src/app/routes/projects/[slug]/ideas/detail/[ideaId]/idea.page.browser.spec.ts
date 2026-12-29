@@ -141,7 +141,7 @@ describe('IdeaPage (screenshots)', () => {
     await leftFor(opened);
     expect(reached()).toEqual(['open-inspired-work:open']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/work/detail/${work.qualifiedId}`,
+      `/work/detail/${work.qualifiedId}`,
     );
   });
 

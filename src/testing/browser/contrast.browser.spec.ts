@@ -103,7 +103,7 @@ async function failTheRest(http: HttpTestingController, opened: OpenedRoute) {
 /** The In Progress page of the recorded project, its work in every status. */
 async function workBoard(http: HttpTestingController): Promise<OpenedRoute> {
   await page.viewport(1040, 3400);
-  const opened = await openRoute((project) => `/projects/${project.slug}/work/in-progress`, {
+  const opened = await openRoute((project) => `/work/in-progress?project=${project.slug}`, {
     work: 'unanswered',
     agents: 'a project with agents bound to work items',
   });
@@ -138,8 +138,7 @@ const CASES: Case[] = [
       const recorded = await releaseRequestAnswer('awaitingApproval');
       const { qualifiedId } = recorded.request;
       const opened = await openRoute(
-        (project) =>
-          `/projects/${project.slug}/releases/requests/${encodeURIComponent(qualifiedId)}`,
+        (project) => `/releases/requests/${encodeURIComponent(qualifiedId)}`,
         // The sidebar's Releases note (qits-2086): a request, so the note under the
         // current section renders and its contrast is checked, not left empty by the frame's
         // default (none).
@@ -155,9 +154,7 @@ const CASES: Case[] = [
           ),
         );
       await opened.settled();
-      http
-        .expectOne(`/release/api/projects/${opened.project.slug}/release-requests/${qualifiedId}`)
-        .flush(recorded);
+      http.expectOne(`/release/api/release-requests/${qualifiedId}`).flush(recorded);
       await opened.settled();
       const at = (tail: string, query?: Record<string, string>) =>
         releaseUrl(recorded.request, tail, query);
@@ -203,8 +200,7 @@ const CASES: Case[] = [
       const recorded = await releaseRequestAnswer('folded');
       const { qualifiedId } = recorded.request;
       const opened = await openRoute(
-        (project) =>
-          `/projects/${project.slug}/releases/requests/${encodeURIComponent(qualifiedId)}?tab=commits`,
+        (project) => `/releases/requests/${encodeURIComponent(qualifiedId)}?tab=commits`,
       );
       http
         .expectOne(`/githost/api/projects/${opened.project.slug}/repositories`)
@@ -216,9 +212,7 @@ const CASES: Case[] = [
           ),
         );
       await opened.settled();
-      http
-        .expectOne(`/release/api/projects/${opened.project.slug}/release-requests/${qualifiedId}`)
-        .flush(recorded);
+      http.expectOne(`/release/api/release-requests/${qualifiedId}`).flush(recorded);
       await opened.settled();
       const at = (tail: string, query?: Record<string, string>) =>
         releaseUrl(recorded.request, tail, query);

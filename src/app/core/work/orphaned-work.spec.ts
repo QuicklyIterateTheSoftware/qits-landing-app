@@ -3,7 +3,7 @@ import type { DomainEvent } from '$core/events/domain-events';
 import { changesOrphanedWork, ORPHANED_WORK_EVENTS, orphanedWorkFailure } from './orphaned-work';
 import { ORPHANED_WORK } from './orphaned-work.operations';
 
-const PROJECT = 'shop';
+const PROJECT = ['shop'];
 const event = (name: string, payload: object = {}): DomainEvent => ({
   id: '1',
   name,

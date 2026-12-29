@@ -1,13 +1,13 @@
-import { releaseUrl } from '../../../../../../../testing/release-url';
+import { releaseUrl } from '../../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
-import { client as projectsClient } from '../../../../../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../../../../../api/projects/client/client.gen';
-import { client as releaseClient } from '../../../../../../api/release/client.gen';
+import { client as projectsClient } from '../../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
+import { client as releaseClient } from '../../../../api/release/client.gen';
 import {
   DomainEvents,
   EVENT_SOURCE,
@@ -22,8 +22,8 @@ import type {
   ReleaseStepLogPage,
   RerunReleaseStepAnswer,
 } from '$core/release/release-steps.consumes';
-import { goldenMaster, releaseGoldenMasters } from '../../../../../../../testing/golden-masters';
-import { FakeLiveStreams } from '../../../../../../../testing/live-release';
+import { goldenMaster, releaseGoldenMasters } from '../../../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../../../testing/live-release';
 import { BuildStepPage } from './build-step.page';
 
 /** Runs the effects a read starts on, then the generated client's few awaits. */
@@ -118,7 +118,7 @@ describe('BuildStepPage', () => {
   /** The page of step `id`, its project answered; the step's read is left to the spec. */
   async function render(id: number) {
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/projects/${project.slug}/releases/builds/${id}`);
+    const navigated = harness.navigateByUrl(`/releases/builds/${id}`);
     await settle();
     http.expectOne('/projects/api/projects').flush(projects);
     await navigated;
@@ -132,7 +132,7 @@ describe('BuildStepPage', () => {
     return { harness, element: harness.routeNativeElement as HTMLElement, answered };
   }
 
-  const read = (id: number) => http.expectOne(`/release/api/projects/${project.slug}/steps/${id}`);
+  const read = (id: number) => http.expectOne(`/release/api/steps/${id}`);
   /** The step's request, as its doors are addressed. */
   const requestOf = (step: ReleaseStep) => ({
     qualifiedId: step.requestQualifiedId,
@@ -419,7 +419,7 @@ describe('BuildStepPage', () => {
       expect(element.querySelector('[data-more-failed]')?.textContent?.trim()).toBe('and 21 more');
       vi.advanceTimersByTime(3 * STEP_TESTS_POLL_MS);
       await settle();
-      http.expectNone(`/release/api/projects/${project.slug}/steps/104`);
+      http.expectNone(`/release/api/steps/104`);
     });
 
     it('reads the step alone every ten seconds while it runs, never its log', async () => {
@@ -540,7 +540,7 @@ describe('BuildStepPage', () => {
     expect(element.querySelector('[data-note]')?.textContent?.trim()).toBe(
       `Running again: the fold’s pipeline. ${rerun.detail}`,
     );
-    expect(TestBed.inject(Router).url).toBe(`/projects/${project.slug}/releases/builds/104`);
+    expect(TestBed.inject(Router).url).toBe(`/releases/builds/104`);
     read(104).flush(failed);
     await answered();
     harness.fixture.detectChanges();

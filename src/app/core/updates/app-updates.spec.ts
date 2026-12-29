@@ -81,8 +81,8 @@ describe('AppUpdates', () => {
       currentVersion: { hash: 'a' },
       latestVersion: { hash: 'b' },
     });
-    routerEvents.next(new NavigationStart(2, '/projects/qits/work'));
-    expect(location.assign).toHaveBeenCalledWith('/projects/qits/work');
+    routerEvents.next(new NavigationStart(2, '/work?project=qits'));
+    expect(location.assign).toHaveBeenCalledWith('/work?project=qits');
   });
 
   it('reloads when the worker cannot serve this version any more', () => {

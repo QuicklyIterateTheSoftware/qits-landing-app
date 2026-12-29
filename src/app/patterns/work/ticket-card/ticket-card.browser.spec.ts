@@ -85,7 +85,7 @@ describe('TicketCard (screenshots)', () => {
       providers: [
         provideRouter([
           ...WORK_LINK_TARGETS,
-          { path: 'projects/:slug/:view/:qualifiedId', component: OneTicket },
+          { path: 'work/:view/:qualifiedId', component: OneTicket },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -148,7 +148,7 @@ describe('TicketCard (screenshots)', () => {
     const link = locator.getByRole('link', { name: 'Workspace', exact: true });
     await expect
       .element(link)
-      .toHaveAttribute('href', `/projects/contract-00000001/work/detail/${qualifiedId}/agent`);
+      .toHaveAttribute('href', `/work/detail/${qualifiedId}/agent`);
     await expect.element(locator).toMatchScreenshot('workspace', { kind: 'DATA' });
   });
 
@@ -172,7 +172,7 @@ describe('TicketCard (screenshots)', () => {
   it('open-ticket-card open: the title opens the ticket’s page', async () => {
     await shown(EVERY_STATUS, 'contract-00000001-6', 'Ready for dev ticket');
     const { url, reached } = await follow(page.getByRole('link', { name: 'Ready for dev ticket' }));
-    expect(url).toBe('/projects/contract-00000001/work/detail/contract-00000001-6');
+    expect(url).toBe('/work/detail/contract-00000001-6');
     expect(reached).toEqual(['open-ticket-card:open']);
   });
 
@@ -181,7 +181,7 @@ describe('TicketCard (screenshots)', () => {
     const { url, reached } = await follow(
       locator.getByRole('link', { name: 'Workspace', exact: true }),
     );
-    expect(url).toBe(`/projects/contract-00000001/work/detail/${qualifiedId}/agent`);
+    expect(url).toBe(`/work/detail/${qualifiedId}/agent`);
     expect(reached).toEqual(['open-item-workspace:open']);
   });
 });

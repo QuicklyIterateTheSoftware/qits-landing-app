@@ -149,7 +149,7 @@ describe('Board', () => {
 
   it('makes a card with a link a link', () => {
     const link = render().querySelector('#in-row a') as HTMLAnchorElement;
-    expect(link.getAttribute('href')).toBe('/projects/x/work/detail/c-1');
+    expect(link.getAttribute('href')).toBe('/work/detail/c-1');
     expect(link.dataset['qitsOutcome']).toBe('ui-spec:item');
     expect(render().querySelector('#on-board a')).toBeNull();
   });

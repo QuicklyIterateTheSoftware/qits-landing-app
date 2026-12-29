@@ -5,10 +5,10 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { EMPTY } from 'rxjs';
-import { client as projectsClient } from '../../../../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
-import { client as releaseClient } from '../../../../../api/release/client.gen';
-import { goldenMaster, releaseGoldenMasters } from '../../../../../../testing/golden-masters';
+import { client as projectsClient } from '../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
+import { goldenMaster, releaseGoldenMasters } from '../../../../testing/golden-masters';
 import {
   branchSource,
   frozenRequest,
@@ -16,7 +16,7 @@ import {
   mainSource,
   queuedRequest,
   requestsInEveryState,
-} from '../../../../../../testing/release-request';
+} from '../../../../testing/release-request';
 import { STEP_TESTS_POLL_MS } from '$core/release/live-step-tests';
 import type { ProjectReleaseSteps } from '$core/release/release-steps.consumes';
 import type { ReleaseRequestEntry } from '$core/projects/projects.consumes';
@@ -57,7 +57,7 @@ describe('ReleaseRequestsPage', () => {
   /** The page of the recorded project; its request list asked for and returned unanswered. */
   async function render() {
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/projects/${project.slug}/releases/requests`);
+    const navigated = harness.navigateByUrl(`/releases/requests?project=${project.slug}`);
     await settle();
     http.expectOne('/projects/api/projects').flush(list);
     await navigated;
@@ -65,7 +65,7 @@ describe('ReleaseRequestsPage', () => {
     await settle();
     TestBed.tick();
     await settle();
-    const request = http.expectOne(`/release/api/projects/${project.slug}/release-requests`);
+    const request = http.expectOne(`/release/api/release-requests?project=${project.slug}`);
     const answered = async () => {
       await settle();
       harness.fixture.detectChanges();
@@ -100,7 +100,7 @@ describe('ReleaseRequestsPage', () => {
     expect(links).toHaveLength(1);
     for (const link of links) {
       expect(link.getAttribute('href')).toBe(
-        `/projects/${project.slug}/releases/requests/${qualifiedId}`,
+        `/releases/requests/${qualifiedId}`,
       );
     }
     expect(rows[5].textContent).toContain('finalized');
@@ -137,7 +137,7 @@ describe('ReleaseRequestsPage', () => {
     )!;
     expect(behind.textContent?.trim()).toBe(`queued behind ${frozen.qualifiedId}`);
     expect(behind.getAttribute('href')).toBe(
-      `/projects/${project.slug}/releases/requests/${frozen.qualifiedId}`,
+      `/releases/requests/${frozen.qualifiedId}`,
     );
     expect(frozenRow.textContent).not.toContain('queued behind');
     // Neither shows the quiet count: one is frozen (its chip says it), the other queued.
@@ -174,12 +174,12 @@ describe('ReleaseRequestsPage', () => {
     expect(items).toHaveLength(2);
     const linked = items[0].querySelector('a[data-work-item]')!;
     expect(linked.textContent?.trim()).toBe('qits-1673');
-    expect(linked.getAttribute('href')).toBe('/projects/qits/work/detail/qits-1673');
+    expect(linked.getAttribute('href')).toBe('/work/detail/qits-1673');
     // A branch of no work item shows its name, linking to the request like the rest.
     expect(items[1].querySelector('[data-work-item]')).toBeNull();
     expect(items[1].textContent?.trim()).toBe('fix/rounding');
     expect(items[1].querySelector('a')?.getAttribute('href')).toBe(
-      `/projects/${project.slug}/releases/requests/${carrying.qualifiedId}`,
+      `/releases/requests/${carrying.qualifiedId}`,
     );
     expect(row.querySelector('[data-participants]')?.textContent?.trim()).toBe('agent@qits, dev');
   });
@@ -221,7 +221,7 @@ describe('ReleaseRequestsPage', () => {
     expect(element.querySelector('ui-spinner')?.classList.contains('hidden')).toBe(true);
     failure.querySelector('button')!.click();
     await settle();
-    const again = http.expectOne(`/release/api/projects/${project.slug}/release-requests`);
+    const again = http.expectOne(`/release/api/release-requests?project=${project.slug}`);
     again.flush({ requests: requestsInEveryState() });
     await answered();
     expect(failure.classList.contains('hidden')).toBe(true);
@@ -268,7 +268,7 @@ describe('ReleaseRequestsPage', () => {
       'a release request whose running build step counted a part of its tests',
       'listProjectReleaseSteps',
     );
-    const STEPS_URL = `/release/api/projects/${project.slug}/steps`;
+    const STEPS_URL = `/release/api/steps?project=${project.slug}`;
     const count = (element: HTMLElement) =>
       element.querySelector('[data-placement] [data-count]')?.textContent?.trim();
 
@@ -290,7 +290,7 @@ describe('ReleaseRequestsPage', () => {
       await answered();
       expect(count(element)).toBe('2000 / ~4019');
       expect(element.querySelector('li')).toBe(row);
-      http.expectNone(`/release/api/projects/${project.slug}/release-requests`);
+      http.expectNone(`/release/api/release-requests?project=${project.slug}`);
     });
 
     it('reads nothing while no request runs a step', async () => {

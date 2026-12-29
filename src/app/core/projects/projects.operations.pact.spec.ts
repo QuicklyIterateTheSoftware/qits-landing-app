@@ -1,3 +1,4 @@
+import { mergedDoors } from '../../../testing/merged-doors';
 import { PLATFORM_ID } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -14,16 +15,19 @@ import { provideHeyApiClient as provideReleaseClient } from '../../api/release/c
 import type { InteractionSlug } from '../../interactions';
 import {
   heldBy,
-  projectsGoldenMasters as masters,
+  projectsGoldenMasters,
   releaseGoldenMasters,
 } from '../../../testing/golden-masters';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import { openEndedReleaseRequests } from '../../../testing/release-requests-pact';
 import { PROJECT_DETAIL, PROJECT_LIST, PROJECT_RELEASE_REQUESTS } from './projects.operations';
 
+const masters = projectsGoldenMasters;
+const releaseMasters = mergedDoors(releaseGoldenMasters);
+
 /**
  * The project operations' part of qits-landing-app's pact with qits-projects-goservice
- * (`listProjects`, `getProject`) and with qits-release-service (`listProjectReleaseRequests`,
+ * (`listProjects`, `getProject`) and with qits-release-service (`listReleaseRequests`,
  * qits-3381).
  */
 const CONSUMER = 'qits-landing-app';
@@ -35,7 +39,7 @@ const RELEASE_PROVIDER = 'qits-release-service';
 const RELEASE_COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${RELEASE_PROVIDER}.json`);
 const RELEASE_OPERATIONS: readonly OwnedOperation[] = [
   {
-    operationId: 'listProjectReleaseRequests',
+    operationId: 'listReleaseRequests',
     interactions: ['open-release-requests', 'show-project-release-requests'],
   },
 ];
@@ -103,12 +107,12 @@ const givenRelease = (
   consumes: readonly string[] = op.consumes,
 ) => {
   if (op.provider !== RELEASE_PROVIDER) throw new Error(`${op.operationId} is ${op.provider}'s`);
-  return addGoldenInteraction(releasePact, releaseGoldenMasters, {
+  return addGoldenInteraction(releasePact, releaseMasters, {
     provider: RELEASE_PROVIDER,
     state,
     operationId: op.operationId,
     trigger: { kind: 'ui', app: CONSUMER, interaction },
-    consumes: heldBy(releaseGoldenMasters, state, op.operationId, consumes),
+    consumes: heldBy(releaseMasters, state, op.operationId, consumes),
   });
 };
 
@@ -212,14 +216,9 @@ describe('qits-landing-app → qits-release-service pact: project release reques
   it('open-release-requests: a project’s release requests', () =>
     givenRelease(PROJECT_RELEASE_REQUESTS, STATE, 'open-release-requests').executeTest(
       async (server) => {
-        const projectId = param(
-          releaseGoldenMasters,
-          STATE,
-          'listProjectReleaseRequests',
-          'projectId',
-        );
+        const projectId = param(releaseMasters, STATE, 'listReleaseRequests', 'projectId');
         const { data, error } = await atRelease(server.url, () =>
-          PROJECT_RELEASE_REQUESTS.fetch({ path: { projectId }, query: { state: 'all' } }),
+          PROJECT_RELEASE_REQUESTS.fetch({ query: { project: [projectId], state: 'all' } }),
         );
         expect(error).toBeUndefined();
         expect((data?.requests ?? []).length).toBeGreaterThan(0);
@@ -229,14 +228,9 @@ describe('qits-landing-app → qits-release-service pact: project release reques
   it('show-project-release-requests: the page reads every request, with its details', () =>
     givenRelease(PROJECT_RELEASE_REQUESTS, STATE, 'show-project-release-requests').executeTest(
       async (server) => {
-        const projectId = param(
-          releaseGoldenMasters,
-          STATE,
-          'listProjectReleaseRequests',
-          'projectId',
-        );
+        const projectId = param(releaseMasters, STATE, 'listReleaseRequests', 'projectId');
         const { data, error } = await atRelease(server.url, () =>
-          PROJECT_RELEASE_REQUESTS.fetch({ path: { projectId }, query: { state: 'all' } }),
+          PROJECT_RELEASE_REQUESTS.fetch({ query: { project: [projectId], state: 'all' } }),
         );
         expect(error).toBeUndefined();
         const requests = data?.requests ?? [];
@@ -248,14 +242,9 @@ describe('qits-landing-app → qits-release-service pact: project release reques
   it('show-project-release-requests: in the order work runs, each with its place in the queue', () =>
     givenRelease(PROJECT_RELEASE_REQUESTS, STEPS, 'show-project-release-requests').executeTest(
       async (server) => {
-        const projectId = param(
-          releaseGoldenMasters,
-          STEPS,
-          'listProjectReleaseRequests',
-          'projectId',
-        );
+        const projectId = param(releaseMasters, STEPS, 'listReleaseRequests', 'projectId');
         const { data, error } = await atRelease(server.url, () =>
-          PROJECT_RELEASE_REQUESTS.fetch({ path: { projectId } }),
+          PROJECT_RELEASE_REQUESTS.fetch({ query: { project: [projectId] } }),
         );
         expect(error).toBeUndefined();
         // qits-3953: each request says where it stands; the order is the plain specs' to keep.
@@ -268,14 +257,9 @@ describe('qits-landing-app → qits-release-service pact: project release reques
   it('show-project-release-requests: a request with the tests its running step ran (qits-5228)', () =>
     givenRelease(PROJECT_RELEASE_REQUESTS, COUNTED, 'show-project-release-requests').executeTest(
       async (server) => {
-        const projectId = param(
-          releaseGoldenMasters,
-          COUNTED,
-          'listProjectReleaseRequests',
-          'projectId',
-        );
+        const projectId = param(releaseMasters, COUNTED, 'listReleaseRequests', 'projectId');
         const { data, error } = await atRelease(server.url, () =>
-          PROJECT_RELEASE_REQUESTS.fetch({ path: { projectId } }),
+          PROJECT_RELEASE_REQUESTS.fetch({ query: { project: [projectId] } }),
         );
         expect(error).toBeUndefined();
         expect(data?.requests?.[0].placement?.tests?.failed).toBeGreaterThan(0);

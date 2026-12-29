@@ -1,3 +1,4 @@
+import { testProjectScope } from '../../../testing/project-scope';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -7,7 +8,6 @@ import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { goldenMaster } from '../../../testing/golden-masters';
 import { DomainEvents } from '$core/events/domain-events';
-import { SelectedProject } from '$core/projects/selected-project';
 import { FINISH_DELAY_MS } from './finish-delay';
 import { PendingFinishes } from './pending-finishes';
 import { SelectedWork } from './selected-work';
@@ -39,7 +39,7 @@ const drain = async () => {
   for (let i = 0; i < 50; i++) await Promise.resolve();
 };
 
-/** The open project's slug. */
+/** The project whose work is read. */
 const ID = 'qits';
 
 describe('WorkMoves', () => {
@@ -51,14 +51,7 @@ describe('WorkMoves', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
-        {
-          provide: SelectedProject,
-          useValue: {
-            project: signal({ slug: ID }),
-            slug: signal('qits'),
-            listState: signal('loaded'),
-          },
-        },
+        testProjectScope([ID]),
         // `SelectedWork.followTransitions` is not called here: no event arrives.
         { provide: DomainEvents, useValue: { on: () => NEVER } },
       ],
@@ -190,7 +183,7 @@ describe('WorkMoves', () => {
 
     it('hides the item at once and sends the move to DONE after the delay', async () => {
       const { work, moves, pending } = await waiting();
-      moves.finishLater(ID, ticket);
+      moves.finishLater(ticket);
       expect(pending.hidden().has('qits-1')).toBe(true);
       expect(work.entries().map((e) => e.qualifiedId)).toEqual(['qits-2']);
       expect(pending.all()['qits-1']?.phase).toBe('waiting');
@@ -214,7 +207,7 @@ describe('WorkMoves', () => {
 
     it('stays sending and hidden while the status call has not answered (qits-1684)', async () => {
       const { moves, pending } = await waiting();
-      moves.finishLater(ID, ticket);
+      moves.finishLater(ticket);
       await vi.advanceTimersByTimeAsync(FINISH_DELAY_MS);
       await drain();
       expect(pending.all()['qits-1']?.phase).toBe('sending');
@@ -225,7 +218,7 @@ describe('WorkMoves', () => {
 
     it('sends nothing after an Undo, and shows the item again', async () => {
       const { work, moves, pending } = await waiting();
-      moves.finishLater(ID, ticket);
+      moves.finishLater(ticket);
       moves.undoFinish('qits-1');
       expect(pending.hidden().size).toBe(0);
       expect(pending.all()).toEqual({});
@@ -239,7 +232,7 @@ describe('WorkMoves', () => {
 
     it('shows the item again when the move fails, until the failure is dismissed', async () => {
       const { work, moves, pending } = await waiting();
-      moves.finishLater(ID, ticket);
+      moves.finishLater(ticket);
       await vi.advanceTimersByTimeAsync(FINISH_DELAY_MS);
       await drain();
       http
@@ -261,9 +254,9 @@ describe('WorkMoves', () => {
 
     it('keeps several finishes apart, each on its own timer', async () => {
       const { work, moves, pending } = await waiting();
-      moves.finishLater(ID, ticket);
+      moves.finishLater(ticket);
       await vi.advanceTimersByTimeAsync(2_000);
-      moves.finishLater(ID, epic);
+      moves.finishLater(epic);
       expect([...pending.hidden()]).toEqual(['qits-1', 'qits-2']);
 
       await vi.advanceTimersByTimeAsync(FINISH_DELAY_MS - 2_000);
@@ -281,8 +274,8 @@ describe('WorkMoves', () => {
 
     it('keeps a finished item gone when an older read answers after it (qits-1223)', async () => {
       const { work, moves } = await waiting();
-      moves.finishLater(ID, ticket);
-      moves.finishLater(ID, epic);
+      moves.finishLater(ticket);
+      moves.finishLater(epic);
       await vi.advanceTimersByTimeAsync(FINISH_DELAY_MS);
       await drain();
       const ticketMove = http.expectOne('/projects/api/work/qits-1/status');
@@ -325,8 +318,8 @@ describe('WorkMoves', () => {
 
     it('asks once for an item already waiting', async () => {
       const { moves } = await waiting();
-      moves.finishLater(ID, ticket);
-      moves.finishLater(ID, ticket);
+      moves.finishLater(ticket);
+      moves.finishLater(ticket);
       await vi.advanceTimersByTimeAsync(FINISH_DELAY_MS);
       await drain();
       http.expectOne('/projects/api/work/qits-1/status').flush({ status: 'DONE' });
@@ -335,8 +328,8 @@ describe('WorkMoves', () => {
 
     it('sends every waiting finish at once, kept alive, when the page is left', async () => {
       const { moves, pending } = await waiting();
-      moves.finishLater(ID, ticket);
-      moves.finishLater(ID, epic);
+      moves.finishLater(ticket);
+      moves.finishLater(epic);
       globalThis.dispatchEvent(new Event('pagehide'));
       await drain();
       const sent = [
@@ -365,7 +358,7 @@ describe('WorkMoves', () => {
 
     it('marks a reported ticket refined through the status door', async () => {
       const { work, moves } = await loaded([ticket, epic]);
-      const moved = moves.transition(ID, ticket, 'REFINED');
+      const moved = moves.transition(ticket, 'REFINED');
       expect(moves.transitioning()['qits-1']).toBe('running');
       await settle();
       const request = http.expectOne('/projects/api/work/qits-1/status');
@@ -379,7 +372,7 @@ describe('WorkMoves', () => {
 
     it('drops an epic through the same door', async () => {
       const { work, moves } = await loaded([ticket, epic]);
-      const moved = moves.transition(ID, epic, 'DROPPED');
+      const moved = moves.transition(epic, 'DROPPED');
       await settle();
       const request = http.expectOne('/projects/api/work/qits-2/status');
       expect(request.request.body).toEqual({ target: 'DROPPED' });
@@ -390,7 +383,7 @@ describe('WorkMoves', () => {
 
     it('keeps the status and marks the move failed when it is refused', async () => {
       const { work, moves } = await loaded([ticket, epic]);
-      const moved = moves.transition(ID, ticket, 'REFINED');
+      const moved = moves.transition(ticket, 'REFINED');
       await settle();
       http
         .expectOne('/projects/api/work/qits-1/status')
@@ -410,7 +403,7 @@ describe('WorkMoves', () => {
 
     it('keeps the refusal’s message verbatim, until the next move of the same item', async () => {
       const { work, moves } = await loaded([ticket, epic]);
-      const refused = moves.transition(ID, epic, 'READY_FOR_DEV');
+      const refused = moves.transition(epic, 'READY_FOR_DEV');
       await settle();
       http
         .expectOne('/projects/api/work/qits-2/status')
@@ -419,7 +412,7 @@ describe('WorkMoves', () => {
       expect(moves.refusals()).toEqual({ 'qits-2': GATE });
       expect(statusOf(work, 'qits-2')).toBe('REFINED');
 
-      const again = moves.transition(ID, epic, 'READY_FOR_DEV');
+      const again = moves.transition(epic, 'READY_FOR_DEV');
       expect(moves.refusals()).toEqual({});
       await settle();
       http.expectOne('/projects/api/work/qits-2/status').flush({ status: 'READY_FOR_DEV' });
@@ -431,7 +424,7 @@ describe('WorkMoves', () => {
     it('moves several items at once, each on its own', async () => {
       const { work, moves } = await loaded([ticket, epic]);
       const refined = { ...ticket, status: 'REFINED' } as WorkEntry;
-      const moved = moves.transitionAll(ID, [refined, epic], 'READY_FOR_DEV');
+      const moved = moves.transitionAll([refined, epic], 'READY_FOR_DEV');
       await settle();
       const sent = [
         http.expectOne('/projects/api/work/qits-1/status'),
@@ -452,8 +445,8 @@ describe('WorkMoves', () => {
 
     it('sends one move while one is running', async () => {
       const { moves } = await loaded([ticket, epic]);
-      const moved = moves.transition(ID, ticket, 'REFINED');
-      await moves.transition(ID, ticket, 'REFINED');
+      const moved = moves.transition(ticket, 'REFINED');
+      await moves.transition(ticket, 'REFINED');
       await settle();
       http.expectOne('/projects/api/work/qits-1/status').flush({ status: 'REFINED' });
       await moved;
@@ -465,7 +458,7 @@ describe('WorkMoves', () => {
     describe('drop', () => {
       it('sends the outcome, and no reference for an outcome that forbids one', async () => {
         const { work, moves } = await loaded([ticket, epic]);
-        const moved = moves.drop(ID, ticket, 'OBSOLETE');
+        const moved = moves.drop(ticket, 'OBSOLETE');
         expect(moves.transitioning()['qits-1']).toBe('running');
         await settle();
         const request = http.expectOne('/projects/api/work/qits-1/status');
@@ -478,7 +471,7 @@ describe('WorkMoves', () => {
 
       it('sends the reference alongside an outcome that requires one', async () => {
         const { moves } = await loaded([ticket, epic]);
-        const moved = moves.drop(ID, ticket, 'DUPLICATE', 'qits-378');
+        const moved = moves.drop(ticket, 'DUPLICATE', 'qits-378');
         await settle();
         const request = http.expectOne('/projects/api/work/qits-1/status');
         expect(request.request.body).toEqual({
@@ -492,7 +485,7 @@ describe('WorkMoves', () => {
 
       it('surfaces a 400 naming the rule, and keeps the status', async () => {
         const { work, moves } = await loaded([ticket, epic]);
-        const moved = moves.drop(ID, ticket, 'DUPLICATE');
+        const moved = moves.drop(ticket, 'DUPLICATE');
         await settle();
         http
           .expectOne('/projects/api/work/qits-1/status')
@@ -511,8 +504,8 @@ describe('WorkMoves', () => {
 
       it('does not repeat a running drop', async () => {
         const { moves } = await loaded([ticket, epic]);
-        const moved = moves.drop(ID, ticket, 'OBSOLETE');
-        await moves.drop(ID, ticket, 'OBSOLETE');
+        const moved = moves.drop(ticket, 'OBSOLETE');
+        await moves.drop(ticket, 'OBSOLETE');
         await settle();
         http.expectOne('/projects/api/work/qits-1/status').flush({ status: 'DROPPED' });
         await moved;

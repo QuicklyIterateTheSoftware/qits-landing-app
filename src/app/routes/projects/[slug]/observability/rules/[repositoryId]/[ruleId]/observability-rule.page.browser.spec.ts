@@ -113,7 +113,7 @@ describe('ObservabilityRulePage (screenshots)', () => {
       quiet = open.length ? 0 : quiet + 1;
     }
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/work/detail/contract-00000001-9`,
+      `/work/detail/contract-00000001-9`,
     );
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-metric-rule-issue:issue',

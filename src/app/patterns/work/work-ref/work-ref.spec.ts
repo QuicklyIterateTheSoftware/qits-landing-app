@@ -50,7 +50,7 @@ describe('WorkRef', () => {
   it('names an item by its archetype and id, and links to its page', () => {
     const { link, panel } = render('qits-622');
     expect(link.textContent?.trim()).toBe('Epic: qits-622');
-    expect(link.getAttribute('href')).toBe('/projects/qits/work/detail/qits-622');
+    expect(link.getAttribute('href')).toBe('/work/detail/qits-622');
     expect(link.getAttribute('aria-describedby')).toBe(panel.id);
   });
 
@@ -76,7 +76,7 @@ describe('WorkRef', () => {
     const { link, panel } = render('nodes-32');
     expect(link.textContent?.trim()).toBe('nodes-32');
     for (const a of [link, panel.querySelector('a')!]) {
-      expect(a.getAttribute('href')).toBe('/projects/nodes/work/detail/nodes-32');
+      expect(a.getAttribute('href')).toBe('/work/detail/nodes-32');
     }
   });
 
@@ -100,6 +100,6 @@ describe('WorkRef', () => {
 
     const inside = wrapper.querySelector('a')!;
     expect(inside.textContent?.trim()).toBe('qits-622');
-    expect(inside.getAttribute('href')).toBe('/projects/qits/work/detail/qits-622');
+    expect(inside.getAttribute('href')).toBe('/work/detail/qits-622');
   });
 });

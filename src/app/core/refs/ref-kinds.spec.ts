@@ -191,10 +191,10 @@ describe('RefKinds', () => {
       // By short slug, by an old name, by an archived repository's name, of another project.
       text: 'qlana-rr-1, qits-idp-platform-frontend-rr-2, qits-old-service-rr-3, nagen-rr-4',
       links: [
-        'qlana-rr-1 → /projects/qits/releases/requests/qlana-rr-1',
-        'qits-idp-platform-frontend-rr-2 → /projects/qits/releases/requests/qits-idp-platform-frontend-rr-2',
-        'qits-old-service-rr-3 → /projects/qits/releases/requests/qits-old-service-rr-3',
-        'nagen-rr-4 → /projects/nodes/releases/requests/nagen-rr-4',
+        'qlana-rr-1 → /releases/requests/qlana-rr-1',
+        'qits-idp-platform-frontend-rr-2 → /releases/requests/qits-idp-platform-frontend-rr-2',
+        'qits-old-service-rr-3 → /releases/requests/qits-old-service-rr-3',
+        'nagen-rr-4 → /releases/requests/nagen-rr-4',
       ],
       unknown: 'gone-rr-1 or QLANA-rr-1',
     },

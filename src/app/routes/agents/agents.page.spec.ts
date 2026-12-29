@@ -105,7 +105,7 @@ describe('AgentsPage', () => {
       const [wait] = agent.waits;
       const waits = row(`agentId=${agent.agentId}`)?.querySelector('[data-wait] a');
       expect(waits?.getAttribute('href')).toBe(
-        `/projects/${wait.subjectProjectSlug}/releases/requests/${wait.subjectQualifiedId}`,
+        `/releases/requests/${wait.subjectQualifiedId}`,
       );
     }
     for (const { workspace } of slots.entries) {
@@ -206,7 +206,7 @@ describe('AgentsPage', () => {
     expect(text(needs)).toContain('waits on');
     const needed = item.needs.find((need: { met: boolean }) => !need.met).qualifiedId as string;
     expect(needs?.querySelector('a')?.getAttribute('href')).toBe(
-      `/projects/${needed.replace(/-\d+$/, '')}/work/detail/${needed}`,
+      `/work/detail/${needed}`,
     );
     expect(text(row('agentId=a-2'))).not.toContain('waiting on you');
     // Nothing explains the other one's wait: it waits on you.

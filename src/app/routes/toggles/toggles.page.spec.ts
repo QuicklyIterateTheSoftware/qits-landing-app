@@ -108,7 +108,7 @@ describe('TogglesPage', () => {
     expect(text(element.querySelector('[data-last-used]'))).toBe('1 Jan 2026 00:00:00Z');
     const ticket = element.querySelector('[data-removal-ticket] a');
     expect(text(ticket)).toBe('qits-1');
-    expect(ticket?.getAttribute('href')).toBe('/projects/qits/work/detail/qits-1');
+    expect(ticket?.getAttribute('href')).toBe('/work/detail/qits-1');
   });
 
   it('shows a removal ticket that is an entity uuid as text, without a link', async () => {

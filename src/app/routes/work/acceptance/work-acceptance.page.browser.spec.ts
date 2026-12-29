@@ -2,14 +2,14 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { page } from 'vitest/browser';
 import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
-import { goldenMaster } from '../../../../../../testing/browser/golden-master';
-import { openRoute, provideAppRoute } from '../../../../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
+import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { openRoute, provideAppRoute } from '../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 import {
   answerWrapperClosings,
   WRAPPER_CLOSINGS,
-} from '../../../../../../testing/browser/recorded-work';
-import { workListReads } from '../../../../../../testing/browser/work-reads';
+} from '../../../../testing/browser/recorded-work';
+import { workListReads } from '../../../../testing/browser/work-reads';
 
 /**
  * Screenshots of a project's Acceptance page inside the shell and the work tabs (`openRoute`),
@@ -51,7 +51,7 @@ describe('WorkAcceptancePage (screenshots)', () => {
 
   /** The page of the recorded project, with its work requested. */
   async function shown() {
-    const opened = await openRoute((project) => `/projects/${project.slug}/work/acceptance`, {
+    const opened = await openRoute((project) => `/work/acceptance?project=${project.slug}`, {
       work: 'unanswered',
     });
     const work = workListReads(http, opened.project.slug);
@@ -104,7 +104,7 @@ describe('WorkAcceptancePage (screenshots)', () => {
     await answered();
     const root = element.element();
     const list = await goldenMaster('a project exists', 'listProjects');
-    const requests = `/projects/${list.entries[0].project.slug}/releases/requests`;
+    const requests = `/releases/requests?project=${list.entries[0].project.slug}`;
     /** The closing line on the card of `ticket`. */
     const lineOf = (ticket: string) =>
       [...root.querySelectorAll('ui-board-card')]
@@ -152,7 +152,7 @@ describe('WorkAcceptancePage (screenshots)', () => {
     TestBed.tick();
     await settle();
     http
-      .expectOne(`/projects/api/projects/${projectId}/wrapper-closings`)
+      .expectOne(`/projects/api/wrapper-closings?project=${projectId}`)
       .flush(null, { status: 500, statusText: 'Server Error' });
     await answered();
     await expect.element(element).toMatchTextContent('Verified ticket');

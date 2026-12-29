@@ -193,7 +193,7 @@ describe('DeploymentAutoStart', () => {
     );
     expect(words(element)).toContain('Set by an-operator · 1 Jan 2026 00:00:00Z');
     expect(element.querySelector('a')?.getAttribute('href')).toBe(
-      '/projects/qits/releases/requests/qprgs-rr-207',
+      '/releases/requests/qprgs-rr-207',
     );
   });
 
@@ -201,7 +201,7 @@ describe('DeploymentAutoStart', () => {
     const { element } = await render(WAITS_FOR_REQUEST);
     expect(words(element)).toContain('when release request qprgs-rr-203 is FINALIZED.');
     expect(element.querySelector('a')?.getAttribute('href')).toBe(
-      '/projects/qits/releases/requests/qprgs-rr-203',
+      '/releases/requests/qprgs-rr-203',
     );
   });
 
@@ -211,7 +211,7 @@ describe('DeploymentAutoStart', () => {
       'Starts by itself when release request shop-web-rr-12 in shop is FINALIZED.',
     );
     expect(element.querySelector('a')?.getAttribute('href')).toBe(
-      '/projects/shop/releases/requests/shop-web-rr-12',
+      '/releases/requests/shop-web-rr-12',
     );
   });
 
@@ -224,7 +224,7 @@ describe('DeploymentAutoStart', () => {
         'shop-web-rr-13 took the place of shop-web-rr-12.',
     );
     expect(element.querySelector('a')?.getAttribute('href')).toBe(
-      '/projects/shop/releases/requests/shop-web-rr-13',
+      '/releases/requests/shop-web-rr-13',
     );
   });
 

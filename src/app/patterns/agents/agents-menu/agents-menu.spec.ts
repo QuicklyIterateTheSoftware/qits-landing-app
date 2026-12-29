@@ -62,7 +62,7 @@ describe('AgentsMenu', () => {
   const project = signal<typeof recorded | undefined>(undefined);
   const slug = recorded.slug;
   const agentsUrl = `/workspaces/api/agents?state=ACTIVE`;
-  const requestsUrl = `/release/api/projects/${recorded.slug}/release-requests`;
+  const requestsUrl = `/release/api/release-requests?project=${recorded.slug}`;
   const noRequests = { requests: [] };
   const requestsAnswer = { requests: requestsInEveryState() };
   const [request] = requestsAnswer.requests;
@@ -176,11 +176,11 @@ describe('AgentsMenu', () => {
     await open();
     const [request, run, item, unknown] = panel.querySelectorAll('[data-wait]');
     const href = (line: Element) => line.querySelector('a')?.getAttribute('href');
-    expect(href(request)).toBe('/projects/nodes/releases/requests/napp-rr-1');
+    expect(href(request)).toBe('/releases/requests/napp-rr-1');
     // The wait's last known state, as no open project's requests hold it.
     expect(request.textContent).toContain('PENDING');
-    expect(href(run)).toBe('/projects/nodes/releases/builds/run-4');
-    expect(href(item)).toBe('/projects/two-words/work/detail/two-words-3');
+    expect(href(run)).toBe('/releases/builds/run-4');
+    expect(href(item)).toBe('/work/detail/two-words-3');
     expect(unknown.textContent).toContain('napp-rr-2');
     expect(href(unknown)).toBeUndefined();
     const named = panel.querySelector('a[href="/agents/agent-2"]');
@@ -438,17 +438,17 @@ describe('AgentsMenu', () => {
     expect(lines).toHaveLength(5);
     const [rr, run, item, comments, other] = lines;
     expect(rr.querySelector('a')!.getAttribute('href')).toBe(
-      `/projects/${slug}/releases/requests/${request.qualifiedId}`,
+      `/releases/requests/${request.qualifiedId}`,
     );
     expect(rr.textContent).toContain(request.state);
     expect(rr.querySelector('ui-lifecycle-line')).not.toBeNull();
     expect(run.querySelector('a')!.getAttribute('href')).toBe(
-      `/projects/${slug}/releases/builds/108974`,
+      `/releases/builds/108974`,
     );
     expect(run.textContent).toContain('Step run 108974');
     expect(run.textContent).toContain('RUNNING');
     expect(item.querySelector('a')!.getAttribute('href')).toBe(
-      `/projects/${slug}/work/detail/${slug}-9`,
+      `/work/detail/${slug}-9`,
     );
     expect(item.textContent).toContain('IMPLEMENTING');
     expect(comments.textContent).toContain(`Comments on ${slug}-9`);
@@ -469,7 +469,7 @@ describe('AgentsMenu', () => {
     await open();
     expect(
       Array.from(panel.querySelectorAll('[data-wait] a')).map((a) => a.getAttribute('href')),
-    ).toEqual(['/projects/nodes/work/detail/nodes-32', '/projects/nodes/work/detail/nodes-32']);
+    ).toEqual(['/work/detail/nodes-32', '/work/detail/nodes-32']);
   });
 
   it('links a request and a step of another project in that project (qits-5404)', async () => {
@@ -488,11 +488,11 @@ describe('AgentsMenu', () => {
     const hrefs = (links: string) =>
       Array.from(panel.querySelectorAll(links)).map((a) => a.getAttribute('href'));
     expect(hrefs('[data-wait] a')).toEqual([
-      '/projects/nodes/releases/requests/nctrl-rr-7',
-      '/projects/nodes/releases/builds/42',
+      '/releases/requests/nctrl-rr-7',
+      '/releases/builds/42',
     ]);
     expect(hrefs('[data-attention] [data-action]')).toEqual([
-      '/projects/nodes/releases/requests/nctrl-rr-7',
+      '/releases/requests/nctrl-rr-7',
     ]);
   });
 
@@ -503,7 +503,7 @@ describe('AgentsMenu', () => {
     await open();
     const link = panel.querySelector('[data-attention] [data-action]');
     expect(link?.textContent?.trim()).toBe('Open item');
-    expect(link?.getAttribute('href')).toBe('/projects/nodes/work/detail/nodes-32');
+    expect(link?.getAttribute('href')).toBe('/work/detail/nodes-32');
   });
 
   it('says when the item is blocked', async () => {
@@ -559,12 +559,12 @@ describe('AgentsMenu', () => {
     expect(action(passed).getAttribute('href')).toBe(`/agents/agent-2/chat`);
     const blocked = byReason('BLOCKED_NO_DESK')[0];
     expect(action(blocked).textContent?.trim()).toBe('Open item');
-    expect(action(blocked).getAttribute('href')).toBe(`/projects/${slug}/work/detail/${slug}-3`);
+    expect(action(blocked).getAttribute('href')).toBe(`/work/detail/${slug}-3`);
     // Newest activity first: agent 5 (the request) before agent 4 (the CI run: its step, qits-4063).
     const [rr, run] = byReason('WAIT_OVERDUE');
-    expect(action(run).getAttribute('href')).toBe(`/projects/${slug}/releases/builds/run-4`);
+    expect(action(run).getAttribute('href')).toBe(`/releases/builds/run-4`);
     expect(action(rr).getAttribute('href')).toBe(
-      `/projects/${slug}/releases/requests/qits-landing-rr-5`,
+      `/releases/requests/qits-landing-rr-5`,
     );
 
     action(blocked).click();

@@ -70,7 +70,7 @@ describe('ReleaseParity', () => {
     expect(text(entries[0])).toContain('qits-release-service getReleaseRequestReports');
     expect(text(entries[1])).toContain('now matched');
     const ticket = entries[0].querySelector<HTMLAnchorElement>('a');
-    expect(ticket?.getAttribute('href')).toBe('/projects/qits/work/detail/qits-3721');
+    expect(ticket?.getAttribute('href')).toBe('/work/detail/qits-3721');
     // Unmatched first, then ignored with its reason.
     expect(text(entries[6])).toContain('the qits CLI has no command for the daemon versions yet');
   });

@@ -141,7 +141,7 @@ describe('WorkCreatePage (screenshots)', () => {
     // The work read again (the frame's answer, `NO_WORK`) before the new item's page opens.
     await opened.settled();
     await leftFor(opened);
-    expect(url()).toBe(`/projects/${opened.project.slug}/work/detail/${created.qualifiedId}`);
+    expect(url()).toBe(`/work/detail/${created.qualifiedId}`);
     expect(reached()).toEqual(['create-work-item:created']);
   });
 
@@ -179,9 +179,9 @@ describe('WorkCreatePage (screenshots)', () => {
     await page.elementLocator(opened.page).getByRole('button', { name: 'Cancel' }).click();
     await leftFor(opened);
     expect(reached()).toEqual(['cancel-work-create:toWork']);
-    expect(outcomeRecords()[0].url).toBe(`/projects/${opened.project.slug}/work`);
+    expect(outcomeRecords()[0].url).toBe(`/work?project=${opened.project.slug}`);
     // `/work` opens its In Progress tab (`redirectTo` in `app.routes.ts`).
-    expect(url()).toBe(`/projects/${opened.project.slug}/work/in-progress`);
+    expect(url()).toBe(`/work/in-progress?project=${opened.project.slug}`);
   });
 
   // qits-5034: the assignee is chosen from qits-idp's users and the project's live agents.
@@ -326,7 +326,7 @@ describe('WorkCreatePage (screenshots)', () => {
     // The work read again (the frame's answer, `FROM_ISSUE`) before the new item's page opens.
     await opened.settled();
     await leftFor(opened);
-    expect(url()).toBe(`/projects/${opened.project.slug}/work/detail/${created.qualifiedId}`);
+    expect(url()).toBe(`/work/detail/${created.qualifiedId}`);
     expect(reached()).toEqual(['create-work-item:created']);
   });
 

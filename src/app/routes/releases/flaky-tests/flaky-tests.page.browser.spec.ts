@@ -7,9 +7,9 @@ import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../testing/browser/app-route';
-import { goldenMaster } from '../../../../../../testing/browser/golden-master';
-import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
+} from '../../../../testing/browser/app-route';
+import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 
 /**
  * Screenshots of the Flaky tests page inside the shell (qits-4741), answered with
@@ -32,8 +32,8 @@ describe('FlakyTestsPage (screenshots)', () => {
   /** The page, its tests answered with the recording (or `status`, no body). */
   async function render(status = 200) {
     await page.viewport(1140, 900);
-    const opened = await openRoute((project) => `/projects/${project.slug}/releases/flaky-tests`);
-    const read = http.expectOne(`/release/api/projects/${opened.project.slug}/flaky-tests`);
+    const opened = await openRoute((project) => `/releases/flaky-tests?project=${project.slug}`);
+    const read = http.expectOne(`/release/api/flaky-tests?project=${opened.project.slug}`);
     if (status === 200) {
       read.flush(
         await goldenMaster('a project with a flaky test', 'listProjectFlakyTests', 'qits-release'),
@@ -92,7 +92,7 @@ describe('FlakyTestsPage (screenshots)', () => {
     await view.getByRole('link', { name: 'qits-900' }).click();
     await leftFor(opened);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/work/detail/qits-900`,
+      `/work/detail/qits-900`,
     );
     expect(reached()).toEqual(['open-flaky-test-work:item']);
   });
@@ -102,7 +102,7 @@ describe('FlakyTestsPage (screenshots)', () => {
     await view.getByRole('link', { name: 'csa-rr-1' }).click();
     await leftFor(opened);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/requests/csa-rr-1`,
+      `/releases/requests/csa-rr-1`,
     );
     expect(reached()).toEqual(['open-flaky-test-work:request']);
   });

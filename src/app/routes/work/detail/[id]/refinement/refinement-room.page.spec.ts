@@ -4,15 +4,15 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
-import { client as projectsClient } from '../../../../../../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../../../../../../api/projects/client/client.gen';
+import { client as projectsClient } from '../../../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
 import { EVENT_SOURCE } from '$core/events/domain-events';
 import { LIVE_READ_EVERY_MS } from '$core/events/live-changes';
-import { goldenMaster } from '../../../../../../../../testing/golden-masters';
-import { fakeRoomEvents, pastDebounce } from '../../../../../../../../testing/room-events';
-import { flushEach, readsProjectWork } from '../../../../../../../../testing/project-work';
-import { testWorkLink } from '../../../../../../../../testing/work-link';
-import { FakeLiveStreams } from '../../../../../../../../testing/live-release';
+import { goldenMaster } from '../../../../../../testing/golden-masters';
+import { fakeRoomEvents, pastDebounce } from '../../../../../../testing/room-events';
+import { flushEach, readsProjectWork } from '../../../../../../testing/project-work';
+import { testWorkLink } from '../../../../../../testing/work-link';
+import { FakeLiveStreams } from '../../../../../../testing/live-release';
 import { RefinementRoomPage } from './refinement-room.page';
 
 /**
@@ -97,7 +97,7 @@ describe('RefinementRoomPage', () => {
     const item = `/projects/api/work/${at}`;
     const harness = await RouterTestingHarness.create();
     const navigated = harness.navigateByUrl(
-      `/projects/${project().slug}/work/detail/${at}/refinement${query}`,
+      `/work/detail/${at}/refinement${query}`,
     );
     await settle();
     answer('/projects/api/projects', goldenMaster('a project exists', 'listProjects'));
@@ -261,7 +261,7 @@ describe('RefinementRoomPage', () => {
     const rooms = element.querySelector('section[aria-label=Rooms]')!;
     expect(rooms.textContent).toContain('(this room)');
     expect(rooms.querySelector('a')?.getAttribute('href')).toBe(
-      `/projects/${project().slug}/work/detail/${goldenMaster(ROOM, 'getWorkRefinement').refinement.qualifiedId}/refinement?tab=chat`,
+      `/work/detail/${goldenMaster(ROOM, 'getWorkRefinement').refinement.qualifiedId}/refinement?tab=chat`,
     );
     // A STARTING room is on its way: entering asks for nothing.
     http.expectNone(`/projects/api/refinements/1/ensure`);
@@ -357,6 +357,6 @@ describe('RefinementRoomPage', () => {
     expect(move.request.body).toEqual({ target: 'REFINED' });
     move.flush(goldenMaster(WORK, 'setWorkStatus'));
     await turn();
-    expect(TestBed.inject(Router).url).toBe(`/projects/${project().slug}/work/detail/${ID}`);
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${ID}`);
   });
 });

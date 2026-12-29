@@ -5,8 +5,8 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { QitsStaleReads } from '@qits/angular';
 import { filter, Subject } from 'rxjs';
-import { client as projectsClient } from '../../../../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
+import { client as projectsClient } from '../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { NEW_WORKER_REST_MS, WORKERS_POLL_MS } from '$core/work/workers';
@@ -23,10 +23,10 @@ import {
   withoutQuotas,
   type WorkerListCase,
   type WorkQueueCase,
-} from '../../../../../../testing/workers';
-import type { PlatformWorkers, WorkQueue } from '../../../../../api/projects';
-import { provideTestPlatformOrigins } from '../../../../../../testing/platform-origins';
-import { FakeLiveStreams } from '../../../../../../testing/live-release';
+} from '../../../../testing/workers';
+import type { PlatformWorkers, WorkQueue } from '../../../api/projects';
+import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
+import { FakeLiveStreams } from '../../../../testing/live-release';
 import { WorkWorkersPage } from './work-workers.page';
 
 const QUEUE = '/projects/api/work/queue';
@@ -242,7 +242,7 @@ describe('WorkWorkersPage', () => {
     ]);
     // An item opens in its own project.
     expect(element().querySelector('ul[aria-label="Left alone"] a')?.getAttribute('href')).toBe(
-      '/projects/shop/work/detail/shop-50',
+      '/work/detail/shop-50',
     );
   });
 

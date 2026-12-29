@@ -100,7 +100,7 @@ describe('ReleaseMenu (screenshots)', () => {
     await settle();
     fixture.detectChanges();
     await settle();
-    const requests = http.expectOne(`/release/api/projects/${projectId}/release-requests`);
+    const requests = http.expectOne(`/release/api/release-requests?project=${projectId}`);
     return { fixture, frame: page.elementLocator(element), requests };
   }
 
@@ -133,7 +133,7 @@ describe('ReleaseMenu (screenshots)', () => {
     requests.flush(await projectReleaseRequests('one in each state'));
     await answered(fixture);
     await open(fixture);
-    http.expectNone(`/release/api/projects/${projectId}/release-requests`);
+    http.expectNone(`/release/api/release-requests?project=${projectId}`);
     const panel = page.getByRole('region', { name: 'Pending release requests' });
     expect(panel.getByRole('listitem').elements()).toHaveLength(5);
     // The lifecycle line: phase chips and the quality gates' shield, labelled as the service names
@@ -170,7 +170,7 @@ describe('ReleaseMenu (screenshots)', () => {
       .find((a) => a.getAttribute('href')?.includes('#'))!;
     const link = page.elementLocator(needing);
     const href = needing.getAttribute('href')!;
-    expect(href).toMatch(new RegExp(`^/projects/${slug}/releases/requests/[^/#]+#.+`));
+    expect(href).toMatch(new RegExp(`^/releases/requests/[^/#]+#.+`));
     await userEvent.click(link);
     await settle();
     await fixture.whenStable();
@@ -209,7 +209,7 @@ describe('ReleaseMenu (screenshots)', () => {
     await open(fixture);
     // Opening after a failure asks again; that ask fails too.
     http
-      .expectOne(`/release/api/projects/${projectId}/release-requests`)
+      .expectOne(`/release/api/release-requests?project=${projectId}`)
       .flush(null, { status: 500, statusText: 'Server Error' });
     await answered(fixture);
     const panel = page.getByRole('region', { name: 'Pending release requests' });

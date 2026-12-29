@@ -1,5 +1,5 @@
 import type { ReleaseStep } from '$core/release/release-steps.consumes';
-import { releaseUrl } from '../../../../../../../testing/release-url';
+import { releaseUrl } from '../../../../../testing/release-url';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -9,9 +9,9 @@ import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../../testing/browser/app-route';
-import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
-import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
+} from '../../../../../testing/browser/app-route';
+import { goldenMaster } from '../../../../../testing/browser/golden-master';
+import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
 
 /**
  * Screenshots of one build step's page inside the shell (qits-3953), answered with qits-release's
@@ -52,8 +52,8 @@ describe('BuildStepPage (screenshots)', () => {
   async function render(id: number) {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     await page.viewport(1140, 1000);
-    const opened = await openRoute((project) => `/projects/${project.slug}/releases/builds/${id}`);
-    const read = () => http.expectOne(`/release/api/projects/${opened.project.slug}/steps/${id}`);
+    const opened = await openRoute((project) => `/releases/builds/${id}`);
+    const read = () => http.expectOne(`/release/api/steps/${id}`);
     return { opened, read };
   }
 
@@ -191,7 +191,7 @@ describe('BuildStepPage (screenshots)', () => {
     expect(post.request.body).toEqual({ reason: 'It blocks a hotfix.' });
     post.flush(recorded);
     await opened.idle();
-    http.expectOne(`/release/api/projects/${opened.project.slug}/steps/322`).flush(recorded);
+    http.expectOne(`/release/api/steps/322`).flush(recorded);
     await opened.settled();
     expect(fired()).toEqual(['cancel-release-step:cancelled']);
     await expect.element(view).toMatchTextContent('cancelled');
@@ -216,7 +216,7 @@ describe('BuildStepPage (screenshots)', () => {
       .flush(refused, { status: 409, statusText: 'Conflict' });
     await opened.idle();
     http
-      .expectOne(`/release/api/projects/${opened.project.slug}/steps/322`)
+      .expectOne(`/release/api/steps/322`)
       .flush(await goldenMaster(STEPS, 'getProjectReleaseStep', 'qits-release'));
     await opened.settled();
     expect(fired()).toEqual(['cancel-release-step:refused']);
@@ -240,8 +240,8 @@ describe('BuildStepPage (screenshots)', () => {
     http.expectOne(releaseUrl(requestOf(step), '/steps/104/rerun')).flush(rerun);
     await opened.idle();
     expect(fired()).toEqual(['rerun-release-step:started']);
-    expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/releases/builds/104`);
-    http.expectOne(`/release/api/projects/${opened.project.slug}/steps/104`).flush(rerun);
+    expect(TestBed.inject(Router).url).toBe(`/releases/builds/104`);
+    http.expectOne(`/release/api/steps/104`).flush(rerun);
     await opened.settled();
     await expect
       .element(page.elementLocator(opened.page.querySelector('[data-note]')!))
@@ -269,7 +269,7 @@ describe('BuildStepPage (screenshots)', () => {
     await page.elementLocator(opened.page).getByRole('link', { name: '← Builds' }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['leave-release-step:back']);
-    expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/releases/builds`);
+    expect(TestBed.inject(Router).url).toBe(`/releases/builds?project=${opened.project.slug}`);
   });
 
   it('open-build-step-request request: the request’s id opens the request', async () => {
@@ -281,7 +281,7 @@ describe('BuildStepPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-build-step-request:request']);
     expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/releases/requests/csa-rr-1`,
+      `/releases/requests/csa-rr-1`,
     );
   });
 

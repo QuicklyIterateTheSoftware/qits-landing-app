@@ -75,7 +75,7 @@ describe('RepositoryReleaseRequestsPage', () => {
     const link = [...element.querySelectorAll('[data-items] a')].find(
       (a) => a.textContent?.trim() === 'qits-12',
     );
-    expect(link?.getAttribute('href')).toBe('/projects/qits/work/detail/qits-12');
+    expect(link?.getAttribute('href')).toBe('/work/detail/qits-12');
     http.verify();
   });
 });

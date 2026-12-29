@@ -44,7 +44,7 @@ describe('WorkNeedsPanel (screenshots)', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'projects/:slug/:view/:qualifiedId', component: OneItem }]),
+        provideRouter([{ path: 'work/:view/:qualifiedId', component: OneItem }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),

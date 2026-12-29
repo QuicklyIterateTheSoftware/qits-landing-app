@@ -1,24 +1,24 @@
-import { releaseUrl } from '../../../../../../../testing/release-url';
+import { releaseUrl } from '../../../../../testing/release-url';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page, userEvent } from 'vitest/browser';
-import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
-import { answerActingAgents } from '../../../../../../../testing/browser/acting-agents';
+import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
+import { answerActingAgents } from '../../../../../testing/browser/acting-agents';
 import {
   changedScreenshotsAnswer,
   pageSidesAnswer,
   screenshotSidesAnswer,
-} from '../../../../../../../testing/browser/changed-screenshots';
-import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
-import { answerNamedRepositories } from '../../../../../../../testing/browser/named-repositories';
+} from '../../../../../testing/browser/changed-screenshots';
+import { goldenMaster } from '../../../../../testing/browser/golden-master';
+import { answerNamedRepositories } from '../../../../../testing/browser/named-repositories';
 import {
   openRoute,
   provideAppRoute,
   type FrameReads,
   type OpenedRoute,
-} from '../../../../../../../testing/browser/app-route';
+} from '../../../../../testing/browser/app-route';
 import {
   failedAutomationAnswer,
   movedSourceAnswer,
@@ -28,7 +28,7 @@ import {
   threadOnEarlierFoldAnswer,
   threadsByAgentsAnswer,
   type ReleaseRequestCase,
-} from '../../../../../../../testing/browser/release-requests';
+} from '../../../../../testing/browser/release-requests';
 import {
   databaseChangesAnswer,
   databaseDescriptionAnswer,
@@ -36,17 +36,17 @@ import {
   generatedCoverageAnswer,
   manyContractChangesAnswer,
   type DatabaseCase,
-} from '../../../../../../../testing/browser/release-reports';
-import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
-import { shootWidth, WIDTHS } from '../../../../../../../testing/browser/shoot-width';
+} from '../../../../../testing/browser/release-reports';
+import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
+import { shootWidth, WIDTHS } from '../../../../../testing/browser/shoot-width';
 import {
   failedTestFileAnswer,
   failedTestTreeAnswer,
   passedReportAnswer,
   passedTestsAnswer,
-} from '../../../../../../../testing/browser/test-report';
-import { usageAnswer } from '../../../../../../../testing/browser/usage';
-import { signedInAs, signOut } from '../../../../../../../testing/browser/signed-in-as';
+} from '../../../../../testing/browser/test-report';
+import { usageAnswer } from '../../../../../testing/browser/usage';
+import { signedInAs, signOut } from '../../../../../testing/browser/signed-in-as';
 
 /**
  * Screenshots of one release request's page inside the shell (`openRoute`). The open project is the
@@ -239,7 +239,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await page.viewport(width, 700);
     const opened = await openRoute(
       (project) =>
-        `/projects/${project.slug}/releases/requests/${encodeURIComponent(ref)}` +
+        `/releases/requests/${encodeURIComponent(ref)}` +
         (tab ? `?tab=${tab}` : ''),
       reads,
     );
@@ -254,7 +254,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
       );
     await opened.settled();
     const read = http.expectOne(
-      `/release/api/projects/${opened.project.slug}/release-requests/${ref}`,
+      `/release/api/release-requests/${ref}`,
     );
     return { opened, element: opened.page, read };
   }
@@ -328,7 +328,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await view.getByRole('link', { name: 'qits-12', exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-release-request-work:item']);
-    expect(url()).toBe('/projects/qits/work/detail/qits-12');
+    expect(url()).toBe('/work/detail/qits-12');
   });
 
   it('leave-release-request list: “← Release requests” opens the list', async () => {
@@ -336,7 +336,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await view.getByRole('link', { name: '← Release requests' }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['leave-release-request:list']);
-    expect(url()).toBe(`/projects/${opened.project.slug}/releases/requests`);
+    expect(url()).toBe(`/releases/requests?project=${opened.project.slug}`);
   });
 
   it('open-request-builds request: “Builds page” opens the project’s builds of this request', async () => {
@@ -346,7 +346,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-request-builds:request']);
     expect(url()).toBe(
-      `/projects/${opened.project.slug}/releases/builds?request=${recorded.request.qualifiedId}`,
+      `/releases/builds?request=${recorded.request.qualifiedId}`,
     );
   });
 
@@ -357,7 +357,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-related-release-request:supersededBy']);
     expect(url()).toBe(
-      `/projects/${opened.project.slug}/releases/requests/${recorded.request.supersededByQualifiedId}`,
+      `/releases/requests/${recorded.request.supersededByQualifiedId}`,
     );
   });
 
@@ -400,7 +400,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await view.getByRole('link', { name: 'Open step 104' }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-request-step:step']);
-    expect(url()).toBe(`/projects/${opened.project.slug}/releases/builds/104`);
+    expect(url()).toBe(`/releases/builds/104`);
   });
 
   /**
@@ -431,7 +431,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     expect(element.querySelector('[data-node]')?.textContent?.trim()).toBe(node);
     const now = element.querySelector<HTMLAnchorElement>('a[data-now]');
     expect(now?.textContent?.trim()).toMatch(/^runs build\/npm test/);
-    expect(now?.getAttribute('href')).toBe(`/projects/${opened.project.slug}/releases/builds/104`);
+    expect(now?.getAttribute('href')).toBe(`/releases/builds/104`);
     await expect.element(view.getByRole('link', { name: /^runs build\/npm test/ })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
@@ -517,7 +517,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await view.getByTitle('Step 102: its terminal output').click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-fold-step:step']);
-    expect(url()).toBe(`/projects/${opened.project.slug}/releases/builds/102`);
+    expect(url()).toBe(`/releases/builds/102`);
   });
 
   it('shows a request rejected by its build, the Build gate saying why', async () => {
@@ -546,7 +546,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await view.getByRole('link', { name: 'next: csa-rr-2' }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-related-release-request:queuedNext']);
-    expect(url()).toBe(`/projects/${opened.project.slug}/releases/requests/csa-rr-2`);
+    expect(url()).toBe(`/releases/requests/csa-rr-2`);
   });
 
   it('links the request a queued one waits behind', async () => {
@@ -562,7 +562,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await view.getByRole('link', { name: 'queued behind csa-rr-1' }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-related-release-request:queuedBehind']);
-    expect(url()).toBe(`/projects/${opened.project.slug}/releases/requests/csa-rr-1`);
+    expect(url()).toBe(`/releases/requests/csa-rr-1`);
   });
 
   it('ask-move-release-source asked: Move to next request asks for the reason', async () => {
@@ -649,7 +649,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
       'ask-move-release-source:asked',
       'open-related-release-request:movedFrom',
     ]);
-    expect(url()).toBe(`/projects/${opened.project.slug}/releases/requests/csa-rr-1`);
+    expect(url()).toBe(`/releases/requests/csa-rr-1`);
   });
 
   it('open-related-release-request movedTo: a move’s second request opens', async () => {
@@ -660,7 +660,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
       'ask-move-release-source:asked',
       'open-related-release-request:movedTo',
     ]);
-    expect(url()).toBe(`/projects/${opened.project.slug}/releases/requests/csa-rr-2`);
+    expect(url()).toBe(`/releases/requests/csa-rr-2`);
   });
 
   it.each(['loading', 'error'])(
@@ -1287,7 +1287,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await view.getByRole('link', { name: '2026.1208.170000' }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-related-release-request:comparedWith']);
-    expect(url()).toBe(`/projects/${opened.project.slug}/releases/requests/csa-rr-1`);
+    expect(url()).toBe(`/releases/requests/csa-rr-1`);
   });
 
   it('lists the source files without the generated ones, which filters name and count', async () => {
