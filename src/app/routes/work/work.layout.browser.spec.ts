@@ -12,7 +12,7 @@ import {
   OTHER,
   OWN,
   TWO_PROJECTS,
-  workOf,
+  mergedWorkAnswer,
 } from '../../../testing/browser/two-projects';
 import { workListReads } from '../../../testing/browser/work-reads';
 
@@ -355,7 +355,7 @@ describe('WorkLayout (screenshots)', () => {
     for (const { request } of reads) {
       expect(request.params.getAll('project') ?? []).toEqual(projects);
     }
-    const work = await workOf(projects, state);
+    const work = await mergedWorkAnswer(projects, state);
     for (const read of reads) read.flush(work);
     await opened.settled();
     return opened;

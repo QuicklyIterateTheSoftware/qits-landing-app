@@ -4,7 +4,7 @@ import { NavigationEnd, provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { SelectedProject } from '$core/projects/selected-project';
 import { ProjectNotFoundPage } from '../../../routes/projects/[slug]/project-not-found.page';
-import { NewWorkItem } from '../../work/new-work-item/new-work-item';
+import { NewWorkItem } from '$patterns/work/new-work-item/new-work-item';
 import { ProjectFilter } from './project-filter';
 
 @Component({

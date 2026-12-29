@@ -13,7 +13,7 @@ import {
   asking,
   OTHER,
   OWN,
-  stepsOf,
+  mergedStepsAnswer,
   TWO_PROJECTS,
 } from '../../../../testing/browser/two-projects';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
@@ -179,7 +179,7 @@ describe('ProjectBuildsPage (screenshots)', () => {
     });
     http
       .expectOne(({ urlWithParams }) => urlWithParams.startsWith('/release/api/steps?'))
-      .flush(await stepsOf([OWN, OTHER], STEPS));
+      .flush(await mergedStepsAnswer([OWN, OTHER], STEPS));
     await opened.settled();
     await expect
       .element(page.elementLocator(opened.frame))

@@ -29,7 +29,7 @@ function renamed<T>(answer: T, names: Readonly<Record<string, string>>): T {
 }
 
 /** The merged work list of `projects` (all for none), from the recorded `state` of one project. */
-export async function workOf(projects: readonly string[], state: string) {
+export async function mergedWorkAnswer(projects: readonly string[], state: string) {
   const { entities } = await goldenMaster<{ entities: { projectSlug: string }[] }>(
     state,
     'listWork',
@@ -44,7 +44,7 @@ export async function workOf(projects: readonly string[], state: string) {
 }
 
 /** The merged requests of `projects`, one in each state per project, numbered in its own key. */
-export async function requestsOf(projects: readonly string[]) {
+export async function mergedRequestsAnswer(projects: readonly string[]) {
   const list = (await projectReleaseRequests(
     'one in each state',
   )) as ListReleaseRequestsResponses[200];
@@ -66,7 +66,7 @@ export async function requestsOf(projects: readonly string[]) {
 }
 
 /** The merged step runs of `projects`, from the recorded `state` of one project. */
-export async function stepsOf(projects: readonly string[], state: string) {
+export async function mergedStepsAnswer(projects: readonly string[], state: string) {
   const answer = await goldenMaster<{
     steps: { id: number; projectSlug: string }[];
     counts: Record<string, number>;

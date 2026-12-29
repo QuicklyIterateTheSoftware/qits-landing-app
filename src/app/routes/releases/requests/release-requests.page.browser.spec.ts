@@ -17,7 +17,7 @@ import {
   CHOICES,
   OTHER,
   OWN,
-  requestsOf,
+  mergedRequestsAnswer,
   TWO_PROJECTS,
 } from '../../../../testing/browser/two-projects';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
@@ -335,7 +335,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     });
     http
       .expectOne(`/release/api/release-requests${asking(projects)}`)
-      .flush(await requestsOf(projects));
+      .flush(await mergedRequestsAnswer(projects));
     await opened.settled();
     return opened;
   }
