@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddTargetMaintenanceScheduleData, AddTargetMaintenanceScheduleResponse, BeginLeaseImageBuildData, BeginLeaseImageBuildResponse, CancelTargetSignInData, CancelTargetSignInResponse, CheckTargetRegistrationData, CheckTargetRegistrationResponse, ClearTargetMaintenanceData, ClearTargetMaintenanceResponse, ClearTargetMirrorImageData, ClearTargetMirrorImageResponse, ClearTargetRunnerImageData, ClearTargetRunnerImageResponse, CloseTerminalData, CloseTerminalResponse, CreateLeaseData, CreateLeaseResponse, CreateTargetData, CreateTargetResponse, DeleteReleasePreparerData, DeleteReleasePreparerResponse, DeleteTargetData, DeleteTargetResponse, EndLeaseData, EndLeaseImageBuildData, EndLeaseImageBuildResponse, EndLeaseResponse, ExecInTargetContainerData, ExecInTargetContainerResponse, GcTargetBuildCacheData, GcTargetBuildCacheResponse, GcTargetImagesData, GcTargetImagesResponse, GcTargetVolumesData, GcTargetVolumesResponse, GetContainerLogsData, GetContainerLogsResponse, GetLeaseData, GetLeaseResponse, GetNodeContainerData, GetNodeContainerResponse, GetOverviewData, GetOverviewResponse, GetReleasePreparerData, GetReleasePreparerResponse, GetSwarmConfigData, GetSwarmConfigResponse, GetSwarmNodeData, GetSwarmNodeResponse, GetSwarmServiceData, GetSwarmServiceResponse, GetTargetCapacityData, GetTargetCapacityResponse, GetTargetData, GetTargetDiskHistoryData, GetTargetDiskHistoryResponse, GetTargetHealthData, GetTargetInstallScriptData, GetTargetInstallScriptResponse, GetTargetResponse, GetTargetSignInData, GetTargetSignInResponse, GetTargetsUsageData, GetTargetsUsageResponse, GetTerminalData, GetTerminalResponse, GreenlightTargetData, GreenlightTargetResponse, HoldWorkVolumeData, HoldWorkVolumeResponse, InspectTargetContainerData, InspectTargetContainerResponse, InspectTargetVolumeData, InspectTargetVolumeResponse, LeaseLogPageData, LeaseLogPageResponse, LeaseLogsData, ListImagesInUseData, ListImagesInUseResponse, ListLeasesData, ListLeasesResponse, ListNodeContainersData, ListNodeContainersResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodeNetworksData, ListNodeNetworksResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListRunnerImagePinsData, ListRunnerImagePinsResponse, ListSwarmConfigsData, ListSwarmConfigsResponse, ListSwarmNodesData, ListSwarmNodesResponse, ListSwarmNodeTasksData, ListSwarmNodeTasksResponse, ListSwarmSecretsData, ListSwarmSecretsResponse, ListSwarmServicesData, ListSwarmServicesResponse, ListTargetContainersData, ListTargetContainersResponse, ListTargetMaintenanceSchedulesData, ListTargetMaintenanceSchedulesResponse, ListTargetsData, ListTargetsResponse, ListTargetVolumesData, ListTargetVolumesResponse, ListTerminalsData, ListTerminalsResponse, ListWarmImagesData, ListWarmImagesResponse, ListWorkVolumesData, ListWorkVolumesResponse, OpenTerminalData, OpenTerminalResponse, PatchTargetData, PatchTargetResponse, PauseTargetTunnelData, PauseTargetTunnelResponse, PurgeWorkVolumeAsOperatorData, PurgeWorkVolumeAsOperatorResponse, PurgeWorkVolumeData, PurgeWorkVolumeResponse, PutReleasePreparerData, PutReleasePreparerResponse, RecalculateTargetSlotsData, RecalculateTargetSlotsResponse, RefreshLeaseData, RefreshLeaseResponse, RegisterTargetData, RegisterTargetResponse, RemoveTargetContainerData, RemoveTargetContainerResponse, RemoveTargetMaintenanceScheduleData, RemoveTargetMaintenanceScheduleResponse, ReplaceLeaseSpecData, ReplaceLeaseSpecResponse, RequestTargetHealthCheckData, RequestTargetHealthCheckResponse, RequestTargetLoginCheckData, ResetTargetNodeMirrorData, ResetTargetNodeMirrorResponse, ResizeLeaseMemoryData, ResizeLeaseMemoryResponse, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenResponse, SetLeasePriorityData, SetLeasePriorityResponse, SetTargetMaintenanceData, SetTargetMaintenanceResponse, SetTargetMirrorImageData, SetTargetMirrorImageResponse, SetTargetRunnerImageData, SetTargetRunnerImageResponse, StartTargetSignInData, StartTargetSignInResponse, StopTargetContainerData, StopTargetContainerResponse, StreamLiveData, StreamLiveResponse, SubmitTargetSignInCodeData, SubmitTargetSignInCodeResponse, TakeTargetUsesAwayData, TakeTargetUsesAwayResponse, TargetAuditData, TargetAuditResponse, TargetContainerLogsData, TargetDiskUsageData, TargetDiskUsageResponse, TargetVolumeSizesData, TargetVolumeSizesResponse } from '../types.gen';
+import type { AddTargetMaintenanceScheduleData, AddTargetMaintenanceScheduleResponse, BeginLeaseImageBuildData, BeginLeaseImageBuildResponse, CancelTargetSignInData, CancelTargetSignInResponse, CheckTargetRegistrationData, CheckTargetRegistrationResponse, ClearTargetMaintenanceData, ClearTargetMaintenanceResponse, ClearTargetMirrorImageData, ClearTargetMirrorImageResponse, ClearTargetRunnerImageData, ClearTargetRunnerImageResponse, CloseTerminalData, CloseTerminalResponse, CreateLeaseData, CreateLeaseResponse, CreateTargetData, CreateTargetResponse, DeleteReleasePreparerData, DeleteReleasePreparerResponse, DeleteTargetData, DeleteTargetResponse, EndLeaseData, EndLeaseImageBuildData, EndLeaseImageBuildResponse, EndLeaseResponse, ExecInTargetContainerData, ExecInTargetContainerResponse, GcTargetBuildCacheData, GcTargetBuildCacheResponse, GcTargetImagesData, GcTargetImagesResponse, GetContainerLogsData, GetContainerLogsResponse, GetLeaseData, GetLeaseResponse, GetNodeContainerData, GetNodeContainerResponse, GetOverviewData, GetOverviewResponse, GetReleasePreparerData, GetReleasePreparerResponse, GetSwarmConfigData, GetSwarmConfigResponse, GetSwarmNodeData, GetSwarmNodeResponse, GetSwarmServiceData, GetSwarmServiceResponse, GetTargetCapacityData, GetTargetCapacityResponse, GetTargetData, GetTargetDiskHistoryData, GetTargetDiskHistoryResponse, GetTargetHealthData, GetTargetInstallScriptData, GetTargetInstallScriptResponse, GetTargetResponse, GetTargetSignInData, GetTargetSignInResponse, GetTargetsUsageData, GetTargetsUsageResponse, GetTerminalData, GetTerminalResponse, GreenlightTargetData, GreenlightTargetResponse, HoldWorkVolumeData, HoldWorkVolumeResponse, InspectTargetContainerData, InspectTargetContainerResponse, InspectTargetVolumeData, InspectTargetVolumeResponse, LeaseLogPageData, LeaseLogPageResponse, LeaseLogsData, ListImagesInUseData, ListImagesInUseResponse, ListLeasesData, ListLeasesResponse, ListNodeContainersData, ListNodeContainersResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodeNetworksData, ListNodeNetworksResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListRunnerImagePinsData, ListRunnerImagePinsResponse, ListSwarmConfigsData, ListSwarmConfigsResponse, ListSwarmNodesData, ListSwarmNodesResponse, ListSwarmNodeTasksData, ListSwarmNodeTasksResponse, ListSwarmSecretsData, ListSwarmSecretsResponse, ListSwarmServicesData, ListSwarmServicesResponse, ListTargetContainersData, ListTargetContainersResponse, ListTargetMaintenanceSchedulesData, ListTargetMaintenanceSchedulesResponse, ListTargetsData, ListTargetsResponse, ListTargetVolumesData, ListTargetVolumesResponse, ListTerminalsData, ListTerminalsResponse, ListWarmImagesData, ListWarmImagesResponse, ListWorkVolumesData, ListWorkVolumesResponse, OpenTerminalData, OpenTerminalResponse, PatchTargetData, PatchTargetResponse, PauseTargetTunnelData, PauseTargetTunnelResponse, PurgeWorkVolumeAsOperatorData, PurgeWorkVolumeAsOperatorResponse, PurgeWorkVolumeData, PurgeWorkVolumeResponse, PutReleasePreparerData, PutReleasePreparerResponse, RecalculateTargetSlotsData, RecalculateTargetSlotsResponse, RefreshLeaseData, RefreshLeaseResponse, RegisterTargetData, RegisterTargetResponse, RemoveTargetContainerData, RemoveTargetContainerResponse, RemoveTargetMaintenanceScheduleData, RemoveTargetMaintenanceScheduleResponse, ReplaceLeaseSpecData, ReplaceLeaseSpecResponse, RequestTargetHealthCheckData, RequestTargetHealthCheckResponse, RequestTargetLoginCheckData, ResetTargetNodeMirrorData, ResetTargetNodeMirrorResponse, ResizeLeaseMemoryData, ResizeLeaseMemoryResponse, RotateTargetRegistrationTokenData, RotateTargetRegistrationTokenResponse, SetLeasePriorityData, SetLeasePriorityResponse, SetTargetMaintenanceData, SetTargetMaintenanceResponse, SetTargetMirrorImageData, SetTargetMirrorImageResponse, SetTargetRunnerImageData, SetTargetRunnerImageResponse, StartTargetSignInData, StartTargetSignInResponse, StopTargetContainerData, StopTargetContainerResponse, StreamLiveData, StreamLiveResponse, SubmitTargetSignInCodeData, SubmitTargetSignInCodeResponse, TakeTargetUsesAwayData, TakeTargetUsesAwayResponse, TargetAuditData, TargetAuditResponse, TargetContainerLogsData, TargetDiskUsageData, TargetDiskUsageResponse, TargetVolumeSizesData, TargetVolumeSizesResponse } from '../types.gen';
 
 /**
  * Leases, oldest first; a service sees its own
@@ -524,7 +524,7 @@ export const targetDiskUsageRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * Prune the target's build cache (host cleanup, qits-4262)
+ * Clean the image builder of the target's runner (host cleanup, qits-4262)
  */
 export const gcTargetBuildCacheRequest = <ThrowOnError extends boolean = false>(options: Options<GcTargetBuildCacheData, ThrowOnError>): HttpRequest<GcTargetBuildCacheResponse> => (options?.client ?? client).requestOptions<GcTargetBuildCacheResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -540,16 +540,6 @@ export const gcTargetImagesRequest = <ThrowOnError extends boolean = false>(opti
     responseStyle: 'data',
     method: 'POST',
     url: '/system/api/targets/{id}/docker/gc/images',
-    ...options
-});
-
-/**
- * Remove the target's anonymous unused volumes within its host cleanup scope (qits-4262)
- */
-export const gcTargetVolumesRequest = <ThrowOnError extends boolean = false>(options: Options<GcTargetVolumesData, ThrowOnError>): HttpRequest<GcTargetVolumesResponse> => (options?.client ?? client).requestOptions<GcTargetVolumesResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/system/api/targets/{id}/docker/gc/volumes',
     ...options
 });
 
@@ -1339,7 +1329,7 @@ export const targetDiskUsageResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
- * Prune the target's build cache (host cleanup, qits-4262)
+ * Clean the image builder of the target's runner (host cleanup, qits-4262)
  */
 export const gcTargetBuildCacheResource = <ThrowOnError extends boolean = false>(options: () => Options<GcTargetBuildCacheData, ThrowOnError> | undefined) => httpResource<GcTargetBuildCacheResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1352,14 +1342,6 @@ export const gcTargetBuildCacheResource = <ThrowOnError extends boolean = false>
 export const gcTargetImagesResource = <ThrowOnError extends boolean = false>(options: () => Options<GcTargetImagesData, ThrowOnError> | undefined) => httpResource<GcTargetImagesResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? gcTargetImagesRequest(opts) : undefined;
-});
-
-/**
- * Remove the target's anonymous unused volumes within its host cleanup scope (qits-4262)
- */
-export const gcTargetVolumesResource = <ThrowOnError extends boolean = false>(options: () => Options<GcTargetVolumesData, ThrowOnError> | undefined) => httpResource<GcTargetVolumesResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? gcTargetVolumesRequest(opts) : undefined;
 });
 
 /**

@@ -269,7 +269,7 @@ export type ErrorBody = {
 };
 
 /**
- * What a target's runner may clean on its node (qits-4262). OWN, the default: only dangling images and build cache; every other image and every volume is kept OUT_OF_SCOPE. NODE: also unused, unpinned tagged images and anonymous unused volumes, for a node the platform has to itself. People's own machines stay OWN
+ * Which unused images a target's runner may remove when a clean-up of images is asked for (qits-4262). OWN, the default: only dangling images; every other image is kept OUT_OF_SCOPE. NODE: also unused, unpinned tagged images, for a node the platform has to itself. People's own machines stay OWN. The node's agent cleans up by itself and does not read it (qits-5496)
  */
 export type HostCleanup = 'OWN' | 'NODE';
 
@@ -622,7 +622,7 @@ export type PatchTargetRequest = {
      */
     releaseMemory?: number | null;
     /**
-     * What this target's runner may clean on its node, in any case: OWN, the default, only dangling images and build cache; NODE also unused, unpinned tagged images and anonymous unused volumes, for a node the platform has to itself. Left out, it is unchanged.
+     * Which unused images this target's runner may remove when a clean-up of images is asked for, in any case: OWN, the default, only dangling images; NODE also unused, unpinned tagged images, for a node the platform has to itself. Left out, it is unchanged.
      */
     hostCleanup?: HostCleanup;
 };
@@ -1040,7 +1040,7 @@ export type Target = {
         [key: string]: TargetMirrorReset;
     };
     /**
-     * What the target's runner may clean on its node (qits-4262), sent in every Estate. Set by PATCH hostCleanup
+     * Which unused images the target's runner may remove on request (qits-4262), sent in every Estate. Set by PATCH hostCleanup
      */
     hostCleanup: HostCleanup;
     /**
@@ -1114,11 +1114,11 @@ export type TargetBuildCacheGcRequest = {
      */
     dryRun?: boolean | null;
     /**
-     * What the host's build cache is pruned down to, at least 0; absent or null is the runner's default
+     * What a runner from before qits-5496 prunes Docker's own build cache down to, at least 0; absent or null is its default. A newer runner ignores it and leaves that cache alone
      */
     keepStorageBytes?: number | null;
     /**
-     * What each buildx builder's cache is pruned down to, at least 0; absent or null is the runner's default. The runner's own builder is cleaned by keepImages instead
+     * What a runner from before qits-5496 prunes each buildx builder's cache down to, at least 0; absent or null is its default. A newer runner ignores it. The runner's own builder is cleaned by keepImages instead
      */
     builderKeepStorageBytes?: number | null;
     /**
@@ -1670,37 +1670,6 @@ export type TargetUsageLeases = {
     queued: number;
 };
 
-export type TargetVolumeGcFailure = {
-    name?: string;
-    error?: string;
-};
-
-export type TargetVolumeGcOutcome = {
-    name?: string;
-    reason?: string;
-};
-
-/**
- * The runner's report, as qits-containers-service's VolumeGcResponse spelled it, with the scope it applied. Kept reasons: IN_USE, NAMED, TOO_YOUNG, OUT_OF_SCOPE; removed: ANONYMOUS_UNUSED
- */
-export type TargetVolumeGcReport = {
-    dryRun?: boolean;
-    examined?: number;
-    removedByReason?: {
-        [key: string]: number;
-    };
-    keptByReason?: {
-        [key: string]: number;
-    };
-    removed?: Array<TargetVolumeGcOutcome>;
-    kept?: Array<TargetVolumeGcOutcome>;
-    failed?: Array<TargetVolumeGcFailure>;
-    /**
-     * The scope the runner applied
-     */
-    scope?: HostCleanup;
-};
-
 export type TargetTunnelPause = {
     /**
      * The owners' references of the leases, workspaces for example, that run on without the tunnel meanwhile
@@ -1735,17 +1704,6 @@ export type TargetUseOffRequest = {
      * Why, in one line, for the audit
      */
     reason: string;
-};
-
-export type TargetVolumeGcRequest = {
-    /**
-     * A dry run, the default, reports what would go and removes nothing. false (--no-dry-run) removes
-     */
-    dryRun?: boolean | null;
-    /**
-     * An ISO-8601 duration (PT1H): a volume younger than it is kept TOO_YOUNG. Absent, null or blank is the runner's default
-     */
-    minAge?: string | null;
 };
 
 export type TargetsUsage = {
@@ -4145,60 +4103,6 @@ export type GcTargetImagesResponses = {
 };
 
 export type GcTargetImagesResponse = GcTargetImagesResponses[keyof GcTargetImagesResponses];
-
-export type GcTargetVolumesData = {
-    body?: TargetVolumeGcRequest;
-    path: {
-        /**
-         * The target's name.
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/system/api/targets/{id}/docker/gc/volumes';
-};
-
-export type GcTargetVolumesErrors = {
-    /**
-     * A minAge that is not an ISO-8601 duration of at least zero, or a malformed body
-     */
-    400: ErrorBody;
-    /**
-     * Not Authorized
-     */
-    401: ErrorBody;
-    /**
-     * Not Allowed
-     */
-    403: ErrorBody;
-    /**
-     * No such target
-     */
-    404: ErrorBody;
-    /**
-     * TARGET_OFFLINE: the target's runner is not connected; RUNNER_TOO_OLD: the runner refused the op (the runner on <target> is too old for host cleanup)
-     */
-    409: ErrorBody;
-    /**
-     * DOCKER_FAILED: the runner answered FAILED, its detail as the message, or no JSON report
-     */
-    502: ErrorBody;
-    /**
-     * DOCKER_TIMEOUT: no answer within 615 s
-     */
-    504: ErrorBody;
-};
-
-export type GcTargetVolumesError = GcTargetVolumesErrors[keyof GcTargetVolumesErrors];
-
-export type GcTargetVolumesResponses = {
-    /**
-     * The runner's report, verbatim. On an OWN target nothing goes; every volume is kept OUT_OF_SCOPE
-     */
-    200: TargetVolumeGcReport;
-};
-
-export type GcTargetVolumesResponse = GcTargetVolumesResponses[keyof GcTargetVolumesResponses];
 
 export type TargetVolumeSizesData = {
     body?: never;
