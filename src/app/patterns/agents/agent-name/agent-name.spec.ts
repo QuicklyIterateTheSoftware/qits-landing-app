@@ -85,6 +85,13 @@ describe('AgentName', () => {
     expect(link()?.closest('[title]')?.getAttribute('title')).toBe(STORED);
   });
 
+  it('shows an ad-hoc agent by its display name, its identifier on hover (qits-5788)', async () => {
+    const { element, link, answer } = await render('a-1');
+    await answer((read) => read.flush({ name: 'adhoc-red-fox', displayName: 'Ad hoc 1' }));
+    expect(element.textContent?.trim()).toBe('Ad hoc 1');
+    expect(link()?.closest('[title]')?.getAttribute('title')).toBe('adhoc-red-fox');
+  });
+
   it('names the agent of a work item by the item', async () => {
     const { element, link, answer } = await render(idIn(ON_ITEM));
     const agent = recorded(ON_ITEM);

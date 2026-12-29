@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { qitsMutation } from '@qits/angular';
 import { ADHOC_REMOVE, ADHOC_STOP } from '$core/workspaces/adhoc-actions.operations';
+import { identifierOf } from '$core/workspaces/agent-labels';
 import { describeRefusal, outcomeOf, sentence, type Refusal } from '$core/workspaces/refusals';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -17,6 +18,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 export interface AdhocTarget {
   readonly agentId?: string | null;
   readonly name?: string | null;
+  readonly displayName?: string | null;
   readonly runState?: string | null;
 }
 
@@ -31,7 +33,14 @@ interface Refused {
 /** A click this soon after the first is the second half of a double click, not a confirmation. */
 const DOUBLE_CLICK_MS = 500;
 
-const nameOf = (agent: AdhocTarget) => agent.name || `agent ${agent.agentId?.split('-')[0]}`;
+const nameOf = (agent: AdhocTarget) =>
+  agent.displayName || agent.name || `agent ${agent.agentId?.split('-')[0]}`;
+
+/** With its identifier, `Ad hoc 1 (adhoc-red-fox)`: a removal is final, so nobody may take one for another. */
+const fullNameOf = (agent: AdhocTarget) => {
+  const identifier = identifierOf(agent);
+  return identifier ? `${nameOf(agent)} (${identifier})` : nameOf(agent);
+};
 
 /**
  * The verbs a leader has on their ad-hoc agents (qits-5586), for one agent on its page, or for all
@@ -127,16 +136,17 @@ export class AdhocActions {
 
   protected readonly stopSays = computed(() =>
     this.whole()
-      ? `Stops ${this.names(this.running())}, and the container with them. A turn in work is cut off; files and conversations stay.`
+      ? `Stops ${this.running().map(nameOf).join(', ')}, and the container with them. A turn in work is cut off; files and conversations stay.`
       : 'A turn in work is cut off; its files and its conversation stay. The container stops with its last running agent.',
   );
 
   protected readonly removeSays = computed(() => {
     const machine = this.host() || 'the leader’s machine';
-    const files = `Its container and files on ${machine} are deleted within about a minute while it runs, else when a qits agents adhoc command next runs there. An older qits leaves them there.`;
+    const files = `Its container and files on ${machine} are deleted within about a minute while it runs, else when a qits agents adhoc command next runs there. They stay there with an older qits, or when another installation of qits had the workspace too.`;
+    const names = this.agents().map(fullNameOf).join(', ') || 'no agent';
     return this.whole()
-      ? `Removes ${this.names(this.agents())} for good, and the workspace with them. ${files}`
-      : `Removes the agent for good: it cannot be restored. Its workspace goes with its last agent: ${files[0].toLowerCase()}${files.slice(1)}`;
+      ? `Removes ${names} for good, and the workspace with them. ${files}`
+      : `Removes ${names} for good: it cannot be restored. Its workspace goes with its last agent: ${files[0].toLowerCase()}${files.slice(1)}`;
   });
 
   protected readonly stop = computed(() => this.asked('stop', 'Stop', 'Stopping…'));
@@ -172,12 +182,7 @@ export class AdhocActions {
   }
 
   protected why({ agent, refusal }: Refused): string {
-    const said = refusal.message ?? describeRefusal(refusal);
-    return this.whole() ? `${nameOf(agent)}: ${said}` : said;
-  }
-
-  private names(agents: readonly AdhocTarget[]): string {
-    return agents.map(nameOf).join(', ') || 'no agent';
+    return `${fullNameOf(agent)}: ${refusal.message ?? describeRefusal(refusal)}`;
   }
 
   private asked(verb: Verb, label: string, busy: string): Action {

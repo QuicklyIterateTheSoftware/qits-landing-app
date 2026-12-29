@@ -6,9 +6,9 @@ import { QitsTextRef } from '$ui/components/work-refs/text-ref';
 
 /**
  * Who did something, inside a text (qits-5274): an agent by its readable name (`developer`,
- * `qits-12's agent`), linked to its page, with the stored name as the tooltip; anybody else, and an
- * agent that is not known (yet), by the stored name as text. The agent is found by `agentId`
- * (`AgentNames`), never by its name.
+ * `qits-12's agent`), linked to its page, with its identifier or else the stored name as the tooltip;
+ * anybody else, and an agent that is not known (yet), by the stored name as text. The agent is found by
+ * `agentId` (`AgentNames`), never by its name.
  */
 @Component({
   selector: 'app-agent-name',
@@ -16,9 +16,9 @@ import { QitsTextRef } from '$ui/components/work-refs/text-ref';
   imports: [QitsTextRef],
   host: { class: 'inline break-words' },
   template: `@if (link(); as to) {
-      <qits-text-ref [text]="shown()" [link]="to" [title]="name()" />
+      <qits-text-ref [text]="shown()" [link]="to" [title]="tooltip()" />
     } @else if (agent()) {
-      <span [title]="name()">{{ shown() }}</span>
+      <span [title]="tooltip()">{{ shown() }}</span>
     } @else {
       <ng-container>{{ name() }}</ng-container>
     }`,
@@ -41,6 +41,7 @@ export class AgentName {
     return id ? this.names.of(id)() : undefined;
   });
   protected readonly shown = computed(() => this.agent()?.name ?? this.name());
+  protected readonly tooltip = computed(() => this.agent()?.identifier ?? this.name());
   protected readonly link = computed((): RefLink | undefined => {
     const agent = this.agent();
     const agentId = this.agentId();

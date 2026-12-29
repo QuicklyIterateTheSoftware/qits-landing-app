@@ -16,7 +16,12 @@ import {
   type WaitSubject,
 } from '$core/workspaces/agent-attention';
 import type { AgentWait, ListedAgent } from '$core/workspaces/agents.consumes';
-import { agentTitle, itemDoneLabel, nameBesideTitle } from '$core/workspaces/agent-labels';
+import {
+  agentTitle,
+  identifierOf,
+  itemDoneLabel,
+  nameBesideTitle,
+} from '$core/workspaces/agent-labels';
 import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
 import { projectOfAgent } from '$core/workspaces/agent-lists';
 import type { ActiveAgents } from '$core/workspaces/active-agents';
@@ -159,8 +164,8 @@ const MARKS = {
   run: { derived: ['subjectKind', 'subjectRef', 'label'] },
   subjectState: { derived: ['subjectKind', 'subjectState'] },
   request: { derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef'] },
-  name: { derived: ['sessionName', 'name', 'agentId'] },
-  ownName: { derived: ['sessionName', 'name'] },
+  name: { derived: ['sessionName', 'displayName', 'name', 'agentId'] },
+  ownName: { derived: ['sessionName', 'displayName', 'name'] },
   led: { derived: ['adhoc', 'leader', 'host'] },
   prompt: { derived: ['attention.code', 'attention.waitId', 'waits'] },
   openItem: { derived: ['attention.code', 'entityId'] },
@@ -177,6 +182,8 @@ interface AgentMenuRow {
   readonly name: string;
   /** Its own name, where the title lacks it. */
   readonly ownName?: string;
+  /** The whole title and the name commands use, on hover. */
+  readonly hover?: string;
   /** Its project's slug, for an agent whose item does not name it. */
   readonly project?: string;
   /** Who leads an ad-hoc agent; undefined for any other. */
@@ -206,8 +213,8 @@ interface AgentMenuRow {
  * project is not known yet has none. Shown on every page, with or without a project open.
  *
  * An ad-hoc agent (qits-4758) and a worker go by what their session is called (`agentTitle`, qits-5785),
- * cut to one line with the whole of it on hover, and their own name below where that lacks it. An ad-hoc
- * agent's row says who leads it and on which machine
+ * cut to one line with the whole of it and the identifier on hover, and their own name below where that
+ * lacks it. An ad-hoc agent's row says who leads it and on which machine
  * (`ui-adhoc-mark`, `AdhocLeaders`, whose names are asked for on an opening only); Prompt agent is
  * offered to its leader alone. An admin agent (qits-5065) has its mark (`ui-admin-mark`).
  *
@@ -326,8 +333,10 @@ interface AgentMenuRow {
                     [exitParams]="{ agentId }"
                     (click)="choose(menu)"
                     [fieldOf]="agent"
-                    [qitsField]="{ derived: ['sessionName', 'entityId', 'name', 'entityTitle'] }"
-                    [attr.title]="agent.sessionName"
+                    [qitsField]="{
+                      derived: ['sessionName', 'entityId', 'displayName', 'name', 'entityTitle'],
+                    }"
+                    [attr.title]="row.hover"
                   >
                     @if (agent.entityId; as id) {
                       <span class="font-semibold" [fieldOf]="agent" qitsField="entityId">{{
@@ -350,9 +359,16 @@ interface AgentMenuRow {
                     class="min-w-0 truncate text-sm text-fg"
                     [fieldOf]="agent"
                     [qitsField]="{
-                      derived: ['sessionName', 'entityId', 'name', 'agentId', 'entityTitle'],
+                      derived: [
+                        'sessionName',
+                        'entityId',
+                        'displayName',
+                        'name',
+                        'agentId',
+                        'entityTitle',
+                      ],
                     }"
-                    [attr.title]="agent.sessionName"
+                    [attr.title]="row.hover"
                     ><span class="font-semibold">{{ row.name }}</span> {{ agent.entityTitle }}</span
                   >
                 }
@@ -678,6 +694,7 @@ export class AgentsMenu {
         agent,
         name: agentTitle(agent),
         ownName: nameBesideTitle(agent),
+        hover: [agent.sessionName, identifierOf(agent)].filter(Boolean).join(' · ') || undefined,
         project: agent.entityId ? undefined : projectOfAgent(agent),
         leader: isAdhoc(agent) ? this.leaders.who(agent) : undefined,
         opens: this.leaders.opens(agent),

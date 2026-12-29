@@ -53,7 +53,7 @@ export function failureText(refusal: Refusal): string {
 }
 
 /** An agent of the slot, as the confirm names it. */
-export type HostedAgent = Pick<SlotAgent, 'agentId' | 'entityId' | 'name'>;
+export type HostedAgent = Pick<SlotAgent, 'agentId' | 'entityId' | 'name' | 'displayName'>;
 
 /** The slot's hosted agents' read (`SLOT_AGENTS`), as the page hands it over. */
 export type HostedRead = QitsResourceRef<SlotAgents>;
@@ -63,7 +63,7 @@ const NO_AGENTS: SlotAgents = { agents: [] };
 
 /** How an agent reads in a sentence: its work item, else its name, else its id's first block. */
 export function agentName(agent: HostedAgent | undefined, agentId: string): string {
-  return agent?.entityId || agent?.name || `agent ${agentId.split('-')[0]}`;
+  return agent?.entityId || agent?.displayName || agent?.name || `agent ${agentId.split('-')[0]}`;
 }
 
 /**

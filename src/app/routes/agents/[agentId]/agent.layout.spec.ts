@@ -215,6 +215,20 @@ describe('AgentLayout', () => {
     expect(element.querySelector('[data-own-name]')?.textContent?.trim()).toBe('fox');
   });
 
+  it('says an ad-hoc agent’s display name and its identifier (qits-5788)', async () => {
+    const names = { name: 'adhoc-red-fox', displayName: 'Ad hoc 1' };
+    const { element } = await openAdhoc({ ...names, sessionName: '1/2 qits-12 Fix the login' });
+    const own = () => element.querySelector('[data-own-name]')?.textContent?.trim();
+    expect(own()).toBe('Ad hoc 1 · adhoc-red-fox');
+  });
+
+  it('says the identifier alone where the title has the display name (qits-5788)', async () => {
+    const names = { name: 'adhoc-red-fox', displayName: 'Ad hoc 1' };
+    const { element } = await openAdhoc({ ...names, sessionName: '1/3 Ad hoc 1' });
+    expect(element.querySelector('h1')?.textContent).toContain('Agent 1/3 Ad hoc 1');
+    expect(element.querySelector('[data-own-name]')?.textContent?.trim()).toBe('adhoc-red-fox');
+  });
+
   it('gives anybody else the Overview alone, neither tabs nor verbs, and says why', async () => {
     const { harness, element, text } = await openAdhoc({ leader: SOMEBODY });
     http
