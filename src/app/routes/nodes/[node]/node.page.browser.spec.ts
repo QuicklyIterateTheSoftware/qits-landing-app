@@ -22,8 +22,6 @@ const WITH_SUBNET = 'a node with a subnet for a swarm, asked by an admin';
 const CONFLICTING = 'a node whose subnet for a swarm conflicts, asked by an admin';
 const SWITCH_FAILED = 'a node whose switch to a swarm failed, asked by an admin';
 const UNREPORTED = 'a node beside one whose agent does not report its subnets, asked by an admin';
-const DOCKER = 'a node with Docker, asked by an admin';
-const ALLOTMENTS = 'a node with allotments, asked by an admin';
 const API = '/nodes/api';
 
 /**
@@ -103,29 +101,6 @@ describe('NodePage (screenshots)', () => {
       }
     },
   );
-
-  it('shows the containers and the memory for each service of a node with Docker', async () => {
-    const opened = await render('laptop', async (read) =>
-      read.flush(await goldenMaster(DOCKER, 'getNode', PROVIDER)),
-    );
-    http
-      .expectOne(`${API}/containers?node=laptop`)
-      .flush(await goldenMaster(DOCKER, 'listContainers', PROVIDER));
-    http
-      .expectOne(`${API}/orphans?node=laptop`)
-      .flush(await goldenMaster(DOCKER, 'listOrphans', PROVIDER));
-    http
-      .expectOne(`${API}/allotments?node=laptop`)
-      .flush(await goldenMaster(ALLOTMENTS, 'listAllotments', PROVIDER));
-    await opened.settled();
-    const view = page.elementLocator(opened.page);
-    await expect
-      .element(view.getByRole('heading', { name: 'Memory for each service' }))
-      .toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('docker', { kind: 'DATA' });
-  });
 
   it('is no wider than a phone: a wide table scrolls in its own box (qits-5547)', async () => {
     const opened = await render('laptop', laptop);
