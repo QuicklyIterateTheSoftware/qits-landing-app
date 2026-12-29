@@ -212,14 +212,10 @@ describe('DeskPage', () => {
     expect(lines[0].textContent).toContain('tok-workspace-agent-contract');
     const workLink = lines[0].querySelector('a');
     expect(workLink?.textContent?.trim()).toBe('contract-00000001-1580');
-    expect(workLink?.getAttribute('href')).toBe(
-      '/work/detail/contract-00000001-1580',
-    ); // no comment, no fragment
+    expect(workLink?.getAttribute('href')).toBe('/work/detail/contract-00000001-1580'); // no comment, no fragment
     const requestLink = lines[1].querySelector('a');
     expect(requestLink?.textContent?.trim()).toBe('contract-service-rr-7');
-    expect(requestLink?.getAttribute('href')).toBe(
-      '/releases/requests/contract-service-rr-7',
-    );
+    expect(requestLink?.getAttribute('href')).toBe('/releases/requests/contract-service-rr-7');
     expect(lines[2].textContent).toContain('comment 00000000');
     expect(lines[2].querySelector('a')?.getAttribute('href')).toBe(
       `/work/detail/contract-00000001-1660#comment-00000000-0000-4000-8000-000000000008`,
@@ -283,9 +279,7 @@ describe('DeskPage', () => {
       { itemRef: 'qprgs-12', projectSlug: 'qprgs' },
       { itemRef: 'qprgs-rr-277', projectSlug: 'qprgs' },
     );
-    expect(item.querySelector('a')?.getAttribute('href')).toBe(
-      '/work/detail/qprgs-12',
-    );
+    expect(item.querySelector('a')?.getAttribute('href')).toBe('/work/detail/qprgs-12');
     expect(releaseRequest.querySelector('a')?.getAttribute('href')).toBe(
       '/releases/requests/qprgs-rr-277',
     );

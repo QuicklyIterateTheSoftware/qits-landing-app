@@ -184,9 +184,7 @@ describe('RepositoryParityPage (screenshots)', () => {
       expect(reached()).toContain('ignore-parity-entry:requested');
       await userEvent.click(entry('getMemoryReport').getByRole('link', { name: 'csc-rr-2' }));
       await leftFor(opened);
-      expect(TestBed.inject(Router).url).toBe(
-        `/releases/requests/csc-rr-2`,
-      );
+      expect(TestBed.inject(Router).url).toBe(`/releases/requests/csc-rr-2`);
       expect(reached()).toContain('open-parity-work:request');
     },
   );
@@ -213,9 +211,7 @@ describe('RepositoryParityPage (screenshots)', () => {
     const { opened, view } = await render();
     await view.getByRole('link', { name: 'qits-3830' }).click();
     await leftFor(opened);
-    expect(TestBed.inject(Router).url).toBe(
-      `/work/detail/qits-3830`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/qits-3830`);
     expect(reached()).toEqual(['open-parity-work:item']);
   });
 

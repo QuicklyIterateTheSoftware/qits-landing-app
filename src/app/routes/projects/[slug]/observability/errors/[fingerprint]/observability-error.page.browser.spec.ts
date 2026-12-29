@@ -130,10 +130,7 @@ describe('ObservabilityErrorPage (screenshots)', () => {
       const tickets = view.getByRole('region', { name: 'Tickets' });
       await expect
         .element(tickets.getByRole('link', { name: 'contract-00000001-1' }))
-        .toHaveAttribute(
-          'href',
-          `/work/detail/contract-00000001-1`,
-        );
+        .toHaveAttribute('href', `/work/detail/contract-00000001-1`);
       await expect.element(tickets).toMatchTextContent('Export answers 500 for an empty quarter');
       await expect.element(tickets).toMatchTextContent('reported');
       await view.getByText('Stack trace').click();
@@ -230,9 +227,7 @@ describe('ObservabilityErrorPage (screenshots)', () => {
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-error-issue-ticket:open',
     ]);
-    expect(TestBed.inject(Router).url).toBe(
-      `/work/detail/contract-00000001-1`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/contract-00000001-1`);
   });
 
   it('make-ticket-from-error-issue ticket: Make ticket opens the work form filled from the issue', async () => {

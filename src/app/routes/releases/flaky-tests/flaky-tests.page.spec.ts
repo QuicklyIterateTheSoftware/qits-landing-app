@@ -79,10 +79,7 @@ describe('FlakyTestsPage', () => {
     expect(text).toContain('failed 2 times');
     expect(text).toContain('lease_test.go:27: got RUNNING, want QUEUED');
     const links = [...row.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-    expect(links).toEqual([
-      `/releases/requests/csa-rr-1`,
-      `/work/detail/qits-900`,
-    ]);
+    expect(links).toEqual([`/releases/requests/csa-rr-1`, `/work/detail/qits-900`]);
   });
 
   it('says when a ticket is not filed yet', async () => {

@@ -710,9 +710,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     read.flush(null, { status: 404, statusText: 'Not Found' });
     await opened.settled();
     const view = page.elementLocator(element);
-    await expect
-      .element(view)
-      .toMatchTextContent('There is no release request no-such-request.');
+    await expect.element(view).toMatchTextContent('There is no release request no-such-request.');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('not-found', { kind: 'ERROR' });

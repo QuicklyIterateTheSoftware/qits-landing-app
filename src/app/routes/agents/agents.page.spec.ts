@@ -104,9 +104,7 @@ describe('AgentsPage', () => {
       expect(link(agent.entityId)?.getAttribute('href')).toBe(`/agents/${agent.agentId}`);
       const [wait] = agent.waits;
       const waits = row(`agentId=${agent.agentId}`)?.querySelector('[data-wait] a');
-      expect(waits?.getAttribute('href')).toBe(
-        `/releases/requests/${wait.subjectQualifiedId}`,
-      );
+      expect(waits?.getAttribute('href')).toBe(`/releases/requests/${wait.subjectQualifiedId}`);
     }
     for (const { workspace } of slots.entries) {
       const slot = row(`id=${workspace.id}`);
@@ -205,9 +203,7 @@ describe('AgentsPage', () => {
     const needs = row('agentId=a-2')?.querySelector('[data-agent-needs]');
     expect(text(needs)).toContain('waits on');
     const needed = item.needs.find((need: { met: boolean }) => !need.met).qualifiedId as string;
-    expect(needs?.querySelector('a')?.getAttribute('href')).toBe(
-      `/work/detail/${needed}`,
-    );
+    expect(needs?.querySelector('a')?.getAttribute('href')).toBe(`/work/detail/${needed}`);
     expect(text(row('agentId=a-2'))).not.toContain('waiting on you');
     // Nothing explains the other one's wait: it waits on you.
     expect(row('agentId=a-3')?.querySelector('[data-agent-needs]')).toBeNull();

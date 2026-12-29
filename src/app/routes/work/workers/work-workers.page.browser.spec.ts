@@ -189,8 +189,6 @@ describe('WorkWorkersPage (screenshots)', () => {
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-queue-item:open',
     ]);
-    expect(TestBed.inject(Router).url).toBe(
-      '/work/detail/contract-00000001-3',
-    );
+    expect(TestBed.inject(Router).url).toBe('/work/detail/contract-00000001-3');
   });
 });

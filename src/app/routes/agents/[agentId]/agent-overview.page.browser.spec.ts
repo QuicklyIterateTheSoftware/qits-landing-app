@@ -154,9 +154,7 @@ describe('AgentOverviewPage (screenshots)', () => {
     await view.getByRole('link', { name: item.title }).click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-agent-assigned-item:open']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/work/detail/${item.qualifiedId}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${item.qualifiedId}`);
   });
 
   it('open-agent-assigned-item open: an item of another project opens in that project', async () => {
@@ -166,9 +164,7 @@ describe('AgentOverviewPage (screenshots)', () => {
     );
     await view.getByRole('link', { name: item.title }).click();
     await leftFor(opened);
-    expect(TestBed.inject(Router).url).toBe(
-      `/work/detail/${item.qualifiedId}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${item.qualifiedId}`);
   });
 
   it('open-agent-release-request open: a request opens its page', async () => {
@@ -177,8 +173,6 @@ describe('AgentOverviewPage (screenshots)', () => {
     await view.getByRole('link', { name: request.qualifiedId }).click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-agent-release-request:open']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/releases/requests/${request.qualifiedId}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/releases/requests/${request.qualifiedId}`);
   });
 });

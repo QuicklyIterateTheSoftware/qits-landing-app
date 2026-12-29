@@ -185,9 +185,7 @@ describe('ReleaseTests', () => {
       if (!says) return expect(note).toBeNull();
       expect(words(note)).toContain(says);
       expect(words(note)).toContain('build/npm test failed: The kernel stopped the step');
-      expect(note?.querySelector('a')?.getAttribute('href')).toBe(
-        '/releases/builds/104',
-      );
+      expect(note?.querySelector('a')?.getAttribute('href')).toBe('/releases/builds/104');
       expect(words(note?.querySelector('a'))).toBe('Open step 104');
     });
   });

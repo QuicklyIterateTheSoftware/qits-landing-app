@@ -314,15 +314,11 @@ describe('Markdown with work references (browser)', () => {
     await userEvent.hover(refOf(ticket.qualifiedId));
     await expect.element(panel).toBeVisible();
     const link = view.getByRole('tooltip').getByRole('link', { name: ticket.qualifiedId });
-    await expect
-      .element(link)
-      .toHaveAttribute('href', `/work/detail/${ticket.qualifiedId}`);
+    await expect.element(link).toHaveAttribute('href', `/work/detail/${ticket.qualifiedId}`);
     await expect.element(link).toHaveAttribute('data-qits-outcome', 'open-work-ref:opened');
     await userEvent.click(link);
     await expect.poll(() => outcomeRecords().map((r) => r.outcome)).toEqual(['opened']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/work/detail/${ticket.qualifiedId}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${ticket.qualifiedId}`);
   });
 
   /**

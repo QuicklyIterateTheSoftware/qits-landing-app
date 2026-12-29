@@ -104,7 +104,8 @@ export const wireQuery = (query: Query) =>
  */
 export function narrowedTo(masters: GoldenMasters, state: string, query: Query): GoldenMasters {
   const wire = wireQuery(query);
-  const narrowed = (s: string, operationId: string) => s === state && (operationId === 'listWork' || operationId === 'listProjectWork');
+  const narrowed = (s: string, operationId: string) =>
+    s === state && (operationId === 'listWork' || operationId === 'listProjectWork');
   return {
     operation: (s, operationId) => {
       const op = masters.operation(s, operationId);

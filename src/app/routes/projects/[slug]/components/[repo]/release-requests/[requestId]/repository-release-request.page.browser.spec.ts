@@ -94,9 +94,7 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
         ),
       );
     await opened.settled();
-    http
-      .expectOne(`/release/api/release-requests/${ref}`)
-      .flush(answer);
+    http.expectOne(`/release/api/release-requests/${ref}`).flush(answer);
     if (fold) {
       await opened.settled();
       await fold((tail) => releaseUrl(answer.request, tail));

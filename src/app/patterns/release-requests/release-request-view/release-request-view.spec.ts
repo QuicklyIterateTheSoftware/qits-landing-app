@@ -124,10 +124,7 @@ describe('ReleaseRequestView', () => {
       await settle();
     };
     await answered();
-    const read = () =>
-      http.expectOne(
-        `/release/api/release-requests/${request.qualifiedId}`,
-      );
+    const read = () => http.expectOne(`/release/api/release-requests/${request.qualifiedId}`);
     read().flush({ request });
     await answered();
     const element = harness.routeNativeElement as HTMLElement;
@@ -250,9 +247,7 @@ describe('ReleaseRequestView', () => {
     /** The page of `pending`, its stream opened and not a word said. */
     async function stream() {
       const harness = await RouterTestingHarness.create();
-      const navigated = harness.navigateByUrl(
-        `/releases/requests/${pending.qualifiedId}`,
-      );
+      const navigated = harness.navigateByUrl(`/releases/requests/${pending.qualifiedId}`);
       await settle();
       http.expectOne('/projects/api/projects').flush(projects);
       await navigated;

@@ -150,9 +150,7 @@ describe('AgentStatus (screenshots)', () => {
     ]) {
       const action = agent(id).getByRole('link', { name: request }).last();
       await expect.element(action).toHaveAttribute('data-action');
-      await expect
-        .element(action)
-        .toHaveAttribute('href', `/releases/requests/${request}`);
+      await expect.element(action).toHaveAttribute('href', `/releases/requests/${request}`);
     }
     await commands.parkPointer();
     await expect.element(locator).toMatchScreenshot('overdue-on-a-request', { kind: 'DATA' });
@@ -203,9 +201,7 @@ describe('AgentStatus (screenshots)', () => {
         .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
         .first(),
     );
-    expect(url).toBe(
-      '/releases/builds/00000000-0000-4000-8000-0000000000c2',
-    );
+    expect(url).toBe('/releases/builds/00000000-0000-4000-8000-0000000000c2');
     expect(reached).toEqual(['open-agent-wait:step']);
   });
 
@@ -244,9 +240,7 @@ describe('AgentStatus (screenshots)', () => {
         .getByRole('link', { name: 'Step run 00000000-0000-4000-8000-0000000000c2' })
         .last(),
     );
-    expect(url).toBe(
-      '/releases/builds/00000000-0000-4000-8000-0000000000c2',
-    );
+    expect(url).toBe('/releases/builds/00000000-0000-4000-8000-0000000000c2');
     expect(reached).toEqual(['act-on-agent-attention:overdueStep']);
   });
 });

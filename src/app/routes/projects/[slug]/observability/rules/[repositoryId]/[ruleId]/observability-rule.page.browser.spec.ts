@@ -112,9 +112,7 @@ describe('ObservabilityRulePage (screenshots)', () => {
       for (const read of open) read.flush(null, { status: 404, statusText: 'Not Found' });
       quiet = open.length ? 0 : quiet + 1;
     }
-    expect(TestBed.inject(Router).url).toBe(
-      `/work/detail/contract-00000001-9`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/contract-00000001-9`);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-metric-rule-issue:issue',
     ]);

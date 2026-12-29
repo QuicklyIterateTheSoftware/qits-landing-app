@@ -140,9 +140,7 @@ describe('IdeaPage (screenshots)', () => {
       .click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-inspired-work:open']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/work/detail/${work.qualifiedId}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${work.qualifiedId}`);
   });
 
   it('open-idea-edit open: Edit opens the edit form', async () => {

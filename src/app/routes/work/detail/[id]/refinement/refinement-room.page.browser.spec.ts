@@ -63,10 +63,9 @@ describe('RefinementRoomPage (screenshots)', () => {
   /** The room page at `query`, every read answered; `room` the state answering the room read. */
   async function shown(room: string, query = '') {
     await page.viewport(1140, 900);
-    const opened = await openRoute(
-      (project) => `/work/detail/${ID}/refinement${query}`,
-      { work: WORK },
-    );
+    const opened = await openRoute((project) => `/work/detail/${ID}/refinement${query}`, {
+      work: WORK,
+    });
     await answer('/projects/api/work/archetypes', 'the archetype registry', 'listWorkArchetypes');
     await answer(`${ITEM}/refinement`, room, 'getWorkRefinement');
     await answer(ITEM, WORK, 'getWork');
@@ -201,9 +200,7 @@ describe('RefinementRoomPage (screenshots)', () => {
     await view.getByRole('link', { name: 'Designs' }).click();
     await leftFor(opened);
     expect(reached()).toEqual(['switch-refinement-tab:open']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/work/detail/${ID}/refinement?tab=designs`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${ID}/refinement?tab=designs`);
   });
 
   it('leave-refinement-room item: the back link opens the item', async () => {
@@ -224,8 +221,6 @@ describe('RefinementRoomPage (screenshots)', () => {
       .click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-refinement-peer:room']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/work/detail/${qualifiedId}/refinement?tab=chat`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${qualifiedId}/refinement?tab=chat`);
   });
 });

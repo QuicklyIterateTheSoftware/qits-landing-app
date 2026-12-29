@@ -96,9 +96,7 @@ describe('IdeaPage', () => {
       `/projects/${project.slug}/ideas/detail/${enabled.qualifiedId}`,
     );
     const work = element.querySelector('[data-work-item]') as HTMLAnchorElement;
-    expect(work.getAttribute('href')).toBe(
-      `/work/detail/contract-00000001-1`,
-    );
+    expect(work.getAttribute('href')).toBe(`/work/detail/contract-00000001-1`);
     expect(element.querySelector('section[aria-label="Enabled by"]')?.textContent).toContain(
       'No idea.',
     );

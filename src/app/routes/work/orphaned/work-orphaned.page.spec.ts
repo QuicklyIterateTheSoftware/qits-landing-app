@@ -124,9 +124,7 @@ describe('WorkOrphanedPage', () => {
       [`${seen.qualifiedId} ${seen.title}`, ...facts('red-fox'), 'Gone since', at],
       [`${unseen.qualifiedId} ${unseen.title}`, ...facts('old-helper')],
     ]);
-    expect(page.links()).toEqual(
-      [seen, unseen].map((item) => `/work/detail/${item.qualifiedId}`),
-    );
+    expect(page.links()).toEqual([seen, unseen].map((item) => `/work/detail/${item.qualifiedId}`));
     expect(page.none()).toBe(false);
     expect(page.alert()).toBeUndefined();
   });

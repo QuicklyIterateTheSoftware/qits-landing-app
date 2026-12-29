@@ -96,9 +96,7 @@ describe('RefinementRoomPage', () => {
   async function opened(room: object, query = '', at = ID) {
     const item = `/projects/api/work/${at}`;
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(
-      `/work/detail/${at}/refinement${query}`,
-    );
+    const navigated = harness.navigateByUrl(`/work/detail/${at}/refinement${query}`);
     await settle();
     answer('/projects/api/projects', goldenMaster('a project exists', 'listProjects'));
     await navigated;
