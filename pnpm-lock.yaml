@@ -129,8 +129,8 @@ importers:
         specifier: 2026.1227.122355
         version: 2026.1227.122355
       '@qits/deployments-goservice-golden-masters':
-        specifier: 2026.1229.91044
-        version: 2026.1229.91044
+        specifier: 2026.1229.120125
+        version: 2026.1229.120125
       '@qits/egress-golden-masters':
         specifier: 2026.1228.235819
         version: 2026.1228.235819
@@ -1637,8 +1637,8 @@ packages:
   '@qits/artifacts-goservice-golden-masters@2026.1227.122355':
     resolution: {integrity: sha512-F/4DPUSGVaQTRC6ICvBl5SVFEEA7exkyGrUfhNAqWaswqw5yrQjxq1GCPC9/64lMLtA/70qBx2hEUKYj7tBh5Q==}
 
-  '@qits/deployments-goservice-golden-masters@2026.1229.91044':
-    resolution: {integrity: sha512-QLO5EaKl+o2R8doNu1D3opO/L9LECVSwBq2+sb7imBSDd8Zqy2OfNx4KmR10UK0BkFDIMWxKXZ36C/4wSLo9hA==}
+  '@qits/deployments-goservice-golden-masters@2026.1229.120125':
+    resolution: {integrity: sha512-35FbdL89HMwjczrnjTVQcqnntlF0pt15C4XkjQwhxQAu++C7/CsUw7Y5obGDfRBW+NqCi5G7MMrqOgFH8ooZBQ==}
 
   '@qits/egress-golden-masters@2026.1228.235819':
     resolution: {integrity: sha512-WKliNMM9JzKljBq+1yg/7F46jpYT3LT/Wvz1TbTa8iFBVpod/L4xN44UnKtp59vgo+w/6yXbAsd+vbPNL93cAg==}
@@ -5617,7 +5617,7 @@ snapshots:
 
   '@qits/artifacts-goservice-golden-masters@2026.1227.122355': {}
 
-  '@qits/deployments-goservice-golden-masters@2026.1229.91044': {}
+  '@qits/deployments-goservice-golden-masters@2026.1229.120125': {}
 
   '@qits/egress-golden-masters@2026.1228.235819': {}
 
