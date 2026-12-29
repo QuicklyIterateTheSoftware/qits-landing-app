@@ -67,6 +67,14 @@ const refs = (state: string): readonly RepositoryRef[] =>
     repositoryRef(entry.projectSlug, entry.repository)!,
   );
 
+/** The repository of the state's row with `status`. */
+const refWithStatus = (state: string, status: LocEntry['status']): RepositoryRef => {
+  const entry = (masters.body(state, 'listLoc') as { entries: LocEntry[] }).entries.find(
+    (e) => e.status === status,
+  )!;
+  return repositoryRef(entry.projectSlug, entry.repository)!;
+};
+
 /** The lines read against the mock server at `url`, as `lineTotals` sums them. */
 async function readAt(url: string) {
   TestBed.configureTestingModule({
@@ -146,7 +154,8 @@ describe('qits-landing-app → qits-githost-service pact', () => {
   it('show-project-loc: a list mixing counted and never counted sums the counted one', () =>
     given('two named repositories, one counted').executeTest(async (server) => {
       const store = await readAt(server.url);
-      const [counted, pending] = refs('two named repositories, one counted');
+      const counted = refWithStatus('two named repositories, one counted', 'COUNTED');
+      const pending = refWithStatus('two named repositories, one counted', 'PENDING');
       const both = store.totals([counted, pending]);
       expect(both?.uncounted).toBe(true);
       expect(both?.main).toBeGreaterThan(0);
@@ -158,7 +167,8 @@ describe('qits-landing-app → qits-githost-service pact', () => {
     () =>
       given(UNREADABLE).executeTest(async (server) => {
         const store = await readAt(server.url);
-        const [counted, unreadable] = refs(UNREADABLE);
+        const counted = refWithStatus(UNREADABLE, 'COUNTED');
+        const unreadable = refWithStatus(UNREADABLE, 'UNREADABLE');
         const both = store.totals([counted, unreadable]);
         expect(both.unreadable).toBe(1);
         expect(both.main).toBeGreaterThan(0);

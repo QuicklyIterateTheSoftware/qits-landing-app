@@ -45,6 +45,14 @@ const refs = (state: string): readonly RepositoryRef[] =>
     repositoryRef(entry.projectSlug, entry.repository)!,
   );
 
+/** The repository of the state's row with `status`. */
+const refWithStatus = (state: string, status: LocEntry['status']): RepositoryRef => {
+  const entry = (githostGoldenMaster(state, 'listLoc').entries as LocEntry[]).find(
+    (e) => e.status === status,
+  )!;
+  return repositoryRef(entry.projectSlug, entry.repository)!;
+};
+
 describe('LinesOfCode', () => {
   let http: HttpTestingController;
 
@@ -130,7 +138,8 @@ describe('LinesOfCode', () => {
 
   it('sums a mixed list from its counted repository alone', async () => {
     const store = await loadedWith(MIXED);
-    const [counted, pending] = refs(MIXED);
+    const counted = refWithStatus(MIXED, 'COUNTED');
+    const pending = refWithStatus(MIXED, 'PENDING');
     expect(store.totals([counted, pending])).toEqual({
       main: 7,
       test: 3,
@@ -165,7 +174,8 @@ describe('LinesOfCode', () => {
     await settle();
     http.expectOne('/githost/api/loc').flush(githostGoldenMaster(UNREADABLE, 'listLoc'));
     await settle();
-    const [counted, unreadable] = refs(UNREADABLE);
+    const counted = refWithStatus(UNREADABLE, 'COUNTED');
+    const unreadable = refWithStatus(UNREADABLE, 'UNREADABLE');
     expect(store.totals([counted, unreadable])).toEqual({
       main: 7,
       test: 3,
