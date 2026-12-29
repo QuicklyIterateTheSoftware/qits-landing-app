@@ -2278,6 +2278,18 @@ export const INTERACTIONS = {
    */
   'edit-node-usable-memory': 'Changing how much memory of a node containers may use',
   /**
+   * `node-allotments.ts` via `ALLOTMENT_LIST` (nodes-65): again as often as the node's memory.
+   */
+  'show-node-allotments': 'A node’s page shows how much memory each service may use there',
+  /**
+   * `node-allotments.ts` via `ALLOTMENT_PUT` and `ALLOTMENT_DELETE` (nodes-65).
+   */
+  'edit-node-allotment': 'Changing how much memory of a node one service may use',
+  /**
+   * `node-allotments.ts` via `ALLOTMENTS_SWITCH` (nodes-65): switching on is asked in words first.
+   */
+  'switch-node-allotments': 'Switching the memory shares of the services of a node on or off',
+  /**
    * `node.page.ts` via `NODE_REMOVE` (qits-5015): asked in words first.
    */
   'remove-node': 'Removing a node from the network',

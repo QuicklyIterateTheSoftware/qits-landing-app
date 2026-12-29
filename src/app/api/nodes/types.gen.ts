@@ -51,6 +51,10 @@ export type AgentContainerReport = {
      */
     directories?: boolean;
     /**
+     * What the agent can do with containers beyond its first versions: tmpfs, swap, process-sandbox (docs/contract.md, section 14.12). Others are kept and mean nothing here. Left out by an agent from before nodes-70, which gets no container that needs one.
+     */
+    abilities?: Array<string>;
+    /**
      * The names of all volumes of a node in a swarm, without those that Docker named itself. [] outside of a swarm. Left out by an agent from before nodes-14, which gets no services.
      */
     volumeNames?: Array<string>;
@@ -70,6 +74,10 @@ export type AgentContainerReport = {
      * Taken over also while docker is null. Left out by an agent from before nodes-16, which removes nothing.
      */
     cleanup?: ReportedCleanup | null;
+    /**
+     * Taken over also while docker is null. Null or left out until the agent has looked, and by one from before nodes-18, which runs no mirror.
+     */
+    mirror?: ReportedMirror | null;
 };
 
 export type AgentContainerReportAnswer = {
@@ -261,6 +269,45 @@ export type AgentPins = {
 };
 
 /**
+ * The images that the agents run, in the form of qits-system's GET /system/api/pins.
+ */
+export type ImagePins = {
+    generatedAt: string;
+    /**
+     * One entry for each image and version
+     */
+    pins: Array<ImagePin>;
+};
+
+export type ImagePin = {
+    /**
+     * Without the registry of this platform: qits/qits-mirror-node-go. One of another registry has its whole name.
+     */
+    image: string;
+    /**
+     * The tag, or the digest of an image that was named by it. Without either it is latest.
+     */
+    version: string;
+    /**
+     * The nodes that need it, by name
+     */
+    targets: Array<ImagePinTarget>;
+};
+
+export type ImagePinTarget = {
+    /**
+     * The name of the node's target. For a service of a swarm it is the manager that acts for the swarm.
+     */
+    name: string;
+    reason: ImagePinReason;
+};
+
+/**
+ * PINNED: the node is to run it. RUNNING: its agent last said that it does.
+ */
+export type ImagePinReason = 'PINNED' | 'RUNNING';
+
+/**
  * What an agent says of its machine, whole each time.
  */
 export type AgentReport = {
@@ -310,6 +357,10 @@ export type AgentResources = {
     memory: MemoryUsage;
     cpu: CpuUsage;
     /**
+     * Null or left out: an agent from before nodes-71.
+     */
+    load?: MachineLoad | null;
+    /**
      * The writable file systems on block devices, each device once, by its shortest mount point. Each mount point once.
      */
     fileSystems: Array<FileSystemUsage>;
@@ -317,6 +368,25 @@ export type AgentResources = {
      * Mount points of such file systems that the agent cannot measure: another mount covers them where it runs, as systemd's ProtectHome does with /home. Each once, absolute, at most 4096 bytes.
      */
     unmeasurableMountPoints: Array<string>;
+};
+
+/**
+ * on, or off.
+ */
+export type AllotmentsState = 'on' | 'off';
+
+export type AllotmentsSwitch = {
+    state: AllotmentsState;
+};
+
+/**
+ * percent has to be there: without it the call is refused, so that a forgotten one is never 0.
+ */
+export type AllotmentPercent = {
+    /**
+     * The most that the service may use, in percent of the usable memory of the node. 0 leaves its jobs the memory that is free, and it gets no permanent container.
+     */
+    percent?: number;
 };
 
 /**
@@ -449,6 +519,10 @@ export type Container = {
      * What it is for the consumer, for people.
      */
     reference: string | null;
+    /**
+     * True: it was requested as a job. Left out for a permanent one.
+     */
+    job?: boolean;
     node: NodeRef;
     /**
      * The most memory it may use, in MiB. There is no other limit.
@@ -500,7 +574,7 @@ export type Container = {
     outOfMemory: boolean;
     health: ContainerHealth;
     /**
-     * Why it failed, for people.
+     * Why it failed, for people. Of one that runs: what does not go on, which is no fault while memoryWaits is there.
      */
     problem: string | null;
     /**
@@ -519,6 +593,18 @@ export type Container = {
      * The last report of the node that these values are from.
      */
     reportedAt: string | null;
+    /**
+     * The number of the last change of memoryMb. It rises with each, also when an earlier value comes back.
+     */
+    memoryChange: number;
+    /**
+     * The limit that Docker holds the container to now. Null: it does not run, or that is not known, as with an agent from before nodes-68.
+     */
+    memoryInForce: MemoryInForce | null;
+    /**
+     * Why the limit is still a larger one than memoryMb: it goes down only once that kills nothing in the container. Null: nothing waits.
+     */
+    memoryWaits: MemoryWaits | null;
     /**
      * Only in getContainer: Docker's inspect document of the present generation, an object, with *** for each secret value. Null until it came.
      */
@@ -639,9 +725,13 @@ export type ContainerRequest = {
      */
     reference?: string;
     /**
-     * The most memory it may use, in MiB, swap included. The only limit there is.
+     * The most memory it may use, in MiB, with what is in its tmpfs and without swapMb. The only limit there is.
      */
     memoryMb: number;
+    /**
+     * How much swap it may use beside memoryMb, in MiB. Left out or 0: none. It does not count as memory of the node, and a change of the memory keeps it. On a node without swap the container runs without any.
+     */
+    swapMb?: number;
     /**
      * The node's target, by its name in qits-system or its id. Left out, the node with the most free memory is chosen, which is the default. A consumer may choose the node, for speed too, for example where its data is.
      */
@@ -695,6 +785,10 @@ export type ContainerRequest = {
      */
     sharedMemoryMb?: number;
     /**
+     * Directories in memory, empty at each start of the container. What is in them counts as memory of the container.
+     */
+    tmpfs?: Array<ContainerTmpfs>;
+    /**
      * How long it may take to end by itself when it is stopped.
      */
     stopTimeoutSeconds?: number;
@@ -704,9 +798,17 @@ export type ContainerRequest = {
     dropCapabilities?: boolean;
     noNewPrivileges?: boolean;
     /**
+     * It does a piece of work and ends, as the container of a release does. The memory of a job may go past the allotment of its service on the node while memory is free there. Left out or false, it is permanent, and never does (docs/contract.md, section 14.11).
+     */
+    job?: boolean;
+    /**
      * What a rootless BuildKit in it needs. Only with a numeric user that is not 0, with dropCapabilities, and without noNewPrivileges.
      */
     imageBuilds?: boolean;
+    /**
+     * Only with imageBuilds: BuildKit can give each build step its own processes. It opens PID namespaces and all of /proc: docs/contract.md, section 14.9, has what that allows.
+     */
+    processSandbox?: boolean;
     /**
      * Its own volumes. They stay for every later generation, and are orphans once the container is given up. The same name may be mounted several times.
      */
@@ -741,6 +843,17 @@ export type ContainerRestartPolicy = 'no' | 'on-failure' | 'unless-stopped' | 'a
  * waiting: the node has not taken it over yet. pulling: its image. exited: it ended by itself. failed: it could not be pulled, made or started; that is tried once, see problem. gone: it was there and is not any more; startContainer makes it again. ending: it was given up. node-away: nothing new came from the node for 60 s, neither from the agent's Docker process nor its resources, see lastState.
  */
 export type ContainerState = 'waiting' | 'pulling' | 'starting' | 'running' | 'restarting' | 'stopping' | 'stopped' | 'exited' | 'failed' | 'gone' | 'ending' | 'node-away';
+
+export type ContainerTmpfs = {
+    /**
+     * Where it is in the container: absolute, not /, not in /proc, /sys or /dev, and each path once, over volumes and directories too.
+     */
+    path: string;
+    /**
+     * The most that fits in, in MiB. Not more than memoryMb.
+     */
+    sizeMb: number;
+};
 
 export type ContainerVolume = {
     id: string;
@@ -864,7 +977,7 @@ export type DefinedPort = {
 };
 
 /**
- * Its content is in sealed.
+ * Its content is in sealed, but for one that is existing.
  */
 export type DefinedSecretFile = {
     /**
@@ -887,6 +1000,10 @@ export type DefinedSecretFile = {
      * The number of the group, 0 when left out.
      */
     gid: string;
+    /**
+     * The request had no content, so the secret has to be there. Left out: it had one.
+     */
+    existing?: boolean;
     /**
      * Of the Docker secret, when the agent makes it. At most 1000.
      */
@@ -1234,6 +1351,128 @@ export type JoinTokenRequest = {
     ttlMinutes?: number;
 };
 
+/**
+ * The row of a frame of the kind container: what a consumer waits for. Each field is that of Container, and getContainer has the rest.
+ */
+export type LiveContainer = {
+    id: string;
+    consumer: string;
+    reference: string | null;
+    node: NodeRef;
+    generation: number;
+    wanted: ContainerWanted;
+    state: ContainerState;
+    lastState: ContainerState | null;
+    stateSince: string;
+    startedAt: string | null;
+    finishedAt: string | null;
+    exitCode: number | null;
+    outOfMemory: boolean;
+    health: ContainerHealth;
+    problem: string | null;
+    imageDigest: string | null;
+    memoryMb: number;
+    memoryChange: number;
+    memoryInForce: MemoryInForce | null;
+    /**
+     * Why the limit is still a larger one than memoryMb: it goes down only once that kills nothing in the container. Null: nothing waits.
+     */
+    memoryWaits: MemoryWaits | null;
+};
+
+/**
+ * The row of a frame of the kind node.
+ */
+export type LiveNode = {
+    id: string;
+    /**
+     * The target's name in qits-system.
+     */
+    target: string;
+    /**
+     * What a new container can have there now, in MiB: by it a service that was refused for no-space knows when to ask again: once it is not below the freeMemoryNeededMb of the refusal. A refusal without that number is because of allotments: then the row of the service in services says it. Nothing is kept for anybody. Null: the node takes no container now.
+     */
+    freeMemoryMb: number | null;
+    /**
+     * The allotments of the node decide what a service gets there. A service without a row in services then gets nothing.
+     */
+    allotmentsApply: boolean;
+    /**
+     * Each service that has an allotment or a container there.
+     */
+    services: Array<ServiceMemory>;
+};
+
+/**
+ * Whose figure it is. machine: of the whole machine, which is no container. container: of the container that the node is, such as an LXC, and nothing else on its host. host: of the host of that container, with everything else that runs there. unknown: the agent cannot tell, as the machine has no cgroup v2.
+ */
+export type LoadOf = 'machine' | 'container' | 'host' | 'unknown';
+
+/**
+ * How much a machine has to do. It is for a service that chooses a node: nodes-control itself places by memory only. It was measured with memory and cpu, at most about 5 s before receivedAt. What the machine cannot tell is null, never 0.
+ */
+export type MachineLoad = {
+    /**
+     * Over how many seconds up to now busy and waiting are averaged: about 30, less right after the agent started. Null: it has just started, and both are null.
+     */
+    seconds: number | null;
+    /**
+     * Linux's load average. It counts what waits for a disk like what waits for a processor: high beside a low busy.percent, it is most likely a disk. Null: not known.
+     */
+    average: MachineLoadAverage | null;
+    /**
+     * How busy the processors were. Null: not known.
+     */
+    busy: MachineLoadBusy | null;
+    /**
+     * How long work had to wait (the kernel's pressure stall information). Null: the kernel does not count it, or the agent has just started.
+     */
+    waiting: MachineLoadWaiting | null;
+};
+
+export type MachineLoadAverage = {
+    /**
+     * The load average of the last minute.
+     */
+    oneMinute: number;
+    /**
+     * The processors that this load is spread over. From this number on, as much runs or waits as there are processors. In a container it can be more than cpu.cores. Null: not known.
+     */
+    cpus: number | null;
+    of: LoadOf;
+};
+
+export type MachineLoadBusy = {
+    /**
+     * The busy share of the time of these processors, with one decimal. Waiting for a disk is not busy.
+     */
+    percent: number;
+    /**
+     * How many processors it is of: those that the node may use.
+     */
+    cpus: number;
+    of: LoadOf;
+};
+
+/**
+ * Shares of the time, each with one decimal.
+ */
+export type MachineLoadWaiting = {
+    /**
+     * In which something waited for a processor. Null: not known.
+     */
+    cpuPercent: number | null;
+    /**
+     * In which something waited for a disk. Null: not known.
+     */
+    ioPercent: number | null;
+    /**
+     * In which everything that had work waited for a disk, so nothing went on. It is a part of ioPercent. Null: not known.
+     */
+    allIoPercent: number | null;
+    of: LoadOf;
+};
+
 export type LocalNetwork = {
     interface: string;
     /**
@@ -1253,6 +1492,20 @@ export type LogQuestion = {
      */
     cursor: string | null;
     limit: number;
+};
+
+/**
+ * A memory limit of a container that Docker has confirmed to its agent.
+ */
+export type MemoryInForce = {
+    /**
+     * In MiB.
+     */
+    memoryMb: number;
+    /**
+     * The memoryChange that it belongs to. The change of a call is in force once this is not lower than the memoryChange of its answer. Null: not known which.
+     */
+    change: number | null;
 };
 
 /**
@@ -1291,6 +1544,20 @@ export type MemoryUsage = {
     totalBytes: number;
     availableBytes: number;
     usedBytes: number;
+};
+
+/**
+ * A lower memory limit of a container that is not set yet. The agent looks again every 15 s, and more memory is given at once meanwhile.
+ */
+export type MemoryWaits = {
+    /**
+     * The larger limit, in MiB, which counts for the free memory of the node until then.
+     */
+    countedMb: number;
+    /**
+     * For people, one sentence. It is also in problem.
+     */
+    reason: string;
 };
 
 export type Name = {
@@ -1383,6 +1650,10 @@ export type Node = {
      */
     usableMemoryMb: number | null;
     /**
+     * The allotments of the services decide what they get there. False: they are only shown. listAllotments has them.
+     */
+    allotmentsApply: boolean;
+    /**
      * The proxy for the programs of this machine is switched on (docs/contract.md, section 22).
      */
     proxy: boolean;
@@ -1423,6 +1694,138 @@ export type NodeCapabilities = {
      * The architecture of its Docker, as the second process of the agent last reported, for example amd64. Empty until it reported.
      */
     architecture: string;
+};
+
+/**
+ * For containers of the node, on every network of it.
+ */
+export type MirrorAddresses = {
+    /**
+     * The base of the repositories: http://<address>:47380/git/.
+     */
+    git: string;
+    /**
+     * The registry of packages: http://<address>:47380/artifacts/registry/.
+     */
+    packages: string;
+    /**
+     * The registry of images: http://<address>:47381.
+     */
+    images: string;
+};
+
+export type MirrorFailure = {
+    image: string;
+    /**
+     * It is not tried again before.
+     */
+    until: string;
+    /**
+     * For people.
+     */
+    why: string;
+};
+
+/**
+ * Whose container is there. runner: that of the runner of qits-system. other: somebody else has taken the name of the mirror, and it is left alone.
+ */
+export type MirrorHolder = 'agent' | 'runner' | 'none' | 'other';
+
+/**
+ * Who is to run the mirror. runner: the runner of qits-system, as on every node that was never switched.
+ */
+export type MirrorManager = 'agent' | 'runner';
+
+/**
+ * The part to empty: git, packages or images.
+ */
+export type MirrorPart = 'git' | 'packages' | 'images';
+
+/**
+ * Which parts are ready.
+ */
+export type MirrorParts = {
+    git: boolean;
+    packages: boolean;
+    images: boolean;
+};
+
+/**
+ * A change that waits for a moment in which no step of a release runs on the node.
+ */
+export type MirrorReplacement = {
+    image: string;
+    since: string;
+    /**
+     * From then on no step begins until it is done. Null: it waits for something else.
+     */
+    until: string | null;
+    /**
+     * For what, for people.
+     */
+    waits: string;
+};
+
+export type MirrorReset = {
+    part: MirrorPart;
+};
+
+/**
+ * How often each part was emptied, or is to be.
+ */
+export type MirrorResets = {
+    git: number;
+    packages: number;
+    images: number;
+};
+
+/**
+ * serves: all parts are ready. partly: some are. starting: none is yet, a moment after its start. down: none is. absent: there is none. unknown: Docker does not answer.
+ */
+export type MirrorState = 'serves' | 'partly' | 'starting' | 'down' | 'absent' | 'unknown';
+
+export type MirrorSwitch = {
+    manager: MirrorManager;
+    /**
+     * The release of qits/qits-mirror-node-go for this node alone, such as 2026.1228.125425. Null or left out: the one that this service is released with.
+     */
+    version?: string | null;
+};
+
+export type NodeMirror = {
+    node: NodeRef;
+    /**
+     * Who is to run it. reported.manager is who does.
+     */
+    manager: MirrorManager;
+    /**
+     * What the agent runs, or would.
+     */
+    image: string;
+    /**
+     * That of the node's own switch, null without one.
+     */
+    version: string | null;
+    /**
+     * The last switch. Null: never.
+     */
+    switchedAt: string | null;
+    /**
+     * How often each part was to be emptied by the agent. reported.resets is what is done.
+     */
+    resets: MirrorResets;
+    /**
+     * All parts are ready, and the agent said so within the last minute.
+     */
+    serves: boolean;
+    /**
+     * When the agent for Docker of the node last called.
+     */
+    lastCallAt: string | null;
+    /**
+     * What the agent last said. Null: nothing yet, or it is from before nodes-18.
+     */
+    reported: ReportedMirror | null;
 };
 
 export type NodeCleanup = {
@@ -1595,6 +1998,10 @@ export type NodeResources = {
      */
     containerMemory: MemoryForContainers | null;
     cpu: CpuUsage | null;
+    /**
+     * How much the machine has to do. Null while missing, and from an agent before nodes-71.
+     */
+    load: MachineLoad | null;
     /**
      * Empty while missing.
      */
@@ -1831,6 +2238,14 @@ export type Problem = {
      */
     message: string;
     /**
+     * With no-space, the id of the only node that can take it. Left out when any node can.
+     */
+    node?: string;
+    /**
+     * With no-space, how much freeMemoryMb the node has to show in GET /nodes/api/live, or any node when there is no node here, before the same call can succeed. Of a container that has memory already it is only what is more than that. Left out when the allotment of the service is the reason, or the turn of another one: then its row in listAllotments says when to ask again.
+     */
+    freeMemoryNeededMb?: number;
+    /**
      * With clock-skew, the time here.
      */
     serverTime?: string;
@@ -1885,6 +2300,57 @@ export type ReportedAddress = {
 };
 
 /**
+ * The mirror of the node as its agent sees it, whoever runs it.
+ */
+export type ReportedMirror = {
+    manager: MirrorHolder;
+    state: MirrorState;
+    /**
+     * Its name in Docker.
+     */
+    container: string;
+    image: string | null;
+    /**
+     * Null when it does not run.
+     */
+    startedAt: string | null;
+    /**
+     * The client of qits-idp that a mirror of the agent reads with.
+     */
+    client: string | null;
+    /**
+     * Null while the networks are missing whose gateways they are.
+     */
+    addresses: MirrorAddresses | null;
+    serves: MirrorParts;
+    /**
+     * The Docker volume with release-waits and mirror-stopped. A container for releases mounts it read-only at /run/qits-node-mirror.
+     */
+    statusVolume: string;
+    /**
+     * Where the machine has the repositories.
+     */
+    directory: string;
+    replacement: MirrorReplacement | null;
+    /**
+     * An image that did not serve. The one before runs again.
+     */
+    failed: MirrorFailure | null;
+    /**
+     * Those that the agent has done.
+     */
+    resets: MirrorResets;
+    /**
+     * Why a reset is not done yet, for people.
+     */
+    resetWaits: string | null;
+    /**
+     * For people.
+     */
+    problem: string | null;
+};
+
+/**
  * What the agent finds unused on the machine, and what it has removed. It changes with a look, every 10 minutes, and with a removal.
  */
 export type ReportedCleanup = {
@@ -1934,12 +2400,34 @@ export type ReportedContainer = {
      * The SHA-256 of the inspect document that the agent would send now.
      */
     inspectHash: string | null;
+    /**
+     * The memory limit that is in force, in MiB. Null: it does not run, or that is not certain now. An agent from before nodes-68 leaves it out.
+     */
+    limitMb?: number | null;
+    /**
+     * The memoryChange of the wanted list that limitMb belongs to. Null: not known.
+     */
+    limitChange?: number | null;
 };
 
 /**
  * As in ContainerState.
  */
 export type ReportedContainerState = 'pulling' | 'starting' | 'running' | 'restarting' | 'stopping' | 'stopped' | 'exited' | 'failed' | 'gone';
+
+export type ReportedComparison = {
+    found: boolean;
+    changes: Array<ServiceChange>;
+    replacesTasks: boolean;
+    /**
+     * The service keeps the first 1000 characters of each, in one line.
+     */
+    problems: Array<string>;
+    /**
+     * Why there is no comparison. The rest means nothing then. The service keeps the first 1000 characters, in one line.
+     */
+    problem: string | null;
+};
 
 export type ReportedFailedTask = {
     id: string;
@@ -2067,6 +2555,14 @@ export type ReportedServiceResult = {
      * When it was decided.
      */
     at: string | null;
+    /**
+     * As in ServiceResult. Left out: they are not healthy, or the agent is from before nodes-72.
+     */
+    healthySince?: string | null;
+    /**
+     * As in ServiceResult. Left out: the agent is from before nodes-72, or has not come to it yet.
+     */
+    imageLocal?: boolean | null;
 };
 
 /**
@@ -2139,6 +2635,10 @@ export type ReportedSwarm = {
      * The DNS servers of this machine, by address.
      */
     upstreamDns: Array<string>;
+    /**
+     * What the agent can do with services beyond its first version: see Swarm. Left out by an agent from before nodes-72.
+     */
+    abilities?: Array<string>;
     /**
      * As the revision of the report, for the services: ended, released and the removals of services are carried out.
      */
@@ -2323,6 +2823,10 @@ export type Service = {
      */
     result: ServiceResult | null;
     /**
+     * What rollBackService puts back. Null: there is none.
+     */
+    versionBefore: ServiceVersion | null;
+    /**
      * The last report of the acting manager.
      */
     reportedAt: string | null;
@@ -2453,6 +2957,62 @@ export type ServiceDefinition = {
 };
 
 /**
+ * A field that a definition would change. Values are never shown, as any could be a secret.
+ */
+export type ServiceChange = {
+    /**
+     * As in ServiceRequest, for example health.timeoutSeconds. What no request can say begins with docker. and is the path in Docker's specification of a service, for example docker.TaskTemplate.LogDriver.
+     */
+    field: string;
+    /**
+     * Which entry of the field: the name of the variable, the label or the network, the path of the volume, the bind or the secret file, the number and the protocol of the port. Null: the field has none.
+     */
+    name: string | null;
+    change: ServiceChangeKind;
+    /**
+     * This field alone would replace the tasks that run now.
+     */
+    replacesTasks: boolean;
+};
+
+export type ServiceChangeKind = 'added' | 'removed' | 'changed';
+
+/**
+ * What a definition would change in the service that is there. Nothing was changed.
+ */
+export type ServiceComparison = {
+    /**
+     * The id of the swarm.
+     */
+    swarm: string;
+    name: string;
+    /**
+     * The id of the service with this name here. Null: it was neither requested nor taken over.
+     */
+    service: string | null;
+    /**
+     * Docker has a service of this name, whoever started it. When not, everything is new and changes is empty. Null with a problem.
+     */
+    found: boolean | null;
+    /**
+     * Empty when the service is as the definition says. What means the same to Docker is not in it.
+     */
+    changes: Array<ServiceChange>;
+    /**
+     * The tasks that run now would be replaced, or ended. False: they run on, also when changes is not empty. Null: not known, see problem.
+     */
+    replacesTasks: boolean | null;
+    /**
+     * For people: what would let the definition fail now, for example a secret that is not there, and what could not be seen.
+     */
+    problems: Array<string>;
+    /**
+     * Why there is no comparison, for people.
+     */
+    problem: string | null;
+};
+
+/**
  * Either servers or a resolver.
  */
 export type ServiceDns = {
@@ -2502,6 +3062,45 @@ export type ServiceHealth = {
  * Docker's inspect document, an object, with *** for each secret value.
  */
 export type ServiceInspect = unknown;
+
+/**
+ * What one service has of the memory of one node, and what it can get there now. In MiB, by the memory limits of its containers.
+ */
+export type ServiceMemory = {
+    node: NodeRef;
+    /**
+     * The subject of its token.
+     */
+    service: string;
+    /**
+     * The allotments of this node decide what a service gets there. False: they are only shown.
+     */
+    applies: boolean;
+    /**
+     * Its allotment, in percent of the usable memory of the node. Null: it has none, and only containers there.
+     */
+    percent: number | null;
+    /**
+     * What that is. Null: without an allotment, or while the memory of the node was not measured.
+     */
+    allottedMb: number | null;
+    /**
+     * The memory limits of its containers there together, jobs included. It can be more than allottedMb.
+     */
+    usedMb: number;
+    /**
+     * The largest permanent container that it can get there now, or how much more memory one that runs can get. Null: the node takes no container now.
+     */
+    newPermanentMb: number | null;
+    /**
+     * The largest new job that it can get there now. A job that runs can get all the free memory instead. Null: the node takes no container now.
+     */
+    newJobMb: number | null;
+    /**
+     * It was refused there for want of memory, below its allotment, in the last 3 minutes: services that have used up theirs get no new container there meanwhile.
+     */
+    waits: boolean;
+};
 
 /**
  * An overlay network. Without create it has to be there.
@@ -2717,6 +3316,17 @@ export type ServiceRestart = {
     deployment?: string;
 };
 
+/**
+ * Somebody waits to hear what a definition would change. The agent answers with putAgentServiceComparison, and changes nothing.
+ */
+export type ServiceQuestion = {
+    id: string;
+    /**
+     * As if it was requested. Its id is that of the service with this name, or one that nobody has.
+     */
+    service: WantedService;
+};
+
 export type ServiceResult = {
     generation: number;
     operation: ServiceOperation;
@@ -2754,6 +3364,25 @@ export type ServiceResult = {
      * When it was decided. Null while pending.
      */
     at: string | null;
+    /**
+     * Since when all tasks run this version and are healthy, also while the outcome is pending because Swarm still watches them. Null while they are not, after rolled-back and failed, and when the agent does not have the ability healthy-since.
+     */
+    healthySince: string | null;
+    /**
+     * The registry did not give the image, and the node had it: the version was made with that. Null until the image was looked at, and when the agent does not have the ability image-here.
+     */
+    imageLocal: boolean | null;
+    /**
+     * The generation whose definition this one brings back: see rollBackService. Null for every other one.
+     */
+    returnsTo: number | null;
+};
+
+export type ServiceRollback = {
+    /**
+     * Your word for this generation: its result has it, and the same call again with it changes nothing. Left out, each call goes back.
+     */
+    deployment?: string;
 };
 
 /**
@@ -2769,9 +3398,9 @@ export type ServiceSecretFile = {
      */
     path: string;
     /**
-     * What the agent makes a missing secret with, at most 500 KiB. As secret as secrets: it is in no answer.
+     * What the agent makes a missing secret with, at most 500 KiB. As secret as secrets: it is in no answer. Left out: the secret is there already. When it is not, the version fails with not-found and the name of the secret.
      */
-    content: string;
+    content?: string;
     /**
      * The permissions as a number: 288 is 0440.
      */
@@ -2883,6 +3512,21 @@ export type ServiceUpdateStatus = {
     state: string;
     startedAt: string | null;
     message: string | null;
+};
+
+/**
+ * A definition that was healthy before the present one.
+ */
+export type ServiceVersion = {
+    /**
+     * The one that brought it.
+     */
+    generation: number;
+    /**
+     * The word of the caller for it.
+     */
+    deployment: string;
+    image: string;
 };
 
 /**
@@ -3146,6 +3790,10 @@ export type Swarm = {
      */
     upstreamDns: Array<string>;
     /**
+     * What the agent of the acting manager can do with services beyond its first version, by name: compare (compareService), existing-secret (a secret file without content), healthy-since and image-here (the fields of the result; and a version is made from an image that the node has when the registry does not give it). Agents are updated one after the other, so an entry can be missing for a while. Then healthySince and imageLocal say nothing.
+     */
+    abilities: Array<string>;
+    /**
      * What can be taken over, by name.
      */
     unmanaged: Array<UnmanagedService>;
@@ -3262,6 +3910,10 @@ export type WantedContainer = {
     wanted: ContainerWanted;
     consumer: string;
     memoryMb: number;
+    /**
+     * The number of the last change of memoryMb, which the report has as limitChange once it is in force.
+     */
+    memoryChange: number;
     spec: WantedSpec;
     secretNames: Array<string>;
     /**
@@ -3299,6 +3951,10 @@ export type WantedList = {
     removals: Array<WantedRemoval>;
     logs: Array<LogQuestion>;
     /**
+     * Definitions that somebody waits to have compared. Only for an agent that has the ability compare. Left out: none.
+     */
+    comparisons?: Array<ServiceQuestion>;
+    /**
      * A switch that has not ended. Null: none.
      */
     newSwarm: NewSwarm | null;
@@ -3310,6 +3966,10 @@ export type WantedList = {
      * What the agent looks for by itself. Left out by a control service from before nodes-16: the agent removes nothing then.
      */
     cleanup: WantedCleanup;
+    /**
+     * Left out for a node that was never switched, and by a control service from before nodes-18: the agent changes nothing of the mirror then.
+     */
+    mirror?: WantedMirror;
 };
 
 export type WantedCleanup = {
@@ -3339,6 +3999,30 @@ export type WantedDirectory = {
      * Docker makes the source when it is missing. Without it a missing source fails the container.
      */
     create: boolean;
+};
+
+/**
+ * The mirror of the node as its agent is to run it (docs/contract.md, section 23).
+ */
+export type WantedMirror = {
+    manager: MirrorManager;
+    image: string;
+    /**
+     * Without the addresses and directories, which the agent knows, and without the secrets.
+     */
+    environment: {
+        [key: string]: string;
+    };
+    secretNames: Array<string>;
+    /**
+     * As in WantedContainer. Null until the service has a client for the mirror and knows the sealingKey of the node.
+     */
+    sealed: string | null;
+    /**
+     * The sealingKey that it is sealed with.
+     */
+    sealedFor: string | null;
+    resets: MirrorResets;
 };
 
 export type WantedMount = {
@@ -3410,6 +4094,10 @@ export type WantedService = {
      * The definition got healthy, so the service is made again when it is gone.
      */
     recreate: boolean;
+    /**
+     * Docker secrets that the definition does not name and that stay all the same: the version before has them. Left out: none.
+     */
+    keepSecrets?: Array<string>;
     /**
      * The machines of the swarm that have all volumes of the definition, by their ids in it. Empty without volumes.
      */
@@ -3498,6 +4186,18 @@ export type WantedSpec = {
     volumes: Array<WantedMount>;
     sharedVolumes: Array<WantedMount>;
     directories: Array<WantedDirectory>;
+    /**
+     * Left out: none.
+     */
+    tmpfs?: Array<ContainerTmpfs>;
+    /**
+     * The swap beside memoryMb. Left out: none.
+     */
+    swapMb?: number;
+    /**
+     * Left out: false.
+     */
+    processSandbox?: boolean;
 };
 
 export type GetAgentProgramData = {
@@ -3713,6 +4413,33 @@ export type ListAgentPinsResponses = {
 };
 
 export type ListAgentPinsResponse = ListAgentPinsResponses[keyof ListAgentPinsResponses];
+
+export type ListImagePinsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/pins/images';
+};
+
+export type ListImagePinsErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+};
+
+export type ListImagePinsResponses = {
+    /**
+     * Every image in use
+     */
+    200: ImagePins;
+};
+
+export type ListImagePinsResponse = ListImagePinsResponses[keyof ListImagePinsResponses];
 
 export type RemoveNodeData = {
     body?: never;
@@ -4147,6 +4874,178 @@ export type PutUsableMemoryResponses = {
 };
 
 export type PutUsableMemoryResponse = PutUsableMemoryResponses[keyof PutUsableMemoryResponses];
+
+export type ListAllotmentsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only those of this node, by its target's name in qits-system or its id.
+         */
+        node?: string;
+        /**
+         * Only those of this service, by the client that it signs in as.
+         */
+        service?: string;
+    };
+    url: '/nodes/api/allotments';
+};
+
+export type ListAllotmentsErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type ListAllotmentsError = ListAllotmentsErrors[keyof ListAllotmentsErrors];
+
+export type ListAllotmentsResponses = {
+    /**
+     * The rows, by the name of the node and the service
+     */
+    200: Array<ServiceMemory>;
+};
+
+export type ListAllotmentsResponse = ListAllotmentsResponses[keyof ListAllotmentsResponses];
+
+export type PutAllotmentsStateData = {
+    body: AllotmentsSwitch;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/allotments';
+};
+
+export type PutAllotmentsStateErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type PutAllotmentsStateError = PutAllotmentsStateErrors[keyof PutAllotmentsStateErrors];
+
+export type PutAllotmentsStateResponses = {
+    /**
+     * The node with its new setting
+     */
+    200: Node;
+};
+
+export type PutAllotmentsStateResponse = PutAllotmentsStateResponses[keyof PutAllotmentsStateResponses];
+
+export type DeleteAllotmentData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+        /**
+         * The service, by the client that it signs in as, for example dev-qits-release: the subject of its token.
+         */
+        service: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/allotments/{service}';
+};
+
+export type DeleteAllotmentErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type DeleteAllotmentError = DeleteAllotmentErrors[keyof DeleteAllotmentErrors];
+
+export type DeleteAllotmentResponses = {
+    /**
+     * It has none
+     */
+    204: void;
+};
+
+export type DeleteAllotmentResponse = DeleteAllotmentResponses[keyof DeleteAllotmentResponses];
+
+export type PutAllotmentData = {
+    body: AllotmentPercent;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+        /**
+         * The service, by the client that it signs in as, for example dev-qits-release: the subject of its token.
+         */
+        service: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/allotments/{service}';
+};
+
+export type PutAllotmentErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+};
+
+export type PutAllotmentError = PutAllotmentErrors[keyof PutAllotmentErrors];
+
+export type PutAllotmentResponses = {
+    /**
+     * What the service has on the node now
+     */
+    200: ServiceMemory;
+};
+
+export type PutAllotmentResponse = PutAllotmentResponses[keyof PutAllotmentResponses];
 
 export type PutProxyData = {
     body: ProxySwitch;
@@ -4789,6 +5688,163 @@ export type GetNodeCleanupResponses = {
 
 export type GetNodeCleanupResponse = GetNodeCleanupResponses[keyof GetNodeCleanupResponses];
 
+export type ListMirrorsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/mirrors';
+};
+
+export type ListMirrorsErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+};
+
+export type ListMirrorsResponses = {
+    /**
+     * Every node, in the order and with the nodes of listNodes
+     */
+    200: Array<NodeMirror>;
+};
+
+export type ListMirrorsResponse = ListMirrorsResponses[keyof ListMirrorsResponses];
+
+export type GetNodeMirrorData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/mirror';
+};
+
+export type GetNodeMirrorErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no such target
+     */
+    404: Problem;
+};
+
+export type GetNodeMirrorError = GetNodeMirrorErrors[keyof GetNodeMirrorErrors];
+
+export type GetNodeMirrorResponses = {
+    /**
+     * The node with its mirror
+     */
+    200: NodeMirror;
+};
+
+export type GetNodeMirrorResponse = GetNodeMirrorResponses[keyof GetNodeMirrorResponses];
+
+export type PutNodeMirrorData = {
+    body: MirrorSwitch;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/mirror';
+};
+
+export type PutNodeMirrorErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no such target
+     */
+    404: Problem;
+    /**
+     * no-mirror: the agent of the node says nothing of its mirror, as it is too old, or the node has no Docker
+     */
+    409: Problem;
+};
+
+export type PutNodeMirrorError = PutNodeMirrorErrors[keyof PutNodeMirrorErrors];
+
+export type PutNodeMirrorResponses = {
+    /**
+     * The node with its mirror, which changes hands later
+     */
+    200: NodeMirror;
+};
+
+export type PutNodeMirrorResponse = PutNodeMirrorResponses[keyof PutNodeMirrorResponses];
+
+export type ResetNodeMirrorData = {
+    body: MirrorReset;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/mirror/resets';
+};
+
+export type ResetNodeMirrorErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no such target
+     */
+    404: Problem;
+    /**
+     * not-managed: the runner of qits-system has the mirror of this node
+     */
+    409: Problem;
+};
+
+export type ResetNodeMirrorError = ResetNodeMirrorErrors[keyof ResetNodeMirrorErrors];
+
+export type ResetNodeMirrorResponses = {
+    /**
+     * The node with its mirror, whose part is emptied later
+     */
+    200: NodeMirror;
+};
+
+export type ResetNodeMirrorResponse = ResetNodeMirrorResponses[keyof ResetNodeMirrorResponses];
+
 export type PutSwarmSubnetData = {
     body: SwarmSubnetRequest;
     path: {
@@ -5198,6 +6254,39 @@ export type DismissSuggestionResponses = {
 
 export type DismissSuggestionResponse = DismissSuggestionResponses[keyof DismissSuggestionResponses];
 
+export type StreamLiveData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/live';
+};
+
+export type StreamLiveErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unavailable: too many streams are open, the service ends, or it has no database now. Try again
+     */
+    503: Problem;
+};
+
+export type StreamLiveError = StreamLiveErrors[keyof StreamLiveErrors];
+
+export type StreamLiveResponses = {
+    /**
+     * The stream. It stays open
+     */
+    200: string;
+};
+
+export type StreamLiveResponse = StreamLiveResponses[keyof StreamLiveResponses];
+
 export type ListContainersData = {
     body?: never;
     path?: never;
@@ -5350,7 +6439,7 @@ export type PutContainerErrors = {
      */
     404: Problem;
     /**
-     * no-space: no node has so much free memory, and the message says how much there is; node-unfit: the named node, or the one that it is on, is away or has no Docker or no /dev/kvm, or the request has directories and the agent there is from before them; ended: a container with this id was given up, take another id
+     * no-space: no node has so much free memory, and the message says how much there is, and freeMemoryNeededMb how much there has to be; too-large: the requests on each node with the memory are together larger than its agent reads, so waiting for memory does not help; node-unfit: the named node, or the one that it is on, is away or has no Docker or no /dev/kvm, or the request has directories and the agent there is from before them; ended: a container with this id was given up, take another id
      */
     409: Problem;
 };
@@ -5396,7 +6485,7 @@ export type StartContainerErrors = {
      */
     404: Problem;
     /**
-     * no-space: its node has not so much free memory; node-unfit: its node is away, or has no Docker, or the request has directories and the agent there is from before them; secrets-lost: the node has another key than the one that the secrets were sealed with, so request it again with putContainer; ended: it was given up
+     * no-space: its node has not so much free memory, and freeMemoryNeededMb says how much there has to be; node-unfit: its node is away, or has no Docker, or the request has directories and the agent there is from before them; secrets-lost: the node has another key than the one that the secrets were sealed with, so request it again with putContainer; ended: it was given up
      */
     409: Problem;
 };
@@ -5484,7 +6573,7 @@ export type PutContainerMemoryErrors = {
      */
     404: Problem;
     /**
-     * no-space: its node has not so much free memory; node-unfit: its node is away, or has no Docker; ended: it was given up
+     * no-space: its node has not so much free memory, and freeMemoryNeededMb says how much there has to be, which is only what is more than the container has; node-unfit: its node is away, or has no Docker; ended: it was given up
      */
     409: Problem;
 };
@@ -5728,6 +6817,55 @@ export type ListServicesResponses = {
 
 export type ListServicesResponse = ListServicesResponses[keyof ListServicesResponses];
 
+export type CompareServiceData = {
+    body: ServiceRequest;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/services/comparison';
+};
+
+export type CompareServiceErrors = {
+    /**
+     * invalid-request: the message says what is wrong. It never repeats a value of the request that is secret
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-swarm, or unknown-node: the request names one that is not known
+     */
+    404: Problem;
+    /**
+     * agent-too-old: the agent of the acting manager cannot compare yet: it is updated by itself; too-large: the definitions in this swarm are together larger than its agent reads beside another one; swarm-away: the request has secrets, and the acting manager has never reported a key for them
+     */
+    409: Problem;
+    /**
+     * node-away: the acting manager has not called for 60 s, or there is none
+     */
+    503: Problem;
+    /**
+     * no-answer: it has not answered in time
+     */
+    504: Problem;
+};
+
+export type CompareServiceError = CompareServiceErrors[keyof CompareServiceErrors];
+
+export type CompareServiceResponses = {
+    /**
+     * The names of the fields that differ, never their values
+     */
+    200: ServiceComparison;
+};
+
+export type CompareServiceResponse = CompareServiceResponses[keyof CompareServiceResponses];
+
 export type RemoveServiceData = {
     body?: never;
     path: {
@@ -5950,6 +7088,52 @@ export type RestartServiceResponses = {
 };
 
 export type RestartServiceResponse = RestartServiceResponses[keyof RestartServiceResponses];
+
+export type RollBackServiceData = {
+    body?: ServiceRollback;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        service: string;
+    };
+    query?: never;
+    url: '/nodes/api/services/{service}/rollback';
+};
+
+export type RollBackServiceErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-service: none has this id, or it was removed or handed back and is gone
+     */
+    404: Problem;
+    /**
+     * no-version-before: no definition was healthy before the present one, or it was put back already; update-running: the present generation has no result yet; too-large: the definitions in this swarm would be together larger than its agent reads; ended: it is removed or handed back
+     */
+    409: Problem;
+};
+
+export type RollBackServiceError = RollBackServiceErrors[keyof RollBackServiceErrors];
+
+export type RollBackServiceResponses = {
+    /**
+     * The service
+     */
+    200: Service;
+};
+
+export type RollBackServiceResponse = RollBackServiceResponses[keyof RollBackServiceResponses];
 
 export type PutServiceReplicasData = {
     body: ServiceReplicas;
@@ -6481,6 +7665,54 @@ export type PutAgentServiceInspectResponses = {
 };
 
 export type PutAgentServiceInspectResponse = PutAgentServiceInspectResponses[keyof PutAgentServiceInspectResponses];
+
+export type PutAgentServiceComparisonData = {
+    body: ReportedComparison;
+    headers: {
+        /**
+         * The agent's signed token, a JWT with EdDSA (docs/contract.md). It works once.
+         */
+        'Nodes-Agent-Token': string;
+    };
+    path: {
+        /**
+         * The id of the question in the wanted list.
+         */
+        question: string;
+    };
+    query?: never;
+    url: '/nodes/api/agent/service-comparisons/{question}';
+};
+
+export type PutAgentServiceComparisonErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * agent-refused: no such node, or not its signature; clock-skew, with serverTime; or token-replayed
+     */
+    401: Problem;
+    /**
+     * unknown-question: nobody waits for it any more
+     */
+    404: Problem;
+    /**
+     * rate-limited: too many calls, try again after Retry-After
+     */
+    429: Problem;
+};
+
+export type PutAgentServiceComparisonError = PutAgentServiceComparisonErrors[keyof PutAgentServiceComparisonErrors];
+
+export type PutAgentServiceComparisonResponses = {
+    /**
+     * Whoever asked gets it
+     */
+    204: void;
+};
+
+export type PutAgentServiceComparisonResponse = PutAgentServiceComparisonResponses[keyof PutAgentServiceComparisonResponses];
 
 export type PutAgentContainerLogsData = {
     body: ContainerLogs;

@@ -72,6 +72,55 @@ export function cpuLine(entry: NodeResourcesEntry): string {
   return share === null ? `${NOT_KNOWN}, ${counted}` : `${share} of ${counted}`;
 }
 
+/**
+ * Of what a figure of the load is, where that is not the machine itself (nodes-71): a node can be a
+ * container, such as an LXC, and then its kernel tells some figures only for the container's host.
+ */
+const WHOSE = {
+  machine: '',
+  container: ', of the container alone',
+  host: ', of the host of its container',
+  unknown: ', maybe of the host of a container',
+} as const;
+
+const share = (percent: number) => `${Number(percent.toFixed(1))}%`;
+
+/** `23.7 on 12 CPUs, of the host of its container`: Linux's load average of the last minute. */
+export function loadLine({ load }: NodeResourcesEntry): string {
+  const average = load?.average;
+  if (!average) return NOT_KNOWN;
+  const { oneMinute, cpus, of } = average;
+  const on = cpus === null ? '' : ` on ${cpus} ${cpus === 1 ? 'CPU' : 'CPUs'}`;
+  return `${Number(oneMinute.toFixed(1))}${on}${WHOSE[of]}`;
+}
+
+/** `17.3% in the last 30 s, of the host of its container`: steadier than {@link cpuLine}. */
+export function busyLine({ load }: NodeResourcesEntry): string {
+  if (!load?.busy || load.seconds === null) return NOT_KNOWN;
+  return `${share(load.busy.percent)} in the last ${load.seconds} s${WHOSE[load.busy.of]}`;
+}
+
+/**
+ * `93.4% of the last 30 s, 71.5% with nothing else going on, of the container alone`: how long work
+ * waited for the disk. It tells a node that waits for its disk from an idle one.
+ */
+export function diskWaitLine({ load }: NodeResourcesEntry): string {
+  const waiting = load?.waiting;
+  if (!waiting || waiting.ioPercent === null || load.seconds === null) return NOT_KNOWN;
+  const all =
+    waiting.allIoPercent === null
+      ? ''
+      : `, ${share(waiting.allIoPercent)} with nothing else going on`;
+  return `${share(waiting.ioPercent)} of the last ${load.seconds} s${all}${WHOSE[waiting.of]}`;
+}
+
+/** `1.2% of the last 30 s, of the container alone`: how long work waited for a CPU. */
+export function cpuWaitLine({ load }: NodeResourcesEntry): string {
+  const waiting = load?.waiting;
+  if (!waiting || waiting.cpuPercent === null || load.seconds === null) return NOT_KNOWN;
+  return `${share(waiting.cpuPercent)} of the last ${load.seconds} s${WHOSE[waiting.of]}`;
+}
+
 /** `2.76 GiB of 7.76 GiB (36%)`. */
 export function memoryLine({ memory }: NodeResourcesEntry): string {
   if (!memory) return NOT_KNOWN;

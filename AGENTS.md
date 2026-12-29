@@ -786,6 +786,20 @@ uses only what is saved: it waits while a field differs from that or the last re
 with the saved subnet and size, and takes the question back as soon as they or a reason against it
 change. Never switch a real node for a test: the recordings prove it.
 
+Memory for each service (nodes-65, nodes-control's contract §14.11): once a node's agent has reported
+Docker, its page shows `app-node-allotments`: for each service its percentage of the usable memory, what its
+containers have, the largest new job and the largest other container it can get now, and what is left for it
+when the others use all of theirs (`keptPercent`). While the percentages are off, `largest` works out what
+they would leave, as nodes-control then answers with the free memory alone. An administrator sets
+a percentage, takes it back with an empty line, and switches the percentages of the node on and off
+(`ALLOTMENT_PUT`, `ALLOTMENT_DELETE`, `ALLOTMENTS_SWITCH`). Off, nodes-control only shows them. Switching on
+is asked first and names the services that have containers there and no percentage: they get nothing new
+from then on. `NodesChanged` announces a changed percentage, nothing announces a container's memory, so the
+table polls as the node's memory does. A nodes-control from before 2026.1229.10055 has no `allotmentsApply` in
+its node and no `load` in its resources: the page then shows neither the table (nor reads it) nor the rows
+of the load. The table's own browser spec shows it (`applied`); the page's cannot, as
+no recording lists the containers of one node.
+
 Containers and orphans (qits-5341, nodes-control's contract §14). A node's page says what its machine can
 do (`capabilities`: gateway, Docker, swarm manager/worker/none, KVM, architecture, when Docker last
 reported; `core/nodes/node-containers.ts` has the words) and, once its agent has reported Docker
