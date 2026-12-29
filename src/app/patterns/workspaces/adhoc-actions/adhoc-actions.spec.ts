@@ -242,6 +242,17 @@ describe('AdhocActions', () => {
     expect(changed()).toBe(1);
   });
 
+  it('names only what calls the removal off, and says when it is too late (qits-5852)', async () => {
+    const { press, answer, text } = render([
+      { ...fox, removal: { askedAt: '2026-12-29T10:00:00Z' } },
+    ]);
+    expect(text()).toContain('a message from its Chat tab calls that off');
+    expect(text()).toContain('typing in its Terminal tab does not');
+    await press('Keep it');
+    await answer('DELETE', at('a1', '/removal'), {}, { status: 404, statusText: 'Not Found' });
+    expect(text()).toContain('fox is already removed.');
+  });
+
   it('says why an agent stayed after all (qits-5852)', () => {
     const { text, labels } = render([
       { ...fox, removal: { askedAt: '2026-12-29T10:00:00Z', keptBecause: 'it was stopped' } },

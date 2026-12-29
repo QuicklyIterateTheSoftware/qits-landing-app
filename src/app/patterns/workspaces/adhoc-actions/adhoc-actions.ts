@@ -70,8 +70,9 @@ const fullNameOf = (agent: AdhocTarget) => {
  *   with a 409 (work that was not pushed, a busy agent, a daemon that does not answer) is said in its
  *   words, and "Remove anyway" sends the refused ones again with `force`. Before it, "The agent
  *   resolves it" has a running agent push or discard what is left; the service removes it after that,
- *   and says in `removal` that this goes on, or why the agent stayed. "Keep it" calls it off
- *   (qits-5852). The files of a removed
+ *   and says in `removal` that this goes on, or why the agent stayed. "Keep it" calls it off,
+ *   as a message does; what is typed in the Terminal tab does not, for that page knows no dialog
+ *   from a prompt (qits-5852). The files of a removed
  *   workspace are deleted by the leader's CLI, which asks the service (qits-5784).
  *
  * The agents are asked one after the other, and one that is refused does not keep the others.
@@ -120,8 +121,8 @@ const fullNameOf = (agent: AdhocTarget) => {
     }
     @for (one of leaving(); track one.agentId) {
       <p class="m-0 mt-1 text-fg-soft" role="status" data-removal>
-        {{ full(one) }} resolves what is not pushed, and is removed once nothing is left. A message
-        to it calls that off.
+        {{ full(one) }} resolves what is not pushed, and is removed once nothing is left. “Keep it”
+        or a message from its Chat tab calls that off; typing in its Terminal tab does not.
       </p>
     }
     @if (leaving().length) {
@@ -319,7 +320,9 @@ export class AdhocActions {
       this.problem.set(
         failed
           .map(({ agent, refusal }) =>
-            sentence(`${nameOf(agent)} ${NOT_DONE[verb]} — ${describeRefusal(refusal)}`),
+            verb === 'keep' && refusal.status === 404
+              ? `${nameOf(agent)} is already removed.`
+              : sentence(`${nameOf(agent)} ${NOT_DONE[verb]} — ${describeRefusal(refusal)}`),
           )
           .join(' '),
       );

@@ -501,7 +501,7 @@ leader gets `patterns/workspaces/adhoc-actions/` instead (qits-5586, `core/works
 Stop and Remove, on the agent's page for it and on the workspace's for all its agents, with which the
 workspace ends. A refused Remove offers "The agent resolves it" first (qits-5852): the agent pushes or
 discards what is left, qits-workspaces removes it then, and the agent's `removal` says that this goes on
-("Keep it" calls it off) or why the agent stayed. Only the `qits` CLI creates or starts one, so a stopped one names the command. For anybody but the leader these, the tabs, Prompt agent, the start's
+("Keep it" or a message calls it off, typing in the Terminal tab does not) or why the agent stayed. Only the `qits` CLI creates or starts one, so a stopped one names the command. For anybody but the leader these, the tabs, Prompt agent, the start's
 log and the harness setup are not either, and a line says why. It uses no slot. An agent of no item
 goes by its `name`. qits-workspaces records an ad-hoc agent for `getAgent` alone, with a removal its
 leader asked for, so the pact binds `adhoc` and `removal` there; no pact binds `leader` and `host`
