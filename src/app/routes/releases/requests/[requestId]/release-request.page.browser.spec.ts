@@ -712,7 +712,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     const view = page.elementLocator(element);
     await expect
       .element(view)
-      .toMatchTextContent('This project has no release request no-such-request.');
+      .toMatchTextContent('There is no release request no-such-request.');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('not-found', { kind: 'ERROR' });

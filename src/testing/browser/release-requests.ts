@@ -389,6 +389,15 @@ const REQUESTS = {
 /** A release request a browser spec shows. */
 export type ReleaseRequestCase = keyof typeof REQUESTS;
 
+/** The slug of the project the recorded project list has. */
+const recordedProjectSlug = async (): Promise<string> =>
+  (
+    await goldenMaster<{ entries: { project: { slug: string } }[] }>(
+      'a project exists',
+      'listProjects',
+    )
+  ).entries[0].project.slug;
+
 /**
  * The request `name` as the page's read answers it, or as the answer of the deploy hold's write. It
  * is registered under that operation, not the one its fields were recorded with, so the ledger says
@@ -399,12 +408,11 @@ export async function releaseRequestAnswer(
   name: ReleaseRequestCase,
   operationId: 'getReleaseRequestByRef' | 'setReleaseRequestDeployHold' = 'getReleaseRequestByRef',
 ): Promise<ProjectReleaseRequest> {
-  const [request, { checkout }, { entries }] = await Promise.all([
+  const [request, { checkout }, projectSlug] = await Promise.all([
     REQUESTS[name](),
     read<ProjectReleaseRequest>(FOLDED, 'getReleaseRequestByRef'),
-    goldenMaster<{ entries: { project: { slug: string } }[] }>('a project exists', 'listProjects'),
+    recordedProjectSlug(),
   ]);
-  const projectSlug = entries[0].project.slug;
   return register(FOLDED, operationId, { request: over(request, { projectSlug }), checkout });
 }
 
@@ -472,14 +480,19 @@ export const repositoryReleaseRequests = (name: ReleaseRequestList) =>
  * recorded one, with the branches the frozen request keeps.
  */
 export async function movedSourceAnswer() {
-  const [{ from, to }, request] = await Promise.all([move(), frozen()]);
+  const [{ from, to }, request, projectSlug] = await Promise.all([
+    move(),
+    frozen(),
+    recordedProjectSlug(),
+  ]);
   return register(FOLDED, 'moveReleaseRequestSource', {
     from: {
       ...from,
+      projectSlug,
       sources: request.sources.filter(({ name }) => name !== 'ticket/qits-13'),
       featureFreeze: { ...from.featureFreeze, features: 2 },
     },
-    to,
+    to: { ...to, projectSlug },
   });
 }
 
