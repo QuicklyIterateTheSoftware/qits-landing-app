@@ -74,7 +74,7 @@ describe('BuildStepPage (screenshots)', () => {
   /** Step 322, next to run; its log not yet answered. */
   async function next() {
     const { opened, read } = await render(322);
-    const recorded = await goldenMaster(STEPS, 'getProjectReleaseStep', 'qits-release');
+    const recorded = await goldenMaster(STEPS, 'getReleaseStep', 'qits-release');
     read().flush(recorded);
     await opened.settled();
     return { opened, step: recorded.step };
@@ -146,7 +146,7 @@ describe('BuildStepPage (screenshots)', () => {
   /** Step 104 of `state`, running, its tests counted so far and its log not yet answered. */
   async function counted(state: string) {
     const { opened, read } = await render(104);
-    const recorded = await goldenMaster(state, 'getProjectReleaseStep', 'qits-release');
+    const recorded = await goldenMaster(state, 'getReleaseStep', 'qits-release');
     read().flush(recorded);
     await opened.settled();
     logOf(recorded.step);
@@ -217,7 +217,7 @@ describe('BuildStepPage (screenshots)', () => {
     await opened.idle();
     http
       .expectOne(`/release/api/steps/322`)
-      .flush(await goldenMaster(STEPS, 'getProjectReleaseStep', 'qits-release'));
+      .flush(await goldenMaster(STEPS, 'getReleaseStep', 'qits-release'));
     await opened.settled();
     expect(fired()).toEqual(['cancel-release-step:refused']);
     await expect
@@ -280,14 +280,12 @@ describe('BuildStepPage (screenshots)', () => {
       .click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-build-step-request:request']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/releases/requests/csa-rr-1`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/releases/requests/csa-rr-1`);
   });
 
   it('says so when the project has no such step', async () => {
     const { opened, read } = await render(1);
-    read().flush(await goldenMaster(MISSING, 'getProjectReleaseStep', 'qits-release'), {
+    read().flush(await goldenMaster(MISSING, 'getReleaseStep', 'qits-release'), {
       status: 404,
       statusText: 'Not Found',
     });

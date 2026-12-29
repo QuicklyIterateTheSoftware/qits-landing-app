@@ -2649,7 +2649,7 @@
     {
       "provider": "qits-release-service",
       "state": "a folded release request with two branches",
-      "operationId": "getProjectReleaseRequest",
+      "operationId": "getReleaseRequestByRef",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
@@ -2673,7 +2673,7 @@
     {
       "provider": "qits-release-service",
       "state": "a project with a finalized release request",
-      "operationId": "listProjectReleaseRequests",
+      "operationId": "listReleaseRequests",
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
@@ -4339,12 +4339,6 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "projects/:slug/work/create"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
       "operationId": "listWork",
       "route": "projects/:slug/work/create"
     },
@@ -4357,7 +4351,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a ticket made from an error issue",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "projects/:slug/work/create"
     },
     {
@@ -4495,19 +4489,19 @@
     {
       "provider": "qits-release-service",
       "state": "a project with steps running, next and waiting",
-      "operationId": "getProjectReleaseStep",
+      "operationId": "getReleaseStep",
       "route": "releases/builds/:stepRunId"
     },
     {
       "provider": "qits-release-service",
       "state": "a release request whose running build step counted failed tests",
-      "operationId": "getProjectReleaseStep",
+      "operationId": "getReleaseStep",
       "route": "releases/builds/:stepRunId"
     },
     {
       "provider": "qits-release-service",
       "state": "a release request whose running build step counts the tests of its repository for the first time",
-      "operationId": "getProjectReleaseStep",
+      "operationId": "getReleaseStep",
       "route": "releases/builds/:stepRunId"
     },
     {
@@ -4539,13 +4533,13 @@
     {
       "provider": "qits-release-service",
       "state": "a project with steps running, next and waiting",
-      "operationId": "listProjectReleaseSteps",
+      "operationId": "listReleaseSteps",
       "route": "releases/builds"
     },
     {
       "provider": "qits-release-service",
       "state": "a release request whose running build step counted a part of its tests",
-      "operationId": "listProjectReleaseSteps",
+      "operationId": "listReleaseSteps",
       "route": "releases/builds"
     },
     {
@@ -4577,7 +4571,7 @@
     {
       "provider": "qits-release-service",
       "state": "a project with a flaky test",
-      "operationId": "listProjectFlakyTests",
+      "operationId": "listFlakyTests",
       "route": "releases/flaky-tests"
     },
     {
@@ -4687,7 +4681,7 @@
     {
       "provider": "qits-release-service",
       "state": "a folded release request with a branch merged into another",
-      "operationId": "getProjectReleaseRequest",
+      "operationId": "getReleaseRequestByRef",
       "route": "releases/requests/:requestId"
     },
     {
@@ -4699,7 +4693,7 @@
     {
       "provider": "qits-release-service",
       "state": "a folded release request with two branches",
-      "operationId": "getProjectReleaseRequest",
+      "operationId": "getReleaseRequestByRef",
       "route": "releases/requests/:requestId"
     },
     {
@@ -4729,13 +4723,13 @@
     {
       "provider": "qits-release-service",
       "state": "a mirrored release request building on release memory",
-      "operationId": "getProjectReleaseRequest",
+      "operationId": "getReleaseRequestByRef",
       "route": "releases/requests/:requestId"
     },
     {
       "provider": "qits-release-service",
       "state": "a mirrored release request waiting for release memory",
-      "operationId": "getProjectReleaseRequest",
+      "operationId": "getReleaseRequestByRef",
       "route": "releases/requests/:requestId"
     },
     {
@@ -4753,7 +4747,7 @@
     {
       "provider": "qits-release-service",
       "state": "a project with a finalized release request",
-      "operationId": "listProjectReleaseRequests",
+      "operationId": "listReleaseRequests",
       "route": "releases/requests/:requestId"
     },
     {
@@ -4837,19 +4831,19 @@
     {
       "provider": "qits-release-service",
       "state": "a release request whose running build step counted a part of its tests",
-      "operationId": "getProjectReleaseRequest",
+      "operationId": "getReleaseRequestByRef",
       "route": "releases/requests/:requestId"
     },
     {
       "provider": "qits-release-service",
       "state": "a release request whose running build step counted failed tests",
-      "operationId": "getProjectReleaseRequest",
+      "operationId": "getReleaseRequestByRef",
       "route": "releases/requests/:requestId"
     },
     {
       "provider": "qits-release-service",
       "state": "a release request whose running build step counts the tests of its repository for the first time",
-      "operationId": "getProjectReleaseRequest",
+      "operationId": "getReleaseRequestByRef",
       "route": "releases/requests/:requestId"
     },
     {
@@ -4953,19 +4947,19 @@
     {
       "provider": "qits-release-service",
       "state": "a project with a finalized release request",
-      "operationId": "listProjectReleaseRequests",
+      "operationId": "listReleaseRequests",
       "route": "releases/requests"
     },
     {
       "provider": "qits-release-service",
       "state": "a project with steps running, next and waiting",
-      "operationId": "listProjectReleaseRequests",
+      "operationId": "listReleaseRequests",
       "route": "releases/requests"
     },
     {
       "provider": "qits-release-service",
       "state": "a release request whose running build step counted failed tests",
-      "operationId": "listProjectReleaseRequests",
+      "operationId": "listReleaseRequests",
       "route": "releases/requests"
     },
     {
@@ -5919,19 +5913,13 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with VERIFIED tickets in every wrapper verdict",
-      "operationId": "listProjectWork",
+      "operationId": "listAllWrapperClosings",
       "route": "work/acceptance"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with VERIFIED tickets in every wrapper verdict",
-      "operationId": "listWrapperClosings",
-      "route": "work/acceptance"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/acceptance"
     },
     {
@@ -5943,19 +5931,19 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with orphaned work",
-      "operationId": "listOrphanedWork",
+      "operationId": "listAllOrphanedWork",
       "route": "work/acceptance"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/acceptance"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "an implementing epic with features in mixed statuses",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/acceptance"
     },
     {
@@ -5987,25 +5975,19 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "work/archive"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
       "operationId": "listWork",
       "route": "work/archive"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with orphaned work",
-      "operationId": "listOrphanedWork",
+      "operationId": "listAllOrphanedWork",
       "route": "work/archive"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/archive"
     },
     {
@@ -6061,7 +6043,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a reported ticket",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id/refinement"
     },
     {
@@ -6141,7 +6123,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a bug ticket in detail",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6171,7 +6153,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a dropped ticket",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6201,7 +6183,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a feature in detail",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6219,7 +6201,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a maintenance ticket in detail",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6249,13 +6231,13 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with VERIFIED tickets in every wrapper verdict",
-      "operationId": "listProjectWork",
+      "operationId": "listAllWrapperClosings",
       "route": "work/detail/:id"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with VERIFIED tickets in every wrapper verdict",
-      "operationId": "listWrapperClosings",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6267,7 +6249,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6279,7 +6261,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a ready for dev epic",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6315,7 +6297,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a refined epic",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6357,7 +6339,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a reported ticket",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6393,7 +6375,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a task in detail",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6411,7 +6393,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a ticket made from an error issue",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6423,7 +6405,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a ticket that needs another",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6441,7 +6423,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a verified epic",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6471,7 +6453,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a verified ticket",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6495,7 +6477,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "an epic in detail",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6525,7 +6507,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "an epic with features and tasks",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6543,7 +6525,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "an implemented ticket",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6573,7 +6555,7 @@
     {
       "provider": "qits-projects-goservice",
       "state": "an improvement ticket in detail",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/detail/:id"
     },
     {
@@ -6641,37 +6623,31 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "work/in-progress"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
       "operationId": "listWork",
       "route": "work/in-progress"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with orphaned work",
-      "operationId": "listOrphanedWork",
+      "operationId": "listAllOrphanedWork",
       "route": "work/in-progress"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/in-progress"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "an epic in detail",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/in-progress"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "an implementing epic with features in mixed statuses",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/in-progress"
     },
     {
@@ -6703,19 +6679,13 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "work/orphaned"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
       "operationId": "listWork",
       "route": "work/orphaned"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with orphaned work",
-      "operationId": "listOrphanedWork",
+      "operationId": "listAllOrphanedWork",
       "route": "work/orphaned"
     },
     {
@@ -6747,25 +6717,19 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "work/refinement"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
       "operationId": "listWork",
       "route": "work/refinement"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with orphaned work",
-      "operationId": "listOrphanedWork",
+      "operationId": "listAllOrphanedWork",
       "route": "work/refinement"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/refinement"
     },
     {
@@ -6797,25 +6761,19 @@
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
-      "operationId": "listProjectWork",
-      "route": "work/schedule"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
       "operationId": "listWork",
       "route": "work/schedule"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with orphaned work",
-      "operationId": "listOrphanedWork",
+      "operationId": "listAllOrphanedWork",
       "route": "work/schedule"
     },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with work in every status",
-      "operationId": "listProjectWork",
+      "operationId": "listWork",
       "route": "work/schedule"
     },
     {
@@ -6860,12 +6818,6 @@
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
-      "route": "work/workers"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listProjectWork",
       "route": "work/workers"
     },
     {

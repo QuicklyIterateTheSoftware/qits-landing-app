@@ -50,7 +50,7 @@ describe('WorkOrphanedPage (screenshots)', () => {
     'lists the work whose holder is gone (%s)',
     async (picture) => {
       const { opened, read, element, frame } = await shown();
-      read.flush(await goldenMaster('a project with orphaned work', 'listOrphanedWork'));
+      read.flush(await goldenMaster('a project with orphaned work', 'listAllOrphanedWork'));
       await opened.settled();
       await expect
         .element(element.getByRole('heading', { level: 1 }))
@@ -69,7 +69,7 @@ describe('WorkOrphanedPage (screenshots)', () => {
   it('fits a phone without scrolling sideways', async () => {
     await page.viewport(390, 844);
     const { opened, read } = await shown();
-    read.flush(await goldenMaster('a project with orphaned work', 'listOrphanedWork'));
+    read.flush(await goldenMaster('a project with orphaned work', 'listAllOrphanedWork'));
     await opened.settled();
     expect(opened.page.scrollWidth).toBeLessThanOrEqual(opened.page.clientWidth);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
@@ -110,7 +110,7 @@ describe('WorkOrphanedPage (screenshots)', () => {
 
   it('open-orphaned-item open: an item opens its page from the keyboard', async () => {
     const { opened, read, element } = await shown();
-    const list = await goldenMaster('a project with orphaned work', 'listOrphanedWork');
+    const list = await goldenMaster('a project with orphaned work', 'listAllOrphanedWork');
     read.flush(list);
     await opened.settled();
     const [first, second] = list.entities;
@@ -123,8 +123,6 @@ describe('WorkOrphanedPage (screenshots)', () => {
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-orphaned-item:open',
     ]);
-    expect(TestBed.inject(Router).url).toBe(
-      `/work/detail/${second.qualifiedId}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${second.qualifiedId}`);
   });
 });

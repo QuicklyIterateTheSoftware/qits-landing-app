@@ -98,9 +98,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     await view.getByRole('link', { name: 'csa-rr-3', exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-listed-release-request:request']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/releases/requests/csa-rr-3`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/releases/requests/csa-rr-3`);
   });
 
   it('links the request a queued one waits behind', async () => {
@@ -118,9 +116,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     await view.getByRole('link', { name: 'queued behind csa-rr-1' }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-listed-release-request:queuedBehind']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/releases/requests/csa-rr-1`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/releases/requests/csa-rr-1`);
   });
 
   it('rings a request that needs a person, with a link to that check', async () => {
@@ -141,9 +137,7 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     await leftFor(opened);
     expect(fired()).toEqual(['open-listed-release-request:attention']);
     const url = TestBed.inject(Router).url;
-    expect(url).toMatch(
-      new RegExp(`^/releases/requests/csa-rr-2#.+`),
-    );
+    expect(url).toMatch(new RegExp(`^/releases/requests/csa-rr-2#.+`));
     expect(url).toBe(href);
   });
 
@@ -206,12 +200,10 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     });
     const answer = await goldenMaster<ListProjectReleaseRequestsResponses[200]>(
       'a project with steps running, next and waiting',
-      'listProjectReleaseRequests',
+      'listReleaseRequests',
       'qits-release',
     );
-    for (const read of http.match(
-      `/release/api/release-requests?project=${opened.project.slug}`,
-    )) {
+    for (const read of http.match(`/release/api/release-requests?project=${opened.project.slug}`)) {
       read.flush(answer);
     }
     await opened.settled();
@@ -250,12 +242,10 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     });
     const answer = await goldenMaster<ListProjectReleaseRequestsResponses[200]>(
       'a release request whose running build step counted failed tests',
-      'listProjectReleaseRequests',
+      'listReleaseRequests',
       'qits-release',
     );
-    for (const read of http.match(
-      `/release/api/release-requests?project=${opened.project.slug}`,
-    )) {
+    for (const read of http.match(`/release/api/release-requests?project=${opened.project.slug}`)) {
       read.flush(answer);
     }
     await opened.settled();

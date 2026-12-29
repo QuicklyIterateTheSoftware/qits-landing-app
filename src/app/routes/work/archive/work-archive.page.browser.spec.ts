@@ -40,7 +40,7 @@ describe('WorkArchivePage (screenshots)', () => {
 
   it.each(['archive', 'shell menus'])('shows the work in a final state (%s)', async (picture) => {
     const { opened, work, element } = await shown();
-    work.flush(await goldenMaster('a project with work in every status', 'listProjectWork'));
+    work.flush(await goldenMaster('a project with work in every status', 'listWork'));
     await opened.settled();
     await expect.element(element.getByRole('heading', { level: 1 })).toMatchTextContent('Archive');
     await expect.element(element).toMatchTextContent('Done ticket');
@@ -58,7 +58,7 @@ describe('WorkArchivePage (screenshots)', () => {
 
   it('opens an archived epic', async () => {
     const { opened, work, element } = await shown();
-    work.flush(await goldenMaster('a project with work in every status', 'listProjectWork'));
+    work.flush(await goldenMaster('a project with work in every status', 'listWork'));
     await opened.settled();
     await element.getByRole('button', { name: 'Show more' }).first().click();
     await commands.parkPointer();
@@ -70,7 +70,7 @@ describe('WorkArchivePage (screenshots)', () => {
 
   it('says so when nothing is archived', async () => {
     const { opened, work, element } = await shown();
-    work.flush(await goldenMaster('a project with no work', 'listProjectWork'));
+    work.flush(await goldenMaster('a project with no work', 'listWork'));
     await opened.settled();
     await expect.element(element).toMatchTextContent('Nothing here');
     await expect

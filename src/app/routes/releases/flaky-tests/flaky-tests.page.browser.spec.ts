@@ -36,7 +36,7 @@ describe('FlakyTestsPage (screenshots)', () => {
     const read = http.expectOne(`/release/api/flaky-tests?project=${opened.project.slug}`);
     if (status === 200) {
       read.flush(
-        await goldenMaster('a project with a flaky test', 'listProjectFlakyTests', 'qits-release'),
+        await goldenMaster('a project with a flaky test', 'listFlakyTests', 'qits-release'),
       );
     } else read.flush(null, { status, statusText: 'Error' });
     await opened.settled();
@@ -91,9 +91,7 @@ describe('FlakyTestsPage (screenshots)', () => {
     const { opened, view } = await render();
     await view.getByRole('link', { name: 'qits-900' }).click();
     await leftFor(opened);
-    expect(TestBed.inject(Router).url).toBe(
-      `/work/detail/qits-900`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/qits-900`);
     expect(reached()).toEqual(['open-flaky-test-work:item']);
   });
 
@@ -101,9 +99,7 @@ describe('FlakyTestsPage (screenshots)', () => {
     const { opened, view } = await render();
     await view.getByRole('link', { name: 'csa-rr-1' }).click();
     await leftFor(opened);
-    expect(TestBed.inject(Router).url).toBe(
-      `/releases/requests/csa-rr-1`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/releases/requests/csa-rr-1`);
     expect(reached()).toEqual(['open-flaky-test-work:request']);
   });
 });

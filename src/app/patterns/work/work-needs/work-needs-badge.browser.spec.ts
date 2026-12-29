@@ -24,7 +24,7 @@ const NEEDS = 'a ticket that needs another';
 
 describe('WorkNeedsBadge (screenshots)', () => {
   async function render() {
-    const work = await goldenMaster(NEEDS, 'listProjectWork');
+    const work = await goldenMaster(NEEDS, 'listWork');
     const ticket = work.entities.find(
       (e: { title: string }) => e.title === 'Render work ids in the list',
     );

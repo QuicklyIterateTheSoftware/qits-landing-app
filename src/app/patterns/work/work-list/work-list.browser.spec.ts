@@ -200,7 +200,7 @@ describe('WorkList (screenshots)', () => {
 
   it('finishing a verified epic: the bubble, the Undo toast, the move to DONE', async () => {
     const { element, locator, harness } = await shown('acceptance', EVERY_STATUS);
-    const work = await goldenMaster(EVERY_STATUS, 'listProjectWork');
+    const work = await goldenMaster(EVERY_STATUS, 'listWork');
     const epic = work.entities.find(
       (e: { qualifiedId: string }) => e.qualifiedId === 'contract-00000001-13',
     );

@@ -108,7 +108,7 @@ async function workBoard(http: HttpTestingController): Promise<OpenedRoute> {
     agents: 'a project with agents bound to work items',
   });
   workListReads(http, opened.project.slug).flush(
-    await goldenMaster('a project with work in every status', 'listProjectWork'),
+    await goldenMaster('a project with work in every status', 'listWork'),
   );
   await opened.settled();
   return opened;

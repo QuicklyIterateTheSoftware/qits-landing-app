@@ -436,7 +436,7 @@ describe('ShellLayout (screenshots)', () => {
     // Read once (qits-2146), by `ProjectReleaseRequests`, for the sidebar, the trail and the
     // lightning menu; the rounds let its read start and settle.
     const answer = await projectReleaseRequests(requests);
-    const workAnswer = await goldenMaster('a project with no work', 'listProjectWork');
+    const workAnswer = await goldenMaster('a project with no work', 'listWork');
     for (let round = 0; round < 2; round++) {
       for (const read of http.match(`/release/api/release-requests?project=${project.slug}`)) {
         read.flush(answer);

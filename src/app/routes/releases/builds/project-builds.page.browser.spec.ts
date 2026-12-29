@@ -58,7 +58,7 @@ describe('ProjectBuildsPage (screenshots)', () => {
   /** The page with the recorded steps. */
   async function shown() {
     const { opened, read } = await render();
-    read().flush(await goldenMaster(STEPS, 'listProjectReleaseSteps', 'qits-release'));
+    read().flush(await goldenMaster(STEPS, 'listReleaseSteps', 'qits-release'));
     await opened.settled();
     return opened;
   }
@@ -68,7 +68,7 @@ describe('ProjectBuildsPage (screenshots)', () => {
     async (picture) => {
       const opened = await shown();
       const view = page.elementLocator(opened.page);
-      const { steps } = await goldenMaster(STEPS, 'listProjectReleaseSteps', 'qits-release');
+      const { steps } = await goldenMaster(STEPS, 'listReleaseSteps', 'qits-release');
       await expect
         .element(view)
         .toMatchTextContent(`Waiting: target ${steps[1].targetName} has 4000 of 10000 MB free`);
@@ -87,7 +87,7 @@ describe('ProjectBuildsPage (screenshots)', () => {
 
   it('counts the tests of a running step against the expected total', async () => {
     const { opened, read } = await render();
-    read().flush(await goldenMaster(COUNTED, 'listProjectReleaseSteps', 'qits-release'));
+    read().flush(await goldenMaster(COUNTED, 'listReleaseSteps', 'qits-release'));
     await opened.settled();
     const running = page.elementLocator(
       opened.page.querySelector('section[data-group="RUNNING"] [data-tests]')!,
@@ -132,9 +132,7 @@ describe('ProjectBuildsPage (screenshots)', () => {
     await next.getByRole('link', { name: 'csa-rr-3', exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-build-request:request']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/releases/requests/csa-rr-3`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/releases/requests/csa-rr-3`);
   });
 
   it.each(['loading', 'error'])(

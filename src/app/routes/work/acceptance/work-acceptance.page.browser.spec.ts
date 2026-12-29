@@ -5,10 +5,7 @@ import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute } from '../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
-import {
-  answerWrapperClosings,
-  WRAPPER_CLOSINGS,
-} from '../../../../testing/browser/recorded-work';
+import { answerWrapperClosings, WRAPPER_CLOSINGS } from '../../../../testing/browser/recorded-work';
 import { workListReads } from '../../../../testing/browser/work-reads';
 
 /**
@@ -70,7 +67,7 @@ describe('WorkAcceptancePage (screenshots)', () => {
     'shows the verified work, the epic with its finish button, the ticket with its hint (%s)',
     async (picture) => {
       const { opened, element, frame, work, answered, projectId } = await shown();
-      work.flush(await goldenMaster('a project with work in every status', 'listProjectWork'));
+      work.flush(await goldenMaster('a project with work in every status', 'listWork'));
       await answered();
       // qits-1873: the ticket's line asks for the closings, which do not name it.
       expect(await answerWrapperClosings(http, projectId)).toBe(true);
@@ -98,7 +95,7 @@ describe('WorkAcceptancePage (screenshots)', () => {
     // Tall enough for all five cards: the shell shows only what is in the viewport.
     await page.viewport(1040, 1100);
     const { element, frame, work, answered, projectId } = await shown();
-    work.flush(await goldenMaster(WRAPPER_CLOSINGS, 'listProjectWork'));
+    work.flush(await goldenMaster(WRAPPER_CLOSINGS, 'listWork'));
     await answered();
     expect(await answerWrapperClosings(http, projectId)).toBe(true);
     await answered();
@@ -147,7 +144,7 @@ describe('WorkAcceptancePage (screenshots)', () => {
   // qits-1873: without the closings, a ticket's line stays the generic hint.
   it('keeps the ticket’s hint when the wrapper closings fail', async () => {
     const { element, frame, work, answered, projectId } = await shown();
-    work.flush(await goldenMaster('a project with work in every status', 'listProjectWork'));
+    work.flush(await goldenMaster('a project with work in every status', 'listWork'));
     await answered();
     TestBed.tick();
     await settle();
@@ -161,7 +158,7 @@ describe('WorkAcceptancePage (screenshots)', () => {
 
   it('says so when nothing waits to be accepted', async () => {
     const { element, frame, work, answered } = await shown();
-    work.flush(await goldenMaster('a project with no work', 'listProjectWork'));
+    work.flush(await goldenMaster('a project with no work', 'listWork'));
     await answered();
     await expect.element(element).toMatchTextContent('Nothing here');
     await expect.element(frame).toMatchScreenshot('empty', { kind: 'NO_DATA' });
@@ -169,7 +166,7 @@ describe('WorkAcceptancePage (screenshots)', () => {
 
   it('leaves out the verified feature of an epic still on its board, with epic boards', async () => {
     const { element, frame, work, answered } = await shown();
-    work.flush(await goldenMaster(MIXED, 'listProjectWork'));
+    work.flush(await goldenMaster(MIXED, 'listWork'));
     await answered();
     await expect.element(element).toMatchTextContent('Nothing here');
     await expect.element(element).not.toMatchTextContent('Verified feature');
@@ -180,7 +177,7 @@ describe('WorkAcceptancePage (screenshots)', () => {
   it('lists the verified feature under its epic, inline', async () => {
     localStorage.setItem(IN_PROGRESS_VIEW_KEY, 'inline');
     const { element, frame, work, answered } = await shown();
-    work.flush(await goldenMaster(MIXED, 'listProjectWork'));
+    work.flush(await goldenMaster(MIXED, 'listWork'));
     await answered();
     await expect.element(element).toMatchTextContent('Verified feature');
     await expect.element(element).toMatchTextContent('Verified task');

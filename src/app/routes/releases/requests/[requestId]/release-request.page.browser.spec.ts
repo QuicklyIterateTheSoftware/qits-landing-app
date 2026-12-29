@@ -238,9 +238,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
   async function render(ref: string, width = 1140, tab?: string, reads: FrameReads = {}) {
     await page.viewport(width, 700);
     const opened = await openRoute(
-      (project) =>
-        `/releases/requests/${encodeURIComponent(ref)}` +
-        (tab ? `?tab=${tab}` : ''),
+      (project) => `/releases/requests/${encodeURIComponent(ref)}` + (tab ? `?tab=${tab}` : ''),
       reads,
     );
     http
@@ -253,9 +251,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
         ),
       );
     await opened.settled();
-    const read = http.expectOne(
-      `/release/api/release-requests/${ref}`,
-    );
+    const read = http.expectOne(`/release/api/release-requests/${ref}`);
     return { opened, element: opened.page, read };
   }
 
@@ -345,9 +341,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await view.getByRole('link', { name: 'Builds page', exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-request-builds:request']);
-    expect(url()).toBe(
-      `/releases/builds?request=${recorded.request.qualifiedId}`,
-    );
+    expect(url()).toBe(`/releases/builds?request=${recorded.request.qualifiedId}`);
   });
 
   it('open-related-release-request supersededBy: opens the request that took it over', async () => {
@@ -356,9 +350,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await view.getByRole('link', { name: 'Open the request that superseded it' }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-related-release-request:supersededBy']);
-    expect(url()).toBe(
-      `/releases/requests/${recorded.request.supersededByQualifiedId}`,
-    );
+    expect(url()).toBe(`/releases/requests/${recorded.request.supersededByQualifiedId}`);
   });
 
   /**
@@ -410,7 +402,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
    */
   async function placed(state: string) {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
-    const recorded = await goldenMaster(state, 'getProjectReleaseRequest', 'qits-release');
+    const recorded = await goldenMaster(state, 'getReleaseRequestByRef', 'qits-release');
     const { opened, read } = await render(recorded.request.qualifiedId);
     read.flush(recorded);
     for (let round = 0; round < 3; round++) {
@@ -738,7 +730,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
   /** The Commits tab of a request with a branch merged into another. */
   async function nested() {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
-    const recorded = await goldenMaster(NESTED, 'getProjectReleaseRequest', 'qits-release');
+    const recorded = await goldenMaster(NESTED, 'getReleaseRequestByRef', 'qits-release');
     const { opened, element, read } = await render(recorded.request.qualifiedId, 1140, 'commits');
     read.flush(recorded);
     await opened.settled();

@@ -4171,7 +4171,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "open-release-requests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/release-requests/:requestId, releases/requests, releases/requests/:requestId"
           }
         }
       },
@@ -10067,7 +10068,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-flaky-tests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "releases/flaky-tests"
           }
         }
       },
@@ -10242,7 +10244,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-builds",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "releases/builds"
           }
         }
       },
@@ -11494,7 +11497,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-builds",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "releases/builds"
           }
         }
       },
@@ -12664,7 +12668,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-release-requests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/release-requests/:requestId, releases/requests, releases/requests/:requestId"
           }
         }
       },
@@ -13656,7 +13661,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-release-requests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "releases/requests"
           }
         }
       },
@@ -14629,7 +14635,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-release-requests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "releases/requests"
           }
         }
       },
@@ -24816,7 +24823,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "releases/requests/:requestId"
           }
         }
       },
@@ -25411,7 +25419,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo/release-requests/:requestId, releases/requests/:requestId"
           }
         }
       },
@@ -25969,7 +25978,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "releases/requests/:requestId"
           }
         }
       },
@@ -26783,7 +26793,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "releases/requests/:requestId"
           }
         }
       },
@@ -27621,7 +27632,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "releases/requests/:requestId"
           }
         }
       },
@@ -28474,7 +28486,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "releases/requests/:requestId"
           }
         }
       },
@@ -29327,7 +29340,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-request",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "releases/requests/:requestId"
           }
         }
       },
@@ -31173,7 +31187,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-step",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "releases/builds/:stepRunId"
           }
         }
       },
@@ -31473,7 +31488,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-step",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "releases/builds/:stepRunId"
           }
         }
       },
@@ -31803,7 +31819,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-release-step",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "releases/builds/:stepRunId"
           }
         }
       },

@@ -40,17 +40,16 @@ describe('WorkAgentLayout (screenshots)', () => {
 
   /** The recorded work item titled `title`: its entity id and its qualified id. */
   async function itemOf(title: string): Promise<{ id: string; qualifiedId: string }> {
-    const work = await goldenMaster(WORK, 'listProjectWork');
+    const work = await goldenMaster(WORK, 'listWork');
     return work.entities.find((e: { title: string }) => e.title === title);
   }
 
   /** The item's old agent address (with `tab`), the project's work answered. */
   async function opened(qualifiedId: string, tab = '') {
-    const opened = await openRoute(
-      (project) => `/work/detail/${qualifiedId}/agent${tab}`,
-      { work: 'unanswered' },
-    );
-    workListReads(http, opened.project.slug).flush(await goldenMaster(WORK, 'listProjectWork'));
+    const opened = await openRoute((project) => `/work/detail/${qualifiedId}/agent${tab}`, {
+      work: 'unanswered',
+    });
+    workListReads(http, opened.project.slug).flush(await goldenMaster(WORK, 'listWork'));
     await opened.settled();
     return opened;
   }

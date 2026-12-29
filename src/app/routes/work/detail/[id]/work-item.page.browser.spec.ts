@@ -222,16 +222,13 @@ describe('WorkItemPage (screenshots)', () => {
    * `state` when `detail` (`answerDetail`). Gives the page (`element`) and the frame around it.
    */
   async function render(state: string, title: string, detail: Detail = false) {
-    const work = await goldenMaster(state, 'listProjectWork');
+    const work = await goldenMaster(state, 'listWork');
     const entity = work.entities.find((e: { title: string }) => e.title === title);
-    const opened = await openRoute(
-      (project) => `/work/detail/${entity.qualifiedId}`,
-      {
-        workspaces: UNBOUND.has(state) ? 'no work item has an open workspace' : BOUND,
-        agents: NONE,
-        work: 'unanswered',
-      },
-    );
+    const opened = await openRoute((project) => `/work/detail/${entity.qualifiedId}`, {
+      workspaces: UNBOUND.has(state) ? 'no work item has an open workspace' : BOUND,
+      agents: NONE,
+      work: 'unanswered',
+    });
     workListReads(http, opened.project.slug).flush(work);
     await opened.settled();
     await answerWrapperClosings(http, opened.project.slug);
@@ -440,10 +437,7 @@ describe('WorkItemPage (screenshots)', () => {
       .toHaveTextContent('Closes with contract-00000001-contract-00000001-rr-1, pending');
     await expect
       .element(line.getByRole('link', { name: 'contract-00000001-contract-00000001-rr-1' }))
-      .toHaveAttribute(
-        'href',
-        '/releases/requests/contract-00000001-contract-00000001-rr-1',
-      );
+      .toHaveAttribute('href', '/releases/requests/contract-00000001-contract-00000001-rr-1');
     await fitWholePage(opened);
     await expect
       .element(frame)
@@ -552,16 +546,14 @@ describe('WorkItemPage (screenshots)', () => {
 
   it('open-refinement-room room: Refinement room opens the item’s room page', async () => {
     const { element, opened } = await render(REPORTED, TICKET, true);
-    const work = await goldenMaster(REPORTED, 'listProjectWork');
+    const work = await goldenMaster(REPORTED, 'listWork');
     const qualifiedId = work.entities.find(
       (e: { title: string }) => e.title === TICKET,
     ).qualifiedId;
     (element.getByRole('button', { name: 'Refinement room' }).element() as HTMLElement).click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-refinement-room:room']);
-    expect(outcomeRecords()[0].url).toBe(
-      `/work/detail/${qualifiedId}/refinement`,
-    );
+    expect(outcomeRecords()[0].url).toBe(`/work/detail/${qualifiedId}/refinement`);
   });
 
   describe('workspaces', () => {
@@ -569,7 +561,7 @@ describe('WorkItemPage (screenshots)', () => {
     const workspacesOf = (element: Locator) => element.getByRole('region', { name: 'Workspaces' });
 
     it('open-workspace-agent open: a workspace leads to the item’s agent', async () => {
-      const work = await goldenMaster('a bug ticket in detail', 'listProjectWork');
+      const work = await goldenMaster('a bug ticket in detail', 'listWork');
       const qualifiedId = work.entities.find(
         (e: { title: string }) => e.title === 'Invoice totals are off by one cent',
       ).qualifiedId;
@@ -582,14 +574,12 @@ describe('WorkItemPage (screenshots)', () => {
       await leftFor(opened);
       // The agent address then leads on by itself (`follow-work-item-agent`, its own spec's).
       expect(reached()[0]).toBe('open-workspace-agent:open');
-      expect(outcomeRecords()[0].url).toBe(
-        `/work/detail/${qualifiedId}/agent`,
-      );
+      expect(outcomeRecords()[0].url).toBe(`/work/detail/${qualifiedId}/agent`);
     });
 
     it('a ticket’s workspaces in every state, newest first', async () => {
       // The ticket's own number comes from the recording, which renumbers it.
-      const work = await goldenMaster('a bug ticket in detail', 'listProjectWork');
+      const work = await goldenMaster('a bug ticket in detail', 'listWork');
       const qualifiedId = work.entities.find(
         (e: { title: string }) => e.title === 'Invoice totals are off by one cent',
       ).qualifiedId;
@@ -793,7 +783,7 @@ describe('WorkItemPage (screenshots)', () => {
         read.flush(await goldenMaster(state, 'getWork'));
       }
       for (const read of http.match(readsWorkList(projectId))) {
-        read.flush(await goldenMaster(state, 'listProjectWork'));
+        read.flush(await goldenMaster(state, 'listWork'));
       }
       await answered();
     }

@@ -10734,7 +10734,7 @@
             "app": "qits-landing-app",
             "interaction": "show-error-issue-tickets",
             "kind": "ui",
-            "route": "projects/:slug/observability/errors/:fingerprint, projects/:slug/work/create, work/detail/:id"
+            "route": "projects/:slug/observability/errors/:fingerprint"
           }
         }
       },
@@ -12549,7 +12549,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-open-work",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/acceptance, work/detail/:id"
           }
         }
       },
@@ -12849,7 +12850,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-open-work",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/acceptance, work/archive, work/detail/:id, work/in-progress, work/refinement, work/schedule"
           }
         }
       },
@@ -13301,7 +13303,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-orphaned-work",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/acceptance, work/archive, work/in-progress, work/orphaned, work/refinement, work/schedule"
           }
         }
       },
@@ -14091,7 +14094,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/detail/:id"
           }
         }
       },
@@ -14733,7 +14737,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/detail/:id"
           }
         }
       },
@@ -14907,7 +14912,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/detail/:id"
           }
         }
       },
@@ -15287,7 +15293,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/detail/:id"
           }
         }
       },
@@ -15667,7 +15674,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/acceptance, work/detail/:id"
           }
         }
       },
@@ -15995,7 +16003,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/acceptance, work/archive, work/detail/:id, work/in-progress, work/refinement, work/schedule"
           }
         }
       },
@@ -16257,7 +16266,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/detail/:id"
           }
         }
       },
@@ -16431,7 +16441,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/detail/:id"
           }
         }
       },
@@ -16605,7 +16616,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/detail/:id, work/detail/:id/refinement"
           }
         }
       },
@@ -16779,7 +16791,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/detail/:id"
           }
         }
       },
@@ -17393,7 +17406,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/detail/:id"
           }
         }
       },
@@ -18434,7 +18448,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/detail/:id"
           }
         }
       },
@@ -18960,7 +18975,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/detail/:id"
           }
         }
       },
@@ -19134,7 +19150,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/detail/:id, work/in-progress"
           }
         }
       },
@@ -20040,7 +20057,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/detail/:id"
           }
         }
       },
@@ -20566,7 +20584,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/detail/:id"
           }
         }
       },
@@ -20740,7 +20759,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/acceptance, work/in-progress"
           }
         }
       },
@@ -21003,7 +21023,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-project-work-board",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/detail/:id"
           }
         }
       },
@@ -21621,7 +21642,7 @@
             "app": "qits-landing-app",
             "interaction": "show-project-work",
             "kind": "ui",
-            "route": "projects, projects/:slug/observability/errors/:fingerprint, projects/:slug/work/create, work/acceptance, work/archive, work/in-progress, work/orphaned, work/refinement, work/schedule, work/workers"
+            "route": "projects, projects/:slug/observability/errors/:fingerprint"
           }
         }
       },
@@ -37971,7 +37992,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-wrapper-closings",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "work/acceptance, work/detail/:id"
           }
         }
       },

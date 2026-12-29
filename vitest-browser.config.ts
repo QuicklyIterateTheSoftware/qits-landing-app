@@ -30,6 +30,7 @@ import {
   workspaceDaemonGoldenMasters,
   workspacesGoldenMasters,
 } from './src/testing/golden-masters';
+import { mergedDoors } from './src/testing/merged-doors';
 import { readAhead, readByTheCommands } from './src/testing/read-ahead';
 
 /** The pact this app holds with `repository`, the provider whose golden masters a reader reads. */
@@ -41,7 +42,10 @@ const pactWith = (repository: string) => `pacts/qits-landing-app_${repository}.j
  * screenshot shows (`pactedGoldenMasters`).
  */
 const READERS = {
-  'qits-projects': pactedGoldenMasters(projectsGoldenMasters, pactWith('qits-projects-goservice')),
+  'qits-projects': pactedGoldenMasters(
+    mergedDoors(projectsGoldenMasters),
+    pactWith('qits-projects-goservice'),
+  ),
   'qits-githost': pactedGoldenMasters(githostGoldenMasters, pactWith('qits-githost-goservice')),
   'qits-events': pactedGoldenMasters(eventsGoldenMasters, pactWith('qits-events-service')),
   'qits-maintenance': pactedGoldenMasters(
@@ -79,7 +83,10 @@ const READERS = {
     pactWith('qits-orchestrator-goservice'),
   ),
   'qits-toggles': pactedGoldenMasters(togglesGoldenMasters, pactWith('qits-toggles-service')),
-  'qits-release': pactedGoldenMasters(releaseGoldenMasters, pactWith('qits-release-service')),
+  'qits-release': pactedGoldenMasters(
+    mergedDoors(releaseGoldenMasters),
+    pactWith('qits-release-service'),
+  ),
   'nodes-control': pactedGoldenMasters(nodesGoldenMasters, pactWith('nodes-control-goservice')),
   // The one reader no pact of this app gates (qits-2044): the sign-in's code swap (`issueToken`)
   // is `@qits/angular`'s `QitsTokens` calling the idp through `QITS_SIGN_IN_FETCH`, not a store of

@@ -128,7 +128,7 @@ describe('TicketCard (screenshots)', () => {
   /** The bug ticket of "a bug ticket in detail", with its ACTIVE workspace's link shown. */
   async function withWorkspace() {
     // The ticket's number comes from the recording, which renumbers it.
-    const work = await goldenMaster('a bug ticket in detail', 'listProjectWork');
+    const work = await goldenMaster('a bug ticket in detail', 'listWork');
     const qualifiedId = work.entities.find(
       (e: { title: string }) => e.title === 'Invoice totals are off by one cent',
     ).qualifiedId;
@@ -146,9 +146,7 @@ describe('TicketCard (screenshots)', () => {
     const { qualifiedId, locator } = await withWorkspace();
     await expect.element(locator).toMatchTextContent('Invoice totals are off');
     const link = locator.getByRole('link', { name: 'Workspace', exact: true });
-    await expect
-      .element(link)
-      .toHaveAttribute('href', `/work/detail/${qualifiedId}/agent`);
+    await expect.element(link).toHaveAttribute('href', `/work/detail/${qualifiedId}/agent`);
     await expect.element(locator).toMatchScreenshot('workspace', { kind: 'DATA' });
   });
 

@@ -52,7 +52,7 @@ describe('WorkInProgressPage (screenshots)', () => {
     });
     const work = workListReads(http, opened.project.slug);
     if (answerWork) {
-      work.flush(await goldenMaster(workState, 'listProjectWork'));
+      work.flush(await goldenMaster(workState, 'listWork'));
     }
     await opened.settled();
     return { opened, work, element: page.elementLocator(opened.page) };

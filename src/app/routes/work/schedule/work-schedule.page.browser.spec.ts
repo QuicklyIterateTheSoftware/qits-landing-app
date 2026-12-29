@@ -80,7 +80,7 @@ describe('WorkSchedulePage (screenshots)', () => {
     'lists the refined work to schedule and the scheduled work, each with its criteria (%s)',
     async (picture) => {
       const { opened, locator, frame, work } = await shown();
-      const recorded = await goldenMaster('a project with work in every status', 'listProjectWork');
+      const recorded = await goldenMaster('a project with work in every status', 'listWork');
       work.flush(recorded);
       await opened.settled();
       await answerCriteria(recorded.entities);
@@ -108,7 +108,7 @@ describe('WorkSchedulePage (screenshots)', () => {
 
   it('shows the service’s refusal under an item it would not schedule', async () => {
     const { opened, element, locator, frame, work } = await shown();
-    const recorded = await goldenMaster('a project with work in every status', 'listProjectWork');
+    const recorded = await goldenMaster('a project with work in every status', 'listWork');
     work.flush(recorded);
     await opened.settled();
     await answerCriteria(recorded.entities);
@@ -136,7 +136,7 @@ describe('WorkSchedulePage (screenshots)', () => {
 
   it('says so when nothing waits to be scheduled', async () => {
     const { opened, locator, frame, work } = await shown();
-    work.flush(await goldenMaster('a project with no work', 'listProjectWork'));
+    work.flush(await goldenMaster('a project with no work', 'listWork'));
     await opened.settled();
     await expect.element(locator).toMatchTextContent('Nothing to schedule.');
     await expect.element(locator).toMatchTextContent('Nothing scheduled.');
@@ -167,7 +167,7 @@ describe('WorkSchedulePage (screenshots)', () => {
 
   it('open-scheduled-item open: an item’s title opens its page', async () => {
     const { opened, locator, work } = await shown();
-    const recorded = await goldenMaster('a project with work in every status', 'listProjectWork');
+    const recorded = await goldenMaster('a project with work in every status', 'listWork');
     work.flush(recorded);
     await opened.settled();
     await answerCriteria(recorded.entities);
@@ -178,8 +178,6 @@ describe('WorkSchedulePage (screenshots)', () => {
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-scheduled-item:open',
     ]);
-    expect(TestBed.inject(Router).url).toBe(
-      `/work/detail/${item.qualifiedId}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${item.qualifiedId}`);
   });
 });

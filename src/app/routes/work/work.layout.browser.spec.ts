@@ -5,11 +5,7 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page } from 'vitest/browser';
 import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
 import { goldenMaster } from '../../../testing/browser/golden-master';
-import {
-  openRoute,
-  provideAppRoute,
-  type OpenedRoute,
-} from '../../../testing/browser/app-route';
+import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
 import { workListReads } from '../../../testing/browser/work-reads';
 
 /**
@@ -71,7 +67,7 @@ describe('WorkLayout (screenshots)', () => {
     // Tall enough for the whole board below the tabs: the shell shows only what is in the viewport.
     await page.viewport(1040, 2000);
     const { opened, locate, frame, work, project } = await shown('in-progress');
-    work.flush(await goldenMaster('a project with work in every status', 'listProjectWork'));
+    work.flush(await goldenMaster('a project with work in every status', 'listWork'));
     await opened.settled();
     const element = locate();
     const tabs = element.getByRole('navigation', { name: 'Work' }).getByRole('link');
@@ -107,7 +103,7 @@ describe('WorkLayout (screenshots)', () => {
   // it reaches across the gear, which sits beside the link inside the same `<li>`.
   it('underlines the active tab’s li, including the gear, and not an inactive one', async () => {
     const { opened, locate, work } = await shown('in-progress');
-    work.flush(await goldenMaster('a project with work in every status', 'listProjectWork'));
+    work.flush(await goldenMaster('a project with work in every status', 'listWork'));
     await opened.settled();
     const element = locate();
     const tabs = element.getByRole('navigation', { name: 'Work' }).getByRole('link');
@@ -125,7 +121,7 @@ describe('WorkLayout (screenshots)', () => {
   // qits-5498: the filter by holder, above every tab's page but Orphaned's and Workers'.
   it('filters the page and the counts by who holds the work', async () => {
     const { opened, locate, frame, work } = await shown('in-progress');
-    work.flush(await goldenMaster('an epic in detail', 'listProjectWork'));
+    work.flush(await goldenMaster('an epic in detail', 'listWork'));
     await opened.settled();
     const group = locate().getByRole('group', { name: 'Assigned to' });
     const buttons = [...group.element().querySelectorAll('button')];
@@ -152,7 +148,7 @@ describe('WorkLayout (screenshots)', () => {
   // qits-5519: too many holders for buttons there.
   it('finds the holders of the Archive in a list', async () => {
     const { opened, locate, frame, work } = await shown('archive');
-    work.flush(await goldenMaster('a project with work in every status', 'listProjectWork'));
+    work.flush(await goldenMaster('a project with work in every status', 'listWork'));
     await opened.settled();
     const field = locate().getByRole('combobox', { name: 'Search assignees' });
     await field.click();
@@ -189,7 +185,7 @@ describe('WorkLayout (screenshots)', () => {
     localStorage.setItem(IN_PROGRESS_VIEW_KEY, 'inline');
     await page.viewport(1440, 900);
     const { opened, locate, frame, work } = await shown('in-progress');
-    work.flush(await goldenMaster('a project with work in every status', 'listProjectWork'));
+    work.flush(await goldenMaster('a project with work in every status', 'listWork'));
     await opened.settled();
     const layout = locate().element();
     const row = layout.querySelector<HTMLElement>('[data-work-tabs]')!;
@@ -217,9 +213,7 @@ describe('WorkLayout (screenshots)', () => {
   async function onPhone(tab: string) {
     await page.viewport(390, 844);
     const shownTab = await shown(tab);
-    shownTab.work.flush(
-      await goldenMaster('a project with work in every status', 'listProjectWork'),
-    );
+    shownTab.work.flush(await goldenMaster('a project with work in every status', 'listWork'));
     await shownTab.opened.settled();
     const element = shownTab.locate();
     const burger = element.getByRole('button', { name: 'Work views' });
@@ -324,7 +318,7 @@ describe('WorkLayout (screenshots)', () => {
     const { opened, locate, work, project } = await shown(
       segment === 'archive' ? 'refinement' : 'archive',
     );
-    work.flush(await goldenMaster('a project with work in every status', 'listProjectWork'));
+    work.flush(await goldenMaster('a project with work in every status', 'listWork'));
     await opened.settled();
     const tab = locate()
       .getByRole('navigation', { name: 'Work' })

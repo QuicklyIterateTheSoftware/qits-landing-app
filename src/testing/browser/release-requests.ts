@@ -84,7 +84,7 @@ const waiting = (
 });
 
 /** Recorded: FOLDED at a fold of `ticket/qits-12` and `ticket/qits-13`. */
-const folded = () => requestIn(FOLDED, 'getProjectReleaseRequest');
+const folded = () => requestIn(FOLDED, 'getReleaseRequestByRef');
 
 /** Recorded: READY, its build passed, approved by a person. */
 const ready = () => requestIn(APPROVAL, 'approveReleaseRequest');
@@ -97,7 +97,7 @@ const withdrawn = () => requestIn(FOLDED, 'withdrawReleaseRequest');
 
 /** Recorded: a project's two requests, one PENDING, one FINALIZED. */
 async function listed(position: 0 | 1): Promise<ReleaseRequestDto> {
-  const operationId = 'listProjectReleaseRequests';
+  const operationId = 'listReleaseRequests';
   const { requests } = await read<{ requests: ReleaseRequestDto[] }>(FINALIZED, operationId);
   return requests[position];
 }
@@ -396,12 +396,11 @@ export type ReleaseRequestCase = keyof typeof REQUESTS;
  */
 export async function releaseRequestAnswer(
   name: ReleaseRequestCase,
-  operationId:
-    'getProjectReleaseRequest' | 'setReleaseRequestDeployHold' = 'getProjectReleaseRequest',
+  operationId: 'getReleaseRequestByRef' | 'setReleaseRequestDeployHold' = 'getReleaseRequestByRef',
 ): Promise<ProjectReleaseRequest> {
   const [request, { checkout }] = await Promise.all([
     REQUESTS[name](),
-    read<ProjectReleaseRequest>(FOLDED, 'getProjectReleaseRequest'),
+    read<ProjectReleaseRequest>(FOLDED, 'getReleaseRequestByRef'),
   ]);
   return register(FOLDED, operationId, { request, checkout });
 }
@@ -457,9 +456,9 @@ async function listAnswer(operationId: string, state: string, name: ReleaseReque
     : recorded(answer, { provider: PROVIDER, operationId });
 }
 
-/** The answer of a project's list (listProjectReleaseRequests). */
+/** The answer of a project's list (listReleaseRequests). */
 export const projectReleaseRequests = (name: ReleaseRequestList) =>
-  listAnswer('listProjectReleaseRequests', FINALIZED, name);
+  listAnswer('listReleaseRequests', FINALIZED, name);
 
 /** The answer of a repository's list (listRepositoryReleaseRequests). */
 export const repositoryReleaseRequests = (name: ReleaseRequestList) =>

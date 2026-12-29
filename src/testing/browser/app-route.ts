@@ -266,13 +266,13 @@ const FRAME_READS: readonly FrameRead[] = [
     fallback: 'a project with no work',
     // The work pages' reads, one recording for each (qits-5108, `isWorkListUrl`).
     matches: (url) => isWorkListUrl(url),
-    answer: (state) => goldenMaster(state, 'listProjectWork'),
+    answer: (state) => goldenMaster(state, 'listWork'),
   },
   {
     key: 'orphans',
     fallback: 'a project with orphaned work',
     matches: (url) => /^\/projects\/api\/work\/orphaned(\?|$)/.test(url),
-    answer: (state) => goldenMaster(state, 'listOrphanedWork'),
+    answer: (state) => goldenMaster(state, 'listAllOrphanedWork'),
   },
   {
     key: 'openIssues',

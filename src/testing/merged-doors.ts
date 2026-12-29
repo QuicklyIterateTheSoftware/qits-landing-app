@@ -1,4 +1,5 @@
 import type { GoldenMasters } from '@qits/angular/testing';
+import { isRecorded } from './golden-masters';
 
 /**
  * The doors that read several projects at once, or all (qits-5892), each with the door of one project
@@ -35,10 +36,16 @@ const DOORS: Readonly<
  * beyond the old doors (`projectSlug` of a flaky test) is bound there only.
  */
 export function mergedDoors(masters: GoldenMasters): GoldenMasters {
-  const oldOf = (operationId: string) => DOORS[operationId]?.from ?? operationId;
+  // A state that records the merged door alone (several projects' work) answers as it is.
+  const doorOf = (state: string, operationId: string) => {
+    const door = DOORS[operationId];
+    return door && isRecorded(state, door.from, masters) ? door : undefined;
+  };
+  const oldOf = (state: string, operationId: string) =>
+    doorOf(state, operationId)?.from ?? operationId;
   return {
     operation: (state, operationId) => {
-      const door = DOORS[operationId];
+      const door = doorOf(state, operationId);
       if (!door) return masters.operation(state, operationId);
       const op = masters.operation(state, door.from);
       return {
@@ -48,7 +55,7 @@ export function mergedDoors(masters: GoldenMasters): GoldenMasters {
         query: door.list ? { ...door.query, ...op.query, project: '{projectId}' } : { ...op.query },
       };
     },
-    body: (state, operationId) => masters.body(state, oldOf(operationId)),
-    text: (state, operationId) => masters.text(state, oldOf(operationId)),
+    body: (state, operationId) => masters.body(state, oldOf(state, operationId)),
+    text: (state, operationId) => masters.text(state, oldOf(state, operationId)),
   };
 }

@@ -68,7 +68,7 @@ export async function openRecordedWork(
   await settle();
   TestBed.tick();
   await settle();
-  const work = await goldenMaster(state, 'listProjectWork');
+  const work = await goldenMaster(state, 'listWork');
   workListReads(http, project.slug).flush(work);
   await settle();
   await settle();
@@ -85,7 +85,7 @@ export async function openRecordedWork(
 
 /**
  * The recorded wrapper closings: one VERIFIED ticket per verdict (qits-1873). The state also records
- * those tickets' work (`listProjectWork`) and the IN_FLIGHT one's `getWork`.
+ * those tickets' work (`listWork`) and the IN_FLIGHT one's `getWork`.
  */
 export const WRAPPER_CLOSINGS = 'a project with VERIFIED tickets in every wrapper verdict';
 
@@ -103,7 +103,7 @@ export async function answerWrapperClosings(
   await settle();
   const asked = http.match(`/projects/api/wrapper-closings?project=${projectId}`);
   if (!asked.length) return false;
-  const closings = await goldenMaster(WRAPPER_CLOSINGS, 'listWrapperClosings');
+  const closings = await goldenMaster(WRAPPER_CLOSINGS, 'listAllWrapperClosings');
   for (const request of asked) request.flush(closings);
   await settle();
   return true;
