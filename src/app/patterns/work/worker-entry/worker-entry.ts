@@ -19,6 +19,8 @@ import { harnessName } from '$core/agent-configuration/harness-names';
 import { utcMinute } from '$core/projects/release-requests';
 import {
   mayForce,
+  workerMemory,
+  workerOomKills,
   workersRefusal,
   workerState,
   type QueueMode,
@@ -88,6 +90,24 @@ type Asking = 'end' | 'force' | null;
             derived: ['state', 'runState', 'activity', 'startRefusal', 'waitsForQuota'],
           }"
         />
+        @if (memory(); as size) {
+          <span
+            class="text-sm text-fg-soft"
+            [fieldOf]="worker()"
+            [qitsField]="{ derived: ['memoryMb', 'memoryTargetMb'] }"
+            data-memory
+            >{{ size }}</span
+          >
+        }
+        @if (oomKills(); as oom) {
+          <span
+            class="text-sm text-danger"
+            [fieldOf]="worker()"
+            [qitsField]="{ derived: ['oomKills', 'lastOomMemoryMb'] }"
+            data-oom
+            >{{ oom }}</span
+          >
+        }
         @if (!readOnly()) {
           <div class="ml-auto flex flex-wrap gap-2">
             @if (worker().state !== 'ENDING') {
@@ -294,6 +314,8 @@ export class WorkerEntry {
   protected readonly refusal = signal<WorkersRefusal | null>(null);
 
   protected readonly shown = computed(() => workerState(this.worker()));
+  protected readonly memory = computed(() => workerMemory(this.worker()));
+  protected readonly oomKills = computed(() => workerOomKills(this.worker()));
   protected readonly forcible = computed(() => mayForce(this.worker()));
 
   /** The open question, as long as its action is still there to be done. */

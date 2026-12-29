@@ -161,6 +161,10 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
     }).executeTest(async (server) => {
       const { data } = await at(server.url, () => WORKER_LIST.fetch({}));
       expect(data?.workers[0].openItems).toHaveLength(1);
+      expect(data?.workers[0].memoryMb).toBe(8192);
+      expect(data?.workers[0].memoryTargetMb).toBe(8192);
+      expect(data?.workers[0].oomKills).toBe(1);
+      expect(data?.workers[0].lastOomMemoryMb).toBe(4096);
     }));
 
   it('show-workers: a worker that ends says what still holds it', () =>

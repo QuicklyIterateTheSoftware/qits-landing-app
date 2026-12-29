@@ -171,9 +171,11 @@ describe('WorkItemPage (screenshots)', () => {
     const items = http.match(`/projects/api/work/${ref}`);
     expect(items.length).toBeLessThanOrEqual(1);
     const thread = http.expectOne(`/projects/api/work/${ref}/comments`);
+    const attachments = http.expectOne(`/projects/api/work/${ref}/attachments`);
     if (!recorded) {
       items[0]?.flush(null, { status: 404, statusText: 'Not Found' });
       thread.flush(null, { status: 404, statusText: 'Not Found' });
+      attachments.flush(null, { status: 404, statusText: 'Not Found' });
       return;
     }
     const from = typeof recorded === 'object' ? (recorded.item ?? state) : state;
@@ -181,6 +183,7 @@ describe('WorkItemPage (screenshots)', () => {
     items[0]?.flush(entity);
     const rest = typeof recorded === 'object' ? recorded.thread : state;
     thread.flush(await goldenMaster(rest, 'listWorkComments'));
+    attachments.flush(null, { status: 204, statusText: 'No Content' });
     await settle();
     // The dossier's reads wait for the item's archetype; their resources start them in an effect.
     TestBed.tick();
@@ -661,12 +664,16 @@ describe('WorkItemPage (screenshots)', () => {
     it('done work: nothing', async () => {
       const { element } = await render(EVERY_STATUS, 'Done epic');
       await expect.element(element.getByRole('heading', { level: 1 })).toMatchTextContent('Done');
-      // No action: the thread's own buttons (Comment, Edit) and the Needs panel's (Add a need:
-      // needs stay editable at every status) are not actions.
+      // No action: the thread's own buttons (Comment, Edit), the Needs panel's (Add a need:
+      // needs stay editable at every status) and the Attachments section's (Add file:
+      // attachments stay editable at every status) are not actions.
       const actions = element
         .getByRole('button')
         .elements()
-        .filter((button) => !button.closest('app-work-comments, app-work-needs-panel'));
+        .filter(
+          (button) =>
+            !button.closest('app-work-comments, app-work-needs-panel, app-work-attachments'),
+        );
       expect(actions).toHaveLength(0);
     });
 

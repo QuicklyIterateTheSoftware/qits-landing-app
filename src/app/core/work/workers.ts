@@ -154,6 +154,45 @@ export function mayForce(
   return worker.state === 'ENDING' || worker.runState === 'STOPPED' || !!worker.startRefusal;
 }
 
+/** A container memory limit in MiB as shown on the Workers page: `8 GB`, `1.5 GB`, or `512 MiB`. */
+export function formatWorkerMemoryMb(mb: number): string {
+  return mb >= 1024 ? `${Number((mb / 1024).toFixed(1))} GB` : `${mb} MiB`;
+}
+
+/**
+ * The worker's present memory size (qits-5866), with its target when a live resize is pending
+ * (e.g. `8 GB`, or `8 GB (target 6 GB)`). Empty while no limit is known.
+ */
+export function workerMemory(
+  worker: Partial<Pick<WorkerEntry, 'memoryMb' | 'memoryTargetMb'>>,
+): string {
+  if (worker.memoryMb == null || worker.memoryMb <= 0) return '';
+  const current = formatWorkerMemoryMb(worker.memoryMb);
+  if (
+    worker.memoryTargetMb != null &&
+    worker.memoryTargetMb > 0 &&
+    worker.memoryTargetMb !== worker.memoryMb
+  ) {
+    return `${current} (target ${formatWorkerMemoryMb(worker.memoryTargetMb)})`;
+  }
+  return current;
+}
+
+/**
+ * Observed OOM kills on the worker's workspace, with the memory limit in force at the last kill
+ * (e.g. `1 OOM kill at 4 GB`). Empty when none occurred.
+ */
+export function workerOomKills(
+  worker: Partial<Pick<WorkerEntry, 'oomKills' | 'lastOomMemoryMb'>>,
+): string {
+  if (worker.oomKills == null || worker.oomKills <= 0) return '';
+  const count = worker.oomKills === 1 ? '1 OOM kill' : `${worker.oomKills} OOM kills`;
+  if (worker.lastOomMemoryMb != null && worker.lastOomMemoryMb > 0) {
+    return `${count} at ${formatWorkerMemoryMb(worker.lastOomMemoryMb)}`;
+  }
+  return count;
+}
+
 /** Who `name` is; "an agent" for the name of a token, which nobody can read (qits-5552). */
 export function readableName(name: string): string {
   return name.startsWith('tok-') ? 'an agent' : name;

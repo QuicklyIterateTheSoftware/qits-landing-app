@@ -4,12 +4,15 @@ import { WORK_QUEUE_SET } from './workers.operations';
 import {
   batchesInWords,
   changedSincePass,
+  formatWorkerMemoryMb,
   holderInWords,
   inTickets,
   mayForce,
   nextWorkerInWords,
   passIsOld,
   turnsInWords,
+  workerMemory,
+  workerOomKills,
   workersRefusal,
   workerState,
 } from './workers';
@@ -133,6 +136,34 @@ describe('mayForce', () => {
       true,
       true,
     ]);
+  });
+});
+
+describe('worker memory and OOM kills', () => {
+  it.each([
+    [10240, '10 GB'],
+    [8192, '8 GB'],
+    [4096, '4 GB'],
+    [1536, '1.5 GB'],
+    [512, '512 MiB'],
+  ])('formats %i MiB as %s', (mb, expected) => {
+    expect(formatWorkerMemoryMb(mb)).toBe(expected);
+  });
+
+  it('shows present memory and pending target when they differ', () => {
+    expect(workerMemory({ memoryMb: null, memoryTargetMb: null })).toBe('');
+    expect(workerMemory({ memoryMb: 8192, memoryTargetMb: 8192 })).toBe('8 GB');
+    expect(workerMemory({ memoryMb: 8192, memoryTargetMb: null })).toBe('8 GB');
+    expect(workerMemory({ memoryMb: 8192, memoryTargetMb: 6144 })).toBe('8 GB (target 6 GB)');
+    expect(workerMemory({ memoryMb: 4096, memoryTargetMb: 7168 })).toBe('4 GB (target 7 GB)');
+  });
+
+  it('shows OOM kills and the limit at the last kill when present', () => {
+    expect(workerOomKills({ oomKills: null, lastOomMemoryMb: null })).toBe('');
+    expect(workerOomKills({ oomKills: 0, lastOomMemoryMb: 4096 })).toBe('');
+    expect(workerOomKills({ oomKills: 1, lastOomMemoryMb: 4096 })).toBe('1 OOM kill at 4 GB');
+    expect(workerOomKills({ oomKills: 3, lastOomMemoryMb: 6144 })).toBe('3 OOM kills at 6 GB');
+    expect(workerOomKills({ oomKills: 2, lastOomMemoryMb: null })).toBe('2 OOM kills');
   });
 });
 

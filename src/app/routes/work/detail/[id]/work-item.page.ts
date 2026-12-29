@@ -42,6 +42,7 @@ import {
   WORK_DOSSIER,
   WORK_DOSSIER_ASSETS,
 } from '$core/work/work-detail.operations';
+import { WORK_ATTACHMENTS } from '$core/work/work-attachments.operations';
 import { WORK_MARKS, WORK_SOURCE } from '$core/work/work-marks';
 import {
   deleteParams,
@@ -63,6 +64,7 @@ import { EpicDetail } from '$patterns/work/detail/epic-detail/epic-detail';
 import { FeatureDetail } from '$patterns/work/detail/feature-detail/feature-detail';
 import { TaskDetail } from '$patterns/work/detail/task-detail/task-detail';
 import { TicketDetail } from '$patterns/work/detail/ticket-detail/ticket-detail';
+import { WorkAttachments } from '$patterns/work/detail/work-attachments/work-attachments';
 import { WorkBlock } from '$patterns/work/detail/work-block/work-block';
 import { WorkDrop } from '$patterns/work/detail/work-drop/work-drop';
 import { WorkEdit } from '$patterns/work/detail/work-edit/work-edit';
@@ -173,6 +175,7 @@ const notBuiltYet = (): void => undefined;
     FeatureDetail,
     TaskDetail,
     TicketDetail,
+    WorkAttachments,
     WorkBlock,
     WorkDrop,
     WorkEdit,
@@ -357,6 +360,7 @@ const notBuiltYet = (): void => undefined;
               />
               <app-work-given-up class="mt-8" [item]="item" [slug]="slug()" />
             }
+            <app-work-attachments class="mt-8" [qualifiedId]="id()" [attachments]="attachments" />
           }
           <app-work-workspaces
             class="mt-8"
@@ -424,6 +428,11 @@ export class WorkItemPage {
 
   /** Its thread. */
   protected readonly comments = qitsResource(WORK_COMMENTS, () => this.ref(), {
+    refreshOn: this.itemEvents,
+  });
+
+  /** Its file attachments (qits-5882), metadata only, for every archetype. */
+  protected readonly attachments = qitsResource(WORK_ATTACHMENTS, () => this.ref(), {
     refreshOn: this.itemEvents,
   });
 
