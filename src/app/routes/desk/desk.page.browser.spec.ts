@@ -16,11 +16,19 @@ import { shootShellMenus } from '../../../testing/browser/shell-menus';
  * received a trigger message" (a work item's line and a release request's) and "a project whose
  * desk was addressed in a comment" (a line naming its comment, qits-2039).
  *
+ * The section "The desk" (qits-5859) has its own tests below: what runs, what a new desk waits for,
+ * the question before one at once, a harness that is not signed in, and no right to change it. No
+ * recording has a desk that does not start: the plain spec alone shows it.
+ *
  * A line's item is a declared exit (`open-desk-line`, epic qits-2000), each followed once: a
  * release request's (`releaseRequest`), a work item's (`workItem`) and a work item's at the
  * comment the line names (`workItem` with its `#comment-<id>` fragment). The page each leaves for
  * is its own spec's: its reads are answered with an error (`leftFor`).
  */
+
+const CONVERSATION = '/projects/api/projects/qits/front-desk/conversation';
+/** The desk itself (qits-5859): on Claude Code, and nobody asked for a new one. */
+const RUNS = 'a desk in a conversation';
 
 describe('DeskPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -38,9 +46,11 @@ describe('DeskPage (screenshots)', () => {
 
   async function render(openIssues = 'a project with no work') {
     // Tall enough for every row: a screenshot shows only what is in the viewport.
-    await page.viewport(1140, 1000);
+    await page.viewport(1140, 1300);
     // Read by the shell (the desk icon's badge) and the page alike: the frame's answer for both.
     const opened = await openRoute('/desk', { openIssues });
+    http.expectOne(CONVERSATION).flush(await goldenMaster(RUNS, 'getFrontDeskConversation'));
+    await opened.idle();
     return {
       opened,
       request: http.expectOne('/projects/api/projects/qits/desk-triggers'),
@@ -129,6 +139,7 @@ describe('DeskPage (screenshots)', () => {
     http
       .expectOne('/projects/api/projects/qits/desk-triggers')
       .flush(await goldenMaster(RECEIVED, 'listDeskTriggerMessages'));
+    http.expectOne(CONVERSATION).flush(await goldenMaster(RUNS, 'getFrontDeskConversation'));
     await opened.settled();
     expect(TestBed.inject(Router).url).toBe('/desk?from=mail');
   });
@@ -225,4 +236,105 @@ describe('DeskPage (screenshots)', () => {
       }
     },
   );
+
+  describe('the desk itself (qits-5859)', () => {
+    const HARNESS = '/projects/api/projects/qits/front-desk/harness';
+    const WAITS = 'a desk whose conversation is to be replaced';
+    const FORCED = 'a desk whose conversation is to end at once';
+    const SIGNED_OUT = 'a desk whose chosen harness is not signed in';
+
+    /** The page in `state` of the desk, with one message. */
+    async function desk(state: string, width = 1140, height = 1000) {
+      await page.viewport(width, height);
+      const opened = await openRoute('/desk');
+      http.expectOne(CONVERSATION).flush(await goldenMaster(state, 'getFrontDeskConversation'));
+      http
+        .expectOne('/projects/api/projects/qits/desk-triggers')
+        .flush(await goldenMaster(RECEIVED, 'listDeskTriggerMessages'));
+      await opened.settled();
+      return {
+        opened,
+        view: page.elementLocator(opened.page),
+        frame: page.elementLocator(opened.frame),
+      };
+    }
+
+    it('says what a new desk waits for, and offers to keep this one', async () => {
+      const { view, frame } = await desk(WAITS);
+      await expect
+        .element(view.getByText('It waits for this: the desk works: its turn must end first.'))
+        .toBeVisible();
+      await expect.element(view.getByRole('button', { name: 'Keep this desk' })).toBeVisible();
+      await expect.element(frame).toMatchScreenshot('desk-waits', { kind: 'DATA' });
+    });
+
+    it('says that a new desk comes at once, and which harness it runs', async () => {
+      const { view, frame } = await desk(FORCED);
+      await expect
+        .element(view.getByText('A new desk starts at once, whatever this one does.'))
+        .toBeVisible();
+      await expect.element(view.getByRole('radio', { name: 'Antigravity' })).toBeChecked();
+      await expect.element(frame).toMatchScreenshot('desk-at-once', { kind: 'DATA' });
+    });
+
+    it('asks before a new desk now, and names what is lost', async () => {
+      const { view, frame } = await desk(WAITS);
+      await view.getByRole('button', { name: 'New desk now' }).click();
+      await commands.parkPointer();
+      const question = view.getByRole('alertdialog', { name: 'Start a new desk now?' });
+      await expect.element(question).toMatchTextContent('its subagents');
+      await expect.element(frame).toMatchScreenshot('desk-asks', { kind: 'DATA' });
+    });
+
+    it('says that the chosen harness is not signed in, and what that holds up', async () => {
+      const { view, frame } = await desk(SIGNED_OUT);
+      await expect
+        .element(view.getByRole('radio', { name: 'Antigravity – not signed in' }))
+        .toBeChecked();
+      await expect.element(view.getByText('No new desk can begin now')).toBeVisible();
+      await expect.element(frame).toMatchScreenshot('desk-signed-out', { kind: 'DATA' });
+    });
+
+    it('shows no buttons to somebody without the right', async () => {
+      const { opened, view, frame } = await desk(RUNS);
+      await view.getByRole('radio', { name: 'Antigravity' }).click();
+      await opened.idle();
+      http.expectOne(HARNESS).flush(null, { status: 403, statusText: 'Forbidden' });
+      await opened.idle();
+      http.expectOne(CONVERSATION).flush(await goldenMaster(RUNS, 'getFrontDeskConversation'));
+      await opened.settled();
+      await commands.parkPointer();
+      await expect.element(view.getByText('You can see the desk but not change it')).toBeVisible();
+      expect(view.getByRole('button', { name: /desk/i }).elements()).toHaveLength(0);
+      await expect.element(frame).toMatchScreenshot('desk-read-only', { kind: 'DATA' });
+    });
+
+    it('says that the desk could not be read', async () => {
+      await page.viewport(1140, 1000);
+      const opened = await openRoute('/desk');
+      http.expectOne(CONVERSATION).flush(null, { status: 500, statusText: 'Server Error' });
+      http
+        .expectOne('/projects/api/projects/qits/desk-triggers')
+        .flush(await goldenMaster(RECEIVED, 'listDeskTriggerMessages'));
+      await opened.settled();
+      await expect
+        .element(page.elementLocator(opened.page).getByText('The desk could not be read.'))
+        .toBeVisible();
+      await expect
+        .element(page.elementLocator(opened.frame))
+        .toMatchScreenshot('desk-not-read', { kind: 'ERROR' });
+    });
+
+    it.each([
+      ['phone', 390, 1400],
+      ['tablet', 768, 1200],
+    ])('fits a %s without scrolling sideways, with the question open', async (_, width, height) => {
+      const { opened, view } = await desk(WAITS, width, height);
+      await view.getByRole('button', { name: 'New desk now' }).click();
+      await commands.parkPointer();
+      await expect.element(view.getByRole('alertdialog')).toBeVisible();
+      expect(opened.page.scrollWidth).toBeLessThanOrEqual(opened.page.clientWidth);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+    });
+  });
 });

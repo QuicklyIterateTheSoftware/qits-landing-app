@@ -26,6 +26,7 @@ import { loadState } from '$core/resources/load-state';
 import { commentAnchor } from '$core/work/comment-anchor';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { AgentDialog } from '$patterns/agents/agent-dialog/agent-dialog';
+import { DeskConversation } from '$patterns/desk/desk-conversation/desk-conversation';
 import { OpenIssues } from '$patterns/desk/open-issues/open-issues';
 import type { Action } from '$ui/components/action-button/action';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
@@ -56,7 +57,8 @@ function when(instant: string | null | undefined): string {
 }
 
 /**
- * The Desk page, at `/desk`, of no project (qits-5417): the open issues of all projects
+ * The Desk page, at `/desk`, of no project (qits-5417): the desk itself, what it runs and the
+ * change to a new one (`DeskConversation`, qits-5859), the open issues of all projects
  * (`OpenIssues`, qits-1819), then every message the platform's one delivery desk
  * (`DELIVERY_DESK_PROJECT`) was sent by its desk triggers (epic qits-1604), newest `openedAt` first —
  * qits-projects answers them in that order already.
@@ -83,7 +85,7 @@ function when(instant: string | null | undefined): string {
  * desk's named agent (`desk`): its state and its live terminal, typed into directly, the desk started if it is
  * not running. It has no page context to insert.
  *
- * Staleness (qits-1270): none yet. No domain event marks a window opening, closing or being
+ * Staleness (qits-1270): none yet for the messages. No domain event marks a window opening, closing or being
  * delivered — a gap the "Live domain events" section of `AGENTS.md` lists others like — so Retry
  * is the only way to read this page again today.
  */
@@ -93,6 +95,7 @@ function when(instant: string | null | undefined): string {
   imports: [
     AgentDialog,
     Chip,
+    DeskConversation,
     LoadFailure,
     OpenIssues,
     PageLayoutComponent,
@@ -106,6 +109,7 @@ function when(instant: string | null | undefined): string {
   template: `
     <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
       <app-page-layout title="Desk" [actions]="headerActions">
+        <app-desk-conversation class="mb-8" />
         <app-open-issues [read]="openIssues.resource" />
         <h2 class="mt-0 mb-2 text-base font-semibold text-fg">Messages to the delivery desk</h2>
         <p class="mt-0 mb-4 text-sm text-fg-soft">What its desk triggers told it, newest first.</p>

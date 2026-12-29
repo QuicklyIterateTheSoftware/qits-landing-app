@@ -64,7 +64,8 @@ measurements and progress are no events: the use of the nodes, read again every 
 bar's nodes menu is on a visible page (`USAGE_POLL_MS`), and the process run on show, every 5 s while
 it is RUNNING and the page visible (`PROCESS_RUN_POLL_MS`), and a target's preparer, every 5 s while its block is on a visible page
 (`PREPARERS_EVERY_MS`): the project streams tell nothing of a target; and what the leases move, on the Targets page and in
-the open nodes menu (`TARGETS_POLL_MS`). All ask again only after the last
+the open nodes menu (`TARGETS_POLL_MS`); and what a change to a new desk waits for, every 5 s while one is
+open and the Desk page visible (`DESK_CHANGE_POLL_MS`, qits-5859). All ask again only after the last
 answer, and at once when the tab is shown again. A subscriber narrows by
 event name and by the ids the payload names (`payloadIds`: project, request, run, work
 item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project
@@ -1664,6 +1665,17 @@ for it is gone). The Desk is the platform's (qits-5417): its icon shows on every
 without a project open, and leads to `/desk`, the open issues of all projects (oldest first; the
 service lists at most the 200 newest, and page and icon, `200+`, say when more are open) and the messages to
 the one delivery desk, that of `qits` (`DELIVERY_DESK_PROJECT`). `/projects/<slug>/desk` redirects.
+
+Above both, the section "The desk" (`app-desk-conversation`, `patterns/desk/desk-conversation/`, qits-5859;
+words in `core/desk/desk-conversation.ts`) shows what the desk runs, its state and why it does not start, and changes it to a new desk, whose
+conversation is always empty. The choice of the harness is sent as soon as it is made, so that "New desk now" never starts
+another one than the page shows; it counts from the next new desk on, the daily one included. "New desk" waits until nothing is
+interrupted; "New desk now" is there in every state and asks first. It is the way back from a dead desk, so nothing in the
+section may depend on the desk answering. The first 403 takes the controls away, as on the Workers tab. The desk's live stream
+(`followNamedAgent`) tells its state; what an open change waits for no stream tells, so that is polled while one is open
+(`DESK_CHANGE_POLL_MS`). A qits-projects from before answers no `harnesses`: the choice and "New desk now" are hidden then, as it
+would take `force` for a change that waits. The plain specs answer from `src/testing/desk-conversation.ts`, typed by the
+contract; the screenshots and the pact use the recordings.
 
 The nodes menu (`app-nodes-menu`, `patterns/system/nodes-menu/`, qits-3963) reads qits-system's
 `getTargetsUsage` (`TARGETS_USAGE`, interaction `show-nodes-usage`) from the start, since its icon's

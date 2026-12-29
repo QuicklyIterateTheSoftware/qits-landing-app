@@ -241,6 +241,18 @@ export const INTERACTIONS = {
    */
   'show-project-desk': 'The Desk page lists the delivery desk’s trigger messages, newest first',
   /**
+   * `desk-conversation.ts` via `DESK_CONVERSATION` (qits-5859): the harness, the conversation and the
+   * state of the desk, and what a new one waits for; read again every few seconds while one waits.
+   */
+  'show-desk-conversation': 'The Desk page shows what the desk runs and what a new desk waits for',
+  /** `desk-conversation.ts` via `DESK_HARNESS_CHOOSE` (qits-5859): it ends nothing. */
+  'choose-desk-harness': 'Choosing a harness on the Desk page sets what the next new desk runs',
+  /** `desk-conversation.ts` via `DESK_CONVERSATION_NEW` (qits-5859): at once with `force`. */
+  'start-new-desk':
+    'New desk on the Desk page replaces the desk’s conversation once nothing is interrupted, New desk now at once',
+  /** `desk-conversation.ts` via `DESK_CONVERSATION_KEEP` (qits-5859). */
+  'keep-desk': 'Keep this desk on the Desk page takes the request for a new one back',
+  /**
    * `observability-logs.page.ts` via `TELEMETRY_SOURCES` (qits-2313): the Observability section's
    * source picker lists the telemetry buffer's platform services, with counts and reach.
    */

@@ -338,6 +338,30 @@
   "src/app/routes/desk/desk.page.browser.spec.ts": [
     {
       "provider": "qits-projects-goservice",
+      "state": "a desk in a conversation",
+      "operationId": "getFrontDeskConversation",
+      "route": "desk"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a desk whose chosen harness is not signed in",
+      "operationId": "getFrontDeskConversation",
+      "route": "desk"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a desk whose conversation is to be replaced",
+      "operationId": "getFrontDeskConversation",
+      "route": "desk"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a desk whose conversation is to end at once",
+      "operationId": "getFrontDeskConversation",
+      "route": "desk"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
       "route": "desk"
