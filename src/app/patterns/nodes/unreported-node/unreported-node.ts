@@ -20,7 +20,7 @@ import type { NodeSwarmRole } from '$core/nodes/nodes.consumes';
   host: { class: 'block' },
   template: `
     <p
-      class="m-0 rounded-md border border-warning-line bg-warning-soft px-3 py-2 text-sm text-warning-strong"
+      class="m-0 rounded-md border border-warning-line bg-warning-soft px-3 py-2 text-sm wrap-anywhere text-warning-strong"
       role="status"
       [qitsEntity]="node()"
       entityKey="target"

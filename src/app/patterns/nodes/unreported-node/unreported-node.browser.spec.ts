@@ -10,19 +10,30 @@ import { UnreportedNode } from './unreported-node';
  * input, not an answer: no recorded list has a node in a swarm.
  */
 describe('UnreportedNode (screenshots)', () => {
-  it('open-unreported-node node: names the node, which opens its page', async () => {
+  function render(target: string): HTMLElement {
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: 'nodes/:node', children: [] }])],
     });
     const fixture = TestBed.createComponent(UnreportedNode);
-    fixture.componentRef.setInput('node', {
-      target: 'nas',
-      capabilities: { dockerSwarm: 'worker' },
-    });
+    fixture.componentRef.setInput('node', { target, capabilities: { dockerSwarm: 'worker' } });
     fixture.componentRef.setInput('read', { operation: NODE_SWARM_ROLES });
     const element = fixture.nativeElement as HTMLElement;
     element.style.cssText = 'width: min(40rem, 100vw); padding: 1rem';
     fixture.detectChanges();
+    return element;
+  }
+
+  afterEach(() => page.viewport(800, 600));
+
+  it('breaks the longest name without hyphens on a phone (qits-5893)', async () => {
+    await page.viewport(390, 844);
+    const element = render('n'.repeat(63));
+    expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth);
+    expect(element.querySelector('a')!.getBoundingClientRect().right).toBeLessThanOrEqual(390);
+  });
+
+  it('open-unreported-node node: names the node, which opens its page', async () => {
+    const element = render('nas');
     const locator = page.elementLocator(element);
     await expect
       .element(locator)

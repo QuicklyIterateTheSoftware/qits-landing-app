@@ -109,6 +109,12 @@ describe('NodeServicePage', () => {
     );
   });
 
+  it('says that a service has no memory limit (qits-5893)', async () => {
+    // Derived: every recorded service with an image has a limit.
+    await open(HEALTHY, { ...nodesGoldenMaster(HEALTHY, 'getService'), memoryMb: null });
+    expect(text('[data-memory]')).toBe('no limit');
+  });
+
   it('lists each task with its node, state and health', async () => {
     await open(ROLLED_BACK);
     const tasks = [...element().querySelectorAll('[data-task]')].map((row) =>
