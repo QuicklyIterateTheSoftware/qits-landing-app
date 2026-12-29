@@ -1,5 +1,5 @@
 import type { WorkNode } from './work-tree';
-import { movable, reorderAnchor } from './work-reorder';
+import { movable, reorderAnchor, workAnchor } from './work-reorder';
 
 /** The anchor a drop sends, and which nodes can be dragged (qits-753): pure functions. */
 describe('reorderAnchor', () => {
@@ -23,6 +23,26 @@ describe('reorderAnchor', () => {
     expect(reorderAnchor(ids, { from: 0, to: 4 })).toBeUndefined();
     expect(reorderAnchor(ids, { from: -1, to: 0 })).toBeUndefined();
     expect(reorderAnchor(['a'], { from: 0, to: 0 })).toBeUndefined();
+  });
+});
+
+describe('workAnchor, in a list of several projects (qits-5892)', () => {
+  const nodes = ['qits-1', 'nodes-1', 'nodes-2', 'qits-2', 'qits-3'].map(
+    (qualifiedId) =>
+      ({ entry: { qualifiedId, projectSlug: qualifiedId.split('-')[0] } }) as WorkNode,
+  );
+
+  it('anchors to the neighbour of the item’s own project, whichever side it is on', () => {
+    expect(workAnchor(nodes, { from: 4, to: 0 })).toEqual({ above: 'qits-1' });
+    expect(workAnchor(nodes, { from: 4, to: 1 })).toEqual({ below: 'qits-1' });
+    expect(workAnchor(nodes, { from: 0, to: 3 })).toEqual({ above: 'qits-3' });
+    expect(workAnchor(nodes, { from: 2, to: 1 })).toEqual({ above: 'nodes-1' });
+  });
+
+  it('offers no drop between items of other projects, or one that leaves the own order as it is', () => {
+    expect(workAnchor(nodes, { from: 4, to: 2 })).toBeUndefined();
+    expect(workAnchor(nodes, { from: 1, to: 4 })).toBeUndefined();
+    expect(workAnchor(nodes, { from: 1, to: 0 })).toBeUndefined();
   });
 });
 

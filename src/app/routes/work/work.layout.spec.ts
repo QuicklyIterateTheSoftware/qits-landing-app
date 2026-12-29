@@ -125,6 +125,84 @@ describe('WorkLayout', () => {
     return { harness, links, counts, answered };
   }
 
+  /** The section at `address`, its own reads answered; the work's are left to the spec. */
+  async function at(address: string, projects = list) {
+    const harness = await RouterTestingHarness.create();
+    const navigated = harness.navigateByUrl(address);
+    await settle();
+    http.expectOne('/projects/api/projects').flush(projects);
+    await navigated;
+    http.expectOne(OPEN_WORKSPACES).flush(workspacesGoldenMaster(BOUND, 'listOpenWorkspaces'));
+    const turn = async () => {
+      TestBed.tick();
+      await settle();
+      TestBed.tick();
+      await settle();
+      harness.fixture.detectChanges();
+    };
+    await turn();
+    return { harness, element: harness.routeNativeElement as HTMLElement, turn };
+  }
+  /** Every open request but the ones above, as sent. */
+  const sent = () => http.match(() => true).map((read) => read.request.urlWithParams);
+
+  describe('of which projects (qits-5892)', () => {
+    const two = goldenMaster('two projects exist', 'listProjects');
+    const [a, b]: string[] = two.entries
+      .map((entry: { project: { slug: string } }) => entry.project.slug)
+      .sort();
+    /** The queries of the four reads, `project` as sent. */
+    const queries = (urls: readonly string[]) =>
+      urls
+        .filter((url) => url.startsWith('/projects/api/work?'))
+        .map((url) => new URL(url, 'http://app').searchParams)
+        .map((query) => [query.get('order'), query.getAll('project')]);
+
+    it('reads all projects at once with none chosen, one request per list', async () => {
+      await at('/work/acceptance', two);
+      const urls = sent();
+      expect(queries(urls)).toEqual(Array(4).fill(['tree', []]));
+      expect(urls.filter((url) => url.startsWith('/projects/api/work/orphaned'))).toEqual([
+        '/projects/api/work/orphaned',
+      ]);
+      expect(urls).toHaveLength(5);
+    });
+
+    it('reads two chosen projects in the same requests, both named in each', async () => {
+      await at(`/work/acceptance?project=${b}&project=${a}`, two);
+      const urls = sent();
+      expect(queries(urls)).toEqual(Array(4).fill(['tree', [a, b]]));
+      expect(urls.filter((url) => url.startsWith('/projects/api/work/orphaned'))).toEqual([
+        `/projects/api/work/orphaned?project=${a}&project=${b}`,
+      ]);
+      expect(urls).toHaveLength(5);
+    });
+
+    it('keeps the choice from tab to tab, and reads nothing again', async () => {
+      const { element, turn } = await at(`/work/acceptance?project=${a}&project=${b}`, two);
+      flushProjectWork(
+        http,
+        `${a},${b}`,
+        goldenMaster('a project with no work', 'listProjectWork'),
+      );
+      sent();
+      await turn();
+      const schedule = [...element.querySelectorAll<HTMLAnchorElement>('nav a')].find((link) =>
+        link.textContent?.includes('Schedule'),
+      )!;
+      schedule.click();
+      await turn();
+      expect(TestBed.inject(Router).url).toBe(`/work/schedule?project=${a}&project=${b}`);
+      expect(sent()).toEqual([]);
+    });
+
+    it('says that an unknown project is none, and reads no work at all', async () => {
+      const { element } = await at('/work/acceptance?project=nowhere', two);
+      expect(element.textContent).toContain('There is no project “nowhere”.');
+      expect(sent()).toEqual([]);
+    });
+  });
+
   it('links the five phases in workflow order, then Orphaned and Workers, no Campaigns or Milestones, and marks the current one', async () => {
     const { links, answered } = await shown('acceptance');
     await answered('a project with no work');
@@ -417,9 +495,7 @@ describe('WorkLayout', () => {
         payload: JSON.stringify({ projectId: project.slug, projectSlug: project.slug }),
       } as DomainEvent);
       await new Promise((resolve) => setTimeout(resolve, WORK_REFRESH_DEBOUNCE_MS + 50));
-      http
-        .expectOne(`/projects/api/work/orphaned?project=${project.slug}`)
-        .flush({ entities: [] });
+      http.expectOne(`/projects/api/work/orphaned?project=${project.slug}`).flush({ entities: [] });
       await answer(harness, {
         entities: held.entities.map((e): WorkEntry =>
           e.qualifiedId === ticket

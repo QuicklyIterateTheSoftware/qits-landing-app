@@ -114,6 +114,24 @@ describe('ReleaseRequestsPage', () => {
     expect(empty(element)?.classList.contains('hidden')).toBe(true);
   });
 
+  it('lists all projects’ requests in one read, each row with its own project (qits-5892)', async () => {
+    const harness = await RouterTestingHarness.create('/releases/requests');
+    await settle();
+    http.expectOne('/projects/api/projects').flush(list);
+    const [own, other] = [listedRequest(), { ...listedRequest(), qualifiedId: 'nctrl-rr-7' }];
+    http
+      .expectOne('/release/api/release-requests')
+      .flush({ requests: [own, { ...other, projectSlug: 'nodes' }] });
+    await settle();
+    harness.fixture.detectChanges();
+    const rows = [...harness.routeNativeElement!.querySelectorAll(ROW)];
+    expect(rows.map((row) => row.querySelector('app-project-tag')?.textContent?.trim())).toEqual([
+      `Project ${own.projectSlug}`,
+      'Project nodes',
+    ]);
+    expect(rows[1].querySelector('a')?.getAttribute('href')).toBe('/releases/requests/nctrl-rr-7');
+  });
+
   it('marks a frozen request and links a queued one to the request it waits behind', async () => {
     const { element, request, answered } = await render();
     // rr-2, queued behind rr-1, then rr-1, frozen at 3 of 3 counted branches.
