@@ -775,7 +775,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     },
   );
 
-  it('opens a commit of the fold to the files it changed', async () => {
+  it.each(WIDTHS)('opens a commit of the fold to the files it changed (%s)', async (width) => {
     const { opened, view } = await shown('folded', 'commits');
     const commit = view.getByRole('button', { name: /a commit on ticket\/qits-13/ });
     await commit.click();
@@ -790,9 +790,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .flush(await goldenMaster(COMMITS, 'getCommitFileDiff', 'qits-githost'));
     await opened.settled();
     await expect.element(commit).toHaveAttribute('aria-expanded', 'true');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('commit-open', { kind: 'DATA' });
+    await shootWidth(opened.frame, 'commit-open', width);
   });
 
   it('shows a pending request: head, facts and its lifecycle', async () => {
@@ -815,52 +813,54 @@ describe('ReleaseRequestPage (screenshots)', () => {
   });
 
   // qits-3087: the deploy hold, switched on with a reason before the request releases.
-  it('set-release-deploy-hold: holds a pending request’s deploy, saying why', async () => {
-    const { opened, view } = await shown('awaitingApproval');
-    const hold = view.getByRole('region', { name: 'Deploy hold' });
-    const sent = await releaseRequestAnswer('deployHeld', 'setReleaseRequestDeployHold');
-    const { request } = await releaseRequestAnswer('awaitingApproval');
-    await hold
-      .getByRole('textbox', { name: 'Reason for switching the deploy hold' })
-      .fill('Hold it for the maintenance window.');
-    await hold.getByRole('checkbox', { name: 'Manual deployment' }).click();
-    const call = http.expectOne(releaseUrl(request, '/deploy-hold'));
-    expect(call.request.body).toEqual({
-      hold: true,
-      reason: 'Hold it for the maintenance window.',
-    });
-    call.flush(sent);
-    await opened.settled();
-    await expect.element(hold).toMatchTextContent(/switched on by a-person/);
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('deploy-held', { kind: 'DATA' });
-  });
+  it.each(WIDTHS)(
+    'set-release-deploy-hold: holds a pending request’s deploy, saying why (%s)',
+    async (width) => {
+      const { opened, view } = await shown('awaitingApproval');
+      const hold = view.getByRole('region', { name: 'Deploy hold' });
+      const sent = await releaseRequestAnswer('deployHeld', 'setReleaseRequestDeployHold');
+      const { request } = await releaseRequestAnswer('awaitingApproval');
+      await hold
+        .getByRole('textbox', { name: 'Reason for switching the deploy hold' })
+        .fill('Hold it for the maintenance window.');
+      await hold.getByRole('checkbox', { name: 'Manual deployment' }).click();
+      const call = http.expectOne(releaseUrl(request, '/deploy-hold'));
+      expect(call.request.body).toEqual({
+        hold: true,
+        reason: 'Hold it for the maintenance window.',
+      });
+      call.flush(sent);
+      await opened.settled();
+      await expect.element(hold).toMatchTextContent(/switched on by a-person/);
+      await shootWidth(opened.frame, 'deploy-held', width);
+    },
+  );
 
-  it('set-release-deploy-hold: shows who held a deploy and why, and lets it go', async () => {
-    const { request } = await releaseRequestAnswer('deployHeld');
-    const { opened, view } = await shownBare('deployHeld');
-    const hold = view.getByRole('region', { name: 'Deploy hold' });
-    await expect.element(hold).toMatchTextContent(/switched on by a-person/);
-    await expect.element(hold).toMatchTextContent('Hold it for the maintenance window.');
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('deploy-hold-on', { kind: 'DATA' });
-    await hold.getByRole('checkbox', { name: 'Manual deployment' }).click();
-    const call = http.expectOne(releaseUrl(request, '/deploy-hold'));
-    expect(call.request.body).toEqual({ hold: false });
-    call.flush(await releaseRequestAnswer('deployLetGo', 'setReleaseRequestDeployHold'));
-    await opened.settled();
-    for (const open of http.match(
-      (r) =>
-        r.url.startsWith('/projects/api/repositories/') ||
-        r.url.startsWith('/release/api/repositories/'),
-    )) {
-      open.flush(null, { status: 404, statusText: 'Not Found' });
-    }
-    await opened.settled();
-    await expect.element(hold).toMatchTextContent(/switched off by a-person/);
-  });
+  it.each(WIDTHS)(
+    'set-release-deploy-hold: shows who held a deploy and why, and lets it go (%s)',
+    async (width) => {
+      const { request } = await releaseRequestAnswer('deployHeld');
+      const { opened, view } = await shownBare('deployHeld');
+      const hold = view.getByRole('region', { name: 'Deploy hold' });
+      await expect.element(hold).toMatchTextContent(/switched on by a-person/);
+      await expect.element(hold).toMatchTextContent('Hold it for the maintenance window.');
+      await shootWidth(opened.frame, 'deploy-hold-on', width);
+      await hold.getByRole('checkbox', { name: 'Manual deployment' }).click();
+      const call = http.expectOne(releaseUrl(request, '/deploy-hold'));
+      expect(call.request.body).toEqual({ hold: false });
+      call.flush(await releaseRequestAnswer('deployLetGo', 'setReleaseRequestDeployHold'));
+      await opened.settled();
+      for (const open of http.match(
+        (r) =>
+          r.url.startsWith('/projects/api/repositories/') ||
+          r.url.startsWith('/release/api/repositories/'),
+      )) {
+        open.flush(null, { status: 404, statusText: 'Not Found' });
+      }
+      await opened.settled();
+      await expect.element(hold).toMatchTextContent(/switched off by a-person/);
+    },
+  );
 
   it('names the agents that asked, moved a source, approved and hold the deploy', async () => {
     const { opened, view } = await shown('byAgents');
