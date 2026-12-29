@@ -259,6 +259,8 @@ describe('RepositoryDependentsPage', () => {
       .flush({ requests: [] });
     await answered(opened.harness);
     const [alert] = alerts(opened.element);
-    expect(alert.textContent).toContain('Reading a repository’s dependents needs a staff role');
+    expect(alert.textContent).toContain(
+      'Reading a repository’s dependents needs a staff role: qits:admin, qits:admin-agent, qits:desk-admin, qits:desk, qits:system or qits:agent.',
+    );
   });
 });

@@ -17,9 +17,9 @@ export const TEMPLATE_NAMES: readonly string[] = [
   'commit',
 ];
 
-/** What a refused read of an admin door says: the visitor's session lacks the role. */
+/** What a refused read of an agent-configuration door says: the visitor's session lacks an allowed role. */
 export const ADMIN_ONLY =
-  'These are administrator settings. Your session does not carry qits:admin, so the store does not answer it.';
+  'Reading agent configuration needs qits:admin, qits:admin-agent, qits:desk-admin or qits:agent.';
 
 /** Whether a read or write failed because of who asks (401 or 403), not what was asked. */
 export function isForbidden(error: unknown): boolean {
@@ -49,12 +49,16 @@ export function splitTools(text: string): readonly string[] {
  * Why a write was refused, for a person: the service's own `message` when it gave one (a reserved
  * key, a URL that is not http(s), a credential key with no credential set), else by status.
  */
-export function writeRefusal(error: unknown, what: string): string {
+export function writeRefusal(
+  error: unknown,
+  what: string,
+  roles = 'qits:admin or qits:admin-agent',
+): string {
   if (error instanceof QitsApiError) {
     const message = (error.error as { message?: unknown } | null | undefined)?.message;
     if (typeof message === 'string' && message.trim()) return message.trim();
     if (error.status === 401 || error.status === 403) {
-      return `${what} was not saved: your session does not carry qits:admin.`;
+      return `${what} was not saved: your session does not carry ${roles}.`;
     }
     return `${what} was not saved: the service answered ${error.status}.`;
   }

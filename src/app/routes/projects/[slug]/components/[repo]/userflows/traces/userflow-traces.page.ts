@@ -68,7 +68,8 @@ const NO_TRACES: UserflowTraces = { traces: [], unresolved: [] };
           role="alert"
           [class.hidden]="!refusal()"
         >
-          Reading userflow traces needs a staff role: qits:admin, qits:desk or qits:agent.
+          Reading userflow traces needs a staff role: qits:admin, qits:admin-agent, qits:desk-admin,
+          qits:desk, qits:system, qits:agent or qits:ci-run.
         </p>
         <ui-load-failure
           message="This component’s userflow traces could not be read."
