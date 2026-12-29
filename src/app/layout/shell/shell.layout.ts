@@ -133,6 +133,7 @@ export type GlobalPath =
   | 'nodes'
   | 'nodes/-/add'
   | 'nodes/-/orphans'
+  | 'nodes/-/services'
   | 'public'
   | 'orchestrator/processes/:kind';
 
@@ -957,15 +958,28 @@ export class ShellLayout {
   protected readonly globalLinks = computed((): readonly GlobalLink[] => {
     if (this.selected.slug() !== undefined) return [];
     if (this.ui() === 'nodes') {
-      const { overview, add, orphans } = this.nodesPages;
-      const own = [add.url(), orphans.url()];
+      const { overview, services, add, orphans } = this.nodesPages;
+      const path = this.path();
+      const inServices = path === services.url() || path.startsWith(`${services.url()}/`);
       return [
         {
           kind: 'exit',
           label: 'Overview',
           exit: overview,
-          // The entry of a node's page too: only Add a node and Orphans are pages of their own.
-          current: own.includes(this.path()) ? null : this.path() === '/nodes' ? 'page' : 'true',
+          // The entry of a node's page too: only the other entries are pages of their own.
+          current:
+            inServices || [add.url(), orphans.url()].includes(path)
+              ? null
+              : path === '/nodes'
+                ? 'page'
+                : 'true',
+        },
+        {
+          kind: 'exit',
+          label: 'Services',
+          exit: services,
+          // The entry of a service's page too.
+          current: !inServices ? null : path === services.url() ? 'page' : 'true',
         },
         { kind: 'exit', label: 'Orphans', exit: orphans },
         { kind: 'exit', label: 'Add a node', exit: add },
@@ -1065,6 +1079,7 @@ export class ShellLayout {
   /** The pages of the Nodes UI (qits-5015), the sidebar's only entries while the page is in it. */
   private readonly nodesPages = outcomes('open-sidebar-nodes-page', {
     overview: exit('nodes'),
+    services: exit('nodes/-/services'),
     add: exit('nodes/-/add'),
     orphans: exit('nodes/-/orphans'),
   });

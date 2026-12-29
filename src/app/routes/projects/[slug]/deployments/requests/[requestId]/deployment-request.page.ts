@@ -63,6 +63,7 @@ import { refusedBy } from '$core/release-requests/release-request-writes';
 import { isMissing } from '$core/resources/resource-family';
 import { loadState } from '$core/resources/load-state';
 import { DeploymentAutoStart } from '$patterns/deployments/deployment-auto-start/deployment-auto-start';
+import { DeploymentContainer } from '$patterns/deployments/deployment-container/deployment-container';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -158,6 +159,7 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
   imports: [
     ActionButton,
     DeploymentAutoStart,
+    DeploymentContainer,
     LoadFailure,
     PageLayoutComponent,
     QitsBadge,
@@ -384,12 +386,7 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
 
                     <dt class="text-fg-muted">Container</dt>
                     <dd class="m-0">
-                      <code
-                        class="font-mono text-xs"
-                        [fieldOf]="deployment"
-                        [qitsField]="{ derived: ['containerName'] }"
-                        >{{ deployment.containerName || none }}</code
-                      >
+                      <app-deployment-container [deployment]="deployment" />
                     </dd>
 
                     <dt class="text-fg-muted">Started</dt>

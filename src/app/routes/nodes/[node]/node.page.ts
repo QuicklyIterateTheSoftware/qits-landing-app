@@ -36,6 +36,7 @@ import {
   USABLE_MEMORY,
   usableMemoryOf,
 } from '$core/nodes/node-settings';
+import { isInSwarm } from '$core/nodes/node-services';
 import { nodesRefusal, READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
 import {
   ALLOWED_PORTS_PUT,
@@ -90,6 +91,8 @@ const KINDS: Readonly<Record<string, string>> = {
  *
  * With Docker, it also shows how much of its memory each service may use (`app-node-allotments`,
  * nodes-65), which reads and polls itself. A nodes-control from before that has none.
+ *
+ * A node whose Docker is in a swarm leads to the Services page (qits-5769).
  *
  * With Docker, it also shows what its agent cleaned up (`app-node-cleanup`, qits-5497), below the
  * containers.
@@ -258,6 +261,25 @@ const KINDS: Readonly<Record<string, string>> = {
                         [applies]="shown.allotmentsApply"
                         (switched)="reload()"
                       />
+                    }
+
+                    @if (inSwarm(shown.capabilities.dockerSwarm)) {
+                      <section aria-labelledby="services-heading">
+                        <h2 id="services-heading" class="m-0 mb-1 text-base font-semibold">
+                          Services
+                        </h2>
+                        <p
+                          class="m-0 text-sm text-fg-soft"
+                          [fieldOf]="shown"
+                          [qitsField]="{ derived: ['capabilities.dockerSwarm'] }"
+                          data-in-swarm
+                        >
+                          It is one of the machines of a Docker swarm.
+                          <a class="text-accent" [qitsExit]="leaving.services"
+                            >See the services of the swarms</a
+                          >
+                        </p>
+                      </section>
                     }
 
                     <app-node-containers [node]="name()" />
@@ -495,9 +517,11 @@ export class NodePage {
   protected readonly resources = inject(NodeResourcesRead);
   protected readonly subnets = inject(NodeSubnetsRead);
 
+  protected readonly inSwarm = isInSwarm;
   protected readonly leaving = outcomes('leave-node', {
     overview: exit('nodes'),
     add: exit('nodes/-/add'),
+    services: exit('nodes/-/services'),
   });
 
   /** The node's name in the URL. */

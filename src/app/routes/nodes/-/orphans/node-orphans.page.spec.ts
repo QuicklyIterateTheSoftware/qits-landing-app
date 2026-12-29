@@ -2,6 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
+import { filter, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../../testing/golden-masters';
@@ -12,14 +14,21 @@ const GIVEN_UP = 'a container that was given up, asked by an admin';
 const ORPHAN = 'an orphan that nobody gave up, asked by an admin';
 const DOCKER = 'a node with Docker, asked by an admin';
 const NO_CONTAINER = 'no such container, asked by an admin';
+const SERVICE = 'a service that nobody requested, asked by an admin';
+const AWAY = 'a healthy service in a swarm that is away, asked by an admin';
+const NO_SERVICES = 'a swarm without services, asked by an admin';
 const API = '/nodes/api';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 describe('NodeOrphansPage', () => {
   let http: HttpTestingController;
+  let events: Subject<QitsDomainEvent>;
   let fixture: ComponentFixture<NodeOrphansPage>;
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    vi.useRealTimers();
+    http.verify();
+  });
 
   const element = () => fixture.nativeElement as HTMLElement;
   const text = (selector: string) =>
@@ -47,8 +56,16 @@ describe('NodeOrphansPage', () => {
   }
 
   async function open(answer: object | null, status = 200) {
+    events = new Subject();
     TestBed.configureTestingModule({
       providers: [
+        {
+          provide: QITS_DOMAIN_EVENTS,
+          useValue: {
+            on: (names: readonly string[]) =>
+              events.pipe(filter(({ name }) => names.includes(name ?? ''))),
+          },
+        },
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([{ path: '**', children: [] }]),
@@ -125,5 +142,88 @@ describe('NodeOrphansPage', () => {
     await redraw();
     await list([]);
     expect(text('[data-orphan-refusal]')).toBe('This orphan is gone already.');
+  });
+
+  /** The recorded orphaned service, which runs. */
+  const service = () => nodesGoldenMaster(SERVICE, 'listOrphans')[0];
+  const SERVICE_URL = () => `${API}/orphans/laptop/service/${service().id}`;
+  const removeButton = () =>
+    [...element().querySelectorAll('button')].find((each) =>
+      /^Remove it/.test(each.textContent!.trim()),
+    )!;
+  const type = async (value: string) => {
+    const input = element().querySelector<HTMLInputElement>('[data-service-question] input')!;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    await redraw();
+  };
+
+  it('says of an orphaned service that its volumes and networks stay', async () => {
+    await open(nodesGoldenMaster(SERVICE, 'listOrphans'));
+    expect(text('[data-orphan]')).toContain('service dev-example');
+    await press('Remove…');
+    expect(text('[data-service-question] [role="status"]')).toBe(
+      'The service stops and is removed. Its volumes and networks stay. It is running now.',
+    );
+    expect(text('[data-service-question]')).toContain(
+      'If the control service has lost its data, the consumer can request the service again. Then do not remove it.',
+    );
+    expect(text('[data-service-question]')).not.toContain('lost for ever');
+  });
+
+  it('removes a service that runs only once its name is typed', async () => {
+    await open(nodesGoldenMaster(SERVICE, 'listOrphans'));
+    await press('Remove…');
+    expect(removeButton().disabled).toBe(true);
+    await type('dev-exampl');
+    expect(removeButton().disabled).toBe(true);
+    element()
+      .querySelector('[data-service-question]')!
+      .dispatchEvent(new Event('submit', { cancelable: true }));
+    await redraw();
+    http.expectNone(SERVICE_URL());
+    await type('dev-example');
+    expect(removeButton().disabled).toBe(false);
+    await press('Remove it');
+    http.expectOne(SERVICE_URL()).flush(nodesGoldenMaster(SERVICE, 'removeOrphan'));
+    await redraw();
+    await list([nodesGoldenMaster(SERVICE, 'removeOrphan')]);
+    http.expectOne(`${API}/swarms`).flush(nodesGoldenMaster(NO_SERVICES, 'listSwarms'));
+    await redraw();
+    expect(text('[data-orphan]')).toContain('removing');
+    expect(element().querySelector('[data-waits]')).toBeNull();
+  });
+
+  it('asks for no name when the service does not run', async () => {
+    // Derived: the recorded orphan runs.
+    await open([{ ...service(), state: 'stopped' }]);
+    await press('Remove…');
+    expect(element().querySelector('[data-service-question] input')).toBeNull();
+    expect(text('[data-service-question] [role="status"]')).not.toContain('running now');
+    expect(removeButton().disabled).toBe(false);
+  });
+
+  it('says that a removal waits while the manager does not answer', async () => {
+    await open([nodesGoldenMaster(SERVICE, 'removeOrphan')]);
+    http.expectOne(`${API}/swarms`).flush(nodesGoldenMaster(AWAY, 'listSwarms'));
+    await redraw();
+    expect(text('[data-waits]')).toBe(
+      'It waits for laptop, the manager of its swarm, which does not answer.',
+    );
+  });
+
+  it('reads again every 5 s while one is being removed, every 15 s otherwise', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    await open([nodesGoldenMaster(GIVEN_UP, 'removeOrphan')]);
+    vi.advanceTimersByTime(5_000);
+    await redraw();
+    await list(nodesGoldenMaster(ORPHAN, 'listOrphans'));
+    vi.advanceTimersByTime(5_000);
+    await redraw();
+    http.expectNone(`${API}/orphans`);
+    vi.advanceTimersByTime(10_000);
+    await redraw();
+    await list([]);
+    expect(element().textContent).toContain('No node has an orphan.');
   });
 });

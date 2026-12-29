@@ -16,7 +16,13 @@ import type {
   ContainerInspect,
   NodeCleanupAnswer,
   NodeDetails,
+  NodeSwarmRole,
   OrphanEntry,
+  ServiceDetails,
+  ServiceEntry,
+  ServiceName,
+  ServiceResultEntry,
+  SwarmEntry,
 } from './nodes.consumes';
 import type { NodeResourcesEntry } from './nodes.consumes';
 import type { DeviceEntranceEntry, DeviceEntry } from './nodes.consumes';
@@ -52,13 +58,20 @@ import {
   NODE_REMOVE,
   NODE_RESOURCES,
   NODE_SWARM_CREATE,
+  NODE_SWARM_ROLES,
   ORPHAN_LIST,
   ORPHAN_REMOVE,
   PUBLIC_ADDRESSES_PUT,
+  SERVICE_LIST,
+  SERVICE_NAMES,
+  SERVICE_READ,
+  SERVICE_RESULTS,
   SUBNET_LIST,
   SUGGESTION_ACCEPT,
   SUGGESTION_DISMISS,
   SUGGESTION_LIST,
+  SWARM_LIST,
+  SWARM_STATES,
   SWARM_SUBNET_PUT,
   USABLE_MEMORY_DELETE,
   USABLE_MEMORY_PUT,
@@ -84,6 +97,9 @@ import {
  *
  * The subnets and the switch to a swarm of qits-5336 (contract §18): every refusal that nodes-control
  * recorded for the two writes, those of `subnet-conflict` with their conflicts.
+ *
+ * The swarm services of qits-5769 (contract §16): the swarms and the services in the states that the
+ * Services page and a service's page tell apart, and the removal of an orphaned one.
  *
  * The devices of qits-5348 (contract §21), for the Network access page: the list with the removed ones,
  * the entrance on and off, and every refusal of an add that the page says in the service's words.
@@ -150,11 +166,37 @@ const NETWORK_FULL = 'as many devices as there can be, asked by a person';
 const WRONG_DEVICE = 'devices, asked by an admin with wrong values';
 const PEOPLE_ONLY = 'devices, asked by an agent of the platform';
 
+const NO_SERVICES = 'a swarm without services, asked by an admin';
+const HEALTHY_SERVICE = 'a healthy service, asked by an admin';
+const AWAY_SWARM = 'a healthy service in a swarm that is away, asked by an admin';
+const UNMANAGED = 'a service that nobody has taken over, asked by an admin';
+const NO_SWARM = 'no such swarm, asked by an admin';
+const UPDATING = 'a service that is being updated, asked by an admin';
+const ROLLED_BACK = 'a service that was rolled back, asked by an admin';
+const TAKEN_OVER = 'a service that was taken over, asked by an admin';
+const TAKING_OVER = 'a service that is being taken over, asked by an admin';
+const TAKEOVER_FAILED = 'a service whose takeover failed, asked by an admin';
+const IMAGE_MISSING = 'a service whose image is missing, asked by an admin';
+const KEPT_TASKS = 'a service whose tasks were kept, asked by an admin';
+const STOPPED_SERVICE = 'a stopped service, asked by an admin';
+const PUT_BACK = 'a service whose version before was put back, asked by an admin';
+const NO_SERVICE = 'no such service, asked by an admin';
+const SERVICE_ORPHAN = 'a service that nobody requested, asked by an admin';
+const SERVICE_STRANGER = 'services, asked by somebody without a role';
+
 /** Whose answers lack what a node or a person does not have; those fields are bound in another state. */
 const PARTLY_RECORDED = new Set(
-  [NODE_CLEANUP, SUBNET_LIST, SWARM_SUBNET_PUT, DEVICE_LIST, DEVICE_ENTRANCE].map(
-    ({ operationId }) => operationId,
-  ),
+  [
+    NODE_CLEANUP,
+    SUBNET_LIST,
+    SWARM_SUBNET_PUT,
+    DEVICE_LIST,
+    DEVICE_ENTRANCE,
+    SERVICE_LIST,
+    SERVICE_READ,
+    SERVICE_RESULTS,
+    SWARM_LIST,
+  ].map(({ operationId }) => operationId),
 );
 
 type AnyOperation = QitsOperationIdentity & {
@@ -185,6 +227,8 @@ function paramsOf(op: AnyOperation, state: string) {
   // An orphan's kind is written into the recorded path: `/orphans/{node}/volume/{orphan}`.
   const kind = /\/orphans\/\{node\}\/([a-z]+)\//.exec(recorded.path)?.[1];
   // The page always asks for the removed ones too, which one state recorded.
+  if (op === SERVICE_READ || op === SERVICE_RESULTS) return { path: { service } };
+  if (op.operationId === 'listServices' || op.operationId === 'listSwarms') return {};
   if (op === DEVICE_LIST) return recorded.query['removed'] ? { query: { removed: true } } : {};
   if (op === DEVICE_ENTRANCE) return {};
   if (op === DEVICE_CREATE) return { body: recorded.body };
@@ -692,6 +736,144 @@ const CASES: readonly Case[] = [
     state: CONTAINER_STRANGER,
     interaction: 'show-node-orphans',
     refused: [403, null],
+  },
+  {
+    op: ORPHAN_LIST,
+    state: SERVICE_ORPHAN,
+    interaction: 'show-node-orphans',
+    answers: ([orphan]: OrphanEntry[]) => {
+      expect(orphan.kind).toBe('service');
+      expect(orphan.state).toBe('running');
+    },
+  },
+  {
+    op: ORPHAN_REMOVE,
+    state: SERVICE_ORPHAN,
+    interaction: 'remove-node-orphan',
+    answers: (orphan: { state: string }) => expect(orphan.state).toBe('removing'),
+  },
+  {
+    op: NODE_SWARM_ROLES,
+    state: NODES,
+    interaction: 'list-node-services',
+    answers: (nodes: NodeSwarmRole[]) => expect(nodes).toHaveLength(3),
+  },
+  ...[NO_SERVICES, AWAY_SWARM, UNMANAGED].map((state): Case => ({
+    op: SWARM_LIST,
+    state,
+    interaction: 'list-node-services',
+    answers: ([swarm]: SwarmEntry[]) => {
+      expect(swarm.actingManager?.target).toBe('laptop');
+      expect(swarm.away).toBe(state === AWAY_SWARM);
+      expect(swarm.unmanaged).toHaveLength(state === UNMANAGED ? 1 : 0);
+    },
+  })),
+  {
+    op: SWARM_LIST,
+    state: NO_SWARM,
+    interaction: 'list-node-services',
+    answers: (swarms: unknown[]) => expect(swarms).toEqual([]),
+  },
+  {
+    op: SWARM_LIST,
+    state: SERVICE_STRANGER,
+    interaction: 'list-node-services',
+    refused: [403, null],
+  },
+  ...[HEALTHY_SERVICE, AWAY_SWARM].map((state): Case => ({
+    op: SWARM_STATES,
+    state,
+    interaction: 'show-node-service',
+    answers: ([swarm]: { away: boolean }[]) => expect(swarm.away).toBe(state === AWAY_SWARM),
+  })),
+  {
+    op: SERVICE_LIST,
+    state: NO_SERVICES,
+    interaction: 'list-node-services',
+    answers: (services: unknown[]) => expect(services).toEqual([]),
+  },
+  ...(
+    [
+      [UPDATING, 'updating', 'pending'],
+      [ROLLED_BACK, 'running', 'rolled-back'],
+      [TAKEN_OVER, 'running', 'healthy'],
+      [AWAY_SWARM, 'swarm-away', 'healthy'],
+    ] as const
+  ).map(([state, stands, outcome]): Case => ({
+    op: SERVICE_LIST,
+    state,
+    interaction: 'list-node-services',
+    answers: ([service]: ServiceEntry[]) => {
+      expect(service.state).toBe(stands);
+      expect(service.result?.outcome).toBe(outcome);
+    },
+  })),
+  {
+    op: SERVICE_LIST,
+    state: SERVICE_STRANGER,
+    interaction: 'list-node-services',
+    refused: [403, null],
+  },
+  {
+    op: SERVICE_NAMES,
+    state: TAKEN_OVER,
+    interaction: 'find-deployed-services',
+    answers: ([service]: ServiceName[]) =>
+      expect(service).toMatchObject({ name: 'dev-example', consumer: 'qits-deployments' }),
+  },
+  {
+    op: SERVICE_NAMES,
+    state: NO_SERVICES,
+    interaction: 'find-deployed-services',
+    answers: (services: unknown[]) => expect(services).toEqual([]),
+  },
+  ...(
+    [
+      [HEALTHY_SERVICE, 'running', 'healthy'],
+      [UPDATING, 'updating', 'pending'],
+      [ROLLED_BACK, 'running', 'rolled-back'],
+      [IMAGE_MISSING, 'gone', 'failed'],
+      [KEPT_TASKS, 'running', 'healthy'],
+      [STOPPED_SERVICE, 'stopped', 'healthy'],
+      [TAKING_OVER, 'waiting', 'pending'],
+      [TAKEN_OVER, 'running', 'healthy'],
+      [TAKEOVER_FAILED, 'gone', 'failed'],
+      [AWAY_SWARM, 'swarm-away', 'healthy'],
+      [PUT_BACK, 'running', 'healthy'],
+    ] as const
+  ).map(([state, stands, outcome]): Case => ({
+    op: SERVICE_READ,
+    state,
+    interaction: 'show-node-service',
+    answers: (service: ServiceDetails) => {
+      expect(service.state).toBe(stands);
+      expect(service.result?.outcome).toBe(outcome);
+    },
+  })),
+  {
+    op: SERVICE_READ,
+    state: NO_SERVICE,
+    interaction: 'show-node-service',
+    refused: [404, 'unknown-service'],
+  },
+  {
+    op: SERVICE_READ,
+    state: SERVICE_STRANGER,
+    interaction: 'show-node-service',
+    refused: [403, null],
+  },
+  ...[HEALTHY_SERVICE, PUT_BACK].map((state): Case => ({
+    op: SERVICE_RESULTS,
+    state,
+    interaction: 'show-node-service-results',
+    answers: (results: ServiceResultEntry[]) =>
+      expect(results).toHaveLength(state === PUT_BACK ? 3 : 1),
+  })),
+  {
+    op: SERVICE_RESULTS,
+    state: NO_SERVICE,
+    interaction: 'show-node-service-results',
+    refused: [404, 'unknown-service'],
   },
   {
     op: ORPHAN_REMOVE,

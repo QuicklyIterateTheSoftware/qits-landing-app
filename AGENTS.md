@@ -65,7 +65,10 @@ bar's nodes menu is on a visible page (`USAGE_POLL_MS`), and the process run on 
 it is RUNNING and the page visible (`PROCESS_RUN_POLL_MS`), and a target's preparer, every 5 s while its block is on a visible page
 (`PREPARERS_EVERY_MS`): the project streams tell nothing of a target; and what the leases move, on the Targets page and in
 the open nodes menu (`TARGETS_POLL_MS`); and what a change to a new desk waits for, every 5 s while one is
-open and the Desk page visible (`DESK_CHANGE_POLL_MS`, qits-5859). All ask again only after the last
+open and the Desk page visible (`DESK_CHANGE_POLL_MS`, qits-5859); and the services in the Docker swarms
+of the nodes, with the orphans, read again every 15 s while their page is visible and every 5 s while a
+change or a removal is under way (`pollServices`, `SERVICES_POLL_MS`, `SERVICES_BUSY_POLL_MS`,
+`core/nodes/poll-services.ts`, qits-5769), as nodes-control announces neither. All ask again only after the last
 answer, and at once when the tab is shown again. A subscriber narrows by
 event name and by the ids the payload names (`payloadIds`: project, request, run, work
 item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project
@@ -732,7 +735,7 @@ same. The shell draws three sidebars, and one page replaces one of them:
 | project (project sidebar)                                   | every `/projects/<slug>/**` page outside a repository (Work, Ideas, Releases, Deployments, Setup, …)                 | `Qits › <project>`                       |
 | repository (repository sidebar, qits-2492)                  | `/projects/<slug>/components/<repo>/**`                                                                              | `Qits › <project> › <repo>`              |
 | UI builder (its own navigation, `SidebarOutlet`, qits-2493) | `…/components/<repo>/ui-builder`                                                                                     | `Qits › <project> › <repo> › UI Builder` |
-| Nodes (its own sidebar, qits-5015)                          | `/nodes`, `/nodes/-/add`, `/nodes/-/orphans`                                                                         | `Nodes`                                  |
+| Nodes (its own sidebar, qits-5015)                          | `/nodes`, `/nodes/-/add`, `/nodes/-/services/**`, `/nodes/-/orphans`                                                 | `Nodes`                                  |
 | Nodes, one node                                             | `/nodes/<node>`                                                                                                      | `Nodes › <node>`                         |
 
 Every crumb but the last links its layer's landing page through `follow-breadcrumb`, which has
@@ -756,7 +759,7 @@ of them: Qits (home), Nodes (`/nodes`) and Public (`/public`). `layout/shell/pla
 (`UiEntry`, `ui/components/breadcrumbs/`) is a route of this app or, with kind `external`, an
 application at its own address, left for through an `external(...)` outcome (none yet). Another
 application is another entry there with its outcome in `switch-ui`. `uiAt(url)` says which UI a URL is
-in. A UI of its own brings its own sidebar: in Nodes the shell lists only Overview, Orphans and Add a node
+in. A UI of its own brings its own sidebar: in Nodes the shell lists only Overview, Services, Orphans and Add a node
 (`open-sidebar-nodes-page`) and the theme, in Public only Overview (`open-sidebar-public-page`) and
 the theme. Below 768px, where crumbs replace the brand, the "…" menu
 lists the UIs below the path.
@@ -837,11 +840,35 @@ and shows it as it is in a collapsible block. The Orphans page (`/nodes/-/orphan
 the sidebar's Orphans and the overview's button) lists `ORPHAN_LIST`: node (linking its page), kind,
 name, size, last consumer, since, when it goes by itself (`never` for a null `deleteAt`) and state,
 each with Remove (asked first; `ORPHAN_REMOVE` by node, kind and id). The writes are an administrator's:
-a 403 says which roles (`EDIT_FORBIDDEN`), a `no-space` start nodes-control's own words. No event
-announces a container or an orphan: Refresh and each write read again, nothing polls. nodes-control
+a 403 says which roles (`EDIT_FORBIDDEN`), a `no-space` start nodes-control's own words. An orphan may
+be a swarm service too (qits-5769): the question says that its volumes and networks stay, whoever
+removes one that still runs types its name first (an owner's decision), and a removal waits, in words,
+while the manager of its swarm does not answer. No event announces a container or an orphan: Refresh
+and each write read again, and the Orphans page polls (`pollServices`). nodes-control
 records the containers of a known node only as asked with `consumer` too, so the pact binds
 `listContainers` by its 403 and 404 alone, the plain specs derive their rows from that recording, and
 no screenshot shows a node with containers until nodes-control records `?node=` alone.
+
+The services in the Docker swarms of the nodes (qits-5769, nodes-control's contract §16) are at
+`/nodes/-/services` (`NodeServicesPage`), a block for each swarm (`app-swarm-services`, titled by its
+acting manager, as Docker names a swarm by an id alone): its machines, the services that nodes-control
+runs in it (`SERVICE_LIST`, `SWARM_LIST`), those it has not taken over (`unmanaged`, linking the swarm's
+old page `/system/swarm/services/<name>`), and how many are orphans, with the way to that page. A
+service is addressed by its id, `/nodes/-/services/<id>` (`NodeServicePage`): its state, what became of
+its last change with the failed tasks and the end of their output (`app-service-result`), its tasks,
+and, folded, the earlier changes (`SERVICE_RESULTS`, read when opened), the environment with the names of
+its secrets, and Docker's inspect document. `core/nodes/node-services.ts` has the words and the colours: a
+result that was rolled back or failed is red although the service runs. Both pages only show; removing an
+orphan is the one write. A swarm that is away hides nothing: a warning names the manager, and each
+service says the state from before. A node that says it is in a swarm that nobody reports is named on the
+list (`unreportedNodes`). Both pages poll (`pollServices`) and follow `SERVICE_EVENTS`.
+A service of the consumer `qits-deployments` leads to its component and its project's deployment requests
+(`app-service-links`, `serviceApplication`). The other way, the container of a deployment request and the
+deployment on a component's tile open the service's page when nodes-control has one of that name
+(`app-deployment-container`, `deployedServices`), and the swarm's old page when it has none or does not
+answer. No recording of qits-deployments names a service of nodes-control's recordings, so the pages'
+plain specs derive one, and the components' browser specs (`app-service-links`, `app-deployment-container`,
+`app-unreported-node`) shoot and follow these links with a name or a node as their input.
 
 The clean-up of a node (qits-5497, nodes-control's contract §20.4): below its containers, and so only once
 its agent has reported Docker, `app-node-cleanup` shows what the agent removed in the last 30 days and how

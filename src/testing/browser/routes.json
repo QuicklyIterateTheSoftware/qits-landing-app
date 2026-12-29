@@ -796,6 +796,12 @@
     },
     {
       "provider": "nodes-control-goservice",
+      "state": "a service that nobody requested, asked by an admin",
+      "operationId": "listOrphans",
+      "route": "nodes/-/orphans"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "an orphan that nobody gave up, asked by an admin",
       "operationId": "listOrphans",
       "route": "nodes/-/orphans"
@@ -817,6 +823,214 @@
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "nodes/-/orphans"
+    }
+  ],
+  "src/app/routes/nodes/-/services/[service]/node-service.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a healthy service in a swarm that is away, asked by an admin",
+      "operationId": "getService",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a healthy service in a swarm that is away, asked by an admin",
+      "operationId": "listSwarms",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a healthy service, asked by an admin",
+      "operationId": "getService",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a healthy service, asked by an admin",
+      "operationId": "listSwarms",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service that is being taken over, asked by an admin",
+      "operationId": "getService",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service that is being updated, asked by an admin",
+      "operationId": "getService",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service that was rolled back, asked by an admin",
+      "operationId": "getService",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service that was taken over, asked by an admin",
+      "operationId": "getService",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service whose image is missing, asked by an admin",
+      "operationId": "getService",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service whose takeover failed, asked by an admin",
+      "operationId": "getService",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service whose tasks were kept, asked by an admin",
+      "operationId": "getService",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service whose version before was put back, asked by an admin",
+      "operationId": "getService",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service whose version before was put back, asked by an admin",
+      "operationId": "listServiceResults",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a stopped service, asked by an admin",
+      "operationId": "getService",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "an application running in an environment",
+      "operationId": "listApplications",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "the deployments of an environment asked for by its name",
+      "operationId": "listDeployments",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "nodes/-/services/:service"
+    }
+  ],
+  "src/app/routes/nodes/-/services/node-services.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a healthy service in a swarm that is away, asked by an admin",
+      "operationId": "listServices",
+      "route": "nodes/-/services"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a healthy service in a swarm that is away, asked by an admin",
+      "operationId": "listSwarms",
+      "route": "nodes/-/services"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node with Docker, asked by an admin",
+      "operationId": "listOrphans",
+      "route": "nodes/-/services"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service that is being updated, asked by an admin",
+      "operationId": "listServices",
+      "route": "nodes/-/services"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service that nobody has taken over, asked by an admin",
+      "operationId": "listSwarms",
+      "route": "nodes/-/services"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service that nobody requested, asked by an admin",
+      "operationId": "listOrphans",
+      "route": "nodes/-/services"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service that was rolled back, asked by an admin",
+      "operationId": "listServices",
+      "route": "nodes/-/services"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service that was taken over, asked by an admin",
+      "operationId": "listServices",
+      "route": "nodes/-/services"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a swarm without services, asked by an admin",
+      "operationId": "listServices",
+      "route": "nodes/-/services"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a swarm without services, asked by an admin",
+      "operationId": "listSwarms",
+      "route": "nodes/-/services"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "no such swarm, asked by an admin",
+      "operationId": "listSwarms",
+      "route": "nodes/-/services"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "nodes, asked by an admin",
+      "operationId": "listNodes",
+      "route": "nodes/-/services"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "nodes/-/services"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "nodes/-/services"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "nodes/-/services"
     }
   ],
   "src/app/routes/nodes/[node]/node.page.browser.spec.ts": [
@@ -842,6 +1056,12 @@
       "provider": "nodes-control-goservice",
       "state": "a node with a subnet for a swarm, asked by an admin",
       "operationId": "listSubnets",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node with allotments, asked by an admin",
+      "operationId": "putAllotmentsState",
       "route": "nodes/:node"
     },
     {
@@ -2779,6 +2999,12 @@
   ],
   "src/app/routes/projects/[slug]/components/project-repositories.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "a swarm without services, asked by an admin",
+      "operationId": "listServices",
+      "route": "projects/:slug/components"
+    },
+    {
       "provider": "qits-deployments-goservice",
       "state": "an application running in an environment",
       "operationId": "listApplications",
@@ -2864,6 +3090,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/deployments/requests/[requestId]/deployment-request.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a swarm without services, asked by an admin",
+      "operationId": "listServices",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
     {
       "provider": "qits-deployments-goservice",
       "state": "a deployment request held for approval",

@@ -1,0 +1,294 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
+import { filter, Subject } from 'rxjs';
+import { client as deploymentsClient } from '../../../../../api/deployments/client.gen';
+import { provideHeyApiClient as provideDeploymentsClient } from '../../../../../api/deployments/client/client.gen';
+import { client as nodesClient } from '../../../../../api/nodes/client.gen';
+import { provideHeyApiClient } from '../../../../../api/nodes/client/client.gen';
+import { nodesGoldenMaster } from '../../../../../../testing/golden-masters';
+import { READ_FORBIDDEN } from '$core/nodes/nodes-refusals';
+import { NodeServicePage } from './node-service.page';
+
+const HEALTHY = 'a healthy service, asked by an admin';
+const UPDATING = 'a service that is being updated, asked by an admin';
+const ROLLED_BACK = 'a service that was rolled back, asked by an admin';
+const IMAGE_MISSING = 'a service whose image is missing, asked by an admin';
+const KEPT = 'a service whose tasks were kept, asked by an admin';
+const TAKING_OVER = 'a service that is being taken over, asked by an admin';
+const TAKEN_OVER = 'a service that was taken over, asked by an admin';
+const PUT_BACK = 'a service whose version before was put back, asked by an admin';
+const AWAY = 'a healthy service in a swarm that is away, asked by an admin';
+const GONE = 'no such service, asked by an admin';
+const ID = '00000000-0000-4000-8000-000000000001';
+const API = '/nodes/api';
+const SERVICE = `${API}/services/${ID}`;
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+describe('NodeServicePage', () => {
+  let http: HttpTestingController;
+  let events: Subject<QitsDomainEvent>;
+  let fixture: ComponentFixture<unknown>;
+
+  afterEach(() => {
+    vi.useRealTimers();
+    http.verify();
+  });
+
+  const element = () => fixture.nativeElement as HTMLElement;
+  const text = (selector: string) =>
+    element().querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
+  const redraw = async () => {
+    for (let turn = 0; turn < 3; turn++) {
+      await settle();
+      fixture.detectChanges();
+    }
+  };
+
+  async function start() {
+    events = new Subject();
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: QITS_DOMAIN_EVENTS,
+          useValue: {
+            on: (names: readonly string[]) =>
+              events.pipe(filter(({ name }) => names.includes(name ?? ''))),
+          },
+        },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([
+          { path: 'nodes/-/services/:service', component: NodeServicePage },
+          { path: '**', children: [] },
+        ]),
+        provideHeyApiClient(nodesClient),
+        provideDeploymentsClient(deploymentsClient),
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    const harness = await RouterTestingHarness.create(`/nodes/-/services/${ID}`);
+    fixture = harness.fixture;
+    await redraw();
+  }
+
+  /** Answers the page's own two reads with `state`, or with `service` derived from it. */
+  async function answer(state: string, service = nodesGoldenMaster(state, 'getService')) {
+    http.expectOne(SERVICE).flush(service);
+    http.expectOne(`${API}/swarms`).flush(nodesGoldenMaster(HEALTHY, 'listSwarms'));
+    await redraw();
+  }
+
+  /** The links to the application: qits-deployments knows none, unless a test says so. */
+  async function answerApplications(applications: object[] = []) {
+    for (const read of http.match(({ url }) => url.endsWith('/applications'))) {
+      read.flush({ applications });
+    }
+    await redraw();
+  }
+
+  async function open(state: string, service?: object) {
+    await start();
+    await answer(state, service);
+    await answerApplications();
+  }
+
+  it('shows the state, the facts and who requested it', async () => {
+    await open(HEALTHY);
+    expect(text('[data-name]')).toBe('dev-example');
+    expect(text('[data-state]')).toBe('running');
+    expect(text('[data-running]')).toBe('1 of 1');
+    expect(text('[data-memory]')).toBe('256 MiB');
+    expect(text('[data-image]')).toBe('registry.example.org/example:1');
+    expect(text('[data-swarm]')).toBe('Swarm of laptop');
+    expect(text('[data-requested]')).toBe(
+      '2026-01-01 00:00 UTC by 00000000-0000-4000-8000-000000000002',
+    );
+  });
+
+  it('lists each task with its node, state and health', async () => {
+    await open(ROLLED_BACK);
+    const tasks = [...element().querySelectorAll('[data-task]')].map((row) =>
+      row.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(tasks).toEqual([
+      '1 runninglaptop healthy 2026-01-01 00:00 UTC –',
+      '1 failedtask: non-zero exit (1): dockerexec: unhealthy containerlaptop unhealthy 2026-01-01 00:00 UTC exit code 1',
+    ]);
+    expect(element().querySelector('[data-task] a')?.getAttribute('href')).toBe('/nodes/laptop');
+  });
+
+  it('says that a task ran out of memory', async () => {
+    const service = nodesGoldenMaster(ROLLED_BACK, 'getService');
+    // Derived: no recorded task ran out of memory.
+    const tasks = service.tasks.map((task: object) => ({ ...task, outOfMemory: true }));
+    await open(ROLLED_BACK, { ...service, tasks });
+    expect(text('[data-ended]')).toContain('out of memory');
+  });
+
+  it('says what became of a version that was rolled back, with the failed task and its log', async () => {
+    await open(ROLLED_BACK);
+    const result = text('[data-last-result]');
+    expect(text('[data-last-result] [data-outcome]')).toBe('rolled back');
+    expect(result).toContain('The version from before runs again.');
+    expect(result).toContain('A new task did not get healthy.');
+    expect(result).toContain('A task failed on laptop with exit code 1');
+    expect(text('[data-failed-task] [data-log] pre')).toContain('no database at db:5432');
+    expect(element().querySelector<HTMLDetailsElement>('[data-log]')?.open).toBe(false);
+  });
+
+  it('says why a version failed, and that nothing runs', async () => {
+    await open(IMAGE_MISSING);
+    expect(text('[data-state]')).toBe('gone');
+    expect(text('[data-reason]')).toBe('The registry does not have the image.');
+    expect(text('[data-no-inspect]')).toBe('Docker has no document of it now.');
+  });
+
+  it('says that nothing changed when the tasks were kept', async () => {
+    await open(KEPT);
+    expect(text('[data-kept]')).toBe('Nothing changed, the tasks ran on.');
+  });
+
+  it('names what is not known yet while it is taken over', async () => {
+    await open(TAKING_OVER);
+    expect(text('[data-name]')).toBe(nodesGoldenMaster(TAKING_OVER, 'getService').application);
+    expect(text('[data-taking-over]')).toContain('has not taken it over yet');
+    expect(text('[data-image]')).toBe('–');
+    expect(text('[data-memory]')).toBe('–');
+    expect(text('[data-running]')).toBe('–');
+  });
+
+  it('says why every value is hidden right after a takeover', async () => {
+    await open(TAKEN_OVER);
+    expect(text('[data-all-hidden]')).toContain('*** for every value of its environment');
+    expect(text('[data-no-environment]')).toBe('Its environment is not known yet.');
+  });
+
+  it('has the environment, the names of the secrets and Docker’s document without their values', async () => {
+    await open(HEALTHY);
+    expect(element().querySelector('[data-all-hidden]')).toBeNull();
+    expect(text('[data-environment] dl')).toBe('LOG_LEVEL info VERSION 1');
+    expect(text('[data-secrets]')).toBe('Secrets, whose values nobody can read here: TOKEN');
+    expect(text('[data-inspect] pre')).toContain('TOKEN=***');
+  });
+
+  it('reads the earlier changes only once they are opened', async () => {
+    await start();
+    await answer(HEALTHY, nodesGoldenMaster(PUT_BACK, 'getService'));
+    await answerApplications();
+    http.expectNone(`${SERVICE}/results`);
+    const fold = element().querySelector<HTMLDetailsElement>('[data-earlier]')!;
+    fold.open = true;
+    fold.dispatchEvent(new Event('toggle'));
+    await redraw();
+    http.expectOne(`${SERVICE}/results`).flush(nodesGoldenMaster(PUT_BACK, 'listServiceResults'));
+    await redraw();
+    // The present one is shown above, so two of the three are left.
+    expect(fold.querySelectorAll('[data-result]')).toHaveLength(2);
+  });
+
+  it('warns while the swarm is away, and keeps what was known last', async () => {
+    await start();
+    http.expectOne(SERVICE).flush(nodesGoldenMaster(AWAY, 'getService'));
+    http.expectOne(`${API}/swarms`).flush(nodesGoldenMaster(AWAY, 'listSwarms'));
+    await redraw();
+    await answerApplications();
+    expect(text('[data-away]')).toContain('The manager of its swarm, laptop, does not answer.');
+    expect(text('[data-state]')).toBe('swarm away (was running)');
+    expect(element().querySelectorAll('[data-task]')).toHaveLength(1);
+  });
+
+  it('leads to its component and the deployment requests of its project', async () => {
+    await start();
+    await answer(HEALTHY);
+    // Derived: qits-deployments' recordings name no service of nodes-control's.
+    await answerApplications([
+      {
+        name: 'example',
+        environmentName: 'dev',
+        repositoryName: 'example-service',
+        projectSlug: 'shop',
+      },
+    ]);
+    http
+      .expectOne(({ url }) => url.split('?')[0].endsWith('/deployments'))
+      .flush({
+        deployments: [
+          { applicationName: 'example', environmentName: 'dev', containerName: 'dev-example' },
+        ],
+      });
+    await redraw();
+    const links = [...element().querySelectorAll('[data-links] a')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/projects/shop/components/example-service',
+      '/projects/shop/deployments/requests',
+    ]);
+  });
+
+  it('asks nobody for the application of another consumer’s service', async () => {
+    await start();
+    // Derived: every recorded service is one of qits-deployments.
+    await answer(HEALTHY, {
+      ...nodesGoldenMaster(HEALTHY, 'getService'),
+      consumer: 'somebody-else',
+    });
+    expect(element().querySelector('[data-links]')).toBeNull();
+    http.expectNone(({ url }) => url.endsWith('/applications'));
+  });
+
+  it('says that a service is gone, also when that happens while the page is open', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    await open(HEALTHY);
+    vi.advanceTimersByTime(15_000);
+    await redraw();
+    http
+      .expectOne(SERVICE)
+      .flush(nodesGoldenMaster(GONE, 'getService'), { status: 404, statusText: 'Not Found' });
+    http.expectOne(`${API}/swarms`).flush(nodesGoldenMaster(HEALTHY, 'listSwarms'));
+    await redraw();
+    expect(text('[data-missing]')).toBe(
+      'This service is gone: it was removed or handed back. See all services',
+    );
+    element().querySelector<HTMLAnchorElement>('[data-missing] a')!.click();
+    await redraw();
+    expect(TestBed.inject(Router).url).toBe('/nodes/-/services');
+  });
+
+  it('shows how a change went within 20 s, by reading every 5 s while it is under way', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    await open(UPDATING);
+    expect(text('[data-last-result] [data-outcome]')).toBe('under way');
+    vi.advanceTimersByTime(5_000);
+    await redraw();
+    await answer(ROLLED_BACK);
+    expect(text('[data-last-result] [data-outcome]')).toBe('rolled back');
+    vi.advanceTimersByTime(5_000);
+    await redraw();
+    http.expectNone(SERVICE);
+    vi.advanceTimersByTime(10_000);
+    await redraw();
+    await answer(HEALTHY);
+    expect(text('[data-last-result] [data-outcome]')).toBe('healthy');
+  });
+
+  it('offers no way to change it', async () => {
+    await open(ROLLED_BACK);
+    const labels = [...element().querySelectorAll('button')].map((each) =>
+      each.textContent?.trim(),
+    );
+    expect(
+      labels.filter((label) => !['', 'Refresh', 'Retry', 'Copy JSON'].includes(label ?? '')),
+    ).toEqual([]);
+  });
+
+  it('names the roles a read needs', async () => {
+    await start();
+    http.expectOne(SERVICE).flush(null, { status: 403, statusText: 'Forbidden' });
+    http.expectOne(`${API}/swarms`).flush(null, { status: 403, statusText: 'Forbidden' });
+    await redraw();
+    expect(text('[role="alert"]')).toBe(READ_FORBIDDEN);
+  });
+});

@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { client as nodesClient } from '../../../../api/nodes/client.gen';
 import { client as projectsClient } from '../../../../api/projects/client.gen';
 import { client as githostClient } from '../../../../api/githost/client.gen';
 import { client as maintenanceClient } from '../../../../api/maintenance/client.gen';
@@ -19,6 +20,7 @@ import {
   deploymentsGoldenMaster,
   githostGoldenMaster,
   maintenanceGoldenMaster,
+  nodesGoldenMaster,
   releaseGoldenMasters,
   systemGoldenMaster,
 } from '../../../../../testing/golden-masters';
@@ -149,6 +151,8 @@ interface Facts {
   readonly applications: object | number;
   readonly deployments: object | number;
   readonly services: object | number;
+  /** The swarm services that nodes-control runs (qits-5769). */
+  readonly nodeServices: object | number;
   /** Each repository's last release request, or a status; `pending` leaves the read open. */
   readonly releases: object | number | 'pending';
   readonly adoption: object | number;
@@ -163,6 +167,7 @@ const refusedFacts = (): Facts => ({
   applications: 403,
   deployments: 403,
   services: 403,
+  nodeServices: 403,
   releases: 403,
   adoption: 403,
   parity: 403,
@@ -222,7 +227,19 @@ function answeredFacts(): Facts {
       repository.repoName = 'qits-ci-service';
     }
   }
-  return { loc, artifacts, applications, deployments, services, releases, adoption, parity };
+  // nodes-control runs none of them, unless a test says so.
+  const nodeServices: object[] = [];
+  return {
+    loc,
+    artifacts,
+    applications,
+    deployments,
+    services,
+    nodeServices,
+    releases,
+    adoption,
+    parity,
+  };
 }
 
 describe('ProjectRepositoriesPage', () => {
@@ -242,6 +259,7 @@ describe('ProjectRepositoriesPage', () => {
         provideHeyApiClient(maintenanceClient),
         provideHeyApiClient(deploymentsClient),
         provideHeyApiClient(systemClient),
+        provideHeyApiClient(nodesClient),
         provideHeyApiClient(releaseClient),
         provideTestPlatformOrigins({ githost: ORIGIN }),
         // The page follows the wrapper's commits (qits-1270); a stream that never delivers.
@@ -295,6 +313,7 @@ describe('ProjectRepositoriesPage', () => {
     reply('/githost/api/loc', facts.loc);
     reply('/maintenance/api/artifacts', facts.artifacts);
     reply('/system/api/swarm/services', facts.services);
+    reply('/nodes/api/services', facts.nodeServices);
     reply('/maintenance/api/adoption/latest', facts.adoption);
     reply('/deployments/api/applications', facts.applications);
     await settle();
@@ -523,6 +542,29 @@ describe('ProjectRepositoriesPage', () => {
     [...element.querySelectorAll('app-repository-card')].find(
       (card) => card.querySelector('a.name')?.textContent?.trim() === name,
     ) as HTMLElement;
+
+  it('opens the page in Nodes of a service that nodes-control runs, else the old one (qits-5769)', async () => {
+    const name = 'contract-00000001-contract-app-00000001';
+    const link = (element: HTMLElement) =>
+      tile(element, 'qits-ci-service').querySelector('.deployment a')?.getAttribute('href');
+    const service = nodesGoldenMaster(
+      'a service that was taken over, asked by an admin',
+      'listServices',
+    )[0];
+    // Derived: the recorded service has another name than the recorded deployment.
+    const moved = await render(recorded(), {
+      ...answeredFacts(),
+      nodeServices: [{ ...service, name }],
+    });
+    expect(link(moved.element)).toBe(`/nodes/-/services/${service.id}`);
+  });
+
+  it('opens the old page of a service while nodes-control does not answer (qits-5769)', async () => {
+    const { element } = await render(recorded(), { ...answeredFacts(), nodeServices: 503 });
+    expect(
+      tile(element, 'qits-ci-service').querySelector('.deployment a')?.getAttribute('href'),
+    ).toBe('/system/swarm/services/contract-00000001-contract-app-00000001');
+  });
 
   it('shows a tile’s corner badges, release, deployment and artifacts (qits-3653)', async () => {
     const { fixture, element } = await render(recorded(), answeredFacts());

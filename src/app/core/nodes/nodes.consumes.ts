@@ -7,6 +7,7 @@ import type {
   GetDeviceEntranceResponses,
   GetNodeCleanupResponses,
   GetNodeResponses,
+  GetServiceResponses,
   ListAllotmentsResponses,
   ListContainersResponses,
   ListDevicesResponses,
@@ -15,8 +16,10 @@ import type {
   ListNodeResourcesResponses,
   ListNodesResponses,
   ListOrphansResponses,
+  ListServicesResponses,
   ListSubnetsResponses,
   ListSuggestionsResponses,
+  ListSwarmsResponses,
   PutSwarmSubnetResponses,
 } from '../../api/nodes';
 
@@ -269,8 +272,9 @@ export type NodeCleanupAnswer = Consumed<GetNodeCleanupResponses[200], typeof RE
 export type RemovalEntry = NodeCleanupAnswer['removals'][number];
 
 /**
- * `ORPHAN_LIST` (qits-5341): the containers and volumes with a label of the network that nobody has a
- * placement for, and when each goes by itself (`deleteAt`; null: never).
+ * `ORPHAN_LIST` (qits-5341): the containers, volumes and swarm services (qits-5769) with a label of the
+ * network that nobody has a placement for, and when each goes by itself (`deleteAt`; null: never). The
+ * node of a service is the acting manager of its swarm.
  */
 export const LIST_ORPHANS = [
   '[].kind',
@@ -289,6 +293,159 @@ export type OrphanEntry = Consumed<ListOrphansResponses[200], typeof LIST_ORPHAN
 
 /** The answer of removing an orphan: it is `removing` until its node has done so. */
 export const REMOVED_ORPHAN = ['state'] as const;
+
+/** `NODE_SWARM_ROLES` (qits-5769): what each node's Docker is in a swarm, to name one no swarm has. */
+export const LIST_NODE_SWARM_ROLES = ['[].target', '[].capabilities.dockerSwarm'] as const;
+
+/** One node, cut to its part in a swarm. */
+export type NodeSwarmRole = Consumed<ListNodesResponses[200], typeof LIST_NODE_SWARM_ROLES>[number];
+
+/**
+ * `SWARM_LIST` (qits-5769, nodes-control's contract §16): the Docker swarms of the nodes, their
+ * machines, and the services in them that nobody has taken over.
+ */
+export const LIST_SWARMS = [
+  '[].id',
+  '[].actingManager.target',
+  '[].away',
+  '[].nodes[].id',
+  '[].nodes[].hostname',
+  '[].nodes[].role',
+  '[].nodes[].state',
+  '[].nodes[].availability',
+  '[].nodes[].node.target',
+  '[].unmanaged[].name',
+  '[].unmanaged[].application',
+  '[].unmanaged[].image',
+] as const;
+
+/** One swarm. */
+export type SwarmEntry = Consumed<ListSwarmsResponses[200], typeof LIST_SWARMS>[number];
+
+/** One machine of a swarm. */
+export type SwarmMachine = SwarmEntry['nodes'][number];
+
+/** One service of a swarm that nobody has taken over. */
+export type UnmanagedEntry = SwarmEntry['unmanaged'][number];
+
+/**
+ * `SWARM_STATES` (qits-5769): which swarm a service is in, and whether it is away, for the page of a
+ * service and the Orphans page.
+ */
+export const LIST_SWARM_STATES = ['[].id', '[].actingManager.target', '[].away'] as const;
+
+/** One swarm, cut to its manager and whether that is away. */
+export type SwarmState = Consumed<ListSwarmsResponses[200], typeof LIST_SWARM_STATES>[number];
+
+/** `SERVICE_LIST` (qits-5769): the swarm services that nodes-control runs, in every swarm. */
+export const LIST_SERVICES = [
+  '[].id',
+  '[].consumer',
+  '[].swarm',
+  '[].name',
+  '[].application',
+  '[].image',
+  '[].replicas',
+  '[].running',
+  '[].state',
+  '[].lastState',
+  '[].stateSince',
+  '[].problem',
+  '[].result.operation',
+  '[].result.outcome',
+  '[].result.kept',
+] as const;
+
+/** One service of the list. */
+export type ServiceEntry = Consumed<ListServicesResponses[200], typeof LIST_SERVICES>[number];
+
+/**
+ * `SERVICE_NAMES` (qits-5769): the same list, to find the page of a service that somebody else knows
+ * by its name in Docker.
+ */
+export const LIST_SERVICE_NAMES = ['[].id', '[].consumer', '[].name', '[].wanted'] as const;
+
+/** One service, cut to its name. */
+export type ServiceName = Consumed<ListServicesResponses[200], typeof LIST_SERVICE_NAMES>[number];
+
+/**
+ * `SERVICE_READ` (qits-5769): one service, with its last result, its tasks and Docker's own inspect
+ * document, in which nodes-control puts `***` for each secret value.
+ */
+export const READ_SERVICE = [
+  'id',
+  'consumer',
+  'swarm',
+  'name',
+  'application',
+  'image',
+  'replicas',
+  'running',
+  'memoryMb',
+  'environment',
+  'secretNames[]',
+  'requestedAt',
+  'requestedBy',
+  'state',
+  'lastState',
+  'stateSince',
+  'problem',
+  'result.generation',
+  'result.operation',
+  'result.outcome',
+  'result.kept',
+  'result.reason',
+  'result.problem',
+  'result.requestedAt',
+  'result.at',
+  'result.failedTasks[].id',
+  'result.failedTasks[].node.hostname',
+  'result.failedTasks[].node.target',
+  'result.failedTasks[].error',
+  'result.failedTasks[].exitCode',
+  'result.failedTasks[].log',
+  'tasks[].id',
+  'tasks[].slot',
+  'tasks[].node.hostname',
+  'tasks[].node.target',
+  'tasks[].state',
+  'tasks[].since',
+  'tasks[].error',
+  'tasks[].health',
+  'tasks[].exitCode',
+  'tasks[].outOfMemory',
+  'inspect',
+] as const;
+
+/** One service, cut to what its page reads. */
+export type ServiceDetails = Consumed<GetServiceResponses[200], typeof READ_SERVICE>;
+
+/** One task of it. */
+export type ServiceTaskEntry = NonNullable<ServiceDetails['tasks']>[number];
+
+/** What became of one change of it: the last one, and each of `SERVICE_RESULTS`. */
+export type ServiceResultEntry = NonNullable<ServiceDetails['result']>;
+
+/** Where a task is, or was. */
+export type TaskNodeEntry = NonNullable<ServiceTaskEntry['node']>;
+
+/** `SERVICE_RESULTS` (qits-5769): the results of its last 20 generations, the newest first. */
+export const LIST_SERVICE_RESULTS = [
+  '[].generation',
+  '[].operation',
+  '[].outcome',
+  '[].kept',
+  '[].reason',
+  '[].problem',
+  '[].requestedAt',
+  '[].at',
+  '[].failedTasks[].id',
+  '[].failedTasks[].node.hostname',
+  '[].failedTasks[].node.target',
+  '[].failedTasks[].error',
+  '[].failedTasks[].exitCode',
+  '[].failedTasks[].log',
+] as const;
 
 /** The refusal's fields a write reads: the service's code and its own words. */
 export const NODES_REFUSAL = ['code', 'message'] as const;

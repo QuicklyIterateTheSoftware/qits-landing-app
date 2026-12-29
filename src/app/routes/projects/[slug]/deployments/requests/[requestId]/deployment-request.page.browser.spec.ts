@@ -64,6 +64,7 @@ describe('DeploymentRequestPage (screenshots)', () => {
   const STARTED = 'a deployment request started by its criterion';
   const TOGGLES = 'a toggle is declared, asked by an admin';
   const CIRCLE = 'a held deployment request that another one waits for';
+  const NO_SERVICES = 'a swarm without services, asked by an admin';
   const REQUESTS = '/deployments/api/deployment-requests';
 
   /** The open reads of `path` (the query aside). */
@@ -95,6 +96,10 @@ describe('DeploymentRequestPage (screenshots)', () => {
       await goldenMaster(state, 'getDeploymentRequest', 'qits-deployments'),
     );
     await rendered.opened.settled();
+    // Which services nodes-control runs, asked for a deployment with a container (qits-5769): none.
+    reads('/nodes/api/services')[0]?.flush(
+      await goldenMaster(NO_SERVICES, 'listServices', 'nodes-control'),
+    );
     const [tier] = reads('/deployments/api/deployments');
     if (tierFails) tier?.flush(null, { status: 503, statusText: 'Service Unavailable' });
     else tier?.flush(await goldenMaster(IN_TIER, 'listDeployments', 'qits-deployments'));
@@ -421,6 +426,9 @@ describe('DeploymentRequestPage (screenshots)', () => {
       await goldenMaster(DEPLOYED, 'getDeploymentRequest', 'qits-deployments'),
     );
     await opened.settled();
+    reads('/nodes/api/services')[0]?.flush(
+      await goldenMaster(NO_SERVICES, 'listServices', 'nodes-control'),
+    );
     reads('/deployments/api/deployments')[0]?.flush(
       await goldenMaster(IN_TIER, 'listDeployments', 'qits-deployments'),
     );

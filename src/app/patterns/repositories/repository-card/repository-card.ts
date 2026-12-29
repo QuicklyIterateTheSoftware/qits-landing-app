@@ -250,13 +250,23 @@ interface Backup {
                 data-qits-derived="replicas"
               >
                 @for (service of known.services; track service.name) {
-                  <a
-                    class="no-underline"
-                    [title]="service.name"
-                    [qitsExit]="factLinks.service"
-                    [exitParams]="{ id: service.name }"
-                    ><ui-chip [label]="service.state.label" [tone]="service.state.tone"
-                  /></a>
+                  @if (service.id; as id) {
+                    <a
+                      class="no-underline"
+                      [title]="service.name"
+                      [qitsExit]="factLinks.nodesService"
+                      [exitParams]="{ service: id }"
+                      ><ui-chip [label]="service.state.label" [tone]="service.state.tone"
+                    /></a>
+                  } @else {
+                    <a
+                      class="no-underline"
+                      [title]="service.name"
+                      [qitsExit]="factLinks.service"
+                      [exitParams]="{ id: service.name }"
+                      ><ui-chip [label]="service.state.label" [tone]="service.state.tone"
+                    /></a>
+                  }
                 } @empty {
                   <span class="text-fg-soft">–</span>
                 }
@@ -382,6 +392,7 @@ export class RepositoryCard {
   protected readonly factLinks = outcomes('open-repository-facts', {
     artifacts: exit('projects/:slug/components/:repo/artifacts'),
     service: exit('system/swarm/services/:id'),
+    nodesService: exit('nodes/-/services/:service'),
     releases: exit('projects/:slug/components/:repo/release-requests'),
     adoption: exit('projects/:slug/components/:repo/adoption/:version'),
     parity: exit('projects/:slug/components/:repo/parity'),
