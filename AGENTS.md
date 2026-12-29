@@ -76,8 +76,10 @@ the one row it names, or the whole list when it can move the list (`changesRelea
 `releaseRequestRefresh` in `core/projects/release-request-events.ts`). It subscribes with
 `refreshOn({ names, when?, debounceMs?, refresh })` (`core/events/refresh-on.ts`) from a
 constructor, or with `injectRefreshOn()` in a signalStore's `withMethods`, called later with the
-page's `DestroyRef`. A burst is debounced (a second by default) and `refresh` gets its events; the
-debounce timer lives in `core/events/`, the only place a refresh timer may. A hidden tab
+page's `DestroyRef`. A burst is debounced (a second by default; one that does not pause is
+cut 3 s after its first event, `REFRESH_LONGEST_WAIT_MS`, or after `debounceMs` when that is
+longer, qits-5573) and `refresh` gets its events; the debounce timer lives in
+`core/events/`, the only place a refresh timer may. A hidden tab
 (`document.visibilityState === 'hidden'`, `PageVisibility` in `core/events/page-visibility.ts`)
 reads nothing on an event: what arrives while it is hidden is held (`heldWhileHidden`), and the tab
 reads again once, with those events, when it is shown again; nothing is read when nothing
@@ -817,6 +819,15 @@ announces a container or an orphan: Refresh and each write read again, nothing p
 records the containers of a known node only as asked with `consumer` too, so the pact binds
 `listContainers` by its 403 and 404 alone, the plain specs derive their rows from that recording, and
 no screenshot shows a node with containers until nodes-control records `?node=` alone.
+
+The clean-up of a node (qits-5497, nodes-control's contract §20.4): below its containers, and so only once
+its agent has reported Docker, `app-node-cleanup` shows what the agent removed in the last 30 days and how
+much space that freed (`NODE_CLEANUP`, `getNodeCleanup`). What it could not remove comes first, with
+Docker's reason, only ever as text. Each list shows its newest ten, then Show all; the answer has all of
+them. The totals are the service's, and a size nobody knows is a dash, never `0 B`. Removals are not
+grouped by run, as the API names none. A null `lookedAt` means that no clean-up was reported yet; older
+removals show all the same. No event announces a clean-up and nothing polls: it is read on opening and with
+Refresh, and "Last looked at" says how old it is.
 
 A workspace whose container nodes-control placed (`home: nodes`, qits-5341) names its node in its
 status strip and in the project's Agents page (`placementNote`), says "node away" while its runtime

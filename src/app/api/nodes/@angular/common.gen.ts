@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AcceptSuggestionData, AcceptSuggestionResponse, AskAgentUpdateData, AskAgentUpdateResponse, CompareServiceData, CompareServiceResponse, CreateDeviceData, CreateDeviceResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, DeleteAllotmentData, DeleteAllotmentResponse, DeleteDeviceEntranceData, DeleteDeviceEntranceResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DeleteShareData, DeleteShareResponse, DeleteUsableMemoryData, DeleteUsableMemoryResponse, DismissSuggestionData, DismissSuggestionResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetDeviceConnectionData, GetDeviceConnectionResponse, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceResponse, GetDeviceResponse, GetJoinScriptData, GetNodeCleanupData, GetNodeCleanupResponse, GetNodeData, GetNodeMirrorData, GetNodeMirrorResponse, GetNodeResponse, GetServiceData, GetServiceResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListAllotmentsData, ListAllotmentsResponse, ListCleanupsData, ListCleanupsResponse, ListContainersData, ListContainersResponse, ListDevicesData, ListDevicesResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListImagePinsData, ListImagePinsResponse, ListMirrorsData, ListMirrorsResponse, ListNamesData, ListNamesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSharesData, ListSharesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceComparisonData, PutAgentServiceComparisonResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAllotmentData, PutAllotmentResponse, PutAllotmentsStateData, PutAllotmentsStateResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDeviceEntranceData, PutDeviceEntranceResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutNodeMirrorData, PutNodeMirrorResponse, PutProxyData, PutProxyResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutShareData, PutShareResponse, PutShareUploadLimitData, PutShareUploadLimitResponse, PutShareUseData, PutShareUseResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, PutUsableMemoryData, PutUsableMemoryResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveDeviceData, RemoveDeviceResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, ResetNodeMirrorData, ResetNodeMirrorResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, RollBackServiceData, RollBackServiceResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, StreamLiveData, StreamLiveResponse, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionResponse, AskAgentUpdateData, AskAgentUpdateResponse, AskOwnAgentUpdateData, AskOwnAgentUpdateResponse, CompareServiceData, CompareServiceResponse, CreateDeviceData, CreateDeviceResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, DeleteAllotmentData, DeleteAllotmentResponse, DeleteDeviceEntranceData, DeleteDeviceEntranceResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DeleteMirrorResetData, DeleteMirrorResetResponse, DeleteShareData, DeleteShareResponse, DeleteUsableMemoryData, DeleteUsableMemoryResponse, DismissSuggestionData, DismissSuggestionResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetDeviceConnectionData, GetDeviceConnectionResponse, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceResponse, GetDeviceResponse, GetJoinScriptData, GetNodeCleanupData, GetNodeCleanupResponse, GetNodeData, GetNodeMirrorData, GetNodeMirrorResponse, GetNodeResponse, GetServiceData, GetServiceResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListAllotmentsData, ListAllotmentsResponse, ListCleanupsData, ListCleanupsResponse, ListContainersData, ListContainersResponse, ListDevicesData, ListDevicesResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListImagePinsData, ListImagePinsResponse, ListMirrorsData, ListMirrorsResponse, ListNamesData, ListNamesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSharesData, ListSharesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceComparisonData, PutAgentServiceComparisonResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAllotmentData, PutAllotmentResponse, PutAllotmentsStateData, PutAllotmentsStateResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDeviceEntranceData, PutDeviceEntranceResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutNodeMirrorData, PutNodeMirrorResponse, PutProxyData, PutProxyResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutShareData, PutShareResponse, PutShareUploadLimitData, PutShareUploadLimitResponse, PutShareUseData, PutShareUseResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, PutUsableMemoryData, PutUsableMemoryResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveDeviceData, RemoveDeviceResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, ResetNodeMirrorData, ResetNodeMirrorResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, RollBackServiceData, RollBackServiceResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, StreamLiveData, StreamLiveResponse, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
 
 /**
  * The agent that was built with this service, for a machine that joins
@@ -151,7 +151,7 @@ export const putAllowedPortsRequest = <ThrowOnError extends boolean = false>(opt
 /**
  * What the runner of a node is to do about the agent there
  *
- * The runner of qits-system on the machine asks every 5 minutes. The nodes update one after the other, gateways after the rest and the platform host last. A node that was told to install holds up all others until its agent has reported from the new build: so a failure stops it for all, until the service of a release with another build runs. A node with the agent of a later release than this service keeps it, and is told to wait.
+ * The runner of qits-system on the machine asks every 5 minutes. The nodes update one after the other, gateways after the rest and the platform host last. A node that was told to install holds up all others until its agent has reported from the new build: so a failure stops it for all, until the service of a release with another build runs. A node with the agent of a later release than this service keeps it, and is told to wait. Where the agent updates itself (askOwnAgentUpdate), the runner is told so and gets no offer: only one of the two ever does.
  */
 export const askAgentUpdateRequest = <ThrowOnError extends boolean = false>(options: Options<AskAgentUpdateData, ThrowOnError>): HttpRequest<AskAgentUpdateResponse> => (options?.client ?? client).requestOptions<AskAgentUpdateResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -173,7 +173,7 @@ export const getAgentRolloutRequest = <ThrowOnError extends boolean = false>(opt
 /**
  * Let the node that has stopped the update try again, or go on without it
  *
- * It is told once more to install the same build, and the others still wait for it. With skip they do not: the others update, and the skipped node after them, as soon as its runner asks.
+ * It is told once more to install the same build, and the others still wait for it. With skip they do not: the others update, and the skipped node after them, as soon as its updater asks.
  */
 export const retryAgentRolloutRequest = <ThrowOnError extends boolean = false>(options?: Options<RetryAgentRolloutData, ThrowOnError>): HttpRequest<RetryAgentRolloutResponse> => (options?.client ?? client).requestOptions<RetryAgentRolloutResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -499,6 +499,18 @@ export const resetNodeMirrorRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * Take back a reset of the mirror of a node
+ *
+ * For one that waits or failed. Once the agent has stopped the mirror for it, the reset goes to its end. Without an open reset of the part it changes nothing. A switch to the runner takes back every one.
+ */
+export const deleteMirrorResetRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteMirrorResetData, ThrowOnError>): HttpRequest<DeleteMirrorResetResponse> => (options?.client ?? client).requestOptions<DeleteMirrorResetResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/nodes/api/nodes/{node}/mirror/resets/{part}',
+    ...options
+});
+
+/**
  * Say which subnet a swarm of this node is to have
  *
  * createNodeSwarm uses it, and until then it changes nothing on the node. Any node can have one, joined or not, as long as it is in no swarm. One that conflicts is stored too: settingConflicts of the answer has the conflicts.
@@ -615,16 +627,17 @@ export const dismissSuggestionRequest = <ThrowOnError extends boolean = false>(o
 });
 
 /**
- * Every change of a container, and of the free memory of a node, as it happens (Server-Sent Events)
+ * Every change of a container, of a swarm service, and of the free memory of a node, as it happens (Server-Sent Events)
  *
  * First the present state, then a frame "ready", then each change after its commit. The data of a
  * frame is one JSON object: {"kind":"container","id":"...","row":{...}} with a LiveContainer,
  * {"kind":"container","id":"...","gone":true} for one that was given up and is gone,
+ * the same with the kind "service" and a LiveService for a swarm service,
  * {"kind":"node","id":"...","row":{...}} with a LiveNode, {"kind":"ready"}, and {"kind":"ping"}
- * every 25 seconds. A service gets the containers that it requested itself, by the subject of its
- * token, and everybody else gets all. States in between can be left out, the last one never. There
- * is no replay: after a reconnect the whole state comes again, and a container that is not in it is
- * gone. The stream ends when the caller's token expires. Ignore a kind that you do not know. The Go
+ * every 25 seconds. A service gets the containers and the swarm services that it requested itself,
+ * by the subject of its token, and everybody else gets all. States in between can be left out, the
+ * last one never. There is no replay: after a reconnect the whole state comes again, and a
+ * container or a swarm service that is not in it is gone. The stream ends when the caller's token expires. Ignore a kind that you do not know. The Go
  * module qits.wohlben.eu/nodes-control-golib reads it.
  */
 export const streamLiveRequest = <ThrowOnError extends boolean = false>(options?: Options<StreamLiveData, ThrowOnError>): HttpRequest<StreamLiveResponse> => (options?.client ?? client).requestOptions<StreamLiveResponse, ThrowOnError>({
@@ -939,6 +952,18 @@ export const putAgentReportRequest = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * What the updater of a node's agent is to do about the program there
+ *
+ * The agent's own updater asks every 5 minutes. The order and the stop are those of askAgentUpdate, and only one of the two gets offers for a node: the runner of qits-system, or this one. The computers of people come after all nodes, and hold up nobody. An agent that was off for months asks as it always did, so this operation is only ever added to.
+ */
+export const askOwnAgentUpdateRequest = <ThrowOnError extends boolean = false>(options: Options<AskOwnAgentUpdateData, ThrowOnError>): HttpRequest<AskOwnAgentUpdateResponse> => (options?.client ?? client).requestOptions<AskOwnAgentUpdateResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/nodes/api/agent/update',
+    ...options
+});
+
+/**
  * What an agent measured of its machine
  */
 export const putAgentResourcesRequest = <ThrowOnError extends boolean = false>(options: Options<PutAgentResourcesData, ThrowOnError>): HttpRequest<PutAgentResourcesResponse> => (options?.client ?? client).requestOptions<PutAgentResourcesResponse, ThrowOnError>({
@@ -1139,7 +1164,7 @@ export const putAllowedPortsResource = <ThrowOnError extends boolean = false>(op
 /**
  * What the runner of a node is to do about the agent there
  *
- * The runner of qits-system on the machine asks every 5 minutes. The nodes update one after the other, gateways after the rest and the platform host last. A node that was told to install holds up all others until its agent has reported from the new build: so a failure stops it for all, until the service of a release with another build runs. A node with the agent of a later release than this service keeps it, and is told to wait.
+ * The runner of qits-system on the machine asks every 5 minutes. The nodes update one after the other, gateways after the rest and the platform host last. A node that was told to install holds up all others until its agent has reported from the new build: so a failure stops it for all, until the service of a release with another build runs. A node with the agent of a later release than this service keeps it, and is told to wait. Where the agent updates itself (askOwnAgentUpdate), the runner is told so and gets no offer: only one of the two ever does.
  */
 export const askAgentUpdateResource = <ThrowOnError extends boolean = false>(options: () => Options<AskAgentUpdateData, ThrowOnError> | undefined) => httpResource<AskAgentUpdateResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1157,7 +1182,7 @@ export const getAgentRolloutResource = <ThrowOnError extends boolean = false>(op
 /**
  * Let the node that has stopped the update try again, or go on without it
  *
- * It is told once more to install the same build, and the others still wait for it. With skip they do not: the others update, and the skipped node after them, as soon as its runner asks.
+ * It is told once more to install the same build, and the others still wait for it. With skip they do not: the others update, and the skipped node after them, as soon as its updater asks.
  */
 export const retryAgentRolloutResource = <ThrowOnError extends boolean = false>(options?: () => Options<RetryAgentRolloutData, ThrowOnError> | undefined) => httpResource<RetryAgentRolloutResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1425,6 +1450,16 @@ export const resetNodeMirrorResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
+ * Take back a reset of the mirror of a node
+ *
+ * For one that waits or failed. Once the agent has stopped the mirror for it, the reset goes to its end. Without an open reset of the part it changes nothing. A switch to the runner takes back every one.
+ */
+export const deleteMirrorResetResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteMirrorResetData, ThrowOnError> | undefined) => httpResource<DeleteMirrorResetResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? deleteMirrorResetRequest(opts) : undefined;
+});
+
+/**
  * Say which subnet a swarm of this node is to have
  *
  * createNodeSwarm uses it, and until then it changes nothing on the node. Any node can have one, joined or not, as long as it is in no swarm. One that conflicts is stored too: settingConflicts of the answer has the conflicts.
@@ -1521,16 +1556,17 @@ export const dismissSuggestionResource = <ThrowOnError extends boolean = false>(
 });
 
 /**
- * Every change of a container, and of the free memory of a node, as it happens (Server-Sent Events)
+ * Every change of a container, of a swarm service, and of the free memory of a node, as it happens (Server-Sent Events)
  *
  * First the present state, then a frame "ready", then each change after its commit. The data of a
  * frame is one JSON object: {"kind":"container","id":"...","row":{...}} with a LiveContainer,
  * {"kind":"container","id":"...","gone":true} for one that was given up and is gone,
+ * the same with the kind "service" and a LiveService for a swarm service,
  * {"kind":"node","id":"...","row":{...}} with a LiveNode, {"kind":"ready"}, and {"kind":"ping"}
- * every 25 seconds. A service gets the containers that it requested itself, by the subject of its
- * token, and everybody else gets all. States in between can be left out, the last one never. There
- * is no replay: after a reconnect the whole state comes again, and a container that is not in it is
- * gone. The stream ends when the caller's token expires. Ignore a kind that you do not know. The Go
+ * every 25 seconds. A service gets the containers and the swarm services that it requested itself,
+ * by the subject of its token, and everybody else gets all. States in between can be left out, the
+ * last one never. There is no replay: after a reconnect the whole state comes again, and a
+ * container or a swarm service that is not in it is gone. The stream ends when the caller's token expires. Ignore a kind that you do not know. The Go
  * module qits.wohlben.eu/nodes-control-golib reads it.
  */
 export const streamLiveResource = <ThrowOnError extends boolean = false>(options?: () => Options<StreamLiveData, ThrowOnError> | undefined) => httpResource<StreamLiveResponse>(() => {
@@ -1788,6 +1824,16 @@ export const getAgentPeersResource = <ThrowOnError extends boolean = false>(opti
 export const putAgentReportResource = <ThrowOnError extends boolean = false>(options: () => Options<PutAgentReportData, ThrowOnError> | undefined) => httpResource<PutAgentReportResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? putAgentReportRequest(opts) : undefined;
+});
+
+/**
+ * What the updater of a node's agent is to do about the program there
+ *
+ * The agent's own updater asks every 5 minutes. The order and the stop are those of askAgentUpdate, and only one of the two gets offers for a node: the runner of qits-system, or this one. The computers of people come after all nodes, and hold up nobody. An agent that was off for months asks as it always did, so this operation is only ever added to.
+ */
+export const askOwnAgentUpdateResource = <ThrowOnError extends boolean = false>(options: () => Options<AskOwnAgentUpdateData, ThrowOnError> | undefined) => httpResource<AskOwnAgentUpdateResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? askOwnAgentUpdateRequest(opts) : undefined;
 });
 
 /**

@@ -53,6 +53,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { ConnectDialog, type ConnectRequest } from '$patterns/nodes/connect-dialog/connect-dialog';
 import { EditLine } from '$patterns/nodes/edit-line/edit-line';
 import { NodeAllotments } from '$patterns/nodes/node-allotments/node-allotments';
+import { NodeCleanup } from '$patterns/nodes/node-cleanup/node-cleanup';
 import { NodeContainers } from '$patterns/nodes/node-containers/node-containers';
 import { NodeLinks } from '$patterns/nodes/node-links/node-links';
 import { NodeResources } from '$patterns/nodes/node-resources/node-resources';
@@ -90,12 +91,16 @@ const KINDS: Readonly<Record<string, string>> = {
  * With Docker, it also shows how much of its memory each service may use (`app-node-allotments`,
  * nodes-65), which reads and polls itself. A nodes-control from before that has none.
  *
+ * With Docker, it also shows what its agent cleaned up (`app-node-cleanup`, qits-5497), below the
+ * containers.
+ *
  * Its Docker subnets, their conflicts, the subnet for a new swarm and the switch to one are
  * `app-node-subnets`'s (qits-5336), over `NodeSubnetsRead`.
  *
  * Staleness (qits-1270): `NODES_EVENTS` read the node again, and all `NodeNetwork` holds. A field that
  * is open for editing keeps what was typed. The memory, CPU and storage are `NodeResourcesRead`'s,
- * which polls. No event announces a container's change: Refresh reads the containers again too.
+ * which polls. No event announces a container's change or a clean-up: Refresh reads both
+ * again too.
  */
 @Component({
   selector: 'app-node-page',
@@ -108,6 +113,7 @@ const KINDS: Readonly<Record<string, string>> = {
     EmptyText,
     LoadFailure,
     NodeAllotments,
+    NodeCleanup,
     NodeContainers,
     NodeLinks,
     NodeResources,
@@ -255,6 +261,8 @@ const KINDS: Readonly<Record<string, string>> = {
                     }
 
                     <app-node-containers [node]="name()" />
+
+                    <app-node-cleanup [node]="name()" />
                   } @else {
                     <section aria-labelledby="no-containers-heading">
                       <h2 id="no-containers-heading" class="m-0 mb-1 text-base font-semibold">
@@ -537,6 +545,7 @@ export class NodePage {
 
   private readonly allotments = viewChild(NodeAllotments);
   private readonly containers = viewChild(NodeContainers);
+  private readonly cleanup = viewChild(NodeCleanup);
   protected readonly memory = MEMORY;
   protected readonly usableMemory = USABLE_MEMORY;
   protected readonly ports = portsLine;
@@ -591,6 +600,7 @@ export class NodePage {
     this.subnets.reload();
     this.allotments()?.reload();
     this.containers()?.reload();
+    this.cleanup()?.reload();
   }
 
   protected change(link: NodeLink): void {

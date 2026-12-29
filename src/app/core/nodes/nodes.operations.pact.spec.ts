@@ -12,7 +12,12 @@ import { provideHeyApiClient } from '../../api/nodes/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
 import { heldBy, nodesGoldenMasters as masters } from '../../../testing/golden-masters';
 import { signInAs, stateBearer } from '../../../testing/state-bearer';
-import type { ContainerInspect, NodeDetails, OrphanEntry } from './nodes.consumes';
+import type {
+  ContainerInspect,
+  NodeCleanupAnswer,
+  NodeDetails,
+  OrphanEntry,
+} from './nodes.consumes';
 import type { NodeResourcesEntry } from './nodes.consumes';
 import type { DeviceEntranceEntry, DeviceEntry } from './nodes.consumes';
 import type { SetSubnetAnswer, SubnetsAnswer } from './nodes.consumes';
@@ -39,6 +44,7 @@ import {
   JOIN_TOKEN_CREATE,
   JOIN_TOKEN_REVOKE,
   MEMORY_LIMIT_PUT,
+  NODE_CLEANUP,
   NODE_LIST,
   NODE_NAMES,
   NODE_PATHS,
@@ -72,6 +78,9 @@ import {
  * alone, which nodes-control recorded only for a node it does not know (404); the answer of a known
  * node is recorded only with `consumer` too, so the list's fields are bound by no 200 yet (the
  * node's page specs derive their list from that recording, and say so).
+ *
+ * The clean-up of qits-5497 (contract §20.4): what an agent removed and could not remove, and a node
+ * whose agent has not reported one, which has no removals to bind.
  *
  * The subnets and the switch to a swarm of qits-5336 (contract §18): every refusal that nodes-control
  * recorded for the two writes, those of `subnet-conflict` with their conflicts.
@@ -116,6 +125,7 @@ const ORPHAN = 'an orphan that nobody gave up, asked by an admin';
 const NO_CONTAINER = 'no such container, asked by an admin';
 const NO_NODE = 'no such node for containers, asked by an admin';
 const CONTAINER_STRANGER = 'containers, asked by somebody without a role';
+const CLEANED = 'a node with unused images, asked by an admin';
 const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
 const CONFLICTING = 'a node whose subnet for a swarm conflicts, asked by an admin';
 const WITH_SUBNET = 'a node with a subnet for a swarm, asked by an admin';
@@ -142,7 +152,7 @@ const PEOPLE_ONLY = 'devices, asked by an agent of the platform';
 
 /** Whose answers lack what a node or a person does not have; those fields are bound in another state. */
 const PARTLY_RECORDED = new Set(
-  [SUBNET_LIST, SWARM_SUBNET_PUT, DEVICE_LIST, DEVICE_ENTRANCE].map(
+  [NODE_CLEANUP, SUBNET_LIST, SWARM_SUBNET_PUT, DEVICE_LIST, DEVICE_ENTRANCE].map(
     ({ operationId }) => operationId,
   ),
 );
@@ -629,6 +639,33 @@ const CASES: readonly Case[] = [
     refused: [403, null],
   },
   {
+    op: NODE_CLEANUP,
+    state: CLEANED,
+    interaction: 'show-node-cleanup',
+    answers: ({ removed, removals }: NodeCleanupAnswer) => {
+      expect(removed).toBe(3);
+      // The mock answers one row of each shape: with and without a size, and with a problem.
+      expect(removals.map(({ problem }) => problem === null)).toContain(true);
+      expect(removals.map(({ problem }) => problem === null)).toContain(false);
+    },
+  },
+  {
+    op: NODE_CLEANUP,
+    state: NODES,
+    interaction: 'show-node-cleanup',
+    answers: ({ lookedAt, removals }: NodeCleanupAnswer) => {
+      expect(lookedAt).toBeNull();
+      expect(removals).toEqual([]);
+    },
+  },
+  {
+    op: NODE_CLEANUP,
+    state: UNKNOWN,
+    interaction: 'show-node-cleanup',
+    refused: [404, 'unknown-node'],
+  },
+  { op: NODE_CLEANUP, state: STRANGER, interaction: 'show-node-cleanup', refused: [403, null] },
+  {
     op: ORPHAN_LIST,
     state: GIVEN_UP,
     interaction: 'show-node-orphans',
@@ -893,7 +930,7 @@ describe('qits-landing-app → nodes-control-goservice pact: the Nodes pages’ 
       state === NOT_JOINED && op === NODE_READ
         ? [...heldBy(masters, state, op.operationId, op.consumes), 'report']
         : !refused && PARTLY_RECORDED.has(op.operationId)
-          ? // Without a swarm, a setting, a switch, a device or an entrance, their fields are bound in
+          ? // Without a removal, a swarm, a setting, a switch, a device or an entrance, their fields are bound in
             // another state.
             heldBy(masters, state, op.operationId, op.consumes)
           : op.consumes;

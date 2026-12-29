@@ -1,12 +1,29 @@
 import { assertInInjectionContext, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { buffer, connect, debounceTime, filter, type Subscription } from 'rxjs';
+import {
+  buffer,
+  connect,
+  debounceTime,
+  exhaustMap,
+  filter,
+  race,
+  startWith,
+  take,
+  timer,
+  type Subscription,
+} from 'rxjs';
 import type { QitsDomainEvent } from '@qits/angular';
 import { DomainEvents, type DomainEvent } from './domain-events';
 import { heldWhileHidden, PageVisibility } from './page-visibility';
 
 /** How long a burst of domain events waits before a subscriber reads again: at most once a second. */
 export const REFRESH_DEBOUNCE_MS = 1_000;
+
+/**
+ * The longest a burst waits for that pause, from its first event: while events keep coming a
+ * subscriber reads again every 3 s (qits-5573). A longer `debounceMs` is its own limit.
+ */
+export const REFRESH_LONGEST_WAIT_MS = 3_000;
 
 /**
  * The ids an event's payload names, read once per event so a subscriber can narrow by them. Each is
@@ -117,7 +134,11 @@ export interface RefreshOnOptions {
    * event of `names` counts when absent.
    */
   readonly when?: (event: DomainEvent, ids: PayloadIds) => boolean;
-  /** How long a burst waits after its last event before `refresh` runs; {@link REFRESH_DEBOUNCE_MS}. */
+  /**
+   * How long a burst waits after its last event before `refresh` runs; {@link REFRESH_DEBOUNCE_MS}.
+   * `refresh` runs at the latest {@link REFRESH_LONGEST_WAIT_MS} after the burst's first event, or
+   * `debounceMs` after it when that is longer.
+   */
   readonly debounceMs?: number;
   /**
    * Reads again. Handed the burst's events (those `when` let through, oldest first), so it can
@@ -136,7 +157,9 @@ export type RefreshOn = (options: RefreshOnOptions, destroy: DestroyRef) => Subs
  * - Subscribes to `options.names` through `DomainEvents.on`.
  * - Keeps the events `options.when` lets through, handing it each event's {@link payloadIds}.
  * - Waits for a burst to pause (`options.debounceMs`, a second by default: one release sends
- *   several events) and runs `options.refresh` once, with the burst's events.
+ *   several events) and runs `options.refresh` once, with the burst's events. A burst that does
+ *   not pause is cut {@link REFRESH_LONGEST_WAIT_MS} after its first event (`options.debounceMs`
+ *   when longer); what comes later is the next burst, so no event is lost (qits-5573).
  * - Reads nothing again while the tab is hidden (`document.visibilityState === 'hidden'`,
  *   qits-5108): a burst that ends then is held, and once the tab is shown again `options.refresh`
  *   runs once, with every event held meanwhile (`heldWhileHidden`, `page-visibility.ts`). A tab
@@ -181,8 +204,22 @@ function subscribe(
     .on(names)
     .pipe(
       filter((event) => !when || when(event, payloadIds(event))),
-      // Collects the burst until it pauses, so `refresh` sees every event it answers.
-      connect((burst) => burst.pipe(buffer(burst.pipe(debounceTime(debounceMs))))),
+      // Collects the burst until it pauses or has waited the longest, so `refresh` sees every event it answers.
+      connect((burst) =>
+        burst.pipe(
+          buffer(
+            // One wait per burst: it starts with the first event and ends by a pause or the limit.
+            burst.pipe(
+              exhaustMap(() =>
+                race(
+                  burst.pipe(startWith(undefined), debounceTime(debounceMs)),
+                  timer(Math.max(REFRESH_LONGEST_WAIT_MS, debounceMs)),
+                ).pipe(take(1)),
+              ),
+            ),
+          ),
+        ),
+      ),
       filter((burst) => burst.length > 0),
       // A hidden tab reads nothing again; it reads once when shown, if it heard anything.
       heldWhileHidden<DomainEvent>(page),
