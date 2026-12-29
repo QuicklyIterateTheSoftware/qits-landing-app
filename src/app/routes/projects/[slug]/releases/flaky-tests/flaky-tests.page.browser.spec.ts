@@ -79,6 +79,23 @@ describe('FlakyTestsPage (screenshots)', () => {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
   });
 
+  it('wraps error lines inside the pre without horizontal overflow', async () => {
+    const { opened } = await render();
+    const pre = opened.page.querySelector('[data-flaky-test] pre') as HTMLElement;
+    expect(pre).not.toBeNull();
+    const style = getComputedStyle(pre);
+    expect(style.overflowX).toBe('visible');
+    expect(style.whiteSpace).toBe('pre-wrap');
+    expect(style.overflowWrap).toBe('anywhere');
+    expect(pre.scrollWidth).toBeLessThanOrEqual(pre.clientWidth);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+
+    await page.viewport(390, 844);
+    await opened.settled();
+    expect(pre.scrollWidth).toBeLessThanOrEqual(pre.clientWidth);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+  });
+
   it('says a failed read, with Retry', async () => {
     const { opened, view } = await render(500);
     await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();

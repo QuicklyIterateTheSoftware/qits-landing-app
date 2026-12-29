@@ -83,6 +83,10 @@ describe('FlakyTestsPage', () => {
       `/projects/${project.slug}/releases/requests/csa-rr-1`,
       `/projects/${project.slug}/work/detail/qits-900`,
     ]);
+    const pre = row.querySelector('pre')!;
+    expect(pre.classList).toContain('wrap-anywhere');
+    expect(pre.classList).toContain('whitespace-pre-wrap');
+    expect(pre.classList).not.toContain('overflow-x-auto');
   });
 
   it('says when a ticket is not filed yet', async () => {
