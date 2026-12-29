@@ -77,8 +77,8 @@ importers:
         specifier: ^1.43.0
         version: 1.43.0
       '@qits/angular':
-        specifier: 2026.1229.175740
-        version: 2026.1229.175740(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.2.2)(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/router@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/platform-browser@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)))(rxjs@7.8.2))(@ngrx/signals@22.0.1(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@pact-foundation/pact@17.1.4(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1))(rxjs@7.8.2)(supports-color@8.1.1)(typescript@6.0.3)(vitest@5.0.3)
+        specifier: 2026.1229.201726
+        version: 2026.1229.201726(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.2.2)(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/router@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/platform-browser@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)))(rxjs@7.8.2))(@ngrx/signals@22.0.1(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@pact-foundation/pact@17.1.4(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1))(rxjs@7.8.2)(supports-color@8.1.1)(typescript@6.0.3)(vitest@5.0.3)
       '@xterm/addon-fit':
         specifier: 0.11.0
         version: 0.11.0
@@ -138,8 +138,8 @@ importers:
         specifier: 2026.1228.192007
         version: 2026.1228.192007
       '@qits/githost-golden-masters':
-        specifier: 2026.1228.201826
-        version: 2026.1228.201826
+        specifier: 2026.1229.191927
+        version: 2026.1229.191927
       '@qits/idp-golden-masters':
         specifier: 2026.1228.175516
         version: 2026.1228.175516
@@ -156,8 +156,8 @@ importers:
         specifier: 2026.1229.84647
         version: 2026.1229.84647
       '@qits/projects-goservice-golden-masters':
-        specifier: 2026.1229.193418
-        version: 2026.1229.193418
+        specifier: 2026.1229.201434
+        version: 2026.1229.201434
       '@qits/release-golden-masters':
         specifier: 2026.1229.154954
         version: 2026.1229.154954
@@ -171,8 +171,8 @@ importers:
         specifier: ^2026.1228.210253
         version: 2026.1228.210253
       '@qits/workspaces-golden-masters':
-        specifier: 2026.1229.123808
-        version: 2026.1229.123808
+        specifier: 2026.1229.201541
+        version: 2026.1229.201541
       '@tailwindcss/postcss':
         specifier: ^4.3.3
         version: 4.3.3
@@ -1607,8 +1607,8 @@ packages:
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
-  '@qits/angular@2026.1229.175740':
-    resolution: {integrity: sha512-w81y+i/OKf58/72kLZ87B/XwCnBBofUI9rje8941/hHs1QY7doUzblYe1UlrIgXQrXhhMxI3gLUD3+EcZpS/WQ==}
+  '@qits/angular@2026.1229.201726':
+    resolution: {integrity: sha512-nIbx3lraNgKu86RxOLqCA1Bw/bQk+iKg/pnq7sCdZgRfnywk9KhL5G5rFd/0J8JMfd+ACukfMpGP02/S4k/IgA==}
     hasBin: true
     peerDependencies:
       '@angular/common': ^21.2.0 || ^22.1.0
@@ -1646,8 +1646,8 @@ packages:
   '@qits/events-golden-masters@2026.1228.192007':
     resolution: {integrity: sha512-qHtlmaUb/ZK3HXg9c5t2B7e2+JQjGwXJFQwo6enYPw8paqXccHpdSDoomVNcQVmK09e4DAl4qcBGclg8Ohic5A==}
 
-  '@qits/githost-golden-masters@2026.1228.201826':
-    resolution: {integrity: sha512-o3Or3zU4wmiZSk9gjw+C0h1xC7bVBBp5aTI1iiiA3Mw9jNmbB2ux1cN3N0HjJLErYptMzfeAtcmTwRPOmnKhkg==}
+  '@qits/githost-golden-masters@2026.1229.191927':
+    resolution: {integrity: sha512-2O3WARspmlMunzr3OgKPvIvoi+iRQ3DhOuewAoMNx9T8jni9cWMEhOu3XhVsmtYuV0sQIR64HI8ThH+x5Fxnsg==}
 
   '@qits/idp-golden-masters@2026.1228.175516':
     resolution: {integrity: sha512-yjLmYMfzvrMjwVPSsM/LoIU9hpTf0MAYCCDvJvhUs3a0lm9P/CeO89U2hAfygAguNNauonuwte1fm3sPZ7x/AA==}
@@ -1664,8 +1664,8 @@ packages:
   '@qits/orchestrator-golden-masters@2026.1229.84647':
     resolution: {integrity: sha512-eUEogvP8CbIPT2ZbZ9Kr3QxGBXKQV1QLheym5eP6lnFmwNCRU2+LIuH17iNAhlLyz7b0hquWjSJcQGOzsxZMbw==}
 
-  '@qits/projects-goservice-golden-masters@2026.1229.193418':
-    resolution: {integrity: sha512-/AF2kWy4Pq+EZ9CGKlG7nGByrnD9O7PHQBhhVCUYsXuOdryfzuZo5alaPZg44vsW9ZZOPzVPE57+hYEqQJDquw==}
+  '@qits/projects-goservice-golden-masters@2026.1229.201434':
+    resolution: {integrity: sha512-rMpLHYIkdj9K7QvjDYvWej4fr7du7Tj/La5ea/BSXhax+2iTbEbxyWDFOuwbC9w6Gtu+Z95MMI/kZQpt7XxeYw==}
 
   '@qits/release-golden-masters@2026.1229.154954':
     resolution: {integrity: sha512-CA6zRxwu81bwhRopdK+lwwOYg1/QEUNP7epXcezq+hHfSGxB6+vihe4MltJ/Es1joE+vqlHGlR/NHObchLajog==}
@@ -1679,8 +1679,8 @@ packages:
   '@qits/workspace-daemon-golden-masters@2026.1228.210253':
     resolution: {integrity: sha512-B+q8cmEYzx531feLgdVfO5xOq721xhqxd371mKpfWR/1B8ra4u6v0GhShuhyw4FJYLJTPlA9gPsPGY1ufgLgeA==}
 
-  '@qits/workspaces-golden-masters@2026.1229.123808':
-    resolution: {integrity: sha512-dGz7URBarYuBwq3hlHgvDKDDhJcPjPOcevRrOKSCpNG5GnX3cx7i184BOB1FxzXEwb1E4e+TjBhmGzf68BVNyw==}
+  '@qits/workspaces-golden-masters@2026.1229.201541':
+    resolution: {integrity: sha512-83PlJ8XBWE/O6zerw9jc1VS5mU9hwh6Cglqkp5RiwhRymOUU4t1YQaw0Ql5Xtgv0lXDh3Emp+ymSHZKuWTeBcw==}
 
   '@rolldown/binding-android-arm-eabi@1.2.8':
     resolution: {integrity: sha512-tN5aztYkKCte4i5SIrrz5yK/HMjEuCqCSCJa418jOV8tZ1cBY3YF2otxB1ktPxzsLA1BeTqwapK0bfjxNvHJVw==}
@@ -5586,7 +5586,7 @@ snapshots:
 
   '@polka/url@1.0.0-next.29': {}
 
-  '@qits/angular@2026.1229.175740(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.2.2)(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/router@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/platform-browser@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)))(rxjs@7.8.2))(@ngrx/signals@22.0.1(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@pact-foundation/pact@17.1.4(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1))(rxjs@7.8.2)(supports-color@8.1.1)(typescript@6.0.3)(vitest@5.0.3)':
+  '@qits/angular@2026.1229.201726(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.2.2)(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/router@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/platform-browser@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)))(rxjs@7.8.2))(@ngrx/signals@22.0.1(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@pact-foundation/pact@17.1.4(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1))(rxjs@7.8.2)(supports-color@8.1.1)(typescript@6.0.3)(vitest@5.0.3)':
     dependencies:
       '@angular/common': 22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/compiler': 22.2.2
@@ -5623,7 +5623,7 @@ snapshots:
 
   '@qits/events-golden-masters@2026.1228.192007': {}
 
-  '@qits/githost-golden-masters@2026.1228.201826': {}
+  '@qits/githost-golden-masters@2026.1229.191927': {}
 
   '@qits/idp-golden-masters@2026.1228.175516': {}
 
@@ -5635,7 +5635,7 @@ snapshots:
 
   '@qits/orchestrator-golden-masters@2026.1229.84647': {}
 
-  '@qits/projects-goservice-golden-masters@2026.1229.193418': {}
+  '@qits/projects-goservice-golden-masters@2026.1229.201434': {}
 
   '@qits/release-golden-masters@2026.1229.154954': {}
 
@@ -5645,7 +5645,7 @@ snapshots:
 
   '@qits/workspace-daemon-golden-masters@2026.1228.210253': {}
 
-  '@qits/workspaces-golden-masters@2026.1229.123808': {}
+  '@qits/workspaces-golden-masters@2026.1229.201541': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.8':
     optional: true
