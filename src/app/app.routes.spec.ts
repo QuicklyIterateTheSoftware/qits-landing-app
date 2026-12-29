@@ -709,7 +709,8 @@ describe('entry points (qits-2049)', () => {
     // qits-2356), the OCI upstreams, the cache roots and a
     // cache root's page where
     // qits-mirror-frontend's do (qits-2357, qits-2471, qits-2358), a process where qits-orchestrator-frontend's
-    // `''` and `processes/:kind` do (qits-2359), and the old Onboarding page (qits-5483).
+    // `''` and `processes/:kind` do (qits-2359), the old Onboarding page (qits-5483),
+    // and what no page answers below a project (qits-5892).
     expect(entries(routes).filter((path) => path !== qitsAuthCallbackRoute.path)).toEqual([
       '',
       'work/detail/:id/agent/:tab',
@@ -747,6 +748,7 @@ describe('entry points (qits-2049)', () => {
       'projects/:slug/maintenance/artifacts',
       'projects/:slug/maintenance/repositories/:name',
       'projects/:slug/maintenance/adoption/:repository/:version',
+      'projects/:slug/**',
       'artifacts/repositories/:store/images/:image',
       'artifacts/repositories/:store/daemons/:daemon',
       'artifacts/repositories/:store/maven-packages/:coordinate',

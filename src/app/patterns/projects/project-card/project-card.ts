@@ -106,6 +106,7 @@ import { refOf } from '$core/repositories/repository-ref';
               <a
                 class="work-link block text-inherit no-underline -outline-offset-1 outline-line-strong hover:outline-1 focus-visible:outline-2"
                 [qitsExit]="opening.work"
+                [exitQueryParams]="{ project: project().slug ?? null }"
               >
                 <ui-spinner [state]="workState()" [qitsEntityList]="work">
                   <ui-stat

@@ -54,7 +54,7 @@ describe('ProjectBuildsPage', () => {
   let streams: FakeLiveStreams;
   const projects = goldenMaster('a project exists', 'listProjects');
   const project = projects.entries[0].project;
-  const STEPS_URL = `/release/api/steps?project=${project.slug}`;
+  const STEPS_URL = '/release/api/steps';
 
   beforeEach(() => {
     sources = [];
@@ -94,7 +94,9 @@ describe('ProjectBuildsPage', () => {
   /** The page at `query`, its project answered; the steps' read is left to the spec. */
   async function render(query = '') {
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/releases/builds?project=${project.slug}${query.replace('?', '&')}`);
+    const navigated = harness.navigateByUrl(
+      `/releases/builds?project=${project.slug}${query.replace('?', '&')}`,
+    );
     await settle();
     http.expectOne('/projects/api/projects').flush(projects);
     await navigated;
@@ -301,7 +303,11 @@ describe('ProjectBuildsPage', () => {
       await settle();
       const poll = read();
       const query = new URL(poll.request.urlWithParams, 'http://app').searchParams;
-      expect(Object.fromEntries(query)).toEqual({ state: 'RUNNING', request: 'csa-rr-1' });
+      expect(Object.fromEntries(query)).toEqual({
+        project: project.slug,
+        state: 'RUNNING',
+        request: 'csa-rr-1',
+      });
       const [running] = counted.steps!;
       poll.flush({
         ...counted,

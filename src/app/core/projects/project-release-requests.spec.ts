@@ -1,3 +1,4 @@
+import { testProjectScope } from '../../../testing/project-scope';
 import { signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -12,7 +13,6 @@ import { LIVE_GRACE_MS } from '$core/events/live-stream';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { ProjectReleaseRequests } from './project-release-requests';
 import type { ReleaseRequestEntry } from './projects.consumes';
-import { SelectedProject } from './selected-project';
 
 /** Runs the effects a read starts on, then the generated client's few awaits. */
 const settle = async () => {
@@ -23,6 +23,7 @@ const settle = async () => {
 };
 
 const LIST = '/release/api/release-requests?project=qits';
+const PLACES = '/release/api/release-requests/places?project=qits';
 
 describe('ProjectReleaseRequests and the live stream (qits-5566)', () => {
   let http: HttpTestingController;
@@ -40,7 +41,7 @@ describe('ProjectReleaseRequests and the live stream (qits-5566)', () => {
         provideHeyApiClient(releaseClient),
         streams.provider,
         { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => events } },
-        { provide: SelectedProject, useValue: { project: signal({ slug: 'qits' }) } },
+        testProjectScope(['qits']),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -66,8 +67,7 @@ describe('ProjectReleaseRequests and the live stream (qits-5566)', () => {
     http.expectOne(LIST).flush({ requests });
     await settle();
   };
-  const places = (ids: string) =>
-    http.expectOne(`${LIST}/places?requests=${encodeURIComponent(ids)}`);
+  const places = (ids: string) => http.expectOne(`${PLACES}&requests=${encodeURIComponent(ids)}`);
   const place = (qualifiedId: string, group: string, position: number | null = null) => ({
     qualifiedId,
     queue: queue(group, position),

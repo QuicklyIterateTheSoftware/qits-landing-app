@@ -1,7 +1,8 @@
 import type { ReleaseRequestState } from '../../../api/release';
+import { testProjectScope } from '../../../../testing/project-scope';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component, inject, PLATFORM_ID, signal } from '@angular/core';
+import { computed, Component, inject, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -11,7 +12,6 @@ import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
-import { SelectedProject } from '$core/projects/selected-project';
 import { goldenMaster, releaseGoldenMasters } from '../../../../testing/golden-masters';
 import { listedRequest, requestsInEveryState } from '../../../../testing/release-request';
 import { Subject } from 'rxjs';
@@ -58,10 +58,7 @@ describe('ReleaseMenu', () => {
         provideTestPlatformOrigins(),
         { provide: DomainEvents, useValue: { on: () => events.asObservable() } },
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
-        {
-          provide: SelectedProject,
-          useValue: { project, slug: signal(recorded.slug), url: signal('') },
-        },
+        testProjectScope(computed(() => (project() ? [project()!.slug] : undefined))),
       ],
     });
     http = TestBed.inject(HttpTestingController);

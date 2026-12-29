@@ -150,7 +150,7 @@ describe('BuildStepPage', () => {
     const source = sources.filter((s) => s.readyState !== 2).at(-1)!;
     vi.useFakeTimers();
     source.push('ReleaseRequestStepChanged', {
-      projectId: project.slug,
+      projectId: next.step.projectSlug,
       releaseRequestQualifiedId: next.step.requestQualifiedId,
       stepRunId: 322,
       state,
@@ -568,9 +568,7 @@ describe('BuildStepPage', () => {
     const missing = releaseGoldenMasters.body(MISSING, 'getProjectReleaseStep');
     read(1).flush(missing, { status: 404, statusText: 'Not Found' });
     await answered();
-    expect(element.querySelector('[data-missing]')?.textContent).toContain(
-      'No step 1 in this project.',
-    );
+    expect(element.querySelector('[data-missing]')?.textContent).toContain('There is no step 1.');
     expect(element.querySelector('[data-step]')).toBeNull();
   });
 

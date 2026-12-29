@@ -88,7 +88,7 @@ describe('Breadcrumbs', () => {
     expect(items.slice(0, 3).map((item) => item.querySelector('a')?.getAttribute('href'))).toEqual([
       '/projects',
       '/projects/qits',
-      '/work?project=qits',
+      '/work',
     ]);
     expect(items.slice(0, 3).some((item) => item.querySelector('[aria-current]'))).toBe(false);
   });
@@ -160,7 +160,7 @@ describe('Breadcrumbs', () => {
       '/',
       '/projects',
       '/projects/qits',
-      '/work?project=qits',
+      '/work',
     ]);
     const current = rows.at(-1)!;
     expect(current.querySelector('a')).toBeNull();

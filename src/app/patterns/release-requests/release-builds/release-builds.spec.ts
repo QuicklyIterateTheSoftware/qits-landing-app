@@ -284,7 +284,7 @@ describe('ReleaseBuilds', () => {
       'check go module origins',
       'fetch the qits CLI',
     ]);
-    expect(links[0].getAttribute('href')).toMatch(/^\/projects\/qits\/releases\/builds\/\d+$/);
+    expect(links[0].getAttribute('href')).toMatch(/^\/releases\/builds\/\d+$/);
     expect(jobs[2].querySelector('[data-skipped]')).toBeNull();
     expect(text(element)).not.toMatch(/\blent\b/i);
   });

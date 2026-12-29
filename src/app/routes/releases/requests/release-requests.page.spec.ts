@@ -30,6 +30,9 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 const empty = (element: HTMLElement) =>
   Array.from(element.querySelectorAll('p')).find((p) => p.textContent?.includes('Nothing is open'));
 
+/** A request's row; the project filter's menu above the list has items of its own. */
+const ROW = 'li:not(app-project-filter li)';
+
 describe('ReleaseRequestsPage', () => {
   let http: HttpTestingController;
   const list = goldenMaster('a project exists', 'listProjects');
@@ -78,7 +81,7 @@ describe('ReleaseRequestsPage', () => {
     const requests = requestsInEveryState();
     request.flush({ requests });
     await answered();
-    const rows = element.querySelectorAll('li');
+    const rows = element.querySelectorAll(ROW);
     expect(rows).toHaveLength(6);
     const first = rows[0];
     const [recordedFirst] = requests;
@@ -99,9 +102,7 @@ describe('ReleaseRequestsPage', () => {
     const links = Array.from(first.querySelectorAll('a:not([data-work-item])'));
     expect(links).toHaveLength(1);
     for (const link of links) {
-      expect(link.getAttribute('href')).toBe(
-        `/releases/requests/${qualifiedId}`,
-      );
+      expect(link.getAttribute('href')).toBe(`/releases/requests/${qualifiedId}`);
     }
     expect(rows[5].textContent).toContain('finalized');
     expect(rows[5].textContent).toContain('2026.1209.104500');
@@ -119,7 +120,7 @@ describe('ReleaseRequestsPage', () => {
     const [queued, frozen] = [queuedRequest(), frozenRequest()];
     request.flush({ requests: [queued, frozen] });
     await answered();
-    const rows = Array.from(element.querySelectorAll('li'));
+    const rows = Array.from(element.querySelectorAll(ROW));
     const rowOf = (qualifiedId: string) =>
       rows.find((row) =>
         Array.from(row.querySelectorAll('a')).some(
@@ -136,9 +137,7 @@ describe('ReleaseRequestsPage', () => {
       link.textContent?.includes('queued behind'),
     )!;
     expect(behind.textContent?.trim()).toBe(`queued behind ${frozen.qualifiedId}`);
-    expect(behind.getAttribute('href')).toBe(
-      `/releases/requests/${frozen.qualifiedId}`,
-    );
+    expect(behind.getAttribute('href')).toBe(`/releases/requests/${frozen.qualifiedId}`);
     expect(frozenRow.textContent).not.toContain('queued behind');
     // Neither shows the quiet count: one is frozen (its chip says it), the other queued.
     expect(frozenRow.textContent).not.toContain('1/3');
@@ -152,7 +151,7 @@ describe('ReleaseRequestsPage', () => {
     const active = queuedRequest({ state: 'PENDING', queuedBehindQualifiedId: null });
     request.flush({ requests: [active] });
     await answered();
-    const row = element.querySelector('li')!;
+    const row = element.querySelector(ROW)!;
     expect(row.textContent).toContain('1/3');
     expect(row.textContent).not.toContain('queued behind');
   });
@@ -169,7 +168,7 @@ describe('ReleaseRequestsPage', () => {
     });
     request.flush({ requests: [carrying] });
     await answered();
-    const row = element.querySelector('li')!;
+    const row = element.querySelector(ROW)!;
     const items = Array.from(row.querySelectorAll('[data-item]'));
     expect(items).toHaveLength(2);
     const linked = items[0].querySelector('a[data-work-item]')!;
@@ -193,7 +192,7 @@ describe('ReleaseRequestsPage', () => {
     });
     request.flush({ requests: [older] });
     await answered();
-    const row = element.querySelector('li')!;
+    const row = element.querySelector(ROW)!;
     const items = Array.from(row.querySelectorAll('[data-item]'));
     expect(items.map((item) => item.textContent?.trim())).toEqual([
       'feature/export',
@@ -207,7 +206,7 @@ describe('ReleaseRequestsPage', () => {
     const { element, request, answered } = await render();
     request.flush({ requests: [] });
     await answered();
-    expect(element.querySelectorAll('li')).toHaveLength(0);
+    expect(element.querySelectorAll(ROW)).toHaveLength(0);
     expect(empty(element)?.classList.contains('hidden')).toBe(false);
   });
 
@@ -225,7 +224,7 @@ describe('ReleaseRequestsPage', () => {
     again.flush({ requests: requestsInEveryState() });
     await answered();
     expect(failure.classList.contains('hidden')).toBe(true);
-    expect(element.querySelectorAll('li')).toHaveLength(6);
+    expect(element.querySelectorAll(ROW)).toHaveLength(6);
   });
 
   it('keeps the order work runs in, and shows each request’s place in the queue', async () => {
@@ -237,7 +236,7 @@ describe('ReleaseRequestsPage', () => {
     );
     request.flush(listed);
     await answered();
-    const rows = Array.from(element.querySelectorAll('li'));
+    const rows = Array.from(element.querySelectorAll(ROW));
     // Row by row, the request the answer has there (a queued row also links the one it waits on).
     const named = (row: Element) =>
       Array.from(row.querySelectorAll('a')).map((link) => link.textContent?.trim());
@@ -268,7 +267,7 @@ describe('ReleaseRequestsPage', () => {
       'a release request whose running build step counted a part of its tests',
       'listProjectReleaseSteps',
     );
-    const STEPS_URL = `/release/api/steps?project=${project.slug}`;
+    const STEPS_URL = '/release/api/steps';
     const count = (element: HTMLElement) =>
       element.querySelector('[data-placement] [data-count]')?.textContent?.trim();
 
@@ -280,16 +279,16 @@ describe('ReleaseRequestsPage', () => {
       request.flush(counted);
       await answered();
       expect(count(element)).toBe('1812 / ~4019, 2 failed');
-      const row = element.querySelector('li');
+      const row = element.querySelector(ROW);
       vi.advanceTimersByTime(STEP_TESTS_POLL_MS);
       await settle();
       const poll = http.expectOne((call) => call.url.split('?')[0] === STEPS_URL);
-      expect(poll.request.urlWithParams).toBe(`${STEPS_URL}?state=RUNNING`);
+      expect(poll.request.urlWithParams).toBe(`${STEPS_URL}?project=${project.slug}&state=RUNNING`);
       const [running] = steps.steps!;
       poll.flush({ ...steps, steps: [{ ...running, tests: { ...running.tests, run: 2000 } }] });
       await answered();
       expect(count(element)).toBe('2000 / ~4019');
-      expect(element.querySelector('li')).toBe(row);
+      expect(element.querySelector(ROW)).toBe(row);
       http.expectNone(`/release/api/release-requests?project=${project.slug}`);
     });
 

@@ -1,3 +1,4 @@
+import { testProjectScope } from '../../../../testing/project-scope';
 import { Component, input, signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -5,7 +6,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
-import { SelectedProject } from '$core/projects/selected-project';
 import { goldenMaster, projectsGoldenMasters } from '../../../../testing/golden-masters';
 import { WrapperClosingLine } from './wrapper-closing';
 
@@ -41,10 +41,7 @@ describe('WrapperClosingLine', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
-        {
-          provide: SelectedProject,
-          useValue: { project: signal({ slug: PROJECT_ID }), slug: signal('qits') },
-        },
+        testProjectScope([PROJECT_ID]),
       ],
     });
     http = TestBed.inject(HttpTestingController);

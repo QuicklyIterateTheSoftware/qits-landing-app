@@ -56,7 +56,7 @@ const settle = () => {
 /** The "not found" note: always rendered, hidden by class unless the project has no such one. */
 const notFound = (element: HTMLElement) =>
   Array.from(element.querySelectorAll('p')).find((p) =>
-    p.textContent?.includes('has no release request'),
+    p.textContent?.includes('There is no release request'),
   );
 
 /** The failure note with its Retry: always rendered, hidden by class unless the read failed. */
@@ -147,7 +147,7 @@ describe('ReleaseRequestPage', () => {
   });
 
   /**
-   * The page at `/projects/<slug>/release-requests/<ref>` (with `?tab=<tab>` when given), its
+   * The page at `/releases/requests/<ref>` (with `?tab=<tab>` when given), its
    * project's repositories answered.
    */
   async function render(ref: string, tab?: string) {
@@ -165,23 +165,24 @@ describe('ReleaseRequestPage', () => {
       await settle();
       harness.fixture.detectChanges();
       await settle();
+      // The request names its project, so its repositories are read once it is answered.
+      for (const call of http.match(`/githost/api/projects/${project.slug}/repositories`)) {
+        call.flush(
+          githostGoldenMaster(
+            'a project with repository rows, asked for by its slug',
+            'listProjectRepositoryRecords',
+          ),
+        );
+        await settle();
+        harness.fixture.detectChanges();
+      }
     };
-    await answered();
-    http
-      .expectOne(`/githost/api/projects/${project.slug}/repositories`)
-      .flush(
-        githostGoldenMaster(
-          'a project with repository rows, asked for by its slug',
-          'listProjectRepositoryRecords',
-        ),
-      );
     await answered();
     return { element: harness.routeNativeElement as HTMLElement, answered };
   }
 
   /** The read of the one request, through its project, by the reference the URL names. */
-  const read = (ref: string) =>
-    http.expectOne(`/release/api/release-requests/${ref}`);
+  const read = (ref: string) => http.expectOne(`/release/api/release-requests/${ref}`);
 
   it('reads a request by its logical id, alone, and names it so', async () => {
     expect(request.qualifiedId).toMatch(/-rr-\d+$/);
@@ -305,7 +306,7 @@ describe('ReleaseRequestPage', () => {
       'listProjectReleaseSteps',
     );
     const ref = counted.request.qualifiedId;
-    const STEPS_URL = `/release/api/steps?project=${project.slug}`;
+    const STEPS_URL = '/release/api/steps';
     const count = (element: HTMLElement, within = '[data-placement]') =>
       element.querySelector(`${within} [data-count]`)?.textContent?.trim();
     /** The poll's read, answered with step 104 running at `run` tests. */
@@ -334,7 +335,9 @@ describe('ReleaseRequestPage', () => {
       expect(count(element)).toBe('1812 / ~4019, 2 failed');
       vi.advanceTimersByTime(STEP_TESTS_POLL_MS);
       await settle();
-      expect(answerPoll(2000)).toBe(`${STEPS_URL}?request=${ref}&state=RUNNING`);
+      expect(answerPoll(2000)).toBe(
+        `${STEPS_URL}?project=${counted.request.projectSlug}&request=${ref}&state=RUNNING`,
+      );
       await answered();
       expect(count(element)).toBe('2000 / ~4019');
       // Neither the request nor anything that follows it was read again.
@@ -413,9 +416,7 @@ describe('ReleaseRequestPage', () => {
       });
       await answered();
       const now = element.querySelector<HTMLAnchorElement>('a[data-now]');
-      expect(now?.getAttribute('href')).toBe(
-        `/releases/builds/${building.placement!.stepRunId}`,
-      );
+      expect(now?.getAttribute('href')).toBe(`/releases/builds/${building.placement!.stepRunId}`);
       expect(now?.textContent).toContain(`runs ${building.placement!.phase}/`);
     });
 
@@ -641,9 +642,7 @@ describe('ReleaseRequestPage', () => {
       expect(behind.textContent?.replace(/\s+/g, ' ').trim()).toBe(
         `queued behind ${frozen.request.qualifiedId}`,
       );
-      expect(behind.getAttribute('href')).toBe(
-        `/releases/requests/${frozen.request.qualifiedId}`,
-      );
+      expect(behind.getAttribute('href')).toBe(`/releases/requests/${frozen.request.qualifiedId}`);
       expect(link(element, 'next:')).toBeUndefined();
     });
 
@@ -659,9 +658,7 @@ describe('ReleaseRequestPage', () => {
       expect(next.textContent?.replace(/\s+/g, ' ').trim()).toBe(
         `next: ${queued.request.qualifiedId}`,
       );
-      expect(next.getAttribute('href')).toBe(
-        `/releases/requests/${queued.request.qualifiedId}`,
-      );
+      expect(next.getAttribute('href')).toBe(`/releases/requests/${queued.request.qualifiedId}`);
       expect(link(element, 'queued behind')).toBeUndefined();
     });
 
@@ -1162,9 +1159,7 @@ describe('ReleaseRequestPage', () => {
           state: 'FINALIZED',
         }),
       );
-      expect(
-        http.match(`/release/api/release-requests/${request.qualifiedId}`),
-      ).toHaveLength(0);
+      expect(http.match(`/release/api/release-requests/${request.qualifiedId}`)).toHaveLength(0);
     });
 
     it('reads the request again after an event about one of its threads, and no other’s (qits-3668)', async () => {
@@ -1175,9 +1170,7 @@ describe('ReleaseRequestPage', () => {
           releaseRequestQualifiedId: 'another-rr-1',
         }),
       );
-      expect(
-        http.match(`/release/api/release-requests/${request.qualifiedId}`),
-      ).toHaveLength(0);
+      expect(http.match(`/release/api/release-requests/${request.qualifiedId}`)).toHaveLength(0);
       await after(() =>
         source.push('ReleaseRequestThreadCommented', {
           projectId: project.slug,

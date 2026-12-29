@@ -17,9 +17,7 @@ import {
   USERS,
   USERS_URL,
 } from '../../../../../../testing/assignee-picker';
-import { SelectedWork } from '$core/work/selected-work';
 import { WorkCreatePage } from './work-create.page';
-import { flushProjectWork } from '../../../../../../testing/project-work';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -102,15 +100,8 @@ describe('WorkCreatePage', () => {
     harness.fixture.detectChanges();
   }
 
-  it('sends the assignee by id once the project’s work has ids, and shows its refusal there', async () => {
+  it('sends the assignee by id, and shows its refusal there', async () => {
     const { element, type, button, harness, project } = await shown('?archetype=EPIC');
-    TestBed.inject(SelectedWork).want();
-    await ticked();
-    // One item of the project, as a qits-projects with the ids lists it (qits-5034).
-    flushProjectWork(http, project.slug, {
-      entities: [{ id: 'w1', archetype: 'EPIC', assigneeType: null }],
-    });
-    await ticked();
     type('Title', 'Faster builds');
     await assigned(harness, element, 'qits-12 qits');
     button('Create').click();
@@ -166,11 +157,7 @@ describe('WorkCreatePage', () => {
     const created = goldenMaster(NO_WORK, 'createWork');
     create.flush(created, { status: 201, statusText: 'Created' });
     await ticked();
-    flushProjectWork(http, project.slug, goldenMaster(NO_WORK, 'listProjectWork'));
-    await ticked();
-    expect(TestBed.inject(Router).url).toBe(
-      `/work/detail/${created.qualifiedId}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${created.qualifiedId}`);
   });
 
   it('asks a ticket for its kind and impetus, and shows a refusal in the service’s words', async () => {

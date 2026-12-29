@@ -1,3 +1,4 @@
+import { testProjectScope } from '../../../../testing/project-scope';
 import { client as idpClient } from '../../../api/idp/client.gen';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -21,7 +22,6 @@ import {
 import { goldenMaster } from '../../../../testing/golden-masters';
 import { requestsInEveryState } from '../../../../testing/release-request';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
-import { SelectedProject } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
 import { ActiveAgents } from '$core/workspaces/active-agents';
 import { SESSION_NAME_DELAY_MS } from '$core/workspaces/session-names';
@@ -88,10 +88,7 @@ describe('AgentsMenu', () => {
         },
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
         provideSignedInAs(),
-        {
-          provide: SelectedProject,
-          useValue: { project, slug: computed(() => project()?.slug), url: signal('') },
-        },
+        testProjectScope(computed(() => (project() ? [project()!.slug] : undefined))),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -442,14 +439,10 @@ describe('AgentsMenu', () => {
     );
     expect(rr.textContent).toContain(request.state);
     expect(rr.querySelector('ui-lifecycle-line')).not.toBeNull();
-    expect(run.querySelector('a')!.getAttribute('href')).toBe(
-      `/releases/builds/108974`,
-    );
+    expect(run.querySelector('a')!.getAttribute('href')).toBe(`/releases/builds/108974`);
     expect(run.textContent).toContain('Step run 108974');
     expect(run.textContent).toContain('RUNNING');
-    expect(item.querySelector('a')!.getAttribute('href')).toBe(
-      `/work/detail/${slug}-9`,
-    );
+    expect(item.querySelector('a')!.getAttribute('href')).toBe(`/work/detail/${slug}-9`);
     expect(item.textContent).toContain('IMPLEMENTING');
     expect(comments.textContent).toContain(`Comments on ${slug}-9`);
     expect(other.textContent).toContain('the desk');
@@ -491,9 +484,7 @@ describe('AgentsMenu', () => {
       '/releases/requests/nctrl-rr-7',
       '/releases/builds/42',
     ]);
-    expect(hrefs('[data-attention] [data-action]')).toEqual([
-      '/releases/requests/nctrl-rr-7',
-    ]);
+    expect(hrefs('[data-attention] [data-action]')).toEqual(['/releases/requests/nctrl-rr-7']);
   });
 
   it('opens the blocked item of another project in that project (qits-5428)', async () => {
@@ -563,9 +554,7 @@ describe('AgentsMenu', () => {
     // Newest activity first: agent 5 (the request) before agent 4 (the CI run: its step, qits-4063).
     const [rr, run] = byReason('WAIT_OVERDUE');
     expect(action(run).getAttribute('href')).toBe(`/releases/builds/run-4`);
-    expect(action(rr).getAttribute('href')).toBe(
-      `/releases/requests/qits-landing-rr-5`,
-    );
+    expect(action(rr).getAttribute('href')).toBe(`/releases/requests/qits-landing-rr-5`);
 
     action(blocked).click();
     fixture.detectChanges();

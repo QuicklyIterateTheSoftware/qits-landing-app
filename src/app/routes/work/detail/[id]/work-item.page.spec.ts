@@ -205,9 +205,7 @@ describe('WorkItemPage', () => {
     const work = derive.work ? derive.work(recorded) : recorded;
     const entity = work.entities.find((e: { title: string }) => e.title === title);
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(
-      `/work/detail/${entity.qualifiedId}`,
-    );
+    const navigated = harness.navigateByUrl(`/work/detail/${entity.qualifiedId}`);
     await settle();
     http.expectOne('/projects/api/projects').flush(list);
     await navigated;
@@ -547,9 +545,7 @@ describe('WorkItemPage', () => {
     expect(button?.getAttribute('data-qits-outcome')).toBe('open-refinement-room:room');
     press('Refinement room');
     await settle();
-    expect(TestBed.inject(Router).url).toBe(
-      `/work/detail/${entity.qualifiedId}/refinement`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/detail/${entity.qualifiedId}/refinement`);
     http.expectNone(() => true);
   });
 
@@ -789,7 +785,7 @@ describe('WorkItemPage', () => {
         entities: [],
       });
       await rendered(harness);
-      expect(element.textContent).toContain(`This project has no work item ${entity.qualifiedId}.`);
+      expect(element.textContent).toContain(`There is no work item ${entity.qualifiedId}.`);
     });
 
     it('supersedes an epic after a second press, and says so', async () => {
@@ -948,7 +944,7 @@ describe('WorkItemPage', () => {
     const list = goldenMaster('a project exists', 'listProjects');
     const project = list.entries[0].project;
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/work/detail/nothing-1`);
+    const navigated = harness.navigateByUrl(`/work/detail/contract-00000001-999`);
     await settle();
     http.expectOne('/projects/api/projects').flush(list);
     await navigated;
@@ -959,13 +955,13 @@ describe('WorkItemPage', () => {
     // Not in the open reads, so the whole list is read too (qits-5108): not there either.
     await answerProjectWork(http, project.slug, goldenMaster(WORK, 'listProjectWork'));
     http.expectOne(REGISTRY).flush(goldenMaster('the archetype registry', 'listWorkArchetypes'));
-    await answerDetail(WORK, 'nothing-1', false);
+    await answerDetail(WORK, 'contract-00000001-999', false);
     // No item, so no history read: only the open workspaces.
     await answerWorkspaces();
     await settle();
     await harness.fixture.whenStable();
     const element = harness.routeNativeElement as HTMLElement;
-    expect(element.textContent).toContain('This project has no work item nothing-1.');
+    expect(element.textContent).toContain('There is no work item contract-00000001-999.');
     expect(element.querySelectorAll('button')).toHaveLength(0);
   });
 });

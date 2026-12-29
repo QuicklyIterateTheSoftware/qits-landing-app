@@ -14,7 +14,7 @@ import {
 } from '../../../../testing/adhoc';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import type { ListedAgent } from '$core/workspaces/agents.consumes';
-import { SelectedProject } from '$core/projects/selected-project';
+import { testProjectScope } from '../../../../testing/project-scope';
 import { AgentStatus } from './agent-status';
 
 @Component({
@@ -35,12 +35,9 @@ describe('AgentStatus', () => {
         provideHttpClientTesting(),
         provideTestPlatformOrigins(),
         provideSignedInAs(),
-        {
-          provide: SelectedProject,
-          useValue: { slug: signal('qits'), project: signal(undefined) },
-        },
-        // The open project's release requests follow the app's stream (`ProjectReleaseRequests`);
-        // no project is open here, so nothing is read.
+        testProjectScope(signal(undefined)),
+        // The page's release requests follow the app's stream (`ProjectReleaseRequests`);
+        // it shows no project's here, so nothing is read.
         { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => EMPTY } },
       ],
     });

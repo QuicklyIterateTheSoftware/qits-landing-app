@@ -18,6 +18,7 @@ const ctx: WaitContext = {
     {
       id: REQUEST_ID,
       qualifiedId: 'contract-qits-rr-368',
+      projectSlug: 'contract',
       state: 'RELEASED',
       gates: [{ kind: 'QA', state: 'PASSED' }],
     },
@@ -88,10 +89,7 @@ describe('agent attention', () => {
       expect(unknown.state).toBe('FINALIZED');
       expect(unknown.gates).toEqual([]);
       expect(unknown.id).toBe('contract-qits-rr-368');
-      const unresolved = waitSubject(
-        { ...requestWait, subjectQualifiedId: undefined },
-        {},
-      );
+      const unresolved = waitSubject({ ...requestWait, subjectQualifiedId: undefined }, {});
       expect(unresolved.text).toBe('release request contract-qits-rr-368 to end');
       expect(unresolved.id).toBeNull();
     });
