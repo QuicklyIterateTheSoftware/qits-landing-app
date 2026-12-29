@@ -301,7 +301,6 @@ const DESK = { projectId: DELIVERY_DESK_PROJECT } as const;
                         class="m-0 shrink-0 translate-y-0.5"
                         [value]="option.harness"
                         [checked]="next() === option.harness"
-                        [attr.data-qits-state]="option.harness"
                         (change)="choose(option)"
                       />
                       <span class="min-w-0 wrap-anywhere"

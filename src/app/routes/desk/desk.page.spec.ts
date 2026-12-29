@@ -10,6 +10,7 @@ import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { goldenMaster } from '../../../testing/golden-masters';
+import { DESK_RUNS } from '../../../testing/desk-conversation';
 import { DeskPage } from './desk.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -148,6 +149,7 @@ describe('DeskPage', () => {
     await settle();
     TestBed.tick();
     await settle();
+    http.expectOne('/projects/api/projects/qits/front-desk/conversation').flush(DESK_RUNS);
     http.expectOne('/projects/api/work?archetype=ISSUE&status=OPEN').flush({ entities: [] });
     const request = http.expectOne('/projects/api/projects/qits/desk-triggers');
     const answered = async () => {
@@ -322,10 +324,16 @@ describe('DeskPage', () => {
     const { element, request, answered } = await render();
     request.flush(null, { status: 500, statusText: 'Server Error' });
     await answered();
-    const failure = element.querySelector('ui-load-failure:not(app-open-issues *)')!;
+    const failure = element.querySelector(
+      'ui-load-failure:not(app-open-issues *, app-desk-conversation *)',
+    )!;
     expect(failure.classList.contains('hidden')).toBe(false);
     expect(failure.textContent).toContain('could not be read');
-    expect(element.querySelector('ui-spinner')?.classList.contains('hidden')).toBe(true);
+    expect(
+      element
+        .querySelector('ui-spinner:not(app-desk-conversation *)')
+        ?.classList.contains('hidden'),
+    ).toBe(true);
     failure.querySelector('button')!.click();
     await settle();
     const again = http.expectOne('/projects/api/projects/qits/desk-triggers');
