@@ -383,6 +383,8 @@ describe('ShellLayout (screenshots)', () => {
     const links = page.getByRole('navigation', { name: 'qits' }).getByRole('link');
     expect(links.elements().map((link) => link.textContent?.trim())).toEqual([
       'Projects',
+      'Work',
+      'Releases',
       'Events',
       'Agents',
       'System',
@@ -463,11 +465,16 @@ describe('ShellLayout (screenshots)', () => {
    * and the release requests of the projects the query names, or of all, are read once, as
    * `requests` names them.
    */
-  async function renderAll(path: string, requests: ReleaseRequestList = 'none') {
+  async function renderAll(
+    path: string | ((slug: string) => string),
+    requests: ReleaseRequestList = 'none',
+  ) {
     const fixture = TestBed.createComponent(ShellLayout);
     const list = await goldenMaster('a project exists', 'listProjects');
     const answer = await projectReleaseRequests(requests);
-    const navigated = TestBed.inject(Router).navigateByUrl(path);
+    const slug = list.entries[0].project.slug as string;
+    const url = typeof path === 'string' ? path : path(slug);
+    const navigated = TestBed.inject(Router).navigateByUrl(url);
     fixture.detectChanges();
     await navigated;
     const reads: string[] = [];
@@ -475,7 +482,9 @@ describe('ShellLayout (screenshots)', () => {
       await settle();
       TestBed.tick();
       for (const read of http.match('/projects/api/projects')) read.flush(list);
-      for (const read of http.match(({ url }) => url === '/release/api/release-requests')) {
+      for (const read of http.match(
+        ({ url }) => url.split('?')[0] === '/release/api/release-requests',
+      )) {
         reads.push(read.request.urlWithParams);
         read.flush(answer);
       }
@@ -486,7 +495,7 @@ describe('ShellLayout (screenshots)', () => {
     await settle();
     await fixture.whenStable();
     fixture.detectChanges();
-    return { fixture, reads, layout: page.elementLocator(fixture.nativeElement) };
+    return { fixture, reads, slug, layout: page.elementLocator(fixture.nativeElement) };
   }
 
   it('lists the open project’s sections and marks the current one', async () => {
@@ -766,7 +775,7 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('opens the sidebar over the page’s pinned content on a phone', async () => {
-    await page.viewport(390, 844);
+    await page.viewport(390, 1000);
     const { fixture, layout } = await renderAll('/work/refinement');
     await userEvent.click(page.getByRole('button', { name: 'Navigation' }));
     fixture.detectChanges();
@@ -778,10 +787,10 @@ describe('ShellLayout (screenshots)', () => {
       const box = element.getBoundingClientRect();
       return document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
     };
-    // Work lies where the page's pinned bar (z-45) pins, Refinement, Events and Nodes over its
+    // Work lies where the page's pinned bar (z-45) pins, Refinement, Events and Toggles over its
     // raised content: the sidebar is drawn over all of it (qits-2224).
     const links = [...nav.querySelectorAll('a')];
-    for (const label of ['Work', 'Refinement', 'Events', 'Nodes']) {
+    for (const label of ['Work', 'Refinement', 'Events', 'Toggles']) {
       const link = links.find((a) => a.textContent?.trim() === label)!;
       expect(link, label).toBeDefined();
       expect(nav.contains(atCentre(link)), label).toBe(true);
@@ -866,15 +875,15 @@ describe('ShellLayout (screenshots)', () => {
   for (const section of ['work', 'releases'] as const) {
     it(`open-sidebar-all-projects ${section}: the sidebar's ${section} opens it, with the chosen projects`, async () => {
       const from = section === 'work' ? '/releases/builds' : '/work/archive';
-      const { fixture, reads } = await renderAll(`${from}?project=contract`);
+      const { fixture, reads, slug } = await renderAll((of) => `${from}?project=${of}`);
       const link = page
         .getByRole('navigation', { name: 'qits' })
         .getByRole('link', { name: section === 'work' ? /^Work$/ : /^Releases/ });
-      expect(await follow(fixture, link)).toBe(`/${section}?project=contract`);
+      expect(await follow(fixture, link)).toBe(`/${section}?project=${slug}`);
       expect(reached()).toEqual([`open-sidebar-all-projects:${section}`]);
       await expect.element(link).toHaveAttribute('aria-current', 'page');
       // The same projects: nothing is read again.
-      expect(reads).toEqual(['/release/api/release-requests?project=contract']);
+      expect(reads).toEqual([`/release/api/release-requests?project=${slug}`]);
     });
   }
 
@@ -1625,6 +1634,8 @@ describe('ShellLayout (screenshots)', () => {
       .map((link) => link.textContent?.trim());
     expect(labels).toEqual([
       'Projects',
+      'Work',
+      'Releases',
       'Events',
       'Agents',
       'System',
@@ -1769,6 +1780,8 @@ describe('ShellLayout (screenshots)', () => {
       .map((link) => link.textContent?.trim());
     expect(labels).toEqual([
       'Projects',
+      'Work',
+      'Releases',
       'Events',
       'Agents',
       'System',
@@ -1891,6 +1904,8 @@ describe('ShellLayout (screenshots)', () => {
       .map((link) => link.textContent?.trim());
     expect(labels).toEqual([
       'Projects',
+      'Work',
+      'Releases',
       'Events',
       'Agents',
       'System',
@@ -2006,6 +2021,8 @@ describe('ShellLayout (screenshots)', () => {
       .map((link) => link.textContent?.trim());
     expect(labels).toEqual([
       'Projects',
+      'Work',
+      'Releases',
       'Events',
       'Agents',
       'System',
