@@ -414,7 +414,7 @@ interface ShownStory {
               <div [qitsEntityList]="detail" data-storybook>
                 @if (storybookSrc(); as src) {
                   <iframe
-                    class="block h-[calc(100dvh-var(--app-header-h)-12rem)] min-h-[32rem] w-full rounded-md border border-line bg-surface"
+                    class="block h-[calc(100dvh-var(--app-header-h)-12rem)] max-h-[36rem] min-h-[32rem] w-full rounded-md border border-line bg-surface md:max-h-none"
                     sandbox="allow-scripts allow-same-origin"
                     [src]="src"
                     [title]="short() + ' ' + label(version() ?? '')"

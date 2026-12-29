@@ -53,7 +53,7 @@ export interface ScreenSize {
   template: `
     <div
       #screen
-      class="box-border h-[min(40rem,70vh)] font-mono max-h-[95vh] min-h-48 overflow-hidden rounded-md border border-surface-inverse bg-surface-inverse px-2 text-fg-on-inverse dark:border-line dark:bg-surface-subtle dark:text-fg focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-focus-ring"
+      class="box-border h-[min(32rem,70vh)] font-mono max-h-[95vh] min-h-48 overflow-hidden rounded-md border border-surface-inverse bg-surface-inverse px-2 text-fg-on-inverse md:h-[min(40rem,70vh)] dark:border-line dark:bg-surface-subtle dark:text-fg focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-focus-ring"
       role="group"
       [attr.aria-label]="label()"
     >
@@ -228,15 +228,19 @@ export class TerminalScreen {
   /**
    * Sizes the screen to the room between its top and the foot of the pane that scrolls it, so the
    * bottom row (where the prompt sits) ends above the fold. The classes' min and max height clamp
-   * the answer.
+   * the answer. When the document itself scrolls (below 768px, where the shell does not bound
+   * `<main>`), the screen keeps its bounded CSS height instead of chasing the viewport height.
    */
   private relayout(): void {
     const host = this.screen().nativeElement;
     const view = host.ownerDocument.defaultView;
     if (!view || host.getClientRects().length === 0) return;
     const pane = scrollPane(host);
-    const paneTop =
-      pane === host.ownerDocument.documentElement ? 0 : pane.getBoundingClientRect().top;
+    if (pane === host.ownerDocument.documentElement) {
+      host.style.height = '';
+      return;
+    }
+    const paneTop = pane.getBoundingClientRect().top;
     const top = host.getBoundingClientRect().top - paneTop + pane.scrollTop;
     const below =
       this.root.nativeElement.getBoundingClientRect().bottom - host.getBoundingClientRect().bottom;
