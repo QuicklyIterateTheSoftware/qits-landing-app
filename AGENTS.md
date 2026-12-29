@@ -76,8 +76,10 @@ the one row it names, or the whole list when it can move the list (`changesRelea
 `releaseRequestRefresh` in `core/projects/release-request-events.ts`). It subscribes with
 `refreshOn({ names, when?, debounceMs?, refresh })` (`core/events/refresh-on.ts`) from a
 constructor, or with `injectRefreshOn()` in a signalStore's `withMethods`, called later with the
-page's `DestroyRef`. A burst is debounced (a second by default) and `refresh` gets its events; the
-debounce timer lives in `core/events/`, the only place a refresh timer may. A hidden tab
+page's `DestroyRef`. A burst is debounced (a second by default; one that does not pause is
+cut 3 s after its first event, `REFRESH_LONGEST_WAIT_MS`, or after `debounceMs` when that is
+longer, qits-5573) and `refresh` gets its events; the debounce timer lives in
+`core/events/`, the only place a refresh timer may. A hidden tab
 (`document.visibilityState === 'hidden'`, `PageVisibility` in `core/events/page-visibility.ts`)
 reads nothing on an event: what arrives while it is hidden is held (`heldWhileHidden`), and the tab
 reads again once, with those events, when it is shown again; nothing is read when nothing
