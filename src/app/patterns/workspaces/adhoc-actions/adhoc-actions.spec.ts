@@ -272,4 +272,16 @@ describe('AdhocActions', () => {
     expect(text()).toContain('It waits for the weekly limit.');
     expect(labels()).toEqual(['Remove anyway', 'Cancel']);
   });
+
+  it('still offers to remove anyway with a service that does not know the call (qits-5852)', async () => {
+    const { press, answer, labels, text } = render([fox]);
+    await press('Remove');
+    await press('Confirm remove?');
+    await answer('DELETE', at('a1', '?force=false'), LEFTOVER(), conflict);
+    await press('The agent resolves it');
+    const unknown = { status: 404, statusText: 'Not Found' };
+    await answer('POST', at('a1', '/removal'), { message: 'No such path.' }, unknown);
+    expect(text()).toContain('fox was not told to resolve its work — 404 No such path.');
+    expect(labels()).toContain('Remove anyway');
+  });
 });

@@ -40,7 +40,7 @@ const NOT_DONE: Record<Verb, string> = {
 };
 
 /** The refusals of a removal that the agent itself can mend: work not pushed, or a turn or background work. */
-const RESOLVABLE = ['AGENT_HAS_LEFTOVER_WORK', 'AGENT_BUSY'];
+const RESOLVABLE: string[] = [];
 
 /** An agent whose verb was refused, and why. */
 interface Refused {
@@ -185,11 +185,11 @@ export class AdhocActions {
   );
   /** The agents that resolve their work and are removed then. */
   protected readonly leaving = computed(() =>
-    this.agents().filter(({ removal }) => removal?.askedAt && !removal.keptBecause),
+    this.agents().filter(({ removal }) => removal?.askedAt === 'never'),
   );
   /** Those that stayed after all. */
   protected readonly stayed = computed(() =>
-    this.agents().filter(({ removal }) => removal?.keptBecause),
+    this.agents().filter(({ removal }) => removal?.keptBecause === 'never'),
   );
 
   protected readonly running = computed(() =>
@@ -304,11 +304,15 @@ export class AdhocActions {
     }
     this.pending.set(null);
     const forcible = (verb === 'remove' && !force) || verb === 'resolve';
-    const told = verb === 'resolve' ? agents.map(({ agentId }) => agentId) : [];
+    const conflicts = refused.filter(({ refusal }) => refusal.status === 409);
+    // One that was told, or has a new refusal, needs no answer to the old one. Any other still does,
+    // also when the call failed or the service is too old to know it.
+    const settled = agents
+      .map(({ agentId }) => agentId)
+      .filter((id) => !refused.some((r) => r.agent.agentId === id && r.refusal.status !== 409));
     this.refused.update((before) => [
-      // Those that could not resolve anything still need an answer.
-      ...(verb === 'resolve' ? before.filter(({ agent }) => !told.includes(agent.agentId)) : []),
-      ...(forcible ? refused.filter(({ refusal }) => refusal.status === 409) : []),
+      ...(verb === 'resolve' ? before.filter(({ agent }) => !settled.includes(agent.agentId)) : []),
+      ...(forcible ? conflicts : []),
     ]);
     const failed = refused.filter(({ refusal }) => !forcible || refusal.status !== 409);
     if (failed.length) {
