@@ -818,6 +818,15 @@ records the containers of a known node only as asked with `consumer` too, so the
 `listContainers` by its 403 and 404 alone, the plain specs derive their rows from that recording, and
 no screenshot shows a node with containers until nodes-control records `?node=` alone.
 
+The clean-up of a node (qits-5497, nodes-control's contract §20.4): below its containers, and so only once
+its agent has reported Docker, `app-node-cleanup` shows what the agent removed in the last 30 days and how
+much space that freed (`NODE_CLEANUP`, `getNodeCleanup`). What it could not remove comes first, with
+Docker's reason, only ever as text. Each list shows its newest ten, then Show all; the answer has all of
+them. The totals are the service's, and a size nobody knows is a dash, never `0 B`. Removals are not
+grouped by run, as the API names none. A null `lookedAt` means that no clean-up was reported yet; older
+removals show all the same. No event announces a clean-up and nothing polls: it is read on opening and with
+Refresh, and "Last looked at" says how old it is.
+
 A workspace whose container nodes-control placed (`home: nodes`, qits-5341) names its node in its
 status strip and in the project's Agents page (`placementNote`), says "node away" while its runtime
 detail starts so (`nodeAway`), and offers Give up placement (`app-container-actions`, confirmed with

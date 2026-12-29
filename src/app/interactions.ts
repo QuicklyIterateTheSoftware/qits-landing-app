@@ -2321,6 +2321,10 @@ export const INTERACTIONS = {
    */
   'give-up-node-container': 'Giving a container of a node up for good',
   /**
+   * `node-cleanup.ts` via `NODE_CLEANUP` (qits-5497): on opening a node’s page and with its Refresh.
+   */
+  'show-node-cleanup': 'A node’s page shows what its agent removed, and what it could not',
+  /**
    * `node-orphans.page.ts` via `ORPHAN_LIST` (qits-5341): the containers and volumes of every node that
    * nobody has a placement for.
    */

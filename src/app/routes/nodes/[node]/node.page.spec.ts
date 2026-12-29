@@ -24,6 +24,7 @@ const DOCKER = 'a node with Docker, asked by an admin';
  */
 const RUNNING = 'a running container, asked by an admin';
 const ALLOTTED = 'a node with allotments, asked by an admin';
+const CLEANED = 'a node with unused images, asked by an admin';
 const NO_SWARM = 'a node without a subnet for a swarm, asked by an admin';
 const WITH_SUBNET = 'a node with a subnet for a swarm, asked by an admin';
 const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
@@ -86,6 +87,7 @@ describe('NodePage', () => {
     await redraw();
     allotments();
     containers();
+    cleanup();
     await redraw();
   }
 
@@ -102,6 +104,13 @@ describe('NodePage', () => {
     for (const read of http.match((request) => request.url.includes(`${API}/containers`))) {
       expect(read.request.urlWithParams).toContain(`node=${node}`);
       read.flush(rows);
+    }
+  }
+
+  /** Answers the open read of the node's clean-up, if there is one; null refuses it. */
+  function cleanup(answer: object | null = nodesGoldenMaster(CLEANED, 'getNodeCleanup')) {
+    for (const read of http.match(`${API}/nodes/${node}/cleanup`)) {
+      read.flush(answer, answer ? undefined : { status: 503, statusText: 'Service Unavailable' });
     }
   }
 
@@ -233,6 +242,7 @@ describe('NodePage', () => {
       'Its agent has not reported Docker yet, so no container can run here.',
     );
     expect(element().querySelector('app-node-containers')).toBeNull();
+    expect(element().querySelector('app-node-cleanup')).toBeNull();
   });
 
   it('lists the containers on it, and reads them again on Refresh', async () => {
@@ -248,6 +258,20 @@ describe('NodePage', () => {
     await press('Refresh');
     await answer(docker());
     expect(text('[data-container]')).toContain('workspace 17');
+  });
+
+  it('shows what its agent cleaned up, and reads it again on Refresh', async () => {
+    const docker = () => nodesGoldenMaster<object>(DOCKER, 'getNode');
+    await open('laptop');
+    await answer(docker());
+    expect(text('[data-cleaned-total]')).toBe('Removed: 3, 200 MiB freed');
+    await press('Refresh');
+    cleanup({
+      ...nodesGoldenMaster<object>(CLEANED, 'getNodeCleanup'),
+      removed: 4,
+    });
+    await answer(docker());
+    expect(text('[data-cleaned-total]')).toBe('Removed: 4, 200 MiB freed');
   });
 
   it('keeps the rest of the page when the values cannot be read', async () => {

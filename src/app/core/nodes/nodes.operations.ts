@@ -12,6 +12,7 @@ import {
   getDeviceConnection,
   getDeviceEntrance,
   getNode,
+  getNodeCleanup,
   giveUpContainer,
   listAllotments,
   listContainers,
@@ -61,6 +62,7 @@ import {
   READ_DEVICE_CONNECTION,
   READ_DEVICE_ENTRANCE,
   READ_NODE,
+  READ_NODE_CLEANUP,
   REMOVED_DEVICE,
   REMOVED_ORPHAN,
   REQUESTED_SWITCH,
@@ -378,6 +380,20 @@ export const CONTAINER_GIVE_UP = qitsOperation({
   method: 'DELETE',
   call: giveUpContainer,
   consumes: STATUS_ONLY,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * What a node's agent removed in the last 30 days, or could not remove, newest first
+ * (`GET /nodes/api/nodes/{node}/cleanup`, qits-5497, contract §20.4), whole: it has no limit. No event
+ * announces a clean-up. 404 `unknown-node`.
+ */
+export const NODE_CLEANUP = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'getNodeCleanup',
+  method: 'GET',
+  call: getNodeCleanup,
+  consumes: READ_NODE_CLEANUP,
   errorConsumes: NODES_REFUSAL,
 });
 

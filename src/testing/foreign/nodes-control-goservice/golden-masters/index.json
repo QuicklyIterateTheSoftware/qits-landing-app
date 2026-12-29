@@ -343,6 +343,22 @@
           }
         },
         {
+          "operationId": "getNodeCleanup",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/cleanup",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/getNodeCleanup.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
           "operationId": "listAllotments",
           "method": "GET",
           "path": "/nodes/api/allotments",
@@ -860,6 +876,24 @@
               }
             }
           ]
+        },
+        {
+          "operationId": "getNodeCleanup",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/cleanup",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "nodes-asked-by-an-admin/getNodeCleanup.json",
+          "frozen": {
+            "ids": [
+              "$.node.id"
+            ],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
         }
       ]
     },
@@ -1344,6 +1378,22 @@
           "operationId": "createNodeSwarm",
           "method": "POST",
           "path": "/nodes/api/nodes/{node}/swarm",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "getNodeCleanup",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/cleanup",
           "headers": {
             "Authorization": "{authorization}"
           },
@@ -4161,6 +4211,40 @@
           "frozen": {
             "ids": [],
             "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node with unused images, asked by an admin",
+      "slug": "a-node-with-unused-images-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getNodeCleanup",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/cleanup",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-with-unused-images-asked-by-an-admin/getNodeCleanup.json",
+          "frozen": {
+            "ids": [
+              "$.node.id",
+              "$.removals[*].id"
+            ],
+            "instants": [
+              "$.lastRemovedAt",
+              "$.lookedAt",
+              "$.removals[*].at"
+            ],
             "strings": [],
             "listFilteredTo": null
           }
