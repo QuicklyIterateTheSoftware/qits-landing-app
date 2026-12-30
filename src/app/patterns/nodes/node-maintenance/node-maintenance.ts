@@ -24,6 +24,7 @@ import { NODES_EVENTS } from '$core/nodes/nodes-events';
 import { nodesRefusal, READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
 import type { MaintenanceScheduleEntry } from '$core/nodes/nodes.consumes';
 import {
+  MAINTENANCE_OCCURRENCE_END,
   MAINTENANCE_SCHEDULE_ADD,
   MAINTENANCE_SCHEDULE_REMOVE,
   NODE_MAINTENANCE,
@@ -59,23 +60,21 @@ const marks = {
   stopped: { derived: ['stopped'] },
   days: { derived: ['days'] },
   times: { derived: ['start', 'end', 'zone'] },
-  starts: { derived: ['nextStartsAt', 'holds'] },
+  starts: { derived: ['nextStartsAt', 'holds', 'endedAt'] },
   containers: { derived: ['containers'] },
   reason: { derived: ['reason'] },
   remove: { derived: ['id'] },
+  endOnce: { derived: ['holds'] },
   byHand: { derived: ['window'] },
 } as const;
 
 /**
  * The maintenance windows of a node (qits-5349, nodes-control's contract §14.13): whether one holds and
- * until when, the one by hand with Change and End, the recurring ones with Remove, and what a window has
- * stopped. The forms are `app-maintenance-form`'s, which asks before a window that stops containers.
+ * until when, the one by hand with Change and End, the recurring ones with Remove and, while one
+ * holds, End for this time (qits-5915), and what a window has stopped. The forms are `app-maintenance-form`'s, which asks before a window that stops containers.
  *
  * Writes need an administrator's role; a refusal says so. After each one the page
  * reads the node again too (`changed`), whose `maintenance` it shows.
- *
- * nodes-control cannot end a recurring window for this time only: while one holds, the page says that
- * removing it ends it.
  *
  * Staleness (qits-1270): `NodesChanged` announces a window that is set, ended, added or removed, and
  * one that starts or ends by the clock.
@@ -242,7 +241,7 @@ const marks = {
                           <th scope="col" class="py-1.5 pr-3 font-semibold">Containers</th>
                           <th scope="col" class="py-1.5 pr-3 font-semibold">Reason</th>
                           <th scope="col" class="sticky right-0 bg-surface py-1.5">
-                            <span class="sr-only">Remove</span>
+                            <span class="sr-only">End or remove</span>
                           </th>
                         </tr>
                       </thead>
@@ -269,7 +268,7 @@ const marks = {
                               [fieldOf]="row"
                               [qitsField]="marks.starts"
                             >
-                              {{ row.holds ? 'holds now' : minute(row.nextStartsAt) }}
+                              {{ start(row) }}
                             </td>
                             <td
                               class="py-1.5 pr-3 whitespace-nowrap"
@@ -286,11 +285,22 @@ const marks = {
                               {{ row.reason || '–' }}
                             </td>
                             <td class="sticky right-0 bg-surface py-1.5 pl-2 text-right">
-                              <ui-action-button
-                                [action]="removing(row)"
-                                [fieldOf]="row"
-                                [qitsField]="marks.remove"
-                              />
+                              <div
+                                class="flex flex-col items-end gap-1 whitespace-nowrap md:flex-row md:justify-end"
+                              >
+                                @if (canEndOnce(row)) {
+                                  <ui-action-button
+                                    [action]="endingOnce(row)"
+                                    [fieldOf]="row"
+                                    [qitsField]="marks.endOnce"
+                                  />
+                                }
+                                <ui-action-button
+                                  [action]="removing(row)"
+                                  [fieldOf]="row"
+                                  [qitsField]="marks.remove"
+                                />
+                              </div>
                             </td>
                           </tr>
                         }
@@ -299,16 +309,6 @@ const marks = {
                   </div>
                 } @else {
                   <p uiEmptyText class="m-0 text-fg-muted">None.</p>
-                }
-                @if (recurringHolds()) {
-                  <p
-                    class="mt-2 mb-0 text-fg-soft"
-                    [fieldOf]="shown"
-                    [qitsField]="{ derived: ['schedules'] }"
-                    data-recurring-holds
-                  >
-                    To end a recurring window that holds now, remove it, and add it again later.
-                  </p>
                 }
                 @if (form() === 'recurring') {
                   <app-maintenance-form
@@ -356,13 +356,10 @@ export class NodeMaintenance {
   protected readonly state = computed(() => loadState(this.read));
   protected readonly forbidden = computed(() => readForbidden(this.read));
 
-  protected readonly recurringHolds = computed(
-    () => this.answer()?.schedules.some(({ holds }) => holds) ?? false,
-  );
-
   private readonly putting = qitsMutation(NODE_MAINTENANCE_PUT);
   private readonly clearing = qitsMutation(NODE_MAINTENANCE_END);
   private readonly adding = qitsMutation(MAINTENANCE_SCHEDULE_ADD);
+  private readonly endingOccurrence = qitsMutation(MAINTENANCE_OCCURRENCE_END);
   private readonly taking = qitsMutation(MAINTENANCE_SCHEDULE_REMOVE);
 
   /** Which form is open, and what it started with. */
@@ -404,6 +401,30 @@ export class NodeMaintenance {
     disabled: this.pending(),
     callback: () => void this.press(() => this.clearing.run({ path: { node: this.node() } })),
   }));
+
+  /** When a recurring window starts next, or that it holds or was ended for this time. */
+  protected start(row: MaintenanceScheduleEntry): string {
+    if (row.holds) return 'holds now';
+    const next = localMinute(row.nextStartsAt);
+    return row.endedAt ? `ended for this time, next on ${next}` : next;
+  }
+
+  /** A nodes-control from before qits-5915 has no `endedAt`, and no call that ends one for this time. */
+  protected canEndOnce(row: { holds: boolean; endedAt?: string | null }): boolean {
+    return row.holds && row.endedAt !== undefined;
+  }
+
+  protected endingOnce(row: MaintenanceScheduleEntry): Action {
+    return {
+      label: 'End for this time',
+      variant: 'success',
+      disabled: this.pending(),
+      callback: () =>
+        void this.press(() =>
+          this.endingOccurrence.run({ path: { node: this.node(), schedule: row.id } }),
+        ),
+    };
+  }
 
   protected removing(row: MaintenanceScheduleEntry): Action {
     return {

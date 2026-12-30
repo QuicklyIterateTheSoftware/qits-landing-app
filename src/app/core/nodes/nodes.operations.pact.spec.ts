@@ -53,6 +53,7 @@ import {
   DIRECT_PUT,
   JOIN_TOKEN_CREATE,
   JOIN_TOKEN_REVOKE,
+  MAINTENANCE_OCCURRENCE_END,
   MAINTENANCE_SCHEDULE_ADD,
   MAINTENANCE_SCHEDULE_REMOVE,
   MEMORY_LIMIT_PUT,
@@ -156,6 +157,7 @@ const NO_NODE = 'no such node for containers, asked by an admin';
 const CONTAINER_STRANGER = 'containers, asked by somebody without a role';
 const CLEANED = 'a node with unused images, asked by an admin';
 const MAINTAINED = 'a node in maintenance, asked by an admin';
+const RECURRING_HOLDS = 'a node whose recurring maintenance holds, asked by an admin';
 const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
 const CONFLICTING = 'a node whose subnet for a swarm conflicts, asked by an admin';
 const WITH_SUBNET = 'a node with a subnet for a swarm, asked by an admin';
@@ -251,9 +253,9 @@ function paramsOf(op: AnyOperation, state: string) {
   // The page always asks for the removed ones too, which one state recorded.
   if (op === SERVICE_READ || op === SERVICE_RESULTS) return { path: { service } };
   if (op.operationId === 'listServices' || op.operationId === 'listSwarms') return {};
-  if (op === MAINTENANCE_SCHEDULE_REMOVE) {
+  if (op === MAINTENANCE_SCHEDULE_REMOVE || op === MAINTENANCE_OCCURRENCE_END) {
     // The refusals have an id that no window has, in the recorded path.
-    const schedule = recorded.params['schedule'] ?? recorded.path.split('/').pop();
+    const schedule = recorded.params['schedule'] ?? /\/schedules\/([^/]+)/.exec(recorded.path)?.[1];
     return { path: { node, schedule } };
   }
   if (op === DEVICE_LIST) return recorded.query['removed'] ? { query: { removed: true } } : {};
@@ -787,12 +789,28 @@ const CASES: readonly Case[] = [
     state: MAINTAINED,
     interaction: 'remove-node-maintenance-schedule',
   },
+  {
+    op: MAINTENANCE_OCCURRENCE_END,
+    state: RECURRING_HOLDS,
+    interaction: 'end-node-maintenance-occurrence',
+    answers: ({ schedules: [window] }: Pick<NodeMaintenanceAnswer, 'schedules'>) => {
+      expect(window.holds).toBe(false);
+      expect(window.endedAt).not.toBeNull();
+    },
+  },
+  {
+    op: MAINTENANCE_OCCURRENCE_END,
+    state: MAINTAINED,
+    interaction: 'end-node-maintenance-occurrence',
+    refused: [409, 'not-holding'],
+  },
   ...(
     [
       [NODE_MAINTENANCE_PUT, 'set-node-maintenance', [400, 'invalid-request']],
       [NODE_MAINTENANCE_END, 'end-node-maintenance', null],
       [MAINTENANCE_SCHEDULE_ADD, 'add-node-maintenance-schedule', [400, 'invalid-request']],
       [MAINTENANCE_SCHEDULE_REMOVE, 'remove-node-maintenance-schedule', [404, 'unknown-schedule']],
+      [MAINTENANCE_OCCURRENCE_END, 'end-node-maintenance-occurrence', [404, 'unknown-schedule']],
     ] as const
   ).flatMap(([op, interaction, wrong]): Case[] => [
     ...(wrong ? [{ op, state: WRONG, interaction, refused: wrong }] : []),

@@ -10,6 +10,7 @@ import {
   deleteMirrorReset,
   deleteUsableMemory,
   dismissSuggestion,
+  endMaintenanceOccurrence,
   endNodeMaintenance,
   getContainer,
   getDeviceConnection,
@@ -62,6 +63,7 @@ import {
   DELETE_MIRROR_RESET as CANCELLED_MIRROR_RESET,
   EDITED_NODE,
   ENDED_MAINTENANCE,
+  ENDED_OCCURRENCE,
   LIST_ALLOTMENTS,
   LIST_CONTAINERS,
   LIST_DEVICES,
@@ -478,6 +480,19 @@ export const MAINTENANCE_SCHEDULE_ADD = qitsOperation({
   method: 'POST',
   call: addMaintenanceSchedule,
   consumes: STATUS_ONLY,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Ends a recurring window that holds for this time only (`DELETE …/schedules/{schedule}/occurrence`,
+ * qits-5915). The same call again changes nothing. 409 `not-holding`, 404 `unknown-schedule`.
+ */
+export const MAINTENANCE_OCCURRENCE_END = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'endMaintenanceOccurrence',
+  method: 'DELETE',
+  call: endMaintenanceOccurrence,
+  consumes: ENDED_OCCURRENCE,
   errorConsumes: NODES_REFUSAL,
 });
 

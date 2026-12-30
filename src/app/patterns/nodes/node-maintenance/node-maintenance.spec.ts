@@ -249,13 +249,57 @@ describe('NodeMaintenance', () => {
     await answerRead(held());
   });
 
-  it('says how to end a recurring window that holds (qits-5915)', async () => {
-    await open({ ...ended(), schedules: [{ ...ended().schedules[0], holds: true }] });
-    expect(text('[data-recurring-holds]')).toContain('remove it, and add it again later');
-    fixture.componentInstance.reload();
+  /** A recurring window that somebody ended for this time. */
+  const endedOnce = () =>
+    nodesGoldenMaster<NodeMaintenanceAnswer>(
+      'a node whose recurring maintenance holds, asked by an admin',
+      'endMaintenanceOccurrence',
+    );
+  /** The same window before that. */
+  const recurringHolds = (): NodeMaintenanceAnswer => ({
+    ...endedOnce(),
+    schedules: [{ ...endedOnce().schedules[0], holds: true, endedAt: null }],
+  });
+
+  it('ends a recurring window that holds for this time only (qits-5915)', async () => {
+    await open(recurringHolds());
+    expect(text('[data-recurring]')).toContain('holds now');
+    await press('End for this time');
+    http
+      .expectOne({
+        method: 'DELETE',
+        url: `${URL}/schedules/${endedOnce().schedules[0].id}/occurrence`,
+      })
+      .flush(endedOnce());
+    await redraw();
+    await answerRead(endedOnce());
+    expect(text('[data-recurring]')).toContain(
+      `ended for this time, next on ${localMinute('2026-01-01T00:00:00Z')}`,
+    );
+    expect(button('End for this time')).toBeUndefined();
+    expect(button('Remove')).toBeDefined();
+    expect(changes).toBe(1);
+  });
+
+  it('says that a recurring window ended meanwhile by itself', async () => {
+    await open(recurringHolds());
+    await press('End for this time');
+    http
+      .expectOne(({ method, url }) => method === 'DELETE' && url.endsWith('/occurrence'))
+      .flush({ code: 'not-holding', message: '…' }, { status: 409, statusText: 'Conflict' });
     await redraw();
     await answerRead(ended());
-    expect(element().querySelector('[data-recurring-holds]')).toBeNull();
+    expect(text('[data-maintenance-refusal]')).toBe(
+      'This recurring window does not hold any more.',
+    );
+  });
+
+  it('does not offer it where nodes-control has no such call yet', async () => {
+    const { endedAt: _, ...before } = recurringHolds().schedules[0];
+    await open({ ...recurringHolds(), schedules: [before] });
+    expect(text('[data-recurring]')).toContain('holds now');
+    expect(button('End for this time')).toBeUndefined();
+    expect(button('Remove')).toBeDefined();
   });
 
   it('ends the one that holds', async () => {

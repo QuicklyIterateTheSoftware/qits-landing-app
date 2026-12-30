@@ -850,8 +850,9 @@ maintenance and until when, what a window has stopped, the one window by hand (s
 and the recurring ones (`app-node-maintenance`, `NODE_MAINTENANCE`); the list and the graph mark a node in
 maintenance from its `maintenance`. Times are shown in the browser's zone, as they are typed, and name it
 (`localMinute`, qits-5915). A planned start that comes while its form is open is dropped
-(`startedMeanwhile`). nodes-control has no call that ends a recurring window for one time only, so the page
-says to remove it. `app-maintenance-form` is the form of both kinds. The containers run on
+(`startedMeanwhile`). A recurring window that holds can be ended for this time only
+(`MAINTENANCE_OCCURRENCE_END`); a nodes-control without that call has no `endedAt` in its windows, and the page
+then does not offer it. `app-maintenance-form` is the form of both kinds. The containers run on
 by default. A window that stops them is confirmed only below the list `running`, read again for the question.
 While a container of qits-workspaces runs there (a workspace or the desk, `holdsWorkspace`), and for a window
 that starts later, the question says that workspaces and agents pause and go on by themselves (qits-5833), and

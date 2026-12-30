@@ -2396,6 +2396,9 @@ export const INTERACTIONS = {
   'end-node-maintenance': 'Ending the maintenance window of a node',
   /** `node-maintenance.ts` via `MAINTENANCE_SCHEDULE_ADD` (qits-5349): asked first when it stops. */
   'add-node-maintenance-schedule': 'Adding a recurring maintenance window to a node',
+  /** `node-maintenance.ts` via `MAINTENANCE_OCCURRENCE_END` (qits-5915). */
+  'end-node-maintenance-occurrence':
+    'Ending a recurring maintenance window of a node for this time only',
   /** `node-maintenance.ts` via `MAINTENANCE_SCHEDULE_REMOVE` (qits-5349). */
   'remove-node-maintenance-schedule': 'Removing a recurring maintenance window of a node',
   /**

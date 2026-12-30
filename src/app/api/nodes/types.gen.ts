@@ -59,6 +59,10 @@ export type AgentContainerReport = {
      */
     volumeNames?: Array<string>;
     /**
+     * The names and IDs of all networks that any container of a node in a swarm has, running or not, without Docker's built-in ones. [] outside of a swarm. Left out by an agent from before nodes-106.
+     */
+    containerNetworks?: Array<string>;
+    /**
      * The containers of Swarm's tasks on this node.
      */
     taskContainers?: Array<TaskContainer>;
@@ -1490,7 +1494,7 @@ export type LiveNode = {
      */
     allotmentsApply: boolean;
     /**
-     * Each service that has an allotment or a container there.
+     * Each service that has an allotment, a container or a swarm service there.
      */
     services: Array<ServiceMemory>;
 };
@@ -1655,6 +1659,10 @@ export type MaintenanceSchedule = {
      * It holds now.
      */
     holds: boolean;
+    /**
+     * It would hold now, and somebody ended it for this time at that moment. Null otherwise.
+     */
+    endedAt: string | null;
     /**
      * When it starts next, after now.
      */
@@ -2732,6 +2740,38 @@ export type ReportedFailedTask = {
     log: string | null;
 };
 
+export type ReportedServiceLogLine = {
+    at: string;
+    task: string;
+    slot: number;
+    nodeId: string | null;
+    stream: ContainerLogStream;
+    /**
+     * One line. A longer one is cut after 16 KiB.
+     */
+    text: string;
+};
+
+export type ReportedServiceLogs = {
+    tasks: Array<ReportedServiceLogTask>;
+    lines: Array<ReportedServiceLogLine>;
+    /**
+     * Why no logs could be read at all, for people.
+     */
+    problem: string | null;
+};
+
+export type ReportedServiceLogTask = {
+    id: string;
+    slot: number;
+    nodeId: string | null;
+    state: string;
+    /**
+     * Why the log of this task could not be read, for people.
+     */
+    problem: string | null;
+};
+
 /**
  * Both at one moment, and without the files that Linux only keeps in memory.
  */
@@ -3332,6 +3372,29 @@ export type ServiceComparison = {
      * Why there is no comparison, for people.
      */
     problem: string | null;
+    /**
+     * Whether the allotments would let the request in now. Nothing is reserved. It is there also with a problem. Left out or null: not known, as from an older version.
+     */
+    room?: ServiceRoom | null;
+};
+
+export type ServiceRoom = {
+    /**
+     * False: putService would refuse the definition for its memory, with this code and message.
+     */
+    free: boolean;
+    /**
+     * no-space, or no-memory-limit. Null when it is free.
+     */
+    code: string | null;
+    /**
+     * For people. Null when it is free.
+     */
+    message: string | null;
+    /**
+     * The id of the node without room. Null when it is free.
+     */
+    node: string | null;
 };
 
 /**
@@ -3386,7 +3449,7 @@ export type ServiceHealth = {
 export type ServiceInspect = unknown;
 
 /**
- * What one service has of the memory of one node, and what it can get there now. In MiB, by the memory limits of its containers.
+ * What one service has of the memory of one node, and what it can get there now. In MiB, by the memory limits of its containers and of the tasks of its swarm services.
  */
 export type ServiceMemory = {
     node: NodeRef;
@@ -3399,7 +3462,7 @@ export type ServiceMemory = {
      */
     applies: boolean;
     /**
-     * Its allotment, in percent of the usable memory of the node. Null: it has none, and only containers there.
+     * Its allotment, in percent of the usable memory of the node. Null: it has none, and only containers or swarm services there.
      */
     percent: number | null;
     /**
@@ -3407,7 +3470,7 @@ export type ServiceMemory = {
      */
     allottedMb: number | null;
     /**
-     * The memory limits of its containers there together, jobs included. It can be more than allottedMb.
+     * The memory limits of its containers there together, jobs included, and of its swarm services (servicesMb). It can be more than allottedMb. A new swarm service or a larger one can get allottedMb - usedMb, whatever is free there.
      */
     usedMb: number;
     /**
@@ -3422,6 +3485,14 @@ export type ServiceMemory = {
      * It was refused there for want of memory, below its allotment, in the last 3 minutes: services that have used up theirs get no new container there meanwhile.
      */
     waits: boolean;
+    /**
+     * The part of usedMb that is of its swarm services: the limit of each task there, once while an update has two copies of it (docs/contract.md, section 16.10).
+     */
+    servicesMb: number;
+    /**
+     * How many of its swarm services there have no memory limit, or none that is known. They count as 0 in usedMb.
+     */
+    servicesWithoutLimit: number;
 };
 
 /**
@@ -3698,6 +3769,66 @@ export type ServiceQuestion = {
      * As if it was requested. Its id is that of the service with this name, or one that nobody has.
      */
     service: WantedService;
+};
+
+export type ServiceLogLine = {
+    at: string;
+    /**
+     * The Swarm task ID.
+     */
+    task: string;
+    slot: number;
+    /**
+     * Display label of the node: target name if known, else hostname, else swarm node ID.
+     */
+    node: string | null;
+    stream: ContainerLogStream;
+    /**
+     * One line. A longer one is cut after 16 KiB.
+     */
+    text: string;
+};
+
+/**
+ * Somebody waits for the end of the log of a swarm service. The agent answers with putAgentServiceLogs.
+ */
+export type ServiceLogQuestion = {
+    id: string;
+    service: string;
+    /**
+     * One Swarm task ID, or null for the active tasks of the service.
+     */
+    task: string | null;
+    limit: number;
+};
+
+export type ServiceLogs = {
+    /**
+     * Each queried task, in slot and newest-first order.
+     */
+    tasks: Array<ServiceLogTask>;
+    /**
+     * The oldest first, across all queried tasks.
+     */
+    lines: Array<ServiceLogLine>;
+    /**
+     * Why no logs could be read at all, for people.
+     */
+    problem: string | null;
+};
+
+export type ServiceLogTask = {
+    id: string;
+    slot: number;
+    /**
+     * The machine of the swarm that the task runs on. Null when Swarm does not name one.
+     */
+    node: ServiceTaskNode | null;
+    state: string;
+    /**
+     * Why the log of this task could not be read, for people.
+     */
+    problem: string | null;
 };
 
 export type ServiceResult = {
@@ -4167,7 +4298,7 @@ export type Swarm = {
      */
     upstreamDns: Array<string>;
     /**
-     * What the agent of the acting manager can do with services beyond its first version, by name: compare (compareService), existing-secret (a secret file without content), healthy-since and image-here (the fields of the result; and a version is made from an image that the node has when the registry does not give it), live (live of a service, and changedAt of a node). Agents are updated one after the other, so an entry can be missing for a while. Then healthySince and imageLocal say nothing.
+     * What the agent of the acting manager can do with services beyond its first version, by name: compare (compareService), existing-secret (a secret file without content), healthy-since and image-here (the fields of the result; and a version is made from an image that the node has when the registry does not give it), live (live of a service, and changedAt of a node), service-logs (getServiceLogs). Agents are updated one after the other, so an entry can be missing for a while. Then healthySince and imageLocal say nothing.
      */
     abilities: Array<string>;
     /**
@@ -4481,6 +4612,10 @@ export type WantedList = {
     removals: Array<WantedRemoval>;
     logs: Array<LogQuestion>;
     /**
+     * Questions about the logs of swarm services that somebody waits for. Only for an agent that has the ability service-logs. Left out: none.
+     */
+    serviceLogs?: Array<ServiceLogQuestion>;
+    /**
      * Definitions that somebody waits to have compared. Only for an agent that has the ability compare. Left out: none.
      */
     comparisons?: Array<ServiceQuestion>;
@@ -4521,9 +4656,13 @@ export type WantedCleanup = {
      */
     registryPrefix: string;
     /**
-     * Only for the acting manager of a swarm, [] for none: the names of the networks that something here needs, in a definition, a request of a container on any node of the swarm or a share, so the agent never removes them. Null, or left out by a control service from before nodes-74: the agent does not look for networks, and reports none, not even one that it removed before.
+     * Only for the acting manager of a swarm, [] for none: the names and IDs of the networks that something here needs, in a definition, a request of a container on any node of the swarm, a share, or any container on another node of the swarm, so the agent never removes them. Null, or left out by a control service from before nodes-74: the agent does not look for networks, and reports none, not even one that it removed before.
      */
     networks: Array<string> | null;
+    /**
+     * True when another node of the swarm cannot be asked what its containers use: the acting manager stops counting unused time for networks and removes none until all other nodes can be asked. Left out when false.
+     */
+    keepNetworks?: boolean;
 };
 
 export type WantedDirectory = {
@@ -5826,6 +5965,52 @@ export type RemoveMaintenanceScheduleResponses = {
 };
 
 export type RemoveMaintenanceScheduleResponse = RemoveMaintenanceScheduleResponses[keyof RemoveMaintenanceScheduleResponses];
+
+export type EndMaintenanceOccurrenceData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+        /**
+         * The id of the recurring window.
+         */
+        schedule: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/maintenance/schedules/{schedule}/occurrence';
+};
+
+export type EndMaintenanceOccurrenceErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known; unknown-schedule: the node has no such recurring window
+     */
+    404: Problem;
+    /**
+     * not-holding: the window does not hold now
+     */
+    409: Problem;
+};
+
+export type EndMaintenanceOccurrenceError = EndMaintenanceOccurrenceErrors[keyof EndMaintenanceOccurrenceErrors];
+
+export type EndMaintenanceOccurrenceResponses = {
+    /**
+     * The windows as they are now
+     */
+    200: NodeMaintenance;
+};
+
+export type EndMaintenanceOccurrenceResponse = EndMaintenanceOccurrenceResponses[keyof EndMaintenanceOccurrenceResponses];
 
 export type PutProxyData = {
     body: ProxySwitch;
@@ -7970,7 +8155,12 @@ export type ListServicesResponse = ListServicesResponses[keyof ListServicesRespo
 export type CompareServiceData = {
     body: ServiceRequest;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Only for room of the answer: the names in Docker of the services in this swarm that you remove before you request this one, with commas between them. Their memory is not counted. A name that nobody has, or that counts for nobody, changes nothing.
+         */
+        replaces?: string;
+    };
     url: '/nodes/api/services/comparison';
 };
 
@@ -8130,7 +8320,7 @@ export type PutServiceErrors = {
      */
     404: Problem;
     /**
-     * update-running: the generation before has begun and has no result yet, or it is a takeover that is not done; name-taken: another service here has the name in this swarm; name-fixed: the name or the swarm of a service cannot change; swarm-away: the request has secrets, and no manager of the swarm has ever reported a key for them; too-large: the definitions in this swarm are together larger than its agent reads; ended: it is removed or handed back
+     * update-running: the generation before has begun and has no result yet, or it is a takeover that is not done; name-taken: another service here has the name in this swarm; name-fixed: the name or the swarm of a service cannot change; swarm-away: the request has secrets, and no manager of the swarm has ever reported a key for them; too-large: the definitions in this swarm are together larger than its agent reads; no-space: the allotment of the service that requests it has not so much memory left on the node, for more than this service had before; no-memory-limit: it needs memoryMb on a node whose allotments apply; ended: it is removed or handed back
      */
     409: Problem;
 };
@@ -8192,6 +8382,69 @@ export type ListServiceResultsResponses = {
 };
 
 export type ListServiceResultsResponse = ListServiceResultsResponses[keyof ListServiceResultsResponses];
+
+export type GetServiceLogsData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        service: string;
+    };
+    query?: {
+        /**
+         * One Swarm task ID. When omitted, reads the end of the log of each active task of the service.
+         */
+        task?: string;
+        /**
+         * How many lines at most from the end of each task's log, 1 to 200. 200 when left out.
+         */
+        limit?: number;
+    };
+    url: '/nodes/api/services/{service}/logs';
+};
+
+export type GetServiceLogsErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-service: none has this id, or it was removed or handed back and is gone
+     */
+    404: Problem;
+    /**
+     * ended: the service is being removed or handed back; agent-too-old: the acting manager cannot read service logs yet
+     */
+    409: Problem;
+    /**
+     * node-away: there is no acting manager, nothing new came from it for 60 s, or its Swarm does not answer
+     */
+    503: Problem;
+    /**
+     * no-answer: the acting manager has not answered in time
+     */
+    504: Problem;
+};
+
+export type GetServiceLogsError = GetServiceLogsErrors[keyof GetServiceLogsErrors];
+
+export type GetServiceLogsResponses = {
+    /**
+     * The end of the log, the oldest line first
+     */
+    200: ServiceLogs;
+};
+
+export type GetServiceLogsResponse = GetServiceLogsResponses[keyof GetServiceLogsResponses];
 
 export type RestartServiceData = {
     body?: ServiceRestart;
@@ -8315,7 +8568,7 @@ export type PutServiceReplicasErrors = {
      */
     404: Problem;
     /**
-     * update-running: the generation before has no result yet; name-fixed: its takeover failed, so there is nothing to scale; ended: it is removed or handed back
+     * update-running: the generation before has no result yet; name-fixed: its takeover failed, so there is nothing to scale; no-space: the allotment of the service that it is of has no memory left on the node for more tasks; no-memory-limit: it needs a memory limit for more tasks on a node whose allotments apply; ended: it is removed or handed back
      */
     409: Problem;
 };
@@ -8902,6 +9155,54 @@ export type PutAgentServiceComparisonResponses = {
 };
 
 export type PutAgentServiceComparisonResponse = PutAgentServiceComparisonResponses[keyof PutAgentServiceComparisonResponses];
+
+export type PutAgentServiceLogsData = {
+    body: ReportedServiceLogs;
+    headers: {
+        /**
+         * The agent's signed token, a JWT with EdDSA (docs/contract.md). It works once.
+         */
+        'Nodes-Agent-Token': string;
+    };
+    path: {
+        /**
+         * The id of the question in the wanted list.
+         */
+        question: string;
+    };
+    query?: never;
+    url: '/nodes/api/agent/service-logs/{question}';
+};
+
+export type PutAgentServiceLogsErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * agent-refused: no such node, or not its signature; clock-skew, with serverTime; or token-replayed
+     */
+    401: Problem;
+    /**
+     * unknown-question: nobody waits for it any more
+     */
+    404: Problem;
+    /**
+     * rate-limited: too many calls, try again after Retry-After
+     */
+    429: Problem;
+};
+
+export type PutAgentServiceLogsError = PutAgentServiceLogsErrors[keyof PutAgentServiceLogsErrors];
+
+export type PutAgentServiceLogsResponses = {
+    /**
+     * Whoever asked gets it
+     */
+    204: void;
+};
+
+export type PutAgentServiceLogsResponse = PutAgentServiceLogsResponses[keyof PutAgentServiceLogsResponses];
 
 export type PutAgentContainerLogsData = {
     body: ContainerLogs;
