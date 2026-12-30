@@ -701,6 +701,24 @@ export type FrontDeskHarnessOption = {
      * Why it cannot be used; null when it can
      */
     refusal: string | null;
+    /**
+     * Whether an active usage limit of this harness's provider is used up now; null when none is, or when qits-workspaces could not be asked
+     */
+    quotaUsedUp: FrontDeskHarnessQuotaUsedUp | null;
+};
+
+/**
+ * An active usage limit of a harness's provider that is used up now.
+ */
+export type FrontDeskHarnessQuotaUsedUp = {
+    /**
+     * When the limit resets; null when the reset time is not known
+     */
+    resetsAt: string | null;
+    /**
+     * Which usage limit is used up; null when unknown
+     */
+    window: QuotaWindow | null;
 };
 
 export type FrontDeskHarness = 'CLAUDE' | 'AGY';

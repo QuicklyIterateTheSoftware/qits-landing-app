@@ -205,6 +205,39 @@ describe('DeskConversation', () => {
     );
   });
 
+  it('says beside a harness when its quota is used up, and still lets it be chosen', async () => {
+    const [claude, agy] = DESK_RUNS.harnesses;
+    const futureReset = '2099-01-03T20:00:00Z';
+    const withQuota: FrontDeskConversation = {
+      ...DESK_DEAD,
+      harnesses: [{ ...claude, quotaUsedUp: { window: 'WEEKLY', resetsAt: futureReset } }, agy],
+    };
+    await open(withQuota);
+    const options = [...element().querySelectorAll('[data-harnesses] label')].map(textOf);
+    expect(options).toEqual([
+      'Claude Code – quota used up (weekly limit), resets 2099-01-03 20:00 UTC',
+      'Antigravity',
+    ]);
+    expect(shown('[data-quota-used-up]')).toBe(
+      '– quota used up (weekly limit), resets 2099-01-03 20:00 UTC',
+    );
+    const claudeRadio = element().querySelector<HTMLInputElement>('input[value=CLAUDE]')!;
+    expect(claudeRadio.disabled).toBe(false);
+    await choose('CLAUDE');
+    const sent = http.expectOne({ method: 'PUT', url: HARNESS });
+    expect(sent.request.body).toEqual({ harness: 'CLAUDE' });
+    await answer(sent, { ...withQuota, nextHarness: 'CLAUDE' });
+    expect(radios()).toEqual(['CLAUDE on', 'AGY']);
+  });
+
+  it('degrades cleanly when quotaUsedUp is absent on harness options', async () => {
+    const olderHarnesses = DESK_RUNS.harnesses.map(({ quotaUsedUp: _q, ...rest }) => rest);
+    await open({ ...DESK_RUNS, harnesses: olderHarnesses });
+    const options = [...element().querySelectorAll('[data-harnesses] label')].map(textOf);
+    expect(options).toEqual(['Claude Code', 'Antigravity']);
+    expect(shown('[data-quota-used-up]')).toBeUndefined();
+  });
+
   // Criterion 9.
   it('goes back to the set harness when the chosen one is refused, with the reason', async () => {
     await open();

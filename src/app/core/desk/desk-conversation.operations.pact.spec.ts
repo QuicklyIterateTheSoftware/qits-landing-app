@@ -126,7 +126,12 @@ describe('qits-landing-app → qits-projects-goservice pact: the desk', () => {
       state,
       operationId: DESK_CONVERSATION_NEW.operationId,
       trigger: { kind: 'ui', app: CONSUMER, interaction: 'start-new-desk' },
-      consumes: DESK_CONVERSATION_NEW.consumes,
+      consumes: heldBy(
+        masters,
+        state,
+        DESK_CONVERSATION_NEW.operationId,
+        DESK_CONVERSATION_NEW.consumes,
+      ),
     }).executeTest(async (server) => {
       const path = pathOf(state, DESK_CONVERSATION_NEW.operationId);
       const { data } = await at(server.url, () => DESK_CONVERSATION_NEW.fetch({ path, body }));
