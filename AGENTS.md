@@ -861,6 +861,17 @@ its node and no `load` in its resources: the page then shows neither the table (
 of the load. The table's own browser spec shows it (`applied`); the page's cannot, as
 no recording lists the containers of one node.
 
+The page of a joined node also lists the images, volumes, configs and secrets on it (qits-5352,
+`app-node-managed`, `patterns/nodes/node-managed/`; `NODE_IMAGES`, `NODE_VOLUMES`, `NODE_CONFIGS`, `NODE_SECRETS`):
+four reads of their own, each with its own refusal and Retry, read again on Refresh; of a secret only its name.
+A terminal is at `/nodes/-/terminals/<terminal>` (`NodeTerminalPage`): a shell in a container of the platform or the
+load view of a machine, over `nodeTerminalSocketUrl`. Leaving the page only detaches; Terminate ends it
+(`CLOSE_NODE_TERMINAL`) and leads back to the service (`?service=`) or the node. No event names a terminal, so it is
+read once and its socket is the live part.
+
+The events after which a deployment may have changed what a page shows are `DEPLOYMENT_EVENTS`
+(`src/app/core/updates/app-updates.ts`).
+
 A node whose health check fails gets no new containers (nodes-145, nodes-control's contract §14.14): its page and its
 row in the list say since when and why (`app-node-health`, `healthTitle`), from its `health`, null while it is
 well. The text is the service's `reason`; nothing goes by `check`, as more checks can come. The graph does not mark it. No released
