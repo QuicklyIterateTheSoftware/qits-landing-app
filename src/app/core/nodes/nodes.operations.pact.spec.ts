@@ -170,6 +170,7 @@ const NO_NODE = 'no such node for containers, asked by an admin';
 const CONTAINER_STRANGER = 'containers, asked by somebody without a role';
 const CLEANED = 'a node with unused images, asked by an admin';
 const MAINTAINED = 'a node in maintenance, asked by an admin';
+const UNWELL = 'a node whose health check fails, asked by an admin';
 const RECURRING_HOLDS = 'a node whose recurring maintenance holds, asked by an admin';
 const THIS_OCCURRENCE =
   'a node whose recurring maintenance holds, asked by an admin for this occurrence';
@@ -797,6 +798,12 @@ const CASES: readonly Case[] = [
     state: MAINTAINED,
     interaction: 'show-node',
     answers: ({ maintenance }: NodeDetails) => expect(maintenance?.reason).toBe('kernel upgrade'),
+  },
+  {
+    op: NODE_READ,
+    state: UNWELL,
+    interaction: 'show-node',
+    answers: ({ health }: NodeDetails) => expect(health?.reason).toContain('has 3 GiB free'),
   },
   {
     op: NODE_MAINTENANCE,

@@ -55,23 +55,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-target-that-has-not-joined-asked-by-an-admin/createJoinToken.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         }
       ]
     },
@@ -784,23 +768,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "nodes-asked-by-an-admin/putAllowedPorts.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "putMemoryLimit",
@@ -825,23 +793,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "nodes-asked-by-an-admin/putMemoryLimit.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "putUsableMemory",
@@ -866,23 +818,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "nodes-asked-by-an-admin/putUsableMemory.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "deleteUsableMemory",
@@ -934,23 +870,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "nodes-asked-by-an-admin/putPublicAddresses.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "removeNode",
@@ -968,23 +888,7 @@
             "instants": [],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "nodes-asked-by-an-admin/removeNode.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "revokeJoinToken",
@@ -1006,23 +910,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "nodes-asked-by-an-admin/revokeJoinToken.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "listNodePaths",
@@ -1091,23 +979,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "nodes-asked-by-an-admin/putDirectConnection.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "deleteDirectConnection",
@@ -1123,23 +995,7 @@
             "instants": [],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "nodes-asked-by-an-admin/deleteDirectConnection.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "getNodeCleanup",
@@ -1303,23 +1159,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-suggested-direct-connection-asked-by-an-admin/acceptSuggestion.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "dismissSuggestion",
@@ -1344,23 +1184,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-suggested-direct-connection-asked-by-an-admin/dismissSuggestion.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         }
       ]
     },
@@ -3318,23 +3142,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-target-that-has-not-joined-asked-by-an-admin-for-a-machine-outside/createJoinToken.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         }
       ]
     },
@@ -3425,23 +3233,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-node-with-allotments-asked-by-an-admin/putAllotmentsState.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "putAllotment",
@@ -3462,23 +3254,7 @@
             "instants": [],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-node-with-allotments-asked-by-an-admin/putAllotment.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "deleteAllotment",
@@ -3493,23 +3269,7 @@
             "instants": [],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-node-with-allotments-asked-by-an-admin/deleteAllotment.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         }
       ]
     },
@@ -3590,23 +3350,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-node-in-maintenance-asked-by-an-admin/putNodeMaintenance.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "endNodeMaintenance",
@@ -3631,23 +3375,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-node-in-maintenance-asked-by-an-admin/endNodeMaintenance.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "addMaintenanceSchedule",
@@ -3679,23 +3407,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-node-in-maintenance-asked-by-an-admin/addMaintenanceSchedule.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "removeMaintenanceSchedule",
@@ -3710,23 +3422,7 @@
             "instants": [],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-node-in-maintenance-asked-by-an-admin/removeMaintenanceSchedule.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "endMaintenanceOccurrence",
@@ -3819,6 +3515,42 @@
       ]
     },
     {
+      "name": "a node whose health check fails, asked by an admin",
+      "slug": "a-node-whose-health-check-fails-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "container": "00000000-0000-4000-8000-000000000001",
+        "node": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getNode",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-whose-health-check-fails-asked-by-an-admin/getNode.json",
+          "frozen": {
+            "ids": [
+              "$.id"
+            ],
+            "instants": [
+              "$.capabilities.dockerReportedAt",
+              "$.health.since",
+              "$.joinedAt",
+              "$.lastContactAt",
+              "$.report.reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
       "name": "a node whose recurring maintenance holds, asked by an admin",
       "slug": "a-node-whose-recurring-maintenance-holds-asked-by-an-admin",
       "params": {
@@ -3854,23 +3586,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-node-whose-recurring-maintenance-holds-asked-by-an-admin/endMaintenanceOccurrence.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         }
       ]
     },
@@ -3913,23 +3629,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-node-whose-recurring-maintenance-holds-asked-by-an-admin-for-this-occurrence/endMaintenanceOccurrence.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         }
       ]
     },
@@ -6162,23 +5862,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-node-with-a-subnet-for-a-swarm-asked-by-an-admin/putSwarmSubnet.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "createNodeSwarm",
@@ -6201,23 +5885,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-node-with-a-subnet-for-a-swarm-asked-by-an-admin/createNodeSwarm.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         }
       ]
     },
@@ -6347,23 +6015,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-node-whose-subnet-for-a-swarm-conflicts-asked-by-an-admin/putSwarmSubnet.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "createNodeSwarm",
@@ -6512,23 +6164,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-node-whose-switch-to-a-swarm-failed-asked-by-an-admin/createNodeSwarm.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         }
       ]
     },
@@ -6620,23 +6256,7 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          },
-          "publishes": [
-            "NodesChanged"
-          ],
-          "events": [
-            {
-              "name": "NodesChanged",
-              "file": "a-node-without-a-subnet-for-a-swarm-asked-by-an-admin/putSwarmSubnet.NodesChanged.json",
-              "frozen": {
-                "ids": [
-                  "$.nodes[*].nodeId"
-                ],
-                "instants": [],
-                "strings": []
-              }
-            }
-          ]
+          }
         },
         {
           "operationId": "createNodeSwarm",

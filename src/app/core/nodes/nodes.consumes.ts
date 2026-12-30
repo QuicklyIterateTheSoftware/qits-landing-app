@@ -53,6 +53,9 @@ export const LIST_NODES = [
   // The maintenance that holds now (qits-5349).
   '[].maintenance.until',
   '[].maintenance.reason',
+  // Why it gets no new containers now (nodes-145).
+  '[].health.since',
+  '[].health.reason',
   '[].publicAddresses[].address',
   '[].publicAddresses[].port',
   '[].report.port',
@@ -78,6 +81,8 @@ export const READ_NODE = [
   'joinTokenExpiresAt',
   'maintenance.until',
   'maintenance.reason',
+  'health.since',
+  'health.reason',
   'publicAddresses[].address',
   'publicAddresses[].port',
   'allowedPorts[].protocol',

@@ -854,6 +854,11 @@ its node and no `load` in its resources: the page then shows neither the table (
 of the load. The table's own browser spec shows it (`applied`); the page's cannot, as
 no recording lists the containers of one node.
 
+A node whose health check fails gets no new containers (nodes-145, nodes-control's contract §14.14): its page and its
+row in the list say since when and why (`app-node-health`, `healthTitle`), from its `health`, null while it is
+well. The text is the service's `reason`; nothing goes by `check`, as more checks can come. The graph does not mark it. No released
+recording of `listNodes` has one, so the list's plain spec derives it.
+
 Maintenance (qits-5349, nodes-control's contract §14.13): the page of a joined node shows whether it is in
 maintenance and until when, what a window has stopped, the one window by hand (start or plan, change, end)
 and the recurring ones (`app-node-maintenance`, `NODE_MAINTENANCE`); the list and the graph mark a node in

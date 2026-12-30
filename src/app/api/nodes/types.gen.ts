@@ -51,7 +51,7 @@ export type AgentContainerReport = {
      */
     directories?: boolean;
     /**
-     * What the agent can do with containers beyond its first versions: tmpfs, swap, process-sandbox (docs/contract.md, section 14.12). Others are kept and mean nothing here. Left out by an agent from before nodes-70, which gets no container that needs one.
+     * What the agent can do with containers beyond its first versions: tmpfs, swap, process-sandbox, keep-on-pull-failure (docs/contract.md, section 14.12), and cleanup-run (section 20.5). Others are kept and mean nothing here. Left out by an agent from before nodes-70, which gets no container that needs one.
      */
     abilities?: Array<string>;
     /**
@@ -82,6 +82,10 @@ export type AgentContainerReport = {
      * Taken over also while docker is null. Null or left out until the agent has looked, and by one from before nodes-18, which runs no mirror.
      */
     mirror?: ReportedMirror | null;
+    /**
+     * Why this machine takes no new containers now (docs/contract.md, section 14.14). Left out when it does, and by an agent from before nodes-145. Taken over also while docker is null.
+     */
+    health?: Array<HealthProblem>;
     /**
      * What this node's agent manages of the platform in Docker: images, volumes, configs and secrets. Null or left out until the agent has looked, and by one from before nodes-20.
      */
@@ -273,6 +277,10 @@ export type AgentRolloutNode = {
      * What the updater of this node waits for before installing the offered build, and since when; null when it does not wait.
      */
     waiting: AgentUpdateWait | null;
+    /**
+     * Since when this node has been behind the offered build, persisting across releases until it becomes current; null when current or not yet asked.
+     */
+    behindSince: string | null;
 };
 
 /**
@@ -411,6 +419,123 @@ export type AgentReport = {
 };
 
 /**
+ * What the containers of a node use, whoever made them (nodes-146). Amounts only. A total only grows while a container runs, and null is not known, never 0.
+ */
+export type AgentContainersUsage = {
+    /**
+     * The whole machine at the moment of the readings. Null in between the reports of all containers.
+     */
+    node: AgentMachineUsage | null;
+    containers: Array<AgentContainerUsage>;
+};
+
+export type AgentMachineUsage = {
+    at: string;
+    cores: number | null;
+    /**
+     * How long its processors worked since its start, all added up.
+     */
+    cpuMs: number | null;
+    memoryBytes: number | null;
+    usedBytes: number | null;
+    /**
+     * Of its whole disks since its start. Null on ZFS.
+     */
+    readBytes: number | null;
+    writeBytes: number | null;
+};
+
+/**
+ * One container: its last reading, and the labels that say whose it is.
+ */
+export type AgentContainerUsage = {
+    /**
+     * Docker's.
+     */
+    id: string;
+    name: string;
+    /**
+     * Its id here, when this service gave it to the node.
+     */
+    container: string | null;
+    consumer: string | null;
+    /**
+     * The deployment: the label qits.platform.deployments.app-name.
+     */
+    application: string | null;
+    /**
+     * The service of a swarm.
+     */
+    service: string | null;
+    /**
+     * mirror, relay or terminal: the node's own.
+     */
+    part: string | null;
+    version: string | null;
+    environment: string | null;
+    instance: string | null;
+    startedAt: string;
+    /**
+     * When it was read.
+     */
+    at: string;
+    /**
+     * Null while it runs. With it, this is the closing record.
+     */
+    endedAt: string | null;
+    exitCode: number | null;
+    memory: AgentMemoryUse;
+    cpuMs: number | null;
+    /**
+     * Null where the kernel does not count it for a container, as on ZFS.
+     */
+    disk: AgentDiskUse | null;
+};
+
+export type AgentDiskUse = {
+    readBytes: number;
+    writeBytes: number;
+};
+
+/**
+ * Out of the files of its cgroup (v2).
+ */
+export type AgentMemoryUse = {
+    /**
+     * memory.current, with the files that Linux only keeps.
+     */
+    currentBytes: number | null;
+    /**
+     * What a limit is judged by.
+     */
+    anonBytes: number | null;
+    fileBytes: number | null;
+    /**
+     * currentBytes less active_file and inactive_file, as releases count it.
+     */
+    inUseBytes: number | null;
+    /**
+     * The highest of the readings, one every 5 s, since the last report that arrived.
+     */
+    highestAnonBytes: number | null;
+    highestInUseBytes: number | null;
+    /**
+     * memory.peak: the kernel's, with files, since the start.
+     */
+    peakBytes: number | null;
+    /**
+     * Null also without a limit.
+     */
+    limitBytes: number | null;
+    /**
+     * Processes that the kernel killed for memory (oom_kill). The counters go on over a restart of the same container.
+     */
+    kills: number;
+    limitHits: number;
+    outOfMemoryEvents: number;
+};
+
+/**
  * What an agent measured of its machine, whole each time: the newest values only.
  */
 export type AgentResources = {
@@ -462,6 +587,29 @@ export type AllowedPorts = {
      * The whole list. Empty is ping only.
      */
     ports: Array<AllowedPort>;
+};
+
+/**
+ * An image of this platform, or a stopped container that nobody knows, that was due at the look of a run.
+ */
+export type CleanupDueThing = {
+    kind: CleanupKind;
+    /**
+     * Docker's.
+     */
+    id: string;
+    /**
+     * The first name of the image, or its Docker id when it has none. The name of the container.
+     */
+    name: string;
+    /**
+     * What its removal alone would free: without the layers that other images share. Null: not known.
+     */
+    ownBytes: number | null;
+    /**
+     * How long the agent has watched it unused.
+     */
+    unusedForSeconds: number;
 };
 
 /**
@@ -523,6 +671,141 @@ export type CleanupRemoval = {
      * Why it could not be removed. The agent tries again with each look. Null: it is removed.
      */
     problem: string | null;
+};
+
+/**
+ * A clean-up of a node that somebody asked for.
+ */
+export type CleanupRun = {
+    id: string;
+    node: NodeRef;
+    /**
+     * It removes nothing.
+     */
+    dryRun: boolean;
+    /**
+     * How long something had to be unused. The newest image of a repository: seven times as long.
+     */
+    unusedForSeconds: number;
+    /**
+     * The subject of the caller.
+     */
+    askedBy: string;
+    askedAt: string;
+    /**
+     * When the agent looked, by the clock of the machine. Null: not yet, so nobody knows what is due.
+     */
+    lookedAt: string | null;
+    /**
+     * Null: it goes on.
+     */
+    endedAt: string | null;
+    state: CleanupRunState;
+    /**
+     * How many things were due at the look.
+     */
+    dueCount: number;
+    /**
+     * The sum of their ownBytes. Images that share layers only with each other free more.
+     */
+    dueBytes: number;
+    /**
+     * How many of them it has removed.
+     */
+    removed: number;
+    /**
+     * The sum of what each of them freed, as far as Docker says it.
+     */
+    freedBytes: number;
+    /**
+     * How many could not be removed. removals of getNodeCleanup has the reasons.
+     */
+    failed: number;
+    /**
+     * Why it was stopped, for people. Null: it was not.
+     */
+    problem: string | null;
+};
+
+/**
+ * CleanupRun with the things.
+ */
+export type CleanupRunDetails = {
+    id: string;
+    node: NodeRef;
+    /**
+     * It removes nothing.
+     */
+    dryRun: boolean;
+    /**
+     * How long something had to be unused. The newest image of a repository: seven times as long.
+     */
+    unusedForSeconds: number;
+    /**
+     * The subject of the caller.
+     */
+    askedBy: string;
+    askedAt: string;
+    /**
+     * When the agent looked, by the clock of the machine. Null: not yet, so nobody knows what is due.
+     */
+    lookedAt: string | null;
+    /**
+     * Null: it goes on.
+     */
+    endedAt: string | null;
+    state: CleanupRunState;
+    /**
+     * How many things were due at the look.
+     */
+    dueCount: number;
+    /**
+     * The sum of their ownBytes. Images that share layers only with each other free more.
+     */
+    dueBytes: number;
+    /**
+     * How many of them it has removed.
+     */
+    removed: number;
+    /**
+     * The sum of what each of them freed, as far as Docker says it.
+     */
+    freedBytes: number;
+    /**
+     * How many could not be removed. removals of getNodeCleanup has the reasons.
+     */
+    failed: number;
+    /**
+     * Why it was stopped, for people. Null: it was not.
+     */
+    problem: string | null;
+    /**
+     * What was due when the agent looked, in the order in which it goes: containers first, then the largest images. At most 1000. [] until it has looked. A run leaves what something has begun to use since.
+     */
+    things: Array<CleanupDueThing>;
+};
+
+export type CleanupRunRequest = {
+    /**
+     * Only list what is due by this time, and remove nothing. false (--no-dry-run) removes it for ever.
+     */
+    dryRun?: boolean;
+    /**
+     * How long something has to be unused: a duration such as 30m, 2h, 1d or PT2H, from 10 minutes to 30 days. The newest image of a repository stays seven times as long.
+     */
+    unusedFor?: string;
+};
+
+/**
+ * asked: the agent has not taken it up yet. running: it looks, or removes. done: it is through. stopped: it ended before that, and problem says why. It does not go on.
+ */
+export type CleanupRunState = 'asked' | 'running' | 'done' | 'stopped';
+
+export type CleanupRuns = {
+    /**
+     * The newest first.
+     */
+    runs: Array<CleanupRun>;
 };
 
 /**
@@ -644,6 +927,10 @@ export type Container = {
      * Why it failed, for people. Of one that runs: what does not go on, which is no fault while memoryWaits is there.
      */
     problem: string | null;
+    /**
+     * True: pulling the image of this generation failed, and the container of an older generation runs on, with problem saying why. Left out otherwise.
+     */
+    pullFailed?: boolean;
     /**
      * How far the pull of the image is, while pulling.
      */
@@ -876,6 +1163,10 @@ export type ContainerRequest = {
      * Only with imageBuilds: BuildKit can give each build step its own processes. It opens PID namespaces and all of /proc: docs/contract.md, section 14.9, has what that allows.
      */
     processSandbox?: boolean;
+    /**
+     * True: when pulling the image of a new generation fails, leave the running container of the previous generation running and report pullFailed with problem instead of stopping it. Left out or false: stop it and report failed.
+     */
+    keepOnPullFailure?: boolean;
     /**
      * Its own volumes. They stay for every later generation, and are orphans once the container is given up. The same name may be mounted several times.
      */
@@ -1371,6 +1662,25 @@ export type FileSystemUsage = {
     availableBytes: number;
 };
 
+/**
+ * A node that is no more, and what its machine still has of the platform, as far as was known here. What is on a machine that has left the network, or never reported it, is not known and not named.
+ */
+export type DeletedNode = {
+    id: string;
+    /**
+     * The name that it had.
+     */
+    target: string;
+    /**
+     * The volumes, by their names in Docker.
+     */
+    volumes: Array<string>;
+    /**
+     * The ids of the containers that were given up and whose end the machine has not confirmed, or that nobody requested.
+     */
+    containers: Array<string>;
+};
+
 export type Join = {
     /**
      * The join token.
@@ -1401,9 +1711,13 @@ export type JoinToken = {
 
 export type JoinTokenRequest = {
     /**
-     * The target the new node is, by its name in qits-system or its id.
+     * The node that the machine becomes, by its name or its id.
      */
     target: string;
+    /**
+     * The node is new: target is its name, which no other may have. The node and its token are made together, or none of them.
+     */
+    create?: boolean;
     /**
      * The machine has no way to the private network: the line takes the script and the agent from the public files, and joins at the public address. That is open only while such an invitation is: this call opens it, and answers once it does, which can take 15 seconds. Machines that matter join at the private one.
      */
@@ -1438,6 +1752,7 @@ export type LiveContainer = {
     outOfMemory: boolean;
     health: ContainerHealth;
     problem: string | null;
+    pullFailed?: boolean;
     imageDigest: string | null;
     memoryMb: number;
     memoryChange: number;
@@ -1473,6 +1788,20 @@ export type LiveService = {
 };
 
 /**
+ * A check of a node that fails.
+ */
+export type HealthProblem = {
+    /**
+     * docker: Docker does not answer. disk: too little room for Docker's files. start: Docker could not make or start the last containers. Others can come.
+     */
+    check: string;
+    /**
+     * For people.
+     */
+    problem: string;
+};
+
+/**
  * The row of a frame of the kind node.
  */
 export type LiveNode = {
@@ -1482,13 +1811,17 @@ export type LiveNode = {
      */
     target: string;
     /**
-     * What a new container can have there now, in MiB: by it a service that was refused for no-space knows when to ask again: once it is not below the freeMemoryNeededMb of the refusal. A refusal without that number is because of allotments: then the row of the service in services says it. Nothing is kept for anybody. Null: the node takes no container now, as while maintenance is there.
+     * What a new container can have there now, in MiB: by it a service that was refused for no-space knows when to ask again: once it is not below the freeMemoryNeededMb of the refusal. A refusal without that number is because of allotments: then the row of the service in services says it. Nothing is kept for anybody. Null: the node takes no container now, as while maintenance or health is there.
      */
     freeMemoryMb: number | null;
     /**
      * What holds now. Left out when no maintenance window of the node holds: the row that comes without it says that the node takes work again.
      */
     maintenance?: Maintenance;
+    /**
+     * Why the node gets no new containers. Left out when nothing is wrong: the row that comes without it says that the node takes work again.
+     */
+    health?: NodeHealth;
     /**
      * The allotments of the node decide what a service gets there. A service without a row in services then gets nothing.
      */
@@ -1850,19 +2183,19 @@ export type NewSwarm = {
 export type NewSwarmState = 'running' | 'done' | 'failed';
 
 /**
- * A target of qits-system as a node of the network, joined or not.
+ * A node of the network, joined or not.
  */
 export type Node = {
     /**
-     * The id of its target. It stays after a rename.
+     * It never changes. A node that came with a target of qits-system has the target's id.
      */
     id: string;
     /**
-     * The target's name in qits-system.
+     * The name of the node. The field is called so because it was always that of a target in qits-system.
      */
     target: string;
     /**
-     * Its label below the project's domain: the target's name, or null with a nameProblem.
+     * Its label below the project's domain: the same name, or null with a nameProblem.
      */
     name: string | null;
     nameProblem: NameProblem | null;
@@ -1902,6 +2235,10 @@ export type Node = {
      */
     maintenance: Maintenance | null;
     /**
+     * Why the node gets no new containers, as its agent found out. What runs there goes on, and it ends by itself. Null: nothing is wrong.
+     */
+    health: NodeHealth | null;
+    /**
      * The proxy for the programs of this machine is switched on (docs/contract.md, section 22).
      */
     proxy: boolean;
@@ -1913,9 +2250,31 @@ export type Node = {
 };
 
 /**
- * not-a-dns-label: the target's name cannot be a DNS name. in-use: another node still has it.
+ * Only of a node that has its name from a target of qits-system. not-a-dns-label: it cannot be a DNS name. in-use: another node still has it.
  */
 export type NameProblem = 'not-a-dns-label' | 'in-use';
+
+export type NodeHealth = {
+    /**
+     * Since when these checks fail.
+     */
+    since: string;
+    /**
+     * The problems in one line, for people.
+     */
+    reason: string;
+    /**
+     * At least one.
+     */
+    problems: Array<HealthProblem>;
+};
+
+export type NodeNaming = {
+    /**
+     * The name of the node: a DNS label, so 1 to 63 characters of a-z, 0-9 and -, with none of - at its ends. It is no id.
+     */
+    name: string;
+};
 
 /**
  * What the agent found out about its machine. Nobody sets it by hand.
@@ -2673,6 +3032,33 @@ export type ReportedCleanup = {
      * The newest first, each id once, from the notes of the agent. One that is older than 30 days, or more than 5 minutes ahead of the clock of the service, is not taken over.
      */
     removals: Array<CleanupRemoval>;
+    /**
+     * The run that the wanted list names. Left out when it names none, and until the agent has taken it up. A run that was taken up and is not here any more counts as stopped: the agent does not know it.
+     */
+    run?: ReportedCleanupRun;
+};
+
+export type ReportedCleanupRun = {
+    id: string;
+    /**
+     * Not asked: the agent has it.
+     */
+    state: CleanupRunState;
+    /**
+     * Null: it has not looked yet.
+     */
+    lookedAt: string | null;
+    /**
+     * What was due at the look. It stays the same after that.
+     */
+    things: Array<CleanupDueThing>;
+    removed: number;
+    freedBytes: number;
+    failed: number;
+    /**
+     * Why it was stopped.
+     */
+    problem: string | null;
 };
 
 export type ReportedContainer = {
@@ -2698,6 +3084,10 @@ export type ReportedContainer = {
      * Why it failed. The service keeps the first 1000 characters, in one line.
      */
     problem: string | null;
+    /**
+     * True: pulling the image of this generation failed, and the container of an older generation runs on. Left out otherwise.
+     */
+    pullFailed?: boolean;
     pull: ContainerPull | null;
     /**
      * The SHA-256 of the inspect document that the agent would send now.
@@ -3039,6 +3429,10 @@ export type ReportedTask = {
      * The id of its container.
      */
     container: string | null;
+    /**
+     * The value of the container label qits.platform.deployments.deployment, or null. Left out by an agent from before nodes-135.
+     */
+    deployment?: string | null;
 };
 
 export type ReportedTest = {
@@ -3974,6 +4368,10 @@ export type ServiceTask = {
      * The id of its container.
      */
     container: string | null;
+    /**
+     * The value of the container label qits.platform.deployments.deployment, or null.
+     */
+    deployment: string | null;
     health: ContainerHealth;
     exitCode: number | null;
     /**
@@ -4667,6 +5065,22 @@ export type WantedCleanup = {
      * True when another node of the swarm cannot be asked what its containers use: the acting manager stops counting unused time for networks and removes none until all other nodes can be asked. Left out when false.
      */
     keepNetworks?: boolean;
+    /**
+     * A clean-up that somebody asked for. Left out without one. Only for an agent that has the ability cleanup-run.
+     */
+    run?: WantedCleanupRun;
+};
+
+/**
+ * The agent looks at once with this time, and does so only once for each id, also after a restart.
+ */
+export type WantedCleanupRun = {
+    id: string;
+    /**
+     * What is due goes. Else it is only reported.
+     */
+    remove: boolean;
+    unusedForSeconds: number;
 };
 
 export type WantedDirectory = {
@@ -4879,6 +5293,10 @@ export type WantedSpec = {
      * Left out: false.
      */
     processSandbox?: boolean;
+    /**
+     * Left out: false.
+     */
+    keepOnPullFailure?: boolean;
 };
 
 export type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
@@ -5036,12 +5454,49 @@ export type ListNodesErrors = {
 
 export type ListNodesResponses = {
     /**
-     * Every target as a node, by the target's name
+     * Every node, joined or not, by its name
      */
     200: Array<Node>;
 };
 
 export type ListNodesResponse = ListNodesResponses[keyof ListNodesResponses];
+
+export type CreateNodeData = {
+    body: NodeNaming;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/nodes';
+};
+
+export type CreateNodeErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * name-taken: another node has this name
+     */
+    409: Problem;
+};
+
+export type CreateNodeError = CreateNodeErrors[keyof CreateNodeErrors];
+
+export type CreateNodeResponses = {
+    /**
+     * The node
+     */
+    201: Node;
+};
+
+export type CreateNodeResponse = CreateNodeResponses[keyof CreateNodeResponses];
 
 export type ListNodeResourcesData = {
     body?: never;
@@ -5199,6 +5654,103 @@ export type GetNodeResponses = {
 };
 
 export type GetNodeResponse = GetNodeResponses[keyof GetNodeResponses];
+
+export type PutNodeNameData = {
+    body: NodeNaming;
+    path: {
+        /**
+         * The node, by its name or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/name';
+};
+
+export type PutNodeNameErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no node of that name or id is known
+     */
+    404: Problem;
+    /**
+     * name-taken: another node has this name
+     */
+    409: Problem;
+};
+
+export type PutNodeNameError = PutNodeNameErrors[keyof PutNodeNameErrors];
+
+export type PutNodeNameResponses = {
+    /**
+     * The node with its name
+     */
+    200: Node;
+};
+
+export type PutNodeNameResponse = PutNodeNameResponses[keyof PutNodeNameResponses];
+
+export type DeleteNodeData = {
+    body?: never;
+    path: {
+        /**
+         * The node, by its name or its id.
+         */
+        node: string;
+    };
+    query?: {
+        /**
+         * Delete it although volumes or ended containers of the platform are still on the machine, or nobody knows whether.
+         */
+        leaveBehind?: boolean;
+    };
+    url: '/nodes/api/nodes/{node}/entry';
+};
+
+export type DeleteNodeErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no node of that name or id is known
+     */
+    404: Problem;
+    /**
+     * has-containers: containers have their place there; has-services: it is the last manager of the swarm of services, or tasks run there; has-allotments: services still have an allotment there; share-in-use: other nodes or the devices use its network; has-leftovers: volumes, or containers that were given up, are still there, or it is not known whether, as after removeNode; and leaveBehind is not set
+     */
+    409: Problem;
+};
+
+export type DeleteNodeError = DeleteNodeErrors[keyof DeleteNodeErrors];
+
+export type DeleteNodeResponses = {
+    /**
+     * What is still on the machine
+     */
+    200: DeletedNode;
+};
+
+export type DeleteNodeResponse = DeleteNodeResponses[keyof DeleteNodeResponses];
 
 export type RevokeJoinTokenData = {
     body?: never;
@@ -6666,6 +7218,94 @@ export type GetNodeCleanupResponses = {
 
 export type GetNodeCleanupResponse = GetNodeCleanupResponses[keyof GetNodeCleanupResponses];
 
+export type ListCleanupRunsData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/cleanup/runs';
+};
+
+export type ListCleanupRunsErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no such target
+     */
+    404: Problem;
+};
+
+export type ListCleanupRunsError = ListCleanupRunsErrors[keyof ListCleanupRunsErrors];
+
+export type ListCleanupRunsResponses = {
+    /**
+     * The runs
+     */
+    200: CleanupRuns;
+};
+
+export type ListCleanupRunsResponse = ListCleanupRunsResponses[keyof ListCleanupRunsResponses];
+
+export type RunCleanupData = {
+    body?: CleanupRunRequest;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/cleanup/runs';
+};
+
+export type RunCleanupErrors = {
+    /**
+     * invalid-request: unusedFor is empty or no duration from 10 minutes to 30 days, or the body has a field that this operation does not know
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no such target
+     */
+    404: Problem;
+    /**
+     * agent-too-old: the agent of the node cannot do it yet, and updates itself; cleanup-running: another run is going on there; cleanup-off: the settings of the service let the agents only report, so only a dry run works
+     */
+    409: Problem;
+    /**
+     * node-away: the agent of the node was not heard for a minute, or its Docker does not answer
+     */
+    503: Problem;
+};
+
+export type RunCleanupError = RunCleanupErrors[keyof RunCleanupErrors];
+
+export type RunCleanupResponses = {
+    /**
+     * The run as it is now
+     */
+    200: CleanupRunDetails;
+};
+
+export type RunCleanupResponse = RunCleanupResponses[keyof RunCleanupResponses];
+
 export type ListMirrorsData = {
     body?: never;
     path?: never;
@@ -6986,15 +7626,15 @@ export type CreateJoinTokenErrors = {
      */
     403: unknown;
     /**
-     * unknown-node: qits-system has no such target
+     * unknown-node: there is no such node, and qits-system has no such target
      */
     404: Problem;
     /**
-     * outside-unavailable: a machine outside cannot join now, because this service has no public address, or because that did not open within 15 seconds. The message says which. No token was made, an earlier one still works, and the public address closes again when no other invitation for a machine outside is open
+     * name-taken: with create, a node of this name is there already; outside-unavailable: a machine outside cannot join now, because this service has no public address, or because that did not open within 15 seconds. The message says which. No token was made, an earlier one still works, and the public address closes again when no other invitation for a machine outside is open
      */
     409: Problem;
     /**
-     * system-unavailable: the target is not known here and qits-system cannot be asked
+     * system-unavailable: the node is not known here, and qits-system cannot be asked whether it has a new target of this name. With create it is not needed
      */
     503: Problem;
 };
@@ -7605,11 +8245,20 @@ export type DismissSuggestionResponse = DismissSuggestionResponses[keyof Dismiss
 export type StreamLiveData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * nodes: only which nodes changed. Without it: the containers, the swarm services and the free memory.
+         */
+        of?: 'nodes';
+    };
     url: '/nodes/api/live';
 };
 
 export type StreamLiveErrors = {
+    /**
+     * invalid-request: of has another value
+     */
+    400: Problem;
     /**
      * Not signed in
      */
@@ -8930,6 +9579,49 @@ export type PutAgentResourcesResponses = {
 };
 
 export type PutAgentResourcesResponse = PutAgentResourcesResponses[keyof PutAgentResourcesResponses];
+
+export type PutAgentContainerUsageData = {
+    body: AgentContainersUsage;
+    headers: {
+        /**
+         * The agent's signed token, a JWT with EdDSA (docs/contract.md). It works once.
+         */
+        'Nodes-Agent-Token': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/nodes/api/agent/container-usage';
+};
+
+export type PutAgentContainerUsageErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * agent-refused: no such node, or not its signature; clock-skew, with serverTime; or token-replayed
+     */
+    401: Problem;
+    /**
+     * rate-limited: too many calls, try again after Retry-After
+     */
+    429: Problem;
+    /**
+     * unavailable: qits-observability did not take it. The agent sends it again
+     */
+    503: Problem;
+};
+
+export type PutAgentContainerUsageError = PutAgentContainerUsageErrors[keyof PutAgentContainerUsageErrors];
+
+export type PutAgentContainerUsageResponses = {
+    /**
+     * It was passed on to qits-observability
+     */
+    204: void;
+};
+
+export type PutAgentContainerUsageResponse = PutAgentContainerUsageResponses[keyof PutAgentContainerUsageResponses];
 
 export type GetAgentContainersData = {
     body?: never;
