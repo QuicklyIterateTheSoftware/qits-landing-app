@@ -184,17 +184,9 @@ describe('ShellLayout (screenshots)', () => {
         provideRouter([
           { path: '', component: TestPage },
           { path: 'system', component: TestPage },
-          { path: 'system/swarm/services', component: TestPage },
-          { path: 'system/swarm/services/:id', component: TestPage },
-          { path: 'system/swarm/nodes', component: TestPage },
-          { path: 'system/swarm/nodes/:id/containers', component: TestPage },
-          { path: 'system/swarm/configs', component: TestPage },
-          { path: 'system/swarm/configs/:id', component: TestPage },
-          { path: 'system/swarm/secrets', component: TestPage },
           { path: 'system/targets', component: TestPage },
           { path: 'system/signing-keys', component: TestPage },
           { path: 'system/egress/secrets', component: TestPage },
-          { path: 'system/terminals/:id', component: TestPage },
           { path: 'mirror', component: TestPage },
           { path: 'network-access', component: TestPage },
           { path: 'agent-configuration', component: TestPage },
@@ -203,6 +195,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'nodes/-/orphans', component: TestPage },
           { path: 'nodes/-/services', component: TestPage },
           { path: 'nodes/-/services/:service', component: TestPage },
+          { path: 'nodes/-/terminals/:terminal', component: TestPage },
           { path: 'nodes/:node', component: TestPage },
           { path: 'public', component: TestPage },
           { path: 'mirror/repositories', component: TestPage },
@@ -1651,7 +1644,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('open-sidebar-projects open: the sidebar’s Projects opens the project picker, marked current there', async () => {
     await page.viewport(1280, 800);
-    const { fixture } = await render('/system/swarm/nodes');
+    const { fixture } = await render('/system/targets');
     const entry = page
       .getByRole('navigation', { name: 'qits' })
       .getByRole('link', { name: 'Projects', exact: true });
@@ -1772,7 +1765,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('lists the System section’s pages below System while it is open, and marks the current one', async () => {
     await page.viewport(1280, 800);
-    await render('/system/swarm/nodes');
+    await render('/system/targets');
     const navigation = page.getByRole('navigation', { name: 'qits' });
     const labels = navigation
       .getByRole('link')
@@ -1785,10 +1778,6 @@ describe('ShellLayout (screenshots)', () => {
       'Events',
       'Agents',
       'System',
-      'Services',
-      'Nodes',
-      'Configs',
-      'Secrets',
       'Targets',
       'Signing keys',
       'Egress secrets',
@@ -1803,9 +1792,9 @@ describe('ShellLayout (screenshots)', () => {
       .element(navigation.getByRole('link', { name: 'System', exact: true }))
       .toHaveAttribute('aria-current', 'true');
     await expect
-      .element(navigation.getByRole('link', { name: 'Nodes', exact: true }))
+      .element(navigation.getByRole('link', { name: 'Targets', exact: true }))
       .toHaveAttribute('aria-current', 'page');
-    for (const label of ['Services', 'Configs', 'Secrets']) {
+    for (const label of ['Signing keys', 'Egress secrets']) {
       await expect
         .element(navigation.getByRole('link', { name: label, exact: true }))
         .not.toHaveAttribute('aria-current');
@@ -1815,53 +1804,12 @@ describe('ShellLayout (screenshots)', () => {
       .not.toHaveAttribute('aria-current');
   });
 
-  it('marks Targets below System current on the targets page (qits-2351)', async () => {
-    await page.viewport(1280, 800);
-    await render('/system/targets');
-    const navigation = page.getByRole('navigation', { name: 'qits' });
-    await expect
-      .element(navigation.getByRole('link', { name: 'System', exact: true }))
-      .toHaveAttribute('aria-current', 'true');
-    await expect
-      .element(navigation.getByRole('link', { name: 'Targets', exact: true }))
-      .toHaveAttribute('aria-current', 'page');
-    for (const label of ['Services', 'Nodes', 'Configs', 'Secrets']) {
-      await expect
-        .element(navigation.getByRole('link', { name: label, exact: true }))
-        .not.toHaveAttribute('aria-current');
-    }
-  });
-
-  /** The System section's pages below System in the sidebar (qits-2346, qits-2348, qits-2350, qits-2351, qits-4182), each from another. */
+  /** The System section's pages below System in the sidebar, each from another. */
   const SYSTEM_PAGES = [
-    {
-      label: 'Services',
-      path: '/system/swarm/services',
-      from: '/system/swarm/nodes',
-      outcome: 'services',
-    },
-    {
-      label: 'Nodes',
-      path: '/system/swarm/nodes',
-      from: '/system/swarm/services',
-      outcome: 'nodes',
-    },
-    {
-      label: 'Configs',
-      path: '/system/swarm/configs',
-      from: '/system/swarm/services',
-      outcome: 'configs',
-    },
-    {
-      label: 'Secrets',
-      path: '/system/swarm/secrets',
-      from: '/system/swarm/nodes',
-      outcome: 'secrets',
-    },
     {
       label: 'Targets',
       path: '/system/targets',
-      from: '/system/swarm/services',
+      from: '/system/signing-keys',
       outcome: 'targets',
     },
     {
@@ -2135,10 +2083,6 @@ describe('ShellLayout (screenshots)', () => {
    */
   const ROOT_LAYER = [
     { url: '/projects', marked: 'Projects', current: 'page' },
-    { url: '/system/swarm/services', marked: 'Services', current: 'location' },
-    { url: '/system/swarm/nodes', marked: 'Nodes', current: 'location' },
-    { url: '/system/swarm/configs', marked: 'Configs', current: 'location' },
-    { url: '/system/swarm/secrets', marked: 'Secrets', current: 'location' },
     { url: '/system/targets', marked: 'Targets', current: 'location' },
     { url: '/system/signing-keys', marked: 'Signing keys', current: 'location' },
     { url: '/system/egress/secrets', marked: 'Egress secrets', current: 'location' },
@@ -2184,16 +2128,6 @@ describe('ShellLayout (screenshots)', () => {
    * by its decoded id, and no section crumb; `page` on the thing's own page, `location` on its tabs.
    */
   const ROOT_THINGS = [
-    { url: '/system/swarm/services/abc', thing: 'abc', marked: 'Services', current: 'page' },
-    {
-      url: '/system/swarm/nodes/n%201/containers',
-      thing: 'n 1',
-      marked: 'Nodes',
-      current: 'location',
-    },
-    { url: '/system/swarm/configs/c1', thing: 'c1', marked: 'Configs', current: 'page' },
-    // A terminal is opened from a node: Nodes stays current there.
-    { url: '/system/terminals/7', thing: '7', marked: 'Nodes', current: 'page' },
     {
       url: '/mirror/repositories/docker-hub',
       thing: 'docker-hub',
@@ -2360,7 +2294,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('follow-breadcrumb home: the brand leads home from a thing below a global section', async () => {
     await page.viewport(1280, 800);
-    const { fixture } = await render('/system/swarm/services/abc');
+    const { fixture } = await render('/mirror/repositories/docker-hub');
     const brand = page
       .getByRole('navigation', { name: 'Breadcrumb' })
       .getByRole('link', { name: 'Qits', exact: true });

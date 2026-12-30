@@ -200,6 +200,9 @@ describe('WorkItemPage (screenshots)', () => {
       http
         .expectOne(`/projects/api/work/${ref}/dossier`)
         .flush(await goldenMaster(rest, 'listWorkDossier'));
+      http
+        .expectOne(`/projects/api/work/${ref}/dossier-assets`)
+        .flush(null, { status: 204, statusText: 'No Content' });
     }
   }
 
@@ -310,7 +313,7 @@ describe('WorkItemPage (screenshots)', () => {
   describe('each archetype, from its own detail state', () => {
     beforeEach(async () => {
       // The epic's dossier figure: its bytes are not recorded, so a grey stand-in.
-      await commands.stubFigure(`${PROJECTS}/projects/api/work/*/dossier-assets/*/content`);
+      await commands.stubFigure(`${PROJECTS}/projects/api/work/*/attachments/*/content`);
     });
 
     it.each(WIDTHS)(

@@ -121,7 +121,7 @@ describe('NodeServicePage', () => {
       row.textContent?.replace(/\s+/g, ' ').trim(),
     );
     expect(tasks).toEqual([
-      '1 runninglaptop healthy 2026-01-01 00:00 UTC –',
+      '1 runninglaptop healthy 2026-01-01 00:00 UTC – bash sh',
       '1 failedtask: non-zero exit (1): dockerexec: unhealthy containerlaptop unhealthy 2026-01-01 00:00 UTC exit code 1',
     ]);
     expect(element().querySelector('[data-task] a')?.getAttribute('href')).toBe('/nodes/laptop');
@@ -280,14 +280,40 @@ describe('NodeServicePage', () => {
     expect(text('[data-last-result] [data-outcome]')).toBe('healthy');
   });
 
-  it('offers no way to change it', async () => {
+  it('offers no way to change it (only read/copy and task shells)', async () => {
     await open(ROLLED_BACK);
     const labels = [...element().querySelectorAll('button')].map((each) =>
       each.textContent?.trim(),
     );
     expect(
-      labels.filter((label) => !['', 'Refresh', 'Retry', 'Copy JSON'].includes(label ?? '')),
+      labels.filter(
+        (label) => !['', 'Refresh', 'Retry', 'Copy JSON', 'bash', 'sh'].includes(label ?? ''),
+      ),
     ).toEqual([]);
+  });
+
+  it('opens a shell in a running service task and navigates with ?service= (qits-5352)', async () => {
+    await open(HEALTHY);
+    const bash = [...element().querySelectorAll<HTMLButtonElement>('[data-task] button')].find(
+      (b) => b.textContent?.trim() === 'bash',
+    );
+    expect(bash).toBeDefined();
+    bash!.click();
+    await redraw();
+    const post = http.expectOne(`${API}/nodes/laptop/terminals`);
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body).toEqual({
+      kind: 'EXEC',
+      container: '3f1c0a9be27d4586b1c0f3e2d4a5968778695a4d2e3f0c1b6854d72eb9a0c1f3',
+      shell: 'bash',
+    });
+    const term = nodesGoldenMaster<{ id: string }>(
+      'a node ready for a terminal, asked by an admin',
+      'openTerminal',
+    );
+    post.flush(term);
+    await redraw();
+    expect(TestBed.inject(Router).url).toBe(`/nodes/-/terminals/${term.id}?service=${ID}`);
   });
 
   it('names the roles a read needs', async () => {

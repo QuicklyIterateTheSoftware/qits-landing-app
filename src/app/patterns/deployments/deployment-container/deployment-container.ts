@@ -10,8 +10,7 @@ type RequestDeployment = NonNullable<DeploymentRequestAnswer['deployment']>;
 
 /**
  * The container of a deployment: the name of its swarm service, which opens that service's page
- * (qits-5769). A service that nodes-control runs has its page in the Nodes UI; one that is not taken
- * over yet keeps the old one under System.
+ * in the Nodes UI (qits-5769) when nodes-control runs it, or plain text otherwise (qits-5352).
  */
 @Component({
   selector: 'app-deployment-container',
@@ -30,22 +29,12 @@ type RequestDeployment = NonNullable<DeploymentRequestAnswer['deployment']>;
           data-service
           >{{ deployment().containerName }}</a
         >
-      } @else if (deployment().containerName; as name) {
-        <a
-          class="font-mono text-xs text-accent"
-          [qitsExit]="opening.old"
-          [exitParams]="{ id: name }"
-          [fieldOf]="deployment()"
-          [qitsField]="{ derived: ['containerName'] }"
-          data-service
-          >{{ name }}</a
-        >
       } @else {
         <code
           class="font-mono text-xs"
           [fieldOf]="deployment()"
           [qitsField]="{ derived: ['containerName'] }"
-          >{{ none }}</code
+          >{{ deployment().containerName || none }}</code
         >
       }
     </span>
@@ -59,7 +48,6 @@ export class DeploymentContainer {
   protected readonly none = NONE;
   protected readonly opening = outcomes('open-deployment-container', {
     service: exit('nodes/-/services/:service'),
-    old: exit('system/swarm/services/:id'),
   });
 
   /** The services that nodes-control runs, read once there is a container to link. */

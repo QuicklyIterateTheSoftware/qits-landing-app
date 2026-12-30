@@ -225,7 +225,7 @@ export const putUsableMemory = <ThrowOnError extends boolean = false>(options: O
 /**
  * How much memory of each node each service may use, and what it has
  *
- * A row for each node and each service that has an allotment or a container there. On a node whose allotments apply, a service without a row gets nothing. A service finds in its own rows what it can get on each node now; the live stream has the same rows with each node.
+ * A row for each node and each service that has an allotment, a container or a swarm service there. On a node whose allotments apply, a service without a row gets nothing. A service finds in its own rows what it can get on each node now; the live stream has the same rows with each node.
  */
 export const listAllotments = <ThrowOnError extends boolean = false>(options?: Options<ListAllotmentsData, ThrowOnError>): RequestResult<ListAllotmentsResponses, ListAllotmentsErrors, ThrowOnError> => (options?.client ?? client).get<ListAllotmentsResponses, ListAllotmentsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -989,7 +989,7 @@ export const getService = <ThrowOnError extends boolean = false>(options: Option
 /**
  * Request a service
  *
- * The caller chooses the id, so the same call can be made again after a lost answer: it changes nothing, also when the version has failed. Another registryLogin alone makes no other request, another deployment does. The definition is complete: what it does not state, the service has no longer after the update. Swarm replaces one task after the other, and puts the version before back when the new one does not get healthy. The result says what came of it.
+ * The caller chooses the id, so the same call can be made again after a lost answer: it changes nothing, also when the version has failed. Another registryLogin alone makes no other request, another deployment does. A deployment whose definition has a result other than pending is not tried again, whatever else the request says: the answer is the service as it is, and results?deployment= has the result. Only one that was healthy is taken again while the newest definition is failed. The definition is complete: what it does not state, the service has no longer after the update. Swarm replaces one task after the other, and puts the version before back when the new one does not get healthy. The result says what came of it.
  */
 export const putService = <ThrowOnError extends boolean = false>(options: Options<PutServiceData, ThrowOnError>): RequestResult<PutServiceResponses, PutServiceErrors, ThrowOnError> => (options.client ?? client).put<PutServiceResponses, PutServiceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

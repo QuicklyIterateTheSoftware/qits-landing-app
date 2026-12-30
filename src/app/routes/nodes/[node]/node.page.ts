@@ -18,6 +18,7 @@ import {
   QitsField,
   qitsMutation,
   qitsResource,
+  stay,
 } from '@qits/angular';
 import { map } from 'rxjs';
 import { capabilityList, NOT_REPORTED } from '$core/nodes/node-containers';
@@ -38,12 +39,18 @@ import {
   usableMemoryOf,
 } from '$core/nodes/node-settings';
 import { isInSwarm } from '$core/nodes/node-services';
-import { nodesRefusal, READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
+import {
+  nodesRefusal,
+  READ_FORBIDDEN,
+  readForbidden,
+  TERMINAL_FORBIDDEN,
+} from '$core/nodes/nodes-refusals';
 import {
   ALLOWED_PORTS_PUT,
   MEMORY_LIMIT_PUT,
   NODE_READ,
   NODE_REMOVE,
+  OPEN_NODE_TERMINAL,
   PUBLIC_ADDRESSES_PUT,
   USABLE_MEMORY_DELETE,
   USABLE_MEMORY_PUT,
@@ -59,6 +66,7 @@ import { NodeCleanup } from '$patterns/nodes/node-cleanup/node-cleanup';
 import { NodeContainers } from '$patterns/nodes/node-containers/node-containers';
 import { NodeLinks } from '$patterns/nodes/node-links/node-links';
 import { NodeMaintenance } from '$patterns/nodes/node-maintenance/node-maintenance';
+import { NodeManaged } from '$patterns/nodes/node-managed/node-managed';
 import { NodeMirror } from '$patterns/nodes/node-mirror/node-mirror';
 import { NodeResources } from '$patterns/nodes/node-resources/node-resources';
 import { NodeSubnets } from '$patterns/nodes/node-subnets/node-subnets';
@@ -126,6 +134,7 @@ const KINDS: Readonly<Record<string, string>> = {
     NodeContainers,
     NodeLinks,
     NodeMaintenance,
+    NodeManaged,
     NodeMirror,
     NodeResources,
     NodeSubnets,
@@ -140,7 +149,12 @@ const KINDS: Readonly<Record<string, string>> = {
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-4 pt-6 pb-12 md:px-6 md:pt-8">
-      <app-page-layout [title]="name()" [actions]="actions">
+      <app-page-layout [title]="name()" [actions]="actions()">
+        @if (glancesRefusal(); as text) {
+          <p class="mt-0 mb-4 text-sm text-danger" role="alert" data-glances-refusal>
+            {{ text }}
+          </p>
+        }
         @if (missing()) {
           <p class="m-0 text-sm text-fg-soft" role="alert">
             There is no node {{ name() }}.
@@ -304,6 +318,8 @@ const KINDS: Readonly<Record<string, string>> = {
                     <app-node-mirror [node]="name()" />
 
                     <app-node-containers [node]="name()" />
+
+                    <app-node-managed [node]="name()" />
 
                     <app-node-cleanup [node]="name()" />
                   } @else {
@@ -544,6 +560,10 @@ export class NodePage {
     add: exit('nodes/-/add'),
     services: exit('nodes/-/services'),
   });
+  protected readonly openingTerminal = outcomes('open-node-terminal', {
+    terminal: exit('nodes/-/terminals/:terminal'),
+    refused: stay(),
+  });
 
   /** The node's name in the URL. */
   protected readonly name = toSignal(
@@ -592,6 +612,7 @@ export class NodePage {
   private readonly allotments = viewChild(NodeAllotments);
   private readonly mirror = viewChild(NodeMirror);
   private readonly containers = viewChild(NodeContainers);
+  private readonly managed = viewChild(NodeManaged);
   private readonly cleanup = viewChild(NodeCleanup);
   private readonly maintenance = viewChild(NodeMaintenance);
   protected readonly memory = MEMORY;
@@ -601,9 +622,25 @@ export class NodePage {
 
   protected readonly request = signal<ConnectRequest | null>(null);
 
-  protected readonly actions: readonly Action[] = [
-    { label: 'Refresh', variant: 'muted', callback: () => this.reload() },
-  ];
+  private readonly openingGlances = qitsMutation(OPEN_NODE_TERMINAL);
+  private readonly glancesPending = signal(false);
+  protected readonly glancesRefusal = signal<string | null>(null);
+
+  protected readonly actions = computed((): readonly Action[] => {
+    const shown = this.node();
+    const list: Action[] = [];
+    if (shown?.joinedAt && shown.capabilities.dockerReportedAt) {
+      list.push({
+        label: this.glancesPending() ? 'Opening glances…' : 'Load (glances)',
+        variant: 'muted',
+        disabled: this.glancesPending(),
+        outcomes: [this.openingTerminal.terminal, this.openingTerminal.refused],
+        callback: () => void this.openGlances(),
+      });
+    }
+    list.push({ label: 'Refresh', variant: 'muted', callback: () => this.reload() });
+    return list;
+  });
 
   private readonly puttingPorts = qitsMutation(ALLOWED_PORTS_PUT);
   private readonly puttingAddresses = qitsMutation(PUBLIC_ADDRESSES_PUT);
@@ -649,8 +686,30 @@ export class NodePage {
     this.allotments()?.reload();
     this.mirror()?.reload();
     this.containers()?.reload();
+    this.managed()?.reload();
     this.cleanup()?.reload();
     this.maintenance()?.reload();
+  }
+
+  protected async openGlances(): Promise<void> {
+    const node = this.name();
+    if (!node || this.glancesPending()) return;
+    this.glancesPending.set(true);
+    this.glancesRefusal.set(null);
+    try {
+      const opened = await this.openingGlances.run({
+        path: { node },
+        body: { kind: 'GLANCES' },
+      });
+      if (opened?.id) {
+        void this.openingTerminal.terminal.go({ terminal: opened.id }, { queryParams: { node } });
+      }
+    } catch (error) {
+      this.openingTerminal.refused.reach();
+      this.glancesRefusal.set(nodesRefusal(error, TERMINAL_FORBIDDEN));
+    } finally {
+      this.glancesPending.set(false);
+    }
   }
 
   protected change(link: NodeLink): void {

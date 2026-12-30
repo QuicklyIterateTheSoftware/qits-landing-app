@@ -24,12 +24,9 @@ describe('DeploymentContainer (screenshots)', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  it.each([
-    ['service', 'dev-example', `/nodes/-/services/${ID}`],
-    ['old', undefined, undefined],
-  ] as const)('open-deployment-container %s', async (outcome, ownName, to) => {
+  it('open-deployment-container service', async () => {
     const { deployment } = await goldenMaster(DEPLOYED, 'getDeploymentRequest', 'qits-deployments');
-    const containerName = ownName ?? deployment.containerName;
+    const containerName = 'dev-example';
     const fixture = TestBed.createComponent(DeploymentContainer);
     fixture.componentRef.setInput('deployment', { ...deployment, containerName });
     const element = fixture.nativeElement as HTMLElement;
@@ -40,16 +37,33 @@ describe('DeploymentContainer (screenshots)', () => {
         .expectOne('/nodes/api/services')
         .flush(await goldenMaster(TAKEN_OVER, 'listServices', 'nodes-control')),
     );
-    const url = to ?? `/system/swarm/services/${containerName}`;
     const link = page.elementLocator(element).getByRole('link');
     await expect.element(link).toMatchTextContent(containerName);
-    await expect.element(link).toHaveAttribute('href', url);
-    await expect.element(page.elementLocator(element)).toMatchScreenshot(outcome, { kind: 'DATA' });
+    await expect.element(link).toHaveAttribute('href', `/nodes/-/services/${ID}`);
+    await expect.element(page.elementLocator(element)).toMatchScreenshot('service', {
+      kind: 'DATA',
+    });
     const go = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     await userEvent.click(link);
     expect(go).toHaveBeenCalledOnce();
     expect(outcomeRecords().map((each) => `${each.interaction}:${each.outcome}`)).toEqual([
-      `open-deployment-container:${outcome}`,
+      'open-deployment-container:service',
     ]);
+  });
+
+  it('renders plain text when nodes-control does not run the service', async () => {
+    const { deployment } = await goldenMaster(DEPLOYED, 'getDeploymentRequest', 'qits-deployments');
+    const fixture = TestBed.createComponent(DeploymentContainer);
+    fixture.componentRef.setInput('deployment', deployment);
+    const element = fixture.nativeElement as HTMLElement;
+    element.style.cssText = 'display: block; width: min(24rem, 100vw); padding: 1rem';
+    fixture.detectChanges();
+    await vi.waitFor(async () =>
+      http
+        .expectOne('/nodes/api/services')
+        .flush(await goldenMaster(TAKEN_OVER, 'listServices', 'nodes-control')),
+    );
+    expect(element.querySelector('a')).toBeNull();
+    expect(element.querySelector('code')?.textContent?.trim()).toBe(deployment.containerName);
   });
 });

@@ -208,7 +208,7 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
       ['another consumer has one of that name', 'consumer'],
       ['nodes-control does not run it', 'none'],
       ['nodes-control does not answer', 'away'],
-    ])('leads to the old page of the service when %s (qits-5769)', async (_, why) => {
+    ])('renders plain text for the service when %s (qits-5352)', async (_, why) => {
       const name = recorded(DEPLOYED).deployment.containerName;
       const [service] = nodesGoldenMaster(
         'a service that was taken over, asked by an admin',
@@ -217,9 +217,8 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
       const services =
         why === 'away' ? 503 : why === 'none' ? [] : [{ ...service, name, consumer: 'other' }];
       const { element } = await render(DEPLOYED, true, services);
-      expect(element.querySelector('[data-service]')?.getAttribute('href')).toBe(
-        `/system/swarm/services/${name}`,
-      );
+      expect(element.querySelector('[data-service]')).toBeNull();
+      expect(element.textContent).toContain(name);
       expect(alertText(element)).toEqual([]);
     });
 

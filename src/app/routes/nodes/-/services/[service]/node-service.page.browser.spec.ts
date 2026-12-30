@@ -218,6 +218,40 @@ describe('NodeServicePage (screenshots)', () => {
       .toMatchScreenshot('gone', { kind: 'ERROR' });
   });
 
+  it('open-node-terminal: opens a shell in a running task and shows refusals inline', async () => {
+    const opened = await render(HEALTHY);
+    const view = page.elementLocator(opened.page);
+    await userEvent.click(view.getByRole('button', { name: 'bash in task 1' }));
+    const refused = http.expectOne(`${API}/nodes/laptop/terminals`);
+    refused.flush(null, { status: 403, statusText: 'Forbidden' });
+    await opened.settled();
+    await expect.element(view.getByText(/Opening a terminal needs/)).toBeVisible();
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toContain(
+      'open-node-terminal:refused',
+    );
+    await toTop(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('terminal-refused', { kind: 'ERROR' });
+
+    await userEvent.click(view.getByRole('button', { name: 'sh in task 1', exact: true }));
+    const post = http.expectOne(`${API}/nodes/laptop/terminals`);
+    const term = await goldenMaster<{ id: string }>(
+      'a node ready for a terminal, asked by an admin',
+      'openTerminal',
+      PROVIDER,
+    );
+    post.flush(term);
+    await vi.waitFor(() =>
+      expect(TestBed.inject(Router).url).toBe(`/nodes/-/terminals/${term.id}?service=${ID}`),
+    );
+    await opened.idle();
+    http.match(() => true).forEach((read) => read.flush(null, { status: 404, statusText: '' }));
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toContain(
+      'open-node-terminal:terminal',
+    );
+  });
+
   it('names the roles a read needs', async () => {
     await page.viewport(1280, 900);
     const opened = await openRoute(`/nodes/-/services/${ID}`);

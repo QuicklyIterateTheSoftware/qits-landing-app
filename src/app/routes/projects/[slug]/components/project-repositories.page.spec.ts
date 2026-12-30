@@ -559,11 +559,12 @@ describe('ProjectRepositoriesPage', () => {
     expect(link(moved.element)).toBe(`/nodes/-/services/${service.id}`);
   });
 
-  it('opens the old page of a service while nodes-control does not answer (qits-5769)', async () => {
+  it('renders a service chip without a link while nodes-control does not answer (qits-5352)', async () => {
     const { element } = await render(recorded(), { ...answeredFacts(), nodeServices: 503 });
-    expect(
-      tile(element, 'qits-ci-service').querySelector('.deployment a')?.getAttribute('href'),
-    ).toBe('/system/swarm/services/contract-00000001-contract-app-00000001');
+    expect(tile(element, 'qits-ci-service').querySelector('.deployment a')).toBeNull();
+    expect(tile(element, 'qits-ci-service').querySelector('.deployment')?.textContent).toContain(
+      'Running',
+    );
   });
 
   it('shows a tile’s corner badges, release, deployment and artifacts (qits-3653)', async () => {
@@ -581,11 +582,8 @@ describe('ProjectRepositoriesPage', () => {
     const unmatched = ci.querySelector<HTMLAnchorElement>('a.unmatched');
     expect(unmatched?.textContent?.trim()).toBe('2 unmatched');
     expect(unmatched?.getAttribute('href')).toBe('/projects/p/components/qits-ci-service/parity');
-    const deployment = ci.querySelector<HTMLAnchorElement>('.deployment a');
-    expect(deployment?.textContent?.trim()).toBe('Running');
-    expect(deployment?.getAttribute('href')).toBe(
-      '/system/swarm/services/contract-00000001-contract-app-00000001',
-    );
+    expect(ci.querySelector('.deployment a')).toBeNull();
+    expect(ci.querySelector('.deployment dd')?.textContent?.trim()).toBe('Running');
     // The recording's open request, by its short id (it has no version yet), in the waiting colour.
     const release = ci.querySelector<HTMLAnchorElement>('.release a');
     expect(release?.textContent?.trim()).toMatch(/^rr-\d+$/);

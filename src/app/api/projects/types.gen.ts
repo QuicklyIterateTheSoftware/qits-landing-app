@@ -453,7 +453,10 @@ export type DossierPageDto = {
     slug: string;
     title: string;
     position: number;
-    body: string;
+    body?: string;
+    size: number;
+    large: boolean;
+    attachmentId: string;
     version: number;
     createdAt: Instant;
     updatedAt: Instant;
@@ -7298,6 +7301,10 @@ export type DeleteWorkAttachmentErrors = {
      * No such work item or attachment, or one of a project the caller is not bound to
      */
     404: Refusal;
+    /**
+     * The attachment backs a dossier page; delete the dossier page instead
+     */
+    409: Refusal;
 };
 
 export type DeleteWorkAttachmentError = DeleteWorkAttachmentErrors[keyof DeleteWorkAttachmentErrors];
@@ -8078,7 +8085,12 @@ export type ListWorkDossierData = {
          */
         qualifiedId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * When false, omits each page's Markdown body and reads only metadata and sizes. Defaults to true.
+         */
+        includeBody?: boolean;
+    };
     url: '/projects/api/work/{qualifiedId}/dossier';
 };
 

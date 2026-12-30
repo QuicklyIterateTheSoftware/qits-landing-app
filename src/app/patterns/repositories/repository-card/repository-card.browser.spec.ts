@@ -100,7 +100,6 @@ describe('RepositoryCard (screenshots)', () => {
           { path: 'projects/:slug/components/:repo/adoption/:version', children: [] },
           { path: 'projects/:slug/components/:repo/parity', children: [] },
           { path: 'projects/:slug/components/:repo/release-requests', children: [] },
-          { path: 'system/swarm/services/:id', children: [] },
           { path: 'nodes/-/services/:service', children: [] },
         ]),
       ],
@@ -203,12 +202,10 @@ describe('RepositoryCard (screenshots)', () => {
     expect(fired()).toEqual(['open-repository-facts:releases']);
   });
 
-  it('open-repository-facts service: the deployment opens its swarm service', async () => {
+  it('renders a non-nodes-control service chip without a link', async () => {
     const locator = await shown();
-    await userEvent.click(locator.getByRole('link', { name: 'Running' }));
-    await settle();
-    expect(TestBed.inject(Router).url).toBe('/system/swarm/services/qits-contract-service');
-    expect(fired()).toEqual(['open-repository-facts:service']);
+    await expect.element(locator.getByText('Running', { exact: true })).toBeVisible();
+    expect(locator.getByRole('link', { name: 'Running' }).elements()).toHaveLength(0);
   });
 
   it('open-repository-facts nodesService: one that nodes-control runs opens its page in Nodes (qits-5769)', async () => {

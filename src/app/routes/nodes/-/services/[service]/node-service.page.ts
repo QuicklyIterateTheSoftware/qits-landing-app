@@ -5,11 +5,22 @@ import {
   computed,
   inject,
   PLATFORM_ID,
+  signal,
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { exit, outcomes, QitsEntity, QitsExit, QitsField, qitsResource } from '@qits/angular';
+import {
+  exit,
+  outcomes,
+  QitsEntity,
+  QitsExit,
+  QitsField,
+  qitsMutation,
+  qitsResource,
+  QitsTriggers,
+  stay,
+} from '@qits/angular';
 import {
   DEPLOYMENTS,
   isPending,
@@ -25,9 +36,14 @@ import {
   taskTone,
 } from '$core/nodes/node-services';
 import { SERVICE_EVENTS } from '$core/nodes/nodes-events';
-import { READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
-import type { ServiceDetails, SwarmState } from '$core/nodes/nodes.consumes';
-import { SERVICE_READ, SWARM_STATES } from '$core/nodes/nodes.operations';
+import {
+  nodesRefusal,
+  READ_FORBIDDEN,
+  readForbidden,
+  TERMINAL_FORBIDDEN,
+} from '$core/nodes/nodes-refusals';
+import type { ServiceDetails, ServiceTaskEntry, SwarmState } from '$core/nodes/nodes.consumes';
+import { OPEN_NODE_TERMINAL, SERVICE_READ, SWARM_STATES } from '$core/nodes/nodes.operations';
 import { pollServices } from '$core/nodes/poll-services';
 import { utcMinute } from '$core/projects/release-requests';
 import { loadState } from '$core/resources/load-state';
@@ -63,6 +79,7 @@ const marks = {
   health: { derived: ['health'] },
   end: { derived: ['exitCode', 'outOfMemory'] },
   taskSince: { derived: ['since'] },
+  taskTerminal: { derived: ['state', 'node.target', 'container'] },
 } as const;
 
 /**
@@ -91,6 +108,7 @@ const marks = {
     QitsEntity,
     QitsExit,
     QitsField,
+    QitsTriggers,
     ServiceLinks,
     ServiceResult,
     ServiceResults,
@@ -284,6 +302,15 @@ const marks = {
                     Each task is one running copy of the program. Those that ended last are listed
                     too.
                   </p>
+                  @if (terminalRefusal(); as text) {
+                    <p
+                      class="mt-0 mb-2 text-sm text-danger"
+                      role="alert"
+                      data-task-terminal-refusal
+                    >
+                      {{ text }}
+                    </p>
+                  }
                   @if (shown.tasks?.length) {
                     <div class="relative overflow-x-auto">
                       <table class="w-full border-collapse text-left text-sm" aria-label="Tasks">
@@ -294,7 +321,10 @@ const marks = {
                             <th scope="col" class="py-1.5 pr-3 font-semibold">Node</th>
                             <th scope="col" class="py-1.5 pr-3 font-semibold">Health</th>
                             <th scope="col" class="py-1.5 pr-3 font-semibold">Since</th>
-                            <th scope="col" class="py-1.5 font-semibold">Ended</th>
+                            <th scope="col" class="py-1.5 pr-3 font-semibold">Ended</th>
+                            <th scope="col" class="py-1.5 font-semibold">
+                              <span class="sr-only">Terminal</span>
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
@@ -360,7 +390,7 @@ const marks = {
                                 {{ minute(task.since ?? undefined) || nothing }}
                               </td>
                               <td
-                                class="py-1.5 whitespace-nowrap"
+                                class="py-1.5 pr-3 whitespace-nowrap"
                                 [fieldOf]="task"
                                 [qitsField]="marks.end"
                                 data-ended
@@ -370,6 +400,40 @@ const marks = {
                                 }}
                                 @if (task.outOfMemory) {
                                   <span class="block text-xs text-danger">out of memory</span>
+                                }
+                              </td>
+                              <td
+                                class="py-1.5 whitespace-nowrap"
+                                [fieldOf]="task"
+                                [qitsField]="marks.taskTerminal"
+                              >
+                                @if (canShell(task)) {
+                                  <button
+                                    type="button"
+                                    [class]="terminalButton"
+                                    [disabled]="terminalBusy() !== null"
+                                    [qitsTriggers]="[
+                                      openingTerminal.terminal,
+                                      openingTerminal.refused,
+                                    ]"
+                                    [attr.aria-label]="'bash in task ' + task.slot"
+                                    (click)="openShell(task, 'bash')"
+                                  >
+                                    bash
+                                  </button>
+                                  <button
+                                    type="button"
+                                    [class]="terminalButton"
+                                    [disabled]="terminalBusy() !== null"
+                                    [qitsTriggers]="[
+                                      openingTerminal.terminal,
+                                      openingTerminal.refused,
+                                    ]"
+                                    [attr.aria-label]="'sh in task ' + task.slot"
+                                    (click)="openShell(task, 'sh')"
+                                  >
+                                    sh
+                                  </button>
                                 }
                               </td>
                             </tr>
@@ -499,6 +563,15 @@ export class NodeServicePage {
     list: exit('nodes/-/services'),
     node: exit('nodes/:node'),
   });
+  protected readonly openingTerminal = outcomes('open-node-terminal', {
+    terminal: exit('nodes/-/terminals/:terminal'),
+    refused: stay(),
+  });
+  private readonly opening = qitsMutation(OPEN_NODE_TERMINAL);
+  protected readonly terminalBusy = signal<string | null>(null);
+  protected readonly terminalRefusal = signal<string | null>(null);
+  protected readonly terminalButton =
+    'mr-1 cursor-pointer rounded-md border border-line bg-surface px-2 py-0.5 text-xs font-semibold text-fg-soft hover:bg-surface-muted disabled:cursor-default disabled:opacity-60';
 
   private readonly params = toSignal(this.route.paramMap, {
     initialValue: this.route.snapshot.paramMap,
@@ -573,6 +646,35 @@ export class NodeServicePage {
       const service = this.service();
       return !!service && isPending(service);
     });
+  }
+
+  protected canShell(task: ServiceTaskEntry): boolean {
+    return task.state === 'running' && !!task.node?.target && !!task.container;
+  }
+
+  protected async openShell(task: ServiceTaskEntry, shell: 'bash' | 'sh'): Promise<void> {
+    const node = task.node?.target;
+    const container = task.container;
+    if (!node || !container || this.terminalBusy() !== null) return;
+    this.terminalRefusal.set(null);
+    this.terminalBusy.set(task.id);
+    try {
+      const opened = await this.opening.run({
+        path: { node },
+        body: { kind: 'EXEC', container, shell },
+      });
+      if (opened?.id) {
+        void this.openingTerminal.terminal.go(
+          { terminal: opened.id },
+          { queryParams: { service: this.id() } },
+        );
+      }
+    } catch (error) {
+      this.openingTerminal.refused.reach();
+      this.terminalRefusal.set(nodesRefusal(error, TERMINAL_FORBIDDEN));
+    } finally {
+      this.terminalBusy.set(null);
+    }
   }
 
   protected reload(): void {

@@ -157,18 +157,23 @@ describe('WorkDossier', () => {
     expect(pages.reloads()).toBe(1);
   });
 
-  // Both addresses are spelled out, and either may be the one qits-projects lists: a stored page
-  // keeps the old one after the recorded answers changed to the new one.
+  // All three addresses are spelled out, and any may be the one qits-projects lists: stored pages
+  // keep older spellings after the recorded answers move to `/attachments/{id}/content`.
   describe.each([
     ['the old address', (id: string) => `/epics/e-1/dossier-assets/${id}/content`],
     [
-      'the new address',
+      'the dossier-assets address',
       (id: string) =>
         `https://projects.example.org/projects/api/work/qits-100/dossier-assets/${id}/content`,
     ],
-  ])('a figure listed by %s (qits-5256)', (_listed, listedUrl) => {
+    [
+      'the attachments address',
+      (id: string) =>
+        `https://projects.example.org/projects/api/work/qits-100/attachments/${id}/content`,
+    ],
+  ])('a figure listed by %s (qits-5256, qits-5883)', (_listed, listedUrl) => {
     const ID = '3f0c1a52-7d0e-4b8e-9a53-0c1d2e3f4a5b';
-    const SERVED = `https://projects.test/projects/api/work/qits-100/dossier-assets/${ID}/content`;
+    const SERVED = `https://projects.test/projects/api/work/qits-100/attachments/${ID}/content`;
 
     /** The `src` of the image a page names by `address`; the page is a recorded one's, its body ours. */
     async function srcOf(address: string) {
@@ -195,7 +200,10 @@ describe('WorkDossier', () => {
       `/epics/e-1/dossier-assets/${ID}/content`,
       `/projects/api/work/qits-100/dossier-assets/${ID}/content`,
       `https://projects.example.org/projects/api/work/qits-100/dossier-assets/${ID}/content`,
+      `/projects/api/work/qits-100/attachments/${ID}/content`,
+      `https://projects.example.org/projects/api/work/qits-100/attachments/${ID}/content`,
       `https://elsewhere.example/projects/api/work/qits-100/dossier-assets/${ID}/content`,
+      `https://elsewhere.example/projects/api/work/qits-100/attachments/${ID}/content`,
     ])('shows it for a page naming %s', async (address) => {
       expect(await srcOf(address)).toBe(SERVED);
     });
@@ -204,6 +212,8 @@ describe('WorkDossier', () => {
       '/epics/e-1/dossier-assets/unknown/content',
       '/projects/api/work/qits-100/dossier-assets/unknown/content',
       'https://projects.example.org/projects/api/work/qits-100/dossier-assets/unknown/content',
+      '/projects/api/work/qits-100/attachments/unknown/content',
+      'https://projects.example.org/projects/api/work/qits-100/attachments/unknown/content',
       'https://elsewhere.example/flow.png',
     ])('leaves %s as written', async (address) => {
       expect(await srcOf(address)).toBe(address);

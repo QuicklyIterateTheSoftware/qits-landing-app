@@ -259,13 +259,9 @@ interface Backup {
                       ><ui-chip [label]="service.state.label" [tone]="service.state.tone"
                     /></a>
                   } @else {
-                    <a
-                      class="no-underline"
-                      [title]="service.name"
-                      [qitsExit]="factLinks.service"
-                      [exitParams]="{ id: service.name }"
+                    <span [title]="service.name"
                       ><ui-chip [label]="service.state.label" [tone]="service.state.tone"
-                    /></a>
+                    /></span>
                   }
                 } @empty {
                   <span class="text-fg-soft">–</span>
@@ -391,7 +387,6 @@ export class RepositoryCard {
   /** The facts' links: Artifacts, the swarm service's page, the release requests. */
   protected readonly factLinks = outcomes('open-repository-facts', {
     artifacts: exit('projects/:slug/components/:repo/artifacts'),
-    service: exit('system/swarm/services/:id'),
     nodesService: exit('nodes/-/services/:service'),
     releases: exit('projects/:slug/components/:repo/release-requests'),
     adoption: exit('projects/:slug/components/:repo/adoption/:version'),
