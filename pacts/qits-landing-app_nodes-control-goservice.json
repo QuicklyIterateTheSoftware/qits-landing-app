@@ -12550,7 +12550,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "open-node-terminal",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/-/services/:service"
           }
         }
       },
@@ -13050,7 +13051,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "open-node-terminal",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/:node"
           }
         }
       },
@@ -18579,7 +18581,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-node-configs",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/:node"
           }
         }
       },
@@ -19131,7 +19134,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-node-images",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/:node"
           }
         }
       },
@@ -23248,7 +23252,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-node-secrets",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/:node"
           }
         }
       },
@@ -35306,7 +35311,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-node-terminal",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/-/terminals/:terminal"
           }
         }
       },
@@ -35647,7 +35653,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-node-volumes",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/:node"
           }
         }
       },
