@@ -170,6 +170,7 @@ describe('NodeMaintenance', () => {
       [...element().querySelectorAll('[data-running] li')].map((each) => each.textContent?.trim()),
     ).toEqual(['dev-qits-release, step 7 (512 MiB)', 'dev-qits-release, step 8 (512 MiB)']);
     expect(element().querySelector('[data-later]')).toBeNull();
+    expect(element().querySelector('[data-pause]')).toBeNull();
     await press('Start maintenance and stop containers');
     const sent = http.expectOne({ method: 'PUT', url: URL });
     expect(sent.request.body).toEqual({ containers: 'stop' });
@@ -179,31 +180,34 @@ describe('NodeMaintenance', () => {
     expect(element().querySelector('form')).toBeNull();
   });
 
-  it('offers no stop while a workspace runs there, and says why', async () => {
+  it('offers a stop where a workspace runs, and says that it pauses (qits-5915)', async () => {
     await open(ended());
-    for (const form of ['Start or plan maintenance…', 'Add a recurring window…']) {
-      await press(form);
-      expect(element().querySelector('input[value="stop"]')).toBeNull();
-      expect(text('[data-no-stop]')).toBe(
-        'Stopping them is not offered: workspaces or the desk run on this node, and a stop would end them for good.',
-      );
-    }
-  });
-
-  it('takes the question back when a workspace has arrived meanwhile', async () => {
-    await open(withJob());
     await press('Start or plan maintenance…');
     await pick('input[value="stop"]');
     await press('Start maintenance');
     await answerRead(ended());
-    expect(element().querySelector('[role="alertdialog"]')).toBeNull();
-    expect(element().querySelector('[data-no-stop]')).not.toBeNull();
-    await press('Start maintenance');
+    expect(element().querySelectorAll('[data-running] li')).toHaveLength(1);
+    expect(text('[data-pause]')).toBe(
+      'Workspaces and agents there pause until the maintenance ends, and then go on by themselves. ' +
+        'Commands that run in them at that time are lost.',
+    );
+    expect(element().textContent).not.toContain('for good');
+    await press('Start maintenance and stop containers');
     const sent = http.expectOne({ method: 'PUT', url: URL });
-    expect(sent.request.body).toEqual({ containers: 'keep' });
+    expect(sent.request.body).toEqual({ containers: 'stop' });
     sent.flush(held());
     await redraw();
     await answerRead(held());
+  });
+
+  it('says it too when a workspace has arrived meanwhile', async () => {
+    await open(withJob());
+    await press('Start or plan maintenance…');
+    await pick('input[value="stop"]');
+    await press('Start maintenance');
+    expect(element().querySelector('[data-pause]')).toBeNull();
+    await answerRead(ended());
+    expect(element().querySelector('[data-pause]')).not.toBeNull();
   });
 
   it('changes the one that holds from its values, without its start', async () => {
@@ -276,7 +280,8 @@ describe('NodeMaintenance', () => {
     await pick('input[value="stop"]');
     await press('Add window');
     await answerRead(withJob());
-    expect(text('[data-later]')).toContain('It stops whatever runs there when it starts.');
+    expect(text('[data-later]')).toBe('It stops whatever runs there when it starts.');
+    expect(text('[data-pause]')).toContain('Commands that run in them at that time are lost.');
     await press('Add window and stop containers');
     const sent = http.expectOne({ method: 'POST', url: `${URL}/schedules` });
     expect(sent.request.body).toEqual({

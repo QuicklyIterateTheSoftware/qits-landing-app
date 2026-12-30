@@ -38,9 +38,9 @@ let forms = 0;
  *
  * What becomes of the containers there is a choice of two, and "Let them run on" is the default. "Stop
  * them" asks first, in words, with every container that would be stopped now (`running`), which the
- * parent reads again for it (`look`): `looking` keeps the button waiting until it has. While a workspace
- * or the desk is among them there is no such choice, only the reason: a stop would end it for good
- * (qits-5833). One that arrives while the question is open takes the question back.
+ * parent reads again for it (`look`): `looking` keeps the button waiting until it has. With a workspace
+ * or the desk among them, or for a window that starts later, it says what becomes of those: they pause
+ * and go on by themselves (qits-5833).
  */
 @Component({
   selector: 'app-maintenance-form',
@@ -168,24 +168,17 @@ let forms = 0;
           />
           Let them run on
         </label>
-        @if (workspaces()) {
-          <p class="m-0 text-xs text-fg-soft" data-no-stop>
-            Stopping them is not offered: workspaces or the desk run on this node, and a stop would
-            end them for good.
-          </p>
-        } @else {
-          <label class="flex items-start gap-2">
-            <input
-              type="radio"
-              class="mt-0.5 size-4 shrink-0 accent-accent"
-              [name]="id + '-containers'"
-              value="stop"
-              [checked]="containers() === 'stop'"
-              (change)="choose('stop')"
-            />
-            Stop them, and start them again when it ends
-          </label>
-        }
+        <label class="flex items-start gap-2">
+          <input
+            type="radio"
+            class="mt-0.5 size-4 shrink-0 accent-accent"
+            [name]="id + '-containers'"
+            value="stop"
+            [checked]="containers() === 'stop'"
+            (change)="choose('stop')"
+          />
+          Stop them, and start them again when it ends
+        </label>
       </fieldset>
 
       @if (asking()) {
@@ -220,9 +213,12 @@ let forms = 0;
               <p class="mt-0 mb-3" data-nothing-runs>No container runs there now.</p>
             }
             @if (later()) {
-              <p class="mt-0 mb-3" data-later>
-                It stops whatever runs there when it starts. A workspace or the desk that is there
-                by then ends for good.
+              <p class="mt-0 mb-3" data-later>It stops whatever runs there when it starts.</p>
+            }
+            @if (later() || workspaces()) {
+              <p class="mt-0 mb-3" data-pause>
+                Workspaces and agents there pause until the maintenance ends, and then go on by
+                themselves. Commands that run in them at that time are lost.
               </p>
             }
           </div>
@@ -281,10 +277,7 @@ export class MaintenanceForm {
   protected readonly refusal = signal<string | null>(null);
 
   protected readonly workspaces = computed(() => holdsWorkspace(this.running()));
-  /** What is sent: with a workspace there never a stop, whatever was chosen before. */
-  protected readonly containers = computed((): MaintainedAs =>
-    this.workspaces() ? 'keep' : this.draft().containers,
-  );
+  protected readonly containers = computed((): MaintainedAs => this.draft().containers);
   protected readonly asking = computed(() => this.asked() && this.containers() === 'stop');
   protected readonly problem = computed(() =>
     this.kind() === 'window' ? windowProblem(this.effective()) : null,

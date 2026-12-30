@@ -53,12 +53,13 @@ describe('MaintenanceForm (screenshots)', () => {
     await expect.element(locator).toMatchScreenshot('stop-asked', { kind: 'DATA' });
   });
 
-  it('says why there is no stop where workspaces run', async () => {
+  it('says that workspaces pause before it stops them (qits-5915)', async () => {
     const element = render('window', [WORKSPACE, ...JOBS]);
     const locator = page.elementLocator(element);
-    await expect.element(locator.getByText('Stopping them is not offered')).toBeVisible();
-    expect(element.querySelectorAll('input[type="radio"]')).toHaveLength(1);
-    await expect.element(locator).toMatchScreenshot('no-stop', { kind: 'DATA' });
+    await userEvent.click(locator.getByRole('radio', { name: 'Stop them' }));
+    await userEvent.click(locator.getByRole('button', { name: 'Start maintenance' }));
+    await expect.element(locator.getByText('Workspaces and agents there pause')).toBeVisible();
+    await expect.element(locator).toMatchScreenshot('workspaces-pause', { kind: 'DATA' });
   });
 
   it('is no wider than a phone, for a recurring window with a long name in it', async () => {

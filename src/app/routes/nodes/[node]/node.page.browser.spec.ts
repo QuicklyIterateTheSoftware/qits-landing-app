@@ -169,7 +169,7 @@ describe('NodePage (screenshots)', () => {
       .toBeEnabled();
   });
 
-  it('plans a maintenance, and offers no stop where a workspace runs', async () => {
+  it('plans a maintenance, and offers a stop where a workspace runs', async () => {
     const opened = await render('laptop', laptop);
     const view = page.elementLocator(opened.page);
     await userEvent.click(view.getByRole('button', { name: 'Start or plan maintenance…' }));
@@ -183,7 +183,7 @@ describe('NodePage (screenshots)', () => {
       .expectOne(`${API}/nodes/laptop/maintenance`)
       .flush(await goldenMaster(MAINTAINED, 'endNodeMaintenance', PROVIDER));
     await opened.settled();
-    await expect.element(view.getByText('Stopping them is not offered')).toBeVisible();
+    await expect.element(view.getByRole('radio', { name: 'Stop them' })).toBeEnabled();
     await expect
       .element(view.getByText('Only an administrator may change the maintenance'))
       .toBeVisible();

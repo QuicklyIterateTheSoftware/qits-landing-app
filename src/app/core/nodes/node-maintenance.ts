@@ -36,8 +36,8 @@ export const maintenanceTitle = (held: { until: string | null; reason: string | 
 const WORKSPACES = /(^|-)qits-workspaces$/;
 
 /**
- * Whether a workspace or the desk is among the containers. A stop would end it for good: its service
- * does not know yet that it starts again (qits-5833). Until then "Stop them" is not offered.
+ * Whether a workspace or the desk is among the containers. It pauses for a window that stops them, and
+ * goes on by itself afterwards (qits-5833).
  */
 export const holdsWorkspace = (running: readonly MaintainedContainer[]): boolean =>
   running.some(({ consumer }) => WORKSPACES.test(consumer));

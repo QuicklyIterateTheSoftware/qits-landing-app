@@ -853,9 +853,9 @@ maintenance from its `maintenance`. Times are shown in the browser's zone, as th
 (`startedMeanwhile`). nodes-control has no call that ends a recurring window for one time only, so the page
 says to remove it. `app-maintenance-form` is the form of both kinds. The containers run on
 by default. A window that stops them is confirmed only below the list `running`, read again for the question.
-While a container of qits-workspaces runs there (a workspace or the desk, `holdsWorkspace`), "Stop them" is
-not offered, as its service would end it for good: qits-5833 changes that, and then takes `holdsWorkspace`
-and the sentence of `data-later` out. `NodesChanged` announces all of it, also a window that starts or ends by
+While a container of qits-workspaces runs there (a workspace or the desk, `holdsWorkspace`), and for a window
+that starts later, the question says that workspaces and agents pause and go on by themselves (qits-5833), and
+that commands running in them are lost (`data-pause`). `NodesChanged` announces all of it, also a window that starts or ends by
 the clock, so nothing polls. The days and times of the form are still `core/system/target-maintenance.ts`'s,
 the windows of targets: whoever removes those (qits-5346) moves these helpers.
 
