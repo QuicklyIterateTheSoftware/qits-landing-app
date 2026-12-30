@@ -1,6 +1,12 @@
 {
   "src/app/routes/agent-configuration/agent-configuration.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "agent-configuration"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a container reported its harness capabilities",
       "operationId": "getAgentCapabilities",
@@ -10,12 +16,6 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
-      "route": "agent-configuration"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "agent-configuration"
     },
     {
@@ -27,15 +27,15 @@
   ],
   "src/app/routes/agent-configuration/mcp-catalog/agent-mcp-catalog.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
       "route": "agent-configuration/mcp-catalog"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "agent-configuration/mcp-catalog"
     },
     {
@@ -47,6 +47,12 @@
   ],
   "src/app/routes/agent-configuration/surfaces/[surface]/agent-surface.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "agent-configuration/surfaces/:surface"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a container reported its harness capabilities",
       "operationId": "getAgentCapabilities",
@@ -56,12 +62,6 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
-      "route": "agent-configuration/surfaces/:surface"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "agent-configuration/surfaces/:surface"
     },
     {
@@ -73,6 +73,12 @@
   ],
   "src/app/routes/agent-configuration/surfaces/[surface]/skills/agent-surface-skills.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "agent-configuration/surfaces/:surface/skills"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a container reported its harness capabilities",
       "operationId": "getAgentCapabilities",
@@ -85,12 +91,6 @@
       "route": "agent-configuration/surfaces/:surface/skills"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "agent-configuration/surfaces/:surface/skills"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -98,6 +98,12 @@
     }
   ],
   "src/app/routes/agents/[agentId]/agent-overview.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "agents/:agentId"
+    },
     {
       "provider": "qits-observability-goservice",
       "state": "containers of a deployment, a workspace and nobody, one of them",
@@ -129,12 +135,6 @@
       "route": "agents/:agentId"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "agents/:agentId"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a workspace slot hosting agents",
       "operationId": "getAgentActiveProcess",
@@ -155,6 +155,12 @@
   ],
   "src/app/routes/agents/[agentId]/chat/agent-chat.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "agents/:agentId/chat"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
@@ -164,12 +170,6 @@
       "provider": "qits-projects-goservice",
       "state": "a ticket that needs another",
       "operationId": "getWork",
-      "route": "agents/:agentId/chat"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "agents/:agentId/chat"
     },
     {
@@ -205,6 +205,12 @@
   ],
   "src/app/routes/agents/[agentId]/files/agent-files.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "agents/:agentId/files"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
@@ -214,12 +220,6 @@
       "provider": "qits-projects-goservice",
       "state": "a ticket that needs another",
       "operationId": "getWork",
-      "route": "agents/:agentId/files"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "agents/:agentId/files"
     },
     {
@@ -267,6 +267,12 @@
   ],
   "src/app/routes/agents/[agentId]/terminal/agent-terminal.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "agents/:agentId/terminal"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
@@ -276,12 +282,6 @@
       "provider": "qits-projects-goservice",
       "state": "a ticket that needs another",
       "operationId": "getWork",
-      "route": "agents/:agentId/terminal"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "agents/:agentId/terminal"
     },
     {
@@ -305,6 +305,12 @@
   ],
   "src/app/routes/agents/agents.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "agents"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
@@ -314,12 +320,6 @@
       "provider": "qits-projects-goservice",
       "state": "a ticket that needs another",
       "operationId": "getWork",
-      "route": "agents"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "agents"
     },
     {
@@ -342,6 +342,12 @@
     }
   ],
   "src/app/routes/desk/desk.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "desk"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a desk in a conversation",
@@ -409,12 +415,6 @@
       "route": "desk"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "desk"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -422,6 +422,12 @@
     }
   ],
   "src/app/routes/events/events.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "events"
+    },
     {
       "provider": "qits-events-service",
       "state": "a few recent events",
@@ -447,12 +453,6 @@
       "route": "events"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "events"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -461,15 +461,15 @@
   ],
   "src/app/routes/idp/clients/idp-clients.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
       "route": "idp/clients"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "idp/clients"
     },
     {
@@ -481,15 +481,15 @@
   ],
   "src/app/routes/idp/devices/idp-devices.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
       "route": "idp/devices"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "idp/devices"
     },
     {
@@ -501,15 +501,15 @@
   ],
   "src/app/routes/idp/users/idp-users.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
       "route": "idp/users"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "idp/users"
     },
     {
@@ -520,6 +520,12 @@
     }
   ],
   "src/app/routes/mirror/repositories/[repository]/mirror-repository.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "mirror/repositories/:repository"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a maven cache holding a cached artifact",
@@ -587,12 +593,6 @@
       "route": "mirror/repositories/:repository"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "mirror/repositories/:repository"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -600,6 +600,12 @@
     }
   ],
   "src/app/routes/mirror/repositories/mirror-repositories.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "mirror/repositories"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a mirror holding no cache roots",
@@ -625,12 +631,6 @@
       "route": "mirror/repositories"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "mirror/repositories"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -638,6 +638,12 @@
     }
   ],
   "src/app/routes/mirror/upstreams/mirror-upstreams.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "mirror/upstreams"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a mirror fronting no registries",
@@ -654,12 +660,6 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
-      "route": "mirror/upstreams"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "mirror/upstreams"
     },
     {
@@ -707,6 +707,12 @@
       "route": "network-access"
     },
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "network-access"
+    },
+    {
       "provider": "qits-idp-service",
       "state": "a token for a device, read by its user signed in to the CLI",
       "operationId": "mintDeviceToken",
@@ -722,12 +728,6 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
-      "route": "network-access"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "network-access"
     },
     {
@@ -751,15 +751,15 @@
       "route": "nodes/-/add"
     },
     {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
       "route": "nodes/-/add"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "nodes/-/add"
     },
     {
@@ -795,15 +795,15 @@
       "route": "nodes/-/orphans"
     },
     {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
       "route": "nodes/-/orphans"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "nodes/-/orphans"
     },
     {
@@ -923,6 +923,12 @@
       "route": "nodes/-/services/:service"
     },
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "nodes/-/services/:service"
+    },
+    {
       "provider": "qits-deployments-goservice",
       "state": "a service that can move to another node, only asked, asked for by its name",
       "operationId": "moveApplication",
@@ -950,12 +956,6 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
-      "route": "nodes/-/services/:service"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "nodes/-/services/:service"
     },
     {
@@ -1039,15 +1039,15 @@
       "route": "nodes/-/services"
     },
     {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
       "route": "nodes/-/services"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "nodes/-/services"
     },
     {
@@ -1065,15 +1065,15 @@
       "route": "nodes/-/terminals/:terminal"
     },
     {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
       "route": "nodes/-/terminals/:terminal"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "nodes/-/terminals/:terminal"
     },
     {
@@ -1371,6 +1371,12 @@
   ],
   "src/app/routes/orchestrator/processes/[kind]/orchestrator-process.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "orchestrator/processes/:kind"
+    },
+    {
       "provider": "qits-orchestrator-goservice",
       "state": "a finished gc dry run",
       "operationId": "getProcessRun",
@@ -1485,12 +1491,6 @@
       "route": "orchestrator/processes/:kind"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "orchestrator/processes/:kind"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1498,6 +1498,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/adoption/[version]/repository-adoption.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/adoption/:version"
+    },
     {
       "provider": "qits-maintenance-service",
       "state": "a release nobody consumes",
@@ -1529,12 +1535,6 @@
       "route": "projects/:slug/components/:repo/adoption/:version"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/adoption/:version"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1542,6 +1542,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/artifacts/[store]/daemons/[daemon]/artifacts-daemon.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a daemon nothing has published",
@@ -1567,12 +1573,6 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/artifacts/:store/daemons/:daemon"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1580,6 +1580,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/artifacts/[store]/docs/[site]/artifacts-docs-site.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a docs site published by two releases",
@@ -1611,12 +1617,6 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/artifacts/:store/docs/:site"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1624,6 +1624,18 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/artifacts/[store]/images/[image]/artifacts-image.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "artifacts/repositories/:store/images/:image"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a store holding one artifact of every kind",
@@ -1712,18 +1724,6 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
-      "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "artifacts/repositories/:store/images/:image"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/artifacts/:store/images/:image"
     },
     {
@@ -1741,6 +1741,12 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/artifacts/[store]/maven-packages/[coordinate]/artifacts-maven-package.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
+    },
+    {
       "provider": "qits-artifacts-goservice",
       "state": "a maven coordinate with an sbom on one of two versions",
       "operationId": "getSbom",
@@ -1786,12 +1792,6 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
-      "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate"
     },
     {
@@ -1803,6 +1803,12 @@
   ],
   "src/app/routes/projects/[slug]/components/[repo]/artifacts/[store]/packages/[package]/artifacts-npm-package.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
+    },
+    {
       "provider": "qits-artifacts-goservice",
       "state": "a scoped npm package with an sbom on one of two versions",
       "operationId": "getSbom",
@@ -1851,12 +1857,6 @@
       "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/artifacts/:store/packages/:package"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1864,6 +1864,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/artifacts/repository-artifacts.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/artifacts"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a docs catalog naming contract repositories",
@@ -1889,12 +1895,6 @@
       "route": "projects/:slug/components/:repo/artifacts"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/artifacts"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1902,6 +1902,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/code/repository-code.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/code"
+    },
     {
       "provider": "qits-githost-goservice",
       "state": "a project with repository rows, asked for by its slug",
@@ -1945,12 +1951,6 @@
       "route": "projects/:slug/components/:repo/code"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/code"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1958,6 +1958,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/commits/[sha]/repository-commit.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/commits/:sha"
+    },
     {
       "provider": "qits-githost-goservice",
       "state": "a project with repository rows, asked for by its slug",
@@ -1989,12 +1995,6 @@
       "route": "projects/:slug/components/:repo/commits/:sha"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/commits/:sha"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2002,6 +2002,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/commits/repository-commits.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/commits"
+    },
     {
       "provider": "qits-githost-goservice",
       "state": "a project with repository rows, asked for by its slug",
@@ -2033,12 +2039,6 @@
       "route": "projects/:slug/components/:repo/commits"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/commits"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2046,6 +2046,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/contracts/[state]/contract-state.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/contracts/:state"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle a dependency points into",
@@ -2095,12 +2101,6 @@
       "route": "projects/:slug/components/:repo/contracts/:state"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/contracts/:state"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2108,6 +2108,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/contracts/contracts.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/contracts"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a consumer-only contracts site",
@@ -2193,12 +2199,6 @@
       "route": "projects/:slug/components/:repo/contracts"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/contracts"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2206,6 +2206,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/contracts/excluded/excluded-calls.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/contracts/excluded"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a consumer-only contracts site",
@@ -2279,12 +2285,6 @@
       "route": "projects/:slug/components/:repo/contracts/excluded"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/contracts/excluded"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2292,6 +2292,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/dependents/repository-dependents.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/dependents"
+    },
     {
       "provider": "qits-githost-goservice",
       "state": "a project with repository rows, asked for by its slug",
@@ -2347,12 +2353,6 @@
       "route": "projects/:slug/components/:repo/dependents"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/dependents"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2360,6 +2360,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/depends-on/repository-depends-on.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/depends-on"
+    },
     {
       "provider": "qits-maintenance-service",
       "state": "a repository with nothing pinned",
@@ -2385,12 +2391,6 @@
       "route": "projects/:slug/components/:repo/depends-on"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/depends-on"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2398,6 +2398,18 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/docs/[site]/docs-reader.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/docs/:site"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/docs/:site/-/:version"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a docs catalog naming contract repositories",
@@ -2519,18 +2531,6 @@
       "route": "projects/:slug/components/:repo/docs/:site/-/:version"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/docs/:site"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/docs/:site/-/:version"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2544,6 +2544,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/docs/repository-docs.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/docs"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a docs catalog of every kind",
@@ -2569,12 +2575,6 @@
       "route": "projects/:slug/components/:repo/docs"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/docs"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2582,6 +2582,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/entities/[entity]/entity.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/entities/:entity"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with a golden-master index",
@@ -2637,12 +2643,6 @@
       "route": "projects/:slug/components/:repo/entities/:entity"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/entities/:entity"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2650,6 +2650,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/entities/entities.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/entities"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with an entity map",
@@ -2687,12 +2693,6 @@
       "route": "projects/:slug/components/:repo/entities"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/entities"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2700,6 +2700,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/parity/repository-parity.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/parity"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -2731,12 +2737,6 @@
       "route": "projects/:slug/components/:repo/parity"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/parity"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2744,6 +2744,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/release-requests/[requestId]/repository-release-request.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/release-requests/:requestId"
+    },
     {
       "provider": "qits-githost-goservice",
       "state": "a project with repository rows",
@@ -2853,12 +2859,6 @@
       "route": "projects/:slug/components/:repo/release-requests/:requestId"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/release-requests/:requestId"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a running standing agent",
       "operationId": "getAgent",
@@ -2878,6 +2878,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/release-requests/repository-release-requests.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/release-requests"
+    },
     {
       "provider": "qits-githost-goservice",
       "state": "a project with repository rows, asked for by its slug",
@@ -2909,12 +2915,6 @@
       "route": "projects/:slug/components/:repo/release-requests"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/release-requests"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a running standing agent",
       "operationId": "getAgent",
@@ -2928,6 +2928,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/repository.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a docs catalog naming contract repositories",
@@ -2977,12 +2983,6 @@
       "route": "projects/:slug/components/:repo"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -2990,6 +2990,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/ui-builder/ui-builder.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/ui-builder"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a published contracts bundle with an entity map",
@@ -3093,12 +3099,6 @@
       "route": "projects/:slug/components/:repo/ui-builder"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/components/:repo/ui-builder"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3106,6 +3106,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/components/[repo]/userflows/traces/userflow-traces.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components/:repo/userflows/traces"
+    },
     {
       "provider": "qits-maintenance-service",
       "state": "a consumer whose ui interaction reaches two providers and an event",
@@ -3122,12 +3128,6 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
-      "route": "projects/:slug/components/:repo/userflows/traces"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components/:repo/userflows/traces"
     },
     {
@@ -3231,6 +3231,12 @@
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
+    {
       "provider": "qits-deployments-goservice",
       "state": "a deployment request held for approval",
       "operationId": "getDeploymentRequest",
@@ -3321,12 +3327,6 @@
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/deployments/requests/:requestId"
-    },
-    {
       "provider": "qits-toggles-service",
       "state": "a toggle is declared, asked by an admin",
       "operationId": "getToggles",
@@ -3340,6 +3340,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/deployments/requests/by-release/[repoId]/[version]/deployment-requests-by-release.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
+    },
     {
       "provider": "qits-deployments-goservice",
       "state": "a release with a variant asked for by its repository name",
@@ -3377,12 +3383,6 @@
       "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/deployments/requests/by-release/:repoId/:version"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3390,6 +3390,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/deployments/requests/deployment-requests.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/deployments/requests"
+    },
     {
       "provider": "qits-deployments-goservice",
       "state": "a held deployment request that waits for a release request",
@@ -3421,12 +3427,6 @@
       "route": "projects/:slug/deployments/requests"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/deployments/requests"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3435,6 +3435,18 @@
   ],
   "src/app/routes/projects/[slug]/docs/read/[site]/docs-read-redirect.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/docs/read/**"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/docs/read/:site"
+    },
+    {
       "provider": "qits-artifacts-goservice",
       "state": "a docs catalog of every kind",
       "operationId": "listDocsSites",
@@ -3468,18 +3480,6 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
-      "route": "projects/:slug/docs/read/:site"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/docs/read/**"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "projects/:slug/docs/read/:site"
     },
     {
@@ -3496,6 +3496,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/events/[id]/project-event.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/events/:id"
+    },
     {
       "provider": "qits-events-service",
       "state": "an event of a project with a cause and effects",
@@ -3539,12 +3545,6 @@
       "route": "projects/:slug/events/:id"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/events/:id"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3552,6 +3552,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/events/project-events.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/events"
+    },
     {
       "provider": "qits-events-service",
       "state": "a project with no events",
@@ -3589,12 +3595,6 @@
       "route": "projects/:slug/events"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/events"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3602,6 +3602,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/ideas/create/idea-create.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/ideas/create"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -3627,12 +3633,6 @@
       "route": "projects/:slug/ideas/create"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/ideas/create"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3640,6 +3640,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/ideas/detail/[ideaId]/edit/idea-edit.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/ideas/detail/:ideaId/edit"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -3677,12 +3683,6 @@
       "route": "projects/:slug/ideas/detail/:ideaId/edit"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/ideas/detail/:ideaId/edit"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3690,6 +3690,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/ideas/detail/[ideaId]/idea.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/ideas/detail/:ideaId"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -3715,12 +3721,6 @@
       "route": "projects/:slug/ideas/detail/:ideaId"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/ideas/detail/:ideaId"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3728,6 +3728,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/ideas/project-ideas.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/ideas"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -3747,12 +3753,6 @@
       "route": "projects/:slug/ideas"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/ideas"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3760,6 +3760,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/observability/errors/[fingerprint]/observability-error.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/observability/errors/:fingerprint"
+    },
     {
       "provider": "qits-observability-goservice",
       "state": "stored error issues",
@@ -3797,12 +3803,6 @@
       "route": "projects/:slug/observability/errors/:fingerprint"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/observability/errors/:fingerprint"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3810,6 +3810,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/observability/errors/observability-errors.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/observability/errors"
+    },
     {
       "provider": "qits-observability-goservice",
       "state": "stored error issues",
@@ -3841,12 +3847,6 @@
       "route": "projects/:slug/observability/errors"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/observability/errors"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3854,6 +3854,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/observability/logs/observability-logs.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/observability/logs"
+    },
     {
       "provider": "qits-observability-goservice",
       "state": "an empty telemetry buffer",
@@ -3915,12 +3921,6 @@
       "route": "projects/:slug/observability/logs"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/observability/logs"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3928,6 +3928,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/observability/memory/observability-memory.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/observability/memory"
+    },
     {
       "provider": "qits-observability-goservice",
       "state": "daily memory of two platform services",
@@ -3965,12 +3971,6 @@
       "route": "projects/:slug/observability/memory"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/observability/memory"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -3978,6 +3978,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/observability/metrics/observability-metrics.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/observability/metrics"
+    },
     {
       "provider": "qits-observability-goservice",
       "state": "an empty telemetry buffer",
@@ -4021,12 +4027,6 @@
       "route": "projects/:slug/observability/metrics"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/observability/metrics"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -4034,6 +4034,18 @@
     }
   ],
   "src/app/routes/projects/[slug]/observability/rules/[repositoryId]/[ruleId]/observability-rule.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/observability/rules"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
+    },
     {
       "provider": "qits-githost-goservice",
       "state": "a project with repository rows, asked for by its slug",
@@ -4089,18 +4101,6 @@
       "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/observability/rules"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/observability/rules/:repositoryId/:ruleId"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -4114,6 +4114,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/observability/rules/observability-rules.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/observability/rules"
+    },
     {
       "provider": "qits-observability-goservice",
       "state": "metric rules of a project asked for by its slug",
@@ -4133,12 +4139,6 @@
       "route": "projects/:slug/observability/rules"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/observability/rules"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -4146,6 +4146,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/observability/traces/[traceId]/observability-trace.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/observability/traces/:traceId"
+    },
     {
       "provider": "qits-observability-goservice",
       "state": "an empty telemetry buffer",
@@ -4177,12 +4183,6 @@
       "route": "projects/:slug/observability/traces/:traceId"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/observability/traces/:traceId"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -4190,6 +4190,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/observability/traces/observability-traces.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/observability/traces"
+    },
     {
       "provider": "qits-observability-goservice",
       "state": "an empty telemetry buffer",
@@ -4221,12 +4227,6 @@
       "route": "projects/:slug/observability/traces"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/observability/traces"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -4234,6 +4234,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/project-not-found.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/**"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -4247,12 +4253,6 @@
       "route": "projects/:slug/**"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/**"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -4260,6 +4260,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/project.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -4279,12 +4285,6 @@
       "route": "projects/:slug"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -4292,6 +4292,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/setup/create-repository/create-repository.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/setup/create-repository"
+    },
     {
       "provider": "qits-githost-goservice",
       "state": "a project whose wrapper can get a copy",
@@ -4335,12 +4341,6 @@
       "route": "projects/:slug/setup/create-repository"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/setup/create-repository"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -4348,6 +4348,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/setup/orphaned-repositories/orphaned-repositories.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/setup/orphaned-repositories"
+    },
     {
       "provider": "qits-githost-goservice",
       "state": "a project with repository rows",
@@ -4379,12 +4385,6 @@
       "route": "projects/:slug/setup/orphaned-repositories"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/setup/orphaned-repositories"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -4392,6 +4392,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/setup/project-setup.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/setup"
+    },
     {
       "provider": "qits-githost-goservice",
       "state": "a project whose wrapper can get a copy",
@@ -4465,12 +4471,6 @@
       "route": "projects/:slug/setup"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/setup"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -4478,6 +4478,12 @@
     }
   ],
   "src/app/routes/projects/[slug]/work/create/work-create.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/work/create"
+    },
     {
       "provider": "qits-idp-service",
       "state": "an admin signed in to the CLI",
@@ -4533,12 +4539,6 @@
       "route": "work/detail/:id"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects/:slug/work/create"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a project with agents needing attention",
       "operationId": "listAgents",
@@ -4564,6 +4564,12 @@
     }
   ],
   "src/app/routes/projects/project-picker.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects"
+    },
     {
       "provider": "qits-githost-goservice",
       "state": "a project with a wrapper repository, asked for by its slug",
@@ -4613,12 +4619,6 @@
       "route": "projects"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "projects"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -4627,15 +4627,15 @@
   ],
   "src/app/routes/public/public.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
       "route": "public"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "public"
     },
     {
@@ -4646,6 +4646,12 @@
     }
   ],
   "src/app/routes/releases/builds/[stepRunId]/build-step.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "releases/builds/:stepRunId"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -4695,12 +4701,6 @@
       "route": "releases/builds/:stepRunId"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "releases/builds/:stepRunId"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -4708,6 +4708,12 @@
     }
   ],
   "src/app/routes/releases/builds/project-builds.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "releases/builds"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -4739,12 +4745,6 @@
       "route": "releases/builds"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "releases/builds"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -4752,6 +4752,12 @@
     }
   ],
   "src/app/routes/releases/flaky-tests/flaky-tests.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "releases/flaky-tests"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -4771,12 +4777,6 @@
       "route": "releases/flaky-tests"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "releases/flaky-tests"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -4784,6 +4784,12 @@
     }
   ],
   "src/app/routes/releases/requests/[requestId]/release-request.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "releases/requests/:requestId"
+    },
     {
       "provider": "qits-artifacts-goservice",
       "state": "a ci-baselines repository holding a blob",
@@ -5103,12 +5109,6 @@
       "route": "releases/requests/:requestId"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "releases/requests/:requestId"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a running standing agent",
       "operationId": "getAgent",
@@ -5128,6 +5128,12 @@
     }
   ],
   "src/app/routes/releases/requests/release-requests.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "releases/requests"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -5165,12 +5171,6 @@
       "route": "releases/requests"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "releases/requests"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a running standing agent",
       "operationId": "getAgent",
@@ -5199,6 +5199,12 @@
   ],
   "src/app/routes/system/egress/secrets/system-egress-secrets.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "system/egress/secrets"
+    },
+    {
       "provider": "qits-egress-service",
       "state": "egress secrets are tracked",
       "operationId": "listEgressSecrets",
@@ -5223,12 +5229,6 @@
       "route": "system/egress/secrets"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "system/egress/secrets"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -5236,6 +5236,12 @@
     }
   ],
   "src/app/routes/system/signing-keys/system-signing-keys.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "system/signing-keys"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
@@ -5258,12 +5264,6 @@
       "provider": "qits-release-service",
       "state": "no signing key",
       "operationId": "createSigningKey",
-      "route": "system/signing-keys"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "system/signing-keys"
     },
     {
@@ -5505,6 +5505,12 @@
   ],
   "src/app/routes/toggles/[slug]/toggle.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "toggles/:slug"
+    },
+    {
       "provider": "qits-idp-service",
       "state": "an admin signed in to the CLI",
       "operationId": "listUserSubjects",
@@ -5514,12 +5520,6 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
-      "route": "toggles/:slug"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "toggles/:slug"
     },
     {
@@ -5549,15 +5549,15 @@
   ],
   "src/app/routes/toggles/toggles.page.browser.spec.ts": [
     {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
       "route": "toggles"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
       "route": "toggles"
     },
     {
@@ -5580,6 +5580,12 @@
     }
   ],
   "src/app/routes/work/acceptance/work-acceptance.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "work/acceptance"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -5623,12 +5629,6 @@
       "route": "work/acceptance"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "work/acceptance"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
@@ -5642,6 +5642,12 @@
     }
   ],
   "src/app/routes/work/archive/work-archive.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "work/archive"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -5667,12 +5673,6 @@
       "route": "work/archive"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "work/archive"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
@@ -5686,6 +5686,12 @@
     }
   ],
   "src/app/routes/work/detail/[id]/refinement/refinement-room.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "work/detail/:id/refinement"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -5765,12 +5771,6 @@
       "route": "work/detail/:id/refinement"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "work/detail/:id/refinement"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -5778,6 +5778,12 @@
     }
   ],
   "src/app/routes/work/detail/[id]/work-item.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "work/detail/:id"
+    },
     {
       "provider": "qits-githost-goservice",
       "state": "a project with repository rows",
@@ -6259,12 +6265,6 @@
       "route": "work/detail/:id"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "work/detail/:id"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
@@ -6303,6 +6303,12 @@
   ],
   "src/app/routes/work/in-progress/work-in-progress.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "work/in-progress"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
@@ -6339,12 +6345,6 @@
       "route": "work/in-progress"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "work/in-progress"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a project with agents bound to work items",
       "operationId": "listAgents",
@@ -6358,6 +6358,12 @@
     }
   ],
   "src/app/routes/work/orphaned/work-orphaned.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "work/orphaned"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -6377,12 +6383,6 @@
       "route": "work/orphaned"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "work/orphaned"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
@@ -6396,6 +6396,12 @@
     }
   ],
   "src/app/routes/work/refinement/work-refinement.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "work/refinement"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -6421,12 +6427,6 @@
       "route": "work/refinement"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "work/refinement"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
@@ -6440,6 +6440,12 @@
     }
   ],
   "src/app/routes/work/schedule/work-schedule.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "work/schedule"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
@@ -6477,12 +6483,6 @@
       "route": "work/schedule"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "work/schedule"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
@@ -6496,6 +6496,12 @@
     }
   ],
   "src/app/routes/work/workers/work-workers.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "work/workers"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a container reported its harness capabilities",
@@ -6569,12 +6575,6 @@
       "route": "work/workers"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "work/workers"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a project with workspaces bound to work items",
       "operationId": "listOpenWorkspaces",
@@ -6588,6 +6588,12 @@
     }
   ],
   "src/app/routes/workspaces/[slotId]/workspace-slot.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "workspaces/:slotId"
+    },
     {
       "provider": "qits-observability-goservice",
       "state": "containers of a deployment, a workspace and nobody, one of them",
@@ -6604,12 +6610,6 @@
       "provider": "qits-projects-goservice",
       "state": "a ticket that needs another",
       "operationId": "getWork",
-      "route": "workspaces/:slotId"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "workspaces/:slotId"
     },
     {

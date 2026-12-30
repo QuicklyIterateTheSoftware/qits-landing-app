@@ -65,6 +65,7 @@ import { EditLine } from '$patterns/nodes/edit-line/edit-line';
 import { NodeAllotments } from '$patterns/nodes/node-allotments/node-allotments';
 import { NodeCleanup } from '$patterns/nodes/node-cleanup/node-cleanup';
 import { NodeContainers } from '$patterns/nodes/node-containers/node-containers';
+import { NodeHealth } from '$patterns/nodes/node-health/node-health';
 import { NodeLinks } from '$patterns/nodes/node-links/node-links';
 import { NodeMaintenance } from '$patterns/nodes/node-maintenance/node-maintenance';
 import { NodeManaged } from '$patterns/nodes/node-managed/node-managed';
@@ -106,6 +107,7 @@ const KINDS: Readonly<Record<string, string>> = {
  *
  * A joined node also shows its maintenance windows, which an administrator sets and ends there
  * (`app-node-maintenance`, qits-5349); while one holds, the line under its name says so.
+ * So does a node that gets no new containers because of its machine (`app-node-health`, nodes-145).
  *
  * A node whose Docker is in a swarm leads to the Services page (qits-5769).
  *
@@ -134,6 +136,7 @@ const KINDS: Readonly<Record<string, string>> = {
     NodeAllotments,
     NodeCleanup,
     NodeContainers,
+    NodeHealth,
     NodeLinks,
     NodeMaintenance,
     NodeManaged,
@@ -219,6 +222,9 @@ const KINDS: Readonly<Record<string, string>> = {
                       >
                     }
                   </p>
+                  @if (shown.health) {
+                    <app-node-health [node]="shown" [read]="read" explain />
+                  }
                   @if (nameProblem(shown); as problem) {
                     <p
                       class="m-0 text-sm text-warning-strong"
@@ -525,7 +531,7 @@ const KINDS: Readonly<Record<string, string>> = {
                       </div>
                     } @else {
                       <p class="mt-0 mb-2 text-sm text-fg-soft">
-                        The machine and its target stay; it is only no node any more.
+                        The machine and its entry in the list stay; it is only out of the network.
                       </p>
                       <ui-action-button [action]="askRemove" />
                     }

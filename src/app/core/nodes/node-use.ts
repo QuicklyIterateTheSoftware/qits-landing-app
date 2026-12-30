@@ -1,5 +1,14 @@
 import { formatBytes } from '$core/artifacts/artifact-listings';
-import { cpuLine, fileSystemLine, fullest, memoryLine, usedPercent } from './node-resources';
+import {
+  cpuLine,
+  fileSystemLine,
+  fullest,
+  inContainer,
+  memoryLine,
+  steadyCpu,
+  usedPercent,
+  type NodeResourcesView,
+} from './node-resources';
 import type { NodeResourcesEntry } from './nodes.consumes';
 
 /**
@@ -32,34 +41,38 @@ export interface UseBar {
   readonly text: string;
   /** What the text leaves open, as its tooltip. */
   readonly title: string | null;
-  /** The field that it is drawn from. */
-  readonly field: 'cpu' | 'memory' | 'fileSystems' | 'containerMemory';
+  /** The fields that it is drawn from. */
+  readonly fields: readonly ('cpu' | 'load' | 'memory' | 'fileSystems' | 'containerMemory')[];
 }
 
 /**
- * A machine's bars: its CPU, its memory, its fullest file system, and how much of the memory that
+ * A machine's bars: its CPU over the last 30 s (`steadyCpu`), its memory, its fullest file system, and how much of the memory that
  * containers may use is taken, which decides whether another one still fits. None for a machine
  * whose agent has sent nothing.
  */
 export function useBars(entry: NodeResourcesEntry): readonly UseBar[] {
   if (entry.state === 'missing') return [];
-  const { cpu, memory, containerMemory } = entry;
+  const { memory, containerMemory } = entry;
+  const cpu = steadyCpu(entry);
   const disk = fullest(entry);
   const full = disk ? usedPercent(disk) : null;
   return [
     {
       label: 'CPU',
-      percent: whole(cpu?.busyPercent),
-      text: cpuLine(entry),
-      title: null,
-      field: 'cpu',
+      percent: whole(cpu.percent),
+      text: cpuLine(entry, cpu.percent),
+      title: cpu.title,
+      fields: ['cpu', 'load'],
     },
     {
       label: 'Memory',
       percent: memory ? shareOf(memory.usedBytes, memory.totalBytes) : null,
       text: memoryLine(entry),
-      title: null,
-      field: 'memory',
+      title:
+        memory && inContainer(entry)
+          ? 'This machine is a container: its own memory, not that of its host'
+          : null,
+      fields: ['memory', 'load'],
     },
     {
       label: 'Storage',
@@ -67,7 +80,7 @@ export function useBars(entry: NodeResourcesEntry): readonly UseBar[] {
       percent: full === null ? null : whole(Math.ceil(full)),
       text: disk ? fileSystemLine(disk) : 'not known',
       title: disk ? `The fullest file system: ${disk.mountPoint}` : null,
-      field: 'fileSystems',
+      fields: ['fileSystems'],
     },
     {
       label: 'Containers',
@@ -81,7 +94,7 @@ export function useBars(entry: NodeResourcesEntry): readonly UseBar[] {
         ? `${formatBytes(containerMemory.freeBytes)} free of ${formatBytes(containerMemory.usableBytes)}`
         : 'not known',
       title: 'The memory that a new container could still get',
-      field: 'containerMemory',
+      fields: ['containerMemory'],
     },
   ];
 }
@@ -90,10 +103,10 @@ export function useBars(entry: NodeResourcesEntry): readonly UseBar[] {
  * The CPU share of the busiest machine, as the icon's ring shows it; null when none is known. A
  * machine whose values are out of date does not count: nobody knows how busy it is now.
  */
-export function busiestCpu(nodes: readonly NodeResourcesEntry[]): number | null {
+export function busiestCpu(nodes: readonly NodeResourcesView[]): number | null {
   const shares = nodes
     .filter(({ state }) => state === 'current')
-    .map(({ cpu }) => whole(cpu?.busyPercent))
+    .map(({ entry }) => whole(steadyCpu(entry).percent))
     .filter((share) => share !== null);
   return shares.length ? Math.max(...shares) : null;
 }

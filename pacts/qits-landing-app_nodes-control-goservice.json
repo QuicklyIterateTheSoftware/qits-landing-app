@@ -10620,6 +10620,138 @@
       "pending": false,
       "providerStates": [
         {
+          "name": "a node to create or rename whose name another has, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "create": true,
+            "target": "platform"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.target": {
+              "expression": "${other}",
+              "type": "ProviderState"
+            }
+          },
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^platform$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/join-tokens"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "name-taken",
+            "message": "another node has this name"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "createJoinToken"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "invite-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "invite-node: createJoinToken",
+      "pending": false,
+      "providerStates": [
+        {
           "name": "a service without a public address, asked by an admin for a machine outside",
           "params": {
             "authorization": "Bearer contract-qits-admin",
@@ -11106,7 +11238,7 @@
         "body": {
           "content": {
             "code": "system-unavailable",
-            "message": "the target is not known here, and qits-system cannot be asked now"
+            "message": "no node has this name or id, and qits-system cannot be asked now whether a target has it. A new machine needs no target: create its node"
           },
           "contentType": "application/json",
           "encoded": false
@@ -24315,7 +24447,7 @@
             "app": "qits-landing-app",
             "interaction": "show-node-resources",
             "kind": "ui",
-            "route": "nodes, nodes/:node, projects/:slug/components, system/targets"
+            "route": "agent-configuration, agent-configuration/mcp-catalog, agent-configuration/surfaces/:surface, agent-configuration/surfaces/:surface/skills, agents, agents/:agentId, agents/:agentId/chat, agents/:agentId/files, agents/:agentId/terminal, artifacts/repositories/:store/images/:image, desk, events, idp/clients, idp/devices, idp/users, mirror/repositories, mirror/repositories/:repository, mirror/upstreams, network-access, nodes, nodes/-/add, nodes/-/orphans, nodes/-/services, nodes/-/services/:service, nodes/-/terminals/:terminal, nodes/:node, orchestrator/processes/:kind, projects, projects/:slug, projects/:slug/**, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/create, public, releases/builds, releases/builds/:stepRunId, releases/flaky-tests, releases/requests, releases/requests/:requestId, system/egress/secrets, system/signing-keys, system/targets, toggles, toggles/:slug, work/acceptance, work/archive, work/detail/:id, work/detail/:id/refinement, work/in-progress, work/orphaned, work/refinement, work/schedule, work/workers, workspaces/:slotId"
           }
         }
       },
@@ -39011,6 +39143,355 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node: getNode",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a node whose health check fails, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "container": "00000000-0000-4000-8000-000000000001",
+            "node": "laptop"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/nodes/laptop"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "address": "100.97.0.2",
+            "allotmentsApply": false,
+            "allowedPorts": [
+              {
+                "port": 22,
+                "protocol": "tcp"
+              }
+            ],
+            "capabilities": {
+              "architecture": "amd64",
+              "docker": true,
+              "dockerReportedAt": "2026-01-01T00:00:00Z",
+              "dockerSwarm": "worker",
+              "gateway": false,
+              "kvm": false
+            },
+            "health": {
+              "reason": "the disk of /var/lib/docker has 3 GiB free. Below 5 GiB it takes nothing new, until it has 8 GiB again",
+              "since": "2026-01-01T00:00:00Z"
+            },
+            "joinTokenExpiresAt": null,
+            "joinedAt": "2026-01-01T00:00:00Z",
+            "lastContactAt": "2026-01-01T00:00:00Z",
+            "memoryLimitMb": 128,
+            "nameProblem": null,
+            "publicAddresses": [],
+            "report": {
+              "addresses": [
+                {
+                  "address": "192.168.1.20",
+                  "interface": "eth0",
+                  "kind": "lan"
+                }
+              ],
+              "agentVersion": "2026.1224.93000",
+              "port": 27812,
+              "reportedAt": "2026-01-01T00:00:00Z",
+              "wsl2Nat": false
+            },
+            "target": "laptop",
+            "usableMemoryMb": null
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.allotmentsApply": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.allowedPorts": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.allowedPorts[*].port": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.allowedPorts[*].protocol": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.architecture": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.docker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.dockerReportedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.capabilities.dockerSwarm": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.gateway": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.capabilities.kvm": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.health.reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.health.since": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.joinedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.lastContactAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.memoryLimitMb": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.addresses": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.report.addresses[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.addresses[*].interface": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.addresses[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.agentVersion": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.port": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.report.reportedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.report.wsl2Nat": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "getNode"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node",
             "kind": "ui",
             "route": "nodes/:node"
           }
@@ -40038,7 +40519,7 @@
             "app": "qits-landing-app",
             "interaction": "show-nodes-usage",
             "kind": "ui",
-            "route": "nodes, nodes/:node, projects/:slug/components, system/targets"
+            "route": "agent-configuration, agent-configuration/mcp-catalog, agent-configuration/surfaces/:surface, agent-configuration/surfaces/:surface/skills, agents, agents/:agentId, agents/:agentId/chat, agents/:agentId/files, agents/:agentId/terminal, artifacts/repositories/:store/images/:image, desk, events, idp/clients, idp/devices, idp/users, mirror/repositories, mirror/repositories/:repository, mirror/upstreams, network-access, nodes, nodes/-/add, nodes/-/orphans, nodes/-/services, nodes/-/services/:service, nodes/-/terminals/:terminal, nodes/:node, orchestrator/processes/:kind, projects, projects/:slug, projects/:slug/**, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/create, public, releases/builds, releases/builds/:stepRunId, releases/flaky-tests, releases/requests, releases/requests/:requestId, system/egress/secrets, system/signing-keys, system/targets, toggles, toggles/:slug, work/acceptance, work/archive, work/detail/:id, work/detail/:id/refinement, work/in-progress, work/orphaned, work/refinement, work/schedule, work/workers, workspaces/:slotId"
           }
         }
       },
