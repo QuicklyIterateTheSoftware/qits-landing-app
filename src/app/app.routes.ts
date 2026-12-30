@@ -550,6 +550,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'people/:userId',
+        loadComponent: () =>
+          import('./routes/people/[userId]/person.page').then((m) => m.PersonPage),
+      },
+      {
         // The Desk is the platform's, not a project's (qits-5417).
         path: 'projects/:slug/desk',
         pathMatch: 'full',

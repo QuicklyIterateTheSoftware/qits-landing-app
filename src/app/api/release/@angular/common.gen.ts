@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, AddReleaseRequestThreadCommentData, AddReleaseRequestThreadCommentResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CancelReleaseRequestStepData, CancelReleaseRequestStepResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, CreateSigningKeyData, CreateSigningKeyResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, EditReleaseRequestThreadCommentData, EditReleaseRequestThreadCommentResponse, ExportSigningKeyData, ExportSigningKeyResponse, FileParityTicketData, FileParityTicketResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetBranchFamilyData, GetBranchFamilyResponse, GetProjectParityData, GetProjectParityResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetProjectReleaseStepData, GetProjectReleaseStepResponse, GetReleasePreparersData, GetReleasePreparersResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestBuildsData, GetReleaseRequestBuildsResponse, GetReleaseRequestByRefData, GetReleaseRequestByRefResponse, GetReleaseRequestChangedCoverageData, GetReleaseRequestChangedCoverageResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestContractChangesData, GetReleaseRequestContractChangesResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestReportsData, GetReleaseRequestReportsResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, GetReleaseRequestTestData, GetReleaseRequestTestReportData, GetReleaseRequestTestReportDetailsData, GetReleaseRequestTestReportDetailsResponse, GetReleaseRequestTestReportResponse, GetReleaseRequestTestResponse, GetReleaseRequestUsageData, GetReleaseRequestUsageResponse, GetReleaseStepData, GetReleaseStepResponse, GetSigningKeyData, GetSigningKeyResponse, IgnoreParityEntryData, IgnoreParityEntryResponse, ImportSigningKeyData, ImportSigningKeyResponse, ListFlakyTestsData, ListFlakyTestsResponse, ListPlacesOfReleaseRequestsData, ListPlacesOfReleaseRequestsResponse, ListProjectFlakyTestsData, ListProjectFlakyTestsResponse, ListProjectLastReleasesData, ListProjectLastReleasesResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListProjectReleaseStepsData, ListProjectReleaseStepsResponse, ListReleaseNodesData, ListReleaseNodesResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListReleaseRequestPlacesData, ListReleaseRequestPlacesResponse, ListReleaseRequestsData, ListReleaseRequestsResponse, ListReleaseRequestTestsData, ListReleaseRequestTestsResponse, ListReleaseRequestThreadsData, ListReleaseRequestThreadsResponse, ListReleaseStepsData, ListReleaseStepsResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, PutStepReportData, PutStepReportResponse, RelocateReleaseRequestData, RelocateReleaseRequestResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationResponse, RerunReleaseRequestStepData, RerunReleaseRequestStepResponse, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseRequestThreadResolvedData, SetReleaseRequestThreadResolvedResponse, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, StartReleaseRequestThreadData, StartReleaseRequestThreadResponse, StreamReleaseRequestsData, StreamReleaseRequestsResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
+import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, AddReleaseRequestThreadCommentData, AddReleaseRequestThreadCommentResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CancelReleaseRequestStepData, CancelReleaseRequestStepResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, CreateSigningKeyData, CreateSigningKeyResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, DeleteImageBuilderData, DeleteImageBuilderResponse, EditReleaseRequestThreadCommentData, EditReleaseRequestThreadCommentResponse, ExportSigningKeyData, ExportSigningKeyResponse, FileParityTicketData, FileParityTicketResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetBranchFamilyData, GetBranchFamilyResponse, GetDaemonSigningKeysData, GetDaemonSigningKeysResponse, GetProjectParityData, GetProjectParityResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetProjectReleaseStepData, GetProjectReleaseStepResponse, GetReleasePreparersData, GetReleasePreparersResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestBuildsData, GetReleaseRequestBuildsResponse, GetReleaseRequestByRefData, GetReleaseRequestByRefResponse, GetReleaseRequestChangedCoverageData, GetReleaseRequestChangedCoverageResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestContractChangesData, GetReleaseRequestContractChangesResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestReportsData, GetReleaseRequestReportsResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, GetReleaseRequestTestData, GetReleaseRequestTestReportData, GetReleaseRequestTestReportDetailsData, GetReleaseRequestTestReportDetailsResponse, GetReleaseRequestTestReportResponse, GetReleaseRequestTestResponse, GetReleaseRequestUsageData, GetReleaseRequestUsageResponse, GetReleaseStepData, GetReleaseStepResponse, GetSigningKeyData, GetSigningKeyResponse, IgnoreParityEntryData, IgnoreParityEntryResponse, ImportSigningKeyData, ImportSigningKeyResponse, ListFlakyTestsData, ListFlakyTestsResponse, ListImageBuildersData, ListImageBuildersResponse, ListPlacementNodesData, ListPlacementNodesResponse, ListPlacesOfReleaseRequestsData, ListPlacesOfReleaseRequestsResponse, ListProjectFlakyTestsData, ListProjectFlakyTestsResponse, ListProjectLastReleasesData, ListProjectLastReleasesResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListProjectReleaseStepsData, ListProjectReleaseStepsResponse, ListReleaseNodesData, ListReleaseNodesResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListReleaseRequestPlacesData, ListReleaseRequestPlacesResponse, ListReleaseRequestsData, ListReleaseRequestsResponse, ListReleaseRequestTestsData, ListReleaseRequestTestsResponse, ListReleaseRequestThreadsData, ListReleaseRequestThreadsResponse, ListReleaseStepsData, ListReleaseStepsResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, PutImageBuilderData, PutImageBuilderResponse, PutPlacementNodesData, PutPlacementNodesResponse, PutStepReportData, PutStepReportResponse, RelocateReleaseRequestData, RelocateReleaseRequestResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationResponse, RerunReleaseRequestStepData, RerunReleaseRequestStepResponse, RetireDaemonSigningKeyData, RetireDaemonSigningKeyResponse, RotateDaemonSigningKeyData, RotateDaemonSigningKeyResponse, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseRequestThreadResolvedData, SetReleaseRequestThreadResolvedResponse, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, StartReleaseRequestThreadData, StartReleaseRequestThreadResponse, StreamReleaseRequestsData, StreamReleaseRequestsResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
 
 /**
  * Where a branch stands on its way to production, in each repository
@@ -45,7 +45,7 @@ export const streamReleaseRequestsRequest = <ThrowOnError extends boolean = fals
 /**
  * Which nodes take release requests now, and about how many more fit
  *
- * For who opens release requests by itself, as qits-maintenance does its dependency bumps, and must not open more than there is room for (qits-5764). Each node by name: whether it takes one more release request now, else why not, how many run and wait there, and about how many more fit. Nothing is reserved. A burst of reads is answered from one read of qits-system, at most a second old. 503 when qits-system cannot be read, never an empty list or an older answer: the caller has to count that as no room.
+ * For who opens release requests by itself, as qits-maintenance does its dependency bumps, and must not open more than there is room for (qits-5764). Each node by name: whether it takes one more release request now, else why not, how many run and wait there, and about how many more fit. Nothing is reserved. A burst of reads is answered from one read, at most a second old. No node at all means that none is listed for releases. 503 when the nodes cannot be read, never an empty list or an older answer: the caller has to count that as no room.
  */
 export const listReleaseNodesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListReleaseNodesData, ThrowOnError>): HttpRequest<ListReleaseNodesResponse> => (options?.client ?? client).requestOptions<ListReleaseNodesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -57,12 +57,72 @@ export const listReleaseNodesRequest = <ThrowOnError extends boolean = false>(op
 /**
  * The release preparers and what each of them runs
  *
- * Each target's standing release preparer (qits-4253), by target name, those whose target has none last: its lease's state and memory at qits-system, read at most every 5 seconds, with the steps that run and wait there now, across every project, and the last one that finished. The lease's spec, environment and command lines are left out. 503 when qits-system cannot be read, never an empty list: an empty list says that no target has a preparer.
+ * Each node's standing release preparer (qits-4253), by the node's name, those whose node has none last: its container's state and memory, read at most every 5 seconds, with the steps that run and wait there now, across every project, and the last one that finished. The container's request, environment and command lines are left out; leaseId is the container's id. 503 when they cannot be read, never an empty list: an empty list says that no node has a preparer.
  */
 export const getReleasePreparersRequest = <ThrowOnError extends boolean = false>(options?: Options<GetReleasePreparersData, ThrowOnError>): HttpRequest<GetReleasePreparersResponse> => (options?.client ?? client).requestOptions<GetReleasePreparersResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/release/api/preparers',
+    ...options
+});
+
+/**
+ * The shared image builders of the nodes
+ *
+ * Every node that is switched on for a shared image builder of this service (qits-5760), and those being switched off, by name. Image builds on every other node go to the one of their own release container.
+ */
+export const listImageBuildersRequest = <ThrowOnError extends boolean = false>(options?: Options<ListImageBuildersData, ThrowOnError>): HttpRequest<ListImageBuildersResponse> => (options?.client ?? client).requestOptions<ListImageBuildersResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/image-builders',
+    ...options
+});
+
+/**
+ * Switch a node off: it has no shared image builder of this service any more
+ *
+ * New image builds of the node go where they went before it was switched on, at once. The builder ends after the last build in it, and its store is kept on the node for a week. A node that is not switched on stays as it is.
+ */
+export const deleteImageBuilderRequest = <ThrowOnError extends boolean = false>(options: Options<DeleteImageBuilderData, ThrowOnError>): HttpRequest<DeleteImageBuilderResponse> => (options?.client ?? client).requestOptions<DeleteImageBuilderResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/release/api/image-builders/{node}',
+    ...options
+});
+
+/**
+ * Switch a node on for a shared image builder, or change its memory
+ *
+ * From then on this service keeps one image builder on the node, requested from nodes-control, and the image builds of release requests there go to it once it runs (qits-5760). Another memoryMb is set while it runs; it does not restart. Asking for what is already so changes nothing.
+ */
+export const putImageBuilderRequest = <ThrowOnError extends boolean = false>(options: Options<PutImageBuilderData, ThrowOnError>): HttpRequest<PutImageBuilderResponse> => (options?.client ?? client).requestOptions<PutImageBuilderResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/release/api/image-builders/{node}',
+    ...options
+});
+
+/**
+ * The nodes whose new release requests get their containers from nodes-control
+ *
+ * By name of the node (qits-5342). Empty: no node takes a release, and every request that has no place yet waits until one is listed (qits-6002). A request that has a place on a node keeps it, whatever the list says meanwhile.
+ */
+export const listPlacementNodesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListPlacementNodesData, ThrowOnError>): HttpRequest<ListPlacementNodesResponse> => (options?.client ?? client).requestOptions<ListPlacementNodesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/placement-nodes',
+    ...options
+});
+
+/**
+ * Replace the list of nodes whose new release requests get their containers from nodes-control
+ *
+ * The whole list (qits-5342). Every new placement reads it. A node that is taken off gets no new request; those that have a place there stay until they leave it.
+ */
+export const putPlacementNodesRequest = <ThrowOnError extends boolean = false>(options: Options<PutPlacementNodesData, ThrowOnError>): HttpRequest<PutPlacementNodesResponse> => (options?.client ?? client).requestOptions<PutPlacementNodesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/release/api/placement-nodes',
     ...options
 });
 
@@ -285,7 +345,7 @@ export const createReleaseRequestRequest = <ThrowOnError extends boolean = false
 /**
  * One release request
  *
- * The request, and beside it (new) its standing checkout: the volume, the worktrees and every step run with its state, lease, memory and target. One read follows the whole request.
+ * The request, and beside it (new) its standing checkout: the volume, the worktrees and every step run with its state, memory and node. One read follows the whole request.
  */
 export const getReleaseRequestRequest = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestData, ThrowOnError>): HttpRequest<GetReleaseRequestResponse> => (options?.client ?? client).requestOptions<GetReleaseRequestResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -501,7 +561,7 @@ export const getReleaseRequestSubmoduleChangesRequest = <ThrowOnError extends bo
 /**
  * The request's standing checkout
  *
- * The volume qits-system holds for the request (its work key, state, and the fold commit its worktrees were last lined up with) and every worktree on it: the fold's and one per automation, each with the commit it is asked to be at, the commit its checkout reached, and its state (WAITING, CHECKOUT, DEPENDENCIES, READY, FAILED, LEFT, or LENT: the fold's worktree while its release runs in it). The volume is null until the request is owed one. New with qits-3376; the Java flow has no such read.
+ * The request's work volume (its directory on a node; its work key, state, and the fold commit its worktrees were last lined up with) and every worktree on it: the fold's and one per automation, each with the commit it is asked to be at, the commit its checkout reached, and its state (WAITING, CHECKOUT, DEPENDENCIES, READY, FAILED, LEFT, or LENT: the fold's worktree while its release runs in it). The volume is null until the request is owed one. New with qits-3376; the Java flow has no such read.
  */
 export const getReleaseRequestCheckoutRequest = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestCheckoutData, ThrowOnError>): HttpRequest<GetReleaseRequestCheckoutResponse> => (options?.client ?? client).requestOptions<GetReleaseRequestCheckoutResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -561,7 +621,7 @@ export const getReleaseRequestUsageRequest = <ThrowOnError extends boolean = fal
 /**
  * Cancel a step run
  *
- * Stops a live step (qits-3953): its lease or command ends, the step FAILS with failure CANCELLED and the caller and reason in its detail, and the rest of its pipeline is skipped, as for any failed step. The fold's build turns RED, and a rerun (rerunReleaseRequestStep, or the QA phase rerun) starts it again. 409 for a step that already ended, and for a publish step (stage or publish artifacts, an automation's publish): it may have pushed part of its output, so it is left to finish. 503 when the checkout is busy for longer than 15 seconds; ask again.
+ * Stops a live step (qits-3953): its command ends, the step FAILS with failure CANCELLED and the caller and reason in its detail, and the rest of its pipeline is skipped, as for any failed step. The fold's build turns RED, and a rerun (rerunReleaseRequestStep, or the QA phase rerun) starts it again. 409 for a step that already ended, and for a publish step (stage or publish artifacts, an automation's publish): it may have pushed part of its output, so it is left to finish. 503 when the checkout is busy for longer than 15 seconds; ask again.
  */
 export const cancelReleaseRequestStepRequest = <ThrowOnError extends boolean = false>(options: Options<CancelReleaseRequestStepData, ThrowOnError>): HttpRequest<CancelReleaseRequestStepResponse> => (options?.client ?? client).requestOptions<CancelReleaseRequestStepResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -585,7 +645,7 @@ export const rerunReleaseRequestStepRequest = <ThrowOnError extends boolean = fa
 /**
  * Move a request to another node
  *
- * Moves the request to another node (qits-3964): its work volume is purged and held anew on target (a node's name or id), else on the node with the most room, its worktrees that are not done check out again there, and its steps run from the first one whose output the volume held. A publish that passed and an image pushed are not done again. A step that runs is never stopped: the move is refused while one runs (409 STEP_RUNS), and with force it is made once that step ended, no other step starting before. A move goes only to a node that takes one more request, by the check a new request is placed by (qits-4022): 409 NO_ROOM when no other node has room and a free place, or when the node named holds as many requests as it builds at once, which force overrides; force with a node named is for a person's own sign-in or an admin agent (qits-5558), 403 for an ordinary agent, the desk or a service. If the node fills up before the move is made, the request is held without a node and waits unprovisioned in the queue at its place. 409 REQUEST_NOT_MOVABLE for a request that ended, holds no volume on a node or is on target already; 400 NO_SUCH_NODE for a node qits-system does not know. A request also moves by itself when its step waited a minute for memory or a builder on its node while another node has room and a free place for its next step, and no step of the repository's passed at its commit: a move by itself never throws passed work away (qits-3997).
+ * Moves the request to another node (qits-3964): its work volume is purged and held anew on target (a node's name or id), else on the node with the most room, its worktrees that are not done check out again there, and its steps run from the first one whose output the volume held. A publish that passed and an image pushed are not done again. A step that runs is never stopped: the move is refused while one runs (409 STEP_RUNS), and with force it is made once that step ended, no other step starting before. A move goes only to a node that takes one more request, by the check a new request is placed by (qits-4022): 409 NO_ROOM when no other node has room and a free place, or when the node named takes no more, which force overrides; force with a node named is for a person's own sign-in or an admin agent (qits-5558), 403 for an ordinary agent, the desk or a service. If the node fills up before the move is made, the request is held without a node and waits unprovisioned in the queue at its place. 409 REQUEST_NOT_MOVABLE for a request that ended, holds no volume on a node or is on target already, and for a target that is not on the list of nodes for releases, force or not; 400 NO_SUCH_NODE for a node that is not known. A request also moves by itself when its step waited a minute for memory or a builder on its node while another node has room and a free place for its next step, and no step of the repository's passed at its commit: a move by itself never throws passed work away (qits-3997).
  */
 export const relocateReleaseRequestRequest = <ThrowOnError extends boolean = false>(options: Options<RelocateReleaseRequestData, ThrowOnError>): HttpRequest<RelocateReleaseRequestResponse> => (options?.client ?? client).requestOptions<RelocateReleaseRequestResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -597,7 +657,7 @@ export const relocateReleaseRequestRequest = <ThrowOnError extends boolean = fal
 /**
  * One page of a step run's log
  *
- * The lines of the step's log after the cursor after (none from the start), at most 1 MiB, every bearer redacted. While the step's lease has a container the page comes from qits-system (source LEASE): pass next, as it is, as the after of the next page while truncated says more is there now; a command's last page still names where its log ends so far, the after to follow it from (qits-4008). The cursor is the log's own: a byte offset for a command's log, an RFC 3339 instant for a lease's own (an image build); a client treats it as opaque (qits-3990). A step still waiting for its lease or its container answers an empty page, not an error. A publish artifacts step that waits for the release's images answers the log of the image build it waits for (qits-5234, source LEASE): one command after another (build, push), each led by a line that names it, with next image:<command>:<offset>, and after them the step's own log; between two builds the page is empty, and output that cannot be read now, is withheld or is gone is a line or an empty page. While the step runs, a read from the start answers its own log alone; once it has ended or was skipped, the page is STORED and starts with the kept logs of its image builds (at most about 1 MiB each, for 14 days), each led by the line that names it, then the step's own. An image cursor whose rest cannot be read any more is answered that log from its start. With wait (seconds, 1 to 20) an empty page of a step still waiting or running is held until the step writes lines, its container goes or the wait ends, so a reader follows the log by asking again with each next (qits-4008). Once the container is gone, or while an ended step's container cannot be asked (qits-5602), the page is the log kept when the step ended (source STORED): a step that ended with an exit code, that a person cancelled or that ran past its time limit keeps its whole log up to 8 MiB, past that its head, its error lines and its end (cut says lines were left out, each place marked by a line); a step from before qits-4008 keeps only the tail of a failure (at most 512 KiB), and any other step none. A step that ran again and whose last attempt left no log that could be read answers the log of its earlier attempt between lines that start with qits-release: and name that attempt, and after them why the last one's is missing (qits-5622). The stored log pages like a lease's: next is stored:<offset> while truncated. Its first page is answered for any after that is no stored cursor: a reader that paged the lease asks again with its last next and is answered the stored log from its start, which repeats lines it already read (qits-4003). The log of a step that was started with a secret is withheld once its step daemon restarted, for good (qits-4763): the step's kept log is answered then too (source STORED) once the step ended, though its container lives; while it runs the answer is a 503 that says so, and 410 LOG_GONE when none was kept. 404 for a step run the request does not have, 400 for an after that is no cursor of the step's log (an image build of another request too) or a wait out of range, 503 when the container cannot be asked and the step still runs or no log of it is kept. New with qits-3377.
+ * The lines of the step's log after the cursor after (none from the start), at most 1 MiB, every bearer redacted. While the step's container is there the page comes from its step daemon (source LEASE): pass next, as it is, as the after of the next page while truncated says more is there now; a command's last page still names where its log ends so far, the after to follow it from (qits-4008). The cursor is the log's own: a byte offset; a client treats it as opaque (qits-3990). A step still waiting for its memory or its container answers an empty page, not an error. A publish artifacts step that waits for the release's images answers the log of the image build it waits for (qits-5234, source LEASE): one command after another (build, push), each led by a line that names it, with next image:<command>:<offset>, and after them the step's own log; between two builds the page is empty, and output that cannot be read now, is withheld or is gone is a line or an empty page. While the step runs, a read from the start answers its own log alone; once it has ended or was skipped, the page is STORED and starts with the kept logs of its image builds (at most about 1 MiB each, for 14 days), each led by the line that names it, then the step's own. An image cursor whose rest cannot be read any more is answered that log from its start. With wait (seconds, 1 to 20) an empty page of a step still waiting or running is held until the step writes lines, its container goes or the wait ends, so a reader follows the log by asking again with each next (qits-4008). Once the container is gone, or while an ended step's container cannot be asked (qits-5602), the page is the log kept when the step ended (source STORED): a step that ended with an exit code, that a person cancelled or that ran past its time limit keeps its whole log up to 8 MiB, past that its head, its error lines and its end (cut says lines were left out, each place marked by a line); a step from before qits-4008 keeps only the tail of a failure (at most 512 KiB), and any other step none. A step that ran again and whose last attempt left no log that could be read answers the log of its earlier attempt between lines that start with qits-release: and name that attempt, and after them why the last one's is missing (qits-5622). The stored log pages the same way: next is stored:<offset> while truncated. Its first page is answered for any after that is no stored cursor: a reader that paged the live log asks again with its last next and is answered the stored log from its start, which repeats lines it already read (qits-4003). The log of a step that was started with a secret is withheld once its step daemon restarted, for good (qits-4763): the step's kept log is answered then too (source STORED) once the step ended, though its container lives; while it runs the answer is a 503 that says so, and 410 LOG_GONE when none was kept. 404 for a step run the request does not have, 400 for an after that is no cursor of the step's log (an image build of another request too) or a wait out of range, 503 when the container cannot be asked and the step still runs or no log of it is kept. New with qits-3377.
  */
 export const getReleaseRequestStepLogRequest = <ThrowOnError extends boolean = false>(options: Options<GetReleaseRequestStepLogData, ThrowOnError>): HttpRequest<GetReleaseRequestStepLogResponse> => (options?.client ?? client).requestOptions<GetReleaseRequestStepLogResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -847,6 +907,42 @@ export const exportSigningKeyRequest = <ThrowOnError extends boolean = false>(op
 });
 
 /**
+ * Trusted daemon release-signing public keys
+ *
+ * Non-retired Ed25519 daemon release-signing public keys (qits-6018), active key first, then remaining trusted keys newest-first. Public keys only; answered without QITS_RELEASE_SEALING_KEY.
+ */
+export const getDaemonSigningKeysRequest = <ThrowOnError extends boolean = false>(options?: Options<GetDaemonSigningKeysData, ThrowOnError>): HttpRequest<GetDaemonSigningKeysResponse> => (options?.client ?? client).requestOptions<GetDaemonSigningKeysResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/signing-keys/daemon',
+    ...options
+});
+
+/**
+ * Rotate the daemon release-signing key
+ *
+ * Generates a new active Ed25519 daemon release-signing keypair (qits-6018), demoting any previous active key to verify-only (trusted until retired), and publishes SigningKeyCreated. 503 sealing-key-missing without QITS_RELEASE_SEALING_KEY.
+ */
+export const rotateDaemonSigningKeyRequest = <ThrowOnError extends boolean = false>(options?: Options<RotateDaemonSigningKeyData, ThrowOnError>): HttpRequest<RotateDaemonSigningKeyResponse> => (options?.client ?? client).requestOptions<RotateDaemonSigningKeyResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/release/api/signing-keys/daemon',
+    ...options
+});
+
+/**
+ * Retire a non-active daemon release-signing key
+ *
+ * Marks a non-active Ed25519 daemon release-signing key retired (qits-6018), removing it from the trusted public keys list. 409 active-signing-key if the key is currently active; 404 no-signing-key if unknown or already retired.
+ */
+export const retireDaemonSigningKeyRequest = <ThrowOnError extends boolean = false>(options: Options<RetireDaemonSigningKeyData, ThrowOnError>): HttpRequest<RetireDaemonSigningKeyResponse> => (options?.client ?? client).requestOptions<RetireDaemonSigningKeyResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/release/api/signing-keys/daemon/{fingerprint}',
+    ...options
+});
+
+/**
  * Store the full report of a build
  *
  * Only the running step `submit reports` of a build calls it, with the nonce it was given (qits-5225): there is no sign-in, as that step has no token. The nonce must be of a report step that runs now and belongs to the newest move of its worktree; any other is one same 403. The release request and the commit are the step's, never the body's. The report replaces the request's earlier one, also when the same step sends it again. The body may be compressed (Content-Encoding: gzip); it is at most 16 MiB, compressed and not, and an unknown member is refused. Texts are stored with every bearer redacted and cut to their limits.
@@ -891,7 +987,7 @@ export const streamReleaseRequestsResource = <ThrowOnError extends boolean = fal
 /**
  * Which nodes take release requests now, and about how many more fit
  *
- * For who opens release requests by itself, as qits-maintenance does its dependency bumps, and must not open more than there is room for (qits-5764). Each node by name: whether it takes one more release request now, else why not, how many run and wait there, and about how many more fit. Nothing is reserved. A burst of reads is answered from one read of qits-system, at most a second old. 503 when qits-system cannot be read, never an empty list or an older answer: the caller has to count that as no room.
+ * For who opens release requests by itself, as qits-maintenance does its dependency bumps, and must not open more than there is room for (qits-5764). Each node by name: whether it takes one more release request now, else why not, how many run and wait there, and about how many more fit. Nothing is reserved. A burst of reads is answered from one read, at most a second old. No node at all means that none is listed for releases. 503 when the nodes cannot be read, never an empty list or an older answer: the caller has to count that as no room.
  */
 export const listReleaseNodesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListReleaseNodesData, ThrowOnError> | undefined) => httpResource<ListReleaseNodesResponse>(() => {
     const opts = options ? options() : undefined;
@@ -901,11 +997,61 @@ export const listReleaseNodesResource = <ThrowOnError extends boolean = false>(o
 /**
  * The release preparers and what each of them runs
  *
- * Each target's standing release preparer (qits-4253), by target name, those whose target has none last: its lease's state and memory at qits-system, read at most every 5 seconds, with the steps that run and wait there now, across every project, and the last one that finished. The lease's spec, environment and command lines are left out. 503 when qits-system cannot be read, never an empty list: an empty list says that no target has a preparer.
+ * Each node's standing release preparer (qits-4253), by the node's name, those whose node has none last: its container's state and memory, read at most every 5 seconds, with the steps that run and wait there now, across every project, and the last one that finished. The container's request, environment and command lines are left out; leaseId is the container's id. 503 when they cannot be read, never an empty list: an empty list says that no node has a preparer.
  */
 export const getReleasePreparersResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetReleasePreparersData, ThrowOnError> | undefined) => httpResource<GetReleasePreparersResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getReleasePreparersRequest(opts) : undefined;
+});
+
+/**
+ * The shared image builders of the nodes
+ *
+ * Every node that is switched on for a shared image builder of this service (qits-5760), and those being switched off, by name. Image builds on every other node go to the one of their own release container.
+ */
+export const listImageBuildersResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListImageBuildersData, ThrowOnError> | undefined) => httpResource<ListImageBuildersResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listImageBuildersRequest(opts) : undefined;
+});
+
+/**
+ * Switch a node off: it has no shared image builder of this service any more
+ *
+ * New image builds of the node go where they went before it was switched on, at once. The builder ends after the last build in it, and its store is kept on the node for a week. A node that is not switched on stays as it is.
+ */
+export const deleteImageBuilderResource = <ThrowOnError extends boolean = false>(options: () => Options<DeleteImageBuilderData, ThrowOnError> | undefined) => httpResource<DeleteImageBuilderResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? deleteImageBuilderRequest(opts) : undefined;
+});
+
+/**
+ * Switch a node on for a shared image builder, or change its memory
+ *
+ * From then on this service keeps one image builder on the node, requested from nodes-control, and the image builds of release requests there go to it once it runs (qits-5760). Another memoryMb is set while it runs; it does not restart. Asking for what is already so changes nothing.
+ */
+export const putImageBuilderResource = <ThrowOnError extends boolean = false>(options: () => Options<PutImageBuilderData, ThrowOnError> | undefined) => httpResource<PutImageBuilderResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putImageBuilderRequest(opts) : undefined;
+});
+
+/**
+ * The nodes whose new release requests get their containers from nodes-control
+ *
+ * By name of the node (qits-5342). Empty: no node takes a release, and every request that has no place yet waits until one is listed (qits-6002). A request that has a place on a node keeps it, whatever the list says meanwhile.
+ */
+export const listPlacementNodesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListPlacementNodesData, ThrowOnError> | undefined) => httpResource<ListPlacementNodesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listPlacementNodesRequest(opts) : undefined;
+});
+
+/**
+ * Replace the list of nodes whose new release requests get their containers from nodes-control
+ *
+ * The whole list (qits-5342). Every new placement reads it. A node that is taken off gets no new request; those that have a place there stay until they leave it.
+ */
+export const putPlacementNodesResource = <ThrowOnError extends boolean = false>(options: () => Options<PutPlacementNodesData, ThrowOnError> | undefined) => httpResource<PutPlacementNodesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putPlacementNodesRequest(opts) : undefined;
 });
 
 /**
@@ -1091,7 +1237,7 @@ export const createReleaseRequestResource = <ThrowOnError extends boolean = fals
 /**
  * One release request
  *
- * The request, and beside it (new) its standing checkout: the volume, the worktrees and every step run with its state, lease, memory and target. One read follows the whole request.
+ * The request, and beside it (new) its standing checkout: the volume, the worktrees and every step run with its state, memory and node. One read follows the whole request.
  */
 export const getReleaseRequestResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1271,7 +1417,7 @@ export const getReleaseRequestSubmoduleChangesResource = <ThrowOnError extends b
 /**
  * The request's standing checkout
  *
- * The volume qits-system holds for the request (its work key, state, and the fold commit its worktrees were last lined up with) and every worktree on it: the fold's and one per automation, each with the commit it is asked to be at, the commit its checkout reached, and its state (WAITING, CHECKOUT, DEPENDENCIES, READY, FAILED, LEFT, or LENT: the fold's worktree while its release runs in it). The volume is null until the request is owed one. New with qits-3376; the Java flow has no such read.
+ * The request's work volume (its directory on a node; its work key, state, and the fold commit its worktrees were last lined up with) and every worktree on it: the fold's and one per automation, each with the commit it is asked to be at, the commit its checkout reached, and its state (WAITING, CHECKOUT, DEPENDENCIES, READY, FAILED, LEFT, or LENT: the fold's worktree while its release runs in it). The volume is null until the request is owed one. New with qits-3376; the Java flow has no such read.
  */
 export const getReleaseRequestCheckoutResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestCheckoutData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestCheckoutResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1321,7 +1467,7 @@ export const getReleaseRequestUsageResource = <ThrowOnError extends boolean = fa
 /**
  * Cancel a step run
  *
- * Stops a live step (qits-3953): its lease or command ends, the step FAILS with failure CANCELLED and the caller and reason in its detail, and the rest of its pipeline is skipped, as for any failed step. The fold's build turns RED, and a rerun (rerunReleaseRequestStep, or the QA phase rerun) starts it again. 409 for a step that already ended, and for a publish step (stage or publish artifacts, an automation's publish): it may have pushed part of its output, so it is left to finish. 503 when the checkout is busy for longer than 15 seconds; ask again.
+ * Stops a live step (qits-3953): its command ends, the step FAILS with failure CANCELLED and the caller and reason in its detail, and the rest of its pipeline is skipped, as for any failed step. The fold's build turns RED, and a rerun (rerunReleaseRequestStep, or the QA phase rerun) starts it again. 409 for a step that already ended, and for a publish step (stage or publish artifacts, an automation's publish): it may have pushed part of its output, so it is left to finish. 503 when the checkout is busy for longer than 15 seconds; ask again.
  */
 export const cancelReleaseRequestStepResource = <ThrowOnError extends boolean = false>(options: () => Options<CancelReleaseRequestStepData, ThrowOnError> | undefined) => httpResource<CancelReleaseRequestStepResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1341,7 +1487,7 @@ export const rerunReleaseRequestStepResource = <ThrowOnError extends boolean = f
 /**
  * Move a request to another node
  *
- * Moves the request to another node (qits-3964): its work volume is purged and held anew on target (a node's name or id), else on the node with the most room, its worktrees that are not done check out again there, and its steps run from the first one whose output the volume held. A publish that passed and an image pushed are not done again. A step that runs is never stopped: the move is refused while one runs (409 STEP_RUNS), and with force it is made once that step ended, no other step starting before. A move goes only to a node that takes one more request, by the check a new request is placed by (qits-4022): 409 NO_ROOM when no other node has room and a free place, or when the node named holds as many requests as it builds at once, which force overrides; force with a node named is for a person's own sign-in or an admin agent (qits-5558), 403 for an ordinary agent, the desk or a service. If the node fills up before the move is made, the request is held without a node and waits unprovisioned in the queue at its place. 409 REQUEST_NOT_MOVABLE for a request that ended, holds no volume on a node or is on target already; 400 NO_SUCH_NODE for a node qits-system does not know. A request also moves by itself when its step waited a minute for memory or a builder on its node while another node has room and a free place for its next step, and no step of the repository's passed at its commit: a move by itself never throws passed work away (qits-3997).
+ * Moves the request to another node (qits-3964): its work volume is purged and held anew on target (a node's name or id), else on the node with the most room, its worktrees that are not done check out again there, and its steps run from the first one whose output the volume held. A publish that passed and an image pushed are not done again. A step that runs is never stopped: the move is refused while one runs (409 STEP_RUNS), and with force it is made once that step ended, no other step starting before. A move goes only to a node that takes one more request, by the check a new request is placed by (qits-4022): 409 NO_ROOM when no other node has room and a free place, or when the node named takes no more, which force overrides; force with a node named is for a person's own sign-in or an admin agent (qits-5558), 403 for an ordinary agent, the desk or a service. If the node fills up before the move is made, the request is held without a node and waits unprovisioned in the queue at its place. 409 REQUEST_NOT_MOVABLE for a request that ended, holds no volume on a node or is on target already, and for a target that is not on the list of nodes for releases, force or not; 400 NO_SUCH_NODE for a node that is not known. A request also moves by itself when its step waited a minute for memory or a builder on its node while another node has room and a free place for its next step, and no step of the repository's passed at its commit: a move by itself never throws passed work away (qits-3997).
  */
 export const relocateReleaseRequestResource = <ThrowOnError extends boolean = false>(options: () => Options<RelocateReleaseRequestData, ThrowOnError> | undefined) => httpResource<RelocateReleaseRequestResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1351,7 +1497,7 @@ export const relocateReleaseRequestResource = <ThrowOnError extends boolean = fa
 /**
  * One page of a step run's log
  *
- * The lines of the step's log after the cursor after (none from the start), at most 1 MiB, every bearer redacted. While the step's lease has a container the page comes from qits-system (source LEASE): pass next, as it is, as the after of the next page while truncated says more is there now; a command's last page still names where its log ends so far, the after to follow it from (qits-4008). The cursor is the log's own: a byte offset for a command's log, an RFC 3339 instant for a lease's own (an image build); a client treats it as opaque (qits-3990). A step still waiting for its lease or its container answers an empty page, not an error. A publish artifacts step that waits for the release's images answers the log of the image build it waits for (qits-5234, source LEASE): one command after another (build, push), each led by a line that names it, with next image:<command>:<offset>, and after them the step's own log; between two builds the page is empty, and output that cannot be read now, is withheld or is gone is a line or an empty page. While the step runs, a read from the start answers its own log alone; once it has ended or was skipped, the page is STORED and starts with the kept logs of its image builds (at most about 1 MiB each, for 14 days), each led by the line that names it, then the step's own. An image cursor whose rest cannot be read any more is answered that log from its start. With wait (seconds, 1 to 20) an empty page of a step still waiting or running is held until the step writes lines, its container goes or the wait ends, so a reader follows the log by asking again with each next (qits-4008). Once the container is gone, or while an ended step's container cannot be asked (qits-5602), the page is the log kept when the step ended (source STORED): a step that ended with an exit code, that a person cancelled or that ran past its time limit keeps its whole log up to 8 MiB, past that its head, its error lines and its end (cut says lines were left out, each place marked by a line); a step from before qits-4008 keeps only the tail of a failure (at most 512 KiB), and any other step none. A step that ran again and whose last attempt left no log that could be read answers the log of its earlier attempt between lines that start with qits-release: and name that attempt, and after them why the last one's is missing (qits-5622). The stored log pages like a lease's: next is stored:<offset> while truncated. Its first page is answered for any after that is no stored cursor: a reader that paged the lease asks again with its last next and is answered the stored log from its start, which repeats lines it already read (qits-4003). The log of a step that was started with a secret is withheld once its step daemon restarted, for good (qits-4763): the step's kept log is answered then too (source STORED) once the step ended, though its container lives; while it runs the answer is a 503 that says so, and 410 LOG_GONE when none was kept. 404 for a step run the request does not have, 400 for an after that is no cursor of the step's log (an image build of another request too) or a wait out of range, 503 when the container cannot be asked and the step still runs or no log of it is kept. New with qits-3377.
+ * The lines of the step's log after the cursor after (none from the start), at most 1 MiB, every bearer redacted. While the step's container is there the page comes from its step daemon (source LEASE): pass next, as it is, as the after of the next page while truncated says more is there now; a command's last page still names where its log ends so far, the after to follow it from (qits-4008). The cursor is the log's own: a byte offset; a client treats it as opaque (qits-3990). A step still waiting for its memory or its container answers an empty page, not an error. A publish artifacts step that waits for the release's images answers the log of the image build it waits for (qits-5234, source LEASE): one command after another (build, push), each led by a line that names it, with next image:<command>:<offset>, and after them the step's own log; between two builds the page is empty, and output that cannot be read now, is withheld or is gone is a line or an empty page. While the step runs, a read from the start answers its own log alone; once it has ended or was skipped, the page is STORED and starts with the kept logs of its image builds (at most about 1 MiB each, for 14 days), each led by the line that names it, then the step's own. An image cursor whose rest cannot be read any more is answered that log from its start. With wait (seconds, 1 to 20) an empty page of a step still waiting or running is held until the step writes lines, its container goes or the wait ends, so a reader follows the log by asking again with each next (qits-4008). Once the container is gone, or while an ended step's container cannot be asked (qits-5602), the page is the log kept when the step ended (source STORED): a step that ended with an exit code, that a person cancelled or that ran past its time limit keeps its whole log up to 8 MiB, past that its head, its error lines and its end (cut says lines were left out, each place marked by a line); a step from before qits-4008 keeps only the tail of a failure (at most 512 KiB), and any other step none. A step that ran again and whose last attempt left no log that could be read answers the log of its earlier attempt between lines that start with qits-release: and name that attempt, and after them why the last one's is missing (qits-5622). The stored log pages the same way: next is stored:<offset> while truncated. Its first page is answered for any after that is no stored cursor: a reader that paged the live log asks again with its last next and is answered the stored log from its start, which repeats lines it already read (qits-4003). The log of a step that was started with a secret is withheld once its step daemon restarted, for good (qits-4763): the step's kept log is answered then too (source STORED) once the step ended, though its container lives; while it runs the answer is a 503 that says so, and 410 LOG_GONE when none was kept. 404 for a step run the request does not have, 400 for an after that is no cursor of the step's log (an image build of another request too) or a wait out of range, 503 when the container cannot be asked and the step still runs or no log of it is kept. New with qits-3377.
  */
 export const getReleaseRequestStepLogResource = <ThrowOnError extends boolean = false>(options: () => Options<GetReleaseRequestStepLogData, ThrowOnError> | undefined) => httpResource<GetReleaseRequestStepLogResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1556,6 +1702,36 @@ export const importSigningKeyResource = <ThrowOnError extends boolean = false>(o
 export const exportSigningKeyResource = <ThrowOnError extends boolean = false>(options: () => Options<ExportSigningKeyData, ThrowOnError> | undefined) => httpResource<ExportSigningKeyResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? exportSigningKeyRequest(opts) : undefined;
+});
+
+/**
+ * Trusted daemon release-signing public keys
+ *
+ * Non-retired Ed25519 daemon release-signing public keys (qits-6018), active key first, then remaining trusted keys newest-first. Public keys only; answered without QITS_RELEASE_SEALING_KEY.
+ */
+export const getDaemonSigningKeysResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetDaemonSigningKeysData, ThrowOnError> | undefined) => httpResource<GetDaemonSigningKeysResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getDaemonSigningKeysRequest(opts) : undefined;
+});
+
+/**
+ * Rotate the daemon release-signing key
+ *
+ * Generates a new active Ed25519 daemon release-signing keypair (qits-6018), demoting any previous active key to verify-only (trusted until retired), and publishes SigningKeyCreated. 503 sealing-key-missing without QITS_RELEASE_SEALING_KEY.
+ */
+export const rotateDaemonSigningKeyResource = <ThrowOnError extends boolean = false>(options?: () => Options<RotateDaemonSigningKeyData, ThrowOnError> | undefined) => httpResource<RotateDaemonSigningKeyResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? rotateDaemonSigningKeyRequest(opts) : undefined;
+});
+
+/**
+ * Retire a non-active daemon release-signing key
+ *
+ * Marks a non-active Ed25519 daemon release-signing key retired (qits-6018), removing it from the trusted public keys list. 409 active-signing-key if the key is currently active; 404 no-signing-key if unknown or already retired.
+ */
+export const retireDaemonSigningKeyResource = <ThrowOnError extends boolean = false>(options: () => Options<RetireDaemonSigningKeyData, ThrowOnError> | undefined) => httpResource<RetireDaemonSigningKeyResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? retireDaemonSigningKeyRequest(opts) : undefined;
 });
 
 /**

@@ -7,8 +7,11 @@ import {
 import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { client as idpClient } from '../../../api/idp/client.gen';
+import { provideHeyApiClient as provideIdpClient } from '../../../api/idp/client/client.gen';
 import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import { provideHeyApiClient } from '../../../api/workspaces/client/client.gen';
+import { ME, provideSignedInAs, SOMEBODY, SUBJECTS_URL } from '../../../../testing/adhoc';
 import {
   workspacesGoldenMaster,
   workspacesGoldenMasters,
@@ -51,6 +54,8 @@ describe('AgentName', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(workspacesClient),
+        provideIdpClient(idpClient),
+        ...provideSignedInAs(ME),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -126,6 +131,50 @@ describe('AgentName', () => {
     const { element, link } = await render(null, 'wohlben');
     expect(element.textContent).toBe('wohlben');
     expect(link()).toBeNull();
+  });
+
+  it('resolves a person UUID to their username, never "you", linked to their page with UUID tooltip', async () => {
+    const mine = await render(null, ME);
+    const theirs = await render(null, SOMEBODY.toUpperCase());
+    expect(mine.element.textContent?.trim()).toBe(ME);
+    expect(mine.link()?.getAttribute('href')).toBe(`/people/${ME}`);
+    http.expectOne(SUBJECTS_URL).flush([
+      { subject: ME, username: 'wohlben' },
+      { subject: SOMEBODY, username: 'alex' },
+    ]);
+    await settle();
+    TestBed.tick();
+    expect(mine.element.textContent?.trim()).toBe('wohlben');
+    expect(mine.link()?.getAttribute('href')).toBe(`/people/${ME}`);
+    expect(mine.link()?.closest('[title]')?.getAttribute('title')).toBe(ME);
+    expect(theirs.element.textContent?.trim()).toBe('alex');
+    expect(theirs.link()?.getAttribute('href')).toBe(`/people/${SOMEBODY.toUpperCase()}`);
+    expect(theirs.link()?.closest('[title]')?.getAttribute('title')).toBe(SOMEBODY.toUpperCase());
+  });
+
+  it('keeps the UUID as stored, still linked, when user subjects are refused', async () => {
+    const { element, link } = await render(null, ME);
+    http
+      .expectOne(SUBJECTS_URL)
+      .flush({ error: 'access_denied' }, { status: 403, statusText: 'Forbidden' });
+    await settle();
+    TestBed.tick();
+    expect(element.textContent?.trim()).toBe(ME);
+    expect(link()?.getAttribute('href')).toBe(`/people/${ME}`);
+  });
+
+  it('renders a person UUID as text without a nested link when linked is false', async () => {
+    const fixture = TestBed.createComponent(Names);
+    fixture.componentRef.setInput('names', [{ name: ME, agentId: null }]);
+    fixture.detectChanges();
+    await settle();
+    http.expectOne(SUBJECTS_URL).flush([{ subject: ME, username: 'wohlben' }]);
+    await settle();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('app-agent-name')?.textContent?.trim()).toBe('wohlben');
+    expect(element.querySelector<HTMLElement>('app-agent-name span')?.title).toBe(ME);
+    expect(element.querySelector('app-agent-name a')).toBeNull();
   });
 
   it('shows a name as text and keeps an id inside its part of the address', async () => {

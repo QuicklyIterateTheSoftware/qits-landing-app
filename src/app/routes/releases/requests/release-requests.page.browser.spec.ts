@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page } from 'vitest/browser';
 import type { ListProjectReleaseRequestsResponses } from '../../../api/release';
+import { SUBJECTS_URL } from '../../../../testing/adhoc';
 import { answerActingAgents } from '../../../../testing/browser/acting-agents';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import {
@@ -200,6 +201,24 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     expect(fired()).toEqual(['open-acting-agent:agent']);
     expect(TestBed.inject(Router).url).toBe(href);
     expect(href).toMatch(/^\/agents\/[0-9a-f-]+$/);
+  });
+
+  it('open-acting-person person: the name of a person who asked opens their page', async () => {
+    const people = await goldenMaster<{ subject: string; username: string }[]>(
+      'an admin signed in to the CLI',
+      'listUserSubjects',
+      'qits-idp',
+    );
+    const [person] = people;
+    const opened = await render('by person');
+    http.expectOne(SUBJECTS_URL).flush(people);
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    const link = view.getByRole('link', { name: person.username, exact: true });
+    await link.click();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-acting-person:person']);
+    expect(TestBed.inject(Router).url).toBe(`/people/${person.subject}`);
   });
 
   // Where an open request runs and what it does there (qits-3961, the service's `placement`):

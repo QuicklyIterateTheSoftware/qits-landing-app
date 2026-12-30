@@ -39,6 +39,7 @@ export type RoutePath =
   | 'nodes/:node'
   | 'orchestrator'
   | 'orchestrator/processes/:kind'
+  | 'people/:userId'
   | 'projects'
   | 'projects/:slug'
   | 'projects/:slug/components'
