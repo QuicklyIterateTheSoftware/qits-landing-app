@@ -42,8 +42,19 @@ import {
   readForbidden,
   TERMINAL_FORBIDDEN,
 } from '$core/nodes/nodes-refusals';
-import type { ServiceDetails, ServiceTaskEntry, SwarmState } from '$core/nodes/nodes.consumes';
-import { OPEN_NODE_TERMINAL, SERVICE_READ, SWARM_STATES } from '$core/nodes/nodes.operations';
+import type {
+  ServiceDetails,
+  ServiceLogLineEntry,
+  ServiceLogsAnswer,
+  ServiceTaskEntry,
+  SwarmState,
+} from '$core/nodes/nodes.consumes';
+import {
+  OPEN_NODE_TERMINAL,
+  SERVICE_LOGS,
+  SERVICE_READ,
+  SWARM_STATES,
+} from '$core/nodes/nodes.operations';
 import { pollServices } from '$core/nodes/poll-services';
 import { utcMinute } from '$core/projects/release-requests';
 import { loadState } from '$core/resources/load-state';
@@ -57,6 +68,13 @@ import { Chip } from '$ui/components/chip/chip';
 import { JsonBlock } from '$ui/components/json-block/json-block';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner } from '$ui/components/spinner/spinner';
+
+/** Which task's logs are open, or all running tasks. */
+type LogScope =
+  { readonly kind: 'all' } | { readonly kind: 'task'; readonly task: ServiceTaskEntry };
+
+/** Control characters a terminal acts on and a page cannot show. */
+const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g;
 
 /** The derived marks of the page's values. */
 const marks = {
@@ -80,6 +98,10 @@ const marks = {
   end: { derived: ['exitCode', 'outOfMemory'] },
   taskSince: { derived: ['since'] },
   taskTerminal: { derived: ['state', 'node.target', 'container'] },
+  logTaskProblem: { derived: ['slot', 'node.target', 'node.hostname', 'problem'] },
+  logAt: { derived: ['at'] },
+  logTask: { derived: ['slot', 'node'] },
+  logText: { derived: ['text'] },
 } as const;
 
 /**
@@ -297,7 +319,21 @@ const marks = {
                 </section>
 
                 <section aria-labelledby="tasks-heading">
-                  <h2 id="tasks-heading" class="m-0 text-base font-semibold">Tasks</h2>
+                  <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
+                    <h2 id="tasks-heading" class="m-0 text-base font-semibold">Tasks</h2>
+                    @if (shown.tasks?.length) {
+                      <button
+                        type="button"
+                        [class]="actionButton"
+                        [attr.aria-expanded]="logScope()?.kind === 'all'"
+                        aria-label="Logs of all running tasks"
+                        data-all-logs
+                        (click)="toggleAllLogs()"
+                      >
+                        Logs
+                      </button>
+                    }
+                  </div>
                   <p class="mt-0 mb-2 text-sm text-fg-soft">
                     Each task is one running copy of the program. Those that ended last are listed
                     too.
@@ -323,7 +359,7 @@ const marks = {
                             <th scope="col" class="py-1.5 pr-3 font-semibold">Since</th>
                             <th scope="col" class="py-1.5 pr-3 font-semibold">Ended</th>
                             <th scope="col" class="py-1.5 font-semibold">
-                              <span class="sr-only">Terminal</span>
+                              <span class="sr-only">Actions</span>
                             </th>
                           </tr>
                         </thead>
@@ -407,10 +443,20 @@ const marks = {
                                 [fieldOf]="task"
                                 [qitsField]="marks.taskTerminal"
                               >
+                                <button
+                                  type="button"
+                                  [class]="actionButton"
+                                  [attr.aria-expanded]="isTaskLogsOpen(task)"
+                                  [attr.aria-label]="'Logs of task ' + task.slot"
+                                  data-task-logs
+                                  (click)="toggleTaskLogs(task)"
+                                >
+                                  Logs
+                                </button>
                                 @if (canShell(task)) {
                                   <button
                                     type="button"
-                                    [class]="terminalButton"
+                                    [class]="actionButton"
                                     [disabled]="terminalBusy() !== null"
                                     [qitsTriggers]="[
                                       openingTerminal.terminal,
@@ -423,7 +469,7 @@ const marks = {
                                   </button>
                                   <button
                                     type="button"
-                                    [class]="terminalButton"
+                                    [class]="actionButton"
                                     [disabled]="terminalBusy() !== null"
                                     [qitsTriggers]="[
                                       openingTerminal.terminal,
@@ -450,6 +496,146 @@ const marks = {
                     >
                       It has no task now.
                     </p>
+                  }
+                  @if (logScope(); as scope) {
+                    <section
+                      class="mt-4 rounded-md border border-line p-3"
+                      aria-labelledby="service-logs-heading"
+                      data-service-logs
+                    >
+                      <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                        <h3
+                          id="service-logs-heading"
+                          class="m-0 text-sm font-semibold wrap-anywhere"
+                          data-logs-heading
+                        >
+                          {{ logHeading(scope) }}
+                        </h3>
+                        <div class="flex flex-wrap items-center gap-1">
+                          <button
+                            type="button"
+                            [class]="actionButton"
+                            [disabled]="logsState() === 'loading'"
+                            data-logs-refresh
+                            (click)="logs.reload()"
+                          >
+                            Refresh
+                          </button>
+                          <button
+                            type="button"
+                            [class]="actionButton"
+                            data-logs-close
+                            (click)="closeLogs()"
+                          >
+                            Close
+                          </button>
+                        </div>
+                      </div>
+                      @if (logsState() === 'loading') {
+                        <p class="mt-0 mb-2 text-xs text-fg-soft" role="status" data-logs-loading>
+                          Asking the swarm manager for the end of the log — this may take up to 20
+                          s.
+                        </p>
+                      }
+                      <ui-load-failure
+                        [message]="logsError()"
+                        [class.hidden]="logsState() !== 'error'"
+                        data-logs-error
+                        (retry)="logs.reload()"
+                      />
+                      <ui-spinner
+                        [state]="logsState()"
+                        class="min-h-12"
+                        [class.hidden]="logsState() === 'error'"
+                      >
+                        @if (logsAnswer(); as answer) {
+                          <div [qitsEntity]="answer" entityKey="problem" [entitySource]="logs">
+                            @if (answer.problem) {
+                              <p
+                                class="mt-0 mb-2 text-sm wrap-anywhere text-danger"
+                                role="status"
+                                [fieldOf]="answer"
+                                qitsField="problem"
+                                data-logs-problem
+                              >
+                                {{ answer.problem }}
+                              </p>
+                            }
+                            @if (taskLogProblems().length) {
+                              <ul
+                                class="mt-0 mb-2 list-none space-y-1 p-0 text-sm"
+                                aria-label="Task log problems"
+                                data-logs-task-problems
+                              >
+                                @for (task of taskLogProblems(); track task.id) {
+                                  <li
+                                    class="wrap-anywhere text-danger"
+                                    [qitsEntity]="task"
+                                    entityKey="id"
+                                    [entitySource]="logs"
+                                    [fieldOf]="task"
+                                    [qitsField]="marks.logTaskProblem"
+                                    [attr.data-logs-task-problem]="task.id"
+                                  >
+                                    {{ taskLogProblemText(task) }}
+                                  </li>
+                                }
+                              </ul>
+                            }
+                            @if (answer.lines.length) {
+                              <div
+                                class="max-h-[32rem] overflow-auto rounded bg-surface-muted p-2 font-mono text-xs text-fg"
+                                tabindex="0"
+                                role="region"
+                                aria-label="Service logs"
+                                data-logs-lines
+                              >
+                                @for (line of answer.lines; track $index) {
+                                  <div
+                                    class="leading-5 wrap-anywhere whitespace-pre-wrap"
+                                    [qitsEntity]="line"
+                                    entityKey="task"
+                                    [entitySource]="logs"
+                                    [class.text-danger]="line.stream === 'stderr'"
+                                    [attr.data-log-stream]="line.stream"
+                                  >
+                                    <span
+                                      class="mr-2 text-fg-muted select-none"
+                                      [fieldOf]="line"
+                                      [qitsField]="marks.logAt"
+                                      >{{ logTime(line.at) }}</span
+                                    >
+                                    @if (scope.kind === 'all') {
+                                      <span
+                                        class="mr-2 text-fg-soft select-none"
+                                        [fieldOf]="line"
+                                        [qitsField]="marks.logTask"
+                                        >{{ logTaskLabel(line) }}</span
+                                      >
+                                    }
+                                    @if (line.stream === 'stderr') {
+                                      <span
+                                        class="mr-2 font-semibold text-danger select-none"
+                                        [fieldOf]="line"
+                                        qitsField="stream"
+                                        >stderr</span
+                                      >
+                                    }
+                                    <span [fieldOf]="line" [qitsField]="marks.logText">{{
+                                      cleanLogText(line.text)
+                                    }}</span>
+                                  </div>
+                                }
+                              </div>
+                            } @else if (!answer.problem && !taskLogProblems().length) {
+                              <p class="m-0 text-sm text-fg-muted" data-logs-empty>
+                                No log lines were written yet.
+                              </p>
+                            }
+                          </div>
+                        }
+                      </ui-spinner>
+                    </section>
                   }
                 </section>
 
@@ -570,8 +756,10 @@ export class NodeServicePage {
   private readonly opening = qitsMutation(OPEN_NODE_TERMINAL);
   protected readonly terminalBusy = signal<string | null>(null);
   protected readonly terminalRefusal = signal<string | null>(null);
-  protected readonly terminalButton =
-    'mr-1 cursor-pointer rounded-md border border-line bg-surface px-2 py-0.5 text-xs font-semibold text-fg-soft hover:bg-surface-muted disabled:cursor-default disabled:opacity-60';
+  protected readonly actionButton =
+    'mr-1 cursor-pointer rounded-md border border-line bg-surface px-2 py-0.5 text-xs font-semibold text-fg-soft hover:bg-surface-muted disabled:cursor-default disabled:opacity-60 aria-expanded:bg-accent-soft aria-expanded:text-fg';
+
+  protected readonly logScope = signal<LogScope | null>(null);
 
   private readonly params = toSignal(this.route.paramMap, {
     initialValue: this.route.snapshot.paramMap,
@@ -591,6 +779,28 @@ export class NodeServicePage {
     SWARM_STATES,
     () => (this.browser ? {} : undefined),
     this.live,
+  );
+  /** Running service logs, read only on demand when the log panel is open (nodes-76). */
+  protected readonly logs = qitsResource(SERVICE_LOGS, () => {
+    const service = this.id();
+    const scope = this.logScope();
+    if (!this.browser || !service || !scope) return undefined;
+    return scope.kind === 'task'
+      ? { path: { service }, query: { task: scope.task.id } }
+      : { path: { service } };
+  });
+
+  protected readonly logsAnswer = computed((): ServiceLogsAnswer | undefined =>
+    this.logs.hasValue() ? this.logs.value() : undefined,
+  );
+  protected readonly logsState = computed(() => loadState(this.logs));
+  protected readonly logsError = computed(() =>
+    this.logs.status() === 'error'
+      ? nodesRefusal(this.logs.error(), READ_FORBIDDEN)
+      : 'The service logs could not be read.',
+  );
+  protected readonly taskLogProblems = computed(() =>
+    (this.logsAnswer()?.tasks ?? []).filter((task) => !!task.problem),
   );
 
   protected readonly service = computed((): ServiceDetails | undefined =>
@@ -650,6 +860,52 @@ export class NodeServicePage {
 
   protected canShell(task: ServiceTaskEntry): boolean {
     return task.state === 'running' && !!task.node?.target && !!task.container;
+  }
+
+  protected isTaskLogsOpen(task: ServiceTaskEntry): boolean {
+    const scope = this.logScope();
+    return scope?.kind === 'task' && scope.task.id === task.id;
+  }
+
+  protected toggleAllLogs(): void {
+    this.logScope.set(this.logScope()?.kind === 'all' ? null : { kind: 'all' });
+  }
+
+  protected toggleTaskLogs(task: ServiceTaskEntry): void {
+    this.logScope.set(this.isTaskLogsOpen(task) ? null : { kind: 'task', task });
+  }
+
+  protected closeLogs(): void {
+    this.logScope.set(null);
+  }
+
+  protected logHeading(scope: LogScope): string {
+    if (scope.kind === 'all') return 'Logs — all running tasks';
+    const node = this.place(scope.task.node);
+    return node && node !== NOTHING
+      ? `Logs — Task slot ${scope.task.slot} on ${node}`
+      : `Logs — Task slot ${scope.task.slot}`;
+  }
+
+  protected logTime(at: string): string {
+    const parsed = new Date(at);
+    return Number.isNaN(parsed.getTime())
+      ? at
+      : parsed.toISOString().slice(0, 19).replace('T', ' ');
+  }
+
+  protected logTaskLabel(line: ServiceLogLineEntry): string {
+    return line.node ? `#${line.slot} ${line.node}` : `#${line.slot}`;
+  }
+
+  protected taskLogProblemText(task: ServiceLogsAnswer['tasks'][number]): string {
+    const node = this.place(task.node);
+    const where = node && node !== NOTHING ? ` (${node})` : '';
+    return `Task ${task.slot}${where}: ${task.problem}`;
+  }
+
+  protected cleanLogText(text: string): string {
+    return text.replace(/\r\n?/g, '\n').replace(CONTROL, '');
   }
 
   protected async openShell(task: ServiceTaskEntry, shell: 'bash' | 'sh'): Promise<void> {

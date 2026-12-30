@@ -23569,6 +23569,929 @@
         "references": {
           "qits-call": {
             "app": "nodes-control-goservice",
+            "operationId": "getServiceLogs"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-service-logs",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node-service-logs: getServiceLogs",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a healthy service in a swarm that is away, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "service": "00000000-0000-4000-8000-000000000001",
+            "swarm": "laptop"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/services/${service}/logs",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/services/00000000-0000-4000-8000-000000000001/logs$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/services/00000000-0000-4000-8000-000000000001/logs"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "node-away",
+            "message": "the acting manager of the swarm cannot be asked now: its agent has not called for a minute, or there is none"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 503
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "getServiceLogs"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-service-logs",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node-service-logs: getServiceLogs",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a healthy service whose manager answers about logs, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "service": "00000000-0000-4000-8000-000000000001",
+            "swarm": "laptop"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/services/${service}/logs",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/services/00000000-0000-4000-8000-000000000001/logs$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/services/00000000-0000-4000-8000-000000000001/logs"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "lines": [
+              {
+                "at": "2026-01-01T00:00:00Z",
+                "node": "laptop",
+                "slot": 1,
+                "stream": "stdout",
+                "task": "t1k9m3c7r5b8n4d6f0ghw2x5y",
+                "text": "listening on :8080"
+              },
+              {
+                "at": "2026-01-01T00:00:00Z",
+                "node": "laptop",
+                "slot": 1,
+                "stream": "stdout",
+                "task": "t1k9m3c7r5b8n4d6f0ghw2x5y",
+                "text": "listening on :8080"
+              }
+            ],
+            "problem": null,
+            "tasks": [
+              {
+                "id": "t1k9m3c7r5b8n4d6f0ghw2x5y",
+                "node": {
+                  "hostname": "laptop.example.org",
+                  "target": "laptop"
+                },
+                "problem": null,
+                "slot": 1,
+                "state": "running"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.lines": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.lines[*].at": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                },
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.lines[*].node": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lines[*].slot": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lines[*].stream": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lines[*].task": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lines[*].text": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.tasks": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.tasks[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.tasks[*].node.hostname": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.tasks[*].node.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.tasks[*].slot": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.tasks[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "getServiceLogs"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-service-logs",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node-service-logs: getServiceLogs",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a healthy service whose manager does not answer about logs, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "service": "00000000-0000-4000-8000-000000000001",
+            "swarm": "laptop"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/services/${service}/logs",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/services/00000000-0000-4000-8000-000000000001/logs$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/services/00000000-0000-4000-8000-000000000001/logs"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "no-answer",
+            "message": "the node has not answered in time: try again"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 504
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "getServiceLogs"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-service-logs",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node-service-logs: getServiceLogs",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a healthy service whose manager has an older agent, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "service": "00000000-0000-4000-8000-000000000001",
+            "swarm": "laptop"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/services/${service}/logs",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/services/00000000-0000-4000-8000-000000000001/logs$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/services/00000000-0000-4000-8000-000000000001/logs"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "agent-too-old",
+            "message": "the agent of the swarm's acting manager cannot read service logs yet: ask again when it is updated"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "getServiceLogs"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-service-logs",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node-service-logs: getServiceLogs",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a service that was removed, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "service": "00000000-0000-4000-8000-000000000001",
+            "swarm": "laptop"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/services/${service}/logs",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/services/00000000-0000-4000-8000-000000000001/logs$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/services/00000000-0000-4000-8000-000000000001/logs"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "ended",
+            "message": "the service with this id is being removed or handed back: after a removal take a new id"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "getServiceLogs"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-service-logs",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node-service-logs: getServiceLogs",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such service, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "service": "00000000-0000-4000-8000-000000000001",
+            "swarm": "laptop"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/services/${service}/logs",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/services/00000000-0000-4000-8000-000000000001/logs$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/services/00000000-0000-4000-8000-000000000001/logs"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-service",
+            "message": "no such service: nobody requested it, or it was removed or handed back and is gone"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "getServiceLogs"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-node-service-logs",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-node-service-logs: getServiceLogs",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "services, asked by somebody without a role",
+          "params": {
+            "authorization": "Bearer contract-no-role",
+            "node": "laptop",
+            "service": "00000000-0000-4000-8000-000000000001",
+            "swarm": "laptop"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/services/${service}/logs",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-no-role"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/services/00000000-0000-4000-8000-000000000001/logs$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/services/00000000-0000-4000-8000-000000000001/logs"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
             "operationId": "listServiceResults"
           },
           "qits-trigger": {

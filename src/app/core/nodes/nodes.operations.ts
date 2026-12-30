@@ -20,6 +20,7 @@ import {
   getNodeMaintenance,
   getNodeMirror,
   getService,
+  getServiceLogs,
   getTerminal,
   giveUpContainer,
   listAllotments,
@@ -103,6 +104,7 @@ import {
   READ_NODE_MIRROR,
   READ_NODE_TERMINAL,
   READ_SERVICE,
+  READ_SERVICE_LOGS,
   REMOVED_DEVICE,
   REMOVED_ORPHAN,
   REQUESTED_SWITCH,
@@ -606,6 +608,21 @@ export const SERVICE_RESULTS = qitsOperation({
   method: 'GET',
   call: listServiceResults,
   consumes: LIST_SERVICE_RESULTS,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * The end of the log of a running swarm service, from each active task or one `?task=`
+ * (`GET /nodes/api/services/{service}/logs`, nodes-76). Asks the acting manager and may take up to
+ * 20 s; 400 `invalid-request`, 403, 404 `unknown-service`, 409 `ended` / `agent-too-old`, 503
+ * `node-away`, 504 `no-answer`.
+ */
+export const SERVICE_LOGS = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'getServiceLogs',
+  method: 'GET',
+  call: getServiceLogs,
+  consumes: READ_SERVICE_LOGS,
   errorConsumes: NODES_REFUSAL,
 });
 

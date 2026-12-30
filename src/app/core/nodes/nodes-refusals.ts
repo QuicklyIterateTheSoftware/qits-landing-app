@@ -37,8 +37,16 @@ export function nodesRefusal(error: unknown, forbidden: string = EDIT_FORBIDDEN)
       return 'This container is gone: nobody requested it, or it was given up and is gone.';
     case 'unknown-orphan':
       return 'This orphan is gone already.';
+    case 'unknown-service':
+      return message
+        ? capitalized(message)
+        : 'This service is gone: nobody requested it, or it was removed or handed back and is gone.';
     case 'ended':
-      return 'This container was given up; its consumer has to request a new one.';
+      return message
+        ? capitalized(message)
+        : 'This container was given up; its consumer has to request a new one.';
+    case 'no-answer':
+      return message ? capitalized(message) : 'The node has not answered in time: try again.';
     case 'no-space':
       // nodes-control's own words: "no space available: … the most that a fitting node has free is …".
       return message ? capitalized(message) : 'No space available: no node has the memory now.';

@@ -2736,6 +2736,38 @@ export type ReportedFailedTask = {
     log: string | null;
 };
 
+export type ReportedServiceLogLine = {
+    at: string;
+    task: string;
+    slot: number;
+    nodeId: string | null;
+    stream: ContainerLogStream;
+    /**
+     * One line. A longer one is cut after 16 KiB.
+     */
+    text: string;
+};
+
+export type ReportedServiceLogs = {
+    tasks: Array<ReportedServiceLogTask>;
+    lines: Array<ReportedServiceLogLine>;
+    /**
+     * Why no logs could be read at all, for people.
+     */
+    problem: string | null;
+};
+
+export type ReportedServiceLogTask = {
+    id: string;
+    slot: number;
+    nodeId: string | null;
+    state: string;
+    /**
+     * Why the log of this task could not be read, for people.
+     */
+    problem: string | null;
+};
+
 /**
  * Both at one moment, and without the files that Linux only keeps in memory.
  */
@@ -3735,6 +3767,66 @@ export type ServiceQuestion = {
     service: WantedService;
 };
 
+export type ServiceLogLine = {
+    at: string;
+    /**
+     * The Swarm task ID.
+     */
+    task: string;
+    slot: number;
+    /**
+     * Display label of the node: target name if known, else hostname, else swarm node ID.
+     */
+    node: string | null;
+    stream: ContainerLogStream;
+    /**
+     * One line. A longer one is cut after 16 KiB.
+     */
+    text: string;
+};
+
+/**
+ * Somebody waits for the end of the log of a swarm service. The agent answers with putAgentServiceLogs.
+ */
+export type ServiceLogQuestion = {
+    id: string;
+    service: string;
+    /**
+     * One Swarm task ID, or null for the active tasks of the service.
+     */
+    task: string | null;
+    limit: number;
+};
+
+export type ServiceLogs = {
+    /**
+     * Each queried task, in slot and newest-first order.
+     */
+    tasks: Array<ServiceLogTask>;
+    /**
+     * The oldest first, across all queried tasks.
+     */
+    lines: Array<ServiceLogLine>;
+    /**
+     * Why no logs could be read at all, for people.
+     */
+    problem: string | null;
+};
+
+export type ServiceLogTask = {
+    id: string;
+    slot: number;
+    /**
+     * The machine of the swarm that the task runs on. Null when Swarm does not name one.
+     */
+    node: ServiceTaskNode | null;
+    state: string;
+    /**
+     * Why the log of this task could not be read, for people.
+     */
+    problem: string | null;
+};
+
 export type ServiceResult = {
     generation: number;
     operation: ServiceOperation;
@@ -4202,7 +4294,7 @@ export type Swarm = {
      */
     upstreamDns: Array<string>;
     /**
-     * What the agent of the acting manager can do with services beyond its first version, by name: compare (compareService), existing-secret (a secret file without content), healthy-since and image-here (the fields of the result; and a version is made from an image that the node has when the registry does not give it), live (live of a service, and changedAt of a node). Agents are updated one after the other, so an entry can be missing for a while. Then healthySince and imageLocal say nothing.
+     * What the agent of the acting manager can do with services beyond its first version, by name: compare (compareService), existing-secret (a secret file without content), healthy-since and image-here (the fields of the result; and a version is made from an image that the node has when the registry does not give it), live (live of a service, and changedAt of a node), service-logs (getServiceLogs). Agents are updated one after the other, so an entry can be missing for a while. Then healthySince and imageLocal say nothing.
      */
     abilities: Array<string>;
     /**
@@ -4515,6 +4607,10 @@ export type WantedList = {
     services: Array<WantedService>;
     removals: Array<WantedRemoval>;
     logs: Array<LogQuestion>;
+    /**
+     * Questions about the logs of swarm services that somebody waits for. Only for an agent that has the ability service-logs. Left out: none.
+     */
+    serviceLogs?: Array<ServiceLogQuestion>;
     /**
      * Definitions that somebody waits to have compared. Only for an agent that has the ability compare. Left out: none.
      */
@@ -8237,6 +8333,69 @@ export type ListServiceResultsResponses = {
 
 export type ListServiceResultsResponse = ListServiceResultsResponses[keyof ListServiceResultsResponses];
 
+export type GetServiceLogsData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        service: string;
+    };
+    query?: {
+        /**
+         * One Swarm task ID. When omitted, reads the end of the log of each active task of the service.
+         */
+        task?: string;
+        /**
+         * How many lines at most from the end of each task's log, 1 to 200. 200 when left out.
+         */
+        limit?: number;
+    };
+    url: '/nodes/api/services/{service}/logs';
+};
+
+export type GetServiceLogsErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-service: none has this id, or it was removed or handed back and is gone
+     */
+    404: Problem;
+    /**
+     * ended: the service is being removed or handed back; agent-too-old: the acting manager cannot read service logs yet
+     */
+    409: Problem;
+    /**
+     * node-away: there is no acting manager, nothing new came from it for 60 s, or its Swarm does not answer
+     */
+    503: Problem;
+    /**
+     * no-answer: the acting manager has not answered in time
+     */
+    504: Problem;
+};
+
+export type GetServiceLogsError = GetServiceLogsErrors[keyof GetServiceLogsErrors];
+
+export type GetServiceLogsResponses = {
+    /**
+     * The end of the log, the oldest line first
+     */
+    200: ServiceLogs;
+};
+
+export type GetServiceLogsResponse = GetServiceLogsResponses[keyof GetServiceLogsResponses];
+
 export type RestartServiceData = {
     body?: ServiceRestart;
     path: {
@@ -8946,6 +9105,54 @@ export type PutAgentServiceComparisonResponses = {
 };
 
 export type PutAgentServiceComparisonResponse = PutAgentServiceComparisonResponses[keyof PutAgentServiceComparisonResponses];
+
+export type PutAgentServiceLogsData = {
+    body: ReportedServiceLogs;
+    headers: {
+        /**
+         * The agent's signed token, a JWT with EdDSA (docs/contract.md). It works once.
+         */
+        'Nodes-Agent-Token': string;
+    };
+    path: {
+        /**
+         * The id of the question in the wanted list.
+         */
+        question: string;
+    };
+    query?: never;
+    url: '/nodes/api/agent/service-logs/{question}';
+};
+
+export type PutAgentServiceLogsErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * agent-refused: no such node, or not its signature; clock-skew, with serverTime; or token-replayed
+     */
+    401: Problem;
+    /**
+     * unknown-question: nobody waits for it any more
+     */
+    404: Problem;
+    /**
+     * rate-limited: too many calls, try again after Retry-After
+     */
+    429: Problem;
+};
+
+export type PutAgentServiceLogsError = PutAgentServiceLogsErrors[keyof PutAgentServiceLogsErrors];
+
+export type PutAgentServiceLogsResponses = {
+    /**
+     * Whoever asked gets it
+     */
+    204: void;
+};
+
+export type PutAgentServiceLogsResponse = PutAgentServiceLogsResponses[keyof PutAgentServiceLogsResponses];
 
 export type PutAgentContainerLogsData = {
     body: ContainerLogs;

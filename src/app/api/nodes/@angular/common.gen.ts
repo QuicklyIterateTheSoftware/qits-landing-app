@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AcceptSuggestionData, AcceptSuggestionResponse, AddMaintenanceScheduleData, AddMaintenanceScheduleResponse, AskAgentUpdateData, AskAgentUpdateResponse, AskOwnAgentUpdateData, AskOwnAgentUpdateResponse, CloseTerminalData, CloseTerminalResponse, CompareServiceData, CompareServiceResponse, CreateDeviceData, CreateDeviceResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, DeleteAllotmentData, DeleteAllotmentResponse, DeleteDeviceEntranceData, DeleteDeviceEntranceResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DeleteMirrorResetData, DeleteMirrorResetResponse, DeleteShareData, DeleteShareResponse, DeleteUsableMemoryData, DeleteUsableMemoryResponse, DismissSuggestionData, DismissSuggestionResponse, EndNodeMaintenanceData, EndNodeMaintenanceResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetDeviceConnectionData, GetDeviceConnectionResponse, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceResponse, GetDeviceResponse, GetJoinScriptData, GetNodeCleanupData, GetNodeCleanupResponse, GetNodeData, GetNodeMaintenanceData, GetNodeMaintenanceResponse, GetNodeMirrorData, GetNodeMirrorResponse, GetNodeResponse, GetServiceData, GetServiceResponse, GetTerminalData, GetTerminalResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListAllotmentsData, ListAllotmentsResponse, ListCleanupsData, ListCleanupsResponse, ListContainersData, ListContainersResponse, ListDevicesData, ListDevicesResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListImagePinsData, ListImagePinsResponse, ListMaintenanceSchedulesData, ListMaintenanceSchedulesResponse, ListMirrorsData, ListMirrorsResponse, ListNamesData, ListNamesResponse, ListNodeConfigsData, ListNodeConfigsResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodeSecretsData, ListNodeSecretsResponse, ListNodesResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSharesData, ListSharesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, ListTerminalsData, ListTerminalsResponse, OpenAgentTerminalData, OpenAgentTerminalResponse, OpenTerminalData, OpenTerminalResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceComparisonData, PutAgentServiceComparisonResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAllotmentData, PutAllotmentResponse, PutAllotmentsStateData, PutAllotmentsStateResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDeviceEntranceData, PutDeviceEntranceResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutNodeMaintenanceData, PutNodeMaintenanceResponse, PutNodeMirrorData, PutNodeMirrorResponse, PutProxyData, PutProxyResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutShareData, PutShareResponse, PutShareUploadLimitData, PutShareUploadLimitResponse, PutShareUseData, PutShareUseResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, PutUsableMemoryData, PutUsableMemoryResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveDeviceData, RemoveDeviceResponse, RemoveMaintenanceScheduleData, RemoveMaintenanceScheduleResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, ResetNodeMirrorData, ResetNodeMirrorResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, RollBackServiceData, RollBackServiceResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, StreamLiveData, StreamLiveResponse, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionResponse, AddMaintenanceScheduleData, AddMaintenanceScheduleResponse, AskAgentUpdateData, AskAgentUpdateResponse, AskOwnAgentUpdateData, AskOwnAgentUpdateResponse, CloseTerminalData, CloseTerminalResponse, CompareServiceData, CompareServiceResponse, CreateDeviceData, CreateDeviceResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, DeleteAllotmentData, DeleteAllotmentResponse, DeleteDeviceEntranceData, DeleteDeviceEntranceResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DeleteMirrorResetData, DeleteMirrorResetResponse, DeleteShareData, DeleteShareResponse, DeleteUsableMemoryData, DeleteUsableMemoryResponse, DismissSuggestionData, DismissSuggestionResponse, EndNodeMaintenanceData, EndNodeMaintenanceResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetDeviceConnectionData, GetDeviceConnectionResponse, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceResponse, GetDeviceResponse, GetJoinScriptData, GetNodeCleanupData, GetNodeCleanupResponse, GetNodeData, GetNodeMaintenanceData, GetNodeMaintenanceResponse, GetNodeMirrorData, GetNodeMirrorResponse, GetNodeResponse, GetServiceData, GetServiceLogsData, GetServiceLogsResponse, GetServiceResponse, GetTerminalData, GetTerminalResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListAllotmentsData, ListAllotmentsResponse, ListCleanupsData, ListCleanupsResponse, ListContainersData, ListContainersResponse, ListDevicesData, ListDevicesResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListImagePinsData, ListImagePinsResponse, ListMaintenanceSchedulesData, ListMaintenanceSchedulesResponse, ListMirrorsData, ListMirrorsResponse, ListNamesData, ListNamesResponse, ListNodeConfigsData, ListNodeConfigsResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodeSecretsData, ListNodeSecretsResponse, ListNodesResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSharesData, ListSharesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, ListTerminalsData, ListTerminalsResponse, OpenAgentTerminalData, OpenAgentTerminalResponse, OpenTerminalData, OpenTerminalResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceComparisonData, PutAgentServiceComparisonResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAgentServiceLogsData, PutAgentServiceLogsResponse, PutAllotmentData, PutAllotmentResponse, PutAllotmentsStateData, PutAllotmentsStateResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDeviceEntranceData, PutDeviceEntranceResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutNodeMaintenanceData, PutNodeMaintenanceResponse, PutNodeMirrorData, PutNodeMirrorResponse, PutProxyData, PutProxyResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutShareData, PutShareResponse, PutShareUploadLimitData, PutShareUploadLimitResponse, PutShareUseData, PutShareUseResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, PutUsableMemoryData, PutUsableMemoryResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveDeviceData, RemoveDeviceResponse, RemoveMaintenanceScheduleData, RemoveMaintenanceScheduleResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, ResetNodeMirrorData, ResetNodeMirrorResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, RollBackServiceData, RollBackServiceResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, StreamLiveData, StreamLiveResponse, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
 
 /**
  * The agent that was built with this service, for a machine that joins
@@ -992,7 +992,7 @@ export const getServiceRequest = <ThrowOnError extends boolean = false>(options:
 /**
  * Request a service
  *
- * The caller chooses the id, so the same call can be made again after a lost answer: it changes nothing, also when the version has failed. Another registryLogin alone makes no other request, another deployment does. A deployment whose definition has a result other than pending is not tried again, whatever else the request says: the answer is the service as it is, and results?deployment= has the result. Only one that was healthy is taken again while the newest definition is failed. The definition is complete: what it does not state, the service has no longer after the update. Swarm replaces one task after the other, and puts the version before back when the new one does not get healthy. The result says what came of it.
+ * The caller chooses the id, so the same call can be made again after a lost answer: it changes nothing, also when the version has failed. Another registryLogin alone makes no other request, another deployment does. The definition is complete: what it does not state, the service has no longer after the update. Swarm replaces one task after the other, and puts the version before back when the new one does not get healthy. The result says what came of it.
  */
 export const putServiceRequest = <ThrowOnError extends boolean = false>(options: Options<PutServiceData, ThrowOnError>): HttpRequest<PutServiceResponse> => (options?.client ?? client).requestOptions<PutServiceResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1010,6 +1010,18 @@ export const listServiceResultsRequest = <ThrowOnError extends boolean = false>(
     responseStyle: 'data',
     method: 'GET',
     url: '/nodes/api/services/{service}/results',
+    ...options
+});
+
+/**
+ * The end of the log of a running swarm service
+ *
+ * The acting manager of the swarm is asked for the end of the log of the service's tasks, on whatever node of the swarm they run, which takes up to 20 seconds. Without task it reads each active task of the service.
+ */
+export const getServiceLogsRequest = <ThrowOnError extends boolean = false>(options: Options<GetServiceLogsData, ThrowOnError>): HttpRequest<GetServiceLogsResponse> => (options?.client ?? client).requestOptions<GetServiceLogsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/services/{service}/logs',
     ...options
 });
 
@@ -1196,6 +1208,18 @@ export const putAgentServiceComparisonRequest = <ThrowOnError extends boolean = 
     responseStyle: 'data',
     method: 'PUT',
     url: '/nodes/api/agent/service-comparisons/{question}',
+    ...options
+});
+
+/**
+ * The answer to a question about service logs
+ *
+ * At most 1 MiB.
+ */
+export const putAgentServiceLogsRequest = <ThrowOnError extends boolean = false>(options: Options<PutAgentServiceLogsData, ThrowOnError>): HttpRequest<PutAgentServiceLogsResponse> => (options?.client ?? client).requestOptions<PutAgentServiceLogsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/agent/service-logs/{question}',
     ...options
 });
 
@@ -2039,7 +2063,7 @@ export const getServiceResource = <ThrowOnError extends boolean = false>(options
 /**
  * Request a service
  *
- * The caller chooses the id, so the same call can be made again after a lost answer: it changes nothing, also when the version has failed. Another registryLogin alone makes no other request, another deployment does. A deployment whose definition has a result other than pending is not tried again, whatever else the request says: the answer is the service as it is, and results?deployment= has the result. Only one that was healthy is taken again while the newest definition is failed. The definition is complete: what it does not state, the service has no longer after the update. Swarm replaces one task after the other, and puts the version before back when the new one does not get healthy. The result says what came of it.
+ * The caller chooses the id, so the same call can be made again after a lost answer: it changes nothing, also when the version has failed. Another registryLogin alone makes no other request, another deployment does. The definition is complete: what it does not state, the service has no longer after the update. Swarm replaces one task after the other, and puts the version before back when the new one does not get healthy. The result says what came of it.
  */
 export const putServiceResource = <ThrowOnError extends boolean = false>(options: () => Options<PutServiceData, ThrowOnError> | undefined) => httpResource<PutServiceResponse>(() => {
     const opts = options ? options() : undefined;
@@ -2054,6 +2078,16 @@ export const putServiceResource = <ThrowOnError extends boolean = false>(options
 export const listServiceResultsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListServiceResultsData, ThrowOnError> | undefined) => httpResource<ListServiceResultsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listServiceResultsRequest(opts) : undefined;
+});
+
+/**
+ * The end of the log of a running swarm service
+ *
+ * The acting manager of the swarm is asked for the end of the log of the service's tasks, on whatever node of the swarm they run, which takes up to 20 seconds. Without task it reads each active task of the service.
+ */
+export const getServiceLogsResource = <ThrowOnError extends boolean = false>(options: () => Options<GetServiceLogsData, ThrowOnError> | undefined) => httpResource<GetServiceLogsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getServiceLogsRequest(opts) : undefined;
 });
 
 /**
@@ -2208,6 +2242,16 @@ export const putAgentServiceInspectResource = <ThrowOnError extends boolean = fa
 export const putAgentServiceComparisonResource = <ThrowOnError extends boolean = false>(options: () => Options<PutAgentServiceComparisonData, ThrowOnError> | undefined) => httpResource<PutAgentServiceComparisonResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? putAgentServiceComparisonRequest(opts) : undefined;
+});
+
+/**
+ * The answer to a question about service logs
+ *
+ * At most 1 MiB.
+ */
+export const putAgentServiceLogsResource = <ThrowOnError extends boolean = false>(options: () => Options<PutAgentServiceLogsData, ThrowOnError> | undefined) => httpResource<PutAgentServiceLogsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putAgentServiceLogsRequest(opts) : undefined;
 });
 
 /**

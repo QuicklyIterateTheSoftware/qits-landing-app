@@ -23,6 +23,11 @@ const TAKEN_OVER = 'a service that was taken over, asked by an admin';
 const PUT_BACK = 'a service whose version before was put back, asked by an admin';
 const AWAY = 'a healthy service in a swarm that is away, asked by an admin';
 const GONE = 'no such service, asked by an admin';
+const SERVICE_REMOVED = 'a service that was removed, asked by an admin';
+const LOGS_OK = 'a healthy service whose manager answers about logs, asked by an admin';
+const LOGS_TIMEOUT =
+  'a healthy service whose manager does not answer about logs, asked by an admin';
+const LOGS_OLD_AGENT = 'a healthy service whose manager has an older agent, asked by an admin';
 const ID = '00000000-0000-4000-8000-000000000001';
 const API = '/nodes/api';
 const SERVICE = `${API}/services/${ID}`;
@@ -121,8 +126,8 @@ describe('NodeServicePage', () => {
       row.textContent?.replace(/\s+/g, ' ').trim(),
     );
     expect(tasks).toEqual([
-      '1 runninglaptop healthy 2026-01-01 00:00 UTC – bash sh',
-      '1 failedtask: non-zero exit (1): dockerexec: unhealthy containerlaptop unhealthy 2026-01-01 00:00 UTC exit code 1',
+      '1 runninglaptop healthy 2026-01-01 00:00 UTC – Logs bash sh',
+      '1 failedtask: non-zero exit (1): dockerexec: unhealthy containerlaptop unhealthy 2026-01-01 00:00 UTC exit code 1 Logs',
     ]);
     expect(element().querySelector('[data-task] a')?.getAttribute('href')).toBe('/nodes/laptop');
   });
@@ -287,7 +292,8 @@ describe('NodeServicePage', () => {
     );
     expect(
       labels.filter(
-        (label) => !['', 'Refresh', 'Retry', 'Copy JSON', 'bash', 'sh'].includes(label ?? ''),
+        (label) =>
+          !['', 'Refresh', 'Retry', 'Copy JSON', 'Logs', 'bash', 'sh'].includes(label ?? ''),
       ),
     ).toEqual([]);
   });
@@ -323,4 +329,149 @@ describe('NodeServicePage', () => {
     await redraw();
     expect(text('[role="alert"]')).toBe(READ_FORBIDDEN);
   });
+
+  it('reads all-tasks logs on demand, refreshes, and closes (nodes-76)', async () => {
+    await open(HEALTHY);
+    http.expectNone(`${SERVICE}/logs`);
+    expect(element().querySelector('[data-service-logs]')).toBeNull();
+
+    element().querySelector<HTMLButtonElement>('[data-all-logs]')!.click();
+    await redraw();
+
+    expect(text('[data-logs-heading]')).toBe('Logs — all running tasks');
+    expect(text('[data-logs-loading]')).toContain('Asking the swarm manager');
+    const first = http.expectOne(`${SERVICE}/logs`);
+    expect(first.request.method).toBe('GET');
+    first.flush(nodesGoldenMaster(LOGS_OK, 'getServiceLogs'));
+    await redraw();
+
+    expect(element().querySelector('[data-logs-loading]')).toBeNull();
+    const lines = [...element().querySelectorAll('[data-log-stream]')];
+    expect(lines).toHaveLength(2);
+    expect(lines[0].getAttribute('data-log-stream')).toBe('stdout');
+    expect(lines[0].textContent).toContain('#1 laptop');
+    expect(lines[0].textContent).toContain('listening on :8080');
+    expect(lines[1].getAttribute('data-log-stream')).toBe('stderr');
+    expect(lines[1].textContent).toContain('stderr');
+    expect(lines[1].textContent).toContain('ready');
+
+    element().querySelector<HTMLButtonElement>('[data-logs-refresh]')!.click();
+    await redraw();
+    http.expectOne(`${SERVICE}/logs`).flush(nodesGoldenMaster(LOGS_OK, 'getServiceLogs'));
+    await redraw();
+
+    element().querySelector<HTMLButtonElement>('[data-logs-close]')!.click();
+    await redraw();
+    expect(element().querySelector('[data-service-logs]')).toBeNull();
+  });
+
+  it('reads per-task logs with ?task= and shows task scope heading (nodes-76)', async () => {
+    await open(HEALTHY);
+    const taskId = nodesGoldenMaster<{ tasks: { id: string }[] }>(HEALTHY, 'getService').tasks[0]
+      .id;
+
+    element().querySelector<HTMLButtonElement>('[data-task-logs]')!.click();
+    await redraw();
+
+    expect(text('[data-logs-heading]')).toBe('Logs — Task slot 1 on laptop');
+    const req = http.expectOne(`${SERVICE}/logs?task=${taskId}`);
+    req.flush(nodesGoldenMaster(LOGS_OK, 'getServiceLogs'));
+    await redraw();
+
+    const lines = [...element().querySelectorAll('[data-log-stream]')];
+    expect(lines).toHaveLength(2);
+    expect(lines[0].textContent).not.toContain('#1 laptop');
+    expect(lines[0].textContent).toContain('listening on :8080');
+  });
+
+  it('shows top-level and per-task log problems (nodes-76)', async () => {
+    await open(HEALTHY);
+    element().querySelector<HTMLButtonElement>('[data-all-logs]')!.click();
+    await redraw();
+
+    http.expectOne(`${SERVICE}/logs`).flush({
+      tasks: [
+        {
+          id: 't1',
+          slot: 1,
+          node: { id: 'n1', hostname: 'worker-1.example.org', target: 'worker-1' },
+          state: 'running',
+          problem: 'container logs unavailable',
+        },
+      ],
+      lines: [],
+      problem: 'no task had a readable container',
+    });
+    await redraw();
+
+    expect(text('[data-logs-problem]')).toBe('no task had a readable container');
+    expect(text('[data-logs-task-problem="t1"]')).toBe(
+      'Task 1 (worker-1): container logs unavailable',
+    );
+    expect(element().querySelector('[data-logs-empty]')).toBeNull();
+  });
+
+  it('shows an empty message when no log lines were written yet (nodes-76)', async () => {
+    await open(HEALTHY);
+    element().querySelector<HTMLButtonElement>('[data-all-logs]')!.click();
+    await redraw();
+
+    http.expectOne(`${SERVICE}/logs`).flush({ tasks: [], lines: [], problem: null });
+    await redraw();
+
+    expect(text('[data-logs-empty]')).toBe('No log lines were written yet.');
+  });
+
+  it.each([
+    ['403', 403, null, READ_FORBIDDEN],
+    [
+      '404 unknown-service',
+      404,
+      nodesGoldenMaster(GONE, 'getServiceLogs'),
+      'No such service: nobody requested it, or it was removed or handed back and is gone',
+    ],
+    [
+      '409 ended',
+      409,
+      nodesGoldenMaster(SERVICE_REMOVED, 'getServiceLogs'),
+      'The service with this id is being removed or handed back: after a removal take a new id',
+    ],
+    [
+      '409 agent-too-old',
+      409,
+      nodesGoldenMaster(LOGS_OLD_AGENT, 'getServiceLogs'),
+      "The agent of the swarm's acting manager cannot read service logs yet: ask again when it is updated",
+    ],
+    [
+      '503 node-away',
+      503,
+      nodesGoldenMaster(AWAY, 'getServiceLogs'),
+      'The acting manager of the swarm cannot be asked now: its agent has not called for a minute, or there is none',
+    ],
+    [
+      '504 no-answer',
+      504,
+      nodesGoldenMaster(LOGS_TIMEOUT, 'getServiceLogs'),
+      'The node has not answered in time: try again',
+    ],
+  ] as const)(
+    'shows refusal %s on service logs and retries cleanly (nodes-76)',
+    async (_label, status, body, expected) => {
+      await open(HEALTHY);
+      element().querySelector<HTMLButtonElement>('[data-all-logs]')!.click();
+      await redraw();
+
+      http.expectOne(`${SERVICE}/logs`).flush(body, { status, statusText: 'Error' });
+      await redraw();
+
+      expect(text('[data-logs-error]')).toContain(expected);
+
+      element().querySelector<HTMLButtonElement>('[data-logs-error] button')!.click();
+      await redraw();
+      http.expectOne(`${SERVICE}/logs`).flush(nodesGoldenMaster(LOGS_OK, 'getServiceLogs'));
+      await redraw();
+
+      expect(element().querySelectorAll('[data-log-stream]')).toHaveLength(2);
+    },
+  );
 });

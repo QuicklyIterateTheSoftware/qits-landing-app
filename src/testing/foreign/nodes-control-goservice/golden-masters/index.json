@@ -5547,6 +5547,22 @@
             "strings": [],
             "listFilteredTo": null
           }
+        },
+        {
+          "operationId": "getServiceLogs",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/logs",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 503,
+          "file": "a-healthy-service-in-a-swarm-that-is-away-asked-by-an-admin/getServiceLogs.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
         }
       ]
     },
@@ -5642,6 +5658,22 @@
           },
           "status": 404,
           "file": "no-such-service-asked-by-an-admin/listServiceResults.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "getServiceLogs",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/logs",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 404,
+          "file": "no-such-service-asked-by-an-admin/getServiceLogs.json",
           "frozen": {
             "ids": [],
             "instants": [],
@@ -5762,6 +5794,22 @@
           "operationId": "listSwarms",
           "method": "GET",
           "path": "/nodes/api/swarms",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "getServiceLogs",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/logs",
           "headers": {
             "Authorization": "{authorization}"
           },
@@ -8108,6 +8156,179 @@
           "body": {
             "kind": "GLANCES",
             "shell": "sh"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a service that was removed, asked by an admin",
+      "slug": "a-service-that-was-removed-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getServiceLogs",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/logs",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 409,
+          "file": "a-service-that-was-removed-asked-by-an-admin/getServiceLogs.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "services, asked by an admin with wrong values",
+      "slug": "services-asked-by-an-admin-with-wrong-values",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getServiceLogs",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/logs?limit=0",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 400,
+          "file": "services-asked-by-an-admin-with-wrong-values/getServiceLogs.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "services, asked without a sign-in",
+      "slug": "services-asked-without-a-sign-in",
+      "params": {
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getServiceLogs",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/logs",
+          "headers": {},
+          "status": 401,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a healthy service whose manager answers about logs, asked by an admin",
+      "slug": "a-healthy-service-whose-manager-answers-about-logs-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getServiceLogs",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/logs",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-healthy-service-whose-manager-answers-about-logs-asked-by-an-admin/getServiceLogs.json",
+          "frozen": {
+            "ids": [],
+            "instants": [
+              "$.lines[*].at"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a healthy service whose manager does not answer about logs, asked by an admin",
+      "slug": "a-healthy-service-whose-manager-does-not-answer-about-logs-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getServiceLogs",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/logs",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 504,
+          "file": "a-healthy-service-whose-manager-does-not-answer-about-logs-asked-by-an-admin/getServiceLogs.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a healthy service whose manager has an older agent, asked by an admin",
+      "slug": "a-healthy-service-whose-manager-has-an-older-agent-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "service": "00000000-0000-4000-8000-000000000001",
+        "swarm": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getServiceLogs",
+          "method": "GET",
+          "path": "/nodes/api/services/{service}/logs",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 409,
+          "file": "a-healthy-service-whose-manager-has-an-older-agent-asked-by-an-admin/getServiceLogs.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
           }
         }
       ]
